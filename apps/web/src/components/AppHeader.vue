@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 
+import logoUrl from '@/assets/brand/logo.png'
 import ActionButton from '@/components/ActionButton.vue'
 import SwitchToggle from '@/components/SwitchToggle.vue'
 import { useTheme } from '@/composables/useTheme'
@@ -24,7 +25,7 @@ const isActive = (to: string): boolean => route.path === to
     <header class="topbar" :class="{ 'is-scrolled': scrolled }">
         <div class="wrap">
             <RouterLink class="brand" to="/" title="返回首页">
-                <span class="brand-mark" aria-hidden="true" />
+                <img class="brand-logo" :src="logoUrl" alt="" width="40" height="40">
                 <span class="brand-text">
                     <span class="brand-cn">格物志</span>
                     <span class="brand-en">Scholaris</span>

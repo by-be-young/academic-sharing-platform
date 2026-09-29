@@ -83,27 +83,22 @@
 .brand {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 14px;
     flex: none;
 }
 
-.brand-mark {
-    width: 26px;
-    height: 26px;
+/* 品牌标识：印章式 Logo（图自带边框，不要再套描边容器） */
+.brand-logo {
+    width: 40px;
+    height: 40px;
     flex: none;
-    border: 1px solid var(--asp-ink);
-    border-radius: var(--asp-radius-sm);
-    display: grid;
-    place-items: center;
-    font-family: var(--asp-font-sans);
-    font-size: 15px;
-    font-weight: 600;
-    line-height: 1;
+    display: block;
+    object-fit: contain;
 }
 
-/* 品牌标记：印章式方框内的单字「格」 */
-.brand-mark::before {
-    content: "格";
+/* 单色印章在暗色下反相，否则黑框会融进深色底 */
+[data-theme="dark"] .brand-logo {
+    filter: invert(1);
 }
 
 .brand-text {
