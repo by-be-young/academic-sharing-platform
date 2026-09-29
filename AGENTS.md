@@ -72,7 +72,7 @@ make down
 
 - 命名：见表 `docs/01-项目框架与架构设计.md` §5.5（表前缀 `sch_/out_/clm_/col_/sys_/sta_`；事件 `<域>.<实体>.<过去式动作>`）
 - 提交：Conventional Commits，如 `feat(search): 支持机构分面过滤`
-- 分支：`feat/*` `fix/*` `spec/*` `docs/*`；`main`/`develop` 禁止直推
+- 分支：`feat/*` `fix/*` `spec/*` `docs/*`；**主分支为 `master`**（可发布）与 `develop`（集成 · 默认分支），两者均禁止直推
 - 接口变更：必须同步更新 `contracts/` 与对应 SPEC，再改实现
 - 数据一致：MySQL 是事实源，ES 是派生视图；一致性走事务性发件箱（ADR-004）
 - **分组协作**：A/B 两组独立产出（独立期不共享提示词与产出）→ 差异对照 → 讨论纪要 → 整合人合并出**唯一**提交版本；分支用 `group-a/*`、`group-b/*`、`integration/*`
