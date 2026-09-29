@@ -1,0 +1,31 @@
+{
+    "name": "@asp/web",
+    "version": "0.1.0",
+    "private": true,
+    "type": "module",
+    "description": "知脉 · 学术门户前端（Vue 3 + TypeScript + Vite）",
+    "engines": {
+        "node": ">=20"
+    },
+    "scripts": {
+        "dev": "vite",
+        "build": "vue-tsc --noEmit && vite build",
+        "preview": "vite preview",
+        "typecheck": "vue-tsc --noEmit",
+        "test": "vitest run",
+        "test:e2e": "playwright test"
+    },
+    "dependencies": {
+        "@asp/ui-tokens": "*",
+        "pinia": "^2.2.6",
+        "vue": "^3.5.13",
+        "vue-router": "^4.4.5"
+    },
+    "devDependencies": {
+        "@types/node": "^22.10.5",
+        "@vitejs/plugin-vue": "^5.2.1",
+        "typescript": "^5.6.3",
+        "vite": "^6.0.7",
+        "vue-tsc": "^2.2.0"
+    }
+}

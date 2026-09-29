@@ -1,0 +1,310 @@
+/* ============================================================================
+ * 学术成果分享平台 · 设计令牌（唯一来源）
+ * 风格：工业编辑风 Industrial Editorial
+ * 规范依据：docs/01-项目框架与架构设计.md §9.3 · ADR-007
+ *
+ * 用法：<link rel="stylesheet" href=".../ui-tokens/tokens.css">
+ *       <html data-theme="light|dark">
+ * 约束：apps/** 只消费本文件的变量，禁止硬编码颜色/圆角/间距
+ * ========================================================================= */
+
+/* ---------------------------------------------------------------
+ * 1. 中性色（纸 / 墨 / 线）
+ *    亮色不用纯白 #fff，暗色不用纯黑 #000
+ * --------------------------------------------------------------- */
+:root,
+[data-theme="light"] {
+    --asp-paper: #e8e8e2;
+    /* 纸底：应用背景、侧栏 */
+    --asp-panel: #f2f2ec;
+    /* 面板 / 卡片 */
+    --asp-sunken: #dcddd6;
+    /* 沉底块 */
+    --asp-overlay: #f2f2ec;
+    /* 浮层：菜单、弹层 */
+    --asp-line: #d8d9d5;
+    /* 细线 / 分隔线 */
+    --asp-line-strong: #b6b8b3;
+    /* 重线 / 边框 */
+    --asp-ink: #101110;
+    /* 正文文字 */
+    --asp-ink-muted: #4a4c48;
+    /* 次要文字 */
+}
+
+[data-theme="dark"] {
+    --asp-paper: #101110;
+    --asp-panel: #181a18;
+    --asp-sunken: #1e201d;
+    --asp-overlay: #1c1e1c;
+    --asp-line: #343633;
+    --asp-line-strong: #4a4d49;
+    --asp-ink: #f5f5f0;
+    --asp-ink-muted: #898d89;
+}
+
+/* ---------------------------------------------------------------
+ * 2. 强调色（信号色）—— 同一时刻全站只启用一套
+ * --------------------------------------------------------------- */
+:root {
+    --asp-signal: #fff500;
+    /* 默认：信号黄 */
+    --asp-signal-alt: #14d0d0;
+    /* 备选：冷青（统计/图谱等冷感场景） */
+    --asp-signal-ink: #101110;
+    /* 信号色上的文字（固定墨黑，明暗通用） */
+    --asp-signal-weak: rgba(255, 245, 0, 0.18);
+    /* 极少量强调底色 */
+}
+
+/* ---------------------------------------------------------------
+ * 3. 语义状态色（不参与配色切换）
+ * --------------------------------------------------------------- */
+:root,
+[data-theme="light"] {
+    --asp-danger: #ff3b30;
+    --asp-success: #2f9e44;
+}
+
+[data-theme="dark"] {
+    --asp-danger: #ff6b61;
+    --asp-success: #4fbf5c;
+}
+
+:root {
+    --asp-verified: #00ffa2;
+    /* 仅用于「已验证 / 在线」等受限状态 */
+}
+
+/* ---------------------------------------------------------------
+ * 4. 圆角：小圆角体系，按钮是唯一例外（胶囊）
+ * --------------------------------------------------------------- */
+:root {
+    --asp-radius-sm: 4px;
+    /* 标签、徽章、输入框 */
+    --asp-radius-md: 6px;
+    /* 卡片、面板、表格容器 */
+    --asp-radius-lg: 8px;
+    /* 弹窗、抽屉 */
+    --asp-radius-pill: 9999px;
+    /* 仅按钮可用 */
+}
+
+/* ---------------------------------------------------------------
+ * 5. 按钮：两个族系
+ *     A. 行动按钮 Action Button —— 页面主行动，尺寸自适应
+ *        结构：轨道（点·线·点）｜文本｜圆形图标徽章
+ *        配色：浅灰 = 默认（无强调）｜深灰 = 对比项｜黄 = 强调 / 推荐项
+ *        摆放：矩形容器内放右下角；多个同排
+ *     B. 紧凑按钮 Compact Button —— 工具区 / 导航区，小胶囊无描边
+ * --------------------------------------------------------------- */
+:root {
+    /* B. 紧凑按钮 */
+    --asp-btn-min-width: 132px;
+    --asp-btn-height: 38px;
+    --asp-btn-padding-x: 20px;
+
+    /* A. 行动按钮 —— 尺寸自适应（不固定宽高，由内容 + padding 决定） */
+    --asp-action-min-width: 168px;
+    --asp-action-min-height: 48px;
+    --asp-action-pad-x: 20px;
+    --asp-action-pad-y: 9px;
+    --asp-action-radius: var(--asp-radius-pill);
+    --asp-action-gap: 20px;
+    /* 轨道与文本之间的间距 */
+    --asp-action-item-gap: 10px;
+    /* 文本与圆形徽章之间的间距 */
+    --asp-action-rail-min: 64px;
+    --asp-action-dot: 4px;
+    --asp-action-icon: 32px;
+    --asp-action-frame: 2px;
+    /* 外层框宽 */
+    --asp-action-ring: 2px;
+    /* 内层压印环宽 */
+
+    /* A. 行动按钮 —— 三态配色 */
+    /* 1) 浅灰态（默认，无强调） */
+    --asp-action-quiet-bg: #dcddd6;
+    --asp-action-quiet-fg: #333333;
+    --asp-action-quiet-frame: #333333;
+    --asp-action-quiet-ring: transparent;
+    /* 2) 深灰态（多个按钮中的对比项 / 次推荐） */
+    --asp-action-plate: #4a4a4a;
+    --asp-action-plate-fg: #ffffff;
+    --asp-action-plate-frame: #5a5a5a;
+    --asp-action-plate-ring: #333333;
+    /* 3) 黄色态（强调 / 推荐项） */
+    --asp-action-signal-bg: var(--asp-signal);
+    --asp-action-signal-fg: var(--asp-signal-ink);
+    --asp-action-signal-frame: var(--asp-signal);
+    --asp-action-signal-ring: var(--asp-signal-ink);
+
+    /* A. 行动按钮 —— 内置波浪纹理（与全局等高线同一视觉语言，非渐变） */
+    --asp-action-texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='100'%3E%3Cpath d='M-50 20 Q 0 -10 50 20 T 150 20 T 250 20 M-50 40 Q 0 10 50 40 T 150 40 T 250 40 M-50 60 Q 0 30 50 60 T 150 60 T 250 60 M-50 80 Q 0 50 50 80 T 150 80 T 250 80' fill='none' stroke='%23000000' stroke-opacity='0.05' stroke-width='1.5'/%3E%3C/svg%3E");
+    --asp-action-texture-inv: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='100'%3E%3Cpath d='M-50 20 Q 0 -10 50 20 T 150 20 T 250 20 M-50 40 Q 0 10 50 40 T 150 40 T 250 40 M-50 60 Q 0 30 50 60 T 150 60 T 250 60 M-50 80 Q 0 50 50 80 T 150 80 T 250 80' fill='none' stroke='%23ffffff' stroke-opacity='0.10' stroke-width='1.5'/%3E%3C/svg%3E");
+
+    /* C. 切换按钮 Switch（滑块式，与主题无关） */
+    --asp-switch-width: 120px;
+    --asp-switch-height: 40px;
+    --asp-switch-pad: 4px;
+    --asp-switch-icon: 26px;
+    --asp-switch-thumb-w: calc(var(--asp-switch-width) - 2 * var(--asp-switch-pad) - var(--asp-switch-icon));
+    --asp-switch-radius: var(--asp-radius-pill);
+    /* 轨道：中灰——刻意避开近黑，与「石墨板」同色族但更亮 */
+    --asp-switch-track: #6e726c;
+    --asp-switch-track-fg: #ffffff;
+    --asp-switch-thumb: #ffffff;
+    --asp-switch-thumb-fg: #000000;
+    --asp-switch-thumb-ring: #d1d1d1;
+}
+
+/* 暗色模式下把「浅灰态」压暗，避免它抢走强调色的注意力 */
+[data-theme="dark"] {
+    --asp-action-quiet-bg: #2e312e;
+    --asp-action-quiet-fg: #f5f5f0;
+    --asp-action-quiet-frame: #6a6d68;
+}
+
+/* ---------------------------------------------------------------
+ * 6. 字体与数字
+ * --------------------------------------------------------------- */
+:root {
+    --asp-font-sans: "HarmonyOS Sans", "Source Han Sans SC", "Noto Sans SC",
+        "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    --asp-font-mono: "JetBrains Mono", "SF Mono", "Cascadia Mono", Consolas, monospace;
+    --asp-font-latin: "Space Grotesk", "Inter", var(--asp-font-sans);
+}
+
+/* ---------------------------------------------------------------
+ * 7. 间距 / 布局
+ * --------------------------------------------------------------- */
+:root {
+    --asp-space-1: 8px;
+    --asp-space-2: 16px;
+    --asp-space-3: 24px;
+    --asp-space-4: 32px;
+    --asp-space-5: 48px;
+    --asp-space-6: 64px;
+    --asp-container: 1280px;
+    --asp-container-pad: 40px;
+}
+
+/* ---------------------------------------------------------------
+ * 8. 动效令牌
+ * --------------------------------------------------------------- */
+:root {
+    --asp-dur-fast: 160ms;
+    --asp-dur-base: 280ms;
+    --asp-dur-slow: 560ms;
+    --asp-dur-ambient: 64s;
+    /* 背景等高线漂移 */
+    --asp-ease: cubic-bezier(.22, .61, .36, 1);
+    --asp-ease-reveal: cubic-bezier(.16, .84, .28, 1);
+}
+
+/* ---------------------------------------------------------------
+ * 9. 派生工具令牌
+ * --------------------------------------------------------------- */
+:root {
+    --asp-hover-wash: rgba(16, 17, 16, 0.045);
+    --asp-focus-ring: 2px solid var(--asp-signal);
+    --asp-focus-offset: 2px;
+}
+
+[data-theme="dark"] {
+    --asp-hover-wash: rgba(245, 245, 240, 0.06);
+    /* 暗色下轨道再压暗一档，仍需明显区别于纸底 */
+    --asp-switch-track: #5a5e58;
+}
+
+/* ---------------------------------------------------------------
+ * 10. 背景纹理：等高线（极低不透明度、细密、无闭合环）
+ *     用 SVG 线条实现，不使用渐变
+ * --------------------------------------------------------------- */
+:root {
+    --asp-contour-a:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cg fill='none' stroke='%237c807c' stroke-width='1' stroke-opacity='0.085'%3E%3Cpath d='M0 0 C 40 -9, 80 9, 120 0 C 160 -9, 200 9, 240 0'/%3E%3Cpath d='M0 20 C 40 15, 80 25, 120 20 C 160 15, 200 25, 240 20'/%3E%3Cpath d='M0 40 C 40 28, 80 52, 120 40 C 160 28, 200 52, 240 40'/%3E%3Cpath d='M0 60 C 40 51, 80 69, 120 60 C 160 51, 200 69, 240 60'/%3E%3Cpath d='M0 80 C 40 75, 80 85, 120 80 C 160 75, 200 85, 240 80'/%3E%3Cpath d='M0 100 C 40 88, 80 112, 120 100 C 160 88, 200 112, 240 100'/%3E%3Cpath d='M0 120 C 40 111, 80 129, 120 120 C 160 111, 200 129, 240 120'/%3E%3Cpath d='M0 140 C 40 135, 80 145, 120 140 C 160 135, 200 145, 240 140'/%3E%3Cpath d='M0 160 C 40 148, 80 172, 120 160 C 160 148, 200 172, 240 160'/%3E%3Cpath d='M0 180 C 40 171, 80 189, 120 180 C 160 171, 200 189, 240 180'/%3E%3Cpath d='M0 200 C 40 195, 80 205, 120 200 C 160 195, 200 205, 240 200'/%3E%3Cpath d='M0 220 C 40 208, 80 232, 120 220 C 160 208, 200 232, 240 220'/%3E%3C/g%3E%3C/svg%3E");
+    --asp-contour-b:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cg fill='none' stroke='%237c807c' stroke-width='1' stroke-opacity='0.055'%3E%3Cpath d='M0 10 C 40 28, 80 -8, 120 10 C 160 28, 200 -8, 240 10'/%3E%3Cpath d='M0 70 C 40 88, 80 52, 120 70 C 160 88, 200 52, 240 70'/%3E%3Cpath d='M0 130 C 40 148, 80 112, 120 130 C 160 148, 200 112, 240 130'/%3E%3Cpath d='M0 190 C 40 208, 80 172, 120 190 C 160 208, 200 172, 240 190'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* ---------------------------------------------------------------
+ * 11. 全局基线
+ * --------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    background: var(--asp-paper);
+    color: var(--asp-ink);
+    font-family: var(--asp-font-sans);
+    font-size: 16px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--asp-paper);
+    background-image: var(--asp-contour-a), var(--asp-contour-b);
+    background-position: 0 0, 120px 60px;
+}
+
+/* 背景等高线默认缓慢漂移；系统开启「减少动效」时由文件末尾的媒体查询关闭 */
+body {
+    animation: asp-contour-drift var(--asp-dur-ambient) linear infinite;
+}
+
+@keyframes asp-contour-drift {
+    from {
+        background-position: 0 0, 120px 60px;
+    }
+
+    to {
+        background-position: 240px -240px, 360px -180px;
+    }
+}
+
+/* 数字一律等宽，避免跳动时横向抖动 */
+.num,
+time,
+td,
+.metric-value,
+.counter {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+/* 全局焦点态：全直角无阴影削弱了可点击暗示，焦点环是验收项 */
+:focus-visible {
+    outline: var(--asp-focus-ring);
+    outline-offset: var(--asp-focus-offset);
+}
+
+::selection {
+    background: var(--asp-signal);
+    color: var(--asp-signal-ink);
+}
+
+/* ---------------------------------------------------------------
+ * 12. 减少动效
+ *     不做手动开关，只尊重系统偏好（减少动效不属于展示项）
+ * --------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+
+    body,
+    * {
+        animation-duration: 1ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 1ms !important;
+    }
+}

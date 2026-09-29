@@ -1,0 +1,22 @@
+<script setup lang="ts">
+import { RouterView } from 'vue-router'
+
+import AppFooter from '@/components/AppFooter.vue'
+import AppHeader from '@/components/AppHeader.vue'
+import ScrollProgress from '@/components/ScrollProgress.vue'
+</script>
+
+<template>
+    <!-- 载入信号条：进入页面时强调色自左向右扫过 -->
+    <div class="boot" aria-hidden="true" />
+
+    <ScrollProgress />
+
+    <AppHeader />
+
+    <main>
+        <RouterView />
+    </main>
+
+    <AppFooter />
+</template>

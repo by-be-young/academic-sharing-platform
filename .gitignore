@@ -1,0 +1,64 @@
+# ---------- 通用 ----------
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+Thumbs.db
+
+# ---------- 前端 (Node / TS) ----------
+node_modules/
+dist/
+dist-ssr/
+*.local
+.vite/
+coverage/
+.pnpm-store/
+apps/**/playwright-report/
+apps/**/test-results/
+
+# ---------- Java ----------
+target/
+*.class
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
+.mvn/timing.properties
+*.iml
+.idea/
+
+# ---------- Python ----------
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+.ipynb_checkpoints/
+
+# ---------- 数据 ----------
+# 原始抓取数据不入库；样本与种子数据入库
+data/raw/**
+!data/raw/.gitkeep
+data/**/*.csv.tmp
+*.snapshot.jsonl
+
+# ---------- 基础设施与本地卷 ----------
+infra/compose/volumes/
+**/terraform.tfstate
+**/terraform.tfstate.backup
+**/.terraform/
+kubeconfig*.yaml
+
+# ---------- 报告（保留模板，忽略产物）----------
+docs/06-测试/coverage/**
+!docs/06-测试/coverage/.gitkeep
+
+# ---------- 课程资料（版权归课程组，不入库）----------
+# 任务书首页明确要求“未经作者许可，请勿随意在网络上传播和转载”；
+# 本仓库会推送到公开远端，因此原件与全文提取均不纳入版本管理。
+# 本地开发时照常放在 docs/00-任务书/ 下即可，只是不会被 git 跟踪。
+docs/00-任务书/*
+!docs/00-任务书/README.md
+docs/*.pdf

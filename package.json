@@ -1,0 +1,21 @@
+{
+    "name": "academic-sharing-platform",
+    "version": "0.1.0",
+    "private": true,
+    "description": "格物志（SCHOLARIS）· 学术成果分享平台 —— 前端工作区根",
+    "type": "module",
+    "workspaces": [
+        "apps/*",
+        "apps/packages/*"
+    ],
+    "engines": {
+        "node": ">=20"
+    },
+    "scripts": {
+        "dev": "npm run dev --workspace @asp/web",
+        "build": "npm run build --workspace @asp/web",
+        "preview": "npm run preview --workspace @asp/web",
+        "typecheck": "npm run typecheck --workspace @asp/web",
+        "setup": "npm install"
+    }
+}
