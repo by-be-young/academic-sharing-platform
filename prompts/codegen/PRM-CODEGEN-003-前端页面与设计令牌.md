@@ -8,9 +8,9 @@ owner: 待指派
 created: 2026-09-30
 lastEvaluated: 2026-09-30
 effectScore: 3
-inputs: [docs/01 §9.3 视觉设计系统, apps/packages/ui-tokens/tokens.css, apps/web/src/styles/app.css, 目标页面说明]
+inputs: [docs/05-构件设计/ui/视觉规范.md, apps/packages/ui-tokens/tokens.css, apps/web/src/styles/app.css, 目标页面说明]
 outputs: [Vue 单文件组件, 页面级 CSS, 设计令牌]
-relatedSpec: 无（设计系统见 docs/01 §9.3）
+relatedSpec: 无（设计系统见 docs/05-构件设计/ui/视觉规范.md）
 notes: |
   失效模式①（最严重）：用 clip-path 隐藏 + IntersectionObserver 判断可见性，导致元素永久不可见。
   失效模式②：新增样式层被基类实色 background 覆盖，渲染结果与预期相反。
@@ -22,7 +22,7 @@ notes: |
 # 前端页面与设计令牌
 
 > **版本** v1.0　|　**日期** 2026-09-30　|　**负责人** 待指派　|　**评审状态** 已通过
-> **上游依据**：`docs/01-项目框架与架构设计.md` §9.3 视觉设计系统
+> **上游依据**：`docs/05-构件设计/ui/视觉规范.md`（原 docs/01 §9.3 的独立展开版）
 > **下游文档**：`docs/05-构件设计/`
 
 ## 1. 使用场景
@@ -47,7 +47,7 @@ notes: |
 【必读文件】
 - apps/packages/ui-tokens/tokens.css   ← 所有视觉取值的唯一来源
 - apps/web/src/styles/app.css          ← 既有类名与层叠顺序
-- docs/01-项目框架与架构设计.md §9.3   ← 设计系统三条铁律
+- docs/05-构件设计/ui/视觉规范.md   ← 设计系统三条铁律
 - <一个既有组件路径>                     ← 风格模板
 
 【任务】

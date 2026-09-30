@@ -851,7 +851,7 @@
 }
 
 .field:hover {
-    background: var(--asp-sunken);
+    background-color: var(--asp-sunken);
 }
 
 .field-code {
@@ -1051,7 +1051,7 @@
 }
 
 .page-card:hover {
-    background: var(--asp-sunken);
+    background-color: var(--asp-sunken);
 }
 
 .page-route {
@@ -1116,6 +1116,19 @@
 
 .cta .action-row {
     margin-top: 0;
+}
+
+/* ---------- 卡片背景：米字格线条（令牌 --asp-lattice，见 tokens.css §10） ----------
+ * 规则来源：docs/01-项目框架与架构设计.md §9.3.5 / §9.3.7
+ * 热门领域 / 成果卡片 / 统计分析 / 全部页面入口 / 认领 CTA 一律铺满；
+ * hover 只改 background-color，不得用 background 简写（会清掉纹理）。
+ */
+.field,
+.card,
+.entry,
+.page-card,
+.cta {
+    background-image: var(--asp-lattice);
 }
 
 /* ---------- ⑪ 页脚 ---------- */
@@ -1271,5 +1284,35 @@
 
     .cta .action-row .btn--action {
         width: 100%;
+    }
+}
+
+/* ---------- ⑫ 主题切换：从页面中心扩大的圆环揭示 ----------
+ * 配合 useTheme.ts 的 document.startViewTransition 使用。
+ * 关闭 UA 默认交叉淡入：旧快照静止垫底（z-index 1），
+ * 新快照以圆心 clip-path 动画盖上来，形成圆形扩散。
+ */
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+    z-index: 1;
+}
+
+::view-transition-new(root) {
+    z-index: 9999;
+    animation: theme-circle-reveal 800ms var(--asp-ease-reveal);
+}
+
+@keyframes theme-circle-reveal {
+    from {
+        clip-path: circle(0 at 50% 50%);
+    }
+
+    to {
+        clip-path: circle(150% at 50% 50%);
     }
 }
