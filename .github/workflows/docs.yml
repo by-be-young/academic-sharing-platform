@@ -1,0 +1,21 @@
+name: Repository documentation
+
+on:
+  pull_request:
+  push:
+    branches: [develop, master]
+
+permissions:
+  contents: read
+
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      # 文档门禁只使用 Node 标准库，无需安装前端依赖。
+      - run: npm run test:docs
+      - run: npm run check:docs

@@ -1,91 +1,71 @@
 # 格物志 · SCHOLARIS
 
-> **学术成果分享平台** —— 面向科研从业人员的学术成果汇聚与脉络化平台。
-> 《软件系统分析与设计》课程实践（一）项目仓库。
+> 学术成果分享平台，《软件系统分析与设计》课程实践项目。
+> “格物”理清多源成果，“志”为成果与学者立档。
 
-**「格物志」取意「格物致知」**：
-**格物** —— 采集、清洗、去重、消歧，把散落各处的成果理清楚；
-**志** —— 为成果立档、为学者立传，可检索、可追溯、可统计。
+目标链路：采集 → 清洗/去重/消歧 → 入库与检索 → 学者门户/认领 → 统计分析。
+采用单仓多模块：Vue + TypeScript 前端、Java 业务服务、Python 数据面。
 
-拉丁字标 **SCHOLARIS**（学者的 / 学术的）与拼音 **GEWUZHI** 并列使用。
+## 当前状态与快速开始
 
-## 核心能力
+**当前已实现门户首页、公共 UI 与主题；其他业务页是占位，后端/数据面/契约尚待开发。**
+架构目录树是目标规划；可用命令和开发缺项见[项目现状与开发导航](docs/项目现状与开发导航.md)。
 
-| 能力 | 说明 |
+需要 Git、Node ≥ 20、npm。在仓库根执行：
+
+```bash
+npm install
+npm run check:docs
+npm run typecheck
+npm run dev
+```
+
+访问 Vite 输出地址，默认 `http://localhost:5173`；生产检查用 `npm run build`，
+预览用 `npm run preview`。文档门禁与其测试不需安装依赖：
+`npm run check:docs`、`npm run test:docs`。
+当前 make 全栈/迁移/测试命令缺配套工程，不作为新人前置步骤。
+
+## 十人双组协作
+
+团队为 **A 组 4 人 + B 组 6 人**；岗位已由组长安排，[岗位说明](docs/10-过程记录/分组名单.md)的姓名栏留空，由组长后续填写。
+每组都有前端、后端、爬虫与测试；总 PR / 本组 PR 按现有岗位安排协调，Agent 不重新分配人员。
+共同需求、已确认契约、模板和环境可共享；每阶段选定核心成果由 A/B 独立完成，冻结后对照、
+真实讨论、修改综合稿与交叉复核。日常按模块分工，最终由整合人负责提交唯一综合版本。
+
+个人分支 → 本组阶段分支 → integration → develop → master；
+不直推受保护分支。过程证据包括原始版本、提示词、差异表、纪要、合并取舍与复核。
+共同规范维护不冒充双组独立成果。流程详见[00 双小组合并机制](docs/09-协作规范/00-课程分组与双小组合并机制.md)。
+
+## 成员与 Agent 入口
+
+| 需要做什么 | 入口 |
 | --- | --- |
-| 多源数据采集 | OpenAlex / DBLP / 公开项目与专利、获奖信息，合规限速抓取 + 快照可重放 |
-| 数据治理 | 清洗归一、精确与模糊去重、学者消歧、增量更新、数据质量门禁 |
-| 检索与发现 | 全文检索、分面过滤、相关性排序、搜索联想 |
-| 学者门户 | 学者档案与成果展示、门户认领（含审核与防冒领机制） |
-| 统计分析 | 排行榜、机构/领域统计、专家合作网络、领域热点时序、个性化推荐 |
-| 管理后台 | 采集任务管理、认领审核、消歧工作台、审计日志 |
-| Agentic Coding | 规范驱动开发（SDD）、AGENTS.md、提示词资产、AI 辅助测试与审查 |
+| 新成员快速进入项目 | [01 项目上手指南](docs/09-协作规范/01-新人入门与本地环境.md)：环境、模块入口、任务/PR、验证与接续 |
+| 认领任务、接续开发 | [08 任务拆解与 Agent 交接](docs/09-协作规范/08-任务拆解与Agent交接.md) |
+| Agent 必须遵守的约束 | [AGENTS.md](AGENTS.md)，再读目标目录 AGENTS/README |
+| 人的分支与评审流程 | [贡献指南](CONTRIBUTING.md)、[协作规范索引](docs/09-协作规范/README.md) |
+| 课程交付与过程索引 | [文档索引](docs/README.md)、[过程记录](docs/10-过程记录/README.md) |
+| 行为、通信与提示词 | [SPEC](specs/README.md)、[契约](contracts/README.md)、[提示词](prompts/README.md) |
 
-## 架构一句话
+让新 Agent 从根 AGENTS 与任务卡开始，不必复制整仓库或之前的聊天。
+Claude/Copilot 有薄入口；其他工具显式读取 AGENTS。全部持久化路径相对仓库，
+`check:docs` 检查机器路径、链接、提示词登记和入口存在；人工评审负责规则正确性与真实证据。
 
-**五层分层架构**（采集 → 处理 → 存储 → 服务 → 展现） × **事件驱动数据管道** × **逻辑微服务（渐进拆分）**，部署于华为云 ECS/CCE + RDS + CSS + OBS。
-
-## 仓库结构（速览）
+## 仓库地图
 
 ```text
-├── package.json   前端工作区根（npm workspaces）
-├── docs/          课程交付文档体系（调研/建模/分析/架构/构件/测试/部署/答辩）
-├── specs/         SDD 模块开发规范（规范即源码，先写规范再写代码）
-├── prompts/       提示词资产（含清单与效果评估）
-├── contracts/     接口与事件契约（OpenAPI / AsyncAPI / JSON Schema）
-├── apps/          前端：web 门户、admin-web 管理后台（pnpm workspace）
-├── services/      Java 服务：gateway / auth / scholar / output / search / stats / admin
-├── data-plane/    Python 数据面：collector / etl / analytics
-├── tools/         数据模拟器、开发者 CLI
-├── tests/         e2e / contract / performance
-├── infra/         compose / docker / k8s / terraform / codearts / monitoring
-└── data/          samples（样本）、seeds（种子）入库；raw（原始抓取）不入库
+apps/        现有 web 与 packages/ui-tokens（npm workspaces 根在仓库根）
+services/    Java 服务规划
+data-plane/  Python 采集/ETL/分析规划
+specs/       行为规范与代码/测试映射
+contracts/   OpenAPI / AsyncAPI / Schema
+docs/        课程交付、09-协作规范、10-过程记录
+prompts/     实际提示词、资产清单与评估
+scripts/     现有文档检查；其他脚本按 README 规划
+tests/       跨模块测试规划
+infra/       部署规划
+tools/       模拟器/CLI 规划
+data/        样本/种子；raw 原始数据不入库
 ```
 
-详细设计见 **[`docs/01-项目框架与架构设计.md`](docs/01-项目框架与架构设计.md)**。
-
-## 快速开始
-
-前端已可独立运行，**只需要 Node ≥ 20**（见 `.nvmrc`）：
-
-```bash
-npm install      # 仓库根目录执行一次（npm workspaces）
-npm run dev      # 启动门户前端 → http://localhost:5173
-```
-
-其他命令：
-
-```bash
-npm run build     # 类型检查 + 生产构建（产出 apps/web/dist）
-npm run preview   # 预览构建产物
-npm run typecheck # 仅类型检查
-```
-
-完整链路（数据库 / 检索 / 采集）待后端服务与本地依赖就绪后启用：
-
-```bash
-cp .env.example .env
-make up           # 本地全栈（MySQL / ES / Redis / RabbitMQ / MinIO）
-make migrate && make seed
-make simulate COUNT=12000 && make etl
-make dev          # 服务 + 前端
-```
-
-> `make` 为 Linux / macOS / CI 的便捷入口；Windows 可直接执行 `Makefile` 中的对应命令。
-> 后端服务尚未实现时，前端页面可正常浏览，仅接口请求会失败。
-
-## 团队协作约定（摘要）
-
-- **双小组合并**：两个 3–4 人小组结为 8–10 人大组，两组**独立产出**（独立期不共享提示词与产出）→ 差异对照 → 讨论迭代 → **整合人合并出一份综合版本**提交；
-- **规范先行**：每个核心模块先写 `specs/SPEC-xxx`，PR 必须引用 SPEC 编号；
-- **契约优先**：接口/事件先落 `contracts/`，再实现；
-- **分支模型**：`master`（可发布）← `develop`（集成 · 默认分支）← `integration/*` ← `group-a/*` / `group-b/*`；
-- **提交规范**：Conventional Commits，scope 带组标识（如 `search-a`）；
-- **过程留痕**：讨论纪要、差异对照表、两组原始版本、合并记录统一归档到 `docs/10-过程记录/`；
-- **合规红线**：不爬取收费数据库、不绕过访问限制、不采集个人隐私数据。
-
-完整约定见 [`AGENTS.md`](AGENTS.md)；面向人的协作手册（怎么建分支、怎么提 PR、怎么报缺陷、测试怎么做、文档怎么写、AI 怎么用）见 [`docs/09-协作规范/`](docs/09-协作规范/README.md)。
-
-## 文档索引
-
-见 [`docs/README.md`](docs/README.md)。
+完整架构与 ADR 见[项目框架与架构设计](docs/01-项目框架与架构设计.md)。

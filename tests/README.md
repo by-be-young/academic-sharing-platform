@@ -1,5 +1,8 @@
 # tests/ — 跨服务测试
 
+> 当前尚无本目录业务测试用例/依赖；下表为目标规划，不能宣称覆盖率或 CI 已达标。
+> 已实现的文档门禁测试位于 scripts/check-docs.test.mjs，用 npm run test:docs 执行。
+
 单服务内的单元测试与集成测试**就近存放**在各模块中（`services/*/src/test`、`data-plane/*/tests`、`apps/*/tests`）；本目录只放**跨边界**的测试。
 
 | 目录 | 类型 | 工具 | 覆盖内容 | 门禁 |

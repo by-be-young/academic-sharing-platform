@@ -34,14 +34,16 @@
 
 ## 规范—代码—测试对应关系表
 
+当前所有对应关系均为规划；未建立的 SPEC 不具有 v0.1 生效版本，表中覆盖率/验证不能作已完成证据。
+
 > 每次提交前更新本表；PR 描述必须引用对应 SPEC 编号。
 
 | SPEC 编号 | 规范版本 | 代码路径 | 测试路径 | 覆盖率 | 最后校验 |
 | --- | --- | --- | --- | --- | --- |
-| SPEC-ETL-001 | v0.1 | `data-plane/etl/clean/**` | `tests/unit/etl/test_clean.py` | 待测 | — |
-| SPEC-ETL-002 | v0.1 | `data-plane/etl/dedup/**`, `disambig/**` | `tests/unit/etl/test_dedup.py` | 待测 | — |
-| SPEC-SRCH-002 | v0.1 | `services/search-service/**` | `tests/unit/search/test_rank.py` | 待测 | — |
-| SPEC-STAT-001 | v0.1 | `data-plane/analytics/**` | `tests/unit/stats/test_metrics.py` | 待测 | — |
+| SPEC-ETL-001 | 待编写 | `data-plane/etl/clean/**`（规划） | `tests/unit/etl/test_clean.py`（规划） | 待测 | 未校验 |
+| SPEC-ETL-002 | 待编写 | `data-plane/etl/dedup/**`、`data-plane/etl/disambig/**`（规划） | `tests/unit/etl/test_dedup.py`（规划） | 待测 | 未校验 |
+| SPEC-SRCH-002 | 待编写 | `services/search-service/**`（规划） | `tests/unit/search/test_rank.py`（规划） | 待测 | 未校验 |
+| SPEC-STAT-001 | 待编写 | `data-plane/analytics/**`（规划） | `tests/unit/stats/test_metrics.py`（规划） | 待测 | 未校验 |
 
 ## 评审规则
 

@@ -6,7 +6,7 @@
 # 即可起步（npm workspaces）。本文件中的 make 目标服务于 Linux / macOS / CI。
 # =============================================================================
 
-SHELL := /bin/bash
+SHELL := bash
 COMPOSE := docker compose -f infra/compose/docker-compose.yml
 PY := python
 
@@ -69,8 +69,8 @@ lint: ## 静态检查：TypeScript + Checkstyle + Ruff + ArchUnit
 	cd services && ./mvnw -q checkstyle:check
 	$(PY) -m ruff check data-plane tools
 
-fmt: ## 代码格式化
-	cd apps && pnpm -r format
+fmt: ## 代码格式化（前端 format 脚本与 Ruff 工程待接入）
+	npm run format --workspace @asp/web
 	$(PY) -m ruff format data-plane tools
 
 test: test-java test-py test-web ## 运行全部测试
@@ -84,8 +84,8 @@ test-py: ## Python 单元测试与覆盖率（核心模块 ≥ 80%）
 test-web: ## 前端类型检查（单测接入后追加 vitest）
 	npm run typecheck
 
-e2e: ## 端到端冒烟测试（Playwright）
-	cd apps && pnpm -r test:e2e
+e2e: ## 端到端冒烟测试（Playwright 依赖与用例待接入）
+	npm run test:e2e --workspace @asp/web
 
 build: ## 构建全部制品与镜像
 	npm run build

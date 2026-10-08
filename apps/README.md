@@ -3,6 +3,9 @@
 工作区根在**仓库根目录**（见 `package.json` 的 `workspaces`），每个应用/包可独立构建，
 共享依赖上提到根 `node_modules`。
 
+> 当前只有 web 与 ui-tokens；下表其余包为规划。web 仅首页已实现，其他路由为占位；
+> api-client、Vitest/Playwright 依赖与测试尚未接入。修改前读 apps/AGENTS.md 与现状导航。
+
 | 应用/包 | 说明 | 主要使用者 |
 | --- | --- | --- |
 | `web/` | 学术门户：首页、成果检索、学者检索、学者门户、成果详情、认领申请、统计分析 | 访客、科研人员 |
@@ -23,7 +26,7 @@ npm run build   # 类型检查 + 生产构建
 
 ## 约定
 
-- **目录结构**：`src/{api,components,composables,layouts,pages,router,stores,styles,types}`
+- **目录结构**：当前视图在 `src/views/`；其他目录按功能逐步建立，目标结构不代表已存在
 - **禁止**：在组件里手写请求 URL（必须经 `api-client`）；硬编码颜色值（必须用 `ui-tokens` 变量）；使用超范围圆角、阴影或渐变（视觉红线，见设计文档 §9.3.8）
 - **筛选状态**：检索类页面的查询条件必须同步到 URL Query，保证可分享、可回退
 - **权限**：路由守卫集中处理，页面内不做权限判断逻辑
