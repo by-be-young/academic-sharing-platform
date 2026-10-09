@@ -16,6 +16,8 @@
         "build": "npm run build --workspace @asp/web",
         "preview": "npm run preview --workspace @asp/web",
         "typecheck": "npm run typecheck --workspace @asp/web",
+        "check:docs": "node scripts/check-docs.mjs",
+        "test:docs": "node --test scripts/check-docs.test.mjs",
         "setup": "npm install"
     }
 }

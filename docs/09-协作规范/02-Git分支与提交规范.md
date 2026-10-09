@@ -1,196 +1,94 @@
 # 02 · Git 分支与提交规范
 
-> 目标：所有人在同一条轨道上协作，不互相踩脚，历史可回溯。
+> **版本** v2.0 | **日期** 2026-10-09 | **负责人** 待指派 | **评审状态** 待评审
+> **上游依据**：协作规范 00；当前远端默认引用为 develop。
+> **下游文档**：个人 PR、阶段冻结清单、合并记录。
 
-## 1. 分支模型
+## 1. 分支与合并方向
+
+图 1-1：箭头表示 PR 的内容合入方向，创建来源见下表。
 
 ```mermaid
 flowchart LR
-    M["master<br/>可发布 · 答辩演示"] --- D["develop<br/>集成分支 · 默认分支"]
-    D --- I["integration/阶段名<br/>大组合并稿（唯一提交入口）"]
-    I --- A["group-a/*<br/>A 组独立产出"]
-    I --- B["group-b/*<br/>B 组独立产出"]
-    A --- A1["group-a/feat/search-facet"]
-    B --- B1["group-b/feat/search-institution-filter"]
-    R["release/1.0"] -.从 develop 切.-> D
-    R -.发布后合回.-> M
+    A[个人 group-a/类型/短名] --> AS[group-a/stage-阶段]
+    B[个人 group-b/类型/短名] --> BS[group-b/stage-阶段]
+    AS --> I[integration/阶段]
+    BS --> I
+    I --> D[develop 集成]
+    D --> R[release/版本]
+    R --> M[master 可发布]
 ```
 
-| 分支 | 用途 | 谁能推 |
+| 分支 | 从哪里建 | 合到哪里 / 谁负责 |
 | --- | --- | --- |
-| `master` | **可发布分支**：答辩 / 演示用；只接受 `release/*` 或评审通过的合并 | ❌ 禁止直推 |
-| `develop` | **集成分支（仓库默认分支）**：日常集成，个人分支 → 本组阶段分支 → `integration/*` 都汇到这里 | ❌ 禁止直推，走 PR |
-| `integration/<阶段名>` | **大组合并稿**：整合人把 A/B 两版合并后的唯一提交入口 | ✅ 仅大组总负责人（整合人） |
-| `group-a/*`、`group-b/*` | 两个小组各自的独立产出分支 | ✅ 本组成员 |
-| `hotfix/*` | 紧急修复 | ✅ 在 `develop` 上开，仍需 1 人评审 |
+| group-a/stage-阶段、group-b/stage-阶段 | 同一已确认 develop 基线提交 | 各组组长冻结后，整合人按讨论结论整合 |
+| group-a/类型/短名、group-b/类型/短名 | 本组阶段分支 | PR 到本组阶段分支，非作者组员评审 |
+| integration/阶段 | 阶段共同基线；整合人创建 | PR 到 develop，A/B 各一名非作者复核 |
+| integration/共同维护短名 | 当前 develop | 共同规范/环境维护，双方复核；不计独立对照 |
+| release/版本 | 验证通过的 develop 提交 | PR 到 master；发布修改需回到集成流程 |
+| hotfix/短名 | 对应待修复的受保护基线 | 仍经 integration 与评审，不直推受保护分支 |
 
-> **分支命名**：本仓库的实际默认分支为 **`master`**（沿用平台初始化的名字），
-> 规范中所有"主分支"一律指 `master`，**不要**另建 `main`，避免两个名字并存。
-> 平台侧请把**默认分支设为 `develop`**，新克隆的仓库会直接落在集成分支上。
+master 是可发布分支，develop 是集成/默认分支；不另建 main。平台保护设置由有权限的维护者确认：禁止直推 master/develop、要求非作者评审、相关检查通过。文档约定不等于平台已配置保护。
 
-> 组织方式与合并规则见 [`00-课程分组与双小组合并机制.md`](./00-课程分组与双小组合并机制.md)。
-> **注意**：`group-a/*`、`group-b/*` 在阶段结束后**保留不删**，它们是"两组独立产出"的留档证据。
+## 2. 阶段启动与独立期
 
-## 2. 分支命名
+组长从同一个已确认提交创建两组阶段分支，任务卡记录完整提交号。阶段/分支名使用小写英文与连字符，如 architecture-design；命令不混用中文分支名。
 
-格式：`<组别>/<类型>/<简短英文描述>`，全小写，用连字符分隔。
+独立期固定共同基线，不能每日把 develop 上另一组的新独立成果合入本组。共同基线修复须由整合人声明影响、记录基线升级与是否重做对照；已合并且不影响独立范围的更新可按任务记录同步。
 
-| ✅ 好 | ❌ 差 | 说明 |
-| --- | --- | --- |
-| `group-a/feat/search-facet-filter` | `myBranch`、`test123` | 看不出做什么、也看不出是哪个组 |
-| `group-b/fix/claim-review-permission` | `fix/张三的bug` | 不要用中文与人名 |
-| `group-a/spec/etl-dedup-rules` | `SPEC` | 没有描述 |
-| `integration/architecture-design` | `merge1` | 合并分支要写清阶段名 |
+## 3. 个人工作流
 
-**同时只保留 1–2 个在做的分支**。本组分支合进 `integration/*` 后可删；用于阶段产出的分支要**保留到阶段结束**（作为过程证据）。
-
-## 3. 提交信息（Conventional Commits）
-
-### 格式
-
-```text
-<类型>(<范围-组别>): <一句话说清做了什么>
-```
-
-### 类型表
-
-| 类型 | 什么时候用 |
-| --- | --- |
-| `feat` | 新增功能 |
-| `fix` | 修缺陷 |
-| `docs` | 只改文档 |
-| `spec` | 改/加 SPEC 规范 |
-| `refactor` | 重构，行为不变 |
-| `perf` | 性能优化 |
-| `test` | 只加/改测试 |
-| `build` | 构建脚本、依赖 |
-| `ci` | CI/CD 配置 |
-| `chore` | 杂项（格式化、清理） |
-| `revert` | 回滚某次提交 |
-
-### 常用范围（scope）
-
-`search` `etl` `collector` `portal` `claim` `stats` `admin` `auth` `gateway` `web` `admin-web` `infra` `spec` `docs` `collab`
-
-### 例子对比
-
-| ✅ 好 | ❌ 差 |
-| --- | --- |
-| `feat(search-a): 支持机构分面过滤` | `更新` |
-| `feat(search-b): 支持机构分面过滤与结果缓存` | `fix bug` |
-| `fix(claim-a): 修复重复提交认领申请` | `改了下文档` |
-| `docs(collab): 补充缺陷报告模板` | `spec` |
-| `spec(etl-b): 新增去重算法规范 SPEC-ETL-002` | |
-| `merge(integration): 合并 A/B 两版检索分面设计，采纳 B 版缓存策略` | |
-
-### 提交粒度
-
-- **一次提交只做一件事**。改功能和改格式请分成两次提交；
-- 不要出现"巨型提交"（一次改了 200 个文件），评审人会直接退回；
-- 但也不要"每写一行提交一次"——完成一个可运行的小步骤就提交；
-- 提交信息写**为什么**，代码本身已回答**是什么**。
-
-## 4. 日常标准流程
+示例供人执行。阶段分支须已存在，按真实任务替换；Agent 未获授权不得切分支/提交/推送。
 
 ```bash
-# ① 每天开工先同步 develop
-git checkout develop
-git pull
-
-# ② 切到本组阶段分支，把它更新到最新
-git checkout group-a/stage-架构设计
-git merge develop          # 或 git rebase develop（见 §6）
-
-# ③ 切到个人分支开发（没有就先建）
-git checkout group-a/feat/search-facet-filter
-git merge group-a/stage-架构设计   # 把本组最新进展合进来
-
-# ④ 开发，随时小步提交
-git add src/main/java/.../FacetController.java
-git commit -m "feat(search-a): 新增机构分面聚合接口"
-
-# ⑤ 推送（第一次用 -u 绑定远端）
-git push -u origin group-a/feat/search-facet-filter
-
-# ⑥ 去平台开 PR，目标分支选【本组阶段分支】group-a/stage-架构设计
+git status --short
+git fetch origin
+git switch group-a/stage-architecture-design
+git pull --ff-only
+git switch -c group-a/spec/search-facet-rules
+# 开发前登记任务提示词；完成后执行相关检查
+npm run check:docs
+git diff --check
+git add <本任务文件>
+git diff --cached --stat
+git commit -m "spec(search-a): 明确机构分面验收规则"
+git push -u origin group-a/spec/search-facet-rules
 ```
 
-> **不要**把个人分支直接 PR 到 `develop`。个人 → 本组阶段分支 → （阶段末）`integration/*` → `develop`，三层不能跳。
+PR 目标为本组阶段分支；填写 SPEC/契约、任务、提示词、实际验证和影响。前端代码另跑 typecheck/build；后端/数据面只执行已建立的检查。不能把未落地 make 命令写成全绿。
 
-### 推送前自查（每条都要过）
+## 4. 提交与粒度
 
-```bash
-make lint        # 静态检查
-make test        # 相关测试
-git status       # 确认没有多余文件（尤其是 .env、data/raw 大文件）
-git diff --cached --stat   # 再看一眼改了什么
-```
+格式 `<类型>(<范围-组别>): <改动及目的>`；共同规范可用 collab，综合稿用 integration。类型沿用 feat/fix/docs/spec/refactor/perf/test/build/ci/chore/revert；综合稿用 `chore(integration)`，不新增非标准 merge 类型。
 
-**提交前必须确认没有把密钥、`.env`、原始抓取数据、`node_modules`、`target/` 提交进去。**
+一次提交围绕一个可审查结果；规范、契约、实现、测试、提示词与证据为同一任务时可一起提交。不要混入无关格式化/个人产物；不能为追求小提交把依赖改动拆到无法验证。
 
-## 5. 遇到冲突怎么办
+## 5. 整合、冻结与保留
 
-```bash
-# ① 拉取最新 develop 后合并
-git checkout feat/search-facet-filter
-git merge develop
+1. A/B 组长各自冻结阶段提交，原始清单记录提交号、文件、提示词与自测。
+2. 差异表与真实讨论决定来源及修改；整合人从共同基线创建 integration。
+3. 对相容模块按依赖顺序 merge/cherry-pick；互斥方案按决策取舍，不同时拼入两套实现。记录来源提交与改写点。
+4. 综合稿验证后提 PR 到 develop；A/B 非作者评审，评审人完成仓库合并，整合人负责课程提交。
+5. 原始冻结引用继续保留。个人已合并分支可在确认无证据依赖后删除；阶段分支/冻结提交只有确认存在受保护归档引用后才清理，不自动删除。
 
-# ② 终端会列出冲突文件，逐个打开，搜索 <<<<<<< 标记
-#    手动决定保留哪些行，删掉 <<<<<<< / ======= / >>>>>>> 三行标记
+共同维护无需虚构 A/B 两套版本，PR 标明任务类型；不会替代各阶段独立证据。唯一综合稿与原始证据是不同用途，归档摘要可随综合稿进入过程记录。
 
-# ③ 处理完，测试还能跑
-make test
+## 6. 冲突与回滚
 
-# ④ 标记已解决并完成合并
-git add <冲突文件>
-git commit -m "chore(search): 合并 develop 并解决分面接口冲突"
-git push
-```
+共享分支只用 merge，不 rebase/force push。冲突由对应责任人一起核对 SPEC、契约和讨论结论；禁止整段丢弃另一方成果。解决后重跑受影响检查，把结论更新到 PR/交接。
 
-**冲突处理原则**：
+未提交改动需作者确认后才能 restore/stash；已推送回滚用 revert PR；共享分支禁止 reset --hard、clean 或强推来“恢复干净”。误提交密钥立即轮换并联系负责人，单纯 revert 不足以解决泄露。
 
-- 不确定怎么合 → **不要瞎猜**，找对方一起看；
-- 合并后必须重新跑一次测试，因为合并可能引入逻辑冲突（Git 不会报错的那种）；
-- 绝不为了省事把对方代码整段删掉。
+## 7. 提交前检查
 
-## 6. merge 还是 rebase？
+- [ ] 分支/目标符合个人 → 本组 → integration → develop 流程。
+- [ ] 提示词已落盘登记；任务/验证/AI 日志/交接完整。
+- [ ] 核心模块有已批准 SPEC，契约变化有负责人确认。
+- [ ] 无密钥、.env、原始数据、node_modules/target 或个人绝对路径。
+- [ ] 相关检查有实际结果，非作者评审未被 AI 自检替代。
 
-| 场景 | 用 |
+## 8. 修订历史
+
+| 日期 | 说明 |
 | --- | --- |
-| 把 develop 更新合进自己的分支 | 都可以。个人偏好 `merge`，简单不出错 |
-| 提交历史乱了、想整理成一条线 | `rebase`（**只对还没被别人拉取过的分支用**） |
-| 分支已经被别人拉过（已开 PR 且有人看过） | **只能用 `merge`**，rebase 会让人无法同步 |
-
-## 7. 禁止事项
-
-| ❌ 禁止 | 为什么 | 正确做法 |
-| --- | --- | --- |
-| 直接 push 到 `master` / `develop` | 绕过评审与 CI | 开 PR |
-| `git push -f` 到共享分支 | 会抹掉别人已拉取的提交 | 用 `git revert` 产生"反向提交" |
-| 提交 `.env`、密钥、证书 | 安全事故，且历史里删不干净 | 用环境变量，参考 `.env.example` |
-| 提交大文件（数据集、日志、镜像） | 仓库膨胀 | 原始数据放 `data/raw/`（已 gitignore）或 OBS |
-| 一次提交混入多个不相关改动 | 无法评审、无法回滚 | 拆成多次提交 |
-| 提交半个功能（编译不过） | 阻塞别人 | 至少保证本地能构建、测试能跑 |
-| 把 `feature` 分支长期不合并（> 1 周） | 冲突雪崩 | 小步提交，尽快合并 |
-| **独立产出期查看或引用对方组产出** | 破坏双组对照的有效性，等于白做两遍 | 独立完成后再对照（见 [00 篇 §7](./00-课程分组与双小组合并机制.md)） |
-| 跳过 `integration/*` 直接把两组内容合进 `develop` | 绕过整合与复核 | 合并一律走 `integration/*` → 合并 PR |
-
-## 8. 要撤销怎么办
-
-| 情况 | 做法 |
-| --- | --- |
-| 还没 commit，想丢掉改动 | `git restore <文件>` |
-| 刚 commit 还没 push | `git commit --amend` 修改信息或补文件 |
-| 已经 push，想撤销某次提交 | `git revert <commit>` 后正常推送（**不要 force push**） |
-| 想临时存放未完成改动 | `git stash` / `git stash pop` |
-| 误提交了密钥 | **立刻**改掉密钥、通知全队、走安全流程，不要只 revert 了事 |
-
-## 9. SPEC ↔ 代码 ↔ 提交的对应关系
-
-任务书要求"可追溯"，所以：
-
-1. 提交信息里的 scope 要能对上模块；
-2. PR 描述里**必须**写清楚对应的 SPEC 编号（如 `SPEC-ETL-002`）；
-3. 行为改变时，同一 PR 里要更新 SPEC 与 `specs/README.md` 的对应关系表。
-
-不清楚编号规则见 [`../../specs/README.md`](../../specs/README.md)。
+| 2026-10-09 | 统一默认分支、阶段基线、英文分支名、综合稿流程与冻结保留规则 |

@@ -1,5 +1,7 @@
 # services/ — Java 业务服务（Maven 多模块）
 
+> 以下为目标规划，当前尚无 POM/mvnw 或业务实现；ArchUnit 与部署入口待落地。先读本目录 AGENTS 与根现状导航。
+
 | 模块 | 职责 | 依赖的存储 |
 | --- | --- | --- |
 | `commons/` | 共享内核：统一响应、异常体系、TraceId、审计、工具类 | — |
@@ -32,4 +34,4 @@ api  →  application  →  domain  ←  infrastructure
 
 ## 部署节奏
 
-一期按 [ADR-003](../../docs/01-项目框架与架构设计.md#adr-003-服务划分粒度逻辑微服务--渐进拆分) 部署为 `asp-gateway` + `asp-core`（上述业务模块聚合）两个进程；二期按模块边界零改动拆分为独立 Deployment。
+一期按 [ADR-003](../docs/01-项目框架与架构设计.md#adr-003-服务划分粒度逻辑微服务--渐进拆分) 计划部署为 `asp-gateway` + `asp-core`（上述业务模块聚合）两个进程；二期按模块边界拆分为独立 Deployment。
