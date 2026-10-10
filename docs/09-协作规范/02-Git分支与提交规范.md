@@ -30,6 +30,48 @@ flowchart LR
 
 master 是可发布分支，develop 是集成/默认分支；不另建 main。平台保护设置由有权限的维护者确认：禁止直推 master/develop、要求非作者评审、相关检查通过。文档约定不等于平台已配置保护。
 
+## 2.5 仓库角色与远程命名
+
+GitHub 是本项目的**主仓库**，华为云 CodeArts Repo 是**备份仓库**。所有分支创建、
+拉取、PR、评审和合并均以 GitHub 为准；华为云只接收主仓库已合并提交的镜像备份。
+
+成员本地远程统一命名如下：
+
+| 远程名 | 用途 | 是否作为日常拉取来源 |
+| --- | --- | --- |
+| `origin` | GitHub 主仓库 | 是 |
+| `backup` | 华为云备份仓库 | 否 |
+
+首次配置或修正已有克隆：
+
+```bash
+git remote set-url origin https://github.com/by-be-young/academic-sharing-platform.git
+git remote add backup https://codehub.devcloud.cn-north-4.huaweicloud.com/446c65e5a6a54b93a6291cb358157f1c/academic-sharing-platform.git
+git fetch origin --prune
+git branch --set-upstream-to=origin/develop develop
+```
+
+如果本地已有名为 `github` 的 GitHub 远程，应将它改名为 `origin`；如果已有名为
+`origin` 的华为云远程，应将它改名为 `backup`，不要保留含义相反的远程名。
+
+日常只使用主仓库：
+
+```bash
+git fetch origin
+git pull --ff-only
+git push -u origin <个人或阶段分支>
+```
+
+整合人完成 GitHub 合并后，再把相同分支同步到华为云：
+
+```bash
+git fetch origin
+git push backup <已在 GitHub 合并的分支>
+```
+
+同步后用 `git ls-remote origin` 与 `git ls-remote backup` 核对对应分支的提交号。
+禁止在两个仓库分别开发或分别合并，禁止用备份仓库的提交覆盖 GitHub 主仓库。
+
 ## 2. 阶段启动与独立期
 
 组长从同一个已确认提交创建两组阶段分支，任务卡记录完整提交号。阶段/分支名使用小写英文与连字符，如 architecture-design；命令不混用中文分支名。

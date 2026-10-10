@@ -25,6 +25,27 @@ npm run dev
 `npm run check:docs`、`npm run test:docs`。
 当前 make 全栈/迁移/测试命令缺配套工程，不作为新人前置步骤。
 
+## 仓库与远程同步
+
+**GitHub 是主仓库，华为云 CodeArts Repo 是备份仓库。** 本地克隆后，默认
+`origin` 应指向 GitHub；华为云使用单独的 `backup` 远程。日常开发、拉取、分支
+与 PR 均以 GitHub 为准：
+
+```bash
+git fetch origin
+git pull --ff-only
+git push origin <branch>
+```
+
+阶段性合并到 GitHub 后，由整合人将同一提交同步到华为云备份：
+
+```bash
+git push backup <branch>
+```
+
+同步后应核对两个远程的提交号；备份仓库不得反向作为日常拉取来源，也不得在两个
+仓库分别产生不同历史。
+
 ## 十人双组协作
 
 团队为 **A 组 4 人 + B 组 6 人**；岗位已由组长安排，[岗位说明](docs/10-过程记录/分组名单.md)的姓名栏留空，由组长后续填写。
