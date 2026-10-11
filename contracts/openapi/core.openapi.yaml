@@ -1,0 +1,30 @@
+openapi: 3.1.0
+info:
+  title: SCHOLARIS Core Connectivity
+  version: 0.1.0
+  description: 用户授权的非业务 HTTP 连通性探针；不代表存储、鉴权或业务服务就绪。
+paths:
+  /ping:
+    get:
+      operationId: ping
+      summary: 检查后端 HTTP 连通性
+      responses:
+        '200':
+          description: HTTP 服务可达
+          content:
+            text/plain:
+              schema:
+                type: string
+                const: pong
+  /api/v1/ping:
+    get:
+      operationId: pingViaApi
+      summary: 使用 API 前缀检查连通性
+      responses:
+        '200':
+          description: HTTP 服务可达
+          content:
+            text/plain:
+              schema:
+                type: string
+                const: pong
