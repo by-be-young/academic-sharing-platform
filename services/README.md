@@ -1,6 +1,15 @@
 # services/ — Java 业务服务（Maven 多模块）
 
-> 以下为目标规划，当前尚无 POM/mvnw 或业务实现；ArchUnit 与部署入口待落地。先读本目录 AGENTS 与根现状导航。
+> 当前已有 `asp-core` 最小启动工程，仅提供 HTTP ping；下表业务模块仍为规划。
+> ArchUnit、数据库与全栈部署入口待落地。先读本目录 AGENTS 与根现状导航。
+
+## 当前可运行入口
+
+需要 JDK 21。在仓库根执行 `cd services`，Windows 用 `./mvnw.cmd -pl asp-core spring-boot:run`，
+macOS/Linux 用 `sh mvnw -pl asp-core spring-boot:run`。默认端口 8080。
+访问 `http://localhost:8080/ping` 返回 `pong`。打包使用 `./mvnw.cmd verify`。
+详细说明与验证范围见 [asp-core/README.md](./asp-core/README.md)。
+Maven 聚合目前仅包含 asp-core；其他业务目录不参与构建，不提供数据库迁移或业务测试。
 
 | 模块 | 职责 | 依赖的存储 |
 | --- | --- | --- |

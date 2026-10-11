@@ -1,0 +1,44 @@
+# TASK-backend-001 · 后端连通性骨架
+
+> **版本** v1.0 | **日期** 2026-10-11 | **负责人** 待指派 | **评审状态** 待评审
+> **上游依据**：用户明确要求“帮我搭一下后端 能ping通就行 不涉及具体业务功能”。
+> **下游文档**：现状导航、后端 README、交接与 AI 日志。
+
+## 范围
+
+| 项 | 内容 |
+| --- | --- |
+| 状态 | 待评审；构建与 HTTP 验证通过，用户已授权提交并推送共同维护分支；发布以 Git 记录为准 |
+| 阶段 / 小组 | 工程基础 / 共同维护，不计 A/B 独立对照 |
+| 执行者 / 模块责任人 | Codex 受用户委托执行；人工模块责任人沿用团队安排，姓名留空 |
+| 发布分支 / 实现基线 | integration/backend-bootstrap / dd343eae4500237fe05412dc3c061e077fa495b1；不直推 develop/master，不合并 |
+| 独立对照项 / 冻结点 | 不适用；本次仅共同工程骨架，无 A/B 冻结 |
+| 范围 | services 启动与构建；非业务 ping 契约；根/现状入口；任务、提示词、评估与日志 |
+| 提示词 | PRM-CODEGEN-006，先登记再实现 |
+| SPEC / 人工检查点 | 不涉及核心业务 SPEC、业务规则、DDL 或权限决策；用户已授权非业务搭建，成果仍待人工 PR 评审 |
+
+## 验收与验证
+
+- JDK 21 可通过 Maven Wrapper 构建可执行 JAR；不依赖数据库或其他中间件。
+- 实际启动后 GET /ping 与 /api/v1/ping 返回 HTTP 200、text/plain、pong。
+- 未定义路径返回 404，不引入业务功能。
+- 文档检查与 diff --check 通过；不报告业务覆盖率。
+
+实际验证：在 services 执行 `./mvnw.cmd -B -ntp verify`，两个 reactor 项均 SUCCESS。
+启动 `asp-core/target/asp-core-0.1.0-SNAPSHOT.jar` 后，两个 ping 路径均为 200、text/plain;charset=UTF-8、pong；
+`/not-a-route` 为 404。未运行 Docker、前端代理、macOS/Linux 或业务测试。
+首次 Maven 缓存写入及首次 Java 回环连接受沙箱限制，获工具批准后在沙箱外成功执行，无需改业务代码。
+
+## 改动与接续
+
+工程：services/pom.xml、services/asp-core、services/mvnw*、services/.mvn/wrapper。
+接口：contracts/openapi/core.openapi.yaml。
+同步服务/契约入口、README、现状导航、任务索引、提示词清单与执行记录。
+最终验证与接续见[交接单](../交接/TASK-backend-001-20261011-交接.md)。
+
+## 同任务后续复测
+
+新增改动范围：.gitignore 的 services/.run/ 忽略规则与后端 README 的运行说明。
+PowerShell 实测发现运行日志占用构建目录；核对并停止旧实例，clean verify 通过，运行日志迁至 .run 后恢复 8080。
+JAR 和 Maven Wrapper 启动方式各 4 项 HTTP 检查，8/8 通过；18080 临时实例已停止，无应用逻辑修改。
+实际进程、命令与限制见交接的复测段；状态仍为待评审、未提交/推送。
