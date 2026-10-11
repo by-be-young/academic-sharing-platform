@@ -16,15 +16,15 @@
 ## 2. 项目与目录
 
 **格物志 SCHOLARIS**：采集学术成果 → 清洗/去重/消歧 → 入库/检索 → 学者门户/认领 → 统计。
-单仓多模块：Vue + TypeScript 前端、Java 业务服务、Python 数据面；目前仅门户首页与 UI 令牌可运行。
+单仓多模块：Vue + TypeScript 前端、Java 业务服务、Python 数据面；目前门户首页、UI 令牌与 Java ping 骨架可运行。
 
 | 路径 | 职责 |
 | --- | --- |
 | `apps/` | npm workspaces；现有 web、packages/ui-tokens，其他子包为规划 |
-| `services/` | Java 服务规划，尚无 Maven 工程 |
+| `services/` | Maven 工程仅含 asp-core ping 骨架，业务服务待实现 |
 | `data-plane/` | 采集/ETL/分析规划，尚无 Python 工程 |
 | `specs/` | 行为规范与规范—代码—测试索引；核心 SPEC 尚待编写 |
-| `contracts/` | 跨端接口、事件与 Schema；契约尚待编写 |
+| `contracts/` | 已有非业务 ping 契约；业务接口、事件与 Schema 待编写 |
 | `docs/09-协作规范/` | 人与 Agent 共用的协作流程 |
 | `docs/10-过程记录/` | 任务、交接、双组原始成果、差异/纪要/合并记录、AI 日志 |
 | `prompts/` | 提示词资产清单与真实评估 |
@@ -66,6 +66,10 @@ npm run check:docs
 ```
 
 `make` 的后端、数据面、部署和全量测试目标尚未落地，不能写成已跑通。按任务选择真实存在的验证命令，未运行项注明原因。
+
+Java ping 骨架需要 JDK 21。在 `services` 执行 `./mvnw.cmd -pl asp-core spring-boot:run`（Windows）
+或 `sh mvnw -pl asp-core spring-boot:run`（macOS/Linux）；构建用 Wrapper 的 `verify`。
+当前没有业务测试；数据库迁移、网关和全栈命令仍待落地。详见 services/asp-core/README.md。
 
 ## 6. 十人双组协作
 

@@ -18,6 +18,7 @@ apps/**/playwright-report/
 apps/**/test-results/
 
 # ---------- Java ----------
+services/.run/
 target/
 *.class
 *.jar

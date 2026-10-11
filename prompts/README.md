@@ -11,7 +11,7 @@
 | 目录 | 用途 | 文件数 |
 | --- | --- | --- |
 | [`analysis/`](./analysis/) | 需求解析、架构分析、差异对照 | 5 |
-| [`codegen/`](./codegen/) | 骨架生成、实体映射、前端页面、脚本 | 5 |
+| [`codegen/`](./codegen/) | 骨架生成、实体映射、前端页面、脚本 | 6 |
 | [`review/`](./review/) | 代码审查（AI Gold Zone）、安全与性能 | 1 |
 | [`test/`](./test/) | 单测生成、边界用例补齐、数据质量校验 | 2 |
 | [`_evaluation/`](./_evaluation/) | 效果评估流水（只追加不回改） | 1 |
@@ -68,6 +68,7 @@ notes: 已知失效模式与规避方式（首次评估后必填）
 | [`PRM-CODEGEN-003`](./codegen/PRM-CODEGEN-003-前端页面与设计令牌.md) | 前端页面、组件与设计令牌 | 1.0.0 | **3 / 5** | 11 处 | 待指派 |
 | [`PRM-CODEGEN-004`](./codegen/PRM-CODEGEN-004-主题切换圆环动画.md) | 主题切换圆环揭示动画（View Transitions） | 1.0.0 | **4 / 5** | 1 处 | 待指派 |
 | [`PRM-CODEGEN-005`](./codegen/PRM-CODEGEN-005-卡片米字格纹理.md) | 卡片米字格纹理与设计文档同步 | 1.0.0 | 待评估 | — | 待指派 |
+| [`PRM-CODEGEN-006`](./codegen/PRM-CODEGEN-006-后端连通性骨架.md) | Java 后端启动与 ping 连通性 | 1.0.0 | 构建/HTTP/文档验证通过；评分待人工评审 | 待人工评审 | 待指派 |
 | [`PRM-REVIEW-001`](./review/PRM-REVIEW-001-代码审查GoldZone.md) | 代码审查（仅 AI 能力区内的问题） | 1.0.0 | 待评估 | — | 待指派 |
 | [`PRM-TEST-001`](./test/PRM-TEST-001-依据验收标准生成单测.md) | 验收标准 → 失败优先的单元测试 | 1.0.0 | 待评估 | — | 待指派 |
 | [`PRM-TEST-002`](./test/PRM-TEST-002-覆盖率缺口补齐.md) | 覆盖率报告 → 补测清单与用例 | 1.0.0 | 待评估 | — | 待指派 |

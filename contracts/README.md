@@ -18,6 +18,9 @@
 
 ## 计划清单
 
+已实现的非业务连通性探针见 [core.openapi.yaml](./openapi/core.openapi.yaml)，仅确认 HTTP 服务可达。
+以下业务契约仍待编写与负责人评审。
+
 | 契约文件 | 对应服务 | 状态 |
 | --- | --- | --- |
 | `openapi/auth.openapi.yaml` | auth-service | 待编写 |
