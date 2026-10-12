@@ -21,8 +21,8 @@
 
 | 编号 | 名称 | 所属域 | 状态 | 覆盖模块 | 关联测试 |
 | --- | --- | --- | --- | --- | --- |
-| SPEC-ETL-001 | [数据清洗与字段归一规则](./etl/SPEC-ETL-001-数据清洗与字段归一规则.md) | etl | 草稿 v0.1（第一次评审已修订，待复核） | `data-plane/etl/clean` | `tests/unit/etl/test_clean.py` |
-| SPEC-ETL-002 | [去重与学者消歧算法](./etl/SPEC-ETL-002-去重与学者消歧算法.md) | etl | 草稿 v0.1（第一次评审已修订，待复核） | `data-plane/etl/dedup`, `disambig` | `tests/unit/etl/test_dedup.py` |
+| SPEC-ETL-001 | [数据清洗与字段归一规则](./etl/SPEC-ETL-001-数据清洗与字段归一规则.md) | etl | **已生效 v0.1** | `data-plane/etl/clean` | `tests/unit/etl/test_clean.py` |
+| SPEC-ETL-002 | [去重与学者消歧算法](./etl/SPEC-ETL-002-去重与学者消歧算法.md) | etl | **已生效 v0.1** | `data-plane/etl/dedup`, `disambig` | `tests/unit/etl/test_dedup.py` |
 | SPEC-ETL-003 | 增量更新与变更检测 | etl | 待编写 | `data-plane/etl` | `tests/unit/etl/test_incremental.py` |
 | SPEC-COLL-001 | 数据源接入与合规准入 | collector | 待编写 | `data-plane/collector/sources` | `tests/unit/collector/test_source_registry.py` |
 | SPEC-COLL-002 | 采集任务状态机与限速重试 | collector | 待编写 | `data-plane/collector/scheduler` | `tests/unit/collector/test_state_machine.py` |
@@ -34,14 +34,14 @@
 
 ## 规范—代码—测试对应关系表
 
-SPEC-SRCH-002 已 **v0.1 生效**（组长终审）；SPEC-ETL-001/002 为 **v0.1 草稿（第一次评审已修订，待复核）**；其余对应关系均为规划。未生效或未实现条目不能作已完成证据；代码与测试均未实现，覆盖率待实际报告回填。
+SPEC-ETL-001/002、SPEC-SRCH-002 均已 **v0.1 生效**（组长终审；SRCH-002 另含配置入口与三道防线）；其余对应关系均为规划。未实现条目不能作已完成证据；代码与测试均未实现，覆盖率待实际报告回填。
 
 > 每次提交前更新本表；PR 描述必须引用对应 SPEC 编号。
 
 | SPEC 编号 | 规范版本 | 代码路径 | 测试路径 | 覆盖率 | 最后校验 |
 | --- | --- | --- | --- | --- | --- |
-| SPEC-ETL-001 | v0.1（草稿） | `data-plane/etl/clean/**`（规划，未实现） | `tests/unit/etl/test_clean.py`（规划，未实现） | 待测（未实现） | 2026-10-12 仅文档门禁（含第一次评审修订） |
-| SPEC-ETL-002 | v0.1（草稿） | `data-plane/etl/dedup/**`、`data-plane/etl/disambig/**`（规划，未实现） | `tests/unit/etl/test_dedup.py`（规划，未实现） | 待测（未实现） | 2026-10-12 仅文档门禁（含第一次评审修订） |
+| SPEC-ETL-001 | v0.1（已生效） | `data-plane/etl/clean/**`（规划，未实现） | `tests/unit/etl/test_clean.py`（规划，未实现） | 待测（未实现） | 2026-10-12 终审通过（仅文档门禁） |
+| SPEC-ETL-002 | v0.1（已生效） | `data-plane/etl/dedup/**`、`data-plane/etl/disambig/**`（规划，未实现） | `tests/unit/etl/test_dedup.py`（规划，未实现） | 待测（未实现） | 2026-10-12 终审通过（仅文档门禁） |
 | SPEC-SRCH-002 | v0.1（已生效） | `services/search-service/**`（规划，未实现） | `tests/unit/search/test_rank.py`（规划，未实现） | 待测（未实现） | 2026-10-12 终审通过（仅文档门禁） |
 | SPEC-STAT-001 | 待编写 | `data-plane/analytics/**`（规划） | `tests/unit/stats/test_metrics.py`（规划） | 待测 | 未校验 |
 
