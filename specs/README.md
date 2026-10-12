@@ -27,14 +27,14 @@
 | SPEC-COLL-001 | 数据源接入与合规准入 | collector | 待编写 | `data-plane/collector/sources` | `tests/unit/collector/test_source_registry.py` |
 | SPEC-COLL-002 | 采集任务状态机与限速重试 | collector | 待编写 | `data-plane/collector/scheduler` | `tests/unit/collector/test_state_machine.py` |
 | SPEC-SRCH-001 | ES 索引映射与分词策略 | search | 待编写 | `data-plane/etl/index` | 契约测试 |
-| SPEC-SRCH-002 | [检索排序与分面规则](./search/SPEC-SRCH-002-检索排序与分面规则.md) | search | 草稿 v0.1（第一次评审已修订，待复核） | `services/search-service` | `tests/unit/search/test_rank.py` |
+| SPEC-SRCH-002 | [检索排序与分面规则](./search/SPEC-SRCH-002-检索排序与分面规则.md) | search | **已生效 v0.1** | `services/search-service` | `tests/unit/search/test_rank.py` |
 | SPEC-PORT-001 | 门户认领与审核流程 | portal | 待编写 | `services/scholar-service` | `tests/unit/scholar/test_claim.py` |
 | SPEC-STAT-001 | 统计指标口径与共现网络 | stats | 待编写 | `data-plane/analytics` | `tests/unit/stats/test_metrics.py` |
 | SPEC-SEC-001 | 认证鉴权与权限模型 | security | 待编写 | `services/auth-service`, `services/gateway` | 集成测试 |
 
 ## 规范—代码—测试对应关系表
 
-当前除 SPEC-ETL-001/002、SPEC-SRCH-002 已有 **v0.1 草稿（第一次评审已修订，待复核）** 外，其余对应关系均为规划；草稿尚未经复核生效，**不具生效版本**，表中覆盖率/验证不能作已完成证据。代码与测试均未实现，覆盖率待实际报告回填。
+SPEC-SRCH-002 已 **v0.1 生效**（组长终审）；SPEC-ETL-001/002 为 **v0.1 草稿（第一次评审已修订，待复核）**；其余对应关系均为规划。未生效或未实现条目不能作已完成证据；代码与测试均未实现，覆盖率待实际报告回填。
 
 > 每次提交前更新本表；PR 描述必须引用对应 SPEC 编号。
 
@@ -42,7 +42,7 @@
 | --- | --- | --- | --- | --- | --- |
 | SPEC-ETL-001 | v0.1（草稿） | `data-plane/etl/clean/**`（规划，未实现） | `tests/unit/etl/test_clean.py`（规划，未实现） | 待测（未实现） | 2026-10-12 仅文档门禁（含第一次评审修订） |
 | SPEC-ETL-002 | v0.1（草稿） | `data-plane/etl/dedup/**`、`data-plane/etl/disambig/**`（规划，未实现） | `tests/unit/etl/test_dedup.py`（规划，未实现） | 待测（未实现） | 2026-10-12 仅文档门禁（含第一次评审修订） |
-| SPEC-SRCH-002 | v0.1（草稿） | `services/search-service/**`（规划，未实现） | `tests/unit/search/test_rank.py`（规划，未实现） | 待测（未实现） | 2026-10-12 仅文档门禁（含第一次评审修订） |
+| SPEC-SRCH-002 | v0.1（已生效） | `services/search-service/**`（规划，未实现） | `tests/unit/search/test_rank.py`（规划，未实现） | 待测（未实现） | 2026-10-12 终审通过（仅文档门禁） |
 | SPEC-STAT-001 | 待编写 | `data-plane/analytics/**`（规划） | `tests/unit/stats/test_metrics.py`（规划） | 待测 | 未校验 |
 
 ## 评审规则
