@@ -24,17 +24,17 @@
 | SPEC-ETL-001 | [数据清洗与字段归一规则](./etl/SPEC-ETL-001-数据清洗与字段归一规则.md) | etl | **已生效 v0.1** | `data-plane/etl/clean` | `tests/unit/etl/test_clean.py` |
 | SPEC-ETL-002 | [去重与学者消歧算法](./etl/SPEC-ETL-002-去重与学者消歧算法.md) | etl | **已生效 v0.1** | `data-plane/etl/dedup`, `disambig` | `tests/unit/etl/test_dedup.py` |
 | SPEC-ETL-003 | 增量更新与变更检测 | etl | 待编写 | `data-plane/etl` | `tests/unit/etl/test_incremental.py` |
-| SPEC-COLL-001 | [数据源接入与合规准入](./collector/SPEC-COLL-001-数据源接入与合规准入.md) | collector | 草稿 v0.1（待评审） | `data-plane/collector/sources` | `tests/unit/collector/test_source_registry.py` |
-| SPEC-COLL-002 | [采集任务状态机与限速重试](./collector/SPEC-COLL-002-采集任务状态机与限速重试.md) | collector | 草稿 v0.1（待评审） | `data-plane/collector/scheduler` | `tests/unit/collector/test_state_machine.py` |
+| SPEC-COLL-001 | [数据源接入与合规准入](./collector/SPEC-COLL-001-数据源接入与合规准入.md) | collector | **已生效 v0.1** | `data-plane/collector/sources` | `tests/unit/collector/test_source_registry.py` |
+| SPEC-COLL-002 | [采集任务状态机与限速重试](./collector/SPEC-COLL-002-采集任务状态机与限速重试.md) | collector | **已生效 v0.1** | `data-plane/collector/scheduler` | `tests/unit/collector/test_state_machine.py` |
 | SPEC-SRCH-001 | ES 索引映射与分词策略 | search | 待编写 | `data-plane/etl/index` | 契约测试 |
 | SPEC-SRCH-002 | [检索排序与分面规则](./search/SPEC-SRCH-002-检索排序与分面规则.md) | search | **已生效 v0.1** | `services/search-service` | `tests/unit/search/test_rank.py` |
-| SPEC-PORT-001 | [门户认领与审核流程](./portal/SPEC-PORT-001-门户认领与审核流程.md) | portal | 草稿 v0.1（待评审，本次仅状态机与审核流程） | `services/scholar-service` | `tests/unit/scholar/test_claim.py` |
+| SPEC-PORT-001 | [门户认领与审核流程](./portal/SPEC-PORT-001-门户认领与审核流程.md) | portal | **已生效 v0.1**（本次含状态机与审核流程；门户展示与成果维护待追加） | `services/scholar-service` | `tests/unit/scholar/test_claim.py` |
 | SPEC-STAT-001 | 统计指标口径与共现网络 | stats | 待编写 | `data-plane/analytics` | `tests/unit/stats/test_metrics.py` |
 | SPEC-SEC-001 | 认证鉴权与权限模型 | security | 待编写 | `services/auth-service`, `services/gateway` | 集成测试 |
 
 ## 规范—代码—测试对应关系表
 
-SPEC-ETL-001/002、SPEC-SRCH-002 已 **v0.1 生效**（组长终审；SRCH-002 另含配置入口与三道防线）；SPEC-COLL-001/002、SPEC-PORT-001 为 **v0.1 草稿（待评审）**；其余对应关系均为规划。未生效或未实现条目不能作已完成证据；代码与测试均未实现，覆盖率待实际报告回填。
+SPEC-ETL-001/002、SPEC-SRCH-002 已 **v0.1 生效**（组长终审；SRCH-002 另含配置入口与三道防线）；SPEC-COLL-001/002、SPEC-PORT-001 经第一次评审后已 **v0.1 生效**；其余对应关系均为规划。未实现条目不能作已完成证据；代码与测试均未实现，覆盖率待实际报告回填。
 
 > 每次提交前更新本表；PR 描述必须引用对应 SPEC 编号。
 
@@ -43,9 +43,9 @@ SPEC-ETL-001/002、SPEC-SRCH-002 已 **v0.1 生效**（组长终审；SRCH-002 �
 | SPEC-ETL-001 | v0.1（已生效） | `data-plane/etl/clean/**`（规划，未实现） | `tests/unit/etl/test_clean.py`（规划，未实现） | 待测（未实现） | 2026-10-12 终审通过（仅文档门禁） |
 | SPEC-ETL-002 | v0.1（已生效） | `data-plane/etl/dedup/**`、`data-plane/etl/disambig/**`（规划，未实现） | `tests/unit/etl/test_dedup.py`（规划，未实现） | 待测（未实现） | 2026-10-12 终审通过（仅文档门禁） |
 | SPEC-SRCH-002 | v0.1（已生效） | `services/search-service/**`（规划，未实现） | `tests/unit/search/test_rank.py`（规划，未实现） | 待测（未实现） | 2026-10-12 终审通过（仅文档门禁） |
-| SPEC-COLL-001 | v0.1（草稿） | `data-plane/collector/sources/**`（规划，未实现） | `tests/unit/collector/test_source_registry.py`（规划，未实现） | 待测（未实现） | 2026-10-12 仅文档门禁 |
-| SPEC-COLL-002 | v0.1（草稿） | `data-plane/collector/scheduler/**`（规划，未实现） | `tests/unit/collector/test_state_machine.py`（规划，未实现） | 待测（未实现） | 2026-10-12 仅文档门禁 |
-| SPEC-PORT-001 | v0.1（草稿） | `services/scholar-service/**`（规划，未实现） | `tests/unit/scholar/test_claim.py`（规划，未实现） | 待测（未实现） | 2026-10-12 仅文档门禁 |
+| SPEC-COLL-001 | v0.1（已生效） | `data-plane/collector/sources/**`（规划，未实现） | `tests/unit/collector/test_source_registry.py`（规划，未实现） | 待测（未实现） | 2026-10-12 第一次评审通过（仅文档门禁） |
+| SPEC-COLL-002 | v0.1（已生效） | `data-plane/collector/scheduler/**`（规划，未实现） | `tests/unit/collector/test_state_machine.py`（规划，未实现） | 待测（未实现） | 2026-10-12 第一次评审通过（仅文档门禁） |
+| SPEC-PORT-001 | v0.1（已生效） | `services/scholar-service/**`（规划，未实现） | `tests/unit/scholar/test_claim.py`（规划，未实现） | 待测（未实现） | 2026-10-12 第一次评审通过（仅文档门禁） |
 | SPEC-STAT-001 | 待编写 | `data-plane/analytics/**`（规划） | `tests/unit/stats/test_metrics.py`（规划） | 待测 | 未校验 |
 
 ## 评审规则
