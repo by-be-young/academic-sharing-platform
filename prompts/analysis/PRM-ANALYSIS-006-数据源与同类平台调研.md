@@ -8,7 +8,7 @@ owner: 待指派
 created: "2026-10-11"
 lastEvaluated: "2026-10-13"
 effectScore: 4
-inputs: ["docs/01-需求调研/# 《学术成果分享平台》需求调研方案(1).md（§3.1/3.2/3.3/3.5.1/§5/§7）", "docs/00-任务书/任务书全文（PDF提取）.md（需求调研 → 2. 开展调研）", "docs/01-需求调研/问卷统计结果.md（第 3 题研究方向）", "根 AGENTS.md §8 红线", "数据源官方网站与接口文档（OpenAlex、DBLP、CNIPA、NSFC、国家科学技术奖、中国电子学会奖）与同类平台（百度学术、谷歌学术、微软学术、ResearchGate、ORCID）"]
+inputs: ["docs/01-需求调研/需求调研方案.md（§3.1/3.2/3.3/3.4.1/§5/§6）", "docs/00-任务书/任务书全文（PDF提取）.md（需求调研 → 2. 开展调研）", "docs/01-需求调研/问卷统计结果.md（第 3 题研究方向）", "根 AGENTS.md §8 红线", "数据源官方网站与接口文档（OpenAlex、DBLP、CNIPA、NSFC、国家科学技术奖、中国电子学会奖）与同类平台（百度学术、谷歌学术、微软学术、ResearchGate、ORCID）"]
 outputs: ["docs/01-需求调研/数据源调研记录表.md", "docs/01-需求调研/领域分类方案.md", "docs/01-需求调研/同类平台分析报告.md", "docs/01-需求调研/合规评估报告.md"]
 relatedSpec: "无（需求调研材料整理，不变更业务行为与接口）"
 notes: |

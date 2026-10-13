@@ -8,7 +8,7 @@ owner: 待指派
 created: "2026-10-11"
 lastEvaluated: "2026-10-13"
 effectScore: 3
-inputs: ["仓库外部的 other/ 目录：问卷结果截图 20 张（第 1～20 题，每题 1 张）", "docs/01-需求调研/# 《学术成果分享平台》需求调研方案(1).md", "docs/09-协作规范/06-文档编写规范.md"]
+inputs: ["仓库外部的 other/ 目录：问卷结果截图 20 张（第 1～20 题，每题 1 张）", "docs/01-需求调研/需求调研方案.md", "docs/09-协作规范/06-文档编写规范.md"]
 outputs: ["docs/01-需求调研/问卷统计结果.md", "docs/01-需求调研/需求调研报告.md", "docs/01-需求调研/assets/wordcloud-03.png", "docs/01-需求调研/assets/wordcloud-20.png"]
 relatedSpec: "无（需求调研材料整理，不变更业务行为与接口）"
 notes: |
