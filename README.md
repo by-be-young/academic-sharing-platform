@@ -91,5 +91,5 @@ data/        样本/种子；raw 原始数据不入库
 
 完整架构与 ADR 见[项目框架与架构设计](docs/01-项目框架与架构设计.md)。
 
-后端连通性启动见 [asp-core](services/asp-core/README.md)：JDK 21，在 `services` 运行
+后端连通性启动见 [asp-core](services/asp-core/README.md)：JDK 25，在 `services` 运行
 `./mvnw.cmd -pl asp-core spring-boot:run`，访问 `http://localhost:8080/ping`；无需数据库或其他中间件。

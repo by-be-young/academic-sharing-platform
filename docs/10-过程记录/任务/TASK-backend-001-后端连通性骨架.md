@@ -36,6 +36,13 @@
 同步服务/契约入口、README、现状导航、任务索引、提示词清单与执行记录。
 最终验证与接续见[交接单](../交接/TASK-backend-001-20261011-交接.md)。
 
+## 同任务后续：Java 运行时升级
+
+- 用户于 2026-10-13 授权将 Java runtime 升级到当前最新 LTS Java 25，并自动执行。
+- 改动范围：`services/pom.xml`、`services/asp-core/Dockerfile`、Java 服务入口文档、项目导航、脚本环境说明与提示词登记。
+- 保持 Spring Boot 3.x、Maven Wrapper 3.9.9、ping 契约和业务范围不变；为支持 Java 25 将 Spring Boot 3.3.13 升至兼容的 3.5.16。
+- Java 21 基线 `./mvnw.cmd -B -ntp clean test-compile` 已通过；Java 25 目标验证与最终结果记录在交接单。
+
 ## 同任务后续复测
 
 新增改动范围：.gitignore 的 services/.run/ 忽略规则与后端 README 的运行说明。

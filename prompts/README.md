@@ -74,6 +74,7 @@ notes: 已知失效模式与规避方式（首次评估后必填）
 | [`PRM-CODEGEN-004`](./codegen/PRM-CODEGEN-004-主题切换圆环动画.md) | 主题切换圆环揭示动画（View Transitions） | 1.0.0 | **4 / 5** | 1 处 | 待指派 |
 | [`PRM-CODEGEN-005`](./codegen/PRM-CODEGEN-005-卡片米字格纹理.md) | 卡片米字格纹理与设计文档同步 | 1.0.0 | 待评估 | — | 待指派 |
 | [`PRM-CODEGEN-006`](./codegen/PRM-CODEGEN-006-后端连通性骨架.md) | Java 后端启动与 ping 连通性 | 1.0.0 | 构建/HTTP/文档验证通过；评分待人工评审 | 待人工评审 | 待指派 |
+| [`PRM-CODEGEN-007`](./codegen/PRM-CODEGEN-007-Java运行时升级.md) | Java 运行时升级到最新 LTS 并同步构建/容器入口 | 1.0.0 | 机器验证进行中；评分待人工评审 | 待人工评审 | 待指派 |
 | [`PRM-REVIEW-001`](./review/PRM-REVIEW-001-代码审查GoldZone.md) | 代码审查（仅 AI 能力区内的问题） | 1.0.0 | 待评估 | — | 待指派 |
 | [`PRM-TEST-001`](./test/PRM-TEST-001-依据验收标准生成单测.md) | 验收标准 → 失败优先的单元测试 | 1.0.0 | 待评估 | — | 待指派 |
 | [`PRM-TEST-002`](./test/PRM-TEST-002-覆盖率缺口补齐.md) | 覆盖率报告 → 补测清单与用例 | 1.0.0 | 待评估 | — | 待指派 |

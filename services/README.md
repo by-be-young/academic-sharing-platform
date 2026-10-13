@@ -5,7 +5,7 @@
 
 ## 当前可运行入口
 
-需要 JDK 21。在仓库根执行 `cd services`，Windows 用 `./mvnw.cmd -pl asp-core spring-boot:run`，
+需要 JDK 25。在仓库根执行 `cd services`，Windows 用 `./mvnw.cmd -pl asp-core spring-boot:run`，
 macOS/Linux 用 `sh mvnw -pl asp-core spring-boot:run`。默认端口 8080。
 访问 `http://localhost:8080/ping` 返回 `pong`。打包使用 `./mvnw.cmd verify`。
 详细说明与验证范围见 [asp-core/README.md](./asp-core/README.md)。

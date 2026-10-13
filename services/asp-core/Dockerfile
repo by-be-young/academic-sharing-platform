@@ -1,4 +1,4 @@
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:25-jre
 WORKDIR /app
 COPY target/asp-core-0.1.0-SNAPSHOT.jar app.jar
 USER 10001:10001

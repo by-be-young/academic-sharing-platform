@@ -2,11 +2,11 @@
 
 当前仅提供技术探针，没有业务逻辑、数据库、认证、缓存或消息队列依赖。
 接口定义见 [core.openapi.yaml](../../contracts/openapi/core.openapi.yaml)。
-Spring Boot 固定为 3.3.13，沿用架构设计的 3.3.x 系列；Java 21，Maven Wrapper 固定构建工具版本。
+Spring Boot 固定为 3.5.16，沿用 Spring Boot 3.x 兼容线；Java 25，Maven Wrapper 固定构建工具版本。
 
 ## 启动与验证
 
-Windows PowerShell，在仓库根执行（需要 JDK 21；首次构建需要联网下载依赖）：
+Windows PowerShell，在仓库根执行（需要 JDK 25；首次构建需要联网下载依赖）：
 
 ```powershell
 cd services

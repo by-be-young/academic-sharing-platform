@@ -47,7 +47,7 @@ Node 版本要求 ≥ 20，见根目录 `.nvmrc`；版本不符时 `.npmrc` 的 
 
 | 脚本 | 用途 |
 | --- | --- |
-| `bootstrap.ps1` / `.sh` | 新成员环境初始化：检查 Git/Docker/JDK 21/Maven/Node/Python 版本，安装依赖 |
+| `bootstrap.ps1` / `.sh` | 新成员环境初始化：检查 Git/Docker/JDK 25/Maven/Node/Python 版本，安装依赖 |
 | `db-migrate.ps1` / `.sh` | 执行 Flyway 迁移并输出当前 schema 版本 |
 | `index-rebuild.ps1` / `.sh` | 零停机重建 ES 索引：建新索引 → 全量回填 → 别名原子切换 → 校验 |
 | `demo-reset.ps1` / `.sh` | 答辩演示前重置数据到已知状态（清库 → 迁移 → 种子 → 模拟数据 → 建索引） |
