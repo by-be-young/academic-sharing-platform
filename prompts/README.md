@@ -10,7 +10,7 @@
 
 | 目录 | 用途 | 文件数 |
 | --- | --- | --- |
-| [`analysis/`](./analysis/) | 需求解析、架构分析、差异对照 | 10 |
+| [`analysis/`](./analysis/) | 需求解析、架构分析、差异对照 | 11 |
 | [`codegen/`](./codegen/) | 骨架生成、实体映射、前端页面、脚本 | 6 |
 | [`review/`](./review/) | 代码审查（AI Gold Zone）、安全与性能 | 1 |
 | [`test/`](./test/) | 单测生成、边界用例补齐、数据质量校验 | 2 |
@@ -68,6 +68,7 @@ notes: 已知失效模式与规避方式（首次评估后必填）
 | [`PRM-ANALYSIS-008`](./analysis/PRM-ANALYSIS-008-华为云需求建模成果归档与发布.md) | 归档用户制作的四张 UML 图与华为云原生工程包并发布分支 | 1.0.0 | 文件完整性及文档门禁通过；评分待人工评审 | 待人工评审 | 待指派 |
 | [`PRM-ANALYSIS-009`](./analysis/PRM-ANALYSIS-009-依据项目文档编写IEEE需求规格说明书.md) | 项目文档 → IEEE 风格 SRS、验收与追溯 | 1.0.0 | 机器检查结果见评估流水；评分待人工评审 | 待人工评审 | 待指派 |
 | [`PRM-ANALYSIS-010`](./analysis/PRM-ANALYSIS-010-依据SRS与架构编写采集与认领SPEC.md) | 依据 SRS 与架构编写采集准入/任务状态机、门户认领审核 SPEC | 1.0.0 | 机器验证完成；评分待人工评审 | 待人工评审 | 待指派 |
+| [`PRM-ANALYSIS-011`](./analysis/PRM-ANALYSIS-011-依据学校模板整理提交Word文档.md) | 依据学校 Word 模板整理三份提交文档（调研报告/SRS/整合 SPEC） | 1.0.0 | 机器生成完成；评分待人工评审 | 待人工评审 | 待指派 |
 | [`PRM-CODEGEN-001`](./codegen/PRM-CODEGEN-001-依据SPEC生成服务骨架.md) | 依据 SPEC 生成 Java 服务分层骨架 | 1.0.0 | 待评估 | — | 待指派 |
 | [`PRM-CODEGEN-002`](./codegen/PRM-CODEGEN-002-数据字段映射与实体转换.md) | 表 / ES 字段 ↔ 实体 / DTO 映射 | 1.0.0 | 待评估 | — | 待指派 |
 | [`PRM-CODEGEN-003`](./codegen/PRM-CODEGEN-003-前端页面与设计令牌.md) | 前端页面、组件与设计令牌 | 1.0.0 | **3 / 5** | 11 处 | 待指派 |
