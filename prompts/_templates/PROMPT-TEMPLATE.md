@@ -84,5 +84,4 @@ baseline: <共同基线提交，未使用模板写不适用>
 | --- | --- | --- | --- | --- | --- | --- |
 | 待评估 | | | | | | |
 
-> 首次使用后立即记录实际执行数据；尚未人工评审时，人工一次通过率/修正量/评分写待评审。
-> 机器检查单独记录，不代替人工采纳。实际人工评估完成后同步 lastEvaluated/effectScore/notes。
+> 评估后记录验证结果与评分依据，同步 lastEvaluated/effectScore/notes；评分标准见 prompts/README.md §6.2。

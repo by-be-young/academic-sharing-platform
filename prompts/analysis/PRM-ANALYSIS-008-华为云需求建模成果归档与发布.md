@@ -12,7 +12,7 @@ inputs: ["用户在根目录提供的四张PNG与华为云工程ZIP", "AGENTS.md
 outputs: ["docs/02-需求建模/README.md", "docs/02-需求建模/figures", "docs/02-需求建模/sources", "任务与交接记录", "新分支提交"]
 relatedSpec: "无（仅归档人工绘图成果，不修改业务规则）"
 notes: |
-  图片与工程包由用户制作；归档不得改写文件内容，不把完整性检查写成人工评审或云端重导入成功。
+  图片与工程包由用户制作；归档不得改写文件内容，云端重导入需实际操作验证。
   本轮按规范化后的文档可复用性评分，依据见 prompts/_evaluation/提示词文档规范化与评审报告.md；不新增运行或人工统计。
 taskId: "TASK-modeling-002"
 group: "共同维护"

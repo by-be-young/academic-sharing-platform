@@ -32,7 +32,7 @@
 [过程模板](../10-过程记录/_templates/)、[PR 模板](../../.github/PULL_REQUEST_TEMPLATE.md)、
 [Issue 任务模板](../../.github/ISSUE_TEMPLATE/task.md)、[提示词模板](../../prompts/_templates/PROMPT-TEMPLATE.md)。
 在仓库根运行 `npm run check:docs`；检查脚本改动另跑 `npm run test:docs`。
-已实现的检查/测试与规划项以现状导航为准，不能把 AI 自检写成人工评审。
+已实现的检查/测试与规划项以现状导航为准。
 
 遇到冲突回到本表对应事实源；涉及新业务决策、算法取舍、数据口径、权限或合规需负责人确认，
 具体待确认项放任务卡，其他已授权工作可继续。
