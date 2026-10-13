@@ -31,6 +31,23 @@ check-docs.mjs 根据自身位置定位根目录，读取当前工作区 Git 跟
 GitHub 工作流 docs.yml 调用同样命令；当前课程 CodeArts 流水线需维护者接入，
 平台保护和 Required Check 也需有权限的人确认，仓库文件不代表它们已启用。
 
+### 提交文档生成（需 pandoc）
+
+在仓库根执行：
+
+```bash
+python scripts/build-submission-docs.py
+```
+
+把 `docs/` 下的 Markdown 事实源整理为 6 份 Word 提交稿（作业1 需求调研报告、作业2 SRS 与 SPEC 汇编、
+作业1/作业2 通用提交材料三件），样式套用 `docs/00-任务书/软件系统分析与设计-文档参考模板.docx`。
+脚本从自身位置定位仓库根，中间稿写入源文件同目录并在生成后删除；`.docx` 一律是**生成物**，
+改 Markdown 后重新运行即可。封面人员信息、目录域更新与打包命名仍需人工完成。
+
+两个已踩过的坑，改动前务必留意：正文分页符与目录域以 raw OpenXML 注入，输入方言必须支持
+`raw_attribute`（用 `gfm+raw_attribute`，`gfm` 不含该扩展，会把这段 XML 当普通文本写进 docx）；
+相对图片需显式 `--resource-path` 指向源目录，否则不会被嵌入文档。
+
 ### 前端
 
 前端不依赖本目录的脚本，直接在**仓库根目录**执行 npm 命令即可（npm workspaces）：
