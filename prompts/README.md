@@ -10,7 +10,7 @@
 
 | 目录 | 用途 | 文件数 |
 | --- | --- | --- |
-| [`analysis/`](./analysis/) | 需求解析、架构分析、差异对照 | 12 |
+| [`analysis/`](./analysis/) | 需求解析、架构分析、差异对照 | 14 |
 | [`codegen/`](./codegen/) | 骨架生成、实体映射、前端页面、脚本 | 6 |
 | [`review/`](./review/) | 代码审查（AI Gold Zone）、安全与性能 | 1 |
 | [`test/`](./test/) | 单测生成、边界用例补齐、数据质量校验 | 2 |
@@ -71,6 +71,7 @@ notes: 已知失效模式与规避方式（首次评估后必填）
 | [`PRM-ANALYSIS-011`](./analysis/PRM-ANALYSIS-011-依据学校模板整理提交Word文档.md) | 依据学校 Word 模板整理三份提交文档（调研报告/SRS/整合 SPEC） | 1.0.0 | 机器生成完成；评分待人工评审 | 待人工评审 | 待指派 |
 | [`PRM-ANALYSIS-012`](./analysis/PRM-ANALYSIS-012-整理通用提交材料与提交自查.md) | 依据《研讨要求》表3/附录C/附录D 整理通用提交材料（AI 使用声明、修改说明与版本记录表）与提交自查清单 | 1.0.0 | 机器生成完成；评分待人工评审 | 待人工评审 | 待指派 |
 | [`PRM-ANALYSIS-013`](./analysis/PRM-ANALYSIS-013-提交Word文档排版优化.md) | 对 6 份提交 Word 文档做排版优化（表格边框/单元格垂直居中、正文首行缩进、旧字体名与 Markdown 残留修复） | 1.0.0 | 机器验证完成（audit 0 错误 + PDF 视觉核对）；评分待人工评审 | 待人工评审 | 待指派 |
+| [`PRM-ANALYSIS-014`](./analysis/PRM-ANALYSIS-014-问卷新数据下游同步.md) | 73 份问卷统计与相关文档的事实性数据同步 | 1.0.0 | 文档检查通过；评分待人工评审 | 待人工评审 | 待指派 |
 | [`PRM-CODEGEN-001`](./codegen/PRM-CODEGEN-001-依据SPEC生成服务骨架.md) | 依据 SPEC 生成 Java 服务分层骨架 | 1.0.0 | 待评估 | — | 待指派 |
 | [`PRM-CODEGEN-002`](./codegen/PRM-CODEGEN-002-数据字段映射与实体转换.md) | 表 / ES 字段 ↔ 实体 / DTO 映射 | 1.0.0 | 待评估 | — | 待指派 |
 | [`PRM-CODEGEN-003`](./codegen/PRM-CODEGEN-003-前端页面与设计令牌.md) | 前端页面、组件与设计令牌 | 1.0.0 | **3 / 5** | 11 处 | 待指派 |
