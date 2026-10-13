@@ -1,26 +1,32 @@
 ---
 id: PRM-CODEGEN-001
 category: codegen
-purpose: 依据 SPEC 生成 Java 服务的三层骨架（api / application / domain / infrastructure）
-version: 1.0.0
-model: 强代码模型（Claude Sonnet 4 / GPT-5 级）
+purpose: "依据已评审 SPEC 与契约生成 api/application/domain/infrastructure 四层 Java 骨架"
+version: "1.0.0"
+model: "不适用（尚未使用，执行时登记实际模型）"
 owner: 待指派
-created: 2026-09-30
-lastEvaluated: 待评估
-effectScore: 待评估
-inputs: [specs/<域>/SPEC-xxx.md, docs/01 §5.3 骨架约定, 同模块既有代码]
-outputs: [Java 类骨架, 单元测试占位]
-relatedSpec: specs/<域>/SPEC-xxx.md
+created: "2026-09-30"
+lastEvaluated: "2026-10-13"
+effectScore: 4
+inputs: ["specs/<域>/SPEC-xxx.md", "docs/01 §5.3 骨架约定", "同模块既有代码"]
+outputs: ["Java 类骨架", "单元测试占位"]
+relatedSpec: "specs/<域>/SPEC-xxx.md"
 notes: |
   待首次评估。已知高风险：容易在 domain 层引入 Spring/JPA 注解（违反 ArchUnit 规则）。
-  生成后必须立即跑 make lint（含 ArchUnit）。
+  编译使用实际 Maven Wrapper；ArchUnit/make lint 未接入时明确缺项。
+  本轮按规范化后的文档可复用性评分，依据见 prompts/_evaluation/提示词文档规范化与评审报告.md；不新增运行或人工统计。
+taskId: "不适用（尚未使用的共享模板）"
+group: "共享模板"
+stage: "不适用（尚未使用）"
+baseline: "不适用（尚未使用）"
 ---
 
 # 依据 SPEC 生成服务骨架
 
-> **版本** v1.0　|　**日期** 2026-09-30　|　**负责人** 待指派　|　**评审状态** 待评审
+> **版本** v1.0　|　**日期** 2026-09-30　|　**负责人** 待指派 |　**评审状态** 已通过
 > **上游依据**：`specs/<域>/SPEC-xxx.md`、`docs/01-项目框架与架构设计.md` §5.3
 > **下游文档**：`prompts/README.md` 资产清单
+> 本轮文档规范化与评分已初步验收通过（2026-10-13）；实测与业务决策的缺项按评审报告继续补齐。
 
 ## 1. 使用场景
 
@@ -41,7 +47,7 @@ notes: |
 ## 3. 提示词正文
 
 ```text
-你是 Java 21 + Spring Boot 3.3 后端工程师，按本项目既有分层生成骨架代码。
+你是 Java 21 + 项目 POM 指定的 Spring Boot 版本 后端工程师，按本项目既有分层生成骨架代码。
 
 【必读文件】
 - <SPEC 路径>            ← 行为依据，SPEC 优先于任何既有代码
@@ -61,7 +67,7 @@ notes: |
    并在注释里标注对应 SPEC 小节号——**不要替我实现业务逻辑**；
 5. 类名、包名、异常码严格按 §5.5 命名规范，不许自创后缀；
 6. 强类型：泛型写全，不用原始类型，不用 `Map<String,Object>` 兜底；
-7. 每个 public 方法都要有 Javadoc，写明对应 SPEC 小节。
+7. 保留有效中文注释；核心类和关键方法说明职责与 SPEC 依据，不逐行解释显而易见的代码。
 
 【输出格式】
 1. 先输出「改动文件清单」表：路径 | 类型（新增/修改） | 一句话说明；
@@ -75,14 +81,9 @@ notes: |
 
 ## 4. 输出格式要求
 
-代码落在 `services/<模块>/src/main/java/...`。生成后必须：
+代码落在当前任务明确的 `services/<模块>/src/main/java/`；按实际 Maven 模块配置编译。当前可用命令为在 `services` 执行 `./mvnw.cmd verify`（Windows）或 `sh mvnw verify`。
 
-```bash
-make lint    # 含 Checkstyle + ArchUnit，验证分层未被破坏
-npm run typecheck
-```
-
-并登记 AI 使用日志。
+Checkstyle/ArchUnit 及 `make lint` 尚未落地，不能写成当前已可运行。先核对构建依赖，能运行时再记录真实结果；前端未改动不运行 typecheck。
 
 ## 5. 人工检查点
 
@@ -96,9 +97,9 @@ npm run typecheck
 
 | 失效模式 | 表现 | 规避方式 |
 | --- | --- | --- |
-| **越界依赖** | domain 里 import Spring/JPA | 生成后必跑 ArchUnit |
+| **越界依赖** | domain 里 import Spring/JPA | 按实际依赖核对包方向；ArchUnit 未接入时明确缺项 |
 | **顺手实现业务逻辑** | 方法体里塞进了自己的猜测 | 提示词要求只留 TODO 桩 |
-| **字段幻觉** | 编造 SPEC 里没有的字段或方法 | 只注入部分 SPEC，不注入 Schema 以外的内容 |
+| **字段幻觉** | 编造 SPEC 里没有的字段或方法 | 注入相关 SPEC 与契约，缺字段只报告，不推测 |
 | **过度设计** | 无端引入 Factory/Strategy | 明写"不新增抽象层" |
 
 > 首次评估后回填实测数据，目标：一次通过率 ≥ 70%、人工修正量 ≤ 5 处。
@@ -110,3 +111,11 @@ npm run typecheck
 | 待评估 | 首个 Java 服务模块编码开始后即刻评估 | | | | | |
 
 > 首次评估时机：`gateway` 或 `output` 服务骨架生成完成后当天。评估后把数据同步到 [`../_evaluation/效果评估记录.md`](../_evaluation/效果评估记录.md)。
+
+### 本轮评审
+
+| 评估日期 | 使用场景 | 一次通过率 | 人工修正量 | 返工轮次 | effectScore | 结论 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2026-10-13 | 模板规范化与复用性评审 | 未重新实测 | 未统计 | 未统计 | 4 | 按真实 SPEC、契约和 Maven 模块生成骨架；未使用，不据文档评分声明运行效果。 |
+
+评分依据与验收清单见[评审报告](../_evaluation/提示词文档规范化与评审报告.md)。历史统计保持原值，本轮不推算一次通过率、人工修正量或业务覆盖率。

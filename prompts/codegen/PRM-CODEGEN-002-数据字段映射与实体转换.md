@@ -1,26 +1,32 @@
 ---
 id: PRM-CODEGEN-002
 category: codegen
-purpose: 在数据库表 / ES Mapping / 领域实体 / DTO / 契约 Schema 之间建立字段映射，并生成转换代码
-version: 1.0.0
-model: 强代码模型（Claude Sonnet 4 / GPT-5 级）
+purpose: "在数据库表 / ES Mapping / 领域实体 / DTO / 契约 Schema 之间建立字段映射，并生成转换代码"
+version: "1.0.0"
+model: "不适用（尚未使用，执行时登记实际模型）"
 owner: 待指派
-created: 2026-09-30
-lastEvaluated: 待评估
-effectScore: 待评估
-inputs: [Flyway 迁移脚本或 DDL, ES Mapping JSON, contracts/*.yaml, 既有实体类]
-outputs: [字段映射表, 实体与 DTO, MapStruct 转换器]
-relatedSpec: specs/output/SPEC-*.md、contracts/output.yaml
+created: "2026-09-30"
+lastEvaluated: "2026-10-13"
+effectScore: 4
+inputs: ["Flyway 迁移脚本或 DDL", "ES Mapping JSON", "contracts/*.yaml", "既有实体类"]
+outputs: ["字段映射表", "实体与 DTO", "MapStruct 转换器"]
+relatedSpec: "specs/output/SPEC-*.md、contracts/output.yaml"
 notes: |
   待首次评估。高风险：字段幻觉（编造不存在的列名）。
   规避：必须提供真实 DDL 与 Mapping，禁止让模型"补全"缺失字段。
+  本轮按规范化后的文档可复用性评分，依据见 prompts/_evaluation/提示词文档规范化与评审报告.md；不新增运行或人工统计。
+taskId: "不适用（尚未使用的共享模板）"
+group: "共享模板"
+stage: "不适用（尚未使用）"
+baseline: "不适用（尚未使用）"
 ---
 
 # 数据字段映射与实体转换
 
-> **版本** v1.0　|　**日期** 2026-09-30　|　**负责人** 待指派　|　**评审状态** 待评审
+> **版本** v1.0　|　**日期** 2026-09-30　|　**负责人** 待指派 |　**评审状态** 已通过
 > **上游依据**：Flyway DDL、`contracts/`、ES Mapping
 > **下游文档**：`docs/02-需求建模/`（数据字典）
+> 本轮文档规范化与评分已初步验收通过（2026-10-13）；实测与业务决策的缺项按评审报告继续补齐。
 
 ## 1. 使用场景
 
@@ -59,8 +65,8 @@ notes: |
    若某处缺失字段，写进「差异清单」标为「单侧缺失」，**不要补**；
 2. 领域实体**不得**带 JPA / Jackson 注解——注解全部放在 infrastructure 层的 PO；
 3. 时间字段统一 UTC 存储、ISO-8601 传输，转换器里显式写时区处理；
-4. 金额、计数、比率等数值字段用 `BigDecimal` / `long`，**禁止用 `double`**；
-5. 可空性必须体现在类型上（`Optional` 或 `@Nullable`），不许"默认不为空"；
+4. 数值类型与精度按真实 DDL 和契约映射；金额等精确十进制按 Schema 使用 BigDecimal，不能统一推断所有数值字段类型；
+5. 可空性遵守真实 Schema 与项目既有类型/注解方式，不默认非空，也不新引入多余包装；
 6. 不写业务逻辑，只做字段搬运；需要计算的地方留 TODO 并标注 SPEC 小节。
 
 【输出格式】
@@ -78,7 +84,9 @@ notes: |
 
 ## 4. 输出格式要求
 
-代码落在 `services/<模块>/`；字段映射表另存 `docs/02-需求建模/字段映射-<模块>.md`，作为数据字典的一部分。
+代码落在 `services/<模块>/`；字段映射表另存 `docs/05-构件设计/database/字段映射-<模块>.md`，作为数据字典的一部分。
+
+MapStruct、迁移与 ArchUnit 均先核对真实工程依赖，未接入则标待建立；不能直接创建数据库结构或以示例 Schema 生成实际迁移。
 
 ## 5. 人工检查点
 
@@ -94,8 +102,8 @@ notes: |
 | --- | --- | --- |
 | **字段幻觉** | 编造不存在的列名、ES 字段 | 必须注入真实 DDL 与 Mapping；缺失字段只报不补 |
 | 同名字段误映射 | 两侧 `title` 含义不同却被直接映射 | 提示词要求遇到疑似冲突先 STOP |
-| 注解错层 | 领域实体上挂 JPA 注解 | 硬约束 + 生成后跑 ArchUnit |
-| 浮点精度丢失 | 用 `double` 存比率 | 硬约束指定 `BigDecimal` / `long` |
+| 注解错层 | 领域实体上挂 JPA 注解 | 核对实际包依赖；接入 ArchUnit 后再运行 |
+| 浮点精度丢失 | 用 `double` 存比率 | 按真实 Schema 的精度映射，不统一推断所有数值类型 |
 | 时区不一致 | 混用本地时间与 UTC | 要求转换器显式写时区 |
 
 > 首次评估后回填实测数据，目标：**字段幻觉次数 = 0**（这是硬指标）。
@@ -107,3 +115,11 @@ notes: |
 | 待评估 | 首个实体与 Flyway 脚本落地后评估 | | | | | |
 
 > 首次评估时机：`out_output` 主表 + 类型扩展表的实体与迁移脚本完成当天。
+
+### 本轮评审
+
+| 评估日期 | 使用场景 | 一次通过率 | 人工修正量 | 返工轮次 | effectScore | 结论 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2026-10-13 | 模板规范化与复用性评审 | 未重新实测 | 未统计 | 未统计 | 4 | 真实 Schema 与字段差异处理明确，去除统一数值类型的过度约束；映射与迁移尚无实测。 |
+
+评分依据与验收清单见[评审报告](../_evaluation/提示词文档规范化与评审报告.md)。历史统计保持原值，本轮不推算一次通过率、人工修正量或业务覆盖率。
