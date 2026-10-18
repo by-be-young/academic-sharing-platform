@@ -1,0 +1,180 @@
+% !TEX program = xelatex
+% ============================================================
+%  课程报告通用模板 —— 软件系统分析与设计
+%  格物志 SCHOLARIS 点击输入文字
+% ============================================================
+\documentclass[12pt,a4paper]{ctexart}
+
+% ========== 页面与边距 ==========
+\usepackage[top=2.5cm,bottom=2.5cm,left=2.8cm,right=2.8cm]{geometry}
+
+% ========== 行距与段落 ==========
+\usepackage{setspace}
+\onehalfspacing
+\setlength{\parskip}{0.3em}
+\setlength{\parindent}{2em}
+
+% ========== 页眉页脚 ==========
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{14pt}
+\fancyhead[L]{\small 软件系统分析与设计}
+\fancyhead[R]{\small 文档标题}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% ========== 标题样式 ==========
+\usepackage{titlesec}
+\titleformat{\section}{\centering\bfseries\Large\heiti}{第\,\chinese{section}\,章}{0.5em}{}
+\titleformat{\subsection}{\bfseries\large\heiti}{\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}{\bfseries\normalsize\heiti}{\thesubsubsection}{0.5em}{}
+\titlespacing{\section}{0pt}{1.5ex plus 1ex minus .2ex}{1.5ex plus .2ex}
+\titlespacing{\subsection}{0pt}{1.2ex plus 1ex minus .2ex}{1ex plus .2ex}
+
+% ========== 表格 ==========
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{float}
+\renewcommand{\arraystretch}{1.3}
+\setlength{\tabcolsep}{4pt}
+\AtBeginEnvironment{table}{\normalsize}
+
+% ========== 图表与目录 ==========
+\usepackage{graphicx}
+\usepackage{caption}
+\captionsetup{font={small},labelfont={bf}}
+\usepackage{tocloft}
+\renewcommand{\cftsecfont}{\bfseries}
+\renewcommand{\cftsecpagefont}{\bfseries}
+\setlength{\cftparskip}{2pt}
+
+% ========== 超链接 ==========
+\usepackage[hidelinks]{hyperref}
+
+% ============================================================
+\begin{document}
+
+% ========== 封面 ==========
+\begin{titlepage}
+\thispagestyle{empty}
+\vspace*{2cm}
+\begin{center}
+{\heiti\zihao{1} 软件系统分析与设计\par}
+\vspace{0.8cm}
+{\heiti\zihao{2} 课程作业\par}
+\vspace{2cm}
+{\bfseries\zihao{2} 学术成果分享平台——格物志\par}
+\vspace{0.5cm}
+{\bfseries\zihao{2} 文档标题\par}
+\vspace{3cm}
+
+\begin{flushright}\zihao{3}
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{ll}
+课程名称： & 软件系统分析与设计 \\
+小组编号： & 第 17 组 \\
+小组名称： & 点击输入文字 \\
+指导教师： & 谭火彬 \\
+提交日期： & xxx 年 xx 月 xx 日 \\
+版　　本： & xxx \\
+\end{tabular}
+\end{flushright}
+
+\vfill
+\begin{center}\zihao{4}
+二〇二六年十月
+\end{center}
+\end{center}
+\end{titlepage}
+
+% ========== 项目组成员 ==========
+\section*{项目组成员}
+\addcontentsline{toc}{section}{项目组成员}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|c|c|X|c|}
+\hline
+\textbf{学号} & \textbf{姓名} & \textbf{主要承担工作} & \textbf{作业占比}  \\
+\hline
+24371379 & 吴昌骏 & xxx & xxx  \\
+\hline
+24373150 & 雷俊杰 & xxx & xxx  \\
+\hline
+24373146 & 林绍宁 & xxx & xxx  \\
+\hline
+24371078 & 张曹远臻 & xxx & xxx  \\
+\hline
+22376204 & 王立斌 & xxx & xxx  \\
+\hline
+24373192 & 吕海齐 & xxx & xxx  \\
+\hline
+24371355 & 邹恒洲 & xxx & xxx  \\
+\hline
+24373526 & 吴文轩 & xxx & xxx  \\
+\hline
+24371380 & 刘凯文 & xxx & xxx  \\
+\hline
+24373343 & 刘正阳 & xxx & xxx  \\
+\hline
+\end{tabularx}
+\end{table}
+
+% ========== 版本变更历史 ==========
+\section*{版本变更历史}
+\addcontentsline{toc}{section}{版本变更历史}
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|c|c|X|X|}
+\hline
+\textbf{版本} & \textbf{提交日期} & \textbf{主要编制人/审核人} & \textbf{版本说明}  \\
+\hline
+v1.0 & 2026-10-18 & 组长 / 组员 & 提交版  \\
+\hline
+\end{tabularx}
+\end{table}
+
+\newpage
+% ========== 目录 ==========
+\newpage
+\tableofcontents
+\newpage
+
+% ============================================================
+%  正文章节从这里开始
+% ============================================================
+\section{概述}
+
+此处填写文档概述。
+
+\subsection{背景}
+
+此处填写背景说明。
+
+\subsection{目标}
+
+此处填写目标说明。
+
+% ========== 表格示例 ==========
+\section{表格示例}
+
+下表为完整边框表格示例，使用 \texttt{tabularx} 自适应宽度：
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|c|c|X|X|}
+\hline
+\textbf{列一} & \textbf{列二} & \textbf{列三} & \textbf{列四}  \\
+\hline
+内容 & 内容 & 此处为较长的说明文字示例，会自动换行以适应页面宽度。 & 内容  \\
+\hline
+内容 & 内容 & 此处为较长的说明文字示例，会自动换行以适应页面宽度。 & 内容  \\
+\hline
+\end{tabularx}
+\end{table}
+
+\end{document}

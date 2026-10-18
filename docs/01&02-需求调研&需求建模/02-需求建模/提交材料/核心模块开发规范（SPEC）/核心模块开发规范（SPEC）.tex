@@ -1,0 +1,610 @@
+% !TEX program = xelatex
+\documentclass[12pt,a4paper]{ctexart}
+
+\usepackage[top=2.5cm,bottom=2.5cm,left=2.5cm,right=2.5cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\setlength{\parskip}{0.3em}
+\setlength{\parindent}{2em}
+
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{14pt}
+\fancyhead[L]{\small 软件系统分析与设计}
+\fancyhead[R]{\small 核心模块开发规范（SPEC）}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\usepackage{titlesec}
+\titleformat{\section}{\centering\bfseries\Large\heiti}{}{0em}{}
+\titleformat{\subsection}{\bfseries\large\heiti}{\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}{\bfseries\normalsize\heiti}{\thesubsubsection}{0.5em}{}
+\titlespacing{\section}{0pt}{1.5ex plus 1ex minus .2ex}{1.5ex plus .2ex}
+\titlespacing{\subsection}{0pt}{1.2ex plus 1ex minus .2ex}{1ex plus .2ex}
+
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{tabularx}
+\renewcommand{\arraystretch}{1.3}
+\setlength{\tabcolsep}{4pt}
+\usepackage{etoolbox}
+\AtBeginEnvironment{table}{\normalsize}
+
+\usepackage{graphicx}
+\usepackage{caption}
+\captionsetup{font={small},labelfont={bf}}
+\usepackage{tocloft}
+\renewcommand{\cftsecfont}{\bfseries}
+\renewcommand{\cftsecpagefont}{\bfseries}
+\setlength{\cftparskip}{2pt}
+
+\usepackage[hidelinks]{hyperref}
+\usepackage{float}
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=2em}
+
+\begin{document}
+
+% ========== 封面 ==========
+\begin{titlepage}
+\thispagestyle{empty}
+\vspace*{2cm}
+\begin{center}
+{\heiti\zihao{1} 软件系统分析与设计\par}
+\vspace{0.8cm}
+{\heiti\zihao{2} 课程作业\par}
+\vspace{2cm}
+{\bfseries\zihao{2} 学术成果分享平台——格物志\par}
+\vspace{0.5cm}
+{\bfseries\zihao{2} 核心模块开发规范\par}
+\vspace{3cm}
+
+\begin{flushright}\zihao{3}
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{ll}
+课程名称： & 软件系统分析与设计 \\
+小组编号： & 第 17 组 \\
+小组名称： & 点击输入文字 \\
+指导教师： & 谭火彬 \\
+提交日期： & 2026 年 10 月 18 日 \\
+版　　本： & v1.2 \\
+\end{tabular}
+\end{flushright}
+
+\vfill
+\begin{center}\zihao{4}
+二〇二六年十月
+\end{center}
+\end{center}
+\end{titlepage}
+
+% ========== 项目组成员 ==========
+\section*{项目组成员}
+\addcontentsline{toc}{section}{项目组成员}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|>{\centering\arraybackslash}p{2cm}|>{\centering\arraybackslash}p{1.8cm}|p{9.5cm}|>{\centering\arraybackslash}p{1.5cm}|}
+\hline
+\textbf{学号} & \textbf{姓名} & \textbf{主要承担工作} & \textbf{作业占比} \\
+\hline
+24371379 & 吴昌骏 & 主导任务进行、创建 SPEC 及项目框架、审核文档 & 1.01 \\
+\hline
+24373150 & 雷俊杰 & 输出需求建模部分 PPT、完善需求调研结果 & 1.01 \\
+\hline
+24373146 & 林绍宁 & 完善 SPEC、制作 UML 图、审核文档 & 1.01 \\
+\hline
+24371078 & 张曹远臻 & 完善项目框架、输出 SRS、输出 Word 文档 & 1.01 \\
+\hline
+22376204 & 王立斌 & 制作调查问卷、开展调查 & 1.00 \\
+\hline
+24373192 & 吕海齐 & 主导需求调研、输出需求调研 PPT & 1.01 \\
+\hline
+24371355 & 邹恒洲 & 进行访谈、输出访谈记录 & 1.00 \\
+\hline
+24373526 & 吴文轩 & 输出调研方案 & 1.00 \\
+\hline
+24371380 & 刘凯文 & 完善调研报告和调研材料 & 0.98 \\
+\hline
+24373343 & 刘正阳 & 汇总调研结果、完善调研方案 & 0.97 \\
+\hline
+\end{tabular}
+\end{table}
+
+% ========== 版本变更历史 ==========
+\section*{版本变更历史}
+\addcontentsline{toc}{section}{版本变更历史}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|c|c|X|X|}
+\hline
+\textbf{版本} & \textbf{提交日期} & \textbf{主要编制人/审核人} & \textbf{版本说明}  \\
+\hline
+v1.0 & 2026-10-13 & 吴昌骏 / 张曹远臻 & 需求建模阶段提交稿  \\
+\hline
+v1.1 & 2026-10-17 & 吴文轩 / 刘正阳 & 根据老师建议修改文档内容  \\
+\hline
+v1.2 & 2026-10-18 & 刘凯文 / 吴昌骏 & 优化文档格式与内容  \\
+\hline
+\end{tabularx}
+\end{table}
+
+\newpage
+\newpage
+\tableofcontents
+\newpage
+
+% ========== 正文 ==========
+\section{概述}
+
+本规范遵循任务书「规范驱动开发（SDD）」要求：编码前先为每个核心模块编写开发规范，明确做什么（功能）/怎么做（接口、算法、约束）/做到什么程度（验收标准与度量）。本期覆盖课程重点要求的数据密集型逻辑（数据清洗、去重与消歧、检索排序），并补充采集与门户认领两个核心模块。
+
+\subsection{规范清单}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{2.6cm}|p{3.2cm}|p{1.5cm}|p{1.2cm}|p{1.5cm}|p{4.8cm}|}
+\hline\centering\textbf{编号} & \centering\textbf{名称} & \centering\textbf{所属域} & \centering\textbf{版本} & \centering\textbf{状态} & \centering\textbf{对应代码} \arraybackslash \\
+\hline
+SPEC-ETL-001 & 数据清洗与字段归一规则 & \centering etl & \centering v0.1 & \centering 已生效 & data-plane/etl/clean \\
+\hline
+SPEC-ETL-002 & 去重与学者消歧算法 & \centering etl & \centering v0.1 & \centering 已生效 & data-plane/etl/dedup、disambig \\
+\hline
+SPEC-COLL-001 & 数据源接入与合规准入 & \centering collector & \centering v0.1 & \centering 已生效 & data-plane/collector/sources \\
+\hline
+SPEC-COLL-002 & 采集任务状态机与限速重试 & \centering collector & \centering v0.1 & \centering 已生效 & data-plane/collector/scheduler \\
+\hline
+SPEC-SRCH-002 & 检索排序与分面规则 & \centering search & \centering v0.1 & \centering 已生效 & services/search-service \\
+\hline
+SPEC-PORT-001 & 门户认领与审核流程 & \centering portal & \centering v0.1 & \centering 已生效 & services/scholar-service \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{SPEC-ETL-001 数据清洗与字段归一规则}
+
+\subsection{做什么（功能范围）}
+
+\subsubsection{目标}
+把采集层落地的多源异构原始记录，清洗为字段统一、编码一致、可入库与可比对的标准化成果记录，作为去重、消歧、索引与门户展示的共同输入。
+
+\subsubsection{范围}
+包含：日期、人名、机构、标题、DOI/专利号、学术领域、成果类型、编码与字符、隐私字段的归一与过滤，以及来源可追溯字段的保留。
+
+不包含：成果/学者去重与消歧（SPEC-ETL-002）；ES 索引映射与分词（SPEC-SRCH-001，待建立）；采集调度与限速（SPEC-COLL-*，待建立）；写入 MySQL 事实库（由 data-plane/etl/merge 单点完成）。
+
+\subsection{怎么做（接口/算法/约束）}
+
+\subsubsection{接口契约}
+处理入口：data-plane/etl/clean 提供纯函数 clean\_record()；批量入口 clean\_batch()。输出记录字段以 output.schema.json 为唯一事实源。清洗结果经归并后由 output.ingested 事件驱动下游。
+
+\subsubsection{算法与规则}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{0.8cm}|p{2.5cm}|p{8.5cm}|p{2.5cm}|}
+\hline\centering\textbf{\#} & \centering\textbf{规则} & \centering\textbf{处理} & \centering\textbf{依据} \arraybackslash \\
+\hline
+\centering R1 & 日期归一 & 统一 ISO-8601（YYYY-MM-DD）；无法解析时回退，仍缺失置 UNKNOWN & 架构 §8.3 \\
+\hline
+\centering R2 & 人名归一 & 去空格标点；保留 original\_name 并生成 name\_norm；外文名统一 Last, First & 架构 §8.3 \\
+\hline
+\centering R3 & 机构归一 & 别名表查表 + 后缀裁剪；保留 raw\_affiliation 原文 & 架构 §8.3 \\
+\hline
+\centering R4 & 标题归一 & 转小写+去 HTML+全角转半角+去首尾标点，仅用于去重比较 & 架构 §8.3 \\
+\hline
+\centering R5 & DOI/专利号归一 & DOI 转小写去前缀；专利号去分隔符统一公开号形式 & 架构 §8.3 \\
+\hline
+\centering R6 & 领域映射 & 精确查表未命中回退关键词匹配；仍无法映射进 UNCLASSIFIED 人工池 & 领域分类方案 \\
+\hline
+\centering R7 & 成果类型归一 & 映射到 paper/patent/project/award；未知进 UNKNOWN & 架构 §6.1 \\
+\hline
+\centering R8 & 编码/字符清洗 & 强制 UTF-8；剔除控制字符；超长截断并记录 & 架构 §8.3 \\
+\hline
+\centering R9 & 隐私过滤 & 命中邮箱/电话/证件号正则的字段直接丢弃并计数 & 合规报告 §4 \\
+\hline
+\centering R10 & 来源可追溯 & 强制保留 source\_code、source\_url、fetched\_at & 架构 §8.1 \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsubsection{边界条件与异常}
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{4cm}|p{10.3cm}|}
+\hline\centering\textbf{场景} & \centering\textbf{期望行为} \arraybackslash \\
+\hline
+输入为空/空批次 & 跳过并计入 skipped，不抛异常 \\
+\hline
+输入非法 & 记 DQ 日志并丢弃，计数上报，不中断整批 \\
+\hline
+隐私字段命中 & 该字段丢弃并计数，其余正常输出 \\
+\hline
+单字段超长 & 截断并记录，不丢弃整条记录 \\
+\hline
+映射表加载失败 & 任务 fail-fast，不静默降级 \\
+\hline
+领域无法命中 & 入 UNCLASSIFIED 人工池，不丢弃 \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsubsection{约束}
+性能约束：单批处理覆盖 $\geq$100 万条成果；单条清洗为毫秒级。合规约束：隐私字段 100\% 过滤；只处理元数据与公开字段。依赖约束：只依赖 data-plane/commons 与 contracts；clean 为纯函数、不做 I/O。幂等约束：同一输入重复执行结果一致。
+
+\subsection{做到什么程度（验收标准）}
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{1.5cm}|p{6cm}|p{3cm}|p{3.8cm}|}
+\hline\centering\textbf{编号} & \centering\textbf{验收项} & \centering\textbf{度量方式} & \centering\textbf{阈值} \arraybackslash \\
+\hline
+\centering AC-1 & 日期/DOI/标题/人名正确归一 & 单元测试 & 用例全通过 \\
+\hline
+\centering AC-2 & 隐私字段 100\% 丢弃 & 单元测试+抽样 & 0 处泄漏 \\
+\hline
+\centering AC-3 & 领域未命中进 UNCLASSIFIED 且不丢弃 & 单元测试 & 命中率 100\% \\
+\hline
+\centering AC-4 & 来源追溯字段保留 & 单元测试 & 保留率 100\% \\
+\hline
+\centering AC-5 & 清洗核心逻辑行覆盖率 & pytest-cov & $\geq 80\%$ \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{SPEC-ETL-002 去重与学者消歧算法}
+
+\subsection{做什么（功能范围）}
+
+\subsubsection{目标}
+在多源成果与学者记录中识别重复成果与同一学者的多个身份记录，合并为唯一实体，保证事实库「一成果一条、一学者一档」，不确定候选对送入人工审核。
+
+\subsubsection{范围}
+包含：成果两级去重（精确+模糊）、学者消歧打分与合并、人工审核队列生成、合并留痕与回滚。
+
+\subsection{怎么做（接口/算法/约束）}
+
+\subsubsection{算法与规则}
+\textbf{A. 成果精确去重}：按主键优先级 DOI $\to$ 专利号 $\to$ (title\_norm + 年份 + 第一作者 name\_norm) 计算确定性哈希。
+
+\textbf{B. 成果模糊去重}：标题 MinHash/LSH 候选召回；Jaro-Winkler $\geq 0.92$ 且 $|$年份差$| \leq 1$ 判重复；0.88--0.92 进人工队列。
+
+\textbf{C. 学者消歧（多特征加权打分）}：
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{4.5cm}|p{2cm}|p{7.8cm}|}
+\hline\centering\textbf{特征} & \centering\textbf{权重} & \centering\textbf{说明} \arraybackslash \\
+\hline
+ORCID 一致 & \centering 硬约束 & 一致即判同一人；不同 ORCID 不自动合并 \\
+\hline
+姓名归一相似度 & \centering 0.35 & 含拼音辅助（不单独决定合并） \\
+\hline
+机构一致/上下级 & \centering 0.25 & 机构树包含关系 \\
+\hline
+合作者重叠度（Jaccard） & \centering 0.25 & 合著网络邻域 \\
+\hline
+研究领域重叠 & \centering 0.15 & 领域代码集合 Jaccard \\
+\hline
+\end{tabular}
+\end{table}
+
+综合得分：$\geq 0.85$ 自动合并；0.60--0.85 进人工审核；$< 0.60$ 视为不同人。
+
+\textbf{D. 合并与留痕}：被合并记录逻辑删除并指向主记录；每次合并写 sys\_audit\_log 并可回滚。
+
+\textbf{E. 人工审核与阈值调优}：0.60--0.85 候选对进消歧工作台；定期统计分歧率，超过 $\theta_{diverge}$（初值 20\%）时告警并建议新阈值。
+
+\subsubsection{边界条件与异常}
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{5cm}|p{9.3cm}|}
+\hline\centering\textbf{场景} & \centering\textbf{期望行为} \arraybackslash \\
+\hline
+无 DOI/专利号且标题缺失 & 直接进人工队列 \\
+\hline
+ORCID 冲突 & 不自动合并，进人工队列 \\
+\hline
+某特征缺失 & 按剩余特征归一化权重，不作硬失败 \\
+\hline
+中间分数段候选对 & 一律进人工队列，不自动合并 \\
+\hline
+合并冲突 & 进人工队列 \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{做到什么程度（验收标准）}
+\begin{table}[H]\centering
+\begin{tabular}{|p{1.5cm}|p{6.5cm}|p{3cm}|p{3.3cm}|}
+\hline\centering\textbf{编号} & \centering\textbf{验收项} & \centering\textbf{度量方式} & \centering\textbf{阈值} \arraybackslash \\
+\hline
+\centering AC-1 & 精确去重按主键命中且幂等 & 单元测试 & 重复执行一致 \\
+\hline
+\centering AC-2 & 模糊去重按阈值判定，边界进人工 & 单元测试 & 用例全通过 \\
+\hline
+\centering AC-3 & 学者消歧按加权打分落入区间 & 单元测试 & 用例全通过 \\
+\hline
+\centering AC-4 & ORCID 冲突不自动合并 & 单元测试 & 100\% 进人工队列 \\
+\hline
+\centering AC-5 & 每次合并可回滚且有审计记录 & 集成测试 & 回滚成功率 100\% \\
+\hline
+\centering AC-6 & 核心逻辑行覆盖率 & pytest-cov & $\geq 80\%$ \\
+\hline
+\centering AC-7 & 阈值/权重取自配置不硬编码 & 单元测试 & 改配置即生效 \\
+\hline
+\centering AC-8 & 分歧率超阈值触发告警并建议 & 单元测试 & 告警触发且含建议值 \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{SPEC-COLL-001 数据源接入与合规准入}
+
+\subsection{做什么（功能范围）}
+建立数据源注册与合规准入校验：只有登记齐全（robots\_allowed / license / rate\_limit）、未命中合规红线的数据源，才能启动采集任务。
+
+\subsection{怎么做（接口/算法/约束）}
+
+\subsubsection{管理端错误码表（契约）}
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{1.5cm}|p{3.5cm}|p{1.5cm}|p{7.8cm}|}
+\hline\centering\textbf{错误码} & \centering\textbf{场景} & \centering\textbf{HTTP} & \centering\textbf{说明} \arraybackslash \\
+\hline
+\centering 40001 & 字段校验失败 & \centering 400 & 请求或注册表字段不满足 Schema \\
+\hline
+\centering 40301 & 权限不足 & \centering 403 & 无对应管理权限 \\
+\hline
+\centering 40401 & 注册表不存在 & \centering 404 & 指定数据源注册条目不存在 \\
+\hline
+\centering 40901 & 并发冲突 & \centering 409 & 乐观锁/版本冲突 \\
+\hline
+\centering 50201 & 数据源不可达 & \centering 502 & 访问或探测数据源失败 \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsubsection{算法与规则}
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{0.8cm}|p{2.5cm}|p{11cm}|}
+\hline\centering\textbf{\#} & \centering\textbf{规则} & \centering\textbf{处理} \arraybackslash \\
+\hline
+\centering R1 & 一期范围 & 只做四源表+逐源结论+模拟数据绑定 \\
+\hline
+\centering R2 & 必填登记 & robots\_allowed/license/rate\_limit 缺失 $\to$ 拒绝（40001） \\
+\hline
+\centering R3 & 黑名单红线 & 收费库、需登录/绕验证码 $\to$ 直接拒绝 \\
+\hline
+\centering R4 & 限速生效值 & 并发 $\leq 2$；间隔取 Crawl-delay/默认 10s/硬下限 2s 中最严者 \\
+\hline
+\centering R5 & 最小必要字段 & source\_id, name, type, access\_method, permission\_status, mock\_data\_ref, status \\
+\hline
+\centering R7 & 模拟数据绑定 & 每源绑定 mock\_data\_ref；须肉眼可见+机器可辨+不可误入正式数据 \\
+\hline
+\centering R9 & 许可与署名 & 逐源登记许可（CC0/ODC-BY），标注署名要求 \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{做到什么程度（验收标准）}
+\begin{table}[H]\centering
+\begin{tabular}{|p{1.5cm}|p{8.5cm}|p{4.3cm}|}
+\hline\centering\textbf{编号} & \centering\textbf{验收项} & \centering\textbf{阈值} \arraybackslash \\
+\hline
+\centering AC-1 & 缺任一登记被拒绝并返回 40001 & 3/3 场景均拒绝 \\
+\hline
+\centering AC-2 & 黑名单数据源被拒绝 & 用例全通过 \\
+\hline
+\centering AC-3 & 间隔缺失取默认 10s；不低于 2s & 用例全通过 \\
+\hline
+\centering AC-5 & 模拟数据三项要求均被校验 & 三项用例全通过 \\
+\hline
+\centering AC-6 & 五个错误码场景分别正确返回 & 5/5 场景通过 \\
+\hline
+\centering AC-7 & 核心逻辑行覆盖率 & $\geq 80\%$ \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{SPEC-COLL-002 采集任务状态机与限速重试}
+
+\subsection{做什么（功能范围）}
+定义采集任务六态状态机、分片幂等、限速与退避重试、断点续传、停止与进度暴露。
+
+\subsection{怎么做（接口/算法/约束）}
+
+\subsubsection{状态机}
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{2.8cm}|p{3.5cm}|p{2.8cm}|p{5.2cm}|}
+\hline\centering\textbf{当前状态} & \centering\textbf{触发条件} & \centering\textbf{目标状态} & \centering\textbf{约束} \arraybackslash \\
+\hline
+待执行 PENDING & 调度器领取且准入通过 & 运行中 RUNNING & 同一分片不并发重复 \\
+\hline
+待执行 PENDING & 接受停止 & 已停止 STOPPED & 可停止 \\
+\hline
+运行中 RUNNING & 采集完成 & 成功 SUCCESS & 终态不可改停止 \\
+\hline
+运行中 RUNNING & 失败判定条件 & 失败 FAILED & 可定位分片与原因 \\
+\hline
+运行中 RUNNING & 接受并完成停止 & 已停止 STOPPED & 可停止 \\
+\hline
+失败 FAILED & 允许重试且未达上限 & 重试 RETRYING & 保留分片幂等依据 \\
+\hline
+失败 FAILED & 人工重开(reopen) & 待执行 PENDING & 重开不算停止 \\
+\hline
+重试 RETRYING & 重新调度 & 运行中 RUNNING & 断点处理正确 \\
+\hline
+重试 RETRYING & 达重试上限仍失败 & 失败 FAILED & 记录原因与次数 \\
+\hline
+\end{tabular}
+\end{table}
+
+分片幂等键 = taskId + shardId。退避重试：base 2s，最大 5min，带抖动；重试上限 3 次（可配置）。部分成功（成功$>$0且失败$>$0）记 partial\_success。进度上报：粗粒度，每 30 秒或变化 10\% 上报。
+
+\subsection{做到什么程度（验收标准）}
+\begin{table}[H]\centering
+\begin{tabular}{|p{1.5cm}|p{8.5cm}|p{4.3cm}|}
+\hline\centering\textbf{编号} & \centering\textbf{验收项} & \centering\textbf{阈值} \arraybackslash \\
+\hline
+\centering AC-1 & 状态迁移覆盖，非法迁移被拒 & 用例全通过 \\
+\hline
+\centering AC-2 & 同分片重复执行不产生重复成果 & 幂等通过 \\
+\hline
+\centering AC-3 & 退避按指数+抖动，达上限进失败终态 & 用例全通过 \\
+\hline
+\centering AC-4 & 间隔不低于 2s、并发不超 2 & 上限不被突破 \\
+\hline
+\centering AC-6 & 停止留痕完整；失败可重开 & 记录完整 \\
+\hline
+\centering AC-7 & 部分成功记 partial\_success & 用例全通过 \\
+\hline
+\centering AC-10 & 核心逻辑行覆盖率 & $\geq 80\%$ \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{SPEC-SRCH-002 检索排序与分面规则}
+
+\subsection{做什么（功能范围）}
+为成果检索提供可配置的排序打分与分面聚合/过滤规则，回应「搜索结果过多，筛选困难」（69.86\%）与「按方向浏览/关键词搜索」（82.19\%/73.97\%）。
+
+\subsection{怎么做（接口/算法/约束）}
+
+\subsubsection{相关性打分（function\_score）}
+\[
+\text{final} = 0.6 \cdot \text{norm}(\_score) + 0.3 \cdot \frac{\log(1+\text{citation})}{\log(1+\max\_citation)} + 0.1 \cdot e^{-\Delta\text{years}/180}
+\]
+权重 $w_1=0.6, w_2=0.3, w_3=0.1$，时间衰减 $\tau=180$ 天；不硬编码，来自应用配置文件。
+
+\subsubsection{分面与分页}
+分面字段：type、fields.code、publish\_year、institutions.id，配 keyword + doc\_values；热点分面缓存 Redis TTL 5min。分页支持页码分页（size 上限 100）与 cursor 深分页；排序须稳定（追加唯一键 tie-breaker）。
+
+\subsection{做到什么程度（验收标准）}
+\begin{table}[H]\centering
+\begin{tabular}{|p{1.5cm}|p{8.5cm}|p{4.3cm}|}
+\hline\centering\textbf{编号} & \centering\textbf{验收项} & \centering\textbf{阈值} \arraybackslash \\
+\hline
+\centering AC-1 & 三种排序模式稳定，同分不跨页重复 & 用例全通过 \\
+\hline
+\centering AC-2 & 分面计数与筛选后结果集一致 & 100\% 一致 \\
+\hline
+\centering AC-3 & 检索 P95 / 分面耗时（100 万条） & P95 $<$ 500ms / 分面 $<$ 800ms \\
+\hline
+\centering AC-5 & 排序打分核心行覆盖率 & $\geq 80\%$ \\
+\hline
+\centering AC-7 & 权重来自配置，改配置不改代码 & 排序结果按预期变化 \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{SPEC-PORT-001 门户认领与审核流程}
+
+\subsection{做什么（功能范围）}
+定义学者门户认领申请的状态机与审核流程：科研人员提交认领申请，经身份验证与管理员审核，仅审核通过后授予门户管理资格。
+
+\subsection{怎么做（接口/算法/约束）}
+
+\subsubsection{认领状态机}
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{2.5cm}|p{3.5cm}|p{2.8cm}|p{5.3cm}|}
+\hline\centering\textbf{当前状态} & \centering\textbf{触发条件} & \centering\textbf{目标状态} & \centering\textbf{约束} \arraybackslash \\
+\hline
+未提交 & 提交且校验通过 & 已提交 & 保存申请标识，不绑定管理权 \\
+\hline
+已提交 & 启动身份验证 & 验证中 & 使用已确认验证规则 \\
+\hline
+验证中 & 材料达人工审核前置条件 & 待审核 & 进入人工审核队列 \\
+\hline
+验证中 & 未达前置条件 & pending\_conditions & 非驳回；条件满足自动回验证中 \\
+\hline
+待审核 & 审核人通过 & 已通过 & 记录依据后授予管理资格 \\
+\hline
+待审核 & 审核人驳回 & 已驳回 & 记录理由；驳回后新建申请 \\
+\hline
+\end{tabular}
+\end{table}
+
+\textbf{关键规则}：仅「已通过」授予管理资格；同一身份重复申请合并；竞争申请先到先审后到挂起；自审强制回避（申请人$\neq$审核人）；材料限 PDF/JPG/PNG，单件 $\leq 5$MB，总量 $\leq 20$MB；材料保留至审核结束+90 天。
+
+\subsection{做到什么程度（验收标准）}
+\begin{table}[H]\centering
+\begin{tabular}{|p{1.5cm}|p{8.5cm}|p{4.3cm}|}
+\hline\centering\textbf{编号} & \centering\textbf{验收项} & \centering\textbf{阈值} \arraybackslash \\
+\hline
+\centering AC-1 & 状态迁移覆盖，非法迁移被拒 & 用例全通过 \\
+\hline
+\centering AC-2 & 仅已通过授予资格；其他状态不能改门户 & 越权 100\% 被拒 \\
+\hline
+\centering AC-4 & 驳回可查看理由并新建申请（带 previous\_id） & 用例全通过 \\
+\hline
+\centering AC-6 & 并发审核不双重授予；自审被拒 & 用例全通过 \\
+\hline
+\centering AC-9 & 材料格式/大小校验；隐私加密存储 & 用例全通过 \\
+\hline
+\centering AC-10 & 认领核心逻辑行覆盖率 & $\geq 80\%$ \\
+\hline
+\end{tabular}
+\end{table}
+
+\appendix
+\section{引用材料摘录}
+
+\subsection{架构设计关键条目}
+\textbf{服务划分}：API 网关、认证服务、门户与认领服务、成果服务、检索服务、统计服务、管理服务、采集服务、ETL 服务、分析服务。
+
+\textbf{核心表}：sch\_scholar（学者）、sch\_institution（机构）、sch\_field（领域树）、out\_output（成果主表+类型判别）、out\_paper/patent/project/award（扩展表）、clm\_claim\_request（认领申请）、col\_task（采集任务）、sys\_audit\_log（审计）。
+
+\textbf{ES 索引}：asp\_outputs（成果检索，title ik\_max\_word boost 3）、asp\_scholars（学者检索）、asp\_institutions（机构检索）。
+
+\textbf{合规红线}：① 不采收费库/需登录站；② robots\_allowed/license/rate\_limit 必填；③ 单域名 $\leq 1$ req/s、并发 $\leq 2$；④ 不采个人隐私；⑤ 保留 source\_code/url/fetched\_at。
+
+\subsection{数据源与合规}
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{3cm}|p{2.5cm}|p{8.8cm}|}
+\hline\centering\textbf{数据源} & \centering\textbf{授权} & \centering\textbf{合规采集方式} \arraybackslash \\
+\hline
+OpenAlex & CC0 & 开放 API+快照；只取元数据；约 10 req/s \\
+\hline
+DBLP & ODC-BY 1.0 & 官方 API+XML 转储（非网页爬取）；需署名 \\
+\hline
+国知局专利 & 公开信息 & 人工导出/公开公告；不绕反爬；不存全文 \\
+\hline
+NSFC 项目 & 公开信息 & 人工查询；robots 全禁；只取公开字段 \\
+\hline
+科技奖/电子学会奖 & 公开信息 & 公开公告；需标注来源 \\
+\hline
+知网等收费库 & 收费 & 不得爬取（任务书红线） \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{领域分类树（摘要）}
+一级领域：计算机科学、电子信息、数学与统计、物理、化学、生物与医学、工程与材料、地球与海洋、经济与管理、心理与认知、其他。三级结构：一级大类 $\to$ 二级学科方向 $\to$ 三级细分方向（可选）。
+
+\subsection{SPEC 清单}
+\begin{table}[H]\centering
+\begin{tabular}{|p{4cm}|p{7cm}|p{3.3cm}|}
+\hline\centering\textbf{规范编号} & \centering\textbf{名称} & \centering\textbf{状态} \arraybackslash \\
+\hline
+SPEC-ETL-001 & 数据清洗与字段归一规则 & 已生效 v0.1 \\
+\hline
+SPEC-ETL-002 & 去重与学者消歧算法 & 已生效 v0.1 \\
+\hline
+SPEC-COLL-001 & 数据源接入与合规准入 & 已生效 v0.1 \\
+\hline
+SPEC-COLL-002 & 采集任务状态机与限速重试 & 已生效 v0.1 \\
+\hline
+SPEC-SRCH-002 & 检索排序与分面规则 & 已生效 v0.1 \\
+\hline
+SPEC-PORT-001 & 门户认领与审核流程 & 已生效 v0.1 \\
+\hline
+\end{tabular}
+\end{table}
+
+\end{document}

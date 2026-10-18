@@ -1,0 +1,550 @@
+﻿% !TEX program = xelatex
+\documentclass[12pt,a4paper]{ctexart}
+\usepackage[top=2.5cm,bottom=2.5cm,left=2.8cm,right=2.8cm]{geometry}
+\usepackage{setspace}\onehalfspacing
+\setlength{\parskip}{0.3em}\setlength{\parindent}{2em}
+\usepackage{fancyhdr}\pagestyle{fancy}\fancyhf{}
+\setlength{\headheight}{14pt}
+\fancyhead[L]{\small 软件系统分析与设计}
+\fancyhead[R]{\small 软件需求规格说明书（SRS）}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}\renewcommand{\footrulewidth}{0pt}
+\usepackage{titlesec}
+\titleformat{\section}{\centering\bfseries\Large\heiti}{}{0em}{}
+\titleformat{\subsection}{\bfseries\large\heiti}{\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}{\bfseries\normalsize\heiti}{\thesubsubsection}{0.5em}{}
+\titlespacing{\section}{0pt}{1.5ex plus 1ex minus .2ex}{1.5ex plus .2ex}
+\titlespacing{\subsection}{0pt}{1.2ex plus 1ex minus .2ex}{1ex plus .2ex}
+\usepackage{array}\renewcommand{\arraystretch}{1.25}\setlength{\tabcolsep}{4pt}
+\usepackage{tabularx}
+\usepackage{etoolbox}\AtBeginEnvironment{table}{\normalsize}
+\usepackage{graphicx}\usepackage{caption}
+\captionsetup{font={small},labelfont={bf}}
+\usepackage{tocloft}
+\renewcommand{\cftsecfont}{\bfseries}\renewcommand{\cftsecpagefont}{\bfseries}
+\setlength{\cftparskip}{2pt}
+\usepackage[hidelinks]{hyperref}\usepackage{float}\usepackage{enumitem}
+\setlist{nosep,leftmargin=2em}
+
+\begin{document}
+
+% ========== 封面 ==========
+\begin{titlepage}
+\thispagestyle{empty}
+\vspace*{2cm}
+\begin{center}
+{\heiti\zihao{1} 软件系统分析与设计\par}
+\vspace{0.8cm}
+{\heiti\zihao{2} 课程作业\par}
+\vspace{2cm}
+{\bfseries\zihao{2} 学术成果分享平台——格物志\par}
+\vspace{0.5cm}
+{\bfseries\zihao{2} 软件需求规格说明书\par}
+\vspace{3cm}
+
+\begin{flushright}\zihao{3}
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{ll}
+课程名称： & 软件系统分析与设计 \\
+小组编号： & 第 17 组 \\
+小组名称： & 点击输入文字 \\
+指导教师： & 谭火彬 \\
+提交日期： & 2026 年 10 月 18 日 \\
+版　　本： & v1.2 \\
+\end{tabular}
+\end{flushright}
+
+\vfill
+\begin{center}\zihao{4}
+二〇二六年十月
+\end{center}
+\end{center}
+\end{titlepage}
+
+\section*{项目组成员}
+\addcontentsline{toc}{section}{项目组成员}
+\begin{table}[H]
+\centering
+\begin{tabular}{|>{\centering\arraybackslash}p{2cm}|>{\centering\arraybackslash}p{1.8cm}|p{8.5cm}|>{\centering\arraybackslash}p{1.5cm}|}
+\hline
+\textbf{学号} & \textbf{姓名} & \textbf{主要承担工作} & \textbf{作业占比} \\
+\hline
+24371379 & 吴昌骏 & 主导任务进行、创建 SPEC 及项目框架、审核文档 & 1.01 \\
+\hline
+24373150 & 雷俊杰 & 输出需求建模部分 PPT、完善需求调研结果 & 1.01 \\
+\hline
+24373146 & 林绍宁 & 完善 SPEC、制作 UML 图、审核文档 & 1.01 \\
+\hline
+24371078 & 张曹远臻 & 完善项目框架、输出 SRS、输出 Word 文档 & 1.01 \\
+\hline
+22376204 & 王立斌 & 制作调查问卷、开展调查 & 1.00 \\
+\hline
+24373192 & 吕海齐 & 主导需求调研、输出需求调研 PPT & 1.01 \\
+\hline
+24371355 & 邹恒洲 & 进行访谈、输出访谈记录 & 1.00 \\
+\hline
+24373526 & 吴文轩 & 输出调研方案 & 1.00 \\
+\hline
+24371380 & 刘凯文 & 完善调研报告和调研材料 & 0.98 \\
+\hline
+24373343 & 刘正阳 & 汇总调研结果、完善调研方案 & 0.97 \\
+\hline
+\end{tabular}
+\end{table}
+
+\section*{版本变更历史}
+\addcontentsline{toc}{section}{版本变更历史}
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|c|c|X|X|}
+\hline
+\textbf{版本} & \textbf{提交日期} & \textbf{主要编制人/审核人} & \textbf{版本说明}  \\
+\hline
+v1.0 & 2026-10-12 & 吴昌骏 / 张曹远臻 & 需求建模阶段提交稿  \\
+\hline
+v1.1 & 2026-10-17 & 吴文轩 / 刘正阳 & 根据老师建议修改文档内容  \\
+\hline
+v1.2 & 2026-10-18 & 刘凯文 / 吴昌骏 & 优化文档格式与内容  \\
+\hline
+\end{tabularx}
+\end{table}
+
+\newpage
+\newpage
+\tableofcontents
+\newpage
+
+\section{引言}
+
+\subsection{编写目的与读者}
+本文定义格物志 SCHOLARIS 一期软件的目标范围、外部可观察行为、数据和质量要求，以及验证依据。它用于需求评审、SPEC 拆分、接口设计和验收追溯，面向需求负责人、科研人员代表、平台管理人员、开发与测试人员及课程评审人员。
+
+本文描述目标系统，不是已实现功能清单。本文不替代核心模块 SPEC，不另行定义业务 API 的字段、路径或错误码。
+
+\subsection{标准采用与文档约定}
+本文参考 ISO/IEC/IEEE 29148:2018 的需求工程与需求信息项原则，采用「引言—总体描述—具体需求」主结构，并增加验证、追溯和决策登记。
+
+需求编号使用 SRS-类别-三位序号，编号不复用。「系统应」表示目标规范性要求；属性分为必做、约束、草案、候选四类。
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|>{\centering\arraybackslash}p{2cm}|>{\centering\arraybackslash}p{3cm}|p{8.5cm}|}
+\hline
+\textbf{属性} & \textbf{含义} & \textbf{使用边界} \\
+\hline
+必做 & 课程任务书明确要求 & 不因问卷偏好低而删除 \\
+\hline
+约束 & 根 AGENTS 已规定边界 & 不新增授权或合规结论 \\
+\hline
+草案 & 架构细化或验收细化 & 不当作已生效 SPEC \\
+\hline
+候选 & 调研扩展或创新方案 & 确认纳入后才形成承诺 \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{产品范围}
+平台面向科研从业人员和普通访问者，将多源学术成果整理为可检索、可关联、可追溯的信息。
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|>{\centering\arraybackslash}p{2.5cm}|p{11cm}|}
+\hline
+\textbf{范围} & \textbf{一期目标} \\
+\hline
+成果类型 & 学术论文、专利、科研项目、获奖 \\
+\hline
+数据链路 & 准入、采集、清洗、去重、消歧、归并入库、增量更新 \\
+\hline
+用户服务 & 分类浏览、检索、成果详情、个人门户、认领与审核、成果管理 \\
+\hline
+分析与后台 & 统计、关系网络、机构排名、热点；采集任务、审核、治理与审计 \\
+\hline
+创新与演示 & 至少 1 项创新功能；不少于 100 万条成果支撑全链路 \\
+\hline
+暂不纳入 & 成果转让、付费全文下载、支付结算 \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{术语与缩写}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|>{\centering\arraybackslash}p{3cm}|p{10.5cm}|}
+\hline
+\textbf{术语} & \textbf{定义} \\
+\hline
+学术成果 & 论文、专利、科研项目、获奖四类记录 \\
+\hline
+学者门户 & 按学者聚合基础信息、领域和成果的页面 \\
+\hline
+门户认领 & 登录用户证明身份并经审核获得门户管理资格的过程 \\
+\hline
+去重/消歧 & 去重识别同一成果多份记录；消歧识别同名/异名是否同一学者 \\
+\hline
+ETL & 数据抽取、转换与加载（含清洗、去重、消歧、归并） \\
+\hline
+事实源/派生视图 & MySQL 保存业务事实；ES 提供可重建的检索视图 \\
+\hline
+P95 & 响应时间样本第 95 百分位 \\
+\hline
+幂等 & 同一操作重试或消息重放不产生重复业务效果 \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{总体描述}
+
+\subsection{产品环境与系统边界}
+平台由浏览器端门户与管理后台、业务服务、数据处理链路和存储系统组成。外部数据源不受平台控制。
+
+\subsection{参与者与权限边界}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|>{\centering\arraybackslash}p{2.2cm}|>{\centering\arraybackslash}p{1.8cm}|p{5.5cm}|p{4cm}|}
+\hline
+\textbf{参与者} & \textbf{资格} & \textbf{主要目标} & \textbf{权限边界} \\
+\hline
+普通访问者 & — & 查找成果与学者、查看门户与统计 & 只读公开信息 \\
+\hline
+学者 & 未认领 & 申请认领并跟踪进度 & 登录不获得管理权 \\
+\hline
+学者 & 已认领 & 管理本人门户与授权成果 & 不因同名获得他人管理权 \\
+\hline
+平台管理员 & — & 准入数据源、管理任务、审核认领 & 操作受权并留审计 \\
+\hline
+调度服务 & — & 按配置采集、处理、更新索引 & 仅执行已获准任务 \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{用户需要与证据局限}
+问卷 73 份，本科生占 87.67\%，高校用户占 95.89\%。问卷不能据此推断科研人员或管理员已确认全部流程。
+
+\subsection{运行环境与设计约束}
+浏览器访问：Vue+TypeScript 前端；Java 业务面、Python 数据面；前端经网关 HTTP；MySQL 事实源、ES 派生视图；部署于华为云 CodeArts。
+
+\section{具体需求}
+
+\subsection{外部接口需求}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{2cm}|p{5cm}|>{\centering\arraybackslash}p{1.5cm}|>{\centering\arraybackslash}p{1.5cm}|p{3.5cm}|}
+\hline
+\textbf{ID} & \textbf{需求陈述} & \textbf{属性} & \textbf{来源} & \textbf{验证条件} \\
+\hline
+SRS-IF-001 & 提供成果检索、学者门户、成果详情、认领申请、采集管理和审核界面 & 必做 & SRC-01 & D：各界面可到达并完成用例 \\
+\hline
+SRS-IF-002 & 前端仅经网关 HTTP，不直连数据库/ES/MQ & 约束 & SRC-06 & I/T：依赖检查符合边界 \\
+\hline
+SRS-IF-003 & 业务接口通过版本化 OpenAPI 定义校验、权限、分页和错误结果 & 必做 & SRC-01 & I/T：正常/非法/未认证/无权限用例符合契约 \\
+\hline
+SRS-IF-004 & 长时采集采用异步任务，可按标识查询进度 & 必做 & SRC-01 & T：执行期间可持续查询 \\
+\hline
+SRS-IF-005 & 数据源适配从获准接口接收数据，拒绝时输出可定位失败信息 & 草案 & SRC-05 & T：模拟拒绝访问可识别失败 \\
+\hline
+SRS-IF-006 & 按统一事件契约传递跨模块变更，支持幂等 & 草案 & SRC-05 & I/T：重复投递不重复变更 \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{数据源与采集管理需求}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{2cm}|p{5cm}|>{\centering\arraybackslash}p{1.5cm}|>{\centering\arraybackslash}p{1.5cm}|p{3.5cm}|}
+\hline
+\textbf{ID} & \textbf{需求陈述} & \textbf{属性} & \textbf{来源} & \textbf{验证条件} \\
+\hline
+SRS-COL-001 & 登记中检查 robots\_allowed/license/rate\_limit，缺一则拒绝 & 约束 & SRC-06 & T：缺三项均被拒绝并指出缺项 \\
+\hline
+SRS-COL-002 & 单域名 ≤1 req/s、并发 ≤2，遵守 Crawl-delay & 约束 & SRC-06 & T：并行任务共享限流 \\
+\hline
+SRS-COL-003 & 管理员可创建调度采集任务，查看六态及失败原因 & 必做 & SRC-01 & D/T：六态均有场景覆盖 \\
+\hline
+SRS-COL-004 & 支持全量初始化与按数据源能力的增量更新 & 必做 & SRC-01 & T：再次采集可识别变化 \\
+\hline
+SRS-COL-005 & 保存快照引用、来源、时间与分片进度，可断点续传 & 草案 & SRC-01 & T：中断恢复可定位输入与进度 \\
+\hline
+SRS-COL-006 & 以 taskId+shardId 识别分片，重试不重复产生成果 & 约束 & SRC-06 & T：重试执行不增加有效成果 \\
+\hline
+SRS-COL-007 & 提供失败重试和人工停止，保留操作反馈 & 草案 & SRC-05 & T：可重试失败和获准停止 \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{清洗、去重、消歧与数据治理需求}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{2cm}|p{5cm}|>{\centering\arraybackslash}p{1.5cm}|>{\centering\arraybackslash}p{1.5cm}|p{3.5cm}|}
+\hline
+\textbf{ID} & \textbf{需求陈述} & \textbf{属性} & \textbf{来源} & \textbf{验证条件} \\
+\hline
+SRS-ETL-001 & 入库前按规则处理名称、标题、日期、机构、领域与标识格式差异 & 必做 & SRC-01 & T：与规则样本逐项一致 \\
+\hline
+SRS-ETL-002 & 识别同一成果重复记录并归并，保留来源与依据 & 必做 & SRC-01 & T：覆盖相同标识、问题不同成果样本 \\
+\hline
+SRS-ETL-003 & 区分同名学者及同人异名，建立正确关联 & 必做 & SRC-01 & T：测试同名异人、异名同人 \\
+\hline
+SRS-ETL-004 & 无法判定的合并/消歧映射交数据治理队列，支持待处理 & 草案 & SRC-05 & T：边界样本进待处理集合 \\
+\hline
+SRS-ETL-005 & 治理合并操作人、依据和受影响对象，支持纠偏 & 草案 & SRC-05 & T：执行合并后按记录可纠正 \\
+\hline
+SRS-ETL-006 & 重复输入无变化时保持事务稳定，检测变化时更新 & 草案 & SRC-05 & T：不变重放、修改、同步失败三类可区分 \\
+\hline
+SRS-ETL-007 & 输出每批输入、成功、拒绝、待治理和变更结果 & 草案 & SRC-05 & A/T：计数与明细可核对 \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{分类、检索与成果查看需求}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{2cm}|p{5cm}|>{\centering\arraybackslash}p{1.5cm}|>{\centering\arraybackslash}p{1.5cm}|p{3.5cm}|}
+\hline
+\textbf{ID} & \textbf{需求陈述} & \textbf{属性} & \textbf{来源} & \textbf{验证条件} \\
+\hline
+SRS-SRCH-001 & 按学术领域组织成果，可浏览分类并查看范围内成果 & 必做 & SRC-01 & D/T：只展示属于该范围的成果 \\
+\hline
+SRS-SRCH-002 & 支持关键词检索，返回可进入详情的结果列表 & 必做 & SRC-01 & T：核对已知命中、无命中及中英文样例 \\
+\hline
+SRS-SRCH-003 & 支持领域、类型、时间组合过滤，显示当前条件 & 草案 & SRC-02 & T：组合条件样本均符合边界 \\
+\hline
+SRS-SRCH-004 & 按明确排序分页返回，过滤、总量与分页数一致 & 草案 & SRC-05 & T：重复查询结果稳定，分页无重复/遗漏 \\
+\hline
+SRS-SRCH-005 & 支持检索科研人员并进入学者门户 & 必做 & SRC-01 & D/T：同名学者展示可区分信息 \\
+\hline
+SRS-SRCH-006 & 展示类型、标题、学者、领域及类型特有信息，提供来源追溯 & 必做 & SRC-01 & T：四类成果均可查看，值与记录一致 \\
+\hline
+SRS-SRCH-007 & 加载、无结果、参数无效及服务失败时给可区分反馈 & 草案 & SRC-05 & T：四种情况分别注入验证 \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{学者门户、认领与成果管理需求}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{2cm}|p{5cm}|>{\centering\arraybackslash}p{1.5cm}|>{\centering\arraybackslash}p{1.5cm}|p{3.5cm}|}
+\hline
+\textbf{ID} & \textbf{需求陈述} & \textbf{属性} & \textbf{来源} & \textbf{验证条件} \\
+\hline
+SRS-PORT-001 & 按学者展示基础信息、领域及四类成果 & 必做 & SRC-01 & T：门户与入库关联一致 \\
+\hline
+SRS-PORT-002 & 科研人员可提交认领申请，得到可追踪结果 & 必做 & SRC-01 & T：符合前置条件可提交 \\
+\hline
+SRS-PORT-003 & 申请人可查看申请状态、进度和结果 & 必做 & SRC-01 & T：状态与审核记录一致 \\
+\hline
+SRS-PORT-004 & 管理员可核验身份并通过/驳回，保留依据 & 必做 & SRC-01 & D/T：可追溯审核人、时间和结果 \\
+\hline
+SRS-PORT-005 & 仅审核通过后授予管理资格 & 必做 & SRC-01 & T：待审核/被驳回修改失败 \\
+\hline
+SRS-PORT-006 & 获资学者可维护本人门户与成果，获保存反馈 & 必做 & SRC-01 & D/T：维护结果可查询且有变更记录 \\
+\hline
+SRS-PORT-007 & 展示驳回理由并提供重新提交入口，保留历史 & 草案 & SRC-05 & T：驳回后可看理由，重新提交可追溯历史 \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{统计分析需求}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{2cm}|p{5cm}|>{\centering\arraybackslash}p{1.5cm}|>{\centering\arraybackslash}p{1.5cm}|p{3.5cm}|}
+\hline
+\textbf{ID} & \textbf{需求陈述} & \textbf{属性} & \textbf{来源} & \textbf{验证条件} \\
+\hline
+SRS-STAT-001 & 提供科研人员及成果统计汇总，说明范围与更新时间 & 必做 & SRC-01 & A/T：小数据集上与手算一致 \\
+\hline
+SRS-STAT-002 & 支持按机构和成果分类查看排名 & 必做 & SRC-01 & T：多机构、同分、缺值样本符合规则 \\
+\hline
+SRS-STAT-003 & 提供科研人员专家关系网络信息 & 必做 & SRC-01 & A/D：选定学者展示节点与关系 \\
+\hline
+SRS-STAT-004 & 提供按领域组织的热点分析 & 必做 & SRC-01 & A/T：相同范围和规则可复现 \\
+\hline
+SRS-STAT-005 & 统计未生成或刷新失败时明确告知，不冒充零 & 草案 & SRC-05 & T：注入空快照和失败后状态一致 \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{认证、权限与管理需求}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{2cm}|p{5cm}|>{\centering\arraybackslash}p{1.5cm}|>{\centering\arraybackslash}p{1.5cm}|p{3.5cm}|}
+\hline
+\textbf{ID} & \textbf{需求陈述} & \textbf{属性} & \textbf{来源} & \textbf{验证条件} \\
+\hline
+SRS-SEC-001 & 提供认证，受保护操作必须验证身份和授权 & 必做 & SRC-01 & T：未登录/凭据无效/权限不足分别拒绝 \\
+\hline
+SRS-SEC-002 & 对门户、成果、认领材料和管理功能实施对象级访问控制 & 草案 & SRC-05 & T：其他账号/对象不能访问受限内容 \\
+\hline
+SRS-ADM-001 & 管理员可查看和处理数据治理队列 & 必做 & SRC-01 & D/T：可检索待处理项并记录结果 \\
+\hline
+SRS-ADM-002 & 记录采集、审核、治理等管理操作审计轨迹 & 草案 & SRC-01 & I/T：可查询操作人、对象、时间与结果 \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{数据需求}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{2cm}|p{5cm}|>{\centering\arraybackslash}p{1.5cm}|>{\centering\arraybackslash}p{1.5cm}|p{3.5cm}|}
+\hline
+\textbf{ID} & \textbf{需求陈述} & \textbf{属性} & \textbf{来源} & \textbf{验证条件} \\
+\hline
+SRS-DAT-001 & 统一管理四类成果及与学者、机构、领域关系 & 必做 & SRC-01 & I/T：四类样本能入库和查询 \\
+\hline
+SRS-DAT-002 & 入库记录可追溯到来源、地址及采集时间 & 约束 & SRC-06 & I/T：无缺失来源，模拟数据明确标识 \\
+\hline
+SRS-DAT-003 & UTC 存储、ISO-8601 传输，保留日期精度与缺失语义 & 约束 & SRC-06 & T：时区转换一致，不捏造月日 \\
+\hline
+SRS-DAT-004 & MySQL 为事实源，ES 为可重建派生视图 & 约束 & SRC-06 & T：重建索引后可与事实数据核对 \\
+\hline
+SRS-DAT-005 & 数据面写业务库统一经 etl/merge & 约束 & SRC-06 & I：写入路径审查无越界 \\
+\hline
+SRS-DAT-006 & 索引/事件失败后保留可恢复依据，恢复后消除不一致 & 草案 & SRC-05 & T：故障注入后事实不丢失 \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{非功能需求与质量目标}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{2cm}|p{5cm}|>{\centering\arraybackslash}p{1.5cm}|p{6cm}|}
+\hline
+\textbf{ID} & \textbf{需求陈述} & \textbf{属性} & \textbf{验证条件} \\
+\hline
+SRS-NFR-001 & 入库不少于 100 万条成果并支撑演示 & 必做 & A/D：事实库计数与类型分布 \\
+\hline
+SRS-NFR-002 & 检索 P95 < 500ms（100 万条） & 草案 & TBD-05 固定环境后统计 \\
+\hline
+SRS-NFR-003 & 分屏聚合 < 800ms & 草案 & T：按固定查询集报告 \\
+\hline
+SRS-NFR-004 & 重复率 < 2\%、关键字段完整率 > 95\% & 草案 & A：按人工标注和公式计算 \\
+\hline
+SRS-NFR-006 & 支持索引重建，版本化物理索引 + 读别名切换 & 约束 & T：重建期间查询仍可用 \\
+\hline
+SRS-NFR-008 & 禁止采集收费库、绕登录/验证码、采隐私 & 约束 & I/T：准入和拒绝样本符合边界 \\
+\hline
+SRS-NFR-009 & 密钥从 ASP\_* 环境变量取，不写源码/日志 & 约束 & I：代码审查无真实凭据 \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{工程、交付与验收约束}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{2cm}|p{5cm}|>{\centering\arraybackslash}p{1.5cm}|p{6cm}|}
+\hline
+\textbf{ID} & \textbf{需求陈述} & \textbf{属性} & \textbf{验证条件} \\
+\hline
+SRS-DEL-001 & 编码前形成经评审 SPEC，维护规范—代码—测试索引 & 必做 & I：可追溯版本与真实评审 \\
+\hline
+SRS-DEL-002 & 清洗/消歧/排序/统计四类至少三类行覆盖率 ≥80\% & 必做 & I/A：来自实际测试报告 \\
+\hline
+SRS-DEL-003 & 演示：采集 → 清洗 → 入库 → 检索 → 统计完整链路 & 必做 & D：各环节结果可关联 \\
+\hline
+SRS-DEL-004 & 在 CodeArts 完成需求、托管、检查、构建、测试与部署 & 必做 & I/D：能定位流水线与部署记录 \\
+\hline
+SRS-DEL-005 & 完成五类 Agentic Coding 实践与至少两项真实修正案例 & 必做 & I/D：五类日志，修正有证据 \\
+\hline
+SRS-DEL-007 & 至少明确七类服务职责与通信边界 & 必做 & I：七类职责均有归属 \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{关键用例与业务流程}
+
+\subsection{用例清单}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{2cm}|p{2.3cm}|p{3.8cm}|p{3.3cm}|p{2.8cm}|}
+\hline
+\textbf{用例} & \textbf{参与者/前置} & \textbf{主路径} & \textbf{异常/边界} & \textbf{追溯} \\
+\hline
+UC-01 检索查看 & 普通访问者 & 关键词/分类 → 筛选排序 → 查看详情 & 无结果、深分页、服务失败 & SRCH-001～007 \\
+\hline
+UC-02 采集更新 & 授权管理员 & 提交任务 → 采集 → 入库 → 更新索引 & 限流、失败、停止、重试 & COL-001～007 \\
+\hline
+UC-03 申请认领 & 已登录未认领学者 & 选择门户 → 证明身份 → 提交 → 查看状态 & 材料缺失、竞争申请 & PORT-002/003/005/007 \\
+\hline
+UC-04 审核认领 & 授权管理员 & 核验材料 → 通过/驳回 → 通知申请人 & 材料不足、并发审核 & PORT-004/005/006/007 \\
+\hline
+UC-05 维护门户 & 已认领学者 & 查看可维护内容 → 修改 → 保存 & 无权限、并发修改 & PORT-006 \\
+\hline
+UC-06 查看统计 & 访问者 & 选范围 → 查看汇总/排名/关系/热点 & 无数据、同分 & STAT-001～005 \\
+\hline
+UC-07 数据治理 & 授权管理员 & 查看依据 → 决定归并 → 留痕 & 证据不足、错误合并 & ETL-004/005 \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{认领状态模型}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|>{\centering\arraybackslash}p{2cm}|p{2.8cm}|p{3.5cm}|p{5.5cm}|}
+\hline
+\textbf{当前状态} & \textbf{触发条件} & \textbf{目标状态} & \textbf{约束} \\
+\hline
+未提交 & 提交且校验通过 & 已提交 & 保存标识，不绑定管理权 \\
+\hline
+已提交 & 启动身份验证 & 验证中 & 使用已确认验证规则 \\
+\hline
+验证中 & 材料达前置条件 & 待审核 & 进入人工审核队列 \\
+\hline
+验证中 & 未达前置条件 & pending\_conditions & 非驳回；条件满足自动回 \\
+\hline
+待审核 & 审核人通过 & 已通过 & 记录依据后授予资格 \\
+\hline
+待审核 & 审核人驳回 & 已驳回 & 记录理由；驳回后新建申请 \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{验证与验收}
+
+一期完成需同时具备：必做需求逐条验收；不少于 100 万条成果支撑完整链路；至少 1 项已确认创新完成；测试覆盖率与 Agentic Coding 实践达标；阶段文档、评审和部署证据齐全。
+
+任何影响必做需求行为的 TBD 未关闭，相应需求不得标为验收通过。
+
+\section{待确认事项}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|p{1.5cm}|p{5cm}|>{\centering\arraybackslash}p{2cm}|p{5cm}|}
+\hline
+\textbf{编号} & \textbf{需要决定的问题} & \textbf{影响范围} & \textbf{关闭所需证据} \\
+\hline
+TBD-01 & 四类数据源许可、可采字段、准入规则与模拟数据 & COL & 逐源登记与公开/模拟标识方案 \\
+\hline
+TBD-02 & 清洗规则、去重消歧阈值、权重与同序分规则 & ETL/SRCH & 标注样本与评审后 SPEC \\
+\hline
+TBD-03 & 身份材料、审核标准、共同编辑与删除/撤权 & PORT/SEC & 权限矩阵与材料生命周期规则 \\
+\hline
+TBD-04 & API 字段、分页上限、错误/幂等语义、材料格式大小 & IF & 已评审 OpenAPI 与契约验证计划 \\
+\hline
+TBD-05 & 性能测试环境、并发、计时边界 & NFR & 可复现压测方案与目标批准 \\
+\hline
+TBD-06 & 成果计数、数据分布、质量公式、统计口径 & STAT/NFR & 公式、样本与边界说明 \\
+\hline
+TBD-08 & 采集频率、刷新策略、索引/统计延迟与补偿时点 & COL/ETL & 调度矩阵与同步 SLA \\
+\hline
+TBD-09 & 权威领域分类、层级、多标签与映射 & SRCH & 分类表、映射表与版本规则 \\
+\hline
+TBD-12 & 至少一项创新的具体选择与评价指标 & INN/OPT & 选择记录与独立验收场景 \\
+\hline
+\end{tabular}
+\end{table}
+
+\end{document}

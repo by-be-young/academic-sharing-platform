@@ -1,0 +1,134 @@
+﻿% !TEX program = xelatex
+\documentclass[12pt,a4paper]{ctexart}
+\usepackage[top=2.5cm,bottom=2.5cm,left=2.5cm,right=2.5cm]{geometry}
+\usepackage{setspace}\onehalfspacing
+\setlength{\parskip}{0.3em}\setlength{\parindent}{2em}
+\usepackage{fancyhdr}\pagestyle{fancy}\fancyhf{}
+\setlength{\headheight}{14pt}
+\fancyhead[L]{\small 软件系统分析与设计}
+\fancyhead[R]{\small 提交材料自查清单}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}\renewcommand{\footrulewidth}{0pt}
+\usepackage{titlesec}
+\titleformat{\section}{\centering\bfseries\Large\heiti}{}{0em}{}
+\usepackage{array}\renewcommand{\arraystretch}{1.25}\setlength{\tabcolsep}{4pt}
+\usepackage{tabularx}
+\usepackage{etoolbox}\AtBeginEnvironment{table}{\normalsize}
+\usepackage[hidelinks]{hyperref}\usepackage{float}
+
+\begin{document}
+
+% ========== 封面 ==========
+\begin{titlepage}
+\thispagestyle{empty}
+\vspace*{2cm}
+\begin{center}
+{\heiti\zihao{1} 软件系统分析与设计\par}
+\vspace{0.8cm}
+{\heiti\zihao{2} 课程作业\par}
+\vspace{2cm}
+{\bfseries\zihao{2} 学术成果分享平台——格物志\par}
+\vspace{0.5cm}
+{\bfseries\zihao{2} 提交材料自查清单\par}
+\vspace{3cm}
+
+\begin{flushright}\zihao{3}
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{ll}
+课程名称： & 软件系统分析与设计 \\
+小组编号： & 第 17 组 \\
+小组名称： & 点击输入文字 \\
+指导教师： & 谭火彬 \\
+提交日期： & 2026 年 10 月 18 日 \\
+版　　本： & v1.2 \\
+\end{tabular}
+\end{flushright}
+
+\vfill
+\begin{center}\zihao{4}
+二〇二六年十月
+\end{center}
+\end{center}
+\end{titlepage}
+
+\section*{项目组成员}
+\begin{table}[H]
+\centering
+\begin{tabular}{|>{\centering\arraybackslash}p{2cm}|>{\centering\arraybackslash}p{1.8cm}|p{8.5cm}|>{\centering\arraybackslash}p{1.5cm}|}
+\hline
+\textbf{学号} & \textbf{姓名} & \textbf{主要承担工作} & \textbf{作业占比} \\
+\hline
+24371379 & 吴昌骏 & 主导任务进行、创建 SPEC 及项目框架、审核文档 & 1.01 \\
+\hline
+24373150 & 雷俊杰 & 输出需求建模部分 PPT、完善需求调研结果 & 1.01 \\
+\hline
+24373146 & 林绍宁 & 完善 SPEC、制作 UML 图、审核文档 & 1.01 \\
+\hline
+24371078 & 张曹远臻 & 完善项目框架、输出 SRS、输出 Word 文档 & 1.01 \\
+\hline
+22376204 & 王立斌 & 制作调查问卷、开展调查 & 1.00 \\
+\hline
+24373192 & 吕海齐 & 主导需求调研、输出需求调研 PPT & 1.01 \\
+\hline
+24371355 & 邹恒洲 & 进行访谈、输出访谈记录 & 1.00 \\
+\hline
+24373526 & 吴文轩 & 输出调研方案 & 1.00 \\
+\hline
+24371380 & 刘凯文 & 完善调研报告和调研材料 & 0.98 \\
+\hline
+24373343 & 刘正阳 & 汇总调研结果、完善调研方案 & 0.97 \\
+\hline
+\end{tabular}
+\end{table}
+
+\section*{版本变更历史}
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|c|c|X|X|}
+\hline
+\textbf{版本} & \textbf{提交日期} & \textbf{主要编制人/审核人} & \textbf{版本说明}  \\
+\hline
+v1.0 & 2026-10-13 & 吴昌骏 / 张曹远臻 & 提交材料自查清单提交稿  \\
+\hline
+v1.1 & 2026-10-17 & 吴文轩 / 刘正阳 & 根据老师建议修改文档内容  \\
+\hline
+v1.2 & 2026-10-18 & 刘凯文 / 吴昌骏 & 优化文档格式与内容  \\
+\hline
+\end{tabularx}
+\end{table}
+
+\newpage
+\section{提交材料自查清单}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|>{\centering\arraybackslash}p{1cm}|p{3.8cm}|>{\centering\arraybackslash}p{1.5cm}|p{2.5cm}|p{6.2cm}|}
+\hline
+\textbf{序号} & \textbf{材料} & \textbf{是否完成} & \textbf{自查人} & \textbf{备注} \\
+\hline
+1 & 需求调研报告（Word） & 已完成 & 吴昌骏、林绍宁 & 已生成 PDF 与 LaTeX 源文件，封面信息已填 \\
+\hline
+2 & 需求调研汇报 PPT & 已完成 & 吴昌骏、林绍宁 & 已入库，29 页含调研与建模两部分 \\
+\hline
+3 & 调研材料（访谈、问卷、数据源等） & 已完成 & 吴昌骏、林绍宁 & 数据源记录表、问卷统计、访谈记录、合规评估等均已入库 \\
+\hline
+4 & 软件需求规格说明书 SRS（Word） & 已完成 & 吴昌骏、林绍宁 & 已生成 PDF；TBD 项待人工裁决 \\
+\hline
+5 & 核心模块开发规范 SPEC（Word） & 已完成 & 吴昌骏、林绍宁 & 6 份核心 SPEC 已生效，已汇编为 PDF \\
+\hline
+6 & 用例图（源文件+导出图） & 已完成 & 吴昌骏、林绍宁 & 三类参与者；源文件在 sources/ 目录 \\
+\hline
+7 & 活动图（源文件+导出图） & 已完成 & 吴昌骏、林绍宁 & 门户认领审核流程 \\
+\hline
+8 & 状态图（源文件+导出图） & 已完成 & 吴昌骏、林绍宁 & 采集任务状态机、认领申请状态机图已按 SPEC 更新 \\
+\hline
+9 & 需求建模汇报 PPT 及支撑材料 & 已完成 & 吴昌骏、林绍宁 & 同最终版 PPT 建模部分 \\
+\hline
+10 & 修改说明与版本记录表 & 已完成 & 吴昌骏、林绍宁 & 课前内部评审记录已备 \\
+\hline
+11 & AI 使用声明 & 已完成 & 吴昌骏、林绍宁 & 已生成，待组长核对签署 \\
+\hline
+\end{tabular}
+\end{table}
+
+\end{document}
