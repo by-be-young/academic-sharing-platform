@@ -9,6 +9,7 @@
 \onehalfspacing
 \setlength{\parskip}{0.3em}
 \setlength{\parindent}{2em}
+\setlength{\emergencystretch}{2em}
 
 % ========== 页眉页脚 ==========
 \usepackage{fancyhdr}
@@ -31,6 +32,7 @@
 
 % ========== 表格 ==========
 \usepackage{booktabs}
+\usepackage{etoolbox}
 \usepackage{array}
 \usepackage{longtable}
 \usepackage{tabularx}
@@ -92,6 +94,13 @@
 }
 
 % ========== 文档开始 ==========
+
+% 表格内容宽度不含列间留白与边框，避免固定厘米列宽越过页边距。
+\newlength{\tablecontentwidth}
+
+\AtBeginEnvironment{tabularx}{\xeCJKsetup{PunctStyle=plain}}
+\AtBeginEnvironment{longtable}{\xeCJKsetup{PunctStyle=plain}}
+
 \begin{document}
 
 % 封面
@@ -314,7 +323,7 @@ v1.2 & 2026-10-18 & 刘凯文 / 吴昌骏 & 优化文档格式与内容  \\
 \subsection{功能优先级}
 \begin{table}[H]
 \centering
-\begin{tabularx}{\textwidth}{|c|l|c|c|c|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.660377\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.226415\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.603774\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.754717\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.754717\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
 \textbf{序号} & \textbf{功能} & \textbf{第 17 题} & \textbf{第 19 题得分} & \textbf{第 18 题均分}  \\
 \hline
@@ -393,21 +402,42 @@ v1.2 & 2026-10-18 & 刘凯文 / 吴昌骏 & 优化文档格式与内容  \\
 % ============================================================
 \section{需求优先级建议}
 
-\begin{longtable}{|c|p{4.2cm}|p{8.5cm}|}
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.099291\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.297872\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.602837\tablecontentwidth}|}
+\hline
+\textbf{优先级} & \textbf{需求} & \textbf{问卷依据} \\
+\hline
+\endfirsthead
+\hline
+\multicolumn{3}{|c|}{（续表）} \\
 \hline
 \textbf{优先级} & \textbf{需求} & \textbf{问卷依据} \\
 \hline
 \endhead
+\hline
+\endfoot
+\endlastfoot
+
 P0 & 学术成果检索与筛选（领域+时间+类型） & 第 17 题 69.86\%；第 19 题 5.53（73.97\% 列第 1 位） \\
+\hline
 P0 & 按研究方向浏览 & 第 9 题 82.19\%；第 17 题 65.75\% \\
+\hline
 P0 & 成果详情页突出研究问题、创新点与摘要 & 第 7 题 82.19\% / 73.97\% / 69.86\% \\
+\hline
 P0 & 来源与可信标识（出处、引用量、同行评议、机构认证） & 第 8 题 52.05\% 权威性难判断 \\
+\hline
 P1 & 成果发布与管理（简化流程、字段级公开控制） & 第 17 题 47.95\%；第 14 题流程与泄露顾虑各 69.86\% \\
+\hline
 P1 & 论文、代码、数据集统一关联 & 第 17 题 43.84\%；第 8 题 43.84\% \\
+\hline
 P1 & 个人学术门户与成果认领 & 第 15 题 73.97\% 愿意；第 19 题 3.27 \\
+\hline
 P2 & 统计分析与领域热点 & 第 19 题 3.41 \\
+\hline
 P2 & 收藏、关注、向作者提问 & 第 16 题 52.05\% / 56.16\% / 60.27\% \\
+\hline
 P2 & 智能化推荐与 AI 辅助理解 & 第 18 题 2.70；第 17 题 AI 相关各 30.14\% \\
+\hline
 P3 & 私信交流、科研合作与关系网络可视化 & 第 16 题 60.27\%（需隐私与审核）；第 19 题 2.23 \\
 \hline
 \end{longtable}
@@ -431,7 +461,7 @@ P3 & 私信交流、科研合作与关系网络可视化 & 第 16 题 60.27\%（
 \hline
 填空题存在随意作答 & 第 3、20 题原始答卷中存在非学术词条与无语义片段 & 已过滤无效填写后再出词云；填空结果仅作方向性参考  \\
 \hline
-平均分与排序行合计存在差异 & 第 11、18 题相差 0.01；第 19 题两行合计 74/72 & 样本分母仍为 73，保留原表计数并标待核对  \\
+平均分与排序行合计存在差异 & 第 11、18 题相差 0.01；第 19 题两行合计 74/\allowbreak 72 & 样本分母仍为 73，保留原表计数并标待核对  \\
 \hline
 题型口径不可横向比较 & 多选比例之和大于 100\%，排序题为加权得分 & 跨题型比较需谨慎  \\
 \hline
@@ -522,9 +552,9 @@ P3 & 私信交流、科研合作与关系网络可视化 & 第 16 题 60.27\%（
 \end{itemize}
 
 \subsection{样本基本情况}
-\textbf{第 1 题 您的身份是？（单选）}
 \begin{table}[H]
 \centering
+\textbf{第 1 题 您的身份是？（单选）}\par\medskip
 \begin{tabularx}{0.7\textwidth}{|X|c|c|}
 \hline
 \textbf{选项} & \textbf{人数} & \textbf{比例}  \\
@@ -542,9 +572,9 @@ P3 & 私信交流、科研合作与关系网络可视化 & 第 16 题 60.27\%（
 \end{tabularx}
 \end{table}
 
-\textbf{第 2 题 您所在的机构类型是？（单选）}
 \begin{table}[H]
 \centering
+\textbf{第 2 题 您所在的机构类型是？（单选）}\par\medskip
 \begin{tabularx}{0.7\textwidth}{|X|c|c|}
 \hline
 \textbf{选项} & \textbf{人数} & \textbf{比例}  \\
@@ -561,10 +591,10 @@ P3 & 私信交流、科研合作与关系网络可视化 & 第 16 题 60.27\%（
 \end{table}
 
 \subsection{使用习惯与信息获取}
-\textbf{第 4 题 您平均多久检索一次学术成果？（单选）}
 \begin{table}[H]
 \centering
-\begin{tabular}{|l|c|c|}
+\textbf{第 4 题 您平均多久检索一次学术成果？（单选）}\par\medskip
+\begin{tabularx}{\linewidth}{|>{\hsize=1.090909\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.954545\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.954545\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
 \textbf{选项} & \textbf{人数} & \textbf{比例}  \\
 \hline
@@ -578,13 +608,13 @@ P3 & 私信交流、科研合作与关系网络可视化 & 第 16 题 60.27\%（
 \hline
 很少/几乎不用 & 19 & 26.03\%  \\
 \hline
-\end{tabular}
+\end{tabularx}
 \end{table}
 
-\textbf{第 5 题 您目前是否拥有可分享的学术成果？（单选）}
 \begin{table}[H]
 \centering
-\begin{tabular}{|l|c|c|}
+\textbf{第 5 题 您目前是否拥有可分享的学术成果？（单选）}\par\medskip
+\begin{tabularx}{\linewidth}{|>{\hsize=1.250000\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.875000\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.875000\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
 \textbf{选项} & \textbf{人数} & \textbf{比例}  \\
 \hline
@@ -602,13 +632,13 @@ P3 & 私信交流、科研合作与关系网络可视化 & 第 16 题 60.27\%（
 \hline
 没有且暂无计划 & 13 & 17.81\%  \\
 \hline
-\end{tabular}
+\end{tabularx}
 \end{table}
 
-\textbf{第 6 题 您通常通过哪些渠道获取学术成果信息？（多选）}
 \begin{table}[H]
 \centering
-\begin{tabular}{|l|c|c|}
+\textbf{第 6 题 您通常通过哪些渠道获取学术成果信息？（多选）}\par\medskip
+\begin{tabularx}{\linewidth}{|>{\hsize=1.764706\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.617647\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.617647\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
 \textbf{选项} & \textbf{人数} & \textbf{比例}  \\
 \hline
@@ -626,13 +656,13 @@ GitHub、ResearchGate 等学术社交平台 & 35 & 47.95\%  \\
 \hline
 学术会议/学术讲座 & 10 & 13.70\%  \\
 \hline
-\end{tabular}
+\end{tabularx}
 \end{table}
 
-\textbf{第 7 题 查看学术成果时通常最关注哪些信息？（多选）}
 \begin{table}[H]
 \centering
-\begin{tabular}{|l|c|c|}
+\textbf{第 7 题 查看学术成果时通常最关注哪些信息？（多选）}\par\medskip
+\begin{tabularx}{\linewidth}{|>{\hsize=1.320000\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.840000\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.840000\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
 \textbf{选项} & \textbf{人数} & \textbf{比例}  \\
 \hline
@@ -652,13 +682,13 @@ GitHub、ResearchGate 等学术社交平台 & 35 & 47.95\%  \\
 \hline
 成果应用情况 & 16 & 21.92\%  \\
 \hline
-\end{tabular}
+\end{tabularx}
 \end{table}
 
-\textbf{第 8 题 获取学术成果信息时经常遇到哪些问题？（多选）}
 \begin{table}[H]
 \centering
-\begin{tabular}{|l|c|c|}
+\textbf{第 8 题 获取学术成果信息时经常遇到哪些问题？（多选）}\par\medskip
+\begin{tabularx}{\linewidth}{|>{\hsize=1.600000\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.700000\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.700000\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
 \textbf{选项} & \textbf{人数} & \textbf{比例}  \\
 \hline
@@ -678,13 +708,13 @@ GitHub、ResearchGate 等学术社交平台 & 35 & 47.95\%  \\
 \hline
 难以判断成果的权威性与真实性 & 38 & 52.05\%  \\
 \hline
-\end{tabular}
+\end{tabularx}
 \end{table}
 
-\textbf{第 9 题 更希望通过哪些方式发现感兴趣的学术成果？（多选）}
 \begin{table}[H]
 \centering
-\begin{tabular}{|l|c|c|}
+\textbf{第 9 题 更希望通过哪些方式发现感兴趣的学术成果？（多选）}\par\medskip
+\begin{tabularx}{\linewidth}{|>{\hsize=1.444444\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.777778\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.777778\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
 \textbf{选项} & \textbf{人数} & \textbf{比例}  \\
 \hline
@@ -708,13 +738,13 @@ GitHub、ResearchGate 等学术社交平台 & 35 & 47.95\%  \\
 \hline
 AI 对话式搜索 & 19 & 26.03\%  \\
 \hline
-\end{tabular}
+\end{tabularx}
 \end{table}
 
-\textbf{第 10 题 希望检索支持哪些筛选条件？（多选）}
 \begin{table}[H]
 \centering
-\begin{tabular}{|l|c|c|}
+\textbf{第 10 题 希望检索支持哪些筛选条件？（多选）}\par\medskip
+\begin{tabularx}{\linewidth}{|>{\hsize=1.645161\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.677419\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.677419\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
 \textbf{选项} & \textbf{人数} & \textbf{比例}  \\
 \hline
@@ -734,14 +764,14 @@ AI 对话式搜索 & 19 & 26.03\%  \\
 \hline
 成果来源数据库 & 22 & 30.14\%  \\
 \hline
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 \subsection{满意度与使用场景}
-\textbf{第 11 题 对当前获取学术成果的整体便捷程度评价（量表，1～5 分）}
 \begin{table}[H]
 \centering
-\begin{tabular}{|l|c|c|}
+\textbf{第 11 题 对当前获取学术成果的整体便捷程度评价（量表，1～5 分）}\par\medskip
+\begin{tabularx}{\linewidth}{|>{\hsize=1.173913\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.913043\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.913043\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
 \textbf{选项} & \textbf{人数} & \textbf{比例}  \\
 \hline
@@ -755,13 +785,13 @@ AI 对话式搜索 & 19 & 26.03\%  \\
 \hline
 很满意（5 分） & 6 & 8.22\%  \\
 \hline
-\end{tabular}
+\end{tabularx}
 \end{table}
 
-\textbf{第 12 题 最可能在什么情况下使用该平台？（多选）}
 \begin{table}[H]
 \centering
-\begin{tabular}{|l|c|c|}
+\textbf{第 12 题 最可能在什么情况下使用该平台？（多选）}\par\medskip
+\begin{tabularx}{\linewidth}{|>{\hsize=1.500000\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.750000\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.750000\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
 \textbf{选项} & \textbf{人数} & \textbf{比例}  \\
 \hline
@@ -783,14 +813,14 @@ AI 对话式搜索 & 19 & 26.03\%  \\
 \hline
 为保研/求职了解科研信息 & 19 & 26.03\%  \\
 \hline
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 \subsection{展示与发布意愿}
-\textbf{第 13 题 希望在平台上展示哪些内容？（多选）}
 \begin{table}[H]
 \centering
-\begin{tabular}{|l|c|c|}
+\textbf{第 13 题 希望在平台上展示哪些内容？（多选）}\par\medskip
+\begin{tabularx}{\linewidth}{|>{\hsize=1.320000\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.840000\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.840000\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
 \textbf{选项} & \textbf{人数} & \textbf{比例}  \\
 \hline
@@ -810,13 +840,13 @@ AI 对话式搜索 & 19 & 26.03\%  \\
 \hline
 个人科研经历与研究方向 & 32 & 43.84\%  \\
 \hline
-\end{tabular}
+\end{tabularx}
 \end{table}
 
-\textbf{第 14 题 哪些因素可能降低发布成果的意愿？（多选）}
 \begin{table}[H]
 \centering
-\begin{tabular}{|l|c|c|}
+\textbf{第 14 题 哪些因素可能降低发布成果的意愿？（多选）}\par\medskip
+\begin{tabularx}{\linewidth}{|>{\hsize=1.384615\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.807692\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.807692\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
 \textbf{选项} & \textbf{人数} & \textbf{比例}  \\
 \hline
@@ -836,13 +866,13 @@ AI 对话式搜索 & 19 & 26.03\%  \\
 \hline
 暂无明显顾虑 & 6 & 8.22\%  \\
 \hline
-\end{tabular}
+\end{tabularx}
 \end{table}
 
-\textbf{第 15 题 是否愿意认领并管理自己的成果？（单选）}
 \begin{table}[H]
 \centering
-\begin{tabular}{|l|c|c|}
+\textbf{第 15 题 是否愿意认领并管理自己的成果？（单选）}\par\medskip
+\begin{tabularx}{\linewidth}{|>{\hsize=1.000000\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.000000\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.000000\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
 \textbf{选项} & \textbf{人数} & \textbf{比例}  \\
 \hline
@@ -856,14 +886,14 @@ AI 对话式搜索 & 19 & 26.03\%  \\
 \hline
 不愿意 & 0 & 0\%  \\
 \hline
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 \subsection{互动与功能优先级}
-\textbf{第 16 题 希望在平台上进行哪些互动？（多选）}
 \begin{table}[H]
 \centering
-\begin{tabular}{|l|c|c|}
+\textbf{第 16 题 希望在平台上进行哪些互动？（多选）}\par\medskip
+\begin{tabularx}{\linewidth}{|>{\hsize=1.384615\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.807692\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.807692\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
 \textbf{选项} & \textbf{人数} & \textbf{比例}  \\
 \hline
@@ -883,13 +913,13 @@ AI 对话式搜索 & 19 & 26.03\%  \\
 \hline
 申请加入课题组/项目合作 & 29 & 39.73\%  \\
 \hline
-\end{tabular}
+\end{tabularx}
 \end{table}
 
-\textbf{第 17 题 一期优先实现的 5 项功能（多选）}
 \begin{table}[H]
 \centering
-\begin{tabular}{|l|c|c|}
+\textbf{第 17 题 一期优先实现的 5 项功能（多选）}\par\medskip
+\begin{tabularx}{\linewidth}{|>{\hsize=1.600000\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.700000\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.700000\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
 \textbf{选项} & \textbf{人数} & \textbf{比例}  \\
 \hline
@@ -921,13 +951,13 @@ AI 问答式学术搜索 & 22 & 30.14\%  \\
 \hline
 领域热点与统计排行 & 13 & 17.81\%  \\
 \hline
-\end{tabular}
+\end{tabularx}
 \end{table}
 
-\textbf{第 18 题 平台各项功能重要性评价（矩阵量表，1～3 分）}
 \begin{table}[H]
 \centering
-\begin{tabular}{|l|c|c|c|c|}
+\textbf{第 18 题 平台各项功能重要性评价（矩阵量表，1～3 分）}\par\medskip
+\begin{tabularx}{\linewidth}{|>{\hsize=1.132075\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.943396\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.132075\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.132075\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.660377\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
 \textbf{功能} & \textbf{不重要} & \textbf{一般} & \textbf{重要} & \textbf{平均分}  \\
 \hline
@@ -943,13 +973,13 @@ AI 问答式学术搜索 & 22 & 30.14\%  \\
 \hline
 科研合作与互动交流 & 0 (0\%) & 29 (39.73\%) & 44 (60.27\%) & 2.60  \\
 \hline
-\end{tabular}
+\end{tabularx}
 \end{table}
 
-\textbf{第 19 题 按功能重要程度排序（排序题）}
 \begin{table}[H]
 \centering
-\begin{tabular}{|l|c|c|c|}
+\textbf{第 19 题 按功能重要程度排序（排序题）}\par\medskip
+\begin{tabularx}{\linewidth}{|>{\hsize=0.900000\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.700000\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.200000\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.200000\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
 \textbf{功能} & \textbf{综合得分} & \textbf{第 1 位} & \textbf{第 2 位}  \\
 \hline
@@ -965,7 +995,7 @@ AI 问答式学术搜索 & 22 & 30.14\%  \\
 \hline
 科研合作互动 & 2.23 & 3 (4.11\%) & 6 (8.22\%)  \\
 \hline
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 学术成果检索以 5.53 分、73.97\% 的第 1 位选择率断层领先，是唯一形成共识的功能。
@@ -993,7 +1023,7 @@ DBLP & 计算机领域论文元数据 & 官方 API + XML 转储 & ODC-BY 1.0  \\
 \end{tabularx}
 \end{table}
 
-OpenAlex 核心字段包括：标识（id、doi）、题名、发表时间、被引次数、摘要（倒排索引）、作者列表、分类（topics/concepts/keywords）、开放获取状态、成果类型。DBLP 核心字段包括：唯一键、题名、作者（含 ORCID）、发表年月、期刊/会议、电子版链接、记录类型。
+OpenAlex 核心字段包括：标识（id、doi）、题名、发表时间、被引次数、摘要（倒排索引）、作者列表、分类（topics/\allowbreak concepts/\allowbreak keywords）、开放获取状态、成果类型。DBLP 核心字段包括：唯一键、题名、作者（含 ORCID）、发表年月、期刊/会议、电子版链接、记录类型。
 
 \subsection{专利数据源}
 \begin{table}[H]
@@ -1009,7 +1039,7 @@ Google Patents（备选） & 全球专利、同族、引用关系 & 网页检索
 \end{tabularx}
 \end{table}
 
-专利核心字段：申请号、公开号、发明名称、申请日/公开日、申请人/发明人、IPC/CPC 分类号、摘要、法律状态。
+专利核心字段：申请号、公开号、发明名称、申请日/公开日、申请人/发明人、IPC/\allowbreak CPC 分类号、摘要、法律状态。
 
 \subsection{科研项目数据源}
 国家自然科学基金大数据知识管理服务平台提供资助项目基本信息与成果目录，需登录（访客可查近 5 年结题），robots.txt 全禁爬取。核心字段：项目批准号、项目名称、负责人、依托单位、申请代码、项目类别、资助年限与经费、摘要、成果目录。
@@ -1024,7 +1054,7 @@ Google Patents（备选） & 全球专利、同族、引用关系 & 网页检索
 \hline
 \textbf{能力} & \textbf{可用字段} & \textbf{平台落点}  \\
 \hline
-分类 & topics/IPC/申请代码/奖种 & 映射到领域分类树  \\
+分类 & topics/\allowbreak IPC/申请代码/奖种 & 映射到领域分类树  \\
 \hline
 筛选 & 时间、类型、领域、是否 OA、引用量、法律状态、等级 & 检索页筛选面 + 分面聚合  \\
 \hline
@@ -1036,7 +1066,7 @@ Google Patents（备选） & 全球专利、同族、引用关系 & 网页检索
 \end{table}
 
 \subsection{对爬虫采集的启示}
-论文用 DOI/OpenAlex id/DBLP key 去重；专利用公开号；项目用批准号；获奖用「年度+奖种+项目名」组合键。作者优先复用 ORCID，机构优先复用 ROR。增量更新按各数据源更新频率安排。只采元数据与公开字段，不采全文。
+论文用 DOI/\allowbreak OpenAlex id/\allowbreak DBLP key 去重；专利用公开号；项目用批准号；获奖用「年度+奖种+项目名」组合键。作者优先复用 ORCID，机构优先复用 ROR。增量更新按各数据源更新频率安排。只采元数据与公开字段，不采全文。
 
 % ---------- 附录 C ----------
 \section{领域分类方案}
@@ -1047,21 +1077,30 @@ Google Patents（备选） & 全球专利、同族、引用关系 & 网页检索
 \subsection{领域分类树（草案）}
 平台采用三级领域树：一级领域对应用户可感知的大类，二级领域对应学科/技术方向，三级领域为可选细分方向。
 
-\begin{table}[H]
-\centering
-\begin{tabularx}{\textwidth}{|l|l|X|}
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.159091\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.250000\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.590909\tablecontentwidth}|}
 \hline
 \textbf{一级领域} & \textbf{二级领域} & \textbf{三级领域（可选）}  \\
 \hline
-\multirow{4}{*}{计算机科学} & 人工智能 & 机器学习、NLP、计算机视觉、具身智能/机器人  \\
+\endfirsthead
 \hline
- & 软件工程 & 软件测试、程序分析、形式化方法、编译  \\
+\multicolumn{3}{|c|}{（续表）} \\
 \hline
- & 计算机系统 & 操作系统、体系结构、网络、信息安全  \\
+\textbf{一级领域} & \textbf{二级领域} & \textbf{三级领域（可选）}  \\
+\hline
+\endhead
+\hline
+\endfoot
+\endlastfoot
+\multirow{4}{*}{计算机科学} & 人工智能 & 机器学习、NLP、计算机视觉、具身智能/机器人  \\*
+\hline
+ & 软件工程 & 软件测试、程序分析、形式化方法、编译  \\*
+\hline
+ & 计算机系统 & 操作系统、体系结构、网络、信息安全  \\*
 \hline
  & 数据与数据库 & 大数据、数据挖掘、数据库  \\
 \hline
-\multirow{2}{*}{电子信息} & 电子科学与技术 & 电路、集成电路、电磁场  \\
+\multirow{2}{*}{电子信息} & 电子科学与技术 & 电路、集成电路、电磁场  \\*
 \hline
  & 信息与通信工程 & 通信、信号处理、物联网  \\
 \hline
@@ -1083,11 +1122,10 @@ Google Patents（备选） & 全球专利、同族、引用关系 & 网页检索
 \hline
 其他 & 交叉学科 & 待补充（预留扩展位）  \\
 \hline
-\end{tabularx}
-\end{table}
+\end{longtable}
 
 \subsection{与数据源标签的映射}
-OpenAlex topics 的 domain/field 映射到一/二级领域；DBLP 按期刊/会议归属映射；专利 IPC 部/大类映射；NSFC 申请代码按学部映射；获奖按奖种与学科分类映射。
+OpenAlex topics 的 domain/\allowbreak field 映射到一/二级领域；DBLP 按期刊/会议归属映射；专利 IPC 部/大类映射；NSFC 申请代码按学部映射；获奖按奖种与学科分类映射。
 
 % ---------- 附录 D ----------
 \section{同类平台分析报告}
@@ -1133,7 +1171,7 @@ ORCID & 研究者唯一标识符 & 全球唯一标识；成果自动关联/认�
 \hline
 \textbf{数据源} & \textbf{授权} & \textbf{合规采集方式与红线}  \\
 \hline
-OpenAlex & CC0 & 开放 API + 快照；只取元数据；遵守限流（约 10 req/s）  \\
+OpenAlex & CC0 & 开放 API + 快照；只取元数据；遵守限流（约 10 req/\allowbreak s）  \\
 \hline
 DBLP & ODC-BY 1.0 & 官方 API + XML 转储（非网页爬取）；需署名；仅元数据  \\
 \hline
@@ -1154,13 +1192,13 @@ NSFC 项目查询 & 公开信息 & 人工查询；robots 全禁；只取公开�
 \item 不绕过访问控制（验证码、登录、反爬）；
 \item 不采集个人隐私敏感信息；
 \item 每个数据源登记 robots\_allowed / license / rate\_limit 后方可采集；
-\item 单域名 \(\le 1\) req/s、并发 \(\le 2\)；
+\item 单域名 \(\le 1\) req/\allowbreak s、并发 \(\le 2\)；
 \item 只采元数据与公开字段，不采集/传播全文；
 \item 入库保留数据来源标识，展示层标注来源。
 \end{itemize}
 
 \subsection{数据采集方案建议}
-推荐方案 A（或 A+B 组合）：论文走 OpenAlex/DBLP 真实公开数据；专利/项目/获奖用模拟数据生成工具造足演示规模，辅以少量人工整理的公开样例。既满足验收规模，又不触碰专利/项目库禁爬红线。
+推荐方案 A（或 A+B 组合）：论文走 OpenAlex/\allowbreak DBLP 真实公开数据；专利/项目/获奖用模拟数据生成工具造足演示规模，辅以少量人工整理的公开样例。既满足验收规模，又不触碰专利/项目库禁爬红线。
 
 % ---------- 附录 F ----------
 \section{用户访谈记录与需求调研方案}
@@ -1194,7 +1232,7 @@ NSFC 项目查询 & 公开信息 & 人工查询；robots 全禁；只取公开�
 \hline
 检索展示 & 研究问题/创新点一眼可见、按方向浏览 & P0  \\
 \hline
-统计 & 引用趋势、合作网络、机构排名 & P1/P2  \\
+统计 & 引用趋势、合作网络、机构排名 & P1/\allowbreak P2  \\
 \hline
 合规隐私 & 只采元数据、来源标注、脱敏、在投成果保护 & P0 约束  \\
 \hline

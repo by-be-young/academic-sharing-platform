@@ -3,6 +3,7 @@
 \usepackage[top=2.5cm,bottom=2.5cm,left=2.8cm,right=2.8cm]{geometry}
 \usepackage{setspace}\onehalfspacing
 \setlength{\parskip}{0.3em}\setlength{\parindent}{2em}
+\setlength{\emergencystretch}{2em}
 \usepackage{fancyhdr}\pagestyle{fancy}\fancyhf{}
 \setlength{\headheight}{14pt}
 \fancyhead[L]{\small 软件系统分析与设计}
@@ -15,7 +16,7 @@
 \titleformat{\subsubsection}{\bfseries\normalsize\heiti}{\thesubsubsection}{0.5em}{}
 \titlespacing{\section}{0pt}{1.5ex plus 1ex minus .2ex}{1.5ex plus .2ex}
 \titlespacing{\subsection}{0pt}{1.2ex plus 1ex minus .2ex}{1ex plus .2ex}
-\usepackage{array}\renewcommand{\arraystretch}{1.25}\setlength{\tabcolsep}{4pt}
+\usepackage{array}\renewcommand{\arraystretch}{1.3}\setlength{\tabcolsep}{4pt}
 \usepackage{tabularx}
 \usepackage{etoolbox}\AtBeginEnvironment{table}{\normalsize}
 \usepackage{graphicx}\usepackage{caption}
@@ -25,6 +26,10 @@
 \setlength{\cftparskip}{2pt}
 \usepackage[hidelinks]{hyperref}\usepackage{float}\usepackage{enumitem}
 \setlist{nosep,leftmargin=2em}
+
+
+\AtBeginEnvironment{tabularx}{\xeCJKsetup{PunctStyle=plain}}
+\AtBeginEnvironment{longtable}{\xeCJKsetup{PunctStyle=plain}}
 
 \begin{document}
 
@@ -65,7 +70,7 @@
 \addcontentsline{toc}{section}{项目组成员}
 \begin{table}[H]
 \centering
-\begin{tabular}{|>{\centering\arraybackslash}p{2cm}|>{\centering\arraybackslash}p{1.8cm}|p{8.5cm}|>{\centering\arraybackslash}p{1.5cm}|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.579710\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.521739\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=2.463768\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.434783\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
 \textbf{学号} & \textbf{姓名} & \textbf{主要承担工作} & \textbf{作业占比} \\
 \hline
@@ -89,7 +94,7 @@
 \hline
 24373343 & 刘正阳 & 汇总调研结果、完善调研方案 & 0.97 \\
 \hline
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 \section*{版本变更历史}
@@ -110,7 +115,6 @@ v1.2 & 2026-10-18 & 刘凯文 / 吴昌骏 & 优化文档格式与内容  \\
 \end{table}
 
 \newpage
-\newpage
 \tableofcontents
 \newpage
 
@@ -122,13 +126,13 @@ v1.2 & 2026-10-18 & 刘凯文 / 吴昌骏 & 优化文档格式与内容  \\
 本文描述目标系统，不是已实现功能清单。本文不替代核心模块 SPEC，不另行定义业务 API 的字段、路径或错误码。
 
 \subsection{标准采用与文档约定}
-本文参考 ISO/IEC/IEEE 29148:2018 的需求工程与需求信息项原则，采用「引言—总体描述—具体需求」主结构，并增加验证、追溯和决策登记。
+本文参考 ISO/\allowbreak IEC/\allowbreak IEEE 29148:2018 的需求工程与需求信息项原则，采用「引言—总体描述—具体需求」主结构，并增加验证、追溯和决策登记。
 
 需求编号使用 SRS-类别-三位序号，编号不复用。「系统应」表示目标规范性要求；属性分为必做、约束、草案、候选四类。
 
 \begin{table}[H]
 \centering
-\begin{tabular}{|>{\centering\arraybackslash}p{2cm}|>{\centering\arraybackslash}p{3cm}|p{8.5cm}|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.444444\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.666667\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.888889\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
 \textbf{属性} & \textbf{含义} & \textbf{使用边界} \\
 \hline
@@ -140,7 +144,7 @@ v1.2 & 2026-10-18 & 刘凯文 / 吴昌骏 & 优化文档格式与内容  \\
 \hline
 候选 & 调研扩展或创新方案 & 确认纳入后才形成承诺 \\
 \hline
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 \subsection{产品范围}
@@ -148,7 +152,7 @@ v1.2 & 2026-10-18 & 刘凯文 / 吴昌骏 & 优化文档格式与内容  \\
 
 \begin{table}[H]
 \centering
-\begin{tabular}{|>{\centering\arraybackslash}p{2.5cm}|p{11cm}|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.370370\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.629630\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
 \textbf{范围} & \textbf{一期目标} \\
 \hline
@@ -164,14 +168,14 @@ v1.2 & 2026-10-18 & 刘凯文 / 吴昌骏 & 优化文档格式与内容  \\
 \hline
 暂不纳入 & 成果转让、付费全文下载、支付结算 \\
 \hline
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 \subsection{术语与缩写}
 
 \begin{table}[H]
 \centering
-\begin{tabular}{|>{\centering\arraybackslash}p{3cm}|p{10.5cm}|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.444444\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.555556\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
 \textbf{术语} & \textbf{定义} \\
 \hline
@@ -191,7 +195,7 @@ P95 & 响应时间样本第 95 百分位 \\
 \hline
 幂等 & 同一操作重试或消息重放不产生重复业务效果 \\
 \hline
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 \section{总体描述}
@@ -203,7 +207,7 @@ P95 & 响应时间样本第 95 百分位 \\
 
 \begin{table}[H]
 \centering
-\begin{tabular}{|>{\centering\arraybackslash}p{2.2cm}|>{\centering\arraybackslash}p{1.8cm}|p{5.5cm}|p{4cm}|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.651852\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.533333\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.629630\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.185185\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
 \textbf{参与者} & \textbf{资格} & \textbf{主要目标} & \textbf{权限边界} \\
 \hline
@@ -217,7 +221,7 @@ P95 & 响应时间样本第 95 百分位 \\
 \hline
 调度服务 & — & 按配置采集、处理、更新索引 & 仅执行已获准任务 \\
 \hline
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 \subsection{用户需要与证据局限}
@@ -232,38 +236,38 @@ P95 & 响应时间样本第 95 百分位 \\
 
 \begin{table}[H]
 \centering
-\begin{tabular}{|p{2cm}|p{5cm}|>{\centering\arraybackslash}p{1.5cm}|>{\centering\arraybackslash}p{1.5cm}|p{3.5cm}|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.740741\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.851852\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.555556\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.555556\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.296296\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
 \textbf{ID} & \textbf{需求陈述} & \textbf{属性} & \textbf{来源} & \textbf{验证条件} \\
 \hline
 SRS-IF-001 & 提供成果检索、学者门户、成果详情、认领申请、采集管理和审核界面 & 必做 & SRC-01 & D：各界面可到达并完成用例 \\
 \hline
-SRS-IF-002 & 前端仅经网关 HTTP，不直连数据库/ES/MQ & 约束 & SRC-06 & I/T：依赖检查符合边界 \\
+SRS-IF-002 & 前端仅经网关 HTTP，不直连数据库/ES/\allowbreak MQ & 约束 & SRC-06 & I/\allowbreak T：依赖检查符合边界 \\
 \hline
-SRS-IF-003 & 业务接口通过版本化 OpenAPI 定义校验、权限、分页和错误结果 & 必做 & SRC-01 & I/T：正常/非法/未认证/无权限用例符合契约 \\
+SRS-IF-003 & 业务接口通过版本化 OpenAPI 定义校验、权限、分页和错误结果 & 必做 & SRC-01 & I/\allowbreak T：正常/非法/未认证/无权限用例符合契约 \\
 \hline
 SRS-IF-004 & 长时采集采用异步任务，可按标识查询进度 & 必做 & SRC-01 & T：执行期间可持续查询 \\
 \hline
 SRS-IF-005 & 数据源适配从获准接口接收数据，拒绝时输出可定位失败信息 & 草案 & SRC-05 & T：模拟拒绝访问可识别失败 \\
 \hline
-SRS-IF-006 & 按统一事件契约传递跨模块变更，支持幂等 & 草案 & SRC-05 & I/T：重复投递不重复变更 \\
+SRS-IF-006 & 按统一事件契约传递跨模块变更，支持幂等 & 草案 & SRC-05 & I/\allowbreak T：重复投递不重复变更 \\
 \hline
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 \subsection{数据源与采集管理需求}
 
 \begin{table}[H]
 \centering
-\begin{tabular}{|p{2cm}|p{5cm}|>{\centering\arraybackslash}p{1.5cm}|>{\centering\arraybackslash}p{1.5cm}|p{3.5cm}|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.740741\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.851852\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.555556\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.555556\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.296296\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
 \textbf{ID} & \textbf{需求陈述} & \textbf{属性} & \textbf{来源} & \textbf{验证条件} \\
 \hline
-SRS-COL-001 & 登记中检查 robots\_allowed/license/rate\_limit，缺一则拒绝 & 约束 & SRC-06 & T：缺三项均被拒绝并指出缺项 \\
+SRS-COL-001 & 登记中检查 robots\_allowed/\allowbreak license/\allowbreak rate\_limit，缺一则拒绝 & 约束 & SRC-06 & T：缺三项均被拒绝并指出缺项 \\
 \hline
-SRS-COL-002 & 单域名 ≤1 req/s、并发 ≤2，遵守 Crawl-delay & 约束 & SRC-06 & T：并行任务共享限流 \\
+SRS-COL-002 & 单域名 ≤1 req/\allowbreak s、并发 ≤2，遵守 Crawl-delay & 约束 & SRC-06 & T：并行任务共享限流 \\
 \hline
-SRS-COL-003 & 管理员可创建调度采集任务，查看六态及失败原因 & 必做 & SRC-01 & D/T：六态均有场景覆盖 \\
+SRS-COL-003 & 管理员可创建调度采集任务，查看六态及失败原因 & 必做 & SRC-01 & D/\allowbreak T：六态均有场景覆盖 \\
 \hline
 SRS-COL-004 & 支持全量初始化与按数据源能力的增量更新 & 必做 & SRC-01 & T：再次采集可识别变化 \\
 \hline
@@ -273,14 +277,14 @@ SRS-COL-006 & 以 taskId+shardId 识别分片，重试不重复产生成果 & �
 \hline
 SRS-COL-007 & 提供失败重试和人工停止，保留操作反馈 & 草案 & SRC-05 & T：可重试失败和获准停止 \\
 \hline
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 \subsection{清洗、去重、消歧与数据治理需求}
 
 \begin{table}[H]
 \centering
-\begin{tabular}{|p{2cm}|p{5cm}|>{\centering\arraybackslash}p{1.5cm}|>{\centering\arraybackslash}p{1.5cm}|p{3.5cm}|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.740741\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.851852\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.555556\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.555556\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.296296\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
 \textbf{ID} & \textbf{需求陈述} & \textbf{属性} & \textbf{来源} & \textbf{验证条件} \\
 \hline
@@ -296,20 +300,20 @@ SRS-ETL-005 & 治理合并操作人、依据和受影响对象，支持纠偏 & 
 \hline
 SRS-ETL-006 & 重复输入无变化时保持事务稳定，检测变化时更新 & 草案 & SRC-05 & T：不变重放、修改、同步失败三类可区分 \\
 \hline
-SRS-ETL-007 & 输出每批输入、成功、拒绝、待治理和变更结果 & 草案 & SRC-05 & A/T：计数与明细可核对 \\
+SRS-ETL-007 & 输出每批输入、成功、拒绝、待治理和变更结果 & 草案 & SRC-05 & A/\allowbreak T：计数与明细可核对 \\
 \hline
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 \subsection{分类、检索与成果查看需求}
 
 \begin{table}[H]
 \centering
-\begin{tabular}{|p{2cm}|p{5cm}|>{\centering\arraybackslash}p{1.5cm}|>{\centering\arraybackslash}p{1.5cm}|p{3.5cm}|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.740741\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.851852\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.555556\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.555556\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.296296\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
 \textbf{ID} & \textbf{需求陈述} & \textbf{属性} & \textbf{来源} & \textbf{验证条件} \\
 \hline
-SRS-SRCH-001 & 按学术领域组织成果，可浏览分类并查看范围内成果 & 必做 & SRC-01 & D/T：只展示属于该范围的成果 \\
+SRS-SRCH-001 & 按学术领域组织成果，可浏览分类并查看范围内成果 & 必做 & SRC-01 & D/\allowbreak T：只展示属于该范围的成果 \\
 \hline
 SRS-SRCH-002 & 支持关键词检索，返回可进入详情的结果列表 & 必做 & SRC-01 & T：核对已知命中、无命中及中英文样例 \\
 \hline
@@ -317,20 +321,20 @@ SRS-SRCH-003 & 支持领域、类型、时间组合过滤，显示当前条件 &
 \hline
 SRS-SRCH-004 & 按明确排序分页返回，过滤、总量与分页数一致 & 草案 & SRC-05 & T：重复查询结果稳定，分页无重复/遗漏 \\
 \hline
-SRS-SRCH-005 & 支持检索科研人员并进入学者门户 & 必做 & SRC-01 & D/T：同名学者展示可区分信息 \\
+SRS-SRCH-005 & 支持检索科研人员并进入学者门户 & 必做 & SRC-01 & D/\allowbreak T：同名学者展示可区分信息 \\
 \hline
 SRS-SRCH-006 & 展示类型、标题、学者、领域及类型特有信息，提供来源追溯 & 必做 & SRC-01 & T：四类成果均可查看，值与记录一致 \\
 \hline
 SRS-SRCH-007 & 加载、无结果、参数无效及服务失败时给可区分反馈 & 草案 & SRC-05 & T：四种情况分别注入验证 \\
 \hline
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 \subsection{学者门户、认领与成果管理需求}
 
 \begin{table}[H]
 \centering
-\begin{tabular}{|p{2cm}|p{5cm}|>{\centering\arraybackslash}p{1.5cm}|>{\centering\arraybackslash}p{1.5cm}|p{3.5cm}|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.740741\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.851852\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.555556\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.555556\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.296296\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
 \textbf{ID} & \textbf{需求陈述} & \textbf{属性} & \textbf{来源} & \textbf{验证条件} \\
 \hline
@@ -340,43 +344,43 @@ SRS-PORT-002 & 科研人员可提交认领申请，得到可追踪结果 & 必�
 \hline
 SRS-PORT-003 & 申请人可查看申请状态、进度和结果 & 必做 & SRC-01 & T：状态与审核记录一致 \\
 \hline
-SRS-PORT-004 & 管理员可核验身份并通过/驳回，保留依据 & 必做 & SRC-01 & D/T：可追溯审核人、时间和结果 \\
+SRS-PORT-004 & 管理员可核验身份并通过/驳回，保留依据 & 必做 & SRC-01 & D/\allowbreak T：可追溯审核人、时间和结果 \\
 \hline
 SRS-PORT-005 & 仅审核通过后授予管理资格 & 必做 & SRC-01 & T：待审核/被驳回修改失败 \\
 \hline
-SRS-PORT-006 & 获资学者可维护本人门户与成果，获保存反馈 & 必做 & SRC-01 & D/T：维护结果可查询且有变更记录 \\
+SRS-PORT-006 & 获资学者可维护本人门户与成果，获保存反馈 & 必做 & SRC-01 & D/\allowbreak T：维护结果可查询且有变更记录 \\
 \hline
 SRS-PORT-007 & 展示驳回理由并提供重新提交入口，保留历史 & 草案 & SRC-05 & T：驳回后可看理由，重新提交可追溯历史 \\
 \hline
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 \subsection{统计分析需求}
 
 \begin{table}[H]
 \centering
-\begin{tabular}{|p{2cm}|p{5cm}|>{\centering\arraybackslash}p{1.5cm}|>{\centering\arraybackslash}p{1.5cm}|p{3.5cm}|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.740741\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.851852\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.555556\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.555556\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.296296\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
 \textbf{ID} & \textbf{需求陈述} & \textbf{属性} & \textbf{来源} & \textbf{验证条件} \\
 \hline
-SRS-STAT-001 & 提供科研人员及成果统计汇总，说明范围与更新时间 & 必做 & SRC-01 & A/T：小数据集上与手算一致 \\
+SRS-STAT-001 & 提供科研人员及成果统计汇总，说明范围与更新时间 & 必做 & SRC-01 & A/\allowbreak T：小数据集上与手算一致 \\
 \hline
 SRS-STAT-002 & 支持按机构和成果分类查看排名 & 必做 & SRC-01 & T：多机构、同分、缺值样本符合规则 \\
 \hline
-SRS-STAT-003 & 提供科研人员专家关系网络信息 & 必做 & SRC-01 & A/D：选定学者展示节点与关系 \\
+SRS-STAT-003 & 提供科研人员专家关系网络信息 & 必做 & SRC-01 & A/\allowbreak D：选定学者展示节点与关系 \\
 \hline
-SRS-STAT-004 & 提供按领域组织的热点分析 & 必做 & SRC-01 & A/T：相同范围和规则可复现 \\
+SRS-STAT-004 & 提供按领域组织的热点分析 & 必做 & SRC-01 & A/\allowbreak T：相同范围和规则可复现 \\
 \hline
 SRS-STAT-005 & 统计未生成或刷新失败时明确告知，不冒充零 & 草案 & SRC-05 & T：注入空快照和失败后状态一致 \\
 \hline
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 \subsection{认证、权限与管理需求}
 
 \begin{table}[H]
 \centering
-\begin{tabular}{|p{2cm}|p{5cm}|>{\centering\arraybackslash}p{1.5cm}|>{\centering\arraybackslash}p{1.5cm}|p{3.5cm}|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.740741\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.851852\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.555556\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.555556\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.296296\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
 \textbf{ID} & \textbf{需求陈述} & \textbf{属性} & \textbf{来源} & \textbf{验证条件} \\
 \hline
@@ -384,45 +388,45 @@ SRS-SEC-001 & 提供认证，受保护操作必须验证身份和授权 & 必做
 \hline
 SRS-SEC-002 & 对门户、成果、认领材料和管理功能实施对象级访问控制 & 草案 & SRC-05 & T：其他账号/对象不能访问受限内容 \\
 \hline
-SRS-ADM-001 & 管理员可查看和处理数据治理队列 & 必做 & SRC-01 & D/T：可检索待处理项并记录结果 \\
+SRS-ADM-001 & 管理员可查看和处理数据治理队列 & 必做 & SRC-01 & D/\allowbreak T：可检索待处理项并记录结果 \\
 \hline
-SRS-ADM-002 & 记录采集、审核、治理等管理操作审计轨迹 & 草案 & SRC-01 & I/T：可查询操作人、对象、时间与结果 \\
+SRS-ADM-002 & 记录采集、审核、治理等管理操作审计轨迹 & 草案 & SRC-01 & I/\allowbreak T：可查询操作人、对象、时间与结果 \\
 \hline
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 \subsection{数据需求}
 
 \begin{table}[H]
 \centering
-\begin{tabular}{|p{2cm}|p{5cm}|>{\centering\arraybackslash}p{1.5cm}|>{\centering\arraybackslash}p{1.5cm}|p{3.5cm}|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.740741\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.851852\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.555556\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.555556\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.296296\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
 \textbf{ID} & \textbf{需求陈述} & \textbf{属性} & \textbf{来源} & \textbf{验证条件} \\
 \hline
-SRS-DAT-001 & 统一管理四类成果及与学者、机构、领域关系 & 必做 & SRC-01 & I/T：四类样本能入库和查询 \\
+SRS-DAT-001 & 统一管理四类成果及与学者、机构、领域关系 & 必做 & SRC-01 & I/\allowbreak T：四类样本能入库和查询 \\
 \hline
-SRS-DAT-002 & 入库记录可追溯到来源、地址及采集时间 & 约束 & SRC-06 & I/T：无缺失来源，模拟数据明确标识 \\
+SRS-DAT-002 & 入库记录可追溯到来源、地址及采集时间 & 约束 & SRC-06 & I/\allowbreak T：无缺失来源，模拟数据明确标识 \\
 \hline
 SRS-DAT-003 & UTC 存储、ISO-8601 传输，保留日期精度与缺失语义 & 约束 & SRC-06 & T：时区转换一致，不捏造月日 \\
 \hline
 SRS-DAT-004 & MySQL 为事实源，ES 为可重建派生视图 & 约束 & SRC-06 & T：重建索引后可与事实数据核对 \\
 \hline
-SRS-DAT-005 & 数据面写业务库统一经 etl/merge & 约束 & SRC-06 & I：写入路径审查无越界 \\
+SRS-DAT-005 & 数据面写业务库统一经 etl/\allowbreak merge & 约束 & SRC-06 & I：写入路径审查无越界 \\
 \hline
 SRS-DAT-006 & 索引/事件失败后保留可恢复依据，恢复后消除不一致 & 草案 & SRC-05 & T：故障注入后事实不丢失 \\
 \hline
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 \subsection{非功能需求与质量目标}
 
 \begin{table}[H]
 \centering
-\begin{tabular}{|p{2cm}|p{5cm}|>{\centering\arraybackslash}p{1.5cm}|p{6cm}|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.551724\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.379310\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.413793\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.655172\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
 \textbf{ID} & \textbf{需求陈述} & \textbf{属性} & \textbf{验证条件} \\
 \hline
-SRS-NFR-001 & 入库不少于 100 万条成果并支撑演示 & 必做 & A/D：事实库计数与类型分布 \\
+SRS-NFR-001 & 入库不少于 100 万条成果并支撑演示 & 必做 & A/\allowbreak D：事实库计数与类型分布 \\
 \hline
 SRS-NFR-002 & 检索 P95 < 500ms（100 万条） & 草案 & TBD-05 固定环境后统计 \\
 \hline
@@ -432,34 +436,34 @@ SRS-NFR-004 & 重复率 < 2\%、关键字段完整率 > 95\% & 草案 & A：按�
 \hline
 SRS-NFR-006 & 支持索引重建，版本化物理索引 + 读别名切换 & 约束 & T：重建期间查询仍可用 \\
 \hline
-SRS-NFR-008 & 禁止采集收费库、绕登录/验证码、采隐私 & 约束 & I/T：准入和拒绝样本符合边界 \\
+SRS-NFR-008 & 禁止采集收费库、绕登录/验证码、采隐私 & 约束 & I/\allowbreak T：准入和拒绝样本符合边界 \\
 \hline
 SRS-NFR-009 & 密钥从 ASP\_* 环境变量取，不写源码/日志 & 约束 & I：代码审查无真实凭据 \\
 \hline
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 \subsection{工程、交付与验收约束}
 
 \begin{table}[H]
 \centering
-\begin{tabular}{|p{2cm}|p{5cm}|>{\centering\arraybackslash}p{1.5cm}|p{6cm}|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.551724\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.379310\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.413793\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.655172\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
 \textbf{ID} & \textbf{需求陈述} & \textbf{属性} & \textbf{验证条件} \\
 \hline
 SRS-DEL-001 & 编码前形成经评审 SPEC，维护规范—代码—测试索引 & 必做 & I：可追溯版本与真实评审 \\
 \hline
-SRS-DEL-002 & 清洗/消歧/排序/统计四类至少三类行覆盖率 ≥80\% & 必做 & I/A：来自实际测试报告 \\
+SRS-DEL-002 & 清洗/消歧/排序/统计四类至少三类行覆盖率 ≥80\% & 必做 & I/\allowbreak A：来自实际测试报告 \\
 \hline
 SRS-DEL-003 & 演示：采集 → 清洗 → 入库 → 检索 → 统计完整链路 & 必做 & D：各环节结果可关联 \\
 \hline
-SRS-DEL-004 & 在 CodeArts 完成需求、托管、检查、构建、测试与部署 & 必做 & I/D：能定位流水线与部署记录 \\
+SRS-DEL-004 & 在 CodeArts 完成需求、托管、检查、构建、测试与部署 & 必做 & I/\allowbreak D：能定位流水线与部署记录 \\
 \hline
-SRS-DEL-005 & 完成五类 Agentic Coding 实践与至少两项真实修正案例 & 必做 & I/D：五类日志，修正有证据 \\
+SRS-DEL-005 & 完成五类 Agentic Coding 实践与至少两项真实修正案例 & 必做 & I/\allowbreak D：五类日志，修正有证据 \\
 \hline
 SRS-DEL-007 & 至少明确七类服务职责与通信边界 & 必做 & I：七类职责均有归属 \\
 \hline
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 \section{关键用例与业务流程}
@@ -468,7 +472,7 @@ SRS-DEL-007 & 至少明确七类服务职责与通信边界 & 必做 & I：七�
 
 \begin{table}[H]
 \centering
-\begin{tabular}{|p{2cm}|p{2.3cm}|p{3.8cm}|p{3.3cm}|p{2.8cm}|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.704225\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.809859\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.338028\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.161972\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.985915\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
 \textbf{用例} & \textbf{参与者/前置} & \textbf{主路径} & \textbf{异常/边界} & \textbf{追溯} \\
 \hline
@@ -476,24 +480,24 @@ UC-01 检索查看 & 普通访问者 & 关键词/分类 → 筛选排序 → 查
 \hline
 UC-02 采集更新 & 授权管理员 & 提交任务 → 采集 → 入库 → 更新索引 & 限流、失败、停止、重试 & COL-001～007 \\
 \hline
-UC-03 申请认领 & 已登录未认领学者 & 选择门户 → 证明身份 → 提交 → 查看状态 & 材料缺失、竞争申请 & PORT-002/003/005/007 \\
+UC-03 申请认领 & 已登录未认领学者 & 选择门户 → 证明身份 → 提交 → 查看状态 & 材料缺失、竞争申请 & PORT-002/\allowbreak 003/\allowbreak 005/\allowbreak 007 \\
 \hline
-UC-04 审核认领 & 授权管理员 & 核验材料 → 通过/驳回 → 通知申请人 & 材料不足、并发审核 & PORT-004/005/006/007 \\
+UC-04 审核认领 & 授权管理员 & 核验材料 → 通过/驳回 → 通知申请人 & 材料不足、并发审核 & PORT-004/\allowbreak 005/\allowbreak 006/\allowbreak 007 \\
 \hline
 UC-05 维护门户 & 已认领学者 & 查看可维护内容 → 修改 → 保存 & 无权限、并发修改 & PORT-006 \\
 \hline
 UC-06 查看统计 & 访问者 & 选范围 → 查看汇总/排名/关系/热点 & 无数据、同分 & STAT-001～005 \\
 \hline
-UC-07 数据治理 & 授权管理员 & 查看依据 → 决定归并 → 留痕 & 证据不足、错误合并 & ETL-004/005 \\
+UC-07 数据治理 & 授权管理员 & 查看依据 → 决定归并 → 留痕 & 证据不足、错误合并 & ETL-004/\allowbreak 005 \\
 \hline
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 \subsection{认领状态模型}
 
 \begin{table}[H]
 \centering
-\begin{tabular}{|>{\centering\arraybackslash}p{2cm}|p{2.8cm}|p{3.5cm}|p{5.5cm}|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.579710\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.811594\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.014493\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.594203\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
 \textbf{当前状态} & \textbf{触发条件} & \textbf{目标状态} & \textbf{约束} \\
 \hline
@@ -503,13 +507,13 @@ UC-07 数据治理 & 授权管理员 & 查看依据 → 决定归并 → 留痕 
 \hline
 验证中 & 材料达前置条件 & 待审核 & 进入人工审核队列 \\
 \hline
-验证中 & 未达前置条件 & pending\_conditions & 非驳回；条件满足自动回 \\
+验证中 & 未达前置条件 & pending\_\allowbreak conditions & 非驳回；条件满足自动回 \\
 \hline
 待审核 & 审核人通过 & 已通过 & 记录依据后授予资格 \\
 \hline
 待审核 & 审核人驳回 & 已驳回 & 记录理由；驳回后新建申请 \\
 \hline
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 \section{验证与验收}
@@ -522,29 +526,29 @@ UC-07 数据治理 & 授权管理员 & 查看依据 → 决定归并 → 留痕 
 
 \begin{table}[H]
 \centering
-\begin{tabular}{|p{1.5cm}|p{5cm}|>{\centering\arraybackslash}p{2cm}|p{5cm}|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.444444\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.481481\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.592593\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.481481\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
 \textbf{编号} & \textbf{需要决定的问题} & \textbf{影响范围} & \textbf{关闭所需证据} \\
 \hline
 TBD-01 & 四类数据源许可、可采字段、准入规则与模拟数据 & COL & 逐源登记与公开/模拟标识方案 \\
 \hline
-TBD-02 & 清洗规则、去重消歧阈值、权重与同序分规则 & ETL/SRCH & 标注样本与评审后 SPEC \\
+TBD-02 & 清洗规则、去重消歧阈值、权重与同序分规则 & ETL/\allowbreak SRCH & 标注样本与评审后 SPEC \\
 \hline
-TBD-03 & 身份材料、审核标准、共同编辑与删除/撤权 & PORT/SEC & 权限矩阵与材料生命周期规则 \\
+TBD-03 & 身份材料、审核标准、共同编辑与删除/撤权 & PORT/\allowbreak SEC & 权限矩阵与材料生命周期规则 \\
 \hline
 TBD-04 & API 字段、分页上限、错误/幂等语义、材料格式大小 & IF & 已评审 OpenAPI 与契约验证计划 \\
 \hline
 TBD-05 & 性能测试环境、并发、计时边界 & NFR & 可复现压测方案与目标批准 \\
 \hline
-TBD-06 & 成果计数、数据分布、质量公式、统计口径 & STAT/NFR & 公式、样本与边界说明 \\
+TBD-06 & 成果计数、数据分布、质量公式、统计口径 & STAT/\allowbreak NFR & 公式、样本与边界说明 \\
 \hline
-TBD-08 & 采集频率、刷新策略、索引/统计延迟与补偿时点 & COL/ETL & 调度矩阵与同步 SLA \\
+TBD-08 & 采集频率、刷新策略、索引/统计延迟与补偿时点 & COL/\allowbreak ETL & 调度矩阵与同步 SLA \\
 \hline
 TBD-09 & 权威领域分类、层级、多标签与映射 & SRCH & 分类表、映射表与版本规则 \\
 \hline
-TBD-12 & 至少一项创新的具体选择与评价指标 & INN/OPT & 选择记录与独立验收场景 \\
+TBD-12 & 至少一项创新的具体选择与评价指标 & INN/\allowbreak OPT & 选择记录与独立验收场景 \\
 \hline
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 \end{document}

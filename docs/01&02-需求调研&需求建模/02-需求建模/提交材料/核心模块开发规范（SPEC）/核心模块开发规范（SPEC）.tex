@@ -6,6 +6,7 @@
 \onehalfspacing
 \setlength{\parskip}{0.3em}
 \setlength{\parindent}{2em}
+\setlength{\emergencystretch}{2em}
 
 \usepackage{fancyhdr}
 \pagestyle{fancy}
@@ -24,6 +25,7 @@
 \titlespacing{\section}{0pt}{1.5ex plus 1ex minus .2ex}{1.5ex plus .2ex}
 \titlespacing{\subsection}{0pt}{1.2ex plus 1ex minus .2ex}{1ex plus .2ex}
 
+\usepackage{amsmath}
 \usepackage{array}
 \usepackage{longtable}
 \usepackage{multirow}
@@ -45,6 +47,13 @@
 \usepackage{float}
 \usepackage{enumitem}
 \setlist{nosep,leftmargin=2em}
+
+
+% 表格内容宽度不含列间留白与边框，避免固定厘米列宽越过页边距。
+\newlength{\tablecontentwidth}
+
+\AtBeginEnvironment{tabularx}{\xeCJKsetup{PunctStyle=plain}}
+\AtBeginEnvironment{longtable}{\xeCJKsetup{PunctStyle=plain}}
 
 \begin{document}
 
@@ -87,7 +96,7 @@
 
 \begin{table}[H]
 \centering
-\begin{tabular}{|>{\centering\arraybackslash}p{2cm}|>{\centering\arraybackslash}p{1.8cm}|p{9.5cm}|>{\centering\arraybackslash}p{1.5cm}|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.540541\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.476821\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=2.567568\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.405405\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
 \textbf{学号} & \textbf{姓名} & \textbf{主要承担工作} & \textbf{作业占比} \\
 \hline
@@ -111,7 +120,7 @@
 \hline
 24373343 & 刘正阳 & 汇总调研结果、完善调研方案 & 0.97 \\
 \hline
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 % ========== 版本变更历史 ==========
@@ -134,7 +143,6 @@ v1.2 & 2026-10-18 & 刘凯文 / 吴昌骏 & 优化文档格式与内容  \\
 \end{table}
 
 \newpage
-\newpage
 \tableofcontents
 \newpage
 
@@ -147,22 +155,22 @@ v1.2 & 2026-10-18 & 刘凯文 / 吴昌骏 & 优化文档格式与内容  \\
 
 \begin{table}[H]
 \centering
-\begin{tabular}{|p{2.6cm}|p{3.2cm}|p{1.5cm}|p{1.2cm}|p{1.5cm}|p{4.8cm}|}
+\begin{tabularx}{\linewidth}{|>{\hsize=1.033113\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.271523\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.715232\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.476821\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.596026\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.907285\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline\centering\textbf{编号} & \centering\textbf{名称} & \centering\textbf{所属域} & \centering\textbf{版本} & \centering\textbf{状态} & \centering\textbf{对应代码} \arraybackslash \\
 \hline
-SPEC-ETL-001 & 数据清洗与字段归一规则 & \centering etl & \centering v0.1 & \centering 已生效 & data-plane/etl/clean \\
+SPEC-ETL-001 & 数据清洗与字段归一规则 & \centering etl & \centering v0.1 & \centering 已生效 & data-plane/\allowbreak etl/\allowbreak clean \\
 \hline
-SPEC-ETL-002 & 去重与学者消歧算法 & \centering etl & \centering v0.1 & \centering 已生效 & data-plane/etl/dedup、disambig \\
+SPEC-ETL-002 & 去重与学者消歧算法 & \centering etl & \centering v0.1 & \centering 已生效 & data-plane/\allowbreak etl/\allowbreak dedup、disambig \\
 \hline
-SPEC-COLL-001 & 数据源接入与合规准入 & \centering collector & \centering v0.1 & \centering 已生效 & data-plane/collector/sources \\
+SPEC-COLL-001 & 数据源接入与合规准入 & \centering collector & \centering v0.1 & \centering 已生效 & data-plane/\allowbreak collector/\allowbreak sources \\
 \hline
-SPEC-COLL-002 & 采集任务状态机与限速重试 & \centering collector & \centering v0.1 & \centering 已生效 & data-plane/collector/scheduler \\
+SPEC-COLL-002 & 采集任务状态机与限速重试 & \centering collector & \centering v0.1 & \centering 已生效 & data-plane/\allowbreak collector/\allowbreak scheduler \\
 \hline
-SPEC-SRCH-002 & 检索排序与分面规则 & \centering search & \centering v0.1 & \centering 已生效 & services/search-service \\
+SPEC-SRCH-002 & 检索排序与分面规则 & \centering search & \centering v0.1 & \centering 已生效 & services/\allowbreak search-service \\
 \hline
-SPEC-PORT-001 & 门户认领与审核流程 & \centering portal & \centering v0.1 & \centering 已生效 & services/scholar-service \\
+SPEC-PORT-001 & 门户认领与审核流程 & \centering portal & \centering v0.1 & \centering 已生效 & services/\allowbreak scholar-service \\
 \hline
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 \section{SPEC-ETL-001 数据清洗与字段归一规则}
@@ -175,20 +183,28 @@ SPEC-PORT-001 & 门户认领与审核流程 & \centering portal & \centering v0.
 \subsubsection{范围}
 包含：日期、人名、机构、标题、DOI/专利号、学术领域、成果类型、编码与字符、隐私字段的归一与过滤，以及来源可追溯字段的保留。
 
-不包含：成果/学者去重与消歧（SPEC-ETL-002）；ES 索引映射与分词（SPEC-SRCH-001，待建立）；采集调度与限速（SPEC-COLL-*，待建立）；写入 MySQL 事实库（由 data-plane/etl/merge 单点完成）。
+不包含：成果/学者去重与消歧（SPEC-ETL-002）；ES 索引映射与分词（SPEC-SRCH-001，待建立）；采集调度与限速（SPEC-COLL-*，待建立）；写入 MySQL 事实库（由 data-plane/\allowbreak etl/\allowbreak merge 单点完成）。
 
 \subsection{怎么做（接口/算法/约束）}
 
 \subsubsection{接口契约}
-处理入口：data-plane/etl/clean 提供纯函数 clean\_record()；批量入口 clean\_batch()。输出记录字段以 output.schema.json 为唯一事实源。清洗结果经归并后由 output.ingested 事件驱动下游。
+处理入口：data-plane/\allowbreak etl/\allowbreak clean 提供纯函数 clean\_record()；批量入口 clean\_batch()。输出记录字段以 output.schema.json 为唯一事实源。清洗结果经归并后由 output.ingested 事件驱动下游。
 
 \subsubsection{算法与规则}
 
-\begin{table}[H]
-\centering
-\begin{tabular}{|p{0.8cm}|p{2.5cm}|p{8.5cm}|p{2.5cm}|}
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-8\tabcolsep-5\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.055944\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.174825\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.594406\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.174825\tablecontentwidth}|}
 \hline\centering\textbf{\#} & \centering\textbf{规则} & \centering\textbf{处理} & \centering\textbf{依据} \arraybackslash \\
 \hline
+\endfirsthead
+\hline
+\multicolumn{4}{|c|}{（续表）} \\
+\hline\centering\textbf{\#} & \centering\textbf{规则} & \centering\textbf{处理} & \centering\textbf{依据} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\endlastfoot
 \centering R1 & 日期归一 & 统一 ISO-8601（YYYY-MM-DD）；无法解析时回退，仍缺失置 UNKNOWN & 架构 §8.3 \\
 \hline
 \centering R2 & 人名归一 & 去空格标点；保留 original\_name 并生成 name\_norm；外文名统一 Last, First & 架构 §8.3 \\
@@ -201,7 +217,7 @@ SPEC-PORT-001 & 门户认领与审核流程 & \centering portal & \centering v0.
 \hline
 \centering R6 & 领域映射 & 精确查表未命中回退关键词匹配；仍无法映射进 UNCLASSIFIED 人工池 & 领域分类方案 \\
 \hline
-\centering R7 & 成果类型归一 & 映射到 paper/patent/project/award；未知进 UNKNOWN & 架构 §6.1 \\
+\centering R7 & 成果类型归一 & 映射到 paper/\allowbreak patent/\allowbreak project/\allowbreak award；未知进 UNKNOWN & 架构 §6.1 \\
 \hline
 \centering R8 & 编码/字符清洗 & 强制 UTF-8；剔除控制字符；超长截断并记录 & 架构 §8.3 \\
 \hline
@@ -209,13 +225,12 @@ SPEC-PORT-001 & 门户认领与审核流程 & \centering portal & \centering v0.
 \hline
 \centering R10 & 来源可追溯 & 强制保留 source\_code、source\_url、fetched\_at & 架构 §8.1 \\
 \hline
-\end{tabular}
-\end{table}
+\end{longtable}
 
 \subsubsection{边界条件与异常}
 \begin{table}[H]
 \centering
-\begin{tabular}{|p{4cm}|p{10.3cm}|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.559441\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.440559\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline\centering\textbf{场景} & \centering\textbf{期望行为} \arraybackslash \\
 \hline
 输入为空/空批次 & 跳过并计入 skipped，不抛异常 \\
@@ -230,16 +245,16 @@ SPEC-PORT-001 & 门户认领与审核流程 & \centering portal & \centering v0.
 \hline
 领域无法命中 & 入 UNCLASSIFIED 人工池，不丢弃 \\
 \hline
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 \subsubsection{约束}
-性能约束：单批处理覆盖 $\geq$100 万条成果；单条清洗为毫秒级。合规约束：隐私字段 100\% 过滤；只处理元数据与公开字段。依赖约束：只依赖 data-plane/commons 与 contracts；clean 为纯函数、不做 I/O。幂等约束：同一输入重复执行结果一致。
+性能约束：单批处理覆盖 $\geq$100 万条成果；单条清洗为毫秒级。合规约束：隐私字段 100\% 过滤；只处理元数据与公开字段。依赖约束：只依赖 data-plane/\allowbreak commons 与 contracts；clean 为纯函数、不做 I/\allowbreak O。幂等约束：同一输入重复执行结果一致。
 
 \subsection{做到什么程度（验收标准）}
 \begin{table}[H]
 \centering
-\begin{tabular}{|p{1.5cm}|p{6cm}|p{3cm}|p{3.8cm}|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.419580\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.678322\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.839161\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.062937\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline\centering\textbf{编号} & \centering\textbf{验收项} & \centering\textbf{度量方式} & \centering\textbf{阈值} \arraybackslash \\
 \hline
 \centering AC-1 & 日期/DOI/标题/人名正确归一 & 单元测试 & 用例全通过 \\
@@ -252,7 +267,7 @@ SPEC-PORT-001 & 门户认领与审核流程 & \centering portal & \centering v0.
 \hline
 \centering AC-5 & 清洗核心逻辑行覆盖率 & pytest-cov & $\geq 80\%$ \\
 \hline
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 \section{SPEC-ETL-002 去重与学者消歧算法}
@@ -270,12 +285,12 @@ SPEC-PORT-001 & 门户认领与审核流程 & \centering portal & \centering v0.
 \subsubsection{算法与规则}
 \textbf{A. 成果精确去重}：按主键优先级 DOI $\to$ 专利号 $\to$ (title\_norm + 年份 + 第一作者 name\_norm) 计算确定性哈希。
 
-\textbf{B. 成果模糊去重}：标题 MinHash/LSH 候选召回；Jaro-Winkler $\geq 0.92$ 且 $|$年份差$| \leq 1$ 判重复；0.88--0.92 进人工队列。
+\textbf{B. 成果模糊去重}：标题 MinHash/\allowbreak LSH 候选召回；Jaro-Winkler $\geq 0.92$ 且 $|$年份差$| \leq 1$ 判重复；0.88--0.92 进人工队列。
 
 \textbf{C. 学者消歧（多特征加权打分）}：
 \begin{table}[H]
 \centering
-\begin{tabular}{|p{4.5cm}|p{2cm}|p{7.8cm}|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.944056\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.419580\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.636364\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline\centering\textbf{特征} & \centering\textbf{权重} & \centering\textbf{说明} \arraybackslash \\
 \hline
 ORCID 一致 & \centering 硬约束 & 一致即判同一人；不同 ORCID 不自动合并 \\
@@ -288,7 +303,7 @@ ORCID 一致 & \centering 硬约束 & 一致即判同一人；不同 ORCID 不�
 \hline
 研究领域重叠 & \centering 0.15 & 领域代码集合 Jaccard \\
 \hline
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 综合得分：$\geq 0.85$ 自动合并；0.60--0.85 进人工审核；$< 0.60$ 视为不同人。
@@ -300,7 +315,7 @@ ORCID 一致 & \centering 硬约束 & 一致即判同一人；不同 ORCID 不�
 \subsubsection{边界条件与异常}
 \begin{table}[H]
 \centering
-\begin{tabular}{|p{5cm}|p{9.3cm}|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.699301\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.300699\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline\centering\textbf{场景} & \centering\textbf{期望行为} \arraybackslash \\
 \hline
 无 DOI/专利号且标题缺失 & 直接进人工队列 \\
@@ -313,12 +328,12 @@ ORCID 冲突 & 不自动合并，进人工队列 \\
 \hline
 合并冲突 & 进人工队列 \\
 \hline
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 \subsection{做到什么程度（验收标准）}
 \begin{table}[H]\centering
-\begin{tabular}{|p{1.5cm}|p{6.5cm}|p{3cm}|p{3.3cm}|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.419580\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.818182\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.839161\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.923077\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline\centering\textbf{编号} & \centering\textbf{验收项} & \centering\textbf{度量方式} & \centering\textbf{阈值} \arraybackslash \\
 \hline
 \centering AC-1 & 精确去重按主键命中且幂等 & 单元测试 & 重复执行一致 \\
@@ -337,7 +352,7 @@ ORCID 冲突 & 不自动合并，进人工队列 \\
 \hline
 \centering AC-8 & 分歧率超阈值触发告警并建议 & 单元测试 & 告警触发且含建议值 \\
 \hline
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 \section{SPEC-COLL-001 数据源接入与合规准入}
@@ -350,7 +365,7 @@ ORCID 冲突 & 不自动合并，进人工队列 \\
 \subsubsection{管理端错误码表（契约）}
 \begin{table}[H]
 \centering
-\begin{tabular}{|p{1.5cm}|p{3.5cm}|p{1.5cm}|p{7.8cm}|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.419580\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.979021\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.419580\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=2.181818\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline\centering\textbf{错误码} & \centering\textbf{场景} & \centering\textbf{HTTP} & \centering\textbf{说明} \arraybackslash \\
 \hline
 \centering 40001 & 字段校验失败 & \centering 400 & 请求或注册表字段不满足 Schema \\
@@ -363,18 +378,18 @@ ORCID 冲突 & 不自动合并，进人工队列 \\
 \hline
 \centering 50201 & 数据源不可达 & \centering 502 & 访问或探测数据源失败 \\
 \hline
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 \subsubsection{算法与规则}
 \begin{table}[H]
 \centering
-\begin{tabular}{|p{0.8cm}|p{2.5cm}|p{11cm}|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.167832\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.524476\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=2.307692\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline\centering\textbf{\#} & \centering\textbf{规则} & \centering\textbf{处理} \arraybackslash \\
 \hline
 \centering R1 & 一期范围 & 只做四源表+逐源结论+模拟数据绑定 \\
 \hline
-\centering R2 & 必填登记 & robots\_allowed/license/rate\_limit 缺失 $\to$ 拒绝（40001） \\
+\centering R2 & 必填登记 & robots\_allowed/\allowbreak license/\allowbreak rate\_limit 缺失 $\to$ 拒绝（40001） \\
 \hline
 \centering R3 & 黑名单红线 & 收费库、需登录/绕验证码 $\to$ 直接拒绝 \\
 \hline
@@ -384,17 +399,17 @@ ORCID 冲突 & 不自动合并，进人工队列 \\
 \hline
 \centering R7 & 模拟数据绑定 & 每源绑定 mock\_data\_ref；须肉眼可见+机器可辨+不可误入正式数据 \\
 \hline
-\centering R9 & 许可与署名 & 逐源登记许可（CC0/ODC-BY），标注署名要求 \\
+\centering R9 & 许可与署名 & 逐源登记许可（CC0/\allowbreak ODC-BY），标注署名要求 \\
 \hline
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 \subsection{做到什么程度（验收标准）}
 \begin{table}[H]\centering
-\begin{tabular}{|p{1.5cm}|p{8.5cm}|p{4.3cm}|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.314685\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.783217\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.902098\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline\centering\textbf{编号} & \centering\textbf{验收项} & \centering\textbf{阈值} \arraybackslash \\
 \hline
-\centering AC-1 & 缺任一登记被拒绝并返回 40001 & 3/3 场景均拒绝 \\
+\centering AC-1 & 缺任一登记被拒绝并返回 40001 & 3/\allowbreak 3 场景均拒绝 \\
 \hline
 \centering AC-2 & 黑名单数据源被拒绝 & 用例全通过 \\
 \hline
@@ -402,11 +417,11 @@ ORCID 冲突 & 不自动合并，进人工队列 \\
 \hline
 \centering AC-5 & 模拟数据三项要求均被校验 & 三项用例全通过 \\
 \hline
-\centering AC-6 & 五个错误码场景分别正确返回 & 5/5 场景通过 \\
+\centering AC-6 & 五个错误码场景分别正确返回 & 5/\allowbreak 5 场景通过 \\
 \hline
 \centering AC-7 & 核心逻辑行覆盖率 & $\geq 80\%$ \\
 \hline
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 \section{SPEC-COLL-002 采集任务状态机与限速重试}
@@ -419,7 +434,7 @@ ORCID 冲突 & 不自动合并，进人工队列 \\
 \subsubsection{状态机}
 \begin{table}[H]
 \centering
-\begin{tabular}{|p{2.8cm}|p{3.5cm}|p{2.8cm}|p{5.2cm}|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.783217\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.979021\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.783217\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.454545\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline\centering\textbf{当前状态} & \centering\textbf{触发条件} & \centering\textbf{目标状态} & \centering\textbf{约束} \arraybackslash \\
 \hline
 待执行 PENDING & 调度器领取且准入通过 & 运行中 RUNNING & 同一分片不并发重复 \\
@@ -440,14 +455,14 @@ ORCID 冲突 & 不自动合并，进人工队列 \\
 \hline
 重试 RETRYING & 达重试上限仍失败 & 失败 FAILED & 记录原因与次数 \\
 \hline
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 分片幂等键 = taskId + shardId。退避重试：base 2s，最大 5min，带抖动；重试上限 3 次（可配置）。部分成功（成功$>$0且失败$>$0）记 partial\_success。进度上报：粗粒度，每 30 秒或变化 10\% 上报。
 
 \subsection{做到什么程度（验收标准）}
 \begin{table}[H]\centering
-\begin{tabular}{|p{1.5cm}|p{8.5cm}|p{4.3cm}|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.314685\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.783217\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.902098\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline\centering\textbf{编号} & \centering\textbf{验收项} & \centering\textbf{阈值} \arraybackslash \\
 \hline
 \centering AC-1 & 状态迁移覆盖，非法迁移被拒 & 用例全通过 \\
@@ -464,7 +479,7 @@ ORCID 冲突 & 不自动合并，进人工队列 \\
 \hline
 \centering AC-10 & 核心逻辑行覆盖率 & $\geq 80\%$ \\
 \hline
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 \section{SPEC-SRCH-002 检索排序与分面规则}
@@ -485,7 +500,7 @@ ORCID 冲突 & 不自动合并，进人工队列 \\
 
 \subsection{做到什么程度（验收标准）}
 \begin{table}[H]\centering
-\begin{tabular}{|p{1.5cm}|p{8.5cm}|p{4.3cm}|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.314685\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.783217\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.902098\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline\centering\textbf{编号} & \centering\textbf{验收项} & \centering\textbf{阈值} \arraybackslash \\
 \hline
 \centering AC-1 & 三种排序模式稳定，同分不跨页重复 & 用例全通过 \\
@@ -498,7 +513,7 @@ ORCID 冲突 & 不自动合并，进人工队列 \\
 \hline
 \centering AC-7 & 权重来自配置，改配置不改代码 & 排序结果按预期变化 \\
 \hline
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 \section{SPEC-PORT-001 门户认领与审核流程}
@@ -511,7 +526,7 @@ ORCID 冲突 & 不自动合并，进人工队列 \\
 \subsubsection{认领状态机}
 \begin{table}[H]
 \centering
-\begin{tabular}{|p{2.5cm}|p{3.5cm}|p{2.8cm}|p{5.3cm}|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.709220\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.992908\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.794326\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.503546\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline\centering\textbf{当前状态} & \centering\textbf{触发条件} & \centering\textbf{目标状态} & \centering\textbf{约束} \arraybackslash \\
 \hline
 未提交 & 提交且校验通过 & 已提交 & 保存申请标识，不绑定管理权 \\
@@ -520,20 +535,20 @@ ORCID 冲突 & 不自动合并，进人工队列 \\
 \hline
 验证中 & 材料达人工审核前置条件 & 待审核 & 进入人工审核队列 \\
 \hline
-验证中 & 未达前置条件 & pending\_conditions & 非驳回；条件满足自动回验证中 \\
+验证中 & 未达前置条件 & pending\_\allowbreak conditions & 非驳回；条件满足自动回验证中 \\
 \hline
 待审核 & 审核人通过 & 已通过 & 记录依据后授予管理资格 \\
 \hline
 待审核 & 审核人驳回 & 已驳回 & 记录理由；驳回后新建申请 \\
 \hline
-\end{tabular}
+\end{tabularx}
 \end{table}
 
-\textbf{关键规则}：仅「已通过」授予管理资格；同一身份重复申请合并；竞争申请先到先审后到挂起；自审强制回避（申请人$\neq$审核人）；材料限 PDF/JPG/PNG，单件 $\leq 5$MB，总量 $\leq 20$MB；材料保留至审核结束+90 天。
+\textbf{关键规则}：仅「已通过」授予管理资格；同一身份重复申请合并；竞争申请先到先审后到挂起；自审强制回避（申请人$\neq$审核人）；材料限 PDF/\allowbreak JPG/\allowbreak PNG，单件 $\leq 5$MB，总量 $\leq 20$MB；材料保留至审核结束+90 天。
 
 \subsection{做到什么程度（验收标准）}
 \begin{table}[H]\centering
-\begin{tabular}{|p{1.5cm}|p{8.5cm}|p{4.3cm}|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.314685\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.783217\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.902098\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline\centering\textbf{编号} & \centering\textbf{验收项} & \centering\textbf{阈值} \arraybackslash \\
 \hline
 \centering AC-1 & 状态迁移覆盖，非法迁移被拒 & 用例全通过 \\
@@ -548,7 +563,7 @@ ORCID 冲突 & 不自动合并，进人工队列 \\
 \hline
 \centering AC-10 & 认领核心逻辑行覆盖率 & $\geq 80\%$ \\
 \hline
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 \appendix
@@ -557,19 +572,19 @@ ORCID 冲突 & 不自动合并，进人工队列 \\
 \subsection{架构设计关键条目}
 \textbf{服务划分}：API 网关、认证服务、门户与认领服务、成果服务、检索服务、统计服务、管理服务、采集服务、ETL 服务、分析服务。
 
-\textbf{核心表}：sch\_scholar（学者）、sch\_institution（机构）、sch\_field（领域树）、out\_output（成果主表+类型判别）、out\_paper/patent/project/award（扩展表）、clm\_claim\_request（认领申请）、col\_task（采集任务）、sys\_audit\_log（审计）。
+\textbf{核心表}：sch\_scholar（学者）、sch\_institution（机构）、sch\_field（领域树）、out\_output（成果主表+类型判别）、out\_paper/\allowbreak patent/\allowbreak project/\allowbreak award（扩展表）、clm\_claim\_request（认领申请）、col\_task（采集任务）、sys\_audit\_log（审计）。
 
 \textbf{ES 索引}：asp\_outputs（成果检索，title ik\_max\_word boost 3）、asp\_scholars（学者检索）、asp\_institutions（机构检索）。
 
-\textbf{合规红线}：① 不采收费库/需登录站；② robots\_allowed/license/rate\_limit 必填；③ 单域名 $\leq 1$ req/s、并发 $\leq 2$；④ 不采个人隐私；⑤ 保留 source\_code/url/fetched\_at。
+\textbf{合规红线}：① 不采收费库/需登录站；② robots\_allowed/\allowbreak license/\allowbreak rate\_limit 必填；③ 单域名 $\leq 1$ req/\allowbreak s、并发 $\leq 2$；④ 不采个人隐私；⑤ 保留 source\_code/\allowbreak url/\allowbreak fetched\_at。
 
 \subsection{数据源与合规}
 \begin{table}[H]
 \centering
-\begin{tabular}{|p{3cm}|p{2.5cm}|p{8.8cm}|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.629371\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.524476\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.846154\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline\centering\textbf{数据源} & \centering\textbf{授权} & \centering\textbf{合规采集方式} \arraybackslash \\
 \hline
-OpenAlex & CC0 & 开放 API+快照；只取元数据；约 10 req/s \\
+OpenAlex & CC0 & 开放 API+快照；只取元数据；约 10 req/\allowbreak s \\
 \hline
 DBLP & ODC-BY 1.0 & 官方 API+XML 转储（非网页爬取）；需署名 \\
 \hline
@@ -581,7 +596,7 @@ NSFC 项目 & 公开信息 & 人工查询；robots 全禁；只取公开字段 \
 \hline
 知网等收费库 & 收费 & 不得爬取（任务书红线） \\
 \hline
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 \subsection{领域分类树（摘要）}
@@ -589,7 +604,7 @@ NSFC 项目 & 公开信息 & 人工查询；robots 全禁；只取公开字段 \
 
 \subsection{SPEC 清单}
 \begin{table}[H]\centering
-\begin{tabular}{|p{4cm}|p{7cm}|p{3.3cm}|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.839161\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.468531\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.692308\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline\centering\textbf{规范编号} & \centering\textbf{名称} & \centering\textbf{状态} \arraybackslash \\
 \hline
 SPEC-ETL-001 & 数据清洗与字段归一规则 & 已生效 v0.1 \\
@@ -604,7 +619,7 @@ SPEC-SRCH-002 & 检索排序与分面规则 & 已生效 v0.1 \\
 \hline
 SPEC-PORT-001 & 门户认领与审核流程 & 已生效 v0.1 \\
 \hline
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 \end{document}
