@@ -40,12 +40,12 @@ SPEC-ETL-001/002、SPEC-SRCH-002 已 **v0.1 生效**（组长终审；SRCH-002 �
 
 | SPEC 编号 | 规范版本 | 代码路径 | 测试路径 | 覆盖率 | 最后校验 |
 | --- | --- | --- | --- | --- | --- |
-| SPEC-ETL-001 | v0.1（已生效） | `data-plane/etl/clean/**`（规划，未实现） | `tests/unit/etl/test_clean.py`（规划，未实现） | 待测（未实现） | 2026-10-12 终审通过（仅文档门禁） |
-| SPEC-ETL-002 | v0.1（已生效） | `data-plane/etl/dedup/**`、`data-plane/etl/disambig/**`（规划，未实现） | `tests/unit/etl/test_dedup.py`（规划，未实现） | 待测（未实现） | 2026-10-12 终审通过（仅文档门禁） |
-| SPEC-SRCH-002 | v0.1（已生效） | `services/search-service/**`（规划，未实现） | `tests/unit/search/test_rank.py`（规划，未实现） | 待测（未实现） | 2026-10-12 终审通过（仅文档门禁） |
-| SPEC-COLL-001 | v0.1（已生效） | `data-plane/collector/sources/**`（规划，未实现） | `tests/unit/collector/test_source_registry.py`（规划，未实现） | 待测（未实现） | 2026-10-12 第一次评审通过（仅文档门禁） |
-| SPEC-COLL-002 | v0.1（已生效） | `data-plane/collector/scheduler/**`（规划，未实现） | `tests/unit/collector/test_state_machine.py`（规划，未实现） | 待测（未实现） | 2026-10-12 第一次评审通过（仅文档门禁） |
-| SPEC-PORT-001 | v0.1（已生效） | `services/scholar-service/**`（规划，未实现） | `tests/unit/scholar/test_claim.py`（规划，未实现） | 待测（未实现） | 2026-10-12 第一次评审通过（仅文档门禁） |
+| SPEC-ETL-001 | v0.1（已生效） | `data-plane/etl/clean/**`（规划，未实现） | `tests/unit/etl/test_clean.py`（规划，未实现） | 待测（未实现） | 2026-10-13 终审通过（仅文档门禁） |
+| SPEC-ETL-002 | v0.1（已生效） | `data-plane/etl/dedup/**`、`data-plane/etl/disambig/**`（规划，未实现） | `tests/unit/etl/test_dedup.py`（规划，未实现） | 待测（未实现） | 2026-10-13 终审通过（仅文档门禁） |
+| SPEC-SRCH-002 | v0.1（已生效） | `services/search-service/**`（规划，未实现） | `tests/unit/search/test_rank.py`（规划，未实现） | 待测（未实现） | 2026-10-13 终审通过（仅文档门禁） |
+| SPEC-COLL-001 | v0.1（已生效） | `data-plane/collector/sources/**`（规划，未实现） | `tests/unit/collector/test_source_registry.py`（规划，未实现） | 待测（未实现） | 2026-10-13 第一次评审通过（仅文档门禁） |
+| SPEC-COLL-002 | v0.1（已生效） | `data-plane/collector/scheduler/**`（规划，未实现） | `tests/unit/collector/test_state_machine.py`（规划，未实现） | 待测（未实现） | 2026-10-13 第一次评审通过（仅文档门禁） |
+| SPEC-PORT-001 | v0.1（已生效） | `services/scholar-service/**`（规划，未实现） | `tests/unit/scholar/test_claim.py`（规划，未实现） | 待测（未实现） | 2026-10-13 第一次评审通过（仅文档门禁） |
 | SPEC-STAT-001 | 待编写 | `data-plane/analytics/**`（规划） | `tests/unit/stats/test_metrics.py`（规划） | 待测 | 未校验 |
 
 ## 评审规则

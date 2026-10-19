@@ -537,6 +537,10 @@ ORCID 冲突 & 不自动合并，进人工队列 \\
 \hline
 验证中 & 未达前置条件 & pending\_\allowbreak conditions & 非驳回；条件满足自动回验证中 \\
 \hline
+pending\_\allowbreak conditions & 前置条件满足 & 验证中 & 自动返回，不重新建单 \\
+\hline
+pending\_\allowbreak conditions & 超过 7 天仍未满足 & expired & 通知申请人 \\
+\hline
 待审核 & 审核人通过 & 已通过 & 记录依据后授予管理资格 \\
 \hline
 待审核 & 审核人驳回 & 已驳回 & 记录理由；驳回后新建申请 \\
