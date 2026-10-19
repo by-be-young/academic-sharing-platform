@@ -31,20 +31,16 @@ check-docs.mjs 根据自身位置定位根目录，读取当前工作区 Git 跟
 GitHub 工作流 docs.yml 调用同样命令；当前课程 CodeArts 流水线需维护者接入，
 平台保护和 Required Check 也需有权限的人确认，仓库文件不代表它们已启用。
 
-### 提交文档生成（需 pandoc）
+### 提交文档排版
 
-在仓库根执行：
+当前流程见[课程资料](../docs/00-课程要求/README.md#模板与历史材料)与根 [AGENTS.md](../AGENTS.md) §8：
+Markdown → LaTeX → PDF → 人工转 Word。使用仓库课程报告模板，在对应源文件目录用 `xelatex` 编译两遍。
+封面人员信息、目录域更新与打包命名仍需人工完成。
 
-```bash
-python scripts/build-submission-docs.py
-```
+`build-submission-docs.py` 是旧版 pandoc 直出 Word 脚本；其引用的学校 Word 模板已移除，
+输入/输出路径也仍为目录迁移前的位置，当前不可作为再生成入口。历史依赖与替代模板见上述课程资料。
 
-把 `docs/` 下的 Markdown 事实源整理为 6 份 Word 提交稿（作业1 需求调研报告、作业2 SRS 与 SPEC 汇编、
-作业1/作业2 通用提交材料三件），样式套用 `docs/00-任务书/软件系统分析与设计-文档参考模板.docx`。
-脚本从自身位置定位仓库根，中间稿写入源文件同目录并在生成后删除；`.docx` 一律是**生成物**，
-改 Markdown 后重新运行即可。封面人员信息、目录域更新与打包命名仍需人工完成。
-
-两个已踩过的坑，改动前务必留意：正文分页符与目录域以 raw OpenXML 注入，输入方言必须支持
+旧脚本维护注意：正文分页符与目录域以 raw OpenXML 注入，输入方言必须支持
 `raw_attribute`（用 `gfm+raw_attribute`，`gfm` 不含该扩展，会把这段 XML 当普通文本写进 docx）；
 相对图片需显式 `--resource-path` 指向源目录，否则不会被嵌入文档。
 
