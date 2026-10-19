@@ -3,6 +3,7 @@
 \usepackage[top=2.5cm,bottom=2.5cm,left=2.5cm,right=2.5cm]{geometry}
 \usepackage{setspace}\onehalfspacing
 \setlength{\parskip}{0.3em}\setlength{\parindent}{2em}
+\setlength{\emergencystretch}{2em}
 \usepackage{fancyhdr}\pagestyle{fancy}\fancyhf{}
 \setlength{\headheight}{14pt}
 \fancyhead[L]{\small 软件系统分析与设计}
@@ -11,10 +12,18 @@
 \renewcommand{\headrulewidth}{0.4pt}\renewcommand{\footrulewidth}{0pt}
 \usepackage{titlesec}
 \titleformat{\section}{\centering\bfseries\Large\heiti}{}{0em}{}
-\usepackage{array}\renewcommand{\arraystretch}{1.3}\setlength{\tabcolsep}{3pt}
+\usepackage{array}\renewcommand{\arraystretch}{1.3}\setlength{\tabcolsep}{4pt}
 \usepackage{tabularx}
+\usepackage{longtable}
 \usepackage{etoolbox}\AtBeginEnvironment{table}{\normalsize}
 \usepackage[hidelinks]{hyperref}\usepackage{float}
+
+
+% 表格内容宽度不含列间留白与边框，避免固定厘米列宽越过页边距。
+\newlength{\tablecontentwidth}
+
+\AtBeginEnvironment{tabularx}{\xeCJKsetup{PunctStyle=plain}}
+\AtBeginEnvironment{longtable}{\xeCJKsetup{PunctStyle=plain}}
 
 \begin{document}
 
@@ -54,7 +63,7 @@
 \section*{项目组成员}
 \begin{table}[H]
 \centering
-\begin{tabular}{|>{\centering\arraybackslash}p{2cm}|>{\centering\arraybackslash}p{1.8cm}|p{8.5cm}|>{\centering\arraybackslash}p{1.5cm}|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.579710\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.521739\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=2.463768\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.434783\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
 \textbf{学号} & \textbf{姓名} & \textbf{主要承担工作} & \textbf{作业占比} \\
 \hline
@@ -78,7 +87,7 @@
 \hline
 24373343 & 刘正阳 & 汇总调研结果、完善调研方案 & 0.97 \\
 \hline
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 \section*{版本变更历史}
@@ -102,12 +111,21 @@ v1.2 & 2026-10-18 & 刘凯文 / 吴昌骏 & 优化文档格式与内容  \\
 
 下表中的评审来源为团队成员内部评审（组长吴昌骏逐条给出评审意见并由团队确认），不代表教师或他组意见。
 
-\begin{table}[H]
-\centering
-\begin{tabular}{|p{0.8cm}|p{2.5cm}|p{2cm}|p{5cm}|p{1.8cm}|p{1.5cm}|p{2.5cm}|}
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-14\tabcolsep-8\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.057971\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.166667\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.123188\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.304348\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.123188\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.079710\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.144928\tablecontentwidth}|}
 \hline
 \textbf{序号} & \textbf{修改项} & \textbf{反馈来源} & \textbf{修改内容} & \textbf{修改人} & \textbf{日期} & \textbf{验证方式} \\
 \hline
+\endfirsthead
+\hline
+\multicolumn{7}{|c|}{（续表）} \\
+\hline
+\textbf{序号} & \textbf{修改项} & \textbf{反馈来源} & \textbf{修改内容} & \textbf{修改人} & \textbf{日期} & \textbf{验证方式} \\
+\hline
+\endhead
+\hline
+\endfoot
+\endlastfoot
 1 & ETL-001 数据清洗与字段归一 & 内部评审 & 列宽往大里定、截断逻辑放应用层；别名表一期只收常用小表；外文缩写一期只保留原文人工补全 & AI 辅助，吴昌骏确认 & 10-12 & SPEC 与索引同步；门禁通过 \\
 \hline
 2 & ETL-002 去重与学者消歧 & 内部评审 & 阈值不硬编码；中间分数段人工判定；相似度 Jaro-Winkler；拼音仅辅助；一期不用向量库 & AI 辅助，吴昌骏确认 & 10-12 & 告警口径与正文一致 \\
@@ -120,20 +138,19 @@ v1.2 & 2026-10-18 & 刘凯文 / 吴昌骏 & 优化文档格式与内容  \\
 \hline
 6 & COLL-002 采集任务状态机 & 二次评审 & 停止=未进入终态；重试上限 3 次；部分成功记 partial\_success；超时 30 分钟 & AI 辅助，吴昌骏确认 & 10-13 & 状态流转同建模图核对 \\
 \hline
-7 & PORT-001 门户认领与审核 & 二次评审 & 材料限 PDF/JPG/PNG 单件 ≤5MB；审核勾选清单；材料保留 90 天；自审强制回避 & AI 辅助，吴昌骏确认 & 10-13 & N 天数待人工确定 \\
+7 & PORT-001 门户认领与审核 & 二次评审 & 材料限 PDF/\allowbreak JPG/\allowbreak PNG 单件 ≤5MB；审核勾选清单；材料保留 90 天；自审强制回避 & AI 辅助，吴昌骏确认 & 10-13 & N 天数待人工确定 \\
 \hline
 8 & 编号冲突与文档状态 & 合并检查 & 提示词重编号为 PRM-ANALYSIS-009 等；6 份 SPEC 由草案置为已生效 & AI 辅助，吴昌骏确认 & 10-12 & 全仓引用一致性检查通过 \\
 \hline
 9 & 提交材料整理 & 吴昌骏委托 & 生成三份 Word 提交稿及通用提交材料（本表、AI 声明、自查清单） & AI 辅助，吴昌骏确认 & 10-13 & 生成物回读校验通过 \\
 \hline
-\end{tabular}
-\end{table}
+\end{longtable}
 
 \section{受影响文档与当前版本}
 
 \begin{table}[H]
 \centering
-\begin{tabular}{|p{6cm}|p{2cm}|p{5cm}|}
+\begin{tabularx}{\linewidth}{|>{\hsize=1.384615\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.461538\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.153846\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
 \textbf{文档} & \textbf{版本} & \textbf{状态} \\
 \hline
@@ -149,7 +166,7 @@ AI 使用声明 & v1.2 & 已提交 \\
 \hline
 提交材料自查清单 & v1.2 & 已提交 \\
 \hline
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 \end{document}

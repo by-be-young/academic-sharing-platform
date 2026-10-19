@@ -3,6 +3,7 @@
 \usepackage[top=2.5cm,bottom=2.5cm,left=2.5cm,right=2.5cm]{geometry}
 \usepackage{setspace}\onehalfspacing
 \setlength{\parskip}{0.3em}\setlength{\parindent}{2em}
+\setlength{\emergencystretch}{2em}
 \usepackage{fancyhdr}\pagestyle{fancy}\fancyhf{}
 \setlength{\headheight}{14pt}
 \fancyhead[L]{\small 软件系统分析与设计}
@@ -17,6 +18,13 @@
 \usepackage{longtable}
 \usepackage{etoolbox}\AtBeginEnvironment{table}{\normalsize}
 \usepackage[hidelinks]{hyperref}\usepackage{float}
+
+
+% 表格内容宽度不含列间留白与边框，避免固定厘米列宽越过页边距。
+\newlength{\tablecontentwidth}
+
+\AtBeginEnvironment{tabularx}{\xeCJKsetup{PunctStyle=plain}}
+\AtBeginEnvironment{longtable}{\xeCJKsetup{PunctStyle=plain}}
 
 \begin{document}
 
@@ -56,7 +64,7 @@
 \section*{项目组成员}
 \begin{table}[H]
 \centering
-\begin{tabular}{|>{\centering\arraybackslash}p{2cm}|>{\centering\arraybackslash}p{1.8cm}|p{8.5cm}|>{\centering\arraybackslash}p{1.5cm}|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.579710\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.521739\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=2.463768\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.434783\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
 \textbf{学号} & \textbf{姓名} & \textbf{主要承担工作} & \textbf{作业占比} \\
 \hline
@@ -80,7 +88,7 @@
 \hline
 24373343 & 刘正阳 & 汇总调研结果、完善调研方案 & 0.97 \\
 \hline
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 \section*{版本变更历史}
@@ -116,7 +124,8 @@ v1.2 & 2026-10-18 & 刘凯文 / 吴昌骏 & 优化文档格式与内容  \\
 \subsection{需求调研与建模}
 
 \begin{center}
-\begin{longtable}{|p{2.8cm}|p{2.3cm}|p{4.2cm}|p{3.2cm}|p{1.7cm}|}
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-10\tabcolsep-6\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.187919\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.201342\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.281879\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.214765\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.114094\tablecontentwidth}|}
 \hline
 \textbf{环节} & \textbf{提示词编号} & \textbf{AI 生成内容} & \textbf{人工验证方式} & \textbf{采纳情况} \\
 \hline
@@ -129,6 +138,8 @@ v1.2 & 2026-10-18 & 刘凯文 / 吴昌骏 & 优化文档格式与内容  \\
 \endhead
 \hline
 \endfoot
+\endlastfoot
+
 任务书解析与需求拆解 & PRM-ANALYSIS-001 & 结构化需求条目与追溯表 & 与任务书原文逐条核对 & 已采纳 \\
 \hline
 架构分层与依赖分析 & PRM-ANALYSIS-002 & 分层归属与依赖违规清单 & 人工评审修正分层归属 & 已采纳 \\
@@ -162,7 +173,7 @@ v1.2 & 2026-10-18 & 刘凯文 / 吴昌骏 & 优化文档格式与内容  \\
 
 \begin{table}[H]
 \centering
-\begin{tabularx}{\textwidth}{|p{3.5cm}|p{2.5cm}|X|p{1.8cm}|}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.7cm}|>{\raggedright\arraybackslash}p{3.2cm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{1.8cm}|}
 \hline
 \textbf{环节} & \textbf{提示词编号} & \textbf{AI 生成内容} & \textbf{采纳情况} \\
 \hline
@@ -189,7 +200,7 @@ Java 运行时升级 & PRM-CODEGEN-007 & JDK 版本升级与依赖调整 & 已�
 
 \begin{table}[H]
 \centering
-\begin{tabular}{|p{4cm}|p{4cm}|p{6cm}|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.857143\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.857143\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.285714\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
 \textbf{验证方式} & \textbf{覆盖范围} & \textbf{结论} \\
 \hline
@@ -201,7 +212,7 @@ Java 运行时升级 & PRM-CODEGEN-007 & JDK 版本升级与依赖调整 & 已�
 \hline
 覆盖测试与代码审查 & 编码阶段 & 尚未开展，无数据 \\
 \hline
-\end{tabular}
+\end{tabularx}
 \end{table}
 
 \section{责任与边界}
