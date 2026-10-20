@@ -23,7 +23,7 @@
 | `apps/` | npm workspaces；现有 web、packages/ui-tokens，其他子包为规划 |
 | `services/` | Maven 工程仅含 asp-core ping 骨架，业务服务待实现 |
 | `data-plane/` | 采集/ETL/分析规划，尚无 Python 工程 |
-| `specs/` | 行为规范与规范—代码—测试索引；核心 SPEC 尚待编写 |
+| `specs/` | 行为规范与规范—代码—测试索引；已有 6 份核心 SPEC 生效，其余待编写 |
 | `contracts/` | 已有非业务 ping 契约；业务接口、事件与 Schema 待编写 |
 | `docs/09-协作规范/` | 人与 Agent 共用的协作流程 |
 | `docs/10-过程记录/` | 任务、交接、双组原始成果、差异/纪要/合并记录、AI 日志 |
@@ -67,7 +67,7 @@ npm run check:docs
 
 `make` 的后端、数据面、部署和全量测试目标尚未落地，不能写成已跑通。按任务选择真实存在的验证命令，未运行项注明原因。
 
-Java ping 骨架需要 JDK 21。在 `services` 执行 `./mvnw.cmd -pl asp-core spring-boot:run`（Windows）
+Java ping 骨架需要 JDK 25。在 `services` 执行 `./mvnw.cmd -pl asp-core spring-boot:run`（Windows）
 或 `sh mvnw -pl asp-core spring-boot:run`（macOS/Linux）；构建用 Wrapper 的 `verify`。
 当前没有业务测试；数据库迁移、网关和全栈命令仍待落地。详见 services/asp-core/README.md。
 
