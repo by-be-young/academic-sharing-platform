@@ -1,6 +1,6 @@
 # 02 · Git 分支与提交规范
 
-> **版本** v2.0 | **日期** 2026-10-09 | **负责人** 吴昌骏 | **评审状态** 已通过
+> **版本** v2.1 | **日期** 2026-10-21 | **负责人** 吴昌骏 | **评审状态** 已通过
 > **上游依据**：协作规范 00；当前远端默认引用为 develop。
 > **下游文档**：个人 PR、阶段冻结清单、合并记录。
 
@@ -22,7 +22,7 @@ flowchart LR
 | 分支 | 从哪里建 | 合到哪里 / 谁负责 |
 | --- | --- | --- |
 | group-a/stage-阶段、group-b/stage-阶段 | 同一已确认 develop 基线提交 | 各组组长冻结后，整合人按讨论结论整合 |
-| group-a/类型/短名、group-b/类型/短名 | 本组阶段分支 | PR 到本组阶段分支，非作者组员评审 |
+| group-a/作用域/短名、group-b/作用域/短名 | 本组阶段分支 | PR 到本组分支（group-a 或 group-b），非作者组员评审 |
 | integration/阶段 | 阶段共同基线；整合人创建 | PR 到 develop，A/B 各一名非作者复核 |
 | integration/共同维护短名 | 当前 develop | 共同规范/环境维护，双方复核；不计独立对照 |
 | release/版本 | 验证通过的 develop 提交 | PR 到 master；发布修改需回到集成流程 |
@@ -72,6 +72,16 @@ git push backup <已在 GitHub 合并的分支>
 同步后用 `git ls-remote origin` 与 `git ls-remote backup` 核对对应分支的提交号。
 禁止在两个仓库分别开发或分别合并，禁止用备份仓库的提交覆盖 GitHub 主仓库。
 
+组员只对 GitHub 拉取与推送；华为云仓库由**组长不定时同步**，组员不直接向 `backup` 推送。
+
+## 2.6 编辑器与提交入口
+
+| 项 | 统一做法 |
+| --- | --- |
+| 编辑器 | VS Code，使用内置 Git 连接 GitHub 仓库 |
+| 提交/推送 | 本地 VS Code 完成，提交前先看 `git status` 与 `git diff` |
+| 禁止 | 直接在 GitHub 网页编辑并提交（绕过本地检查与评审，易产生冲突） |
+
 ## 2. 阶段启动与独立期
 
 组长从同一个已确认提交创建两组阶段分支，任务卡记录完整提交号。阶段/分支名使用小写英文与连字符，如 architecture-design；命令不混用中文分支名。
@@ -99,9 +109,17 @@ git push -u origin group-a/spec/search-facet-rules
 
 PR 目标为本组阶段分支；填写 SPEC/契约、任务、提示词、实际验证和影响。前端代码另跑 typecheck/build；后端/数据面只执行已建立的检查。不能把未落地 make 命令写成全绿。
 
+每次开工前先 `git switch develop && git pull --ff-only`，确认拿到最新基线再切回个人分支；
+工作结束后向本组分支（`group-a` 或 `group-b`）创建 PR，不直接向 `develop`/`master` 提交（组长明确同意除外）。
+最终如何合入 `develop` 由小组讨论后决定，不由个人直接推送。
+
 ## 4. 提交与粒度
 
-格式 `<类型>(<范围-组别>): <改动及目的>`；共同规范可用 collab，综合稿用 integration。类型沿用 feat/fix/docs/spec/refactor/perf/test/build/ci/chore/revert；综合稿用 `chore(integration)`，不新增非标准 merge 类型。
+格式 `<类型>(<作用域-组别>): <改动及目的>`；共同规范可用 collab，综合稿用 integration。类型沿用 feat/fix/docs/spec/refactor/perf/test/build/ci/chore/revert；综合稿用 `chore(integration)`，不新增非标准 merge 类型。
+
+- **类型与作用域用英文，冒号后的描述一律用中文**；例：`docs(collab): 补齐 AI 使用记录评审规则`。
+- 禁止默认提示词（如 `Update README.md`、`修改文件`、空消息）；提交后用 `git log -1` 自查。
+- 小步多次提交：一次提交只对应一个可审查结果，避免几十个文件混在一次提交里。
 
 一次提交围绕一个可审查结果；规范、契约、实现、测试、提示词与证据为同一任务时可一起提交。不要混入无关格式化/个人产物；不能为追求小提交把依赖改动拆到无法验证。
 
@@ -134,3 +152,4 @@ PR 目标为本组阶段分支；填写 SPEC/契约、任务、提示词、实�
 | 日期 | 说明 |
 | --- | --- |
 | 2026-10-09 | 统一默认分支、阶段基线、英文分支名、综合稿流程与冻结保留规则 |
+| 2026-10-21 | v2.1：吴昌骏明确 GitHub 为准、组长同步华为云、VS Code 提交入口、提交信息中文描述与 PR 去向 |
