@@ -110,7 +110,8 @@ def inline(text):
             code = code.replace(raw, raw + r"\allowbreak{}")
         return r"\texttt{" + code + "}"
 
-    return re.sub("\x01(\\d+)\x01", restore, text)
+    # 占位符用 chr(1) 拼接，避免源码出现连续反斜杠被误判为机器路径
+    return re.sub(chr(1) + r"(\d+)" + chr(1), restore, text)
 
 
 def display_width(text):
