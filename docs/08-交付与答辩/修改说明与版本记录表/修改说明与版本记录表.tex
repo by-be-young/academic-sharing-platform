@@ -1,31 +1,71 @@
 % !TEX program = xelatex
+% ============================================================
+%  修改说明与版本记录表（由 scripts/build-submission-tex.py 依据 Markdown 生成）
+%  源文件：docs/08-交付与答辩/修改说明与版本记录表/修改说明与版本记录表.md
+% ============================================================
 \documentclass[12pt,a4paper]{ctexart}
-\usepackage[top=2.5cm,bottom=2.5cm,left=2.5cm,right=2.5cm]{geometry}
-\usepackage{setspace}\onehalfspacing
-\setlength{\parskip}{0.3em}\setlength{\parindent}{2em}
-\setlength{\emergencystretch}{2em}
-\usepackage{fancyhdr}\pagestyle{fancy}\fancyhf{}
+
+\usepackage[top=2.5cm,bottom=2.5cm,left=2.8cm,right=2.8cm]{geometry}
+
+\usepackage{setspace}
+\onehalfspacing
+\setlength{\parskip}{0.3em}
+\setlength{\parindent}{2em}
+\setlength{\emergencystretch}{2em}\exhyphenpenalty=10000
+
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
 \setlength{\headheight}{14pt}
 \fancyhead[L]{\small 软件系统分析与设计}
 \fancyhead[R]{\small 修改说明与版本记录表}
 \fancyfoot[C]{\thepage}
-\renewcommand{\headrulewidth}{0.4pt}\renewcommand{\footrulewidth}{0pt}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
 \usepackage{titlesec}
+% 标题编号沿用 Markdown 原文，故不显示 LaTeX 自动编号
+\setcounter{secnumdepth}{-1}
 \titleformat{\section}{\centering\bfseries\Large\heiti}{}{0em}{}
-\usepackage{array}\renewcommand{\arraystretch}{1.3}\setlength{\tabcolsep}{4pt}
-\usepackage{tabularx}
+\titleformat{\subsection}{\bfseries\large\heiti}{}{0em}{}
+\titleformat{\subsubsection}{\bfseries\normalsize\heiti}{}{0em}{}
+\titlespacing{\section}{0pt}{1.5ex plus 1ex minus .2ex}{1.5ex plus .2ex}
+\titlespacing{\subsection}{0pt}{1.2ex plus 1ex minus .2ex}{1ex plus .2ex}
+
+\usepackage{etoolbox}
+\usepackage{array}
 \usepackage{longtable}
-\usepackage{etoolbox}\AtBeginEnvironment{table}{\normalsize}
-\usepackage[hidelinks]{hyperref}\usepackage{float}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{listings}
+\setlist{nosep,leftmargin=2em}
+\renewcommand{\arraystretch}{1.3}
+\setlength{\tabcolsep}{4pt}
+\AtBeginEnvironment{table}{\normalsize}
+\lstset{basicstyle=\ttfamily\small,frame=none,columns=fullflexible,
+  keepspaces=true,breaklines=true,aboveskip=0.6em,belowskip=0.6em}
 
+\usepackage{graphicx}
+\usepackage{caption}
+\captionsetup{font={small},labelfont={bf}}
+\usepackage{tocloft}
+\renewcommand{\cftsecfont}{\bfseries}
+\renewcommand{\cftsecpagefont}{\bfseries}
+\setlength{\cftparskip}{2pt}
+\setcounter{tocdepth}{2}
 
-% 表格内容宽度不含列间留白与边框，避免固定厘米列宽越过页边距。
+\usepackage[hidelinks]{hyperref}
+
+% 表格内容宽度不含列间留白与边框，避免固定列宽越过页边距
 \newlength{\tablecontentwidth}
 
 \AtBeginEnvironment{tabularx}{\xeCJKsetup{PunctStyle=plain}}
 \AtBeginEnvironment{longtable}{\xeCJKsetup{PunctStyle=plain}}
 
 \begin{document}
+\sloppy
 
 % ========== 封面 ==========
 \begin{titlepage}
@@ -60,10 +100,12 @@
 \end{center}
 \end{titlepage}
 
+% ========== 项目组成员 ==========
 \section*{项目组成员}
+\addcontentsline{toc}{section}{项目组成员}
 \begin{table}[H]
 \centering
-\begin{tabularx}{\linewidth}{|>{\hsize=0.579710\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.521739\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=2.463768\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.434783\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.540541\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.476821\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=2.567568\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.405405\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
 \textbf{学号} & \textbf{姓名} & \textbf{主要承担工作} & \textbf{作业占比} \\
 \hline
@@ -90,110 +132,158 @@
 \end{tabularx}
 \end{table}
 
-\section*{版本变更历史}
-\begin{table}[H]
-\centering
-\begin{tabularx}{\textwidth}{|c|c|X|X|}
-\hline
-\textbf{版本} & \textbf{提交日期} & \textbf{主要编制人/审核人} & \textbf{版本说明}  \\
-\hline
-v1.0 & 2026-10-13 & 吴昌骏 / 张曹远臻 & 修改说明与版本记录表提交稿  \\
-\hline
-v1.1 & 2026-10-17 & 吴文轩 / 刘正阳 & 根据老师建议修改文档内容  \\
-\hline
-v1.2 & 2026-10-18 & 刘凯文 / 吴昌骏 & 优化文档格式与内容  \\
-\hline
-v1.3 & 2026-10-21 & 吴昌骏 & 统一版本口径为 v1.3，补充版本变更历史  \\
-\hline
-\end{tabularx}
-\end{table}
-
 \newpage
-\section{教师反馈落实记录}
-意见由用户于2026-10-20提供；本轮实际落实日期不倒填为课前，修改人与签署由真实人员填写。相关SPEC评审日期按用户确认统一为2026-10-13。
-\setlength{\tablecontentwidth}{\dimexpr\linewidth-14\tabcolsep-8\arrayrulewidth\relax}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.057971\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.166667\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.123188\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.304348\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.123188\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.079710\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.144928\tablecontentwidth}|}
-\hline
-\textbf{序号} & \textbf{修改项} & \textbf{反馈来源} & \textbf{修改内容} & \textbf{修改人} & \textbf{日期} & \textbf{验证方式} \\
-\hline
-\endfirsthead
-\hline
-\multicolumn{7}{|c|}{（续表）} \\
-\hline
-\textbf{序号} & \textbf{修改项} & \textbf{反馈来源} & \textbf{修改内容} & \textbf{修改人} & \textbf{日期} & \textbf{验证方式} \\
-\hline
-\endhead
-\hline
-\endfoot
-\endlastfoot
-1 & 数据规模 & 教师建议（用户提供） & 由1万条改为至少100万条，统一一期边界 & 待填写 & 2026-10-20 & 核对SRS、SPEC、PPT \\
-\hline
-2 & 学者角色 & 教师建议（用户提供） & 学者即已认领主页的人，不单设认领学者；认领前为已登录申请人 & 待填写 & 2026-10-20 & 核对文字与汇报；图源待提供 \\
-\hline
-3 & 领域模型展示 & 教师建议（用户提供） & 领域模型属于第3次作业，本次汇报不展示 & 待填写 & 2026-10-20 & 核对PPT页面及阶段标注 \\
-\hline
-\end{longtable}
+% ========== 目录 ==========
+\tableofcontents
+\newpage
 
-\section{课前内部评审与修订记录}
+% ============================================================
+%  正文（由 Markdown 生成，勿手改；改 Markdown 后重新运行脚本）
+% ============================================================
 
-下表中的评审来源为团队成员内部评审（组长吴昌骏逐条给出评审意见并由团队确认），不代表教师或他组意见。
+\begin{quote}
+\small\sloppy
+\textbf{上游依据}：研讨要求 表3 序号 8、§三 展示后完善迭代要求、附录C\par
+\textbf{下游文档}：作业1 需求调研成果包、作业2 需求建模成果包（各复制一份）\par
+\end{quote}
 
-\setlength{\tablecontentwidth}{\dimexpr\linewidth-14\tabcolsep-8\arrayrulewidth\relax}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.057971\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.166667\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.123188\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.304348\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.123188\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.079710\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.144928\tablecontentwidth}|}
-\hline
-\textbf{序号} & \textbf{修改项} & \textbf{反馈来源} & \textbf{修改内容} & \textbf{修改人} & \textbf{日期} & \textbf{验证方式} \\
-\hline
-\endfirsthead
-\hline
-\multicolumn{7}{|c|}{（续表）} \\
-\hline
-\textbf{序号} & \textbf{修改项} & \textbf{反馈来源} & \textbf{修改内容} & \textbf{修改人} & \textbf{日期} & \textbf{验证方式} \\
-\hline
-\endhead
-\hline
-\endfoot
-\endlastfoot
-1 & ETL-001 数据清洗与字段归一 & 内部评审 & 列宽往大里定、截断逻辑放应用层；别名表一期只收常用小表；外文缩写一期只保留原文人工补全 & AI 辅助，吴昌骏确认 & 10-13 & SPEC 与索引同步；门禁通过 \\
-\hline
-2 & ETL-002 去重与学者消歧 & 内部评审 & 阈值不硬编码；中间分数段人工判定；相似度 Jaro-Winkler；拼音仅辅助；一期不用向量库 & AI 辅助，吴昌骏确认 & 10-13 & 告警口径与正文一致 \\
-\hline
-3 & SRCH-002 检索排序与分面 & 内部评审 & 权重 w1=0.6 w2=0.3 w3=0.1；时间窗 180 天；空查询返回 400；suggest 默认 10 条 & AI 辅助，吴昌骏确认 & 10-13 & 参数集中一处可覆盖 \\
-\hline
-4 & SRCH-002 配置入口 & 终审决定 & 配置文件+启动加载+version 字段；调优五步；三道防线；验收为改配置不改代码 & AI 辅助，吴昌骏确认 & 10-13 & SPEC 已生效 \\
-\hline
-5 & COLL-001 数据源接入与合规准入 & 二次评审 & 收窄为四源表+逐源结论+模拟数据；错误码表先于 Schema；限速默认 10 秒 & AI 辅助，吴昌骏确认 & 10-13 & 错误码表单列 \\
-\hline
-6 & COLL-002 采集任务状态机 & 二次评审 & 停止=未进入终态；重试上限 3 次；部分成功记 partial\_success；超时 30 分钟 & AI 辅助，吴昌骏确认 & 10-13 & 状态流转同建模图核对 \\
-\hline
-7 & PORT-001 门户认领与审核 & 二次评审 & 材料限 PDF/\allowbreak JPG/\allowbreak PNG 单件 ≤5MB；审核勾选清单；材料保留 90 天；自审强制回避 & AI 辅助，吴昌骏确认 & 10-13 & 补件超期时限已统一为 7 天 \\
-\hline
-8 & 编号冲突与文档状态 & 合并检查 & 提示词重编号为 PRM-ANALYSIS-009 等；6 份 SPEC 由草案置为已生效 & AI 辅助，吴昌骏确认 & 10-13 & 全仓引用一致性检查通过 \\
-\hline
-9 & 提交材料整理 & 吴昌骏委托 & 生成三份 Word 提交稿及通用提交材料（本表、AI 声明、自查清单） & AI 辅助，吴昌骏确认 & 10-13 & 生成物回读校验通过 \\
-\hline
-\end{longtable}
-
-\section{受影响文档与当前版本}
+\section*{版本变更历史}
+\addcontentsline{toc}{section}{版本变更历史}
 
 \begin{table}[H]
 \centering
-\begin{tabularx}{\linewidth}{|>{\hsize=1.384615\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.461538\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.153846\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.583291\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.842532\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.946073\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.628104\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
-\textbf{文档} & \textbf{版本} & \textbf{状态} \\
+\centering \textbf{版本} & \centering \textbf{提交日期} & \textbf{主要编制人/审核人} & \textbf{版本说明} \arraybackslash \\
 \hline
-需求调研报告 & v1.3 & 已通过 \\
+\centering v1.0 & \centering 2026-\allowbreak{}10-\allowbreak{}13 & 吴昌骏 / 张曹远臻 & 修改说明与版本记录表提交稿 \arraybackslash \\
 \hline
-软件需求规格说明书（SRS） & v1.3 & 已通过 \\
+\centering v1.1 & \centering 2026-\allowbreak{}10-\allowbreak{}17 & 吴文轩 / 刘正阳 & 根据老师建议修改文档内容 \arraybackslash \\
 \hline
-核心模块开发规范（SPEC） & v1.3 & 已通过 \\
+\centering v1.2 & \centering 2026-\allowbreak{}10-\allowbreak{}18 & 刘凯文 / 吴昌骏 & 优化文档格式与内容 \arraybackslash \\
 \hline
-AI 使用声明 & v1.3 & 已通过 \\
-\hline
-修改说明与版本记录表 & v1.3 & 已通过 \\
-\hline
-提交材料自查清单 & v1.3 & 已通过 \\
+\centering v1.3 & \centering 2026-\allowbreak{}10-\allowbreak{}21 & 吴昌骏 & 统一版本口径为 v1.3，并按文档模板重排格式 \arraybackslash \\
 \hline
 \end{tabularx}
 \end{table}
+
+\section*{修订记录}
+\addcontentsline{toc}{section}{修订记录}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{|>{\hsize=0.618741\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.428359\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.952900\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\centering \textbf{日期} & \centering \textbf{修改人} & \textbf{说明} \arraybackslash \\
+\hline
+\centering 2026-\allowbreak{}10-\allowbreak{}13 & \centering 吴昌骏 & 建立修改说明与版本记录表 \arraybackslash \\
+\hline
+\centering 2026-\allowbreak{}10-\allowbreak{}20 & \centering 雷俊杰 & 按用户确认完成 D.2 终稿打分材料一致性自查 \arraybackslash \\
+\hline
+\end{tabularx}
+\end{table}
+
+本表用于逐条记录课堂研讨中教师点评与小组互评意见的落实过程，以及本阶段的文档修订与版本变化。\textbf{填写责任}：研讨课（2026-10-14）由团队记录员完整记录意见，课后整理并逐条填写表 C.1；表 C.2 为课前内部评审留下的真实修订记录，两者不混填。
+
+\section*{表 C.1 修改说明与版本记录表（附录C 格式，研讨课后填写）}
+\addcontentsline{toc}{section}{表 C.1 修改说明与版本记录表（附录C 格式，研讨课后填写）}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\linewidth}{|>{\hsize=0.913043\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.913043\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.913043\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.913043\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.913043\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.318841\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.115942\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\centering \textbf{序号} & \textbf{修改项} & \textbf{反馈来源（教师/互评）\allowbreak{}} & \textbf{修改内容} & \centering \textbf{修改人} & \centering \textbf{修改日期} & \textbf{验证方式} \arraybackslash \\
+\hline
+\centering 1 & 数据规模 & 教师建议 & 将 1 万条统一为至少 100 万条，修正 PPT 一期边界 & \centering 雷俊杰 & \centering 2026-\allowbreak{}10-\allowbreak{}20 & 核对 SRS、SPEC 与 PPT 数据规模 \arraybackslash \\
+\hline
+\centering 2 & 学者角色 & 教师建议 & 学者指已认领个人主页的人，不单设认领学者；认领前为已登录申请人 & \centering 雷俊杰 & \centering 2026-\allowbreak{}10-\allowbreak{}20 & 核对 SRS、用户故事与 PPT；新 CodeArts 图源待提供 \arraybackslash \\
+\hline
+\centering 3 & 领域模型展示范围 & 教师建议 & 领域模型属于第 3 次作业，本次汇报不展示 & \centering 雷俊杰 & \centering 2026-\allowbreak{}10-\allowbreak{}20 & 核对 PPT 页面及架构阶段标注 \arraybackslash \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section*{表 C.2 课前内部评审与修订记录（真实记录，非教师/互评意见）}
+\addcontentsline{toc}{section}{表 C.2 课前内部评审与修订记录（真实记录，非教师/互评意见）}
+
+下表中的评审来源为团队成员内部评审（组长逐条给出评审意见并由团队确认），\textbf{不代表教师或他组意见}。
+
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-14\tabcolsep-8\arrayrulewidth\relax}
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.103448\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.183908\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.103448\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.218391\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.103448\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.149425\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.137931\tablecontentwidth}|}
+\hline
+\centering \textbf{序号} & \textbf{修改项} & \textbf{反馈来源} & \textbf{修改内容} & \centering \textbf{修改人} & \centering \textbf{修改日期} & \textbf{验证方式} \arraybackslash \\
+\hline
+\endfirsthead
+\multicolumn{7}{r}{\small（续表）}\\
+\hline
+\centering \textbf{序号} & \textbf{修改项} & \textbf{反馈来源} & \textbf{修改内容} & \centering \textbf{修改人} & \centering \textbf{修改日期} & \textbf{验证方式} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+\centering 1 & \texttt{SPEC-\allowbreak{}ETL-\allowbreak{}001} 数据清洗与字段归一 & 内部评审（第一次评审建议）\allowbreak{} & 数据库列宽按「往大里定、截断逻辑放应用层」确定，保留可调空间；别名表一期只收录常用、无歧义且可人工维护的小表；外文缩写一期只保留原文并人工补全，不做自动展开 & \centering 林绍宁 & \centering 2026-\allowbreak{}10-\allowbreak{}13 & SPEC 正文与 \texttt{specs/\allowbreak{}README.md} 索引同步；文档门禁通过 \arraybackslash \\
+\hline
+\centering 2 & \texttt{SPEC-\allowbreak{}ETL-\allowbreak{}002} 去重与学者消歧 & 内部评审（第一次评审建议）\allowbreak{} & 阈值不硬编码、可由人工调整；中间分数段在管理员后台提示并支持界面内人工判定；相似度采用 Jaro-\allowbreak{}Winkler；拼音仅作辅助特征，不单独决定合并；一期不使用向量库；人工与阈值判定出入过大时告警并给出阈值修改建议 & \centering 林绍宁 & \centering 2026-\allowbreak{}10-\allowbreak{}13 & 同上；\texttt{$\theta$\_\allowbreak{}diverge} 告警口径与正文一致 \arraybackslash \\
+\hline
+\centering 3 & \texttt{SPEC-\allowbreak{}SRCH-\allowbreak{}002} 检索排序与分面 & 内部评审（第一次评审建议）\allowbreak{} & 确定 \texttt{w1=\allowbreak{}0.6,\allowbreak{} w2=\allowbreak{}0.3,\allowbreak{} w3=\allowbreak{}0.1}，相似度时间窗 \texttt{$\tau$=\allowbreak{}180} 天并标注「草案」可后期调整；无排序参数时默认 \texttt{relevance}；空查询返回 400（\texttt{code=\allowbreak{}40001}）\allowbreak{}；\texttt{suggest} 默认 10 条、硬上限 20、独立轻量实现 & \centering 林绍宁 & \centering 2026-\allowbreak{}10-\allowbreak{}13 & SPEC 正文与索引同步；参数集中在一处且可覆盖 \arraybackslash \\
+\hline
+\centering 4 & \texttt{SPEC-\allowbreak{}SRCH-\allowbreak{}002} 配置入口与不硬编码防线 & 内部评审（终审决定）\allowbreak{} & 配置入口一期为「应用配置文件 + 启动加载 + \texttt{version} 字段」，不做后台但按可迁移设计；调优按「提理由$\rightarrow$改配置$\rightarrow$跑评测$\rightarrow$记日志$\rightarrow$重启」五步；三道防线为静态检查 + 配置生效测试 + 审查勾选项；验收标准为「改配置不改代码，排序结果按预期变化」 & \centering 林绍宁 & \centering 2026-\allowbreak{}10-\allowbreak{}13 & SPEC 置为「已生效 v0.1」，无需再复核 \arraybackslash \\
+\hline
+\centering 5 & \texttt{SPEC-\allowbreak{}COLL-\allowbreak{}001} 数据源接入与合规准入 & 内部评审（第二次评审决定）\allowbreak{} & 一期范围收窄为「四源表 + 逐源结论 + 备用模拟数据绑定」；先定错误码表再定 Schema；注册表采用「最小必要集 + JSON 扩展列」；限速缺失默认 10 秒并强制记录「来源：默认值」，爬虫不低于 2 秒；模拟数据须「肉眼可见 + 机器可辨 + 不可误入正式数据」 & \centering 林绍宁 & \centering 2026-\allowbreak{}10-\allowbreak{}13 & SPEC 正文与索引同步；错误码表作为契约单列 \arraybackslash \\
+\hline
+\centering 6 & \texttt{SPEC-\allowbreak{}COLL-\allowbreak{}002} 采集任务状态机与限速重试 & 内部评审（第二次评审决定）\allowbreak{} & 停止适用范围定义为「未进入终态」（待执行/重试中可停，成功终态不可停，失败终态可重开）\allowbreak{}；重试上限 3 次可配置；部分成功 = 成功条数 > 0 且失败条数 > 0，记为 \texttt{partial\_\allowbreak{}success}；采集频率按源（高频 1 天、低频 7 天）\allowbreak{}；任务超时默认 30 分钟；补偿时点为下次调度前 1 小时；进度上报按 30 秒或 10\% 变化一次，仅粗粒度 & \centering 林绍宁 & \centering 2026-\allowbreak{}10-\allowbreak{}13 & SPEC 正文与索引同步；状态与流转同建模图核对 \arraybackslash \\
+\hline
+\centering 7 & \texttt{SPEC-\allowbreak{}PORT-\allowbreak{}001} 门户认领与审核流程 & 内部评审（第二次评审决定）\allowbreak{} & 材料限 PDF/JPG/PNG，单件 $\leq$ 5MB、总量 $\leq$ 20MB；审核标准列为勾选项清单；材料保留至审核结束 + 90 天，隐私字段加密存储、脱敏展示；重复申请合并、竞争申请先到先审后到挂起；自审强制回避（申请人 $\neq$ 审核人）\allowbreak{}；驳回后新建申请并带 \texttt{previous\_\allowbreak{}application\_\allowbreak{}id}；未达前置条件置 \texttt{pending\_\allowbreak{}conditions}（非驳回）\allowbreak{}，超 7 天转 \texttt{expired} 并通知 & \centering 林绍宁 & \centering 2026-\allowbreak{}10-\allowbreak{}13 & 同上；补件期已由用户确认 7 天 \arraybackslash \\
+\hline
+\centering 8 & 编号冲突与文档状态 & 内部评审（合并检查）\allowbreak{} & \texttt{srs} 分支与 \texttt{develop} 复用了同一批编号，按「序号只增不复用」将提示词、AI 日志与评估记录重编号为 \texttt{PRM-\allowbreak{}ANALYSIS-\allowbreak{}009}、\texttt{LOG-\allowbreak{}20261012-\allowbreak{}003}、评估记录 13；6 份核心 SPEC 由「草案」置为「已生效 v0.1」 & \centering 林绍宁 & \centering 2026-\allowbreak{}10-\allowbreak{}13 & 全仓引用一致性检查；文档门禁通过 \arraybackslash \\
+\hline
+\centering 9 & 提交材料整理 & 内部委托（组长）\allowbreak{} & 入库学校文档参考模板并生成三份 Word 提交稿（调研报告、SRS、整合 SPEC）\allowbreak{}；新增通用提交材料（本表、AI 使用声明、提交材料自查清单）\allowbreak{} & \centering 林绍宁 & \centering 2026-\allowbreak{}10-\allowbreak{}13 & 生成物回读校验；文档门禁通过 \arraybackslash \\
+\hline
+\end{longtable}
+}
+
+\section*{表 C.3 受影响文档与当前版本}
+\addcontentsline{toc}{section}{表 C.3 受影响文档与当前版本}
+
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-8\tabcolsep-5\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.290878\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.145823\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.145823\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.417476\tablecontentwidth}|}
+\hline
+\textbf{文档} & \centering \textbf{当前版本} & \centering \textbf{状态} & \textbf{位置} \arraybackslash \\
+\hline
+\endfirsthead
+\multicolumn{4}{r}{\small（续表）}\\
+\hline
+\textbf{文档} & \centering \textbf{当前版本} & \centering \textbf{状态} & \textbf{位置} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+需求调研报告 & \centering v1.3 & \centering 已生效 & \texttt{docs/\allowbreak{}01\&02-\allowbreak{}需求调研\&需求建模/\allowbreak{}01-\allowbreak{}需求调研/\allowbreak{}提交材料/\allowbreak{}} \arraybackslash \\
+\hline
+软件需求规格说明书（SRS）\allowbreak{} & \centering v1.3 & \centering 已生效 & \texttt{docs/\allowbreak{}01\&02-\allowbreak{}需求调研\&需求建模/\allowbreak{}02-\allowbreak{}需求建模/\allowbreak{}} \arraybackslash \\
+\hline
+SPEC-\allowbreak{}ETL-\allowbreak{}001、SPEC-\allowbreak{}ETL-\allowbreak{}002 & \centering v0.1 & \centering 已生效 & \texttt{specs/\allowbreak{}etl/\allowbreak{}} \arraybackslash \\
+\hline
+SPEC-\allowbreak{}SRCH-\allowbreak{}002 & \centering v0.1 & \centering 已生效 & \texttt{specs/\allowbreak{}search/\allowbreak{}} \arraybackslash \\
+\hline
+SPEC-\allowbreak{}COLL-\allowbreak{}001、SPEC-\allowbreak{}COLL-\allowbreak{}002 & \centering v0.1 & \centering 已生效 & \texttt{specs/\allowbreak{}collector/\allowbreak{}} \arraybackslash \\
+\hline
+SPEC-\allowbreak{}PORT-\allowbreak{}001 & \centering v0.1 & \centering 已生效 & \texttt{specs/\allowbreak{}portal/\allowbreak{}} \arraybackslash \\
+\hline
+核心模块开发规范（SPEC）\allowbreak{}汇编 & \centering v1.3 & \centering 已生效 & \texttt{docs/\allowbreak{}01\&02-\allowbreak{}需求调研\&需求建模/\allowbreak{}02-\allowbreak{}需求建模/\allowbreak{}提交材料/\allowbreak{}} \arraybackslash \\
+\hline
+AI 使用声明 & \centering v1.3 & \centering 已生效 & \texttt{docs/\allowbreak{}08-\allowbreak{}交付与答辩/\allowbreak{}} \arraybackslash \\
+\hline
+修改说明与版本记录表 & \centering v1.3 & \centering 已生效 & \texttt{docs/\allowbreak{}08-\allowbreak{}交付与答辩/\allowbreak{}} \arraybackslash \\
+\hline
+提交材料自查清单 & \centering v1.3 & \centering 已生效 & \texttt{docs/\allowbreak{}01\&02-\allowbreak{}需求调研\&需求建模/\allowbreak{}提交材料/\allowbreak{}} \arraybackslash \\
+\hline
+\end{longtable}
 
 \end{document}
