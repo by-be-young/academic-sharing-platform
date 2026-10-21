@@ -15,7 +15,7 @@ notes: 首次使用；风险是把模板写成分析结论、把 TODO 写成待�
 taskId: TASK-analysis-001
 group: 共同维护
 stage: 需求分析
-baseline: TODO:待填
+baseline: 0aceb0d
 ---
 
 # 需求分析阶段基线与交付骨架
