@@ -10,7 +10,7 @@
 
 | 目录 | 用途 | 文件数 |
 | --- | --- | --- |
-| [`analysis/`](./analysis/) | 需求解析、架构分析、差异对照 | 7 |
+| [`analysis/`](./analysis/) | 需求解析、架构分析、差异对照 | 8 |
 | [`codegen/`](./codegen/) | 骨架生成、实体映射、前端页面、脚本 | 6 |
 | [`review/`](./review/) | 代码审查（AI Gold Zone）、安全与性能 | 1 |
 | [`test/`](./test/) | 单测生成、边界用例补齐、数据质量校验 | 2 |
@@ -144,3 +144,5 @@ notes: 已知失效模式与规避方式（首次评估后必填）
 ```bash
 git add prompts/ && git commit -m "feat(prompts): 新增 PRM-CODEGEN-001 服务骨架生成提示词"
 ```
+
+| [`PRM-ANALYSIS-010`](./analysis/PRM-ANALYSIS-010-首次组会纪要整理.md) | 首次组会纪要整理 | 1.0.0 | 待人工评审 | 待人工评审 | TODO |
