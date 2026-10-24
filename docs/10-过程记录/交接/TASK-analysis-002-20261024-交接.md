@@ -7,7 +7,7 @@
 | --- | --- |
 | 日期 / 执行者 / 工具与实际模型 | 2026-10-24 / 吴昌骏（Agent 辅助） / GitHub Copilot（VS Code 内置 Agent），精确模型标识未提供 |
 | 小组 / 阶段 / 任务卡 | A 组 / 需求分析 / [TASK-analysis-002](../任务/TASK-analysis-002-A组需求分析独立成果.md) |
-| 当前分支 / 提交号 / 未提交状态 | `group-a/analysis/business-objects`（基于 `group-a/stage-requirements-analysis`，起自 `develop` @ `be42dbe`）；本次改动为本地提交，未推送 |
+| 当前分支 / 提交号 / 未提交状态 | `group-a/analysis/business-objects` @ `d86758b`（`cb48b0d` 阶段交付 + `d86758b` 工具与模板），已推送 `origin`，工作区干净。合并结果：`cb48b0d` 以 `--no-ff` 合入 `develop`（合并提交 `155b5ca`）；全部提交快进到 `group-a/stage-requirements-analysis`（`d86758b`）。按组长 2026-10-24 指示直接合并并推送，未走 PR（与协作规范 §6 默认流程不同，已在任务卡记录，需在差异/合并记录中说明） |
 | 已确认的范围/决策与来源 | 产出路径 `docs/03-需求分析/A组-业务对象清单.md`、责任人填吴昌骏、审核人留 `TODO:待指派`、分支按“阶段分支 → 个人分支”建立；Q-01～Q-10 口径、冻结时点 2026-10-27 12:00、允许修改 SRS 与新增 SPEC，均为组长 2026-10-24 明确指示；TBD-02/03/04/06/09 关闭口径、“可修改 SPEC”授权与“创新项全部纳入”为组长 2026-10-24 评审确认 |
 | 他人未提交改动 | 无（开工时工作区干净） |
 | 提示词 ID / AI 日志记录 | [PRM-ANALYSIS-021](../../../prompts/analysis/PRM-ANALYSIS-021-A组业务对象清单与追溯.md) v1.0.0 / LOG-20261024-001（清单初稿轮）。此后两轮均按组长指示（人工明确给出修改范围、本轮明示不写 AI 记录）未新增 AI 使用记录 |
