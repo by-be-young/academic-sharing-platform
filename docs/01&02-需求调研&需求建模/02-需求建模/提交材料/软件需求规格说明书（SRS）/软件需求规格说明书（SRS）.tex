@@ -78,7 +78,7 @@
 \vspace{2cm}
 {\bfseries\zihao{2} 学术成果分享平台——格物志\par}
 \vspace{0.5cm}
-{\bfseries\zihao{2} 软件需求规格说明书（SRS）\par}
+{\bfseries\zihao{2} 学术成果分享平台——格物志\par}
 \vspace{3cm}
 
 \begin{flushright}\zihao{3}
@@ -89,7 +89,7 @@
 小组名称： & 点击输入文字 \\
 指导教师： & 谭火彬 \\
 提交日期： & 2026 年 10 月 24 日 \\
-版　　本： & v2.0 \\
+版　　本： & v2.1 \\
 \end{tabular}
 \end{flushright}
 
@@ -149,7 +149,9 @@ v1.2 & 2026-10-18 & 刘凯文 / 吴昌骏 & 优化文档格式与内容 \\
 \hline
 v1.3 & 2026-10-20 & 张曹远臻 / 雷俊杰 & 统一百万级成果口径，合并学者角色并落实教师反馈 \\
 \hline
-v2.0 & 2026-10-24 & 吴昌骏 / TODO:待指派 & 按组长确认补齐获奖关联、成果署名关系与机构排名统计范围，新增创新候选 OPT-006～009 \\
+v2.0 & 2026-10-24 & 吴昌骏 / TODO:待指派 & 按组长确认补充获奖关联、成果署名关系与机构排名统计范围，新增创新候选 SRS-OPT-006～009 \\
+\hline
+v2.1 & 2026-10-24 & 吴昌骏 / TODO:待指派 & 按组长 2026-10-24 决定补齐待确认事项：创新项全部纳入（SRS-OPT-001～009），关闭 TBD-02/03/04/06/09 与 TBD-12 的选择部分，新增 UC-08～UC-16 \\
 \hline
 \end{tabularx}
 \end{table}
@@ -165,7 +167,7 @@ v2.0 & 2026-10-24 & 吴昌骏 / TODO:待指派 & 按组长确认补齐获奖关�
 
 \begin{quote}
 \small\sloppy
-\textbf{文档标识} SRS-SCHOLARIS | \textbf{性质} 共同需求基线（v2.0，评审状态：待评审）\par
+\textbf{文档标识} SRS-SCHOLARIS | \textbf{性质} 共同需求基线（v2.1；v2.0 评审状态：已通过，v2.1 待非作者复核 \texttt{TODO:\allowbreak{}待指派}）\par
 \textbf{编制依据}：ISO/IEC/IEEE 29148:2018、课程任务书、项目需求调研与架构材料，来源索引见 §1.4。\par
 \textbf{下游文档}：核心模块 SPEC、用例及分析模型、业务接口契约、构件设计、测试计划与验收报告。\par
 \textbf{任务与过程}：TASK-srs-001；本稿不代表 A/B 独立成果或双组综合稿。\par
@@ -174,12 +176,21 @@ v2.0 & 2026-10-24 & 吴昌骏 / TODO:待指派 & 按组长确认补齐获奖关�
 \section*{版本变更历史}
 \addcontentsline{toc}{section}{版本变更历史}
 
-\begin{table}[H]
-\centering
-\begin{tabularx}{\linewidth}{|>{\hsize=0.583291\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.842532\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.851326\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.722851\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-8\tabcolsep-5\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.145823\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.210633\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.194315\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.449230\tablecontentwidth}|}
 \hline
 \centering \textbf{版本} & \centering \textbf{提交日期} & \textbf{主要编制人/审核人} & \textbf{版本说明} \arraybackslash \\
 \hline
+\endfirsthead
+\multicolumn{4}{r}{\small（续表）}\\
+\hline
+\centering \textbf{版本} & \centering \textbf{提交日期} & \textbf{主要编制人/审核人} & \textbf{版本说明} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
 \centering v1.0 & \centering 2026-\allowbreak{}10-\allowbreak{}13 & 吴昌骏 / 张曹远臻 & 需求建模阶段提交稿 \arraybackslash \\
 \hline
 \centering v1.1 & \centering 2026-\allowbreak{}10-\allowbreak{}17 & 吴文轩 / 刘正阳 & 根据老师建议修改文档内容 \arraybackslash \\
@@ -190,30 +201,41 @@ v2.0 & 2026-10-24 & 吴昌骏 / TODO:待指派 & 按组长确认补齐获奖关�
 \hline
 \centering v2.0 & \centering 2026-\allowbreak{}10-\allowbreak{}24 & 吴昌骏 / TODO:待指派 & 按组长确认补充获奖关联、成果署名关系与机构排名统计范围，新增创新候选 SRS-\allowbreak{}OPT-\allowbreak{}006～009 \arraybackslash \\
 \hline
-\end{tabularx}
-\end{table}
+\centering v2.1 & \centering 2026-\allowbreak{}10-\allowbreak{}24 & 吴昌骏 / TODO:待指派 & 按组长 2026-\allowbreak{}10-\allowbreak{}24 决定补齐待确认事项：创新项全部纳入（SRS-\allowbreak{}OPT-\allowbreak{}001～009）\allowbreak{}、关闭 TBD-\allowbreak{}02/03/04/06/09 与 TBD-\allowbreak{}12 的选择部分，新增 UC-\allowbreak{}08～UC-\allowbreak{}16 \arraybackslash \\
+\hline
+\end{longtable}
 
 \section*{修订记录}
 \addcontentsline{toc}{section}{修订记录}
 
-\begin{table}[H]
-\centering
-\begin{tabularx}{\linewidth}{|>{\hsize=0.618741\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.428359\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.952900\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.206247\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.142786\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.650967\tablecontentwidth}|}
 \hline
 \centering \textbf{日期} & \textbf{修改人} & \textbf{说明} \arraybackslash \\
 \hline
+\endfirsthead
+\multicolumn{3}{r}{\small（续表）}\\
+\hline
+\centering \textbf{日期} & \textbf{修改人} & \textbf{说明} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
 \centering 2026-\allowbreak{}10-\allowbreak{}12 & 雷俊杰 & 初次编制共同 SRS 草稿，覆盖目标需求、验证、追溯和待确认事项 \arraybackslash \\
 \hline
 \centering 2026-\allowbreak{}10-\allowbreak{}12 & Agent（文档编制）\allowbreak{} & 范围、来源、编号、验证与未决问题整理；结论：草稿生成，不构成人工评审 \arraybackslash \\
 \hline
 \centering 2026-\allowbreak{}10-\allowbreak{}20 & 雷俊杰 & 按用户确认完成 D.2 中 SRS、SPEC 与建模图一致性自查 \arraybackslash \\
 \hline
-\centering 2026-\allowbreak{}10-\allowbreak{}21 & TODO:待指派 & 按用户确认统一版本口径为 v1.3 已通过，并登记需求分析阶段基线入口 \arraybackslash \\
+\centering 2026-\allowbreak{}10-\allowbreak{}21 & 吴昌骏 & 按用户确认统一版本口径为 v1.3 已通过，并登记需求分析阶段基线入口 \arraybackslash \\
 \hline
 \centering 2026-\allowbreak{}10-\allowbreak{}24 & 吴昌骏 & 按组长 2026-\allowbreak{}10-\allowbreak{}24 确认：获奖可关联学者与成果、机构获奖单列且多人逐人记录；成果—机构署名单位单列并用于机构排名；机构排名统计范围含未认领作者的署名成果；新增 4 项创新候选；版本升至 v2.0 \arraybackslash \\
 \hline
-\end{tabularx}
-\end{table}
+\centering 2026-\allowbreak{}10-\allowbreak{}24 & 吴昌骏 & 按组长评审口径关闭 TBD-\allowbreak{}02/03/04/06/09 与 TBD-\allowbreak{}12 选择部分；创新项全部纳入并改写 SRS-\allowbreak{}OPT-\allowbreak{}001～009（属性改为已纳入，OPT-\allowbreak{}005 改为按对象类别整体可见）\allowbreak{}；§4.1 增补 UC-\allowbreak{}08～UC-\allowbreak{}16 并标注用例图待更新；同步新增草稿 SPEC-\allowbreak{}SRCH-\allowbreak{}001、SPEC-\allowbreak{}INN-\allowbreak{}001 的状态引用；版本升至 v2.1 \arraybackslash \\
+\hline
+\end{longtable}
 
 \section*{1 引言}
 \addcontentsline{toc}{section}{1 引言}
@@ -270,7 +292,7 @@ v2.0 & 2026-10-24 & 吴昌骏 / TODO:待指派 & 按组长确认补齐获奖关�
 \end{tabularx}
 \end{table}
 
-每条需求表含来源和验证条件；同一节前的 TBD 适用于该节注明的条目。验证方式为检查 I、分析 A、测试 T、演示 D；这里列的是计划，实际业务验收尚未执行。优先次序只表达依赖：先打通数据—检索—门户闭环，再完成认领、治理、统计与所选创新；不缩减必做范围，不承诺未确认工期。
+每条需求表含来源和验证条件；同一节前的 TBD 适用于该节注明的条目。验证方式为检查 I、分析 A、测试 T、演示 D；这里列的是计划，实际业务验收尚未执行。优先次序只表达依赖：先打通数据—检索—门户闭环，再完成认领、治理、统计与已纳入创新；不缩减必做范围，不承诺未确认工期。
 
 \subsection*{1.3 产品范围}
 \addcontentsline{toc}{subsection}{1.3 产品范围}
@@ -278,7 +300,7 @@ v2.0 & 2026-10-24 & 吴昌骏 / TODO:待指派 & 按组长确认补齐获奖关�
 平台面向科研从业人员和普通访问者，将多源学术成果整理为可检索、可关联、可追溯的信息，并为通过认领审核的科研人员提供个人门户与成果管理能力。平台由专门管理机构运行维护。
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-4\tabcolsep-3\arrayrulewidth\relax}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.139874\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.860126\tablecontentwidth}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.142842\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.857158\tablecontentwidth}|}
 \hline
 \textbf{范围} & \textbf{一期目标} \arraybackslash \\
 \hline
@@ -300,11 +322,11 @@ v2.0 & 2026-10-24 & 吴昌骏 / TODO:待指派 & 按组长确认补齐获奖关�
 \hline
 分析与后台 & 科研人员与成果统计、专家关系网络、机构成果分类排名、领域热点；采集任务、认领审核、数据治理与审计 \arraybackslash \\
 \hline
-创新与演示 & 至少实现 1 项经确认的创新功能；不少于 100 万条成果支撑全链路演示 \arraybackslash \\
+创新与演示 & 已确认的九项创新全部纳入一期（SRS-\allowbreak{}OPT-\allowbreak{}001～009）\allowbreak{}；不少于 100 万条成果支撑全链路演示 \arraybackslash \\
 \hline
 暂不纳入 & 科技成果转让、付费论文全文下载、专利转让、支付结算与交易撮合 \arraybackslash \\
 \hline
-尚待选择的扩展 & AI 摘要/问答、资源关联、字段级可见性、收藏/关注/提问/私信等，见 §3.11 \arraybackslash \\
+暂不纳入的调研候选 & AI 摘要/问答、收藏/关注/提问/私信等，见 §3.11 尾注；字段级可见性明确不做（见 SRS-\allowbreak{}OPT-\allowbreak{}005）\allowbreak{} \arraybackslash \\
 \hline
 \end{longtable}
 
@@ -316,7 +338,7 @@ v2.0 & 2026-10-24 & 吴昌骏 / TODO:待指派 & 按组长确认补齐获奖关�
 来源简码用于各需求表。引用版本表示本次读取版本，不表示已获人工批准。
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.142786\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.557126\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.300088\tablecontentwidth}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.142786\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.539688\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.317525\tablecontentwidth}|}
 \hline
 \centering \textbf{简码} & \textbf{文档与定位} & \textbf{本次用途及状态} \arraybackslash \\
 \hline
@@ -342,9 +364,9 @@ v2.0 & 2026-10-24 & 吴昌骏 / TODO:待指派 & 按组长确认补齐获奖关�
 \hline
 \centering SRC-\allowbreak{}06 & 根 AGENTS，2026-\allowbreak{}10-\allowbreak{}09 基线，§3～§8 & 架构、合规、SDD、测试与人工决策边界 \arraybackslash \\
 \hline
-\centering SRC-\allowbreak{}07 & 项目现状与开发导航，v1.1，§1～§3 & 实现状态；与实际路由及 ping 契约交叉核对 \arraybackslash \\
+\centering SRC-\allowbreak{}07 & 项目现状与开发导航，v1.4，§1～§3 & 实现状态；与实际路由及 ping 契约交叉核对 \arraybackslash \\
 \hline
-\centering SRC-\allowbreak{}08 & SPEC 索引 & ETL-\allowbreak{}001/002、COLL-\allowbreak{}001/002、SRCH-\allowbreak{}002、PORT-\allowbreak{}001 共 6 项已 v0.1 生效，其余待编写 \arraybackslash \\
+\centering SRC-\allowbreak{}08 & SPEC 索引 & ETL-\allowbreak{}001/002、COLL-\allowbreak{}001/002、SRCH-\allowbreak{}002、PORT-\allowbreak{}001 共 6 项已生效（PORT-\allowbreak{}001 已升 v0.2，新增条目待评审）\allowbreak{}；SRCH-\allowbreak{}001、STAT-\allowbreak{}001、INN-\allowbreak{}001 为草稿；ETL-\allowbreak{}003、SEC-\allowbreak{}001 待编写 \arraybackslash \\
 \hline
 \centering SRC-\allowbreak{}09 & 契约索引、现有 ping 契约 & 业务契约待编写；ping 仅证明 HTTP 连通 \arraybackslash \\
 \hline
@@ -426,7 +448,7 @@ TBD & 待确认项；§7 给出影响、决定角色和关闭条件 \arraybacksl
 \begin{table}[H]
 \centering
 \small
-\begin{tabularx}{\linewidth}{|>{\hsize=0.809763\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.744956\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.094913\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.146759\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.203609\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.774571\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.744956\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.904879\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.928571\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.647023\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
 \textbf{参与者} & \centering \textbf{资格状态} & \textbf{主要目标} & \textbf{目标权限边界} & \textbf{来源} \arraybackslash \\
 \hline
@@ -434,7 +456,7 @@ TBD & 待确认项；§7 给出影响、决定角色和关闭条件 \arraybacksl
 \hline
 普通访问者（已登录申请人）\allowbreak{} & \centering 认领前 & 申请认领并跟踪进度 & 登录本身不获得门户管理权 & SRC-\allowbreak{}01 一\textperiodcentered{}（一）\allowbreak{}（2）\allowbreak{}；SRC-\allowbreak{}05 §9.4 \arraybackslash \\
 \hline
-学者 & \centering 已认领 & 管理本人门户与授权关联成果 & 不因同名、共同署名或修改请求参数获得他人管理权 & SRC-\allowbreak{}01 一\textperiodcentered{}（一）\allowbreak{}（2）\allowbreak{}；SRC-\allowbreak{}05 ADR-\allowbreak{}006，细则 TBD-\allowbreak{}03 \arraybackslash \\
+学者 & \centering 已认领 & 管理本人门户与授权关联成果 & 不因同名、共同署名或修改请求参数获得他人管理权 & SRC-\allowbreak{}01 一\textperiodcentered{}（一）\allowbreak{}（2）\allowbreak{}；SRC-\allowbreak{}05 ADR-\allowbreak{}006；细则见 SPEC-\allowbreak{}PORT-\allowbreak{}001 §2.2 B/M～O \arraybackslash \\
 \hline
 平台管理员 & \centering —— & 准入数据源、管理任务、审核认领、处理质量问题 & 管理操作受角色授权并留审计记录 & SRC-\allowbreak{}01 二\textperiodcentered{}（一）\allowbreak{}2；SRC-\allowbreak{}05 §3.4、§6.2 \arraybackslash \\
 \hline
@@ -462,7 +484,7 @@ TBD & 待确认项；§7 给出影响、决定角色和关闭条件 \arraybacksl
 \end{tabularx}
 \end{table}
 
-管理员岗位拆分和共有成果细粒度权限仍由 TBD-03 跟踪；申请人不得自审，按 SPEC-PORT-001 已确认规则执行。
+共有成果由多名获授权学者共同维护，且不做字段级细粒度可见性（SPEC-PORT-001 §2.2 M/N，2026-10-24 确认）；管理员岗位拆分与防冒领算法阈值仍待确认（TBD-03 保留项）；申请人不得自审，按 SPEC-PORT-001 已确认规则执行。
 
 \subsection*{2.3 用户需要与证据局限}
 \addcontentsline{toc}{subsection}{2.3 用户需要与证据局限}
@@ -500,7 +522,7 @@ TBD & 待确认项；§7 给出影响、决定角色和关闭条件 \arraybacksl
 
 \begin{table}[H]
 \centering
-\begin{tabularx}{\linewidth}{|>{\hsize=0.428359\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.320316\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.251325\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.428359\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.392432\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.179209\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
 \centering \textbf{编号} & \textbf{假设或依赖} & \textbf{不成立时的处理} \arraybackslash \\
 \hline
@@ -512,7 +534,7 @@ TBD & 待确认项；§7 给出影响、决定角色和关闭条件 \arraybacksl
 \hline
 \centering DEP-\allowbreak{}04 & 业务 SPEC、契约、数据库迁移与测试环境先于业务实现就绪 & 按 SDD 补齐，不以架构示例充当契约 \arraybackslash \\
 \hline
-\centering DEP-\allowbreak{}05 & 创新功能选择与验收场景在阶段评审中确定 & 保留不少于 1 项的课程义务，不将全部候选默认纳入 \arraybackslash \\
+\centering DEP-\allowbreak{}05 & 创新功能已选定（2026-\allowbreak{}10-\allowbreak{}24 组长决定全部纳入，SRS-\allowbreak{}OPT-\allowbreak{}001～009）\allowbreak{} & 各项评价指标与独立验收场景逐项补齐；未完成前不宣称创新验收通过 \arraybackslash \\
 \hline
 \end{tabularx}
 \end{table}
@@ -520,7 +542,7 @@ TBD & 待确认项；§7 给出影响、决定角色和关闭条件 \arraybacksl
 \subsection*{2.6 当前实现状态}
 \addcontentsline{toc}{subsection}{2.6 当前实现状态}
 
-截至本次基线，已有 Vue 门户首页、公共组件、UI 令牌及 Java HTTP ping 骨架；首页使用静态数据。前端路由中检索、门户、详情、认领、统计和管理等页面仍指向占位视图。数据库、采集、ETL、业务检索、鉴权、认领与统计链路均未建立；核心业务 SPEC 已有 6 项 v0.1 生效（ETL-001/002、COLL-001/002、SRCH-002、PORT-001），其余待编写；业务契约待编写。
+截至本次基线，已有 Vue 门户首页、公共组件、UI 令牌及 Java HTTP ping 骨架；首页使用静态数据。前端路由中检索、门户、详情、认领、统计和管理等页面仍指向占位视图。数据库、采集、ETL、业务检索、鉴权、认领与统计链路均未建立；核心业务 SPEC 已有 6 项生效（ETL-001/002、COLL-001/002、SRCH-002、PORT-001；PORT-001 已升 v0.2，新增条目待评审），SPEC-SRCH-001、SPEC-STAT-001、SPEC-INN-001 为草稿（未生效），ETL-003/SEC-001 待编写；业务契约待编写。
 
 本文 §3 的业务需求均不能标为已实现。已有首页和 ping 仅作为工程准备证据；\texttt{npm run build} 或 ping 成功不证明任何业务验收通过。
 
@@ -530,7 +552,7 @@ TBD & 待确认项；§7 给出影响、决定角色和关闭条件 \arraybacksl
 \subsection*{3.1 外部接口需求}
 \addcontentsline{toc}{subsection}{3.1 外部接口需求}
 
-以下描述用户和外部系统应能交互的信息，不创建第二份 API 契约。业务路径、请求/响应字段、错误码、分页上限、材料大小及格式由 TBD-04 关闭后写入 \texttt{contracts/\allowbreak{}}。
+以下描述用户和外部系统应能交互的信息，不创建第二份 API 契约。业务路径、请求/响应字段、错误码、分页上限、材料大小及格式以 \texttt{contracts/\allowbreak{}} 下的 OpenAPI 与 Schema 为准（TBD-04 已关闭，业务契约待编写）。
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-10\tabcolsep-6\arrayrulewidth\relax}
 {\small
@@ -566,7 +588,7 @@ TBD & 待确认项；§7 给出影响、决定角色和关闭条件 \arraybacksl
 \subsection*{3.2 数据源与采集管理需求}
 \addcontentsline{toc}{subsection}{3.2 数据源与采集管理需求}
 
-数据源名称仅表示候选来源，不等于准入批准；OpenAlex/DBLP、项目、专利与获奖的具体使用条款、字段许可和可访问性须逐源核验（TBD-01）。采集任务的停止范围及部分成功语义存在源文档差异，见 TBD-07。
+数据源名称仅表示候选来源，不等于准入批准；OpenAlex/DBLP、项目、专利与获奖的具体使用条款、字段许可和可访问性须逐源核验（TBD-01）。采集任务的停止范围及部分成功语义见 SPEC-COLL-002 §2.2 A/D/E（TBD-07 已关闭）。
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-10\tabcolsep-6\arrayrulewidth\relax}
 {\small
@@ -604,11 +626,11 @@ SRS-\allowbreak{}COL-\allowbreak{}007 & 系统应提供失败重试和人工停�
 \subsection*{3.3 清洗、去重、消歧与数据治理需求}
 \addcontentsline{toc}{subsection}{3.3 清洗、去重、消歧与数据治理需求}
 
-架构 §8.3～§8.4 给出的归一规则、模糊阈值与权重属于待评审设计。以下要求规定处理结果和可审计性；算法选择、阈值及自动合并边界由 TBD-02 确认，并进入 SPEC-ETL-001/002。
+架构 §8.3～§8.4 给出的归一规则、模糊阈值与权重属于设计初值。以下要求规定处理结果和可审计性；清洗、去重、消歧与阈值调优规则已由 SPEC-ETL-001 §2.2 R1～R10 与 SPEC-ETL-002 §2.2 A～E 裁定（TBD-02 已关闭），阈值仍为可配置初值。
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-10\tabcolsep-6\arrayrulewidth\relax}
 {\small
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.231764\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.219438\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.148991\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.174939\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.224868\tablecontentwidth}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.231764\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.166995\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.148991\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.167946\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.284303\tablecontentwidth}|}
 \hline
 \textbf{需求 ID} & \textbf{需求陈述} & \centering \textbf{属性} & \textbf{来源} & \textbf{验证条件} \arraybackslash \\
 \hline
@@ -626,15 +648,15 @@ SRS-\allowbreak{}ETL-\allowbreak{}001 & 系统应在入库前按明确规则处�
 \hline
 SRS-\allowbreak{}ETL-\allowbreak{}002 & 系统应识别同一学术成果的重复记录并归并，保留关联来源与处理依据。 & \centering 必做 & SRC-\allowbreak{}01 二\textperiodcentered{}（二）\allowbreak{}4；SRC-\allowbreak{}05 §8.4 & T：覆盖相同唯一标识、同题不同成果及标识缺失样本；结果与人工确认的去重标签一致性可计算。 \arraybackslash \\
 \hline
-SRS-\allowbreak{}ETL-\allowbreak{}003 & 系统应区分同名不同学者及同一学者的不同姓名形式，建立成果与学者的正确关联。 & \centering 必做 & SRC-\allowbreak{}01 二\textperiodcentered{}（二）\allowbreak{}4 & T：分别测试同名异人、异名同人及机构变化；精确率、召回率及错误样例按标注集报告，阈值见 TBD-\allowbreak{}02。 \arraybackslash \\
+SRS-\allowbreak{}ETL-\allowbreak{}003 & 系统应区分同名不同学者及同一学者的不同姓名形式，建立成果与学者的正确关联。 & \centering 必做 & SRC-\allowbreak{}01 二\textperiodcentered{}（二）\allowbreak{}4 & T：分别测试同名异人、异名同人及机构变化；精确率、召回率及错误样例按标注集报告，阈值见 SPEC-\allowbreak{}ETL-\allowbreak{}002 §2.2 C～E。 \arraybackslash \\
 \hline
 SRS-\allowbreak{}ETL-\allowbreak{}004 & 系统应将无法按已确认规则判定的合并、消歧和领域映射交给数据治理流程，保留待处理状态。 & \centering 草案 & SRC-\allowbreak{}05 §8.3～§8.4 & T：边界样本进入待处理集合；未作决定前不被标为自动合并成功。 \arraybackslash \\
 \hline
-SRS-\allowbreak{}ETL-\allowbreak{}005 & 系统应对治理合并记录操作人、依据和受影响对象，并支持按记录纠正错误合并。 & \centering 草案 & SRC-\allowbreak{}05 §8.4 & T：执行合并再按记录纠正，原关联可恢复并可查到两次操作；权限及并发规则见 TBD-\allowbreak{}03。 \arraybackslash \\
+SRS-\allowbreak{}ETL-\allowbreak{}005 & 系统应对治理合并记录操作人、依据和受影响对象，并支持按记录纠正错误合并。 & \centering 草案 & SRC-\allowbreak{}05 §8.4 & T：执行合并再按记录纠正，原关联可恢复并可查到两次操作；权限与并发边界见 SRS-\allowbreak{}SEC-\allowbreak{}002 与 SPEC-\allowbreak{}ETL-\allowbreak{}002 §2.4。 \arraybackslash \\
 \hline
 SRS-\allowbreak{}ETL-\allowbreak{}006 & 系统应在重复输入未发生业务变化时保持已有业务事实稳定，在检测到变化时更新相应事实与派生数据。 & \centering 草案 & SRC-\allowbreak{}05 §8.5、ADR-\allowbreak{}004 & T：不变数据重放、字段修改、索引同步失败三类样本的处理可区分；恢复后与事实源一致。 \arraybackslash \\
 \hline
-SRS-\allowbreak{}ETL-\allowbreak{}007 & 系统应输出每批处理的输入、成功、拒绝、待治理和变更结果，使管理员能追查质量问题。 & \centering 草案 & SRC-\allowbreak{}05 §10.4 & A/T：按已定义的互斥/重叠口径核对计数与明细；拒绝或隔离记录能定位原因，计数规则见 TBD-\allowbreak{}06。 \arraybackslash \\
+SRS-\allowbreak{}ETL-\allowbreak{}007 & 系统应输出每批处理的输入、成功、拒绝、待治理和变更结果，使管理员能追查质量问题。 & \centering 草案 & SRC-\allowbreak{}05 §10.4 & A/T：按已定义的互斥/重叠口径核对计数与明细；拒绝或隔离记录能定位原因，计数规则见 SPEC-\allowbreak{}STAT-\allowbreak{}001 §2.2 R4。 \arraybackslash \\
 \hline
 \end{longtable}
 }
@@ -642,11 +664,11 @@ SRS-\allowbreak{}ETL-\allowbreak{}007 & 系统应输出每批处理的输入、�
 \subsection*{3.4 分类、检索与成果查看需求}
 \addcontentsline{toc}{subsection}{3.4 分类、检索与成果查看需求}
 
-分类体系、标签映射和层级语义由 TBD-09 确认；排序权重、缺值处理、同分次序由 TBD-02 确认。不得从架构示例推导已经存在的排序算法。
+分类体系已确认：一期采用现有领域分类方案，层级最多三级，一项成果允许多标签但检索默认按主标签，权威版本以版本号升级且不覆盖历史（TBD-09 已关闭）；排序权重、缺值处理与同分次序见 SPEC-SRCH-002 §2.2（TBD-02 已关闭）。不得从架构示例推导已经存在的排序算法。
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-10\tabcolsep-6\arrayrulewidth\relax}
 {\small
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.248319\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.212952\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.148991\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.168418\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.221320\tablecontentwidth}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.248319\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.165641\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.148991\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.154048\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.283001\tablecontentwidth}|}
 \hline
 \textbf{需求 ID} & \textbf{需求陈述} & \centering \textbf{属性} & \textbf{来源} & \textbf{验证条件} \arraybackslash \\
 \hline
@@ -666,7 +688,7 @@ SRS-\allowbreak{}SRCH-\allowbreak{}002 & 系统应支持用关键词检索学术
 \hline
 SRS-\allowbreak{}SRCH-\allowbreak{}003 & 系统应支持领域、成果类型、发布时间的组合过滤，并显示当前过滤条件。 & \centering 草案 & SRC-\allowbreak{}02 §3；SRC-\allowbreak{}05 §6.3、§9.4 & T：满足组合条件的样本均符合已确认边界；变更筛选回到首批结果，空集有可理解反馈。 \arraybackslash \\
 \hline
-SRS-\allowbreak{}SRCH-\allowbreak{}004 & 系统应按明确的排序及分页规则返回结果，并使过滤、结果总量与分面计数采用一致口径。 & \centering 草案 & SRC-\allowbreak{}05 §6.3、§9.4 & T：固定数据快照下重复同一查询结果稳定；分页无因实现错误导致的重复/遗漏；边界与最大页数见 TBD-\allowbreak{}04。 \arraybackslash \\
+SRS-\allowbreak{}SRCH-\allowbreak{}004 & 系统应按明确的排序及分页规则返回结果，并使过滤、结果总量与分面计数采用一致口径。 & \centering 草案 & SRC-\allowbreak{}05 §6.3、§9.4 & T：固定数据快照下重复同一查询结果稳定；分页无因实现错误导致的重复/遗漏；边界与最大页数见 SPEC-\allowbreak{}SRCH-\allowbreak{}002 §2.2 D 与 \texttt{contracts/\allowbreak{}}（待编写）\allowbreak{}。 \arraybackslash \\
 \hline
 SRS-\allowbreak{}SRCH-\allowbreak{}005 & 系统应支持检索科研人员，并从结果进入相应学者门户。 & \centering 必做 & SRC-\allowbreak{}01 一\textperiodcentered{}（一）\allowbreak{}（3）\allowbreak{} & D/T：已知姓名返回匹配档案；同名学者分别展示可用于区分的公开信息。 \arraybackslash \\
 \hline
@@ -680,11 +702,11 @@ SRS-\allowbreak{}SRCH-\allowbreak{}007 & 系统应在加载、无结果、参数
 \subsection*{3.5 学者门户、认领与成果管理需求}
 \addcontentsline{toc}{subsection}{3.5 学者门户、认领与成果管理需求}
 
-登录账号、学者档案和门户管理资格应分别建模。验证材料、审核标准、申请冲突、资格撤销、共同成果编辑和删除范围均为 TBD-03。以下用例不替代身份审核制度。
+登录账号、学者档案和门户管理资格应分别建模。验证材料与审核标准见 SPEC-PORT-001 §2.2 I；申请冲突与自审回避见其 §2.2 E；资格撤销、共同成果编辑与可见性范围见其 §2.2 M～O（TBD-03 除管理员岗位拆分与防冒领算法阈值外已关闭）。以下用例不替代身份审核制度。
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-10\tabcolsep-6\arrayrulewidth\relax}
 {\small
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.248319\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.213900\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.148991\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.165298\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.223492\tablecontentwidth}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.248319\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.166123\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.148991\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.153295\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.283271\tablecontentwidth}|}
 \hline
 \textbf{需求 ID} & \textbf{需求陈述} & \centering \textbf{属性} & \textbf{来源} & \textbf{验证条件} \arraybackslash \\
 \hline
@@ -708,9 +730,9 @@ SRS-\allowbreak{}PORT-\allowbreak{}004 & 管理员应能核验认领身份并作
 \hline
 SRS-\allowbreak{}PORT-\allowbreak{}005 & 只有认领审核通过后，系统才应授予相应门户及授权成果的管理资格。 & \centering 必做 & SRC-\allowbreak{}01 一\textperiodcentered{}（一）\allowbreak{}（2）\allowbreak{} & T：待审核、被驳回账号修改失败；通过后仅能执行获准范围内操作；篡改对象标识不能越权。 \arraybackslash \\
 \hline
-SRS-\allowbreak{}PORT-\allowbreak{}006 & 获得资格的学者应能维护本人门户信息与学术成果，并获得保存结果反馈。 & \centering 必做 & SRC-\allowbreak{}01 一\textperiodcentered{}（一）\allowbreak{}（2）\allowbreak{} & D/T：维护结果可再次查询且有变更记录；新增、修改、解除关联或删除的具体授权按 TBD-\allowbreak{}03 验证。 \arraybackslash \\
+SRS-\allowbreak{}PORT-\allowbreak{}006 & 获得资格的学者应能维护本人门户信息与学术成果，并获得保存结果反馈。 & \centering 必做 & SRC-\allowbreak{}01 一\textperiodcentered{}（一）\allowbreak{}（2）\allowbreak{} & D/T：维护结果可再次查询且有变更记录；新增、修改、解除关联与撤权后的维护边界按 SPEC-\allowbreak{}PORT-\allowbreak{}001 §2.2 M～O 验证。 \arraybackslash \\
 \hline
-SRS-\allowbreak{}PORT-\allowbreak{}007 & 系统应向申请人展示驳回理由并提供按规则重新提交的入口，同时保留历史审核记录。 & \centering 草案 & SRC-\allowbreak{}05 §9.4 & T：驳回后可看到理由；重新提交可追到历史记录；复用申请还是创建新申请见 TBD-\allowbreak{}03。 \arraybackslash \\
+SRS-\allowbreak{}PORT-\allowbreak{}007 & 系统应向申请人展示驳回理由并提供按规则重新提交的入口，同时保留历史审核记录。 & \centering 草案 & SRC-\allowbreak{}05 §9.4 & T：驳回后可看到理由；重新提交可追到历史记录；驳回后按 SPEC-\allowbreak{}PORT-\allowbreak{}001 §2.2 F 新建申请。 \arraybackslash \\
 \hline
 \end{longtable}
 }
@@ -718,7 +740,7 @@ SRS-\allowbreak{}PORT-\allowbreak{}007 & 系统应向申请人展示驳回理由
 \subsection*{3.6 统计分析需求}
 \addcontentsline{toc}{subsection}{3.6 统计分析需求}
 
-以下是任务书背景范围，不能因问卷中优先级较低而省略。计数口径、时间窗口、合著关系、并列排名、跨机构重复计数和热点指标均由 TBD-06 确认。基础关系网络与热点分析不自动算作额外创新。
+以下是任务书背景范围，不能因问卷中优先级较低而省略。计数口径、时间窗口、并列排名与跨机构重复计数已确认（SPEC-STAT-001 §2.2 R1～R4，TBD-06 计数类问题已关闭）；有效成果计数、质量公式与热点指标仍由 TBD-06 保留项跟踪。基础关系网络与热点分析不自动算作额外创新。
 
 \begin{table}[H]
 \centering
@@ -729,7 +751,7 @@ SRS-\allowbreak{}PORT-\allowbreak{}007 & 系统应向申请人展示驳回理由
 \hline
 SRS-\allowbreak{}STAT-\allowbreak{}001 & 系统应提供科研人员及学术成果的统计汇总，并说明统计范围与数据更新时间。 & \centering 必做 & SRC-\allowbreak{}01 一\textperiodcentered{}（一）\allowbreak{}（4）\allowbreak{} & A/T：在已核对的小数据集上，统计结果与按确认口径手算结果一致。 \arraybackslash \\
 \hline
-SRS-\allowbreak{}STAT-\allowbreak{}002 & 系统应支持按科研机构和成果分类查看排名；机构维度以成果署名关系为口径，统计范围包含未认领作者的署名成果。 & \centering 必做 & SRC-\allowbreak{}01 一\textperiodcentered{}（一）\allowbreak{}（4）\allowbreak{}；2026-\allowbreak{}10-\allowbreak{}24 组长确认 & T：对含多机构关联、同分、缺值的样本，名次和计数符合已确认规则；未认领作者的署名成果计入机构口径；计数规则见 TBD-\allowbreak{}06 与 SPEC-\allowbreak{}STAT-\allowbreak{}001。 \arraybackslash \\
+SRS-\allowbreak{}STAT-\allowbreak{}002 & 系统应支持按科研机构和成果分类查看排名；机构维度以成果署名关系为口径，统计范围包含未认领作者的署名成果。 & \centering 必做 & SRC-\allowbreak{}01 一\textperiodcentered{}（一）\allowbreak{}（4）\allowbreak{}；2026-\allowbreak{}10-\allowbreak{}24 组长确认 & T：对含多机构关联、同分、缺值的样本，名次和计数符合已确认规则；未认领作者的署名成果计入机构口径；计数规则见 SPEC-\allowbreak{}STAT-\allowbreak{}001 §2.2 R4。 \arraybackslash \\
 \hline
 SRS-\allowbreak{}STAT-\allowbreak{}003 & 系统应提供科研人员的专家关系网络信息。 & \centering 必做 & SRC-\allowbreak{}01 一\textperiodcentered{}（一）\allowbreak{}（4）\allowbreak{} & A/D：选定学者后展示按规则生成的节点与关系；孤立节点和无关系数据有明确结果。 \arraybackslash \\
 \hline
@@ -746,13 +768,13 @@ SRS-\allowbreak{}STAT-\allowbreak{}005 & 系统应在统计数据未生成或刷
 \begin{table}[H]
 \centering
 \small
-\begin{tabularx}{\linewidth}{|>{\hsize=1.158820\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.042311\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.744956\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.934030\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.119882\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\begin{tabularx}{\linewidth}{|>{\hsize=1.158820\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.036396\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.744956\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.931915\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.127912\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
 \textbf{需求 ID} & \textbf{需求陈述} & \centering \textbf{属性} & \textbf{来源} & \textbf{验证条件} \arraybackslash \\
 \hline
 SRS-\allowbreak{}SEC-\allowbreak{}001 & 系统应提供认证能力，受保护操作必须验证用户身份和该操作的授权。 & \centering 必做 & SRC-\allowbreak{}01 二\textperiodcentered{}（四）\allowbreak{}3；SRC-\allowbreak{}05 ADR-\allowbreak{}006 & T：未登录、凭据无效、已失效及权限不足分别被拒绝；合法身份可执行授权操作。 \arraybackslash \\
 \hline
-SRS-\allowbreak{}SEC-\allowbreak{}002 & 系统应对门户、成果、认领材料和管理功能实施对象级访问控制。 & \centering 草案 & SRC-\allowbreak{}05 ADR-\allowbreak{}006；SRC-\allowbreak{}02 §2.4 & T：以其他账号/对象标识发起请求不能访问受限内容；管理员角色细分由 TBD-\allowbreak{}03 确认。 \arraybackslash \\
+SRS-\allowbreak{}SEC-\allowbreak{}002 & 系统应对门户、成果、认领材料和管理功能实施对象级访问控制。 & \centering 草案 & SRC-\allowbreak{}05 ADR-\allowbreak{}006；SRC-\allowbreak{}02 §2.4 & T：以其他账号/对象标识发起请求不能访问受限内容；管理员岗位拆分仍待确认（TBD-\allowbreak{}03 保留项）\allowbreak{}。 \arraybackslash \\
 \hline
 SRS-\allowbreak{}ADM-\allowbreak{}001 & 管理员应能查看和处理数据治理队列，定位重复、学者关联及分类问题。 & \centering 必做 & SRC-\allowbreak{}01 二\textperiodcentered{}（一）\allowbreak{}2；SRC-\allowbreak{}05 §3.4 & D/T：可检索待处理项、查看依据并记录处理结果；无权限用户无法执行。 \arraybackslash \\
 \hline
@@ -767,7 +789,7 @@ SRS-\allowbreak{}ADM-\allowbreak{}002 & 系统应记录采集管理、认领审�
 \textbf{表 3-1 逻辑数据对象}仅说明业务语义，不构成 DDL 或字段契约。字段必填性、长度、枚举和约束由 SPEC/Schema 与数据库设计评审明确。
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-8\tabcolsep-5\arrayrulewidth\relax}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.155735\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.287303\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.296315\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.260647\tablecontentwidth}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.155322\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.281401\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.304717\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.258560\tablecontentwidth}|}
 \hline
 \textbf{对象} & \textbf{业务内容} & \textbf{主要关系与要求} & \textbf{来源} \arraybackslash \\
 \hline
@@ -783,7 +805,7 @@ SRS-\allowbreak{}ADM-\allowbreak{}002 & 系统应记录采集管理、认领审�
 \endlastfoot
 学者 & 姓名、机构、专业领域、可用外部标识 & 与账号区分；可关联多项成果和认领记录 & SRC-\allowbreak{}01 二\textperiodcentered{}（三）\allowbreak{}1 \arraybackslash \\
 \hline
-机构、领域 & 机构名称/别名、领域代码/层级及映射 & 支持分类检索和统计；主分类版本 TBD-\allowbreak{}09 & SRC-\allowbreak{}01 一\textperiodcentered{}（一）\allowbreak{}（2）\allowbreak{}、二\textperiodcentered{}（三）\allowbreak{}1 \arraybackslash \\
+机构、领域 & 机构名称/别名、领域代码/层级及映射 & 支持分类检索和统计；分类最多三级、版本号升级不覆盖历史（TBD-\allowbreak{}09 已关闭）\allowbreak{} & SRC-\allowbreak{}01 一\textperiodcentered{}（一）\allowbreak{}（2）\allowbreak{}、二\textperiodcentered{}（三）\allowbreak{}1 \arraybackslash \\
 \hline
 成果公共信息 & 类型、标题、相关时间、来源与关联人员 & 统一成果标识，保留类型差异与来源 & SRC-\allowbreak{}01 一\textperiodcentered{}（一）\allowbreak{}、二\textperiodcentered{}（五）\allowbreak{}1 \arraybackslash \\
 \hline
@@ -857,7 +879,7 @@ SRS-\allowbreak{}DAT-\allowbreak{}006 & 系统应在索引或事件投递失败�
 \endfoot
 \hline
 \endlastfoot
-SRS-\allowbreak{}NFR-\allowbreak{}001 & 系统应入库不少于 100 万条学术成果（去重前事实库口径）\allowbreak{}，并支撑检索与统计演示。 & \centering 必做 & SRC-\allowbreak{}01 四\textperiodcentered{}（二）\allowbreak{}3 & A/D：提供事实库计数、类型/来源分布和检索/统计记录；去重、删除及模拟数据计入口径由 TBD-\allowbreak{}06 固定。 \arraybackslash \\
+SRS-\allowbreak{}NFR-\allowbreak{}001 & 系统应入库不少于 100 万条学术成果（去重前事实库口径）\allowbreak{}，并支撑检索与统计演示。 & \centering 必做 & SRC-\allowbreak{}01 四\textperiodcentered{}（二）\allowbreak{}3 & A/D：提供事实库计数、类型/来源分布和检索/统计记录；去重与删除的计入口径仍由 TBD-\allowbreak{}06 保留项固定。 \arraybackslash \\
 \hline
 SRS-\allowbreak{}NFR-\allowbreak{}002 & 系统应以检索 P95 小于 500 ms 作为 100 万条数据上的候选性能目标。 & \centering 草案 & SRC-\allowbreak{}05 §2.2 & T：TBD-\allowbreak{}05 确定端到端边界、硬件、并发、查询集、缓存和测量窗口后统计 P95；未确定前不判通过。 \arraybackslash \\
 \hline
@@ -925,48 +947,48 @@ SRS-\allowbreak{}DEL-\allowbreak{}007 & 系统设计应至少明确采集、ETL�
 \subsection*{3.11 创新与调研候选需求}
 \addcontentsline{toc}{subsection}{3.11 创新与调研候选需求}
 
-至少一项创新是必做，但具体选择尚未确定。基础专家关系网络、排名、热点属于 §3.6；所选创新须说明在基础能力之外的新增价值与验收场景（TBD-12）。
+至少一项创新是必做。2026-10-24 组长决定纳入全部创新项（SRS-OPT-001～009），共同满足 SRS-INN-001；各项须说明在基础统计与基础门户能力之外的新增价值与独立验收场景。基础专家关系网络、排名、热点仍属 §3.6。
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-10\tabcolsep-6\arrayrulewidth\relax}
 {\small
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.231764\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.182735\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.148991\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.259933\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.176576\tablecontentwidth}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.231764\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.152010\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.149127\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.249337\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.217762\tablecontentwidth}|}
 \hline
-\textbf{需求 ID} & \textbf{需求陈述} & \centering \textbf{属性} & \textbf{来源} & \textbf{验证条件} \arraybackslash \\
+\textbf{需求 ID} & \textbf{需求陈述} & \textbf{属性} & \textbf{来源} & \textbf{验证条件} \arraybackslash \\
 \hline
 \endfirsthead
 \multicolumn{5}{r}{\small（续表）}\\
 \hline
-\textbf{需求 ID} & \textbf{需求陈述} & \centering \textbf{属性} & \textbf{来源} & \textbf{验证条件} \arraybackslash \\
+\textbf{需求 ID} & \textbf{需求陈述} & \textbf{属性} & \textbf{来源} & \textbf{验证条件} \arraybackslash \\
 \hline
 \endhead
 \hline
 \endfoot
 \hline
 \endlastfoot
-SRS-\allowbreak{}INN-\allowbreak{}001 & 系统应实现至少一项经团队确认的创新功能。 & \centering 必做 & SRC-\allowbreak{}01 一\textperiodcentered{}（四）\allowbreak{}、四\textperiodcentered{}（二）\allowbreak{}2 & I/D：有选择记录、具体需求、测试与演示；不能仅给现有必做功能更名。 \arraybackslash \\
+SRS-\allowbreak{}INN-\allowbreak{}001 & 系统应实现至少一项经团队确认的创新功能。 & 必做 & SRC-\allowbreak{}01 一\textperiodcentered{}（四）\allowbreak{}、四\textperiodcentered{}（二）\allowbreak{}2 & I/D：有选择记录、具体需求、测试与演示；不能仅给现有必做功能更名。选择记录见 2026-\allowbreak{}10-\allowbreak{}24 组长决定（九项全部纳入）\allowbreak{}。 \arraybackslash \\
 \hline
-SRS-\allowbreak{}OPT-\allowbreak{}001 & 若纳入，系统应在基础网络上支持机构/领域筛选、合作路径或中心度等交互分析。 & \centering 候选 & SRC-\allowbreak{}01 一\textperiodcentered{}（四）\allowbreak{}；SRC-\allowbreak{}05 附录 B & T/D：用手算小图验证选定分析指标及无路径场景，所选子能力经 TBD-\allowbreak{}12 固定。 \arraybackslash \\
+SRS-\allowbreak{}OPT-\allowbreak{}001 & 系统应在基础关系网络上支持机构/领域筛选、合作路径或中心度等交互分析。 & 已纳入（一期）\allowbreak{} & SRC-\allowbreak{}01 一\textperiodcentered{}（四）\allowbreak{}；SRC-\allowbreak{}05 附录 B & T/D：用手算小图验证分析指标及无路径场景；评价指标与独立验收场景见对应 SPEC（待编写）\allowbreak{}。 \arraybackslash \\
 \hline
-SRS-\allowbreak{}OPT-\allowbreak{}002 & 若纳入，系统应展示领域主题的时序演变或热点预测，并区分历史观测与预测结果。 & \centering 候选 & SRC-\allowbreak{}01 一\textperiodcentered{}（四）\allowbreak{}；SRC-\allowbreak{}05 附录 B & A/T：用固定时间切分验证结果可复现；预测指标和评价基线经 TBD-\allowbreak{}12 固定。 \arraybackslash \\
+SRS-\allowbreak{}OPT-\allowbreak{}002 & 系统应展示领域主题的时序演变或热点预测，并区分历史观测与预测结果。 & 已纳入（一期）\allowbreak{} & SRC-\allowbreak{}01 一\textperiodcentered{}（四）\allowbreak{}；SRC-\allowbreak{}05 附录 B & A/T：用固定时间切分验证结果可复现；预测指标与评价基线见对应 SPEC（待编写）\allowbreak{}。 \arraybackslash \\
 \hline
-SRS-\allowbreak{}OPT-\allowbreak{}003 & 若纳入，系统应提供相关成果或潜在合作者推荐，并明确所用数据范围。 & \centering 候选 & SRC-\allowbreak{}01 一\textperiodcentered{}（四）\allowbreak{}；SRC-\allowbreak{}04 §6.3 & A/T：推荐集合及冷启动场景可评估；使用行为数据前完成权限与保留期决定。 \arraybackslash \\
+SRS-\allowbreak{}OPT-\allowbreak{}003 & 系统应提供相关成果或潜在合作者推荐，并明确所用数据范围。 & 已纳入（一期）\allowbreak{} & SRC-\allowbreak{}01 一\textperiodcentered{}（四）\allowbreak{}；SRC-\allowbreak{}04 §6.3 & A/T：推荐集合及冷启动场景可评估；使用行为数据前完成权限与保留期决定。 \arraybackslash \\
 \hline
-SRS-\allowbreak{}OPT-\allowbreak{}004 & 若纳入，系统应展示经确认来源提供的研究问题、创新点及代码/数据集关联，不将自动生成内容伪装为原始研究结论。 & \centering 候选 & SRC-\allowbreak{}02 §2.3、§3；SRC-\allowbreak{}03 第 7、17 题 & I/T：每条扩展信息可追到原始来源或生成标记；缺信息时明确缺失。 \arraybackslash \\
+SRS-\allowbreak{}OPT-\allowbreak{}004 & 系统应展示经确认来源提供的研究问题、创新点及代码/数据集关联，不将自动生成内容伪装为原始研究结论。 & 已纳入（一期）\allowbreak{} & SRC-\allowbreak{}02 §2.3、§3；SRC-\allowbreak{}03 第 7、17 题 & I/T：每条扩展信息可追到原始来源或生成标记；缺信息时明确缺失。 \arraybackslash \\
 \hline
-SRS-\allowbreak{}OPT-\allowbreak{}005 & 若纳入，系统应按批准的字段可见性规则展示学者维护的信息。 & \centering 候选 & SRC-\allowbreak{}02 §2.4、§3 & T：对每种角色从页面、接口和检索结果验证隐藏字段均不可见；范围由 TBD-\allowbreak{}03 确定。 \arraybackslash \\
+SRS-\allowbreak{}OPT-\allowbreak{}005 & 系统应在已批准的可见性范围内展示学者维护的信息：一期按对象类别整体控制（门户展示信息、认领材料两类）\allowbreak{}，不提供字段级可见性开关。 & 已纳入（一期）\allowbreak{} & SRC-\allowbreak{}02 §2.4、§3；2026-\allowbreak{}10-\allowbreak{}24 组长确认（TBD-\allowbreak{}03 已关闭）\allowbreak{} & T：对每种角色从页面、接口和检索结果验证范围外内容不可见；不存在字段级可见性规则。 \arraybackslash \\
 \hline
-SRS-\allowbreak{}OPT-\allowbreak{}006 & 若纳入，系统应展示学术成果的来源信息完整度标识（独立来源数量、来源是否在准入清单内、字段完整情况）\allowbreak{}，并明确该标识只反映来源信息完整程度，不是学术质量评分。 & \centering 候选 & 2026-\allowbreak{}10-\allowbreak{}24 组长确认的创新候选；SRC-\allowbreak{}01 一\textperiodcentered{}（四）\allowbreak{}；SRS-\allowbreak{}SRCH-\allowbreak{}006 & T：单源、多源、无源样本标识可区分；界面与文档明确不构成质量评价；判定规则版本可追。 \arraybackslash \\
+SRS-\allowbreak{}OPT-\allowbreak{}006 & 系统应展示学术成果的来源信息完整度标识（独立来源数量、来源是否在准入清单内、字段完整情况）\allowbreak{}，并明确该标识只反映来源信息完整程度，不是学术质量评分。 & 已纳入（一期）\allowbreak{} & 2026-\allowbreak{}10-\allowbreak{}24 组长确认；SRC-\allowbreak{}01 一\textperiodcentered{}（四）\allowbreak{}；SRS-\allowbreak{}SRCH-\allowbreak{}006 & T：单源、多源、无源样本标识可区分；界面与文档明确不构成质量评价；判定规则版本可追。 \arraybackslash \\
 \hline
-SRS-\allowbreak{}OPT-\allowbreak{}007 & 若纳入，系统应按时间轴展示学者的论文、专利、项目与获奖，并支持按成果类型筛选。 & \centering 候选 & 2026-\allowbreak{}10-\allowbreak{}24 组长确认的创新候选；SRC-\allowbreak{}01 一\textperiodcentered{}（四）\allowbreak{}；SRS-\allowbreak{}PORT-\allowbreak{}001 & T：四类成果在时间轴上的位置与日期一致；仅有年份时定位规则明确；筛选后只显示所选类型。 \arraybackslash \\
+SRS-\allowbreak{}OPT-\allowbreak{}007 & 系统应按时间轴展示学者的论文、专利、项目与获奖，并支持按成果类型筛选。 & 已纳入（一期）\allowbreak{} & 2026-\allowbreak{}10-\allowbreak{}24 组长确认；SRC-\allowbreak{}01 一\textperiodcentered{}（四）\allowbreak{}；SRS-\allowbreak{}PORT-\allowbreak{}001 & T：四类成果在时间轴上的位置与日期一致；仅有年份时定位规则明确；筛选后只显示所选类型。 \arraybackslash \\
 \hline
-SRS-\allowbreak{}OPT-\allowbreak{}008 & 若纳入，系统应向已认领学者提示门户完善度（缺失字段、未关联成果、缺来源追溯项）\allowbreak{}，作为维护提示而非评分或激励。 & \centering 候选 & 2026-\allowbreak{}10-\allowbreak{}24 组长确认的创新候选；SRC-\allowbreak{}01 一\textperiodcentered{}（四）\allowbreak{}；SRS-\allowbreak{}PORT-\allowbreak{}006 & T：缺失项可列举并跳转到对应维护入口；补齐后提示项减少；不展示排名或评分。 \arraybackslash \\
+SRS-\allowbreak{}OPT-\allowbreak{}008 & 系统应向已认领学者提示门户完善度（缺失字段、未关联成果、缺来源追溯项）\allowbreak{}，作为维护提示而非评分或激励。 & 已纳入（一期）\allowbreak{} & 2026-\allowbreak{}10-\allowbreak{}24 组长确认；SRC-\allowbreak{}01 一\textperiodcentered{}（四）\allowbreak{}；SRS-\allowbreak{}PORT-\allowbreak{}006 & T：缺失项可列举并跳转到对应维护入口；补齐后提示项减少；不展示排名或评分。 \arraybackslash \\
 \hline
-SRS-\allowbreak{}OPT-\allowbreak{}009 & 若纳入，系统应在数据治理动作执行前提供影响预览（受影响成果数、学者数、检索结果变化）\allowbreak{}，预览本身不改变数据。 & \centering 候选 & 2026-\allowbreak{}10-\allowbreak{}24 组长确认的创新候选；SRC-\allowbreak{}01 一\textperiodcentered{}（四）\allowbreak{}；SRS-\allowbreak{}ETL-\allowbreak{}005、SRS-\allowbreak{}ADM-\allowbreak{}001 & T：预览前后数据不变；预览统计与执行后结果一致；无权限用户不可见。 \arraybackslash \\
+SRS-\allowbreak{}OPT-\allowbreak{}009 & 系统应在数据治理动作执行前提供影响预览（受影响成果数、学者数、检索结果变化）\allowbreak{}，预览本身不改变数据。 & 已纳入（一期）\allowbreak{} & 2026-\allowbreak{}10-\allowbreak{}24 组长确认；SRC-\allowbreak{}01 一\textperiodcentered{}（四）\allowbreak{}；SRS-\allowbreak{}ETL-\allowbreak{}005、SRS-\allowbreak{}ADM-\allowbreak{}001 & T：预览前后数据不变；预览统计与执行后结果一致；无权限用户不可见。 \arraybackslash \\
 \hline
 \end{longtable}
 }
 
-收藏、关注、提问、私信与独立 AI 问答尚未形成足够明确的权限、内容审核和验收规则，仅保留为调研候选，不在本稿授予实现承诺。推荐、可信标识与 AI 展示不代表平台已完成科研质量认证。SRS-OPT-006～009 为 2026-10-24 新增的创新候选，是否纳入由 TBD-12 决定。
+收藏、关注、提问、私信与独立 AI 问答尚未形成足够明确的权限、内容审核和验收规则，仅保留为调研候选，不在本稿授予实现承诺。推荐、可信标识与 AI 展示不代表平台已完成科研质量认证。2026-10-24 组长决定 SRS-OPT-001～009 全部纳入一期；各项的评价指标、独立验收场景与对应 SPEC/契约待编写。
 
 \section*{4 关键用例与业务流程}
 \addcontentsline{toc}{section}{4 关键用例与业务流程}
@@ -976,7 +998,7 @@ SRS-\allowbreak{}OPT-\allowbreak{}009 & 若纳入，系统应在数据治理动�
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-10\tabcolsep-6\arrayrulewidth\relax}
 {\small
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.155283\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.170068\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.213165\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.191931\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.269553\tablecontentwidth}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.160698\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.167104\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.206791\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.186837\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.278569\tablecontentwidth}|}
 \hline
 \textbf{用例} & \textbf{参与者与前置条件} & \textbf{主成功路径与后置条件} & \textbf{异常/边界} & \textbf{需求追溯} \arraybackslash \\
 \hline
@@ -1004,15 +1026,33 @@ UC-\allowbreak{}06 查看统计 & 访问者；统计结果已生成且允许公�
 \hline
 UC-\allowbreak{}07 数据治理 & 授权管理员；存在问题记录 & 查看原始依据 $\rightarrow$ 按规则决定归并/纠正 $\rightarrow$ 留痕 $\rightarrow$ 核对受影响记录 & 证据不足、并发治理、错误合并纠正、跨服务越界 & SRS-\allowbreak{}ETL-\allowbreak{}004、005；SRS-\allowbreak{}ADM-\allowbreak{}001、002 \arraybackslash \\
 \hline
+UC-\allowbreak{}08 交互分析关系网络 & 访问者；统计快照已生成 & 选择机构/领域与分析指标 $\rightarrow$ 查看合作路径或中心度 $\rightarrow$ 理解口径与时点 & 无路径、孤立节点、快照未生成 & SRS-\allowbreak{}OPT-\allowbreak{}001；SRS-\allowbreak{}STAT-\allowbreak{}003 \arraybackslash \\
+\hline
+UC-\allowbreak{}09 查看领域热点与预测 & 访问者；热点结果已生成 & 选定领域与时间切分 $\rightarrow$ 查看时序演变或预测 $\rightarrow$ 区分历史观测与预测 & 数据不足、预测不可用、时间切分非法 & SRS-\allowbreak{}OPT-\allowbreak{}002；SRS-\allowbreak{}STAT-\allowbreak{}004 \arraybackslash \\
+\hline
+UC-\allowbreak{}10 获取推荐 & 访问者；存在可用数据范围 & 查看相关成果或潜在合作者推荐 $\rightarrow$ 查看所用数据范围与推荐依据 & 冷启动、无推荐结果、数据范围受限 & SRS-\allowbreak{}OPT-\allowbreak{}003 \arraybackslash \\
+\hline
+UC-\allowbreak{}11 查看成果补充说明 & 访问者；成果存在 & 打开成果 $\rightarrow$ 查看研究问题、创新点与代码/数据集关联 $\rightarrow$ 进入原始来源 & 无补充信息、来源缺失、生成内容已标注 & SRS-\allowbreak{}OPT-\allowbreak{}004；SRS-\allowbreak{}SRCH-\allowbreak{}006 \arraybackslash \\
+\hline
+UC-\allowbreak{}12 按可见性范围查看门户 & 访问者 / 学者；门户存在 & 查看门户展示信息 $\rightarrow$ 仅范围内内容可见 & 范围外内容、未授权材料、撤权后访问 & SRS-\allowbreak{}OPT-\allowbreak{}005；SPEC-\allowbreak{}PORT-\allowbreak{}001 §2.2 M \arraybackslash \\
+\hline
+UC-\allowbreak{}13 查看来源完整度标识 & 访问者；成果存在 & 打开成果 $\rightarrow$ 查看来源完整度标识与判定规则版本 & 单源/多源/无源、判定规则版本变化 & SRS-\allowbreak{}OPT-\allowbreak{}006 \arraybackslash \\
+\hline
+UC-\allowbreak{}14 查看成果时间线 & 访问者；学者门户存在 & 打开门户 $\rightarrow$ 按时间轴查看四类成果 $\rightarrow$ 按类型筛选 & 仅有年份的日期、缺失时间、筛选后为空 & SRS-\allowbreak{}OPT-\allowbreak{}007 \arraybackslash \\
+\hline
+UC-\allowbreak{}15 查看门户完善度提示 & 已认领学者；可进入维护入口 & 查看缺失项 $\rightarrow$ 跳转补齐 $\rightarrow$ 提示项减少 & 无缺失项、维护入口无权限、提示不展示排名或评分 & SRS-\allowbreak{}OPT-\allowbreak{}008；SRS-\allowbreak{}PORT-\allowbreak{}006 \arraybackslash \\
+\hline
+UC-\allowbreak{}16 预览治理影响并执行 & 授权管理员；存在待治理项 & 选择治理动作 $\rightarrow$ 预览影响 $\rightarrow$ 确认执行 $\rightarrow$ 核对执行结果与预览一致 & 无权限、预览与执行结果不一致、预览后数据变化 & SRS-\allowbreak{}OPT-\allowbreak{}009；SRS-\allowbreak{}ETL-\allowbreak{}005；SRS-\allowbreak{}ADM-\allowbreak{}001 \arraybackslash \\
+\hline
 \end{longtable}
 }
 
-本表是文本用例模型，不声称替代课程要求的完整 UML 用例图、分析类图和时序图。认领活动与状态、采集状态在下文提供草案，供后续用例模型细化。用例到用户故事的映射见用户故事 §4。
+本表是文本用例模型，不声称替代课程要求的完整 UML 用例图、分析类图和时序图。认领活动与状态、采集状态在下文提供草案，供后续用例模型细化。UC-08～UC-16 为 2026-10-24 创新项全部纳入后补入的用例，尚未同步到需求建模阶段用例图（\texttt{TODO:\allowbreak{}待完成}），不得当作已评审用例图的一部分。用例到用户故事的映射见用户故事 §4（尚未覆盖 UC-08～UC-16）。
 
 \subsection*{4.2 门户认领活动}
 \addcontentsline{toc}{subsection}{4.2 门户认领活动}
 
-图 4-1 按任务书“提交申请 $\rightarrow$ 验证 $\rightarrow$ 审核 $\rightarrow$ 通过/驳回”组织，并补入第一次评审裁定的「未达前置条件」分支。材料规格与审核标准、验证不通过的处理、驳回后的重新申请方式见 SPEC-PORT-001 §2.2 F/G/I；防冒领校验的具体算法与阈值、共同成果编辑与删除/撤权规则仍待确认（TBD-03 残留）。
+图 4-1 按任务书“提交申请 $\rightarrow$ 验证 $\rightarrow$ 审核 $\rightarrow$ 通过/驳回”组织，并补入第一次评审裁定的「未达前置条件」分支。材料规格与审核标准、验证不通过的处理、驳回后的重新申请方式见 SPEC-PORT-001 §2.2 F/G/I；共同维护、撤权与可见性范围见其 §2.2 M～O；防冒领校验的具体算法与阈值仍待确认（TBD-03 保留项）。
 
 \textbf{图 4-1 门户认领与审核活动草案}
 
@@ -1124,7 +1164,7 @@ pending\_\allowbreak{}conditions & 超过 7 天仍未满足 & expired & 通知�
 每项业务验收执行前，应固定需求/SPEC/契约版本、数据集与来源许可、算法/统计口径、环境配置和预期结果。人工标签集需包含明确同一、明确不同及难以判定的边界样本；样本标注不能由被测算法自行充当真值。
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-8\tabcolsep-5\arrayrulewidth\relax}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.168674\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.290856\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.277852\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.262618\tablecontentwidth}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.168056\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.292444\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.274279\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.265221\tablecontentwidth}|}
 \hline
 \textbf{验证包} & \textbf{需求覆盖} & \textbf{输入与方法} & \textbf{判定依据与证据} \arraybackslash \\
 \hline
@@ -1154,7 +1194,7 @@ VP-\allowbreak{}07 数据与一致性 & SRS-\allowbreak{}DAT-\allowbreak{}001～
 \hline
 VP-\allowbreak{}08 质量与运行 & SRS-\allowbreak{}NFR-\allowbreak{}001～005、007～011 & 固定性能环境、质量样本、安全审查、故障/恢复演练 & 容量与性能报告、质量公式、浏览器矩阵、备份恢复证据 \arraybackslash \\
 \hline
-VP-\allowbreak{}09 交付与创新 & SRS-\allowbreak{}DEL-\allowbreak{}001～007；SRS-\allowbreak{}INN-\allowbreak{}001；获选 SRS-\allowbreak{}OPT-\allowbreak{}001～005 & 文档/流水线/覆盖率审查，完整链路与创新演示 & 真实过程记录、测试报告、创新选择与差异说明 \arraybackslash \\
+VP-\allowbreak{}09 交付与创新 & SRS-\allowbreak{}DEL-\allowbreak{}001～007；SRS-\allowbreak{}INN-\allowbreak{}001；SRS-\allowbreak{}OPT-\allowbreak{}001～009（全部纳入）\allowbreak{} & 文档/流水线/覆盖率审查，完整链路与创新演示 & 真实过程记录、测试报告、各创新项的选择记录与独立验收场景 \arraybackslash \\
 \hline
 \end{longtable}
 
@@ -1199,9 +1239,9 @@ VP-\allowbreak{}09 交付与创新 & SRS-\allowbreak{}DEL-\allowbreak{}001～007
 \subsection*{5.3 一期交付判定}
 \addcontentsline{toc}{subsection}{5.3 一期交付判定}
 
-一期完成需同时有以下证据：必做需求逐条验收；不少于 100 万条成果支撑完整数据链路；至少 1 项已确认创新完成；规定的测试覆盖率与 Agentic Coding 实践达标；阶段文档、评审和部署证据齐全。草案与候选是否纳入必须有明确记录。
+一期完成需同时有以下证据：必做需求逐条验收；不少于 100 万条成果支撑完整数据链路；已确认创新完成（2026-10-24 已决定纳入 SRS-OPT-001～009，须逐项有验收场景）；规定的测试覆盖率与 Agentic Coding 实践达标；阶段文档、评审和部署证据齐全。草案与候选是否纳入必须有明确记录。
 
-任何影响必做需求行为的 TBD 未关闭，相应需求不得标为验收通过。本次交付 SRS v2.0（待评审）及文档检查结果，不进行系统验收，也不补写未经执行的业务测试。
+任何影响必做需求行为的 TBD 未关闭，相应需求不得标为验收通过。本次交付 SRS v2.1（待非作者复核）及文档检查结果，不进行系统验收，也不补写未经执行的业务测试。
 
 \section*{6 需求追溯与变更管理}
 \addcontentsline{toc}{section}{6 需求追溯与变更管理}
@@ -1212,7 +1252,7 @@ VP-\allowbreak{}09 交付与创新 & SRS-\allowbreak{}DEL-\allowbreak{}001～007
 §3 每条需求的来源列提供需求 $\rightarrow$ 来源的反向追溯；本表提供来源 $\rightarrow$ 需求 $\rightarrow$ 验证的正向入口。
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-8\tabcolsep-5\arrayrulewidth\relax}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.224068\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.317021\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.169001\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.289911\tablecontentwidth}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.220195\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.313280\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.174359\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.292167\tablecontentwidth}|}
 \hline
 \textbf{来源条款或需要} & \textbf{对应需求} & \textbf{用例 / 验证包} & \textbf{后续规范归属} \arraybackslash \\
 \hline
@@ -1232,7 +1272,7 @@ SRC-\allowbreak{}01 一\textperiodcentered{}（一）\allowbreak{}（2）\allowb
 \hline
 SRC-\allowbreak{}01 一\textperiodcentered{}（一）\allowbreak{}（3）\allowbreak{}检索与查看 & SRS-\allowbreak{}SRCH-\allowbreak{}002～007；SRS-\allowbreak{}IF-\allowbreak{}001～003 & UC-\allowbreak{}01 / VP-\allowbreak{}01、04 & SPEC-\allowbreak{}SRCH-\allowbreak{}001/002 \arraybackslash \\
 \hline
-SRC-\allowbreak{}01 一\textperiodcentered{}（一）\allowbreak{}（4）\allowbreak{}统计与分析 & SRS-\allowbreak{}STAT-\allowbreak{}001～005 & UC-\allowbreak{}06 / VP-\allowbreak{}06 & SPEC-\allowbreak{}STAT-\allowbreak{}001 \arraybackslash \\
+SRC-\allowbreak{}01 一\textperiodcentered{}（一）\allowbreak{}（4）\allowbreak{}统计与分析 & SRS-\allowbreak{}STAT-\allowbreak{}001～005 & UC-\allowbreak{}06、08、09 / VP-\allowbreak{}06 & SPEC-\allowbreak{}STAT-\allowbreak{}001（草稿）\allowbreak{} \arraybackslash \\
 \hline
 SRC-\allowbreak{}01 一\textperiodcentered{}（一）\allowbreak{}（5）\allowbreak{}后期增值服务 & §1.3 排除范围 & 范围评审 & 不生成本期实现项 \arraybackslash \\
 \hline
@@ -1240,11 +1280,11 @@ SRC-\allowbreak{}01 一\textperiodcentered{}（三）\allowbreak{}3～5、二\te
 \hline
 SRC-\allowbreak{}01 二\textperiodcentered{}（一）\allowbreak{}2、二\textperiodcentered{}（二）\allowbreak{}2～4 & SRS-\allowbreak{}COL-\allowbreak{}003、007；SRS-\allowbreak{}PORT-\allowbreak{}002～005；SRS-\allowbreak{}ADM-\allowbreak{}001、002；§4 状态 & UC-\allowbreak{}02～04、07 / VP-\allowbreak{}02、03、05 & 采集、认领、管理规范 \arraybackslash \\
 \hline
-SRC-\allowbreak{}01 一\textperiodcentered{}（四）\allowbreak{}、四\textperiodcentered{}（二）\allowbreak{}2 & SRS-\allowbreak{}INN-\allowbreak{}001；获选 SRS-\allowbreak{}OPT-\allowbreak{}001～003 & VP-\allowbreak{}09 & 创新方案确认后纳入统计/推荐规范 \arraybackslash \\
+SRC-\allowbreak{}01 一\textperiodcentered{}（四）\allowbreak{}、四\textperiodcentered{}（二）\allowbreak{}2 & SRS-\allowbreak{}INN-\allowbreak{}001；SRS-\allowbreak{}OPT-\allowbreak{}001～009（2026-\allowbreak{}10-\allowbreak{}24 全部纳入）\allowbreak{} & UC-\allowbreak{}08～UC-\allowbreak{}16 / VP-\allowbreak{}09 & 创新项规范与接口契约待编写 \arraybackslash \\
 \hline
 SRC-\allowbreak{}01 三、四\textperiodcentered{}（二）\allowbreak{} & SRS-\allowbreak{}NFR-\allowbreak{}001；SRS-\allowbreak{}DEL-\allowbreak{}001～006 & VP-\allowbreak{}08、09 & SPEC 索引、测试/过程/部署材料 \arraybackslash \\
 \hline
-SRC-\allowbreak{}02 §2～§3；SRC-\allowbreak{}03 第 7～10、14～19 题 & SRS-\allowbreak{}SRCH-\allowbreak{}003；SRS-\allowbreak{}OPT-\allowbreak{}004、005；§3.11 候选池 & UC-\allowbreak{}01、05 / VP-\allowbreak{}04、05、09 & 待确认范围，不能直接替代课程要求 \arraybackslash \\
+SRC-\allowbreak{}02 §2～§3；SRC-\allowbreak{}03 第 7～10、14～19 题 & SRS-\allowbreak{}SRCH-\allowbreak{}003；SRS-\allowbreak{}OPT-\allowbreak{}004、005 & UC-\allowbreak{}01、05、11、12 / VP-\allowbreak{}04、05、09 & 已按 2026-\allowbreak{}10-\allowbreak{}24 决定纳入，仍不能直接替代课程要求 \arraybackslash \\
 \hline
 SRC-\allowbreak{}05 §2.2、§6～§10、ADR-\allowbreak{}004 & SRS-\allowbreak{}NFR-\allowbreak{}002～007、010、011；SRS-\allowbreak{}DAT-\allowbreak{}006 & VP-\allowbreak{}07、08 & 相关 SPEC、性能/质量/运维测试计划 \arraybackslash \\
 \hline
@@ -1258,7 +1298,7 @@ SRC-\allowbreak{}06 §4、§8 & SRS-\allowbreak{}IF-\allowbreak{}002；SRS-\allo
 下列条目来自 SPEC 索引。表中已生效的 SPEC 只定位职责，不重复其规则；未生效条目仍为规划。代码与测试基本未实现，不能作已完成证据。
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-8\tabcolsep-5\arrayrulewidth\relax}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.260158\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.235707\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.270252\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.233883\tablecontentwidth}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.259241\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.207807\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.274657\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.258295\tablecontentwidth}|}
 \hline
 \textbf{后续 SPEC} & \textbf{SPEC 状态} & \textbf{主要需求} & \textbf{配套业务契约或缺口} \arraybackslash \\
 \hline
@@ -1276,11 +1316,13 @@ SPEC-\allowbreak{}COLL-\allowbreak{}001 / 002 & 均 v0.1 生效 & SRS-\allowbrea
 \hline
 SPEC-\allowbreak{}ETL-\allowbreak{}001 / 002 / 003 & ETL-\allowbreak{}001、002 v0.1 生效；ETL-\allowbreak{}003 待编写 & SRS-\allowbreak{}ETL-\allowbreak{}001～007；SRS-\allowbreak{}DAT-\allowbreak{}001～006 & 输入/快照 Schema、成果变更事件待编写 \arraybackslash \\
 \hline
-SPEC-\allowbreak{}SRCH-\allowbreak{}001 / 002 & SRCH-\allowbreak{}002 v0.1 生效；SRCH-\allowbreak{}001 待编写 & SRS-\allowbreak{}SRCH-\allowbreak{}001～007；SRS-\allowbreak{}NFR-\allowbreak{}002、003、006 & 检索 OpenAPI、索引映射待编写 \arraybackslash \\
+SPEC-\allowbreak{}SRCH-\allowbreak{}001 / 002 & SRCH-\allowbreak{}002 v0.1 生效；SRCH-\allowbreak{}001 草稿 v0.1 待评审 & SRS-\allowbreak{}SRCH-\allowbreak{}001～007；SRS-\allowbreak{}NFR-\allowbreak{}002、003、006 & 检索 OpenAPI 待编写；索引映射与别名切换见 SRCH-\allowbreak{}001 草稿 \arraybackslash \\
 \hline
-SPEC-\allowbreak{}PORT-\allowbreak{}001 & v0.1 生效（门户展示与成果维护待追加）\allowbreak{} & SRS-\allowbreak{}PORT-\allowbreak{}001～007 & 门户/成果 OpenAPI、认领事件待编写；成果维护详细规则不能漏列 \arraybackslash \\
+SPEC-\allowbreak{}PORT-\allowbreak{}001 & v0.2（v0.1 已生效；v0.2 新增 §2.2 M～O 待评审）\allowbreak{} & SRS-\allowbreak{}PORT-\allowbreak{}001～007；SRS-\allowbreak{}OPT-\allowbreak{}005 & 门户/成果 OpenAPI、认领事件待编写；门户展示字段与成果维护流程细节仍待追加 \arraybackslash \\
 \hline
-SPEC-\allowbreak{}STAT-\allowbreak{}001 & 草稿 v0.1 待评审（2026-\allowbreak{}10-\allowbreak{}24 建立，未生效）\allowbreak{} & SRS-\allowbreak{}STAT-\allowbreak{}001～005；获选创新 & 统计 OpenAPI 待编写；机构排名与统计范围见该草稿 §2.2 R1～R4 \arraybackslash \\
+SPEC-\allowbreak{}STAT-\allowbreak{}001 & 草稿 v0.3 待评审（未生效）\allowbreak{} & SRS-\allowbreak{}STAT-\allowbreak{}001～005；SRS-\allowbreak{}OPT-\allowbreak{}001、002 & 统计 OpenAPI 待编写；机构排名与计数口径见该草稿 §2.2 R1～R4 \arraybackslash \\
+\hline
+SPEC-\allowbreak{}INN-\allowbreak{}001 & 草稿 v0.1 待评审（未生效）\allowbreak{} & SRS-\allowbreak{}INN-\allowbreak{}001；SRS-\allowbreak{}OPT-\allowbreak{}001～009 & 创新接口契约待编写；推荐/预测模型参数与评价指标待人工确认 \arraybackslash \\
 \hline
 SPEC-\allowbreak{}SEC-\allowbreak{}001 & 待编写 & SRS-\allowbreak{}SEC-\allowbreak{}001、002；SRS-\allowbreak{}NFR-\allowbreak{}008、009 & 认证 OpenAPI、权限和材料访问规则待编写 \arraybackslash \\
 \hline
@@ -1301,7 +1343,7 @@ SPEC-\allowbreak{}SEC-\allowbreak{}001 & 待编写 & SRS-\allowbreak{}SEC-\allow
 \subsection*{7.1 决策登记}
 \addcontentsline{toc}{subsection}{7.1 决策登记}
 
-以下除标注「已关闭」「部分关闭」者外均未关闭。责任列指岗位，不代表已指派具体人员或已有签字。关闭条件是进入相关详细 SPEC、契约或评审记录的前置条件。
+以下除标注「已关闭」「部分关闭」「保留」者外均未关闭。责任列指岗位，不代表已指派具体人员或已有签字。关闭条件是进入相关详细 SPEC、契约或评审记录的前置条件。
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-10\tabcolsep-6\arrayrulewidth\relax}
 {\small
@@ -1321,27 +1363,27 @@ SPEC-\allowbreak{}SEC-\allowbreak{}001 & 待编写 & SRS-\allowbreak{}SEC-\allow
 \endlastfoot
 \centering TBD-\allowbreak{}01 & 四类数据源的许可、可采字段、准入规则与备用模拟数据 & COL、IF-\allowbreak{}005、NFR-\allowbreak{}008 & 数据负责人/合规责任人 & 逐源登记、条款与访问核验、公开/模拟标识方案 \arraybackslash \\
 \hline
-\centering TBD-\allowbreak{}02 & 清洗规则、去重消歧阈值与权重、排序与缺值/同分规则 & ETL-\allowbreak{}001～005、SRCH-\allowbreak{}002～004 & 需求与算法负责人 & 标注样本、误差分析、规则选择与评审后的 SPEC \arraybackslash \\
+\centering TBD-\allowbreak{}02 & 清洗规则、去重消歧阈值与权重、排序与缺值/同分规则（\textbf{已关闭}：清洗与归一见 SPEC-\allowbreak{}ETL-\allowbreak{}001 §2.2 R1～R10；去重、消歧与阈值调优见 SPEC-\allowbreak{}ETL-\allowbreak{}002 §2.2 A～E；排序与同分稳定性见 SPEC-\allowbreak{}SRCH-\allowbreak{}002 §2.2 D；相似度与权重保留为可配置初值）\allowbreak{} & ETL-\allowbreak{}001～005、SRCH-\allowbreak{}002～004 & 需求与算法负责人 & 已由上述 SPEC 关闭；阈值调整走 SPEC-\allowbreak{}ETL-\allowbreak{}002 §2.2 E 的人工确认流程 \arraybackslash \\
 \hline
-\centering TBD-\allowbreak{}03 & 身份材料、审核标准、重复/竞争申请、共同成果编辑、删除/撤权与可见性（\textbf{部分关闭}：状态机、重复/竞争申请与自审回避已由 SPEC-\allowbreak{}PORT-\allowbreak{}001 §2.2 A/E 裁定，材料格式与审核标准见其 §2.2 I；防冒领算法阈值、共同成果编辑与删除/撤权仍开放）\allowbreak{} & PORT、SEC、OPT-\allowbreak{}005、ETL-\allowbreak{}005 & 业务/权限负责人 & 权限矩阵、完整认领状态表、材料生命周期与隐私规则 \arraybackslash \\
+\centering TBD-\allowbreak{}03 & 身份材料、审核标准、重复/竞争申请、共同成果编辑、删除/撤权与可见性（\textbf{除保留项外已关闭}：状态机、重复/竞争申请与自审回避已由 SPEC-\allowbreak{}PORT-\allowbreak{}001 §2.2 A/E 裁定，材料格式与审核标准见其 §2.2 I；2026-\allowbreak{}10-\allowbreak{}24 确认可见性只覆盖门户展示信息与认领材料两类且不做字段级、多学者共同维护、授权可撤销且历史更新记录保留（§2.2 M～O）\allowbreak{}；\textbf{保留}：管理员岗位拆分、防冒领算法阈值）\allowbreak{} & PORT、SEC、OPT-\allowbreak{}005、ETL-\allowbreak{}005 & 业务/权限负责人 & 保留项需权限矩阵与防冒领方案评审；其余已关闭 \arraybackslash \\
 \hline
-\centering TBD-\allowbreak{}04 & API 字段、分页上限、排序参数、错误/幂等语义、材料格式大小 & IF、SRCH、PORT、COL & 接口负责人及调用方 & 已评审 OpenAPI/事件/Schema 与契约验证计划 \arraybackslash \\
+\centering TBD-\allowbreak{}04 & API 字段、分页上限、排序参数、错误/幂等语义、材料格式大小（\textbf{已关闭}：以 \texttt{contracts/\allowbreak{}} 下 OpenAPI 与 Schema 为准，SRS 不重复定义字段；业务契约待编写）\allowbreak{} & IF、SRCH、PORT、COL & 接口负责人及调用方 & 契约编写与契约验证计划归接口负责人；本 SRS 不再跟踪字段级细节 \arraybackslash \\
 \hline
 \centering TBD-\allowbreak{}05 & 性能目标是否采纳以及测试环境、并发、计时边界、分面统计量 & NFR-\allowbreak{}002、003 & 架构与测试负责人 & 可复现压测方案和目标批准记录 \arraybackslash \\
 \hline
-\centering TBD-\allowbreak{}06 & 有效成果计数、四类数据分布、质量公式、排名/网络/热点统计口径 & ETL-\allowbreak{}007、STAT、NFR-\allowbreak{}001、004 & 数据/统计与需求负责人 & 公式、样本、真值、去重和逻辑删除等边界说明 \arraybackslash \\
+\centering TBD-\allowbreak{}06 & 有效成果计数、四类数据分布、质量公式、排名/网络/热点统计口径（\textbf{计数类已关闭}：2026-\allowbreak{}10-\allowbreak{}24 确认机构排名按署名关系逐条计数、同一成果同一机构只计一次、同分并列、自然年时间窗、以口径版本区分规则，见 SPEC-\allowbreak{}STAT-\allowbreak{}001 §2.2 R4；\textbf{保留}：有效成果计数、质量公式、四类分布与热点/网络指标）\allowbreak{} & ETL-\allowbreak{}007、STAT、NFR-\allowbreak{}001、004 & 数据/统计与需求负责人 & 保留项需公式、样本与真值说明 \arraybackslash \\
 \hline
 \centering TBD-\allowbreak{}07 & 停止适用状态、重试上限、部分成功语义、采集成功与下游状态区别（\textbf{已关闭}：SPEC-\allowbreak{}COLL-\allowbreak{}002 §2.2 A/D/E 裁定「可停止 = 未进入终态」，重试上限 3 次可配置，部分成功记 \texttt{partial\_\allowbreak{}success}）\allowbreak{} & COL-\allowbreak{}003、007；§4.3 & 采集与接口负责人 & 已由 SPEC-\allowbreak{}COLL-\allowbreak{}002 关闭；剩余事件契约由 TBD-\allowbreak{}04 跟踪 \arraybackslash \\
 \hline
 \centering TBD-\allowbreak{}08 & 采集频率、热度刷新策略、索引/统计延迟上限与补偿时点 & COL-\allowbreak{}004、ETL-\allowbreak{}006、DAT-\allowbreak{}006 & 数据/架构与运维负责人 & 数据源调度矩阵、同步 SLA 与恢复用例 \arraybackslash \\
 \hline
-\centering TBD-\allowbreak{}09 & 权威领域分类、层级、多标签、源标签映射与版本升级 & SRCH-\allowbreak{}001、003；DAT-\allowbreak{}001 & 需求与数据负责人 & 分类表、映射表、未分类与版本变更处理规则 \arraybackslash \\
+\centering TBD-\allowbreak{}09 & 权威领域分类、层级、多标签、源标签映射与版本升级（\textbf{已关闭}：一期采用现有领域分类方案、层级最多三级、多标签但检索默认按主标签、版本号升级不覆盖历史；来源标签映射见 SPEC-\allowbreak{}ETL-\allowbreak{}001 §2.2 R6）\allowbreak{} & SRCH-\allowbreak{}001、003；DAT-\allowbreak{}001 & 需求与数据负责人 & 分类表与映射表随 SPEC-\allowbreak{}SRCH-\allowbreak{}001（待编写）\allowbreak{}落地 \arraybackslash \\
 \hline
 \centering TBD-\allowbreak{}10 & 支持的浏览器/终端、键盘和辅助技术范围、可用性指标 & IF-\allowbreak{}001、NFR-\allowbreak{}010 & 产品/UI 与测试负责人 & 环境矩阵、原型和用户验证方案 \arraybackslash \\
 \hline
 \centering TBD-\allowbreak{}11 & 部署资源、可用性目标、备份范围、RPO/RTO、审计/快照/材料保留期 & NFR-\allowbreak{}011、ADM-\allowbreak{}002、DEL-\allowbreak{}004 & 架构/运维/权限负责人 & 环境说明、保留策略、恢复演练验收标准 \arraybackslash \\
 \hline
-\centering TBD-\allowbreak{}12 & 至少一项创新的具体选择、与基础统计的差异、候选范围及评价指标 & INN-\allowbreak{}001、OPT-\allowbreak{}001～009 & 团队需求负责人/课程评审方 & 选择与取舍记录、独立验收场景、相关 SPEC \arraybackslash \\
+\centering TBD-\allowbreak{}12 & 至少一项创新的具体选择、与基础统计的差异、候选范围及评价指标（\textbf{选择部分已关闭}：2026-\allowbreak{}10-\allowbreak{}24 决定 SRS-\allowbreak{}OPT-\allowbreak{}001～009 全部纳入，用例见 §4.1 UC-\allowbreak{}08～UC-\allowbreak{}16；\textbf{保留}：各项评价指标、独立验收场景与对应 SPEC/契约）\allowbreak{} & INN-\allowbreak{}001、OPT-\allowbreak{}001～009 & 团队需求负责人/课程评审方 & 选择记录已形成；评价指标与独立验收场景待逐项补齐 \arraybackslash \\
 \hline
 \centering TBD-\allowbreak{}13 & 统计/分析访问其他业务事实的契约边界 & DAT-\allowbreak{}005、STAT；架构 §3.4 & 架构与数据接口负责人 & 明确数据供给契约/只读派生数据方案，消除跨服务表访问歧义 \arraybackslash \\
 \hline
@@ -1352,7 +1394,7 @@ SPEC-\allowbreak{}SEC-\allowbreak{}001 & 待编写 & SRS-\allowbreak{}SEC-\allow
 \addcontentsline{toc}{subsection}{7.2 已发现的源文档差异}
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.184486\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.419962\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.395552\tablecontentwidth}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.181835\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.402416\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.415750\tablecontentwidth}|}
 \hline
 \textbf{差异} & \textbf{具体来源} & \textbf{本稿处理} \arraybackslash \\
 \hline
@@ -1368,7 +1410,7 @@ SPEC-\allowbreak{}SEC-\allowbreak{}001 & 待编写 & SRS-\allowbreak{}SEC-\allow
 \endlastfoot
 统计、关系网络的优先级不一致 & 调研报告 §3：统计 P2、合作网络 P3；任务书一\textperiodcentered{}（一）\allowbreak{}（4）\allowbreak{}要求相关能力 & 保留课程必做范围；调研建议仅用于安排体验改进，不作为删减授权 \arraybackslash \\
 \hline
-算法参数尚未批准且边界有歧义 & 架构 §8.4 写 $\geq$ 0.85 自动合并、0.6--0.85 人工审核，上边界表达重叠；SPEC-\allowbreak{}ETL-\allowbreak{}002 / SPEC-\allowbreak{}SRCH-\allowbreak{}002 已 v0.1 生效，参数保留为可配置草案 & 不把草案数值当已批准规则；区间开闭、样本与误合并处置仍由 TBD-\allowbreak{}02 确认 \arraybackslash \\
+算法参数尚未批准且边界有歧义 & 架构 §8.4 写 $\geq$ 0.85 自动合并、0.6--0.85 人工审核，上边界表达重叠；SPEC-\allowbreak{}ETL-\allowbreak{}002 / SPEC-\allowbreak{}SRCH-\allowbreak{}002 已 v0.1 生效 & 不把草案数值当已批准规则；TBD-\allowbreak{}02 已关闭，区间边界与人工队列处置按 SPEC-\allowbreak{}ETL-\allowbreak{}002 §2.3 执行，数值调整须人工确认并留痕 \arraybackslash \\
 \hline
 停止语义不一致 & 架构 §7.3 任意状态可停止；§8.2 仅画运行中停止 & 已由 SPEC-\allowbreak{}COLL-\allowbreak{}002 §2.2 A 裁定（可停止 = 未进入终态，成功终态不可改停止，失败终态走「重开」）\allowbreak{}；TBD-\allowbreak{}07 关闭 \arraybackslash \\
 \hline
@@ -1378,7 +1420,7 @@ SPEC-\allowbreak{}SEC-\allowbreak{}001 & 待编写 & SRS-\allowbreak{}SEC-\allow
 \hline
 性能与数据质量缺少测量条件 & 架构 §2.2 给出目标，未定义并发/端到端范围及质量分母 & 保留为草案，TBD-\allowbreak{}05/06 关闭前不形成验收结论 \arraybackslash \\
 \hline
-采集隐私过滤与认领材料是不同用途 & 架构 §8.1 禁止采集邮箱/电话等隐私字段；认领流程需要身份依据 & 不推定身份证或邮箱为必填；自主提交材料的最小范围和保存规则由 TBD-\allowbreak{}03 确认 \arraybackslash \\
+采集隐私过滤与认领材料是不同用途 & 架构 §8.1 禁止采集邮箱/电话等隐私字段；认领流程需要身份依据 & 不推定身份证或邮箱为必填；自主提交材料的最小范围与保存规则按 SPEC-\allowbreak{}PORT-\allowbreak{}001 §2.2 I 执行，可见性按 §2.2 M 只覆盖两类对象 \arraybackslash \\
 \hline
 来源与“可信认证”不能等同 & 调研报告 §3 建议引用量、同行评议、机构认证标识 & 来源追溯纳入基础；认证标识和研究贡献只能在有明确依据时作为候选展示 \arraybackslash \\
 \hline

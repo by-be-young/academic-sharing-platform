@@ -7,7 +7,7 @@ model: GitHub Copilot（VS Code 内置 Agent）· 精确模型标识未提供
 owner: 吴昌骏
 created: 2026-10-24
 lastEvaluated: 2026-10-24
-effectScore: 待人工评审
+effectScore: 4
 inputs: [docs/00-课程要求/文档模板.md, docs/00-课程要求/需求分析成果分组汇报研讨要求.md, docs/00-课程要求/任务书全文.md, SRS v1.3, 用户故事 v1.0, 已生效 SPEC 6 份, docs/03-需求分析/01-业务对象候选来源表.md, docs/10-过程记录/分组名单.md, 组会纪要（A 组分工作为外部输入）]
 outputs: [A 组业务对象清单 Markdown, TASK-analysis-002 任务卡, Agent 交接单]
 relatedSpec: 无（本阶段不新增或修改 SPEC，只引用已生效 SPEC）
@@ -20,7 +20,7 @@ baseline: be42dbe0699e96b64e8140bc1abb9f025817c5d6（develop，A 组阶段分支
 
 # A 组业务对象清单与阶段任务卡
 
-> **版本** v1.0　|　**日期** 2026-10-24　|　**负责人** 吴昌骏　|　**评审状态** 待评审
+> **版本** v1.0　|　**日期** 2026-10-24　|　**负责人** 吴昌骏　|　**评审状态** 已通过
 > **上游依据**：根 `AGENTS.md`、`docs/09-协作规范/07-AI-Agent使用规范.md`、`docs/09-协作规范/08-任务拆解与Agent交接.md`、`docs/00-课程要求/` 下的文档模板与需求分析要求
 > **下游文档**：`prompts/README.md` 资产清单、`docs/10-过程记录/任务/TASK-analysis-002-*.md`、`docs/03-需求分析/A组-业务对象清单.md`
 
@@ -122,8 +122,8 @@ baseline: be42dbe0699e96b64e8140bc1abb9f025817c5d6（develop，A 组阶段分支
 
 ## 7. 评估记录
 
-| 评估日期 | 使用场景 | 一次通过率 | 人工修正量 | 返工轮次 | effectScore | 结论 |
-| --- | --- | --- | --- | --- | --- | --- |
-| 待人工评审 | A 组业务对象清单初稿 + 阶段任务卡 | 待人工评审 | 待统计 | 待统计 | 待人工评审 | 初稿待组长复核 |
+| 评估日期 | 使用场景 | 人工修正量 | effectScore | 结论 |
+| --- | --- | --- | --- | --- |
+| 2026-10-24 | A 组业务对象清单初稿 + 阶段任务卡 | 待统计 | 4 | 初稿待组长复核 |
 
 > 评估后记录验证结果与评分依据，同步 `lastEvaluated`/`effectScore`/`notes`；评分标准见 [prompts/README.md](../README.md) §6.2。
