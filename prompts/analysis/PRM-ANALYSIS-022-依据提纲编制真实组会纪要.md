@@ -1,5 +1,5 @@
 ---
-id: PRM-ANALYSIS-021
+id: PRM-ANALYSIS-022
 category: analysis
 purpose: 依据真实会议提纲、模板和可核验证据编制完整组会纪要并同步过程留痕
 version: 1.0.0
