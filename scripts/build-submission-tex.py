@@ -48,6 +48,7 @@ VERSION_HISTORY = [
     ("v1.0", "2026-10-13", "吴昌骏 / 张曹远臻", "需求建模阶段提交稿"),
     ("v1.1", "2026-10-17", "吴文轩 / 刘正阳", "根据老师建议修改文档内容"),
     ("v1.2", "2026-10-18", "刘凯文 / 吴昌骏", "优化文档格式与内容"),
+    ("v1.3", "2026-10-20", "张曹远臻 / 雷俊杰", "统一百万级成果口径，合并学者角色并落实教师反馈"),
 ]
 
 # 非 ASCII 符号：Latin Modern 缺字，统一映射到数学/文本命令，避免 PDF 缺字形。
@@ -579,12 +580,13 @@ PREAMBLE = r"""% !TEX program = xelatex
 """
 
 
-def build_tex(md_path, doc_title, header_right, version, date, version_note):
+def build_tex(md_path, doc_title, header_right, version, date, version_note,
+              history_owner="张曹远臻 / 雷俊杰"):
     with io.open(md_path, encoding="utf-8") as handle:
         md_lines = handle.read().splitlines()
     blocks = parse_blocks(md_lines)
     body = convert_body(blocks)
-    history = list(VERSION_HISTORY) + [(version, date, "张曹远臻 / 雷俊杰", version_note)]
+    history = list(VERSION_HISTORY) + [(version, date, history_owner, version_note)]
     year, month, day = date.split("-")
     fields = [
         ("@@HEADER_RIGHT@@", header_right),
@@ -614,12 +616,14 @@ def main():
     parser.add_argument("--date", default="2026-10-20", help="封面提交日期（YYYY-MM-DD）")
     parser.add_argument("--version-note", default="统一百万级成果口径与格式，按最新 SPEC 汇编重新转换排版",
                         help="版本变更历史末行的版本说明")
+    parser.add_argument("--history-owner", default="张曹远臻 / 雷俊杰",
+                        help="版本变更历史末行的主要编制人/审核人")
     args = parser.parse_args()
 
     source = os.path.abspath(args.source)
     output = os.path.abspath(args.output) if args.output else os.path.splitext(source)[0] + ".tex"
     tex = build_tex(source, args.doc_title, args.header_right, args.version, args.date,
-                    args.version_note)
+                    args.version_note, args.history_owner)
     with io.open(output, "w", encoding="utf-8", newline="\n") as handle:
         handle.write(tex)
     print("[OK]   " + os.path.relpath(output, REPO).replace("\\", "/"))
