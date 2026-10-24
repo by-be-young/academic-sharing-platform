@@ -500,7 +500,7 @@ SPEC-SRCH-002 为仓库首个**已生效**核心业务 SPEC；其代码与契约
 | 产出 | 新增 `docs/10-过程记录/会议纪要/第一次组会纪要.md`；删除旧稿 `20261023-第一次全体组会纪要.md`；更新 TASK-collab-003；登记提示词资产与评估 |
 | 分支 / 基线 | `group-b/docs/meeting-minutes-revision-20261024`；以 `967fedb` 为共同基线开展纪要工作，后合入目标阶段分支 `group-b/stage-requirements-analysis`（`77d1709`）并解决留痕冲突 |
 | 验证 | 初始提交前 `check:docs` 检查 182 个文本文件、31 份提示词、0 问题；`test:docs` 3/3 通过；`git diff --check` 退出码 0。合入目标分支 `77d1709`、解决编号冲突后重跑：`check:docs` 检查 189 个文本文件、32 份提示词、0 问题；`test:docs` 3/3 通过；`git diff --check` 无空白错误 |
-| 人工审核 / 提交状态 | 用户已确认纪要与过程留痕人工审核；首次内容提交 `da71478` 与推送状态补记 `ca6b73a` 已在当前分支；用户已授权创建指向 `group-b/stage-requirements-analysis` 的 PR；未上传课程平台 |
+| 人工审核 / 提交状态 | 用户已确认纪要与过程留痕人工审核；首次内容提交 `da71478` 与推送状态补记 `ca6b73a` 已在当前分支；已创建指向 `group-b/stage-requirements-analysis` 的 [PR #9](https://github.com/by-be-young/academic-sharing-platform/pull/9)，当前等待非作者评审；未上传课程平台 |
 | 编号映射 | 首次提交 `da71478` 中提示词编号为 `PRM-ANALYSIS-021`、日志编号为 `LOG-20261024-001`；因目标阶段分支已使用这两个编号，现分别调整为 `PRM-ANALYSIS-022`、`LOG-20261024-002`。原始提交和编号映射由 Git 历史保留 |
 | TODO 与局限 | 日期、时间、线下形式、主持、无记录人及两组名单成员全员参加已确认。其他会中细节统一保留 `TODO`，包括会中进度、复核人、A/B 实际工具和技术路线、提纲中的确认事项与时间冲突、预提交复核顺序、会议基线与附件、建模工具口径、SPEC/契约决定及课程提交信息；不得依据提纲或当前仓库状态倒填为会议事实。 |
 
