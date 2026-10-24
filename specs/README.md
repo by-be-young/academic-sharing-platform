@@ -29,7 +29,7 @@
 | SPEC-SRCH-001 | ES 索引映射与分词策略 | search | **待编写**（`TODO:待指派`） | `data-plane/etl/index` | 契约测试 |
 | SPEC-SRCH-002 | [检索排序与分面规则](./search/SPEC-SRCH-002-检索排序与分面规则.md) | search | **已生效 v0.1** | `services/search-service` | `tests/unit/search/test_rank.py` |
 | SPEC-PORT-001 | [门户认领与审核流程](./portal/SPEC-PORT-001-门户认领与审核流程.md) | portal | **已生效 v0.1**（本次含状态机与审核流程；门户展示与成果维护待追加，`TODO:待指派`） | `services/scholar-service` | `tests/unit/scholar/test_claim.py` |
-| SPEC-STAT-001 | 统计指标口径与共现网络 | stats | **待编写**（`TODO:待指派`） | `data-plane/analytics` | `tests/unit/stats/test_metrics.py` |
+| SPEC-STAT-001 | [统计指标口径与共现网络](./stats/SPEC-STAT-001-统计指标口径与共现网络.md) | stats | **草稿 v0.1 待评审**（未生效，`TODO:待指派`） | `data-plane/analytics` | `tests/unit/stats/test_metrics.py` |
 | SPEC-SEC-001 | 认证鉴权与权限模型 | security | **待编写**（`TODO:待指派`） | `services/auth-service`, `services/gateway` | 集成测试 |
 
 ## 待编写规范清单（2026-10-21 核对）
@@ -41,7 +41,7 @@
 | --- | --- | --- | --- | --- | --- |
 | SPEC-ETL-003 | 增量更新与变更检测 | etl | 不可引用 | SRS-ETL-006；TBD-08 | 变更检测规则与补偿时点经人工确认，形成 SPEC 并评审生效 |
 | SPEC-SRCH-001 | ES 索引映射与分词策略 | search | 不可引用 | SRS-SRCH-001～004；TBD-09 | 索引 Mapping、分词与版本化别名方案评审生效 |
-| SPEC-STAT-001 | 统计指标口径与共现网络 | stats | 不可引用 | SRS-STAT-001～005；TBD-06 | 计数、排名、网络与热点口径人工确认后评审生效 |
+| SPEC-STAT-001 | 统计指标口径与共现网络 | stats | 不可引用（草稿 v0.1 待评审） | SRS-STAT-001～005；TBD-06 | 计数、排名、网络与热点口径人工确认后评审生效；范围类规则（机构署名口径、未认领作者计入）已在草稿 §2.2 R1～R4 固化 |
 | SPEC-SEC-001 | 认证鉴权与权限模型 | security | 不可引用 | SRS-SEC-001/002；TBD-03 | 角色、对象级权限与审计边界人工确认后评审生效 |
 | SPEC-PORT-001（追加范围） | 门户展示与成果维护 | portal | 仅可引用已生效 v0.1 | SRS-PORT-001、006；TBD-03 | 在现有文件追加并经评审后升版 |
 | 管理域规范 | 采集任务管理、数据治理工作台与审计 | admin | 不可引用 | SRS-ADM-001/002；TBD-04/11 | 编号分配与 SPEC 评审生效 |
@@ -64,7 +64,7 @@ SPEC-ETL-001/002、SPEC-SRCH-002 已 **v0.1 生效**（组长终审；SRCH-002 �
 | SPEC-COLL-001 | v0.1（已生效） | `data-plane/collector/sources/**`（规划，未实现） | `tests/unit/collector/test_source_registry.py`（规划，未实现） | 待测（未实现） | 2026-10-13 第一次评审通过（仅文档门禁） |
 | SPEC-COLL-002 | v0.1（已生效） | `data-plane/collector/scheduler/**`（规划，未实现） | `tests/unit/collector/test_state_machine.py`（规划，未实现） | 待测（未实现） | 2026-10-13 第一次评审通过（仅文档门禁） |
 | SPEC-PORT-001 | v0.1（已生效） | `services/scholar-service/**`（规划，未实现） | `tests/unit/scholar/test_claim.py`（规划，未实现） | 待测（未实现） | 2026-10-13 第一次评审通过（仅文档门禁） |
-| SPEC-STAT-001 | 待编写 | `data-plane/analytics/**`（规划） | `tests/unit/stats/test_metrics.py`（规划） | 待测 | 未校验 |
+| SPEC-STAT-001 | v0.1（草稿，未生效） | `data-plane/analytics/**`（规划） | `tests/unit/stats/test_metrics.py`（规划） | 待测 | 2026-10-24 建立草稿，待评审 |
 | SPEC-SEC-001 | 待编写（`TODO:待指派`） | `services/auth-service/**`、`services/gateway/**`（规划，未实现） | 集成测试（规划） | 待测 | 未校验 |
 
 ## 评审规则
