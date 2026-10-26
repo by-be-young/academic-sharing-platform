@@ -41,7 +41,7 @@
 | AC-4 | 文档结构符合课程模板与协作规范 06 §3 | 人工核对标题层级、版本变更历史、修订记录、相对链接 | 清单文首 |
 | AC-5 | 待人工确认处一律为 `TODO`，无空白单元格与猜填人员 | `grep -rn "TODO" docs/03-需求分析/A组-业务对象清单.md docs/10-过程记录/任务/TASK-analysis-002-A组需求分析独立成果.md` | 本卡 §3 |
 | AC-6 | 文档门禁可执行且无新增问题 | `npm run check:docs` | 本卡 §3 |
-| AC-7 | 核心业务类图与三张时序图齐备并来自同一 CodeArts 工程 | 人工核对图源与导出图 | [figures/](../../03-需求分析/figures/README.md)；`TODO：待完成` |
+| AC-7 | 核心业务类图与三张时序图齐备并来自同一 CodeArts 工程 | 人工核对图源与导出图 | [figures/](../../03-需求分析/figures/README.md)：A 组三张时序图 PNG 与源包已归档；核心业务类图 `TODO：待完成` |
 | AC-8 | A 组冻结清单含完整提交号、文件清单与提示词 | 按[原始产出清单模板](../_templates/原始产出清单模板.md)归档 | `docs/10-过程记录/版本对照/A/需求分析/`；`TODO：待完成` |
 | AC-9 | 组长确认口径同步到 SRS v2.1、SPEC-STAT-001 草稿与入口索引，且 tex/PDF 重新生成 | 对照 SRS 修订记录；比对 `.tex` 与 `.md` 版本号；PDF 由本次 LaTeX 编译产生 | SRS、`specs/stats/`、本卡 §3 |
 | AC-10 | 业务对象清单版本号为 v1.0 且不含 AI 使用情况章节 | 人工核对文首版本表与章节目录 | [清单](../../03-需求分析/A组-业务对象清单.md) |
@@ -75,14 +75,17 @@
 | 2026-10-24 / 吴昌骏（Agent 辅助） | 按组长“阶段成果并入 develop、其他并入 group-a”指示提交并合并：`cb48b0d`（阶段交付）以 `--no-ff` 合入 `develop`（合并提交 `4014a44`）；`d86758b`（生成脚本与提示词模板）快进 `group-a/stage-requirements-analysis`；三分支推送 `origin`；随后按组长要求把 develop 上两条合并提交的措辞改为“需求分析阶段补齐/合并推送记录更新”并强推（`d4831fa`） | `git push` 退出码 0：`develop 967fedb..4014a44` 首次推送；改写后 `--force-with-lease` 更新为 `d4831fa`；`group-a/analysis/business-objects de4fe34..d86758b`；新建远端分支 `group-a/stage-requirements-analysis` | 未走 PR（组长授权直接合并，属协作规范 §6 的例外，需在差异/合并记录中说明）；改写提交信息使用了强推，同样属授权例外；`develop` 上 `npm run check:docs` 0 问题 |
 | 2026-10-24 / 吴昌骏（Agent 辅助） | 改动范围检索 `TODO`（TBD 关闭轮复检） | 清单 2 处、本卡 11 处、交接单 3 处、SPEC-PORT-001 4 处、SPEC-STAT-001 5 处，均为待指派/待评审/待填占位 | 需组长逐条核对后替换，未当作已完成 |
 
+2026-10-26 归档 A 组三张时序图与 CodeArts 工程包：三张 PNG 可解码；外层 ZIP 与两个内层 ZIP 的 CRC 正常，JSON 可解析；工程内三张图名对应，文件移动前后 SHA-256 一致。完整源包哈希见[源包归档记录](../../03-需求分析/sources/README.md)。`npm run check:docs` 检查 188 个文本文件、31 份提示词，发现 0 个问题；`git diff --check` 无错误。未重新登录 CodeArts 导入、导出或修改图元；报告衔接、核心业务类图和冻结清单仍待完成。
+
 不得填写未执行的“通过”；保留失败原因与修复记录，不包含个人机器绝对路径。
 
 ## 4. 交付与接续
 
-- 产出文件：[A 组业务对象清单](../../03-需求分析/A组-业务对象清单.md)（v1.2）、SRS v2.1（`md` + `tex` + `pdf`）、[SPEC-PORT-001](../../../specs/portal/SPEC-PORT-001-门户认领与审核流程.md)（v0.2，新增 §2.2 M～O 待评审）、[SPEC-STAT-001 草稿](../../../specs/stats/SPEC-STAT-001-统计指标口径与共现网络.md)（v0.3，未生效）、[SPEC-SRCH-001 草稿](../../../specs/search/SPEC-SRCH-001-ES索引映射与分词策略.md)（v0.1，新建）、[SPEC-INN-001 草稿](../../../specs/innovation/SPEC-INN-001-创新项能力与验收规则.md)（v0.1，新建）、本任务卡；类图与三张时序图 `TODO：待完成`。
+- 产出文件：[A 组业务对象清单](../../03-需求分析/A组-业务对象清单.md)（v1.2）、SRS v2.1（`md` + `tex` + `pdf`）、[SPEC-PORT-001](../../../specs/portal/SPEC-PORT-001-门户认领与审核流程.md)（v0.2，新增 §2.2 M～O 待评审）、[SPEC-STAT-001 草稿](../../../specs/stats/SPEC-STAT-001-统计指标口径与共现网络.md)（v0.3，未生效）、[SPEC-SRCH-001 草稿](../../../specs/search/SPEC-SRCH-001-ES索引映射与分词策略.md)（v0.1，新建）、[SPEC-INN-001 草稿](../../../specs/innovation/SPEC-INN-001-创新项能力与验收规则.md)（v0.1，新建）、本任务卡；三张时序图 PNG 与源包见 [figures/](../../03-需求分析/figures/README.md)、[sources/](../../03-需求分析/sources/README.md)，核心业务类图 `TODO：待完成`。
+- 时序图归档分支：`group-a/analysis/sequence-diagrams`，从本组阶段分支 `77d1709` 创建，PR 目标为 `group-a/stage-requirements-analysis`；本次范围为三张 PNG、一个完整源包及对应归档索引。
 - 最新交接单：[TASK-analysis-002-20261024-交接](../交接/TASK-analysis-002-20261024-交接.md)。
 - PR / 目标分支 / 真实评审：工作分支 `group-a/analysis/business-objects`，PR 目标为本组阶段分支 `group-a/stage-requirements-analysis`；推送与 PR 需组长授权（本次仅本地提交），非作者评审 `TODO:待指派`（组长已说明之后再找人审核）。
 - AI 日志记录 / 效果评估：本轮按组长指示（人工明确给出修改范围，不计入 AI 记录）未新增日志条目；上一轮 LOG-20261024-001 对应清单初稿。PRM-ANALYSIS-021 评分 `TODO:待验证`。
-- 剩余工作与阻塞：核心业务类图、三张时序图、冻结清单未完成；SRS v2.1 与 SPEC-STAT-001 v0.3 待非作者复核；SPEC-PORT-001 v0.2 新增条目、SPEC-SRCH-001 v0.1 与 SPEC-INN-001 v0.1（新建草稿）待评审；SRS §7 保留项（管理员岗位拆分、防冒领算法阈值、有效成果计数与质量公式、创新项评价指标与验收场景）待逐项关闭；需求建模阶段用例图尚未包含 UC-08～UC-16（`TODO:待完成`）；创新接口契约待编写；新增对象（OBJ-23～OBJ-25）是否进入本期类图待组长确认（`TODO:待确认`）；类图责任人按清单 §2.3 覆盖范围出图。
-- 下一步与责任人：雷俊杰按清单对象与 §7 关联出类图；林绍宁出采集入库与检索请求时序图；张曹远臻出认领审核时序图与 PPT；吴昌骏统稿并在 2026-10-27 12:00 前组织冻结。
+- 剩余工作与阻塞：核心业务类图、三张时序图与报告的衔接、冻结清单未完成；三张时序图 PNG 与 CodeArts 源包已于 2026-10-26 归档至 [figures/](../../03-需求分析/figures/README.md)、[sources/](../../03-需求分析/sources/README.md)。SRS v2.1 与 SPEC-STAT-001 v0.3 待非作者复核；SPEC-PORT-001 v0.2 新增条目、SPEC-SRCH-001 v0.1 与 SPEC-INN-001 v0.1（新建草稿）待评审；SRS §7 保留项（管理员岗位拆分、防冒领算法阈值、有效成果计数与质量公式、创新项评价指标与验收场景）待逐项关闭；需求建模阶段用例图尚未包含 UC-08～UC-16（`TODO:待完成`）；创新接口契约待编写；新增对象（OBJ-23～OBJ-25）是否进入本期类图待组长确认（`TODO:待确认`）；类图责任人按清单 §2.3 覆盖范围出图。
+- 下一步与责任人：雷俊杰按清单对象与 §7 关联出类图；时序图责任人补齐图与报告的说明、追溯关系；张曹远臻负责 PPT；吴昌骏统稿并在 2026-10-27 12:00 前组织冻结。
 - A/B 冻结/差异/纪要/合并证据（独立阶段必填）：尚未开始；冻结后按[差异对照表模板](../_templates/差异对照表模板.md)与[合并记录模板](../_templates/合并记录模板.md)补齐，不得以本卡代替。
