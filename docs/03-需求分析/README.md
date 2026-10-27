@@ -38,9 +38,9 @@
 | 数据采集入库时序图 | [figures/](./figures/README.md) | CodeArts Modeling 工程 + PNG | A 组已归档，待报告与一致性核对 |
 | 门户认领审核时序图 | [figures/](./figures/README.md) | CodeArts Modeling 工程 + PNG | A 组已归档，待报告与一致性核对 |
 | 检索请求处理时序图 | [figures/](./figures/README.md) | CodeArts Modeling 工程 + PNG | A 组已归档，待报告与一致性核对 |
-| 汇报 PPT 及支撑材料 | [提交材料/](./提交材料/README.md) | PPTX | 已有候选 PPT，当前阶段材料包待核对 |
+| 汇报 PPT 及支撑材料 | [提交材料/](./提交材料/README.md) | PPTX | 10 页 A 组需求分析 PPT 已生成，待人工审核 |
 | 修改说明与版本记录表 | [docs/08-交付与答辩](../08-交付与答辩/修改说明与版本记录表/修改说明与版本记录表.md) | 复用模板，新建本阶段版本 | TODO：待完成 |
-| AI 使用声明 | [docs/08-交付与答辩](../08-交付与答辩/AI使用声明/AI使用声明.md) | 复用模板，新建本阶段版本 | TODO：待完成 |
+| AI 使用声明 | [docs/08-交付与答辩](../08-交付与答辩/AI使用声明/AI使用声明.md) | Markdown、LaTeX、PDF v1.4 | 已补全 A 组阶段内容，待人工审核及转 Word |
 
 ## 3. 目录说明
 
@@ -71,7 +71,7 @@
 | A/B 分工与对照项 | TODO:待指派 | 由组长在任务卡确认，Agent 不指派 |
 | 业务对象/类图/时序图 | A 组业务对象清单、类图 PNG 与三张时序图已归档；报告、类图源工程与一致性核对待完成 | 图清单与源包状态见 [figures/](./figures/README.md) 和 [sources/](./sources/README.md)；不代表 A/B 已冻结或已综合 |
 | A 组业务对象清单 | v1.2 已归档，待非作者复核 | [A组-业务对象清单.md](./A组-业务对象清单.md) |
-| 课堂展示 PPT 骨架 | TODO：待完成 | 按附录 A 评分点映射 |
+| 课堂展示 PPT | 10 页已生成，待人工审核 | [汇报说明](./提交材料/需求分析汇报说明.md)，含来源、时长与模型差异 |
 
 ## 6. 禁止事项
 
