@@ -33,23 +33,23 @@ GROUP_NO = "第 17 组"
 GROUP_NAME = "点击输入文字"
 TEACHER = "谭火彬"
 MEMBERS = [
-    ("24371379", "吴昌骏", "主导任务进行、创建 SPEC 及项目框架、审核文档", "1.01"),
-    ("24373150", "雷俊杰", "输出需求建模部分 PPT、完善需求调研结果", "1.01"),
-    ("24373146", "林绍宁", "完善 SPEC、制作 UML 图、审核文档", "1.01"),
+    ("24371379", "吴昌骏", "主导任务进行、创建 SPEC 及项目框架、审核文档", "1.012"),
+    ("24373150", "雷俊杰", "输出需求建模部分 PPT、完善需求调研结果", "1.012"),
+    ("24373146", "林绍宁", "完善 SPEC、制作 UML 图、审核文档", "1.012"),
     ("24371078", "张曹远臻", "完善项目框架、输出 SRS、输出 Word 文档", "1.01"),
-    ("22376204", "王立斌", "制作调查问卷、开展调查", "1.00"),
-    ("24373192", "吕海齐", "主导需求调研、输出需求调研 PPT", "1.01"),
-    ("24371355", "邹恒洲", "进行访谈、输出访谈记录", "1.00"),
-    ("24373526", "吴文轩", "输出调研方案", "1.00"),
-    ("24371380", "刘凯文", "完善调研报告和调研材料", "0.98"),
-    ("24373343", "刘正阳", "汇总调研结果、完善调研方案", "0.97"),
+    ("22376204", "王立斌", "制作调查问卷、开展调查", "1.001"),
+    ("24373192", "吕海齐", "主导需求调研、输出需求调研 PPT", "1.001"),
+    ("24371355", "邹恒洲", "进行访谈、输出访谈记录", "1.012"),
+    ("24373526", "吴文轩", "输出调研方案", "0.985"),
+    ("24371380", "刘凯文", "完善调研报告和调研材料", "0.97"),
+    ("24373343", "刘正阳", "汇总调研结果、完善调研方案", "0.985"),
 ]
 VERSION_HISTORY = [
     ("v1.0", "2026-10-13", "吴昌骏 / 张曹远臻", "需求建模阶段提交稿"),
     ("v1.1", "2026-10-17", "吴文轩 / 刘正阳", "根据老师建议修改文档内容"),
     ("v1.2", "2026-10-18", "刘凯文 / 吴昌骏", "优化文档格式与内容"),
     ("v1.3", "2026-10-20", "张曹远臻 / 雷俊杰", "统一百万级成果口径，合并学者角色并落实教师反馈"),
-    ("v2.0", "2026-10-24", "吴昌骏 / TODO:待指派",
+    ("v2.0", "2026-10-24", "吴昌骏 / 雷俊杰",
      "按组长确认补充获奖关联、成果署名关系与机构排名统计范围，新增创新候选 SRS-OPT-006～009"),
 ]
 
@@ -409,9 +409,17 @@ def convert_body(blocks):
     out = []
     spec_id = None
     skip_toc = False
+    skip_until_level = None  # 跳过 Markdown 自带的“版本变更历史”（由封面模板统一生成）
     for kind, payload in blocks:
         if kind == "heading":
             level, text = payload
+            if skip_until_level is not None and level <= skip_until_level:
+                skip_until_level = None
+            if re.match(r"^(版本变更历史|项目组成员)$", text.strip()):
+                skip_until_level = level
+                continue
+            if skip_until_level is not None:
+                continue
             skip_toc = text.strip() == "目录"
             if level == 1 or skip_toc:
                 continue  # 一级标题用于封面；手写目录改由 LaTeX 目录生成
@@ -431,7 +439,7 @@ def convert_body(blocks):
                            % (inline(text), inline(text)))
             else:
                 out.append("\\subsubsection*{%s}" % inline(text))
-        elif skip_toc:
+        elif skip_toc or skip_until_level is not None:
             continue
         elif kind == "para":
             out.append("".join(inline(l) for l in payload) if len(payload) > 1 else inline(payload[0]))
@@ -605,13 +613,45 @@ PREAMBLE = r"""% !TEX program = xelatex
 """
 
 
+def extract_version_rows(md_text):
+    """从 Markdown 的“版本变更历史”表提取行；找不到时返回空列表，由调用方回退到内置表。"""
+    lines = md_text.splitlines()
+    rows = []
+    inside = False
+    for line in lines:
+        stripped = line.strip()
+        if re.match(r"^#{1,6}\s*版本变更历史", stripped):
+            inside = True
+            continue
+        if inside and re.match(r"^#{1,6}\s", stripped):
+            break
+        if not inside or not stripped.startswith("|"):
+            continue
+        cells = [cell.strip() for cell in stripped.strip("|").split("|")]
+        if len(cells) != 4 or set(cells[0]) <= set("- ") or cells[0] == "版本":
+            continue
+        rows.append(tuple(cells))
+    return rows
+
+
 def build_tex(md_path, doc_title, header_right, version, date, version_note,
               history_owner="张曹远臻 / 雷俊杰"):
     with io.open(md_path, encoding="utf-8") as handle:
         md_lines = handle.read().splitlines()
     blocks = parse_blocks(md_lines)
     body = convert_body(blocks)
-    history = list(VERSION_HISTORY) + [(version, date, history_owner, version_note)]
+    source_text = "\n".join(md_lines)
+    history = extract_version_rows(source_text)
+    if not history:
+        history = list(VERSION_HISTORY)
+    if version is None:
+        if not history:
+            raise SystemExit("Markdown 缺少版本变更历史表，请用 --version 指定")
+        version, date = history[-1][0], history[-1][1]
+    elif not history or history[-1][0].strip() != version.strip():
+        history = history + [(version, date, history_owner, version_note)]
+    if date is None:
+        date = history[-1][1]
     year, month, day = date.split("-")
     fields = [
         ("@@HEADER_RIGHT@@", header_right),
@@ -637,12 +677,13 @@ def main():
     parser.add_argument("-o", "--output", help="输出 .tex 路径，默认与源文件同名")
     parser.add_argument("--doc-title", default="核心模块开发规范", help="封面文档名")
     parser.add_argument("--header-right", default="核心模块开发规范（SPEC）", help="页眉右侧文字")
-    parser.add_argument("--version", default="v1.3", help="封面版本号，同时写入版本变更历史末行")
-    parser.add_argument("--date", default="2026-10-20", help="封面提交日期（YYYY-MM-DD）")
-    parser.add_argument("--version-note", default="统一百万级成果口径与格式，按最新 SPEC 汇编重新转换排版",
-                        help="版本变更历史末行的版本说明")
+    parser.add_argument("--version", default=None,
+                        help="封面版本号；省略时取 Markdown 版本变更历史末行")
+    parser.add_argument("--date", default=None, help="封面提交日期（YYYY-MM-DD）；省略时取末行日期")
+    parser.add_argument("--version-note", default=None,
+                        help="新增版本行的说明；仅在末行版本与 --version 不同时使用")
     parser.add_argument("--history-owner", default="张曹远臻 / 雷俊杰",
-                        help="版本变更历史末行的主要编制人/审核人")
+                        help="新增版本行的主要编制人/审核人")
     args = parser.parse_args()
 
     source = os.path.abspath(args.source)
