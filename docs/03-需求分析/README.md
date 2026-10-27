@@ -33,12 +33,12 @@
 
 | 课程材料 | 仓库产物 | 事实源 | 状态 |
 | --- | --- | --- | --- |
-| 需求分析报告（Word） | [03-需求分析报告.md](./03-需求分析报告.md) | Markdown → LaTeX → PDF → Word | TODO：待完成 |
-| 核心业务类图 | [figures/](./figures/README.md) | CodeArts Modeling 工程 + PNG | TODO：待完成 |
-| 数据采集入库时序图 | [figures/](./figures/README.md) | CodeArts Modeling 工程 + PNG | A 组已归档，待报告衔接 |
-| 门户认领审核时序图 | [figures/](./figures/README.md) | CodeArts Modeling 工程 + PNG | A 组已归档，待报告衔接 |
-| 检索请求处理时序图 | [figures/](./figures/README.md) | CodeArts Modeling 工程 + PNG | A 组已归档，待报告衔接 |
-| 汇报 PPT 及支撑材料 | [提交材料/](./提交材料/README.md) | PPTX | TODO：待完成 |
+| 需求分析报告（Word） | [03-需求分析报告.md](./03-需求分析报告.md) | Markdown → LaTeX → PDF → Word | 报告骨架，正文待填写 |
+| 核心业务类图 | [figures/](./figures/README.md) | PNG 已归档；CodeArts 源工程待补齐 | PNG 已归档，源工程待补齐 |
+| 数据采集入库时序图 | [figures/](./figures/README.md) | CodeArts Modeling 工程 + PNG | A 组已归档，待报告与一致性核对 |
+| 门户认领审核时序图 | [figures/](./figures/README.md) | CodeArts Modeling 工程 + PNG | A 组已归档，待报告与一致性核对 |
+| 检索请求处理时序图 | [figures/](./figures/README.md) | CodeArts Modeling 工程 + PNG | A 组已归档，待报告与一致性核对 |
+| 汇报 PPT 及支撑材料 | [提交材料/](./提交材料/README.md) | PPTX | 已有候选 PPT，当前阶段材料包待核对 |
 | 修改说明与版本记录表 | [docs/08-交付与答辩](../08-交付与答辩/修改说明与版本记录表/修改说明与版本记录表.md) | 复用模板，新建本阶段版本 | TODO：待完成 |
 | AI 使用声明 | [docs/08-交付与答辩](../08-交付与答辩/AI使用声明/AI使用声明.md) | 复用模板，新建本阶段版本 | TODO：待完成 |
 
@@ -69,8 +69,8 @@
 | 共同基线与输入索引 | 已建立 | 见 00 文件；基线提交号待回填 |
 | 交付骨架与模板 | 已建立 | 本目录、任务卡与过程模板 |
 | A/B 分工与对照项 | TODO:待指派 | 由组长在任务卡确认，Agent 不指派 |
-| 业务对象/类图/时序图 | A 组业务对象清单与三张时序图已建立；类图待完成 | 三张 PNG 与 CodeArts 源包见 [figures/](./figures/README.md) 和 [sources/](./sources/README.md)；不代表 A/B 已冻结或已综合 |
-| A 组业务对象清单 | 初稿已建立，待评审 | [A组-业务对象清单.md](./A组-业务对象清单.md)；其余 A 组交付与前一口径一致 |
+| 业务对象/类图/时序图 | A 组业务对象清单、类图 PNG 与三张时序图已归档；报告、类图源工程与一致性核对待完成 | 图清单与源包状态见 [figures/](./figures/README.md) 和 [sources/](./sources/README.md)；不代表 A/B 已冻结或已综合 |
+| A 组业务对象清单 | v1.2 已归档，待非作者复核 | [A组-业务对象清单.md](./A组-业务对象清单.md) |
 | 课堂展示 PPT 骨架 | TODO：待完成 | 按附录 A 评分点映射 |
 
 ## 6. 禁止事项
