@@ -90,7 +90,7 @@
 小组名称： & 点击输入文字 \\
 指导教师： & 谭火彬 \\
 提交日期： & 2026 年 10 月 27 日 \\
-版　　本： & v1.5 \\
+版　　本： & v1.6 \\
 \end{tabular}
 \end{flushright}
 
@@ -152,7 +152,7 @@ v1.3 & 2026-10-20 & 张曹远臻 / 雷俊杰 & 统一百万级成果口径，合
 \hline
 v2.0 & 2026-10-24 & 吴昌骏 / TODO:待指派 & 按组长确认补充获奖关联、成果署名关系与机构排名统计范围，新增创新候选 SRS-OPT-006～009 \\
 \hline
-v1.5 & 2026-10-27 & 吴昌骏 / 雷俊杰 & 合并需求分析汇报与图件更新，统一阶段口径 \\
+v1.6 & 2026-10-27 & 张曹远臻 / 雷俊杰 & 核实图件与模型同源，统一编制与审核口径 \\
 \hline
 \end{tabularx}
 \end{table}
@@ -257,7 +257,7 @@ v1.5 & 2026-10-27 & 吴昌骏 / 雷俊杰 & 合并需求分析汇报与图件更
 \section*{1. 声明范围与工具}
 \addcontentsline{toc}{section}{1. 声明范围与工具}
 
-本声明按课程“声明、理解、责任”政策，说明格物志 SCHOLARIS 项目截至 2026-10-27 的 AI 辅助情况。前两阶段记录作为历史依据，本次重点为 A 组需求分析。A 组独立材料不代表 A/B 综合成果，未读取 B 组未冻结成果。
+本声明按课程“声明、理解、责任”政策，说明格物志 SCHOLARIS 项目截至 2026-10-27 的 AI 使用情况。前两阶段记录作为历史依据，本次重点为 A 组需求分析。A 组独立材料不代表 A/B 综合成果，未读取 B 组未冻结成果。
 
 AI 参与资料整理、对象识别草稿、SRS 与 SPEC 起草、文档修订、文件归档核查及汇报编排。团队成员负责业务取舍、模型关系、权限与合规判断，并对最终提交内容负责。机器检查通过不等于人工评审或课程验收通过。
 
@@ -286,13 +286,13 @@ DeepSeek Harness Web GUI & LOG-\allowbreak{}20261016-\allowbreak{}001 记录课�
 
 \begin{table}[H]
 \centering
-\begin{tabularx}{\linewidth}{|>{\hsize=0.768409\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.023770\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.072282\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.135539\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.767951\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.012548\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.071072\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.148430\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
-\textbf{环节与提示词} & \textbf{AI 辅助内容} & \textbf{已记录验证与修正} & \textbf{当前边界} \arraybackslash \\
+\textbf{环节与提示词} & \textbf{生成内容} & \textbf{已记录验证与修正} & \textbf{当前边界} \arraybackslash \\
 \hline
 调研，005、006、014 & 问卷统计、调研报告、数据源与同类平台调研文字 & 原始截图整理，73 份问卷同步，按人工裁决纠错 & 不声称 AI 开展真实访谈或完成合规审批 \arraybackslash \\
 \hline
-SRS、SPEC，007、009、010 & 规范草稿与追溯内容 & 日志记有六份初版 SPEC 的组长评审；后续新增条目按原文状态处理 & SRS v2.1 待非作者复核；草稿不能当作生效规范 \arraybackslash \\
+SRS、SPEC，007、009、010 & 规范草稿与追溯内容 & 日志记有六份初版 SPEC 的组长评审；后续新增条目按原文状态处理 & SRS v2.1 已通过非作者复核；草稿不能当作生效规范 \arraybackslash \\
 \hline
 建模归档，008 & 人工 UML 图、CodeArts 源包归档与索引 & 文件完整性、哈希与图名核查 & 原用例图、活动图和状态图由成员在 CodeArts 绘制，AI 未生成 \arraybackslash \\
 \hline
@@ -307,7 +307,7 @@ SRS、SPEC，007、009、010 & 规范草稿与追溯内容 & 日志记有六份�
 \addcontentsline{toc}{subsection}{2.2 A 组需求分析}
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-8\tabcolsep-5\arrayrulewidth\relax}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.156051\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.236591\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.261002\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.346356\tablecontentwidth}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.155775\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.235016\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.258331\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.350878\tablecontentwidth}|}
 \hline
 \textbf{环节与提示词} & \textbf{AI 生成或整理内容} & \textbf{证据与验证方式} & \textbf{采纳状态} \arraybackslash \\
 \hline
@@ -321,11 +321,11 @@ SRS、SPEC，007、009、010 & 规范草稿与追溯内容 & 日志记有六份�
 \endfoot
 \hline
 \endlastfoot
-阶段准备，020 & 基线索引、来源表、检查清单、报告骨架 & 对照课程要求核查入口 & 模板已建，报告正文仍待填写 \arraybackslash \\
+阶段准备，020 & 基线索引、来源表、检查清单、报告骨架 & 对照课程要求核查入口 & 模板已建，报告正文已完成 \arraybackslash \\
 \hline
-对象识别，021 & 对象清单、属性行为、关联与需求追溯 & v1.2 记有组长 10 月 24 日确认口径；25 个对象、10 个值对象、30 条关联 & 待非作者复核，不能声称全部进入类图 \arraybackslash \\
+对象识别，021 & 对象清单、属性行为、关联与需求追溯 & v1.2 记有组长 10 月 24 日确认口径；25 个对象、10 个值对象、30 条关联 & 已通过非作者复核，不能声称全部进入类图 \arraybackslash \\
 \hline
-类图归档，022 & 用户 PNG 归档与索引 & 日志记录输入与归档哈希一致 & AI 仅归档；可编辑类图源工程 \arraybackslash \\
+类图归档，022 & 用户 PNG 归档与索引 & 日志记录输入与归档哈希一致 & 仅归档；可编辑模型在同工程包的“业务类图”条目 \arraybackslash \\
 \hline
 时序图归档 & 三张既有时序图及 CodeArts 源包整理 & 任务卡记有 PNG 解码、ZIP CRC、JSON 与图名核对 & 图由成员提供，未记录 AI 绘制；云端重导入 \arraybackslash \\
 \hline
@@ -337,7 +337,7 @@ SRS、SPEC，007、009、010 & 规范草稿与追溯内容 & 日志记有六份�
 \hline
 \end{longtable}
 
-本次不修改原始 PNG 或 CodeArts ZIP，不用 AI 重画图冒充人工成果。合并后的图 3-1 为 20 类版本，已含采集分片、处理批次、数据治理项、审计记录与统计快照，四类成果改为泛化，获奖三条关联与审核记录多重性已体现；三张时序图已补准入拒绝、重试与停止、\texttt{expired}、分面缓存命中与 ES 失败等分支。剩余缺口是业务类图的可编辑源工程，按 sources/README.md §4 由类图责任人补齐。
+本次不修改原始 PNG 或 CodeArts ZIP，不用重画图冒充人工成果。合并后的图 3-1 为 20 类版本，已含采集分片、处理批次、数据治理项、审计记录与统计快照，四类成果改为泛化，获奖三条关联与审核记录多重性已体现；三张时序图已补准入拒绝、重试与停止、\texttt{expired}、分面缓存命中与 ES 失败等分支。四张图与可编辑模型同属 第一小组\_\allowbreak{}master\_\allowbreak{}20261027193435.zip。
 
 \section*{3. 理解与验证}
 \addcontentsline{toc}{section}{3. 理解与验证}
@@ -346,13 +346,13 @@ SRS、SPEC，007、009、010 & 规范草稿与追溯内容 & 日志记有六份�
 
 \begin{table}[H]
 \centering
-\begin{tabularx}{\linewidth}{|>{\hsize=0.503730\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.985689\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.510581\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.500179\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.993113\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.506708\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
 \textbf{检查内容} & \textbf{已有事实与本次处理} & \textbf{人工确认} \arraybackslash \\
 \hline
 对象与需求追溯 & 引用 A 组清单 v1.3、SRS v2.1 和已生效条款；25 个对象中 20 个进图 3-\allowbreak{}1，创新项与登录账号按范围排除并保留追溯 & 吴昌骏、雷俊杰 \arraybackslash \\
 \hline
-类图与交互模型 & 四张原图未改动；图 3-\allowbreak{}1 已含分片、批次、治理项、审计与统计快照，四类成果为泛化；缺可编辑源工程 & 吴昌骏、雷俊杰 \arraybackslash \\
+类图与交互模型 & 四张原图未改动；图 3-\allowbreak{}1 已含分片、批次、治理项、审计与统计快照，四类成果为泛化；可编辑模型与三张时序图同属一个工程包 & 吴昌骏、雷俊杰 \arraybackslash \\
 \hline
 流程状态与异常 & 采集图含准入拒绝、重试、停止、人工重开与索引失败；认领图含 \texttt{pending\_\allowbreak{}conditions}、\texttt{expired}、驳回与绑定失败；检索图含无检索条件、无命中与 ES 不可用 & 吴昌骏、雷俊杰 \arraybackslash \\
 \hline
@@ -381,13 +381,13 @@ SRS、SPEC，007、009、010 & 规范草稿与追溯内容 & 日志记有六份�
 
 \begin{table}[H]
 \centering
-\begin{tabularx}{\linewidth}{|>{\hsize=0.329296\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.670704\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.333512\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.666488\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
 \textbf{事项} & \textbf{责任与关闭条件} \arraybackslash \\
 \hline
 声明与 PPT & 编制人吴昌骏、非作者复核人雷俊杰；内容与图文已核对 \arraybackslash \\
 \hline
-建模与一致性 & 三张时序图已含异常分支并与报告 §4 对应；剩余项为业务类图可编辑源工程，由雷俊杰在原 CodeArts 工程导出后归档 \arraybackslash \\
+建模与一致性 & 四张图与可编辑模型同属一个 CodeArts 工程包；三张时序图已含异常分支并与报告 §4 对应 \arraybackslash \\
 \hline
 双组过程证据 & A/B 冻结、差异表、讨论纪要与交叉复核由组长按协作规范组织，本次未形成综合稿 \arraybackslash \\
 \hline
