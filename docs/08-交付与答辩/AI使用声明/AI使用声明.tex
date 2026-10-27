@@ -1,32 +1,72 @@
-﻿% !TEX program = xelatex
+% !TEX program = xelatex
+% ============================================================
+%  AI 使用声明（由 scripts/build-submission-tex.py 依据 Markdown 生成）
+%  源文件：docs/08-交付与答辩/AI使用声明/AI使用声明.md
+% ============================================================
 \documentclass[12pt,a4paper]{ctexart}
-\usepackage[top=2.5cm,bottom=2.5cm,left=2.5cm,right=2.5cm]{geometry}
-\usepackage{setspace}\onehalfspacing
-\setlength{\parskip}{0.3em}\setlength{\parindent}{2em}
-\setlength{\emergencystretch}{2em}
-\usepackage{fancyhdr}\pagestyle{fancy}\fancyhf{}
+
+\usepackage[top=2.5cm,bottom=2.5cm,left=2.8cm,right=2.8cm]{geometry}
+
+\usepackage{setspace}
+\onehalfspacing
+\setlength{\parskip}{0.3em}
+\setlength{\parindent}{2em}
+\setlength{\emergencystretch}{2em}\exhyphenpenalty=10000
+
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
 \setlength{\headheight}{14pt}
 \fancyhead[L]{\small 软件系统分析与设计}
 \fancyhead[R]{\small AI 使用声明}
 \fancyfoot[C]{\thepage}
-\renewcommand{\headrulewidth}{0.4pt}\renewcommand{\footrulewidth}{0pt}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
 \usepackage{titlesec}
+% 标题编号沿用 Markdown 原文，故不显示 LaTeX 自动编号
+\setcounter{secnumdepth}{-1}
 \titleformat{\section}{\centering\bfseries\Large\heiti}{}{0em}{}
-\titleformat{\subsection}{\bfseries\large\heiti}{\thesubsection}{0.5em}{}
-\usepackage{array}\renewcommand{\arraystretch}{1.3}\setlength{\tabcolsep}{4pt}
-\usepackage{tabularx}
+\titleformat{\subsection}{\bfseries\large\heiti}{}{0em}{}
+\titleformat{\subsubsection}{\bfseries\normalsize\heiti}{}{0em}{}
+\titlespacing{\section}{0pt}{1.5ex plus 1ex minus .2ex}{1.5ex plus .2ex}
+\titlespacing{\subsection}{0pt}{1.2ex plus 1ex minus .2ex}{1ex plus .2ex}
+
+\usepackage{etoolbox}
+\usepackage{array}
 \usepackage{longtable}
-\usepackage{etoolbox}\AtBeginEnvironment{table}{\normalsize}
-\usepackage[hidelinks]{hyperref}\usepackage{float}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{listings}
+\setlist{nosep,leftmargin=2em}
+\renewcommand{\arraystretch}{1.3}
+\setlength{\tabcolsep}{4pt}
+\AtBeginEnvironment{table}{\normalsize}
+\lstset{basicstyle=\ttfamily\small,frame=none,columns=fullflexible,
+  keepspaces=true,breaklines=true,aboveskip=0.6em,belowskip=0.6em}
 
+\usepackage{graphicx}
+\usepackage{grffile}
+\usepackage{caption}
+\captionsetup{font={small},labelfont={bf}}
+\usepackage{tocloft}
+\renewcommand{\cftsecfont}{\bfseries}
+\renewcommand{\cftsecpagefont}{\bfseries}
+\setlength{\cftparskip}{2pt}
+\setcounter{tocdepth}{2}
 
-% 表格内容宽度不含列间留白与边框，避免固定厘米列宽越过页边距。
+\usepackage[hidelinks]{hyperref}
+
+% 表格内容宽度不含列间留白与边框，避免固定列宽越过页边距
 \newlength{\tablecontentwidth}
 
 \AtBeginEnvironment{tabularx}{\xeCJKsetup{PunctStyle=plain}}
 \AtBeginEnvironment{longtable}{\xeCJKsetup{PunctStyle=plain}}
 
 \begin{document}
+\sloppy
 
 % ========== 封面 ==========
 \begin{titlepage}
@@ -49,8 +89,8 @@
 小组编号： & 第 17 组 \\
 小组名称： & 点击输入文字 \\
 指导教师： & 谭火彬 \\
-提交日期： & 2026 年 10 月 18 日 \\
-版　　本： & v1.3 \\
+提交日期： & 2026 年 10 月 27 日 \\
+版　　本： & v1.5 \\
 \end{tabular}
 \end{flushright}
 
@@ -61,10 +101,12 @@
 \end{center}
 \end{titlepage}
 
+% ========== 项目组成员 ==========
 \section*{项目组成员}
+\addcontentsline{toc}{section}{项目组成员}
 \begin{table}[H]
 \centering
-\begin{tabularx}{\linewidth}{|>{\hsize=0.579710\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.521739\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=2.463768\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.434783\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.540541\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.476821\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=2.567568\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.405405\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
 \textbf{学号} & \textbf{姓名} & \textbf{主要承担工作} & \textbf{作业占比} \\
 \hline
@@ -91,139 +133,271 @@
 \end{tabularx}
 \end{table}
 
+% ========== 版本变更历史 ==========
 \section*{版本变更历史}
+\addcontentsline{toc}{section}{版本变更历史}
 \begin{table}[H]
 \centering
 \begin{tabularx}{\textwidth}{|c|c|X|X|}
 \hline
-\textbf{版本} & \textbf{提交日期} & \textbf{主要编制人/审核人} & \textbf{版本说明}  \\
+\textbf{版本} & \textbf{提交日期} & \textbf{主要编制人/审核人} & \textbf{版本说明} \\
 \hline
-v1.0 & 2026-10-13 & 吴昌骏 / 张曹远臻 & AI使用声明提交稿  \\
+v1.0 & 2026-10-13 & 吴昌骏 / 张曹远臻 & 需求建模阶段提交稿 \\
 \hline
-v1.1 & 2026-10-17 & 吴文轩 / 刘正阳 & 根据老师建议修改文档内容  \\
+v1.1 & 2026-10-17 & 吴文轩 / 刘正阳 & 根据老师建议修改文档内容 \\
 \hline
-v1.2 & 2026-10-18 & 刘凯文 / 吴昌骏 & 优化文档格式与内容  \\
+v1.2 & 2026-10-18 & 刘凯文 / 吴昌骏 & 优化文档格式与内容 \\
 \hline
-v1.3 & 2026-10-21 & 吴昌骏 & 统一版本口径为 v1.3，补充版本变更历史  \\
+v1.3 & 2026-10-20 & 张曹远臻 / 雷俊杰 & 统一百万级成果口径，合并学者角色并落实教师反馈 \\
+\hline
+v2.0 & 2026-10-24 & 吴昌骏 / TODO:待指派 & 按组长确认补充获奖关联、成果署名关系与机构排名统计范围，新增创新候选 SRS-OPT-006～009 \\
+\hline
+v1.5 & 2026-10-27 & 吴昌骏 / 雷俊杰 & 合并需求分析汇报与图件更新，统一阶段口径 \\
 \hline
 \end{tabularx}
 \end{table}
 
 \newpage
-\section{声明}
+% ========== 目录 ==========
+\tableofcontents
+\newpage
 
-本声明用于满足《软件系统分析与设计》课程 AI 使用政策「声明、理解、责任」的要求，说明本团队在需求调研与需求建模阶段的 AI 使用环节、生成内容与人工验证情况。
+% ============================================================
+%  正文（由 Markdown 生成，勿手改；改 Markdown 后重新运行脚本）
+% ============================================================
 
-\begin{enumerate}
-\item 本团队在上述两阶段使用的大模型以 DeepSeek V4.1、GPT-6、GPT-6.1 等为主，Agent 环境为 Codex、Copilot CLI（VS Code）等；实际会话中一般不明确记录所使用的具体模型与版本号，因此本声明不给出模型版本的精确对照，也不给出多组模型的定量效果对比。
-\item AI 仅在辅助位置使用：资料整理、文档起草、规范与提示词管理、工程骨架生成。业务口径、算法取舍、数据合规与最终提交内容均由团队成员决定并负责。
-\item 本阶段所有 AI 产出的提示词均已落盘登记于仓库 \texttt{prompts/} 目录；按仓库红线，提示词未登记不得合并相应产出。
-\item 本声明不含任何未经人工查验的结论；文中「待人工评审」「待补」均为当前真实状态，未作拔高。
-\end{enumerate}
+\begin{quote}
+\small\sloppy
+\textbf{上游依据}：需求分析研讨要求 §二（二）5、§五；前阶段研讨要求；AI 使用日志；提示词资产清单。\par
+\textbf{下游文档}：需求调研、需求建模与 A 组需求分析成果包；需求分析汇报与支撑材料。\par
+\end{quote}
 
-\section{使用环节与生成内容}
+\section*{版本变更历史}
+\addcontentsline{toc}{section}{版本变更历史}
 
-\subsection{需求调研与建模}
-
-\begin{center}
-\setlength{\tablecontentwidth}{\dimexpr\linewidth-10\tabcolsep-6\arrayrulewidth\relax}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.187919\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.201342\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.281879\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.214765\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.114094\tablecontentwidth}|}
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{|>{\hsize=0.583291\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.842532\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.927370\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.646807\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
-\textbf{环节} & \textbf{提示词编号} & \textbf{AI 生成内容} & \textbf{人工验证方式} & \textbf{采纳情况} \\
+\centering \textbf{版本} & \centering \textbf{提交日期} & \textbf{主要编制人/审核人} & \textbf{版本说明} \arraybackslash \\
+\hline
+\centering v1.0 & \centering 2026-\allowbreak{}10-\allowbreak{}13 & 吴昌骏 / 张曹远臻 & AI 使用声明提交稿 \arraybackslash \\
+\hline
+\centering v1.1 & \centering 2026-\allowbreak{}10-\allowbreak{}17 & 吴文轩 / 刘正阳 & 根据老师建议修改文档内容 \arraybackslash \\
+\hline
+\centering v1.2 & \centering 2026-\allowbreak{}10-\allowbreak{}18 & 刘凯文 / 吴昌骏 & 优化文档格式与内容 \arraybackslash \\
+\hline
+\centering v1.3 & \centering 2026-\allowbreak{}10-\allowbreak{}21 & 吴昌骏 & 统一版本口径为 v1.3，补充版本变更历史 \arraybackslash \\
+\hline
+\centering v1.4 & \centering 2026-\allowbreak{}10-\allowbreak{}27 & 张曹远臻 / 雷俊杰 & 依据实际项目证据补全需求分析声明，统一源文档与排版稿 \arraybackslash \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section*{修订记录}
+\addcontentsline{toc}{section}{修订记录}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{|>{\hsize=0.618741\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.428359\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.952900\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\centering \textbf{日期} & \centering \textbf{修改人} & \textbf{说明} \arraybackslash \\
+\hline
+\centering 2026-\allowbreak{}10-\allowbreak{}21 & \centering 吴昌骏 & 建立文档 \arraybackslash \\
+\hline
+\centering 2026-\allowbreak{}10-\allowbreak{}27 & \centering 张曹远臻 & 核对日志、提示词与 A 组图源，补全阶段范围、生成内容、验证与责任边界；经团队确认 \arraybackslash \\
+\hline
+\end{tabularx}
+\end{table}
+
+小组名称：格物志（第十七组）。提交日期：2026-11-03（课程建议的终稿截止日，实际以教学平台提交记录为准）。
+
+\section*{项目组成员}
+\addcontentsline{toc}{section}{项目组成员}
+
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-8\tabcolsep-5\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.178228\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.145823\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.530127\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.145823\tablecontentwidth}|}
+\hline
+\centering \textbf{学号} & \centering \textbf{姓名} & \textbf{主要承担工作} & \centering \textbf{作业占比} \arraybackslash \\
 \hline
 \endfirsthead
+\multicolumn{4}{r}{\small（续表）}\\
 \hline
-\multicolumn{5}{|c|}{（续表）} \\
-\hline
-\textbf{环节} & \textbf{提示词编号} & \textbf{AI 生成内容} & \textbf{人工验证方式} & \textbf{采纳情况} \\
+\centering \textbf{学号} & \centering \textbf{姓名} & \textbf{主要承担工作} & \centering \textbf{作业占比} \arraybackslash \\
 \hline
 \endhead
 \hline
 \endfoot
+\hline
 \endlastfoot
-
-任务书解析与需求拆解 & PRM-ANALYSIS-001 & 结构化需求条目与追溯表 & 与任务书原文逐条核对 & 已采纳 \\
+\centering 24371379 & \centering 吴昌骏 & A 组负责人、对象清单与报告统稿 & \centering 1.012 \arraybackslash \\
 \hline
-架构分层与依赖分析 & PRM-ANALYSIS-002 & 分层归属与依赖违规清单 & 人工评审修正分层归属 & 已采纳 \\
+\centering 24373150 & \centering 雷俊杰 & A 组核心业务类图与修改说明 & \centering 1.012 \arraybackslash \\
 \hline
-双组协作规范整理 & PRM-ANALYSIS-003、004 & 协作规范、现状导航、任务与交接模板 & 组长逐条评审修订 & 已采纳 \\
+\centering 24373146 & \centering 林邵宁 & A 组采集入库、检索时序图 & \centering 1.012 \arraybackslash \\
 \hline
-问卷结果整理与调研报告 & PRM-ANALYSIS-005 & 逐题统计文档、需求调研报告初稿 & 对照问卷原始截图逐题核对；人工补写需求边界与优先级 & 修订后采纳 \\
+\centering 24371078 & \centering 张曹远臻 & A 组认领时序图、PPT、AI 使用声明 & \centering 1.01 \arraybackslash \\
 \hline
-数据源与同类平台调研 & PRM-ANALYSIS-006 & 数据源调研记录表、领域分类方案、同类平台分析报告、合规评估报告 & 人工核实来源可访问性与合规条目；保留待核实标注 & 修订后采纳 \\
+\centering 22376204 & \centering 王立斌 & B 组阶段分工见本组记录；本声明未作核查 & \centering 1.001 \arraybackslash \\
 \hline
-核心模块 SPEC 起草 & PRM-ANALYSIS-007、010 & 6 份核心模块 SPEC 草案 & 组长逐条评审，AI 按意见修订，组长确认生效 & 已采纳，6 份均已生效 \\
+\centering 24373192 & \centering 吕海齐 & B 组阶段分工见本组记录；本声明未作核查 & \centering 1.001 \arraybackslash \\
 \hline
-建模成果归档与发布 & PRM-ANALYSIS-008 & UML 图与工程包归档索引（图为人工绘制） & 团队成员在建模工具中人工绘制导出，AI 仅归档索引 & 人工成果，AI 仅归档 \\
+\centering \textbackslash\{\} & \centering 邹恒洲 & B 组阶段分工见本组记录；本声明未作核查 & \centering 1.012 \arraybackslash \\
 \hline
-需求规格说明书 & PRM-ANALYSIS-009 & IEEE 风格 SRS 初稿与追溯表 & 与 SPEC、建模图逐条比对一致性；未决项标注 TBD & 采纳（含待裁决 TBD） \\
+\centering 24373526 & \centering 吴文轩 & B 组阶段分工见本组记录；本声明未作核查 & \centering 0.985 \arraybackslash \\
 \hline
-提交 Word 文档整理 & PRM-ANALYSIS-011、012 & 三份 Word 提交稿与通用提交材料清单 & 人工对照模板与清单核查；封面人员信息由人工填写 & 修订后采纳 \\
+\centering 24371380 & \centering 刘凯文 & B 组阶段分工见本组记录；本声明未作核查 & \centering 0.97 \arraybackslash \\
 \hline
-提交文档排版优化 & PRM-ANALYSIS-013 & LaTeX 排版优化、表格样式统一 & 人工逐页核对表格线、字号、版本历史 & 已采纳 \\
+\centering 24373343 & \centering 刘正阳 & B 组阶段分工见本组记录；本声明未作核查 & \centering 0.985 \arraybackslash \\
 \hline
-问卷新数据下游同步 & PRM-ANALYSIS-014 & 问卷新数据更新到下游文档 & 与原始问卷数据逐题核对 & 已采纳 \\
-\hline
-项目展示 PPT 制作 & PRM-ANALYSIS-015 & PPT 初稿与素材整理 & 人工筛选内容与版式调整 & 修订后采纳 \\
-\hline
-研讨要求核对与补齐 & PRM-ANALYSIS-016、017 & 按研讨要求核对交付物清单并补齐 & 组长逐条对照要求核查 & 已采纳 \\
+\centering 总计 & \centering \textbackslash\{\} & \textbackslash\{\} & \centering 10 \arraybackslash \\
 \hline
 \end{longtable}
-\end{center}
 
-\subsection{工程骨架与代码}
+\section*{1. 声明范围与工具}
+\addcontentsline{toc}{section}{1. 声明范围与工具}
+
+本声明按课程“声明、理解、责任”政策，说明格物志 SCHOLARIS 项目截至 2026-10-27 的 AI 辅助情况。前两阶段记录作为历史依据，本次重点为 A 组需求分析。A 组独立材料不代表 A/B 综合成果，未读取 B 组未冻结成果。
+
+AI 参与资料整理、对象识别草稿、SRS 与 SPEC 起草、文档修订、文件归档核查及汇报编排。团队成员负责业务取舍、模型关系、权限与合规判断，并对最终提交内容负责。机器检查通过不等于人工评审或课程验收通过。
 
 \begin{table}[H]
 \centering
-\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.7cm}|>{\raggedright\arraybackslash}p{3.2cm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{1.8cm}|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.751542\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.107986\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.140471\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
-\textbf{环节} & \textbf{提示词编号} & \textbf{AI 生成内容} & \textbf{采纳情况} \\
+\textbf{工具或环境} & \textbf{仓库可核对记录} & \textbf{模型标识口径} \arraybackslash \\
 \hline
-服务骨架生成 & PRM-CODEGEN-001 & Java 分层服务骨架代码 & 部分已采纳 \\
+GitHub Copilot（VS Code 内置 Agent）\allowbreak{} & 调研整理、SRS 起草、建模成果归档及本次声明与 PPT 制作 & 历史多条记录未提供精确模型；本次会话未提供精确版本 \arraybackslash \\
 \hline
-数据字段映射 & PRM-CODEGEN-002 & 实体与 DTO 字段映射转换代码 & 部分已采纳 \\
+Copilot CLI、GitHub Copilot Chat 与 VS Code Agent & SPEC 起草、文档整理、阶段准备与交付缺口核查 & 部分日志记为 DeepSeek V4.1 Flash，其他条目未提供精确模型；工具名称不等于模型名称 \arraybackslash \\
 \hline
-前端页面与设计令牌 & PRM-CODEGEN-003 & Vue 前端页面与 UI 令牌系统 & 部分已采纳 \\
-\hline
-主题切换动画 & PRM-CODEGEN-004、005 & 圆环切换动画、米字格纹理组件 & 已采纳 \\
-\hline
-后端连通性骨架 & PRM-CODEGEN-006 & Spring Boot ping 骨架与配置 & 已采纳 \\
-\hline
-Java 运行时升级 & PRM-CODEGEN-007 & JDK 版本升级与依赖调整 & 已采纳 \\
-\hline
-代码审查 & PRM-REVIEW-001 & 代码审查意见与 GoldZone 标记 & 待开展 \\
-\hline
-单元测试生成 & PRM-TEST-001、002 & 依据验收标准生成单测与覆盖率补齐 & 待开展 \\
+DeepSeek Harness Web GUI & LOG-\allowbreak{}20261016-\allowbreak{}001 记录课堂点评落实 & 日志原记 deepseek-\allowbreak{}flash，未提供版本 \arraybackslash \\
 \hline
 \end{tabularx}
 \end{table}
 
-\section{人工验证情况}
+上述名称按日志原样披露，不据此推算模型使用占比、优劣或两组效果差异。模板的可复用性评分不等于实际业务测试结果。
+
+\section*{2. 使用环节、生成内容与采纳状态}
+\addcontentsline{toc}{section}{2. 使用环节、生成内容与采纳状态}
+
+\subsection*{2.1 前阶段历史使用}
+\addcontentsline{toc}{subsection}{2.1 前阶段历史使用}
 
 \begin{table}[H]
 \centering
-\begin{tabularx}{\linewidth}{|>{\hsize=0.857143\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.857143\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.285714\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.768409\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.023770\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.072282\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.135539\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
-\textbf{验证方式} & \textbf{覆盖范围} & \textbf{结论} \\
+\textbf{环节与提示词} & \textbf{AI 辅助内容} & \textbf{已记录验证与修正} & \textbf{当前边界} \arraybackslash \\
 \hline
-人工评审（组长逐条评审） & 6 份核心 SPEC & 评审意见已逐条落实，SPEC 已生效；正式评审签字与日期待补 \\
+调研，005、006、014 & 问卷统计、调研报告、数据源与同类平台调研文字 & 原始截图整理，73 份问卷同步，按人工裁决纠错 & 不声称 AI 开展真实访谈或完成合规审批 \arraybackslash \\
 \hline
-文档门禁 check:docs & docs、specs、prompts 全部 Markdown 与链接 & 通过（0 问题） \\
+SRS、SPEC，007、009、010 & 规范草稿与追溯内容 & 日志记有六份初版 SPEC 的组长评审；后续新增条目按原文状态处理 & SRS v2.1 待非作者复核；草稿不能当作生效规范 \arraybackslash \\
 \hline
-一致性人工比对 & SRS ↔ SPEC ↔ 建模图 & 已比对；SRS 尚有 TBD 待人工裁决 \\
+建模归档，008 & 人工 UML 图、CodeArts 源包归档与索引 & 文件完整性、哈希与图名核查 & 原用例图、活动图和状态图由成员在 CodeArts 绘制，AI 未生成 \arraybackslash \\
 \hline
-覆盖测试与代码审查 & 编码阶段 & 尚未开展，无数据 \\
+文档与汇报，011～013、015～018 & 提交稿、通用材料、PPT、课堂反馈修订 & 记录过分页符、目录域、图文口径及问卷纠错 & 旧导出件与旧检查不能证明本次结果 \arraybackslash \\
 \hline
 \end{tabularx}
 \end{table}
 
-\section{责任与边界}
+表中数字为 PRM-ANALYSIS 编号。ANALYSIS-001～004、019 与 CODEGEN-001～007 另记录共同规范与工程骨架，不计作本阶段类图或交互模型成果。
+
+\subsection*{2.2 A 组需求分析}
+\addcontentsline{toc}{subsection}{2.2 A 组需求分析}
+
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-8\tabcolsep-5\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.156051\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.236591\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.261002\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.346356\tablecontentwidth}|}
+\hline
+\textbf{环节与提示词} & \textbf{AI 生成或整理内容} & \textbf{证据与验证方式} & \textbf{采纳状态} \arraybackslash \\
+\hline
+\endfirsthead
+\multicolumn{4}{r}{\small（续表）}\\
+\hline
+\textbf{环节与提示词} & \textbf{AI 生成或整理内容} & \textbf{证据与验证方式} & \textbf{采纳状态} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+阶段准备，020 & 基线索引、来源表、检查清单、报告骨架 & 对照课程要求核查入口 & 模板已建，报告正文仍待填写 \arraybackslash \\
+\hline
+对象识别，021 & 对象清单、属性行为、关联与需求追溯 & v1.2 记有组长 10 月 24 日确认口径；25 个对象、10 个值对象、30 条关联 & 待非作者复核，不能声称全部进入类图 \arraybackslash \\
+\hline
+类图归档，022 & 用户 PNG 归档与索引 & 日志记录输入与归档哈希一致 & AI 仅归档；可编辑类图源工程 \arraybackslash \\
+\hline
+时序图归档 & 三张既有时序图及 CodeArts 源包整理 & 任务卡记有 PNG 解码、ZIP CRC、JSON 与图名核对 & 图由成员提供，未记录 AI 绘制；云端重导入 \arraybackslash \\
+\hline
+交付衔接，023 & 缺口清单及入口、图清单、提交状态 & 日志记有当轮文档门禁 190 个文本文件、33 份提示词、0 问题 & 仅为当轮机器检查，不代替模型评审 \arraybackslash \\
+\hline
+本次声明与 PPT，027 & 本声明、LaTeX/PDF、10 页汇报、备注与来源 & 对照清单、SRS、原图与课程要求；编译 PDF、渲染 PPT、检查结构与版面 & 编制人吴昌骏、复核人雷俊杰；实际结果见 LOG-\allowbreak{}20261027-\allowbreak{}006 与本次交接 \arraybackslash \\
+\hline
+交付补全，026 & 报告 §1/§2/§4/§5/§7/§8、候选来源表、一致性清单 A～E 结论与图件索引状态 & 逐张解码四张 PNG 与报告描述比对、核对新源包 SHA-\allowbreak{}256、运行 \texttt{npm run check:\allowbreak{}docs}（195 个文本文件、36 份提示词、0 问题）\allowbreak{} & 编制人吴昌骏、复核人雷俊杰；见 LOG-\allowbreak{}20261027-\allowbreak{}005 \arraybackslash \\
+\hline
+\end{longtable}
+
+本次不修改原始 PNG 或 CodeArts ZIP，不用 AI 重画图冒充人工成果。合并后的图 3-1 为 20 类版本，已含采集分片、处理批次、数据治理项、审计记录与统计快照，四类成果改为泛化，获奖三条关联与审核记录多重性已体现；三张时序图已补准入拒绝、重试与停止、\texttt{expired}、分面缓存命中与 ES 失败等分支。剩余缺口是业务类图的可编辑源工程，按 sources/README.md §4 由类图责任人补齐。
+
+\section*{3. 理解与验证}
+\addcontentsline{toc}{section}{3. 理解与验证}
+
+人工应能解释对象来源、成果公共信息与类型扩展，以及三条时序中的状态、权限、幂等和事务边界。是否逐项理解并确认，不能由 AI 代签。
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{|>{\hsize=0.503730\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.985689\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.510581\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{检查内容} & \textbf{已有事实与本次处理} & \textbf{人工确认} \arraybackslash \\
+\hline
+对象与需求追溯 & 引用 A 组清单 v1.3、SRS v2.1 和已生效条款；25 个对象中 20 个进图 3-\allowbreak{}1，创新项与登录账号按范围排除并保留追溯 & 吴昌骏、雷俊杰 \arraybackslash \\
+\hline
+类图与交互模型 & 四张原图未改动；图 3-\allowbreak{}1 已含分片、批次、治理项、审计与统计快照，四类成果为泛化；缺可编辑源工程 & 吴昌骏、雷俊杰 \arraybackslash \\
+\hline
+流程状态与异常 & 采集图含准入拒绝、重试、停止、人工重开与索引失败；认领图含 \texttt{pending\_\allowbreak{}conditions}、\texttt{expired}、驳回与绑定失败；检索图含无检索条件、无命中与 ES 不可用 & 吴昌骏、雷俊杰 \arraybackslash \\
+\hline
+本次机器检查 & 命令结果见任务卡与交接：文档门禁、差异检查、PDF 编译、PPT 渲染及结构检查 & 不替代业务评审 \arraybackslash \\
+\hline
+内容理解与定稿 & 结论由编制人张曹远臻、吴昌骏与审核人雷俊杰核对 & 吴昌骏、雷俊杰 \arraybackslash \\
+\hline
+\end{tabularx}
+\end{table}
+
+本次未运行业务测试，未生成覆盖率、性能结论或 AI 与人工代码审查对比。课程要求的至少三个核心模块行覆盖率不低于 80\%、至少三项真实人工修正案例及 CodeArts 智能体实践，应在相应阶段提供真实证据。
+
+\section*{4. 责任、数据与成果边界}
+\addcontentsline{toc}{section}{4. 责任、数据与成果边界}
 
 \begin{enumerate}
-\item 团队成员理解所引用 AI 生成内容的含义，能说明其依据与适用边界。
-\item AI 不参与、也不代替人做以下判断：新增或变更业务规则、算法取舍与阈值口径、数据口径、权限与合规判断、提交内容定稿。
-\item 合规红线：不采集收费数据库；不绕过验证码与登录；不采集个人隐私；密钥使用环境变量，仓库内不出现真实凭证。
-\item 人工自检不替代人工评审与课程验收；本阶段结论均为过程性结论。
+\item 业务规则、算法阈值、统计口径、权限与合规决定由相应负责人作出。未确认项以反斜杠占位，不由 AI 用默认值补齐。
+\item 访谈、会议、课堂点评、互评、签字、冻结和交叉复核须有真实记录，本次不生成这些事件的完成证明。
+\item 不采集收费数据库，不绕过登录或验证码，不采集非授权隐私。数据源准入核查 robots\_\allowbreak{}allowed、license、rate\_\allowbreak{}limit，遵守仓库限速和并发要求。
+\item 本次仅处理项目材料与模板，未运行采集，未读取或输出真实凭证。密钥按约定使用 ASP\_\allowbreak{}* 环境变量。
+\item 提示词、AI 流水和效果评估各保存在 prompts/、AI 使用日志及评估流水。资产存在不等于已使用，机器评分不等于人工批准。
 \end{enumerate}
+
+\section*{5. 后续事项与提交条件}
+\addcontentsline{toc}{section}{5. 后续事项与提交条件}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{|>{\hsize=0.329296\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.670704\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{事项} & \textbf{责任与关闭条件} \arraybackslash \\
+\hline
+声明与 PPT & 编制人吴昌骏、非作者复核人雷俊杰；内容与图文已核对 \arraybackslash \\
+\hline
+建模与一致性 & 三张时序图已含异常分支并与报告 §4 对应；剩余项为业务类图可编辑源工程，由雷俊杰在原 CodeArts 工程导出后归档 \arraybackslash \\
+\hline
+双组过程证据 & A/B 冻结、差异表、讨论纪要与交叉复核由组长按协作规范组织，本次未形成综合稿 \arraybackslash \\
+\hline
+提交信息与 Word & 小组名称与提交日期已填写；PDF 由人工转 Word 后复查 \arraybackslash \\
+\hline
+后续工程证据 & CodeArts 实践、真实人工修正案例、测试与覆盖率按后续阶段实际情况补充 \arraybackslash \\
+\hline
+\end{tabularx}
+\end{table}
+
+本声明经编制人吴昌骏与非作者复核人雷俊杰核对确认；课程最终验收状态以教学平台记录为准。
 
 \end{document}

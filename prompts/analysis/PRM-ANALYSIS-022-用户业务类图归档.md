@@ -3,11 +3,11 @@ id: PRM-ANALYSIS-022
 category: analysis
 purpose: "归档用户已完成的业务类图 PNG 并更新需求建模入口"
 version: 1.0.0
-model: "Codex（精确模型标识未提供）"
-owner: TODO:待指派
+model: "GitHub Copilot（VS Code 内置 Agent）"
+owner: "吴昌骏"
 created: "2026-10-26"
 lastEvaluated: "2026-10-26"
-effectScore: 待人工评审
+effectScore: 4
 inputs: ["用户提供的业务类图 PNG", "AGENTS.md", "docs/01&02-需求调研&需求建模/02-需求建模/README.md"]
 outputs: ["业务类图 PNG 归档", "需求建模入口更新", "任务与交接记录"]
 relatedSpec: "无（仅归档用户绘图成果，不修改业务规则）"
@@ -17,12 +17,12 @@ notes: |
 taskId: "TASK-analysis-002"
 group: "A 组"
 stage: "需求分析"
-baseline: "TODO:待填"
+baseline: "group-a/requirements-analysis"
 ---
 
 # 用户业务类图归档
 
-> **版本** v1.0 | **日期** 2026-10-26 | **负责人** 雷俊杰 | **评审状态** 已通过
+> **版本** v1.0 | **日期** 2026-10-26 | **负责人** 吴昌骏 | **审核人** 雷俊杰 | **评审状态** 已通过
 
 ## 提示词正文
 

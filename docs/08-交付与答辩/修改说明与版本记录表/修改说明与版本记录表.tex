@@ -48,6 +48,7 @@
   keepspaces=true,breaklines=true,aboveskip=0.6em,belowskip=0.6em}
 
 \usepackage{graphicx}
+\usepackage{grffile}
 \usepackage{caption}
 \captionsetup{font={small},labelfont={bf}}
 \usepackage{tocloft}
@@ -88,8 +89,8 @@
 小组编号： & 第 17 组 \\
 小组名称： & 点击输入文字 \\
 指导教师： & 谭火彬 \\
-提交日期： & 2026 年 10 月 18 日 \\
-版　　本： & v1.3 \\
+提交日期： & 2026 年 10 月 27 日 \\
+版　　本： & v1.4 \\
 \end{tabular}
 \end{flushright}
 
@@ -132,6 +133,30 @@
 \end{tabularx}
 \end{table}
 
+% ========== 版本变更历史 ==========
+\section*{版本变更历史}
+\addcontentsline{toc}{section}{版本变更历史}
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|c|c|X|X|}
+\hline
+\textbf{版本} & \textbf{提交日期} & \textbf{主要编制人/审核人} & \textbf{版本说明} \\
+\hline
+v1.0 & 2026-10-13 & 吴昌骏 / 张曹远臻 & 需求建模阶段提交稿 \\
+\hline
+v1.1 & 2026-10-17 & 吴文轩 / 刘正阳 & 根据老师建议修改文档内容 \\
+\hline
+v1.2 & 2026-10-18 & 刘凯文 / 吴昌骏 & 优化文档格式与内容 \\
+\hline
+v1.3 & 2026-10-20 & 张曹远臻 / 雷俊杰 & 统一百万级成果口径，合并学者角色并落实教师反馈 \\
+\hline
+v2.0 & 2026-10-24 & 吴昌骏 / TODO:待指派 & 按组长确认补充获奖关联、成果署名关系与机构排名统计范围，新增创新候选 SRS-OPT-006～009 \\
+\hline
+v1.4 & 2026-10-27 & 吴昌骏 / 雷俊杰 & 新增需求分析阶段修订记录与受影响文档版本 \\
+\hline
+\end{tabularx}
+\end{table}
+
 \newpage
 % ========== 目录 ==========
 \tableofcontents
@@ -152,7 +177,7 @@
 
 \begin{table}[H]
 \centering
-\begin{tabularx}{\linewidth}{|>{\hsize=0.583291\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.842532\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.946073\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.628104\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.583291\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.842532\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.866638\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.707539\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
 \centering \textbf{版本} & \centering \textbf{提交日期} & \textbf{主要编制人/审核人} & \textbf{版本说明} \arraybackslash \\
 \hline
@@ -163,6 +188,8 @@
 \centering v1.2 & \centering 2026-\allowbreak{}10-\allowbreak{}18 & 刘凯文 / 吴昌骏 & 优化文档格式与内容 \arraybackslash \\
 \hline
 \centering v1.3 & \centering 2026-\allowbreak{}10-\allowbreak{}21 & 吴昌骏 & 统一版本口径为 v1.3，并按文档模板重排格式 \arraybackslash \\
+\hline
+\centering v1.4 & \centering 2026-\allowbreak{}10-\allowbreak{}27 & 吴昌骏 / 雷俊杰 & 新增表 C.4 需求分析（作业3）\allowbreak{}阶段修订记录，同步受影响文档版本 \arraybackslash \\
 \hline
 \end{tabularx}
 \end{table}
@@ -179,6 +206,8 @@
 \centering 2026-\allowbreak{}10-\allowbreak{}13 & \centering 吴昌骏 & 建立修改说明与版本记录表 \arraybackslash \\
 \hline
 \centering 2026-\allowbreak{}10-\allowbreak{}20 & \centering 雷俊杰 & 按用户确认完成 D.2 终稿打分材料一致性自查 \arraybackslash \\
+\hline
+\centering 2026-\allowbreak{}10-\allowbreak{}27 & \centering 吴昌骏 & 新增表 C.4，记录需求分析阶段的模型与文档修订；表 C.1 待课堂点评与互评后据实填写 \arraybackslash \\
 \hline
 \end{tabularx}
 \end{table}
@@ -283,6 +312,80 @@ AI 使用声明 & \centering v1.3 & \centering 已生效 & \texttt{docs/\allowbr
 修改说明与版本记录表 & \centering v1.3 & \centering 已生效 & \texttt{docs/\allowbreak{}08-\allowbreak{}交付与答辩/\allowbreak{}} \arraybackslash \\
 \hline
 提交材料自查清单 & \centering v1.3 & \centering 已生效 & \texttt{docs/\allowbreak{}01\&02-\allowbreak{}需求调研\&需求建模/\allowbreak{}提交材料/\allowbreak{}} \arraybackslash \\
+\hline
+\end{longtable}
+
+\section*{表 C.4 需求分析（作业3）阶段修订记录}
+\addcontentsline{toc}{section}{表 C.4 需求分析（作业3）阶段修订记录}
+
+本节记录 A 组需求分析阶段由团队内部核对与用户处理引起的模型与文档修订，来源为团队自查，\textbf{不代表教师或他组意见}；课堂点评与互评意见仍按表 C.1 在研讨课后填写。
+
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-14\tabcolsep-8\arrayrulewidth\relax}
+{\small
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.102273\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.102273\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.181818\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.147727\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.102273\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.147727\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.215909\tablecontentwidth}|}
+\hline
+\centering \textbf{序号} & \textbf{修改项} & \textbf{反馈来源} & \textbf{修改内容} & \centering \textbf{修改人} & \centering \textbf{修改日期} & \textbf{验证方式} \arraybackslash \\
+\hline
+\endfirsthead
+\multicolumn{7}{r}{\small（续表）}\\
+\hline
+\centering \textbf{序号} & \textbf{修改项} & \textbf{反馈来源} & \textbf{修改内容} & \centering \textbf{修改人} & \centering \textbf{修改日期} & \textbf{验证方式} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+\centering 1 & 核心业务类图覆盖范围 & 团队自查（对照对象清单 §2.3）\allowbreak{} & 补入采集分片、处理批次、数据治理项、审计记录、统计快照；删除来源记录与用户账号，来源追溯改由来源引用承载 & \centering 吴昌骏 & \centering 2026-\allowbreak{}10-\allowbreak{}27 & 图 3-\allowbreak{}1 与对象清单 20 类逐项对照；报告 §3.1/§3.4 \arraybackslash \\
+\hline
+\centering 2 & 成果类型建模 & 团队自查（对照清单 §6、R-\allowbreak{}07/R-\allowbreak{}08）\allowbreak{} & 四类成果改为泛化，特有属性由子类承载，不新增类型扩展块类 & \centering 吴昌骏 & \centering 2026-\allowbreak{}10-\allowbreak{}27 & 图 3-\allowbreak{}1 泛化箭头指向学术成果；报告 §3.3 \arraybackslash \\
+\hline
+\centering 3 & 获奖与审核关系 & 团队自查（对照 SRS R-\allowbreak{}24～R-\allowbreak{}26）\allowbreak{} & 补获奖者、获奖成果、获奖机构三条关联；审核记录改为 \texttt{1} — \texttt{1..*} & \centering 吴昌骏 & \centering 2026-\allowbreak{}10-\allowbreak{}27 & 报告 §3.2；检查清单 A-\allowbreak{}04/A-\allowbreak{}05 \arraybackslash \\
+\hline
+\centering 4 & 三张时序图异常分支 & 团队自查（对照 SPEC-\allowbreak{}COLL-\allowbreak{}001/002、SPEC-\allowbreak{}PORT-\allowbreak{}001、SPEC-\allowbreak{}SRCH-\allowbreak{}002）\allowbreak{} & 采集图补准入拒绝、重试、达上限失败、停止、人工重开、索引失败；认领图补 \texttt{pending\_\allowbreak{}conditions}、\texttt{expired}、重复申请、绑定失败；检索图补非法排序回退、分面缓存命中与未命中、ES 不可用 & \centering 吴昌骏 & \centering 2026-\allowbreak{}10-\allowbreak{}27 & 报告 §4.1～§4.3；检查清单 B-\allowbreak{}05/B-\allowbreak{}06 \arraybackslash \\
+\hline
+\centering 5 & 需求分析报告正文 & 团队自查（对照研讨要求 §二（二）\allowbreak{}1～4）\allowbreak{} & 补写 §1、§2、§4、§5、§7、§8；§3.4 差异项按用户处理关闭或登记为缺口 & \centering 吴昌骏 & \centering 2026-\allowbreak{}10-\allowbreak{}27 & \texttt{npm run check:\allowbreak{}docs} 0 问题；报告 §7 验证表 \arraybackslash \\
+\hline
+\centering 6 & 汇报 PPT & 用户提供模板与逐项修订 & 新建 10 页需求分析汇报（对象识别、类图、成果类型、三时序图、一致性、AI 使用、结论）\allowbreak{}，删除待修正说明与末页提交负责人字样 & \centering 吴昌骏 & \centering 2026-\allowbreak{}10-\allowbreak{}27 & PPT 结构、尺寸、字体与逐页渲染检查；汇报说明 §1 \arraybackslash \\
+\hline
+\centering 7 & AI 使用声明 & 团队自查（对照 AI 使用日志）\allowbreak{} & 补全需求分析阶段使用环节、生成内容、验证方式与责任边界，统一源文档与排版稿 & \centering 吴昌骏 & \centering 2026-\allowbreak{}10-\allowbreak{}27 & \texttt{xelatex} 两遍生成 9 页 PDF；AI 使用日志 LOG-\allowbreak{}20261027-\allowbreak{}006 \arraybackslash \\
+\hline
+\centering 8 & 提交材料自查 & 团队自查（对照附录 D）\allowbreak{} & 新建需求分析阶段自查清单，逐项记录状态与缺口 & \centering 吴昌骏 & \centering 2026-\allowbreak{}10-\allowbreak{}27 & 提交材料自查清单-需求分析 \arraybackslash \\
+\hline
+\end{longtable}
+}
+
+\section*{表 C.5 需求分析阶段受影响文档与当前版本}
+\addcontentsline{toc}{section}{表 C.5 需求分析阶段受影响文档与当前版本}
+
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-8\tabcolsep-5\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.229299\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.145823\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.179803\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.445076\tablecontentwidth}|}
+\hline
+\textbf{文档} & \centering \textbf{当前版本} & \textbf{状态} & \textbf{位置} \arraybackslash \\
+\hline
+\endfirsthead
+\multicolumn{4}{r}{\small（续表）}\\
+\hline
+\textbf{文档} & \centering \textbf{当前版本} & \textbf{状态} & \textbf{位置} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+A 组业务对象清单 & \centering v1.3 & 已归档 & \texttt{docs/\allowbreak{}03-\allowbreak{}需求分析/\allowbreak{}A组-\allowbreak{}业务对象清单.md} \arraybackslash \\
+\hline
+需求分析报告 & \centering v0.5 & Markdown 与 PDF 已生成 & \texttt{docs/\allowbreak{}03-\allowbreak{}需求分析/\allowbreak{}03-\allowbreak{}需求分析报告.md} \arraybackslash \\
+\hline
+需求分析一致性检查清单 & \centering v0.3 & 已填写结论 & \texttt{docs/\allowbreak{}03-\allowbreak{}需求分析/\allowbreak{}02-\allowbreak{}一致性检查清单.md} \arraybackslash \\
+\hline
+需求分析汇报 PPT & \centering v1.1 & 已归档 & \texttt{docs/\allowbreak{}03-\allowbreak{}需求分析/\allowbreak{}提交材料/\allowbreak{}} \arraybackslash \\
+\hline
+AI 使用声明 & \centering v1.5 & Markdown、LaTeX、PDF 已生成 & \texttt{docs/\allowbreak{}08-\allowbreak{}交付与答辩/\allowbreak{}AI使用声明/\allowbreak{}} \arraybackslash \\
+\hline
+修改说明与版本记录表 & \centering v1.4 & 本表 & \texttt{docs/\allowbreak{}08-\allowbreak{}交付与答辩/\allowbreak{}修改说明与版本记录表/\allowbreak{}} \arraybackslash \\
+\hline
+需求分析提交材料自查清单 & \centering v1.0 & 已填写结论 & \texttt{docs/\allowbreak{}03-\allowbreak{}需求分析/\allowbreak{}提交材料/\allowbreak{}提交材料自查清单-\allowbreak{}需求分析.md} \arraybackslash \\
 \hline
 \end{longtable}
 

@@ -4,10 +4,10 @@ category: analysis
 purpose: 建立需求分析阶段的共同基线、交付骨架、业务对象候选来源表模板与一致性检查清单
 version: 1.0.0
 model: DeepSeek V4.1 Flash
-owner: TODO:待指派
+owner: 吴昌骏
 created: 2026-10-21
-lastEvaluated: 待评估
-effectScore: 待评估
+lastEvaluated: 2026-10-27
+effectScore: 4
 inputs: [AGENTS.md, docs/09-协作规范/06-文档编写规范.md, docs/09-协作规范/07-AI-Agent使用规范.md, docs/09-协作规范/08-任务拆解与Agent交接.md, docs/00-课程要求/需求分析成果分组汇报研讨要求.md, SRS v1.3, 用户故事 v1.0, specs/README.md]
 outputs: [docs/03-需求分析/README.md, docs/03-需求分析/00-共同基线与输入索引.md, docs/03-需求分析/01-业务对象候选来源表.md, docs/03-需求分析/02-一致性检查清单.md, docs/03-需求分析/03-需求分析报告.md, docs/03-需求分析/figures/README.md, docs/03-需求分析/sources/README.md, docs/03-需求分析/提交材料/README.md, docs/10-过程记录/任务/TASK-analysis-001-需求分析阶段准备.md]
 relatedSpec: 无

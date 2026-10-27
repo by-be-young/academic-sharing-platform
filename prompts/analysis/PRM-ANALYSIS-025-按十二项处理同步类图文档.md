@@ -3,7 +3,7 @@ id: PRM-ANALYSIS-025
 category: analysis
 purpose: "依据用户对十二项类图问题的处理及更新 PNG 同步报告和相关文档"
 version: 1.0.0
-model: "Codex / GPT-6"
+model: "GitHub Copilot（VS Code 内置 Agent）"
 owner: 雷俊杰
 created: "2026-10-27"
 lastEvaluated: "2026-10-27"

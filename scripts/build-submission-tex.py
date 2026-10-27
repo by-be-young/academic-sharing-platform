@@ -387,6 +387,11 @@ def parse_blocks(md_lines):
             blocks.append(("rule", None))
             i += 1
             continue
+        image = re.fullmatch(r"!\[([^\]]*)\]\(([^)]+)\)", stripped)
+        if image:
+            blocks.append(("image", (image.group(1), image.group(2).strip())))
+            i += 1
+            continue
         para = []
         while i < len(md_lines):
             cur = md_lines[i].strip()
@@ -440,7 +445,24 @@ def convert_body(blocks):
             out.append(render_code(*payload))
         elif kind == "rule":
             out.append(r"\par\vspace{0.2em}\noindent\rule{\linewidth}{0.4pt}\par\vspace{0.2em}")
+        elif kind == "image":
+            out.append(render_image(*payload))
     return "\n\n".join(out)
+
+
+def render_image(alt, path):
+    """本地图片转为 figure 环境；中文文件名由 grffile 支持。"""
+    if re.match(r"https?:", path):
+        return inline("图：%s（外部图片：%s）" % (alt, path))
+    caption = r"\caption*{%s}" % inline(alt) if alt else ""
+    lines = [
+        r"\begin{figure}[htbp]",
+        r"\centering",
+        r"\includegraphics[width=0.95\linewidth]{%s}" % path,
+        caption,
+        r"\end{figure}",
+    ]
+    return "\n".join(line for line in lines if line)
 
 
 PREAMBLE = r"""% !TEX program = xelatex
@@ -493,6 +515,7 @@ PREAMBLE = r"""% !TEX program = xelatex
   keepspaces=true,breaklines=true,aboveskip=0.6em,belowskip=0.6em}
 
 \usepackage{graphicx}
+\usepackage{grffile}
 \usepackage{caption}
 \captionsetup{font={small},labelfont={bf}}
 \usepackage{tocloft}

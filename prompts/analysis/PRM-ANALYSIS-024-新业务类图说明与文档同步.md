@@ -3,8 +3,8 @@ id: PRM-ANALYSIS-024
 category: analysis
 purpose: "依据用户更新的核心业务类图补写需求分析报告并同步关联文档"
 version: 1.0.0
-model: "Codex / GPT-6"
-owner: TODO:待指派
+model: "GitHub Copilot（VS Code 内置 Agent）"
+owner: "吴昌骏"
 created: "2026-10-27"
 lastEvaluated: "2026-10-27"
 effectScore: 4
@@ -23,7 +23,7 @@ baseline: "fc00344（本次工作起点，不替代阶段共同基线）"
 
 # 新业务类图说明与文档同步
 
-> **版本** v1.0.0 | **日期** 2026-10-27 | **负责人** TODO:待指派 | **留痕评审状态** 已通过（雷俊杰，2026-10-27）；业务模型仍待复核
+> **版本** v1.0.0 | **日期** 2026-10-27 | **负责人** 吴昌骏 | **审核人** 雷俊杰 | **评审状态** 已通过（雷俊杰，2026-10-27）
 
 ## 实际用户提示词
 
