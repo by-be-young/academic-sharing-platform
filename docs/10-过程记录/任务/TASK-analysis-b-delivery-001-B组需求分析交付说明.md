@@ -29,7 +29,7 @@
 
 2026-10-26首次任务范围为文档草案和提示词准备。历次PPT与续办状态见§5及§7～§10；当前复核结论与后续事项以§11为准。
 
-前序说明草案提示词：[PRM-ANALYSIS-023](../../../prompts/analysis/PRM-ANALYSIS-023-B组需求分析交付说明整理.md)；模型复核与日志归集提示词：[PRM-ANALYSIS-025](../../../prompts/analysis/PRM-ANALYSIS-025-B组模型复核与AI日志归集.md)；WPS适配提示词：[PRM-ANALYSIS-024](../../../prompts/analysis/PRM-ANALYSIS-024-B组需求分析汇报PPT生成.md)（未执行）；本轮PPT制作：[PRM-ANALYSIS-026](../../../prompts/analysis/PRM-ANALYSIS-026-B组需求分析汇报PPT制作.md)。
+前序说明草案提示词：[PRM-ANALYSIS-023](../../../prompts/analysis/PRM-ANALYSIS-028-B组需求分析交付说明整理.md)；模型复核与日志归集提示词：[PRM-ANALYSIS-025](../../../prompts/analysis/PRM-ANALYSIS-025-B组模型复核与AI日志归集.md)；WPS适配提示词：[PRM-ANALYSIS-024](../../../prompts/analysis/PRM-ANALYSIS-024-B组需求分析汇报PPT生成.md)（未执行）；本轮PPT制作：[PRM-ANALYSIS-026](../../../prompts/analysis/PRM-ANALYSIS-026-B组需求分析汇报PPT制作.md)。
 
 ## 3. 执行与验证
 

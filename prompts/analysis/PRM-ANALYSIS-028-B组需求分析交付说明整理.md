@@ -1,5 +1,5 @@
 ---
-id: PRM-ANALYSIS-023
+id: PRM-ANALYSIS-028
 category: analysis
 purpose: 整理B组需求分析修改说明与AI声明并编写尚未执行的PPT提示词
 version: 1.0.0

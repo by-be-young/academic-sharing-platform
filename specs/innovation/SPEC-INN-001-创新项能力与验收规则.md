@@ -2,7 +2,7 @@
 
 > **版本** v0.1　|　**日期** 2026-10-24　|　**负责人** TODO:待指派　|　**评审状态** 草稿（未生效，`TODO:待评审`）
 > **上游依据**：[SRS](../../docs/01&02-需求调研&需求建模/02-需求建模/提交材料/软件需求规格说明书（SRS）/软件需求规格说明书-SRS.md) SRS-INN-001、SRS-OPT-001～009、§3.11、§4.1 UC-08～UC-16；任务书 一·（四）、四·（二）2；[架构设计 §6.2/§7.2/§10.4](../../docs/01-项目框架与架构设计.md)；根 [AGENTS](../../AGENTS.md) §4
-> **下游文档**：[specs/README.md](../README.md) 规范清单；[A 组业务对象清单](../../docs/03-需求分析/A组-业务对象清单.md) §5.3/§5.4（OBJ-23～25、VO-05～10）；复用规范：[SPEC-STAT-001](../stats/SPEC-STAT-001-统计指标口径与共现网络.md)、[SPEC-PORT-001](../portal/SPEC-PORT-001-门户认领与审核流程.md)、[SPEC-SRCH-001](../search/SPEC-SRCH-001-ES索引映射与分词策略.md)、[SPEC-SRCH-002](../search/SPEC-SRCH-002-检索排序与分面规则.md)
+> **下游文档**：[specs/README.md](../README.md) 规范清单；复用规范：[SPEC-STAT-001](../stats/SPEC-STAT-001-统计指标口径与共现网络.md)、[SPEC-PORT-001](../portal/SPEC-PORT-001-门户认领与审核流程.md)、[SPEC-SRCH-001](../search/SPEC-SRCH-001-ES索引映射与分词策略.md)、[SPEC-SRCH-002](../search/SPEC-SRCH-002-检索排序与分面规则.md)。创新项对应的分析对象由 A/B 各自在组阶段分支维护，冻结并整合后再回填引用。
 
 | 项 | 内容 |
 | --- | --- |
