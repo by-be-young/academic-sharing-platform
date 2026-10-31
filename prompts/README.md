@@ -89,8 +89,8 @@ notes: 已知失效模式与规避方式（首次评估后必填）
 | [`PRM-ANALYSIS-029`](./analysis/PRM-ANALYSIS-029-按课堂反馈强化业务对象与关键属性.md) | 按课堂反馈强化业务对象与关键属性、成果个性化信息、时序图业务对象使用，并补齐五处口径 | 1.0.0 | TODO:待评估 | TODO:待复核 | 吴昌骏 / TODO:待复核 |
 | [`PRM-ANALYSIS-030`](./analysis/PRM-ANALYSIS-030-按用户确认关闭待定口径并重出类图.md) | 按用户四项确认关闭待定口径，并按文档重出核心业务类图 | 1.0.0 | TODO:待评估 | TODO:待复核 | 吴昌骏 / TODO:待复核 |
 | [`PRM-ANALYSIS-031`](./analysis/PRM-ANALYSIS-031-按用户确认口径同步SPEC.md) | 把四项确认口径同步进六个相关 SPEC 并更新规范索引状态 | 1.0.0 | TODO:待评估 | TODO:待复核 | 吴昌骏 / TODO:待复核 |
-| [`PRM-ANALYSIS-032`](./analysis/PRM-ANALYSIS-032-CD09业务对象交互视图补齐.md) | 补齐 CD-09 业务对象交互视图并核对原流程追溯 | 1.0.0 | 4/5（本地视图方式已确认） | 用户已确认采用 | TODO:暂不填写 |
-| [`PRM-ANALYSIS-033`](./analysis/PRM-ANALYSIS-033-SRS未决项关闭方案.md) | 准备九项 SRS 残留决策关闭方案，确认后同步 | 1.0.0 | 4/5（九项 A 已确认） | 用户已确认采用 | TODO:暂不填写 |
+| [`PRM-ANALYSIS-032`](./analysis/PRM-ANALYSIS-032-CD09业务对象交互视图补齐.md) | 补齐 CD-09 业务对象交互视图并核对原流程追溯 | 1.0.0 | 4/5（本地视图方式已确认） | 用户已确认采用 | 张曹远臻 |
+| [`PRM-ANALYSIS-033`](./analysis/PRM-ANALYSIS-033-SRS未决项关闭方案.md) | 准备九项 SRS 残留决策关闭方案，确认后同步 | 1.0.0 | 4/5（九项 A 已确认） | 用户已确认采用 | 张曹远臻 |
 | [`PRM-CODEGEN-001`](./codegen/PRM-CODEGEN-001-依据SPEC生成服务骨架.md) | 依据 SPEC 生成 Java 服务分层骨架 | 1.0.0 | **4 / 5**（初步验收通过） | 未统计 | 吴昌骏、林绍宁 |
 | [`PRM-CODEGEN-002`](./codegen/PRM-CODEGEN-002-数据字段映射与实体转换.md) | 表 / ES 字段 ↔ 实体 / DTO 映射 | 1.0.0 | **4 / 5**（初步验收通过） | 未统计 | 吴昌骏、林绍宁 |
 | [`PRM-CODEGEN-003`](./codegen/PRM-CODEGEN-003-前端页面与设计令牌.md) | 前端页面、组件与设计令牌 | 1.0.0 | **3 / 5**（初步验收通过） | 11 处 | 吴昌骏、林绍宁 |

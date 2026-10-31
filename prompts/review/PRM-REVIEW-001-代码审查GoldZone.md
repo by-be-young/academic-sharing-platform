@@ -4,7 +4,7 @@ category: review
 purpose: "对一份 PR / 一次改动做代码审查，只覆盖 AI 的能力区（Gold Zone），不触碰业务与合规判断"
 version: "1.0.0"
 model: "不适用（尚未使用，执行时登记实际模型）"
-owner: 待指派
+owner: 张曹远臻
 created: "2026-09-30"
 lastEvaluated: "2026-10-13"
 effectScore: 4

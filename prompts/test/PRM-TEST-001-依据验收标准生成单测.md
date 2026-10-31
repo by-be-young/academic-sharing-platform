@@ -4,7 +4,7 @@ category: test
 purpose: "依据 SPEC 的验收标准生成单元测试，要求\"先能失败\"再谈通过"
 version: "1.0.0"
 model: "不适用（尚未使用，执行时登记实际模型）"
-owner: 待指派
+owner: 张曹远臻
 created: "2026-09-30"
 lastEvaluated: "2026-10-13"
 effectScore: 4

@@ -4,7 +4,7 @@ category: analysis
 purpose: "从问卷结果截图整理逐题统计结果（词云题保留词云）并撰写简要需求调研报告"
 version: "1.0.0"
 model: "deepseek-flash（DeepSeek Harness Web GUI）"
-owner: 待指派
+owner: 张曹远臻
 created: "2026-10-11"
 lastEvaluated: "2026-10-13"
 effectScore: 3

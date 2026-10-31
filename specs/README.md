@@ -24,19 +24,19 @@
 | --- | --- | --- | --- | --- | --- |
 | SPEC-ETL-001 | [数据清洗与字段归一规则](./etl/SPEC-ETL-001-数据清洗与字段归一规则.md) | etl | **已生效 v0.2**（v0.1 已评审；v0.2 新增 R11 可能需要字段保留与空值语义待评审） | `data-plane/etl/clean` | `tests/unit/etl/test_clean.py` |
 | SPEC-ETL-002 | [去重与学者消歧算法](./etl/SPEC-ETL-002-去重与学者消歧算法.md) | etl | **已生效 v0.2**（v0.1 已评审；v0.2 新增 §2.2 F 未认领学者档案待评审） | `data-plane/etl/dedup`, `disambig` | `tests/unit/etl/test_dedup.py` |
-| SPEC-ETL-003 | 增量更新与变更检测 | etl | **待编写**（`TODO:待指派`） | `data-plane/etl` | `tests/unit/etl/test_incremental.py` |
+| SPEC-ETL-003 | 增量更新与变更检测 | etl | **待编写**（张曹远臻） | `data-plane/etl` | `tests/unit/etl/test_incremental.py` |
 | SPEC-COLL-001 | [数据源接入与合规准入](./collector/SPEC-COLL-001-数据源接入与合规准入.md) | collector | v0.2（v0.1 已生效；本轮 §2.6 需求同步待独立评审） | `data-plane/collector/sources` | `tests/unit/collector/test_source_registry.py` |
 | SPEC-COLL-002 | [采集任务状态机与限速重试](./collector/SPEC-COLL-002-采集任务状态机与限速重试.md) | collector | v0.2（v0.1 已生效；本轮 §2.6 需求同步待独立评审） | `data-plane/collector/scheduler` | `tests/unit/collector/test_state_machine.py` |
 | SPEC-SRCH-001 | [ES 索引映射与分词策略](./search/SPEC-SRCH-001-ES索引映射与分词策略.md) | search | 草稿 v0.3 待评审（未生效；已同步 SRS v2.2 的回滚、主标签与时间线需求） | `data-plane/etl/index` | 契约测试（Mapping/模板） |
 | SPEC-SRCH-002 | [检索排序与分面规则](./search/SPEC-SRCH-002-检索排序与分面规则.md) | search | v0.3（v0.1 已生效；v0.2 条款与本轮 §2.6 需求同步待独立评审） | `services/search-service` | `tests/unit/search/test_rank.py` |
 | SPEC-PORT-001 | [门户认领与审核流程](./portal/SPEC-PORT-001-门户认领与审核流程.md) | portal | v0.4（v0.1 已生效；v0.2/v0.3 条款与本轮 §2.6 需求同步待独立评审；门户展示/维护细节仍待追加） | `services/scholar-service` | `tests/unit/scholar/test_claim.py` |
 | SPEC-STAT-001 | [统计指标口径与共现网络](./stats/SPEC-STAT-001-统计指标口径与共现网络.md) | stats | 草稿 v0.5 待评审（未生效；已同步 SRS v2.2 的质量、网络/热点与访问边界需求） | `data-plane/analytics` | `tests/unit/stats/test_metrics.py` |
-| SPEC-SEC-001 | 认证鉴权与权限模型 | security | **待编写**（`TODO:待指派`） | `services/auth-service`, `services/gateway` | 集成测试 |
+| SPEC-SEC-001 | 认证鉴权与权限模型 | security | **待编写**（张曹远臻） | `services/auth-service`, `services/gateway` | 集成测试 |
 | SPEC-INN-001 | [创新项能力与验收规则](./innovation/SPEC-INN-001-创新项能力与验收规则.md) | innovation | 草稿 v0.2 待评审（未生效；九项方法与验收需求已在 SRS v2.2 确认） | `services/**`、`data-plane/analytics`（规划） | `tests/unit/innovation/**`（规划） |
 
 ## 待编写规范清单（2026-10-21 核对）
 
-下列条目仍为**待编写**，目录或文件尚未建立；责任岗位待组长指派，Agent 不代填姓名。
+下列条目仍为**待编写**，目录或文件尚未建立；相关未指派条目的负责人为张曹远臻。
 需求分析阶段只能引用 6 项已生效 SPEC；待编写项不得写入类图、时序图的“已确认规则”栏。
 
 | 编号 | 名称 | 所属域 | 当前可引用性 | 阻塞来源 | 关闭条件 |
@@ -61,14 +61,14 @@ SPEC-ETL-001/002、SPEC-SRCH-002 已 **v0.1 生效**（组长终审；SRCH-002 �
 | --- | --- | --- | --- | --- | --- |
 | SPEC-ETL-001 | v0.2（v0.1 已生效；v0.2 待评审） | `data-plane/etl/clean/**`（规划，未实现） | `tests/unit/etl/test_clean.py`（规划，未实现） | 待测（未实现） | 2026-10-13 终审通过；2026-10-29 追加 R11（待评审） |
 | SPEC-ETL-002 | v0.2（v0.1 已生效；v0.2 待评审） | `data-plane/etl/dedup/**`、`data-plane/etl/disambig/**`（规划，未实现） | `tests/unit/etl/test_dedup.py`（规划，未实现） | 待测（未实现） | 2026-10-13 终审通过；2026-10-29 追加 §2.2 F（待评审） |
-| SPEC-ETL-003 | 待编写（`TODO:待指派`） | `data-plane/etl/**`（规划，未实现） | `tests/unit/etl/test_incremental.py`（规划，未实现） | 待测 | 未校验 |
+| SPEC-ETL-003 | 待编写（张曹远臻） | `data-plane/etl/**`（规划，未实现） | `tests/unit/etl/test_incremental.py`（规划，未实现） | 待测 | 未校验 |
 | SPEC-SRCH-001 | 草稿 v0.3 待评审（未生效；已同步 SRS v2.2 的回滚、主标签与时间线需求） | `data-plane/etl/index/**`（规划，未实现） | 契约测试（规划） | 待测 | 2026-10-31 同步 SRS v2.2 已确认需求；新增版本待独立评审 |
 | SPEC-SRCH-002 | v0.3（v0.1 已生效；v0.2 条款与本轮 §2.6 需求同步待独立评审） | `services/search-service/**`（规划，未实现） | `tests/unit/search/test_rank.py`（规划，未实现） | 待测（未实现） | 2026-10-31 同步 SRS v2.2 已确认需求；新增版本待独立评审 |
 | SPEC-COLL-001 | v0.2（v0.1 已生效；本轮 §2.6 需求同步待独立评审） | `data-plane/collector/sources/**`（规划，未实现） | `tests/unit/collector/test_source_registry.py`（规划，未实现） | 待测（未实现） | 2026-10-31 同步 SRS v2.2 已确认需求；新增版本待独立评审 |
 | SPEC-COLL-002 | v0.2（v0.1 已生效；本轮 §2.6 需求同步待独立评审） | `data-plane/collector/scheduler/**`（规划，未实现） | `tests/unit/collector/test_state_machine.py`（规划，未实现） | 待测（未实现） | 2026-10-31 同步 SRS v2.2 已确认需求；新增版本待独立评审 |
 | SPEC-PORT-001 | v0.4（v0.1 已生效；v0.2/v0.3 条款与本轮 §2.6 需求同步待独立评审；门户展示/维护细节仍待追加） | `services/scholar-service/**`（规划，未实现） | `tests/unit/scholar/test_claim.py`（规划，未实现） | 待测（未实现） | 2026-10-31 同步 SRS v2.2 已确认需求；新增版本待独立评审 |
 | SPEC-STAT-001 | 草稿 v0.5 待评审（未生效；已同步 SRS v2.2 的质量、网络/热点与访问边界需求） | `data-plane/analytics/**`（规划） | `tests/unit/stats/test_metrics.py`（规划） | 待测 | 2026-10-31 同步 SRS v2.2 已确认需求；新增版本待独立评审 |
-| SPEC-SEC-001 | 待编写（`TODO:待指派`） | `services/auth-service/**`、`services/gateway/**`（规划，未实现） | 集成测试（规划） | 待测 | 未校验 |
+| SPEC-SEC-001 | 待编写（张曹远臻） | `services/auth-service/**`、`services/gateway/**`（规划，未实现） | 集成测试（规划） | 待测 | 未校验 |
 | SPEC-INN-001 | 草稿 v0.2 待评审（未生效；九项方法与验收需求已在 SRS v2.2 确认） | `services/**`、`data-plane/analytics/**`（规划，未实现） | `tests/unit/innovation/**`（规划） | 待测 | 2026-10-31 同步 SRS v2.2 已确认需求；新增版本待独立评审 |
 
 ## 评审规则
@@ -79,4 +79,4 @@ SPEC-ETL-001/002、SPEC-SRCH-002 已 **v0.1 生效**（组长终审；SRCH-002 �
 
 ## 2026-10-31 SRS 需求关闭同步
 
-SRS v2.2 的 TBD-01～13 需求决策全部关闭；残留九项采用 A 的决定由本会话用户明确给出，姓名按指令暂不填写。STAT-001 v0.5、INN-001 v0.2、SRCH-001 v0.3 为同步后的草稿；PORT-001 v0.4、SRCH-002 v0.3、COLL-001/002 v0.2 仅追加 SRS 已确认需求引用，新增版本待独立评审，旧生效范围保留。ETL-003/SEC-001 与业务契约仍待编写；这些设计/执行任务不再冒充 SRS 业务口径未决定，也不因 SRS 关闭而宣称已实现或已验收。
+SRS v2.2 的 TBD-01～13 需求决策全部关闭；残留九项采用 A 的决定由本会话用户明确给出。STAT-001 v0.5、INN-001 v0.2、SRCH-001 v0.3 为同步后的草稿；PORT-001 v0.4、SRCH-002 v0.3、COLL-001/002 v0.2 仅追加 SRS 已确认需求引用，新增版本待独立评审，旧生效范围保留。ETL-003/SEC-001 与业务契约仍待编写；这些设计/执行任务不再冒充 SRS 业务口径未决定，也不因 SRS 关闭而宣称已实现或已验收。

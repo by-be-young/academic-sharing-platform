@@ -4,7 +4,7 @@ category: codegen
 purpose: "建立仅提供 ping 的 Java 后端启动工程"
 version: "1.0.0"
 model: "未提供精确模型标识"
-owner: 待指派
+owner: 张曹远臻
 created: "2026-10-11"
 lastEvaluated: "2026-10-13"
 effectScore: 5

@@ -4,7 +4,7 @@ category: analysis
 purpose: 按《研讨要求》逐条核对作业1/作业2 交付物，修正文档间事实性不一致并按 SPEC 裁决同步需求模型文本
 version: 1.0.0
 model: 未提供精确模型标识（Copilot CLI 会话，强推理模型）
-owner: 【未知】
+owner: 张曹远臻
 created: 2026-10-13
 lastEvaluated: 2026-10-13
 effectScore: 待人工评审

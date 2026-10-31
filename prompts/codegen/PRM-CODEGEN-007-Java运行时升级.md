@@ -4,7 +4,7 @@ category: codegen
 purpose: 将 Java 服务运行时升级到指定的最新 LTS 版本并同步构建、容器与文档入口
 version: 1.0.0
 model: Copilot SDK in VS Code / 未提供精确模型标识
-owner: 待指派
+owner: 张曹远臻
 created: 2026-10-13
 lastEvaluated: 2026-10-13
 effectScore: 待人工评审
