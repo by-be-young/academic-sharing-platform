@@ -55,6 +55,9 @@ xelatex -interaction=nonstopmode "核心模块开发规范（SPEC）.tex"
 脚本只依赖 Python 3 标准库；编译需 `xelatex`（MiKTeX/TeX Live，含 `ctex`）。长表在 MiKTeX 下会
 打印可忽略的 `Infinite glue shrinkage` 提示，判读时以错误级别与页数、内容完整性为准。
 
+图片同时限制版心宽度和正文高度并保持比例；版本历史及内容密集的短表允许跨页，续页重复表头。
+表格保持正文同字号，长哈希和路径可断行。生成后仍须两遍编译并检查 PDF 页面，不以退出码代替版面检查。
+
 旧脚本维护注意：正文分页符与目录域以 raw OpenXML 注入，输入方言必须支持
 `raw_attribute`（用 `gfm+raw_attribute`，`gfm` 不含该扩展，会把这段 XML 当普通文本写进 docx）；
 相对图片需显式 `--resource-path` 指向源目录，否则不会被嵌入文档。

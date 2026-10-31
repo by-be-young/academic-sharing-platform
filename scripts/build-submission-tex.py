@@ -107,6 +107,9 @@ def inline(text):
 
     def restore(match):
         code = escape_latex(codes[int(match.group(1))])
+        code = re.sub(r"[0-9a-f]{16,}|[0-9]{12,}",
+                      lambda m: r"\allowbreak{}".join(m.group(0)[i:i + 8]
+                                                    for i in range(0, len(m.group(0)), 8)), code)
         # 长路径/标识符在窄列中允许断行，避免溢出单元格
         code = code.replace("/", "/\\allowbreak{}")
         for raw in ("(", ",", ")", ">", "=", ":", "-"):
@@ -144,7 +147,8 @@ def render_table(rows):
     def token_width(text):
         # 不可断处：连续 ASCII 词（含连字符的编号）；中英文混排时中文按字折行
         runs = re.findall(r"[A-Za-z0-9\-.]+", re.sub(r"[`*]", "", text))
-        return max([unit_width(r) for r in runs] + [0])
+        # 哈希与长数字已有显式断行；不让它们挤占其他中文说明列。
+        return max([min(unit_width(r), 12) for r in runs] + [0])
 
     cells = [[header[c]] + [r[c] for r in body if c < len(r)] for c in range(ncols)]
     # 每列至少放得下最长不可断词，且不窄于 4 个汉字
@@ -178,6 +182,7 @@ def render_table(rows):
         # 长标识符（如 SPEC-COLL-001）在窄列中允许在连字符处断行
         content = re.sub(r"(?<=[A-Za-z0-9])-(?=[A-Za-z0-9])", r"-\\allowbreak{}", content)
         content = content.replace("）", "）\\allowbreak{}")
+        content = content.replace("/", r"/\allowbreak{}").replace("：", r"：\allowbreak{}")
         if bold:
             content = r"\textbf{" + content + "}"
         prefix = r"\centering " if centered[col] else ""
@@ -185,9 +190,9 @@ def render_table(rows):
 
     head = " & ".join(cell(header[c], c, bold=True) for c in range(ncols)) + r" \arraybackslash \\"
     lines = []
-    # 列数较多的表内容密集，整表降一号字体，避免窄列反复折行
-    compact = ncols >= 5
-    if len(body) >= 6:
+    # 表格与正文同字号；少量但内容很长的行也用 longtable，避免整表越页。
+    compact = False
+    if len(body) >= 6 or sum(display_width(c) for row in body for c in row) > 900:
         widths = "|".join(
             r">{\raggedright\arraybackslash}p{%.6f\tablecontentwidth}" % f for f in fractions
         )
@@ -466,7 +471,7 @@ def render_image(alt, path):
     lines = [
         r"\begin{figure}[htbp]",
         r"\centering",
-        r"\includegraphics[width=0.95\linewidth]{%s}" % path,
+        r"\includegraphics[width=0.95\linewidth,height=0.80\textheight,keepaspectratio]{%s}" % path,
         caption,
         r"\end{figure}",
     ]
@@ -592,15 +597,18 @@ PREAMBLE = r"""% !TEX program = xelatex
 % ========== 版本变更历史 ==========
 \section*{版本变更历史}
 \addcontentsline{toc}{section}{版本变更历史}
-\begin{table}[H]
-\centering
-\begin{tabularx}{\textwidth}{|c|c|X|X|}
+\begin{longtable}{|p{0.08\linewidth}|p{0.15\linewidth}|p{0.23\linewidth}|p{0.43\linewidth}|}
 \hline
 \textbf{版本} & \textbf{提交日期} & \textbf{主要编制人/审核人} & \textbf{版本说明} \\
 \hline
+\endfirsthead
+\multicolumn{4}{r}{（续表）}\\
+\hline
+\textbf{版本} & \textbf{提交日期} & \textbf{主要编制人/审核人} & \textbf{版本说明} \\
+\hline
+\endhead
 @@VERSION_ROWS@@
-\end{tabularx}
-\end{table}
+\end{longtable}
 
 \newpage
 % ========== 目录 ==========
