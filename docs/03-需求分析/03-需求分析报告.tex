@@ -1,0 +1,666 @@
+% !TEX program = xelatex
+% ============================================================
+%  需求分析报告（由 scripts/build-submission-tex.py 依据 Markdown 生成）
+%  源文件：docs/03-需求分析/03-需求分析报告.md
+% ============================================================
+\documentclass[12pt,a4paper]{ctexart}
+
+\usepackage[top=2.5cm,bottom=2.5cm,left=2.8cm,right=2.8cm]{geometry}
+
+\usepackage{setspace}
+\onehalfspacing
+\setlength{\parskip}{0.3em}
+\setlength{\parindent}{2em}
+\setlength{\emergencystretch}{2em}\exhyphenpenalty=10000
+
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{15pt}
+\fancyhead[L]{\normalsize 软件系统分析与设计}
+\fancyhead[R]{\normalsize 需求分析报告}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\usepackage{titlesec}
+% 标题编号沿用 Markdown 原文，故不显示 LaTeX 自动编号
+\setcounter{secnumdepth}{-1}
+\titleformat{\section}{\centering\bfseries\Large\heiti}{}{0em}{}
+\titleformat{\subsection}{\bfseries\large\heiti}{}{0em}{}
+\titleformat{\subsubsection}{\bfseries\normalsize\heiti}{}{0em}{}
+\titlespacing{\section}{0pt}{1.5ex plus 1ex minus .2ex}{1.5ex plus .2ex}
+\titlespacing{\subsection}{0pt}{1.2ex plus 1ex minus .2ex}{1ex plus .2ex}
+
+\usepackage{etoolbox}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{listings}
+\setlist{nosep,leftmargin=2em}
+\renewcommand{\arraystretch}{1.3}
+\setlength{\tabcolsep}{4pt}
+\AtBeginEnvironment{table}{\normalsize}
+\lstset{basicstyle=\ttfamily\small,frame=none,columns=fullflexible,
+  keepspaces=true,breaklines=true,aboveskip=0.6em,belowskip=0.6em}
+
+\usepackage{graphicx}
+\usepackage{caption}
+\captionsetup{font={small},labelfont={bf}}
+\usepackage{tocloft}
+\renewcommand{\cftsecfont}{\bfseries}
+\renewcommand{\cftsecpagefont}{\bfseries}
+\setlength{\cftparskip}{2pt}
+\setcounter{tocdepth}{2}
+
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+\usepackage{amssymb}
+
+% 表格内容宽度不含列间留白与边框，避免固定列宽越过页边距
+\newlength{\tablecontentwidth}
+
+\AtBeginEnvironment{tabularx}{\xeCJKsetup{PunctStyle=plain}}
+\AtBeginEnvironment{longtable}{\xeCJKsetup{PunctStyle=plain}}
+
+\begin{document}
+\sloppy
+
+% ========== 封面 ==========
+\begin{titlepage}
+\thispagestyle{empty}
+\vspace*{2cm}
+\begin{center}
+{\heiti\zihao{1} 软件系统分析与设计\par}
+\vspace{0.8cm}
+{\heiti\zihao{2} 课程作业\par}
+\vspace{2cm}
+{\bfseries\zihao{2} 学术成果分享平台——格物志\par}
+\vspace{0.5cm}
+{\bfseries\zihao{2} 需求分析报告（已评审）\par}
+\vspace{2cm}
+
+\begin{flushright}\zihao{3}
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{ll}
+课程名称： & 软件系统分析与设计 \\
+小组编号： & TODO:待确认 \\
+小组名称： & TODO:待确认 \\
+指导教师： & TODO:待确认 \\
+提交日期： & 2026 年 11 月 2 日 \\
+版　　本： & v0.5 \\
+\end{tabular}
+\end{flushright}
+
+\vfill
+\begin{center}\zihao{4}
+二〇二六年十一月
+\end{center}
+\end{center}
+\end{titlepage}
+
+% ========== 项目组成员 ==========
+\section*{项目组成员}
+\addcontentsline{toc}{section}{项目组成员}
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{|>{\hsize=0.540541\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.476821\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=2.567568\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.405405\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{学号} & \textbf{姓名} & \textbf{主要承担工作} & \textbf{作业占比} \\
+\hline
+243\allowbreak{}713\allowbreak{}79 & 吴昌骏 & 组长/总负责人；任务卡与基线、冻结清单、综合稿整合、对外交、业务对象清单主笔、报告统稿 & TODO:待确认 \\
+\hline
+243\allowbreak{}731\allowbreak{}50 & 雷俊杰 & 核心业务类图（源文件与导出图）、修改说明表 & TODO:待确认 \\
+\hline
+243\allowbreak{}731\allowbreak{}46 & 林绍宁 & 采集入库、检索请求时序图 & TODO:待确认 \\
+\hline
+243\allowbreak{}710\allowbreak{}78 & 张曹远臻 & 认领审核时序图、PPT、AI使用声明 & TODO:待确认 \\
+\hline
+223\allowbreak{}762\allowbreak{}04 & 王立斌 & 门户认领审核、检索请求处理时序图；互评吴文轩 & TODO:待确认 \\
+\hline
+243\allowbreak{}731\allowbreak{}92 & 吕海齐 & 组长；统筹、报告统稿、对外提交、互评组织；互评刘凯文 & TODO:待确认 \\
+\hline
+243\allowbreak{}713\allowbreak{}55 & 邹恒洲 & PPT、AI声明、修改说明；互评刘正阳 & TODO:待确认 \\
+\hline
+243\allowbreak{}735\allowbreak{}26 & 吴文轩 & 数据采集入库时序图；互评王立斌 & TODO:待确认 \\
+\hline
+243\allowbreak{}713\allowbreak{}80 & 刘凯文 & 业务对象清单、追溯表；互评吕海齐 & TODO:待确认 \\
+\hline
+243\allowbreak{}733\allowbreak{}43 & 刘正阳 & 核心业务类图；互评邹恒洲 & TODO:待确认 \\
+\hline
+\end{tabularx}
+\end{table}
+
+\newpage
+\section*{版本变更历史}
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{|>{\hsize=0.583291\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.842532\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.898869\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.675308\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\centering \textbf{版本} & \centering \textbf{提交日期} & \textbf{主要编制人/审核人} & \textbf{版本说明} \arraybackslash \\
+\hline
+\centering v0.1 & \centering 2026-\allowbreak{}10-\allowbreak{}21 & 吴昌骏 / 吕海齐 & 建立报告骨架，未填写分析结论 \arraybackslash \\
+\hline
+\centering v0.2 & \centering 2026-\allowbreak{}10-\allowbreak{}24 & 吴昌骏 / 吕海齐 & 上游依据同步 SRS v2.0；报告正文仍待填写 \arraybackslash \\
+\hline
+\centering v0.3 & \centering 2026-\allowbreak{}10-\allowbreak{}27 & 刘正阳 / 邹恒洲 & 填写 §3 核心业务类图说明（类与职责、关系多重性、继承/组合论证）\allowbreak{}；上游依据同步 SRS v2.1 \arraybackslash \\
+\hline
+\centering v0.4 & \centering 2026-\allowbreak{}10-\allowbreak{}30 & Codex（AI 辅助修订）\allowbreak{}/ 吕海齐 & 补 §1/§2/§4～§8 与 SRS v2.1；已评审 \arraybackslash \\
+\hline
+\centering v0.5 & \centering 2026-\allowbreak{}11-\allowbreak{}02 & Codex（AI 辅助修订）\allowbreak{}/ 刘凯文（指定）\allowbreak{} & 同步阶段职责和两人互评名单；本次修订已通过（吕海齐，2026-\allowbreak{}11-\allowbreak{}02用户确认）\allowbreak{} \arraybackslash \\
+\hline
+\end{tabularx}
+\end{table}
+\newpage
+% ========== 目录 ==========
+\tableofcontents
+\newpage
+
+% ============================================================
+%  正文（由 Markdown 生成，勿手改；改 Markdown 后重新运行脚本）
+% ============================================================
+
+\begin{quote}
+\small\sloppy
+\textbf{上游依据}：SRS v2.1；共同基线与输入索引；已生效 SPEC 6 份；需求分析成果分组汇报研讨要求。\par
+\textbf{下游文档}：课堂展示 PPT、课程提交包、02-一致性检查清单.md。\par
+\end{quote}
+
+\section*{修订记录}
+\addcontentsline{toc}{section}{修订记录}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{|>{\hsize=0.618741\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.511214\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.870045\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\centering \textbf{日期} & \textbf{修改人} & \textbf{说明} \arraybackslash \\
+\hline
+\centering 2026-\allowbreak{}10-\allowbreak{}21 & 吴昌骏 & 建立骨架 \arraybackslash \\
+\hline
+\centering 2026-\allowbreak{}10-\allowbreak{}24 & 吴昌骏 & 同步 SRS v2.0 引用，未新增分析结论 \arraybackslash \\
+\hline
+\centering 2026-\allowbreak{}10-\allowbreak{}27 & 刘正阳 & 填 §3 三小节；§1、§2、§4～§6 仍待对应作者补，未预填结论 \arraybackslash \\
+\hline
+\centering 2026-\allowbreak{}10-\allowbreak{}30 & Codex（AI 辅助修订）\allowbreak{} & 补报告正文，区分 22 个候选对象与 17 个类；人工责任人 吕海齐 \arraybackslash \\
+\hline
+\centering 2026-\allowbreak{}11-\allowbreak{}02 & Codex（AI 辅助修订）\allowbreak{} & 按用户明确名单同步阶段职责和两人互评名单；指定审核人不表示已完成评审 \arraybackslash \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section*{1. 概述}
+\addcontentsline{toc}{section}{1. 概述}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{|>{\hsize=0.285745\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.714255\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{项} & \textbf{内容} \arraybackslash \\
+\hline
+阶段与范围 & 需求分析：对象识别、核心类图及三条时序图，不实现业务代码 \arraybackslash \\
+\hline
+分析依据与基线提交 & SRS v2.1；工作基线 77d\allowbreak{}170\allowbreak{}9；对象识别原始起点 c27\allowbreak{}d8b\allowbreak{}4，均不冒充 A/\allowbreak{}B 冻结提交 \arraybackslash \\
+\hline
+小组与作者 & B组组长吕海齐负责统筹、报告统稿、对外提交及互评组织；刘凯文负责业务对象清单与追溯；刘正阳类图；吴文轩采集入库时序；王立斌认领审核/检索时序；邹恒洲PPT、AI声明与修改说明。本轮Codex辅助同步分工 \arraybackslash \\
+\hline
+指定互评 & 刘凯文与吕海齐、吴文轩与王立斌、刘正阳与邹恒洲互审各自材料；报告统稿由刘凯文审核。名单见用户本轮确认的分工与互评名单；本次指派不代表评审通过 \arraybackslash \\
+\hline
+结论摘要 & 22 个候选对象、17 个核心类、三条时序图；范围差异及缺项见 §5、§8 \arraybackslash \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section*{2. 业务对象识别}
+\addcontentsline{toc}{section}{2. 业务对象识别}
+
+\subsection*{2.1 对象清单}
+\addcontentsline{toc}{subsection}{2.1 对象清单}
+
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-10\tabcolsep-6\arrayrulewidth\relax}
+{\normalsize
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.070000\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.170000\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.350000\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.200000\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.210000\tablecontentwidth}|}
+\hline
+\centering \textbf{序号} & \textbf{业务对象} & \textbf{识别依据/职责} & \textbf{相关需求 ID（省略 SRS-）\allowbreak{}} & \textbf{类图对应/范围} \arraybackslash \\
+\hline
+\endfirsthead
+\multicolumn{5}{r}{\normalsize（续表）}\\
+\hline
+\centering \textbf{序号} & \textbf{业务对象} & \textbf{识别依据/职责} & \textbf{相关需求 ID（省略 SRS-）\allowbreak{}} & \textbf{类图对应/范围} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+\centering 1 & B-\allowbreak{}D01 学者档案 & 聚合一位科研活动参与者的资料；不按姓名唯一识别人；SRS 表 3-\allowbreak{}1、PORT-\allowbreak{}001/\allowbreak{}006、ETL-\allowbreak{}003；ETL-\allowbreak{}001 §2.2 R2 & PORT-\allowbreak{}001/\allowbreak{}006、ETL-\allowbreak{}003、SRCH-\allowbreak{}005 & Sch\allowbreak{}ola\allowbreak{}r \arraybackslash \\
+\hline
+\centering 2 & B-\allowbreak{}D02 学术成果 & 保留四类学术成果的公共身份和来源；SRS 表 3-\allowbreak{}1、DAT-\allowbreak{}001～003、SRCH-\allowbreak{}006 & DAT-\allowbreak{}001～003、SRCH-\allowbreak{}006、PORT-\allowbreak{}006 & Aca\allowbreak{}dem\allowbreak{}icO\allowbreak{}utp\allowbreak{}ut \arraybackslash \\
+\hline
+\centering 3 & B-\allowbreak{}D03 论文 & 承载论文专属信息；SRS 表 3-\allowbreak{}1“论文扩展信息”、SRCH-\allowbreak{}006；ETL-\allowbreak{}001 §2.2 R5 & DAT-\allowbreak{}001/\allowbreak{}003、表 3-\allowbreak{}1、SRCH-\allowbreak{}006 & Paper \arraybackslash \\
+\hline
+\centering 4 & B-\allowbreak{}D04 专利 & 承载专利专属信息；SRS 表 3-\allowbreak{}1“专利扩展信息”、DAT-\allowbreak{}003 & DAT-\allowbreak{}001/\allowbreak{}003、表 3-\allowbreak{}1、SRCH-\allowbreak{}006 & Pat\allowbreak{}ent \arraybackslash \\
+\hline
+\centering 5 & B-\allowbreak{}D05 科研项目 & 承载项目专属信息；SRS 表 3-\allowbreak{}1“项目扩展信息”；任务书一\textperiodcentered{}（一）\allowbreak{}（1）\allowbreak{} & DAT-\allowbreak{}001/\allowbreak{}003、表 3-\allowbreak{}1、SRCH-\allowbreak{}006 & Res\allowbreak{}ear\allowbreak{}chP\allowbreak{}roj\allowbreak{}ect \arraybackslash \\
+\hline
+\centering 6 & B-\allowbreak{}D06 获奖 & 承载获奖事实，区分获奖者和被关联学术成果；SRS 表 3-\allowbreak{}1“获奖扩展信息”；关联粒度见 §8 Q-\allowbreak{}B04 & DAT-\allowbreak{}001/\allowbreak{}003、表 3-\allowbreak{}1、SRCH-\allowbreak{}006 & Award \arraybackslash \\
+\hline
+\centering 7 & B-\allowbreak{}D07 机构 & 统一机构名称与别名，支撑人物、项目及统计关联；SRS 表 3-\allowbreak{}1、ETL-\allowbreak{}001、STAT-\allowbreak{}002；ETL-\allowbreak{}001 §2.2 R3 & ETL-\allowbreak{}001、STAT-\allowbreak{}002、表 3-\allowbreak{}1 & Ins\allowbreak{}tit\allowbreak{}uti\allowbreak{}on \arraybackslash \\
+\hline
+\centering 8 & B-\allowbreak{}D08 学术领域 & 保留分类身份及来源标签映射；SRS 表 3-\allowbreak{}1、SRCH-\allowbreak{}001/\allowbreak{}003；ETL-\allowbreak{}001 §2.2 R6；TBD-\allowbreak{}09 & SRCH-\allowbreak{}001/\allowbreak{}003、ETL-\allowbreak{}001、STAT-\allowbreak{}004 & Aca\allowbreak{}dem\allowbreak{}icF\allowbreak{}iel\allowbreak{}d \arraybackslash \\
+\hline
+\centering 9 & B-\allowbreak{}D09 成果人员关联 & 表达“某人在某成果中承担何种身份”，避免把所有参与者都当论文作者；SRS DAT-\allowbreak{}001、PORT-\allowbreak{}001、ETL-\allowbreak{}003；表 3-\allowbreak{}1 的作者、发明人、负责人、获奖者 & ETL-\allowbreak{}003、DAT-\allowbreak{}001、PORT-\allowbreak{}001 & Out\allowbreak{}put\allowbreak{}Con\allowbreak{}tri\allowbreak{}but\allowbreak{}ion \arraybackslash \\
+\hline
+\centering 10 & B-\allowbreak{}C01 数据源登记 & 表达一个获准评估和配置的来源，不等同于准入已获批准；SRS COL-\allowbreak{}001/\allowbreak{}002、IF-\allowbreak{}005；COLL-\allowbreak{}001 §2.2 R1～R10 & COL-\allowbreak{}001/\allowbreak{}002、IF-\allowbreak{}005 & Dat\allowbreak{}aSo\allowbreak{}urc\allowbreak{}e \arraybackslash \\
+\hline
+\centering 11 & B-\allowbreak{}C02 采集任务 & 承载一项异步采集工作的范围和运行过程；SRS COL-\allowbreak{}003～007、IF-\allowbreak{}004；COLL-\allowbreak{}002 §2.2 A～I & COL-\allowbreak{}003～007、IF-\allowbreak{}004 & Col\allowbreak{}lec\allowbreak{}tio\allowbreak{}nTa\allowbreak{}sk \arraybackslash \\
+\hline
+\centering 12 & B-\allowbreak{}C03 采集分片 & 表达可重复执行和恢复的工作单元；SRS COL-\allowbreak{}005/\allowbreak{}006；COLL-\allowbreak{}002 §2.2 B/\allowbreak{}F/\allowbreak{}I & COL-\allowbreak{}005/\allowbreak{}006 & Col\allowbreak{}lec\allowbreak{}tio\allowbreak{}nSh\allowbreak{}ard \arraybackslash \\
+\hline
+\centering 13 & B-\allowbreak{}C04 来源引用 & 保存学术成果或原始记录的出处证据；归并后仍保留多份来源；SRS DAT-\allowbreak{}002、COL-\allowbreak{}005、SRCH-\allowbreak{}006；ETL-\allowbreak{}001 §2.2 R10 & DAT-\allowbreak{}002、SRCH-\allowbreak{}006、COL-\allowbreak{}005 & 支撑候选，核心类图未独立成类 \arraybackslash \\
+\hline
+\centering 14 & B-\allowbreak{}C05 处理批次 & 区分采集结束与数据处理结果，承载批次级可核对反馈；SRS ETL-\allowbreak{}001～007，尤其 ETL-\allowbreak{}007；DAT-\allowbreak{}006 & ETL-\allowbreak{}001～007、DAT-\allowbreak{}006 & 支撑候选，核心类图未独立成类 \arraybackslash \\
+\hline
+\centering 15 & B-\allowbreak{}C06 治理事项 & 承载需人工决定的重复、人员关联或分类问题；SRS ETL-\allowbreak{}004/\allowbreak{}005、ADM-\allowbreak{}001；ETL-\allowbreak{}002 §2.2 B～E & ETL-\allowbreak{}004/\allowbreak{}005、ADM-\allowbreak{}001 & 支撑候选，核心类图未独立成类 \arraybackslash \\
+\hline
+\centering 16 & B-\allowbreak{}C07 更新记录 & 说明学术事实发生了何种变化，以及如何追溯或纠正；SRS 表 3-\allowbreak{}1、ETL-\allowbreak{}005/\allowbreak{}006、DAT-\allowbreak{}002/\allowbreak{}006；ETL-\allowbreak{}002 §2.2 D & ETL-\allowbreak{}005/\allowbreak{}006、DAT-\allowbreak{}006 & Upd\allowbreak{}ate\allowbreak{}Rec\allowbreak{}ord \arraybackslash \\
+\hline
+\centering 17 & B-\allowbreak{}P01 登录账号 & 承载认证身份，与学者档案分离；SRS SEC-\allowbreak{}001/\allowbreak{}002、§2.2；不在本清单设计口令存储 & SEC-\allowbreak{}001/\allowbreak{}002、PORT-\allowbreak{}002 & Use\allowbreak{}rAc\allowbreak{}cou\allowbreak{}nt \arraybackslash \\
+\hline
+\centering 18 & B-\allowbreak{}P02 认领申请 & 承载某账号针对某学者档案的一次认领过程；SRS PORT-\allowbreak{}002/\allowbreak{}003/\allowbreak{}007；PORT-\allowbreak{}001 §2.2 A/\allowbreak{}C/\allowbreak{}E～J & PORT-\allowbreak{}002/\allowbreak{}003/\allowbreak{}007 & Cla\allowbreak{}imA\allowbreak{}ppl\allowbreak{}ica\allowbreak{}tio\allowbreak{}n \arraybackslash \\
+\hline
+\centering 19 & B-\allowbreak{}P03 认领审核决定 & 独立表达谁依据什么作出通过或驳回决定；SRS PORT-\allowbreak{}004、ADM-\allowbreak{}002；PORT-\allowbreak{}001 §2.2 E/\allowbreak{}I/\allowbreak{}J/\allowbreak{}K & PORT-\allowbreak{}004、ADM-\allowbreak{}002 & Cla\allowbreak{}imR\allowbreak{}evi\allowbreak{}ewR\allowbreak{}eco\allowbreak{}rd \arraybackslash \\
+\hline
+\centering 20 & B-\allowbreak{}P04 门户管理资格 & 表达账号对指定门户及获授权成果的管理范围，与登录状态分开；SRS PORT-\allowbreak{}005/\allowbreak{}006、SEC-\allowbreak{}002；PORT-\allowbreak{}001 §2.2 B/§2.4；撤权规则见 TBD-\allowbreak{}03 & PORT-\allowbreak{}005/\allowbreak{}006、SEC-\allowbreak{}002 & 支撑候选，核心类图未独立成类 \arraybackslash \\
+\hline
+\centering 21 & B-\allowbreak{}P05 审计记录 & 保存管理操作证据；不代替学术事实的更新记录；SRS ADM-\allowbreak{}002、NFR-\allowbreak{}007/\allowbreak{}009；PORT-\allowbreak{}001 §2.2 K；ETL-\allowbreak{}002 §2.2 D/\allowbreak{}E & ADM-\allowbreak{}002、NFR-\allowbreak{}007/\allowbreak{}009 & 支撑候选，核心类图未独立成类 \arraybackslash \\
+\hline
+\centering 22 & B-\allowbreak{}P06 统计快照 & 保存特定范围、时间及口径下的统计结果，便于解释与复算；SRS 表 3-\allowbreak{}1、STAT-\allowbreak{}001～005；指标公式见 TBD-\allowbreak{}06 & STAT-\allowbreak{}001～005 & 支撑候选，核心类图未独立成类 \arraybackslash \\
+\hline
+\end{longtable}
+}
+
+详细依据见 B组业务对象与任务清单 §2、表 5-1；候选来源表为未使用模板。22 个候选不等于 17 个类：来源引用、处理批次、治理事项、门户管理资格、审计记录、统计快照未独立成类，类图另有 Out\allowbreak{}put\allowbreak{}Fie\allowbreak{}ldA\allowbreak{}ssi\allowbreak{}gnm\allowbreak{}ent 领域归属关联类。
+
+\subsection*{2.2 识别依据与遗漏核对}
+\addcontentsline{toc}{subsection}{2.2 识别依据与遗漏核对}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{|>{\hsize=0.379093\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.620907\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{判定问题} & \textbf{本组处理} \arraybackslash \\
+\hline
+是否需要独立对象 & 有可区分的业务身份、持续存在的事实或需追溯的处理过程时保留；仅用于一次展示的条件、计数或排序结果不直接建实体 \arraybackslash \\
+\hline
+是否只是角色 & 访客、申请人、学者角色、管理员是参与者；学者档案与账号才承担持久业务事实；角色与实体分开 \arraybackslash \\
+\hline
+是否需要组合 & 仅在部分受整体独占且不能独立表达业务含义时使用；“曾经创建过”不足以证明组合，也不推导级联物理删除 \arraybackslash \\
+\hline
+属性与方法如何命名 & 属性使用业务语义；方法使用业务动作，不列控制器、接口路径、数据库字段类型或技术客户端 \arraybackslash \\
+\hline
+如何处理缺证据结论 & 候选建模写明理由；新增口径或权限写 TODO:待确认，保留 SRS 的 TBD，不自行关闭 \arraybackslash \\
+\hline
+\end{tabularx}
+\end{table}
+
+“学者”作为角色指认领后的用户；“学者档案”指可由采集先行建立、可尚未被认领的人物记录。全文统一使用“学术成果”，其类型限定为论文、专利、科研项目、获奖。
+
+课程点名对象均可定位：学者 B-D01、四类成果 B-D03～06、机构 B-D07、领域 B-D08、认领申请 B-P02、采集任务 B-C02、更新记录 B-C07。来源为 SRS 表 3-1、用例及生效 SPEC；调研局限沿用清单 §5.2。
+
+\section*{3. 核心业务类图说明}
+\addcontentsline{toc}{section}{3. 核心业务类图说明}
+
+\clearpage
+\begin{center}
+\includegraphics[width=\linewidth,height=0.86\textheight,keepaspectratio]{\detokenize{figures/核心业务类图.png}}
+\par 核心业务类图\end{center}
+\clearpage
+
+\subsection*{3.1 类与职责}
+\addcontentsline{toc}{subsection}{3.1 类与职责}
+
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-10\tabcolsep-6\arrayrulewidth\relax}
+{\normalsize
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.180000\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.200000\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.220000\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.230000\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.170000\tablecontentwidth}|}
+\hline
+\textbf{类} & \textbf{职责} & \textbf{关键属性} & \textbf{关键方法} & \textbf{来源} \arraybackslash \\
+\hline
+\endfirsthead
+\multicolumn{5}{r}{\normalsize（续表）}\\
+\hline
+\textbf{类} & \textbf{职责} & \textbf{关键属性} & \textbf{关键方法} & \textbf{来源} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+\texttt{Sch\allowbreak{}ola\allowbreak{}r} 学者 & 学术身份与对外展示档案，与登录账号分离 & \texttt{sch\allowbreak{}ola\allowbreak{}rId}、\texttt{name}、\texttt{orcid}、\texttt{cla\allowbreak{}ime\allowbreak{}d} & \texttt{add\allowbreak{}Con\allowbreak{}tri\allowbreak{}but\allowbreak{}ion(\allowbreak{})\allowbreak{}}、\texttt{lis\allowbreak{}tOu\allowbreak{}tpu\allowbreak{}ts(\allowbreak{})\allowbreak{}}、\texttt{isC\allowbreak{}lai\allowbreak{}med(\allowbreak{})\allowbreak{}} & SRS 表 3-\allowbreak{}1「学者」 \arraybackslash \\
+\hline
+\texttt{Ins\allowbreak{}tit\allowbreak{}uti\allowbreak{}on} 机构 & 机构名称归一与署名单位口径 & \texttt{ins\allowbreak{}tit\allowbreak{}uti\allowbreak{}onI\allowbreak{}d}、\texttt{nor\allowbreak{}mal\allowbreak{}ize\allowbreak{}dNa\allowbreak{}me}、\texttt{ali\allowbreak{}ase\allowbreak{}s} & \texttt{nor\allowbreak{}mal\allowbreak{}ize\allowbreak{}Nam\allowbreak{}e(\allowbreak{})\allowbreak{}}、\texttt{mer\allowbreak{}geA\allowbreak{}lia\allowbreak{}s(\allowbreak{})\allowbreak{}} & SRS 表 3-\allowbreak{}1「机构」 \arraybackslash \\
+\hline
+\texttt{Aca\allowbreak{}dem\allowbreak{}icF\allowbreak{}iel\allowbreak{}d} 学术领域 & 三级分类树，版本升级不覆盖历史 & \texttt{fie\allowbreak{}ldC\allowbreak{}ode}、\texttt{level}、\texttt{par\allowbreak{}ent\allowbreak{}Cod\allowbreak{}e}、\texttt{ver\allowbreak{}sio\allowbreak{}n} & \texttt{isL\allowbreak{}eaf(\allowbreak{})\allowbreak{}}、\texttt{chi\allowbreak{}ldr\allowbreak{}en(\allowbreak{})\allowbreak{}}、\texttt{map\allowbreak{}ToS\allowbreak{}tan\allowbreak{}dar\allowbreak{}d(\allowbreak{})\allowbreak{}} & SRS-\allowbreak{}SRCH-\allowbreak{}001 \arraybackslash \\
+\hline
+\texttt{Use\allowbreak{}rAc\allowbreak{}cou\allowbreak{}nt} 账号 & 登录与角色，0..1 绑定学者 & \texttt{use\allowbreak{}rId}、\texttt{use\allowbreak{}rna\allowbreak{}me}、\texttt{role} & \texttt{has\allowbreak{}Per\allowbreak{}mis\allowbreak{}sio\allowbreak{}n(\allowbreak{})\allowbreak{}}、\texttt{bin\allowbreak{}dSc\allowbreak{}hol\allowbreak{}ar(\allowbreak{})\allowbreak{}} & SRS-\allowbreak{}SEC-\allowbreak{}001 \arraybackslash \\
+\hline
+\texttt{Aca\allowbreak{}dem\allowbreak{}icO\allowbreak{}utp\allowbreak{}ut} 成果（抽象）\allowbreak{} & 四类成果的公共标识、来源与时间 & \texttt{out\allowbreak{}put\allowbreak{}Id}、\texttt{out\allowbreak{}put\allowbreak{}Typ\allowbreak{}e}、\texttt{sou\allowbreak{}rce\allowbreak{}Cod\allowbreak{}e}、\texttt{dat\allowbreak{}ePr\allowbreak{}eci\allowbreak{}sio\allowbreak{}n} & \texttt{get\allowbreak{}Typ\allowbreak{}e(\allowbreak{})\allowbreak{}}、\texttt{pri\allowbreak{}mar\allowbreak{}yFi\allowbreak{}eld(\allowbreak{})\allowbreak{}}、\texttt{con\allowbreak{}tri\allowbreak{}but\allowbreak{}ors(\allowbreak{})\allowbreak{}} & SRS-\allowbreak{}DAT-\allowbreak{}001 \arraybackslash \\
+\hline
+\texttt{Paper} 论文 & 发表载体与引用指标 & \texttt{doi}、\texttt{ven\allowbreak{}ueN\allowbreak{}ame}、\texttt{cit\allowbreak{}ati\allowbreak{}onC\allowbreak{}oun\allowbreak{}t} & \texttt{isJ\allowbreak{}our\allowbreak{}nal\allowbreak{}Art\allowbreak{}icl\allowbreak{}e(\allowbreak{})\allowbreak{}}、\texttt{cit\allowbreak{}ati\allowbreak{}onS\allowbreak{}ign\allowbreak{}al(\allowbreak{})\allowbreak{}} & 表 3-\allowbreak{}1 论文扩展 \arraybackslash \\
+\hline
+\texttt{Pat\allowbreak{}ent} 专利 & 专利标识与法律状态 & \texttt{pat\allowbreak{}ent\allowbreak{}No}、\texttt{app\allowbreak{}lic\allowbreak{}ati\allowbreak{}onD\allowbreak{}ate}、\texttt{leg\allowbreak{}alS\allowbreak{}tat\allowbreak{}us} & \texttt{isG\allowbreak{}ran\allowbreak{}ted(\allowbreak{})\allowbreak{}}、\texttt{leg\allowbreak{}alS\allowbreak{}tat\allowbreak{}eAs\allowbreak{}Of(\allowbreak{})\allowbreak{}} & 表 3-\allowbreak{}1 专利扩展 \arraybackslash \\
+\hline
+\texttt{Res\allowbreak{}ear\allowbreak{}chP\allowbreak{}roj\allowbreak{}ect} 项目 & 项目编号、依托机构与起止 & \texttt{gra\allowbreak{}ntN\allowbreak{}o}、\texttt{hos\allowbreak{}tIn\allowbreak{}sti\allowbreak{}tut\allowbreak{}ion\allowbreak{}Id}、\texttt{fun\allowbreak{}din\allowbreak{}gAm\allowbreak{}oun\allowbreak{}t} & \texttt{isA\allowbreak{}cti\allowbreak{}veO\allowbreak{}n(\allowbreak{})\allowbreak{}}、\texttt{hos\allowbreak{}tUn\allowbreak{}it(\allowbreak{})\allowbreak{}} & 表 3-\allowbreak{}1 项目扩展 \arraybackslash \\
+\hline
+\texttt{Award} 获奖 & 奖项、等级与获奖者范围 & \texttt{awa\allowbreak{}rdN\allowbreak{}ame}、\texttt{awa\allowbreak{}rdY\allowbreak{}ear}、\texttt{awa\allowbreak{}rde\allowbreak{}eTy\allowbreak{}pe} & \texttt{isI\allowbreak{}nst\allowbreak{}itu\allowbreak{}tio\allowbreak{}nal(\allowbreak{})\allowbreak{}}、\texttt{awa\allowbreak{}rde\allowbreak{}es(\allowbreak{})\allowbreak{}} & 表 3-\allowbreak{}1 获奖扩展 \arraybackslash \\
+\hline
+\texttt{Out\allowbreak{}put\allowbreak{}Con\allowbreak{}tri\allowbreak{}but\allowbreak{}ion} 署名关系 & 署名顺序、署名单位与贡献角色（关联类）\allowbreak{} & \texttt{aut\allowbreak{}hor\allowbreak{}Ord\allowbreak{}er}、\texttt{isC\allowbreak{}orr\allowbreak{}esp\allowbreak{}ond\allowbreak{}ing}、\texttt{role}、\texttt{aff\allowbreak{}ili\allowbreak{}ati\allowbreak{}onN\allowbreak{}ame} & \texttt{isF\allowbreak{}irs\allowbreak{}tAu\allowbreak{}tho\allowbreak{}r(\allowbreak{})\allowbreak{}}、\texttt{res\allowbreak{}olv\allowbreak{}eSc\allowbreak{}hol\allowbreak{}ar(\allowbreak{})\allowbreak{}} & 表 3-\allowbreak{}1「成果署名关系」 \arraybackslash \\
+\hline
+\texttt{Out\allowbreak{}put\allowbreak{}Fie\allowbreak{}ldA\allowbreak{}ssi\allowbreak{}gnm\allowbreak{}ent} 领域归属 & 多标签归属与主标签标记（关联类）\allowbreak{} & \texttt{isP\allowbreak{}rim\allowbreak{}ary}、\texttt{map\allowbreak{}pin\allowbreak{}gSo\allowbreak{}urc\allowbreak{}e}、\texttt{con\allowbreak{}fid\allowbreak{}enc\allowbreak{}e} & \texttt{isP\allowbreak{}rim\allowbreak{}ary(\allowbreak{})\allowbreak{}}、\texttt{rea\allowbreak{}ssi\allowbreak{}gn(\allowbreak{})\allowbreak{}} & SRS-\allowbreak{}SRCH-\allowbreak{}003 \arraybackslash \\
+\hline
+\texttt{Cla\allowbreak{}imA\allowbreak{}ppl\allowbreak{}ica\allowbreak{}tio\allowbreak{}n} 认领申请 & 认领状态机与审核依据 & \texttt{app\allowbreak{}lic\allowbreak{}ati\allowbreak{}onI\allowbreak{}d}、\texttt{sta\allowbreak{}tus}、\texttt{exp\allowbreak{}ire\allowbreak{}sAt}、\texttt{pre\allowbreak{}vio\allowbreak{}usA\allowbreak{}ppl\allowbreak{}ica\allowbreak{}tio\allowbreak{}nId} & \texttt{sub\allowbreak{}mit(\allowbreak{})\allowbreak{}}、\texttt{app\allowbreak{}rov\allowbreak{}e(\allowbreak{})\allowbreak{}}、\texttt{rej\allowbreak{}ect(\allowbreak{})\allowbreak{}}、\texttt{res\allowbreak{}ubm\allowbreak{}it(\allowbreak{})\allowbreak{}} & SRS 表 4-\allowbreak{}1 \arraybackslash \\
+\hline
+\texttt{Cla\allowbreak{}imR\allowbreak{}evi\allowbreak{}ewR\allowbreak{}eco\allowbreak{}rd} 审核记录 & 每次审核的决定、依据与时间 & \texttt{rev\allowbreak{}iew\allowbreak{}Id}、\texttt{dec\allowbreak{}isi\allowbreak{}on}、\texttt{basis}、\texttt{dec\allowbreak{}ide\allowbreak{}dAt} & \texttt{rec\allowbreak{}ord(\allowbreak{})\allowbreak{}}、\texttt{isF\allowbreak{}ina\allowbreak{}l(\allowbreak{})\allowbreak{}} & SRS-\allowbreak{}PORT-\allowbreak{}004 \arraybackslash \\
+\hline
+\texttt{Dat\allowbreak{}aSo\allowbreak{}urc\allowbreak{}e} 数据源 & 准入登记：rob\allowbreak{}ots、许可、限速 & \texttt{sou\allowbreak{}rce\allowbreak{}Cod\allowbreak{}e}、\texttt{rob\allowbreak{}ots\allowbreak{}All\allowbreak{}owe\allowbreak{}d}、\texttt{lic\allowbreak{}ens\allowbreak{}e}、\texttt{rat\allowbreak{}eLi\allowbreak{}mit} & \texttt{che\allowbreak{}ckA\allowbreak{}dmi\allowbreak{}ssi\allowbreak{}on(\allowbreak{})\allowbreak{}}、\texttt{eff\allowbreak{}ect\allowbreak{}ive\allowbreak{}Rat\allowbreak{}e(\allowbreak{})\allowbreak{}} & SRS-\allowbreak{}COL-\allowbreak{}001/\allowbreak{}002 \arraybackslash \\
+\hline
+\texttt{Col\allowbreak{}lec\allowbreak{}tio\allowbreak{}nTa\allowbreak{}sk} 采集任务 & 六态任务、范围、进度与重试 & \texttt{tas\allowbreak{}kId}、\texttt{sta\allowbreak{}tus}、\texttt{tot\allowbreak{}alS\allowbreak{}har\allowbreak{}ds}、\texttt{ret\allowbreak{}ryC\allowbreak{}oun\allowbreak{}t} & \texttt{start(\allowbreak{})\allowbreak{}}、\texttt{fail(\allowbreak{})\allowbreak{}}、\texttt{retry(\allowbreak{})\allowbreak{}}、\texttt{pro\allowbreak{}gre\allowbreak{}ss(\allowbreak{})\allowbreak{}} & SRS 表 4-\allowbreak{}2 \arraybackslash \\
+\hline
+\texttt{Col\allowbreak{}lec\allowbreak{}tio\allowbreak{}nSh\allowbreak{}ard} 采集分片 & 分片断点、快照与重放 & \texttt{sha\allowbreak{}rdI\allowbreak{}d}、\texttt{sna\allowbreak{}psh\allowbreak{}otR\allowbreak{}ef}、\texttt{las\allowbreak{}tOf\allowbreak{}fse\allowbreak{}t} & \texttt{fetch(\allowbreak{})\allowbreak{}}、\texttt{res\allowbreak{}ume(\allowbreak{})\allowbreak{}}、\texttt{rep\allowbreak{}lay(\allowbreak{})\allowbreak{}}、\texttt{ide\allowbreak{}mpo\allowbreak{}ten\allowbreak{}cyK\allowbreak{}ey(\allowbreak{})\allowbreak{}} & SRS-\allowbreak{}COL-\allowbreak{}005/\allowbreak{}006 \arraybackslash \\
+\hline
+\texttt{Upd\allowbreak{}ate\allowbreak{}Rec\allowbreak{}ord} 更新记录 & 变更依据与可追溯回放 & \texttt{rec\allowbreak{}ord\allowbreak{}Id}、\texttt{ent\allowbreak{}ity\allowbreak{}Typ\allowbreak{}e}、\texttt{cha\allowbreak{}nge\allowbreak{}Typ\allowbreak{}e}、\texttt{cha\allowbreak{}nge\allowbreak{}dAt} & \texttt{apply(\allowbreak{})\allowbreak{}}、\texttt{des\allowbreak{}cri\allowbreak{}beC\allowbreak{}han\allowbreak{}ge(\allowbreak{})\allowbreak{}} & SRS-\allowbreak{}ETL-\allowbreak{}005 \arraybackslash \\
+\hline
+\end{longtable}
+}
+
+枚举：\texttt{Out\allowbreak{}put\allowbreak{}Typ\allowbreak{}e}（4 值）、\texttt{Cla\allowbreak{}imS\allowbreak{}tat\allowbreak{}us}（8 值，含 \texttt{pen\allowbreak{}din\allowbreak{}g\_\allowbreak{}con\allowbreak{}dit\allowbreak{}ion\allowbreak{}s}、\texttt{exp\allowbreak{}ire\allowbreak{}d}）、\texttt{Tas\allowbreak{}kSt\allowbreak{}atu\allowbreak{}s}（6 值）、\texttt{Cha\allowbreak{}nge\allowbreak{}Typ\allowbreak{}e}（4 值）、\texttt{Con\allowbreak{}tri\allowbreak{}but\allowbreak{}orR\allowbreak{}ole}（4 值），共 26 个枚举值。全图见图 3-1 核心业务类图，逐项依据见 B组-核心业务类图说明.md。
+
+\subsection*{3.2 关联、聚合与组合}
+\addcontentsline{toc}{subsection}{3.2 关联、聚合与组合}
+
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-8\tabcolsep-5\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.437913\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.145823\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.162604\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.253661\tablecontentwidth}|}
+\hline
+\textbf{关系} & \textbf{类型} & \textbf{多重性} & \textbf{判定依据} \arraybackslash \\
+\hline
+\endfirsthead
+\multicolumn{4}{r}{\normalsize（续表）}\\
+\hline
+\textbf{关系} & \textbf{类型} & \textbf{多重性} & \textbf{判定依据} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+\texttt{Aca\allowbreak{}dem\allowbreak{}icO\allowbreak{}utp\allowbreak{}ut} $\rightarrow$ \texttt{Paper}/\texttt{Pat\allowbreak{}ent}/\texttt{Res\allowbreak{}ear\allowbreak{}chP\allowbreak{}roj\allowbreak{}ect}/\texttt{Award} & 泛化（继承）\allowbreak{} & — & 四类共用标识与来源，差异放子类 \arraybackslash \\
+\hline
+\texttt{Aca\allowbreak{}dem\allowbreak{}icO\allowbreak{}utp\allowbreak{}ut} $\blacklozenge$— \texttt{Out\allowbreak{}put\allowbreak{}Con\allowbreak{}tri\allowbreak{}but\allowbreak{}ion} & 组合 & 整体 1 / 部分 1..\textbackslash\{\}* & 成果删除则署名关系失效 \arraybackslash \\
+\hline
+\texttt{Cla\allowbreak{}imA\allowbreak{}ppl\allowbreak{}ica\allowbreak{}tio\allowbreak{}n} $\blacklozenge$— \texttt{Cla\allowbreak{}imR\allowbreak{}evi\allowbreak{}ewR\allowbreak{}eco\allowbreak{}rd} & 组合 & 整体 1 / 部分 1..\textbackslash\{\}* & 审核历史不可脱离申请 \arraybackslash \\
+\hline
+\texttt{Col\allowbreak{}lec\allowbreak{}tio\allowbreak{}nTa\allowbreak{}sk} $\blacklozenge$— \texttt{Col\allowbreak{}lec\allowbreak{}tio\allowbreak{}nSh\allowbreak{}ard} & 组合 & 整体 1 / 部分 1..\textbackslash\{\}* & 分片不可脱离任务 \arraybackslash \\
+\hline
+\texttt{Aca\allowbreak{}dem\allowbreak{}icF\allowbreak{}iel\allowbreak{}d} $\blacklozenge$— \texttt{Aca\allowbreak{}dem\allowbreak{}icF\allowbreak{}iel\allowbreak{}d} & 组合（自关联）\allowbreak{} & 父 1 / 子 0..\textbackslash\{\}* & 分类树父子层级 \arraybackslash \\
+\hline
+\texttt{Sch\allowbreak{}ola\allowbreak{}r} — \texttt{Out\allowbreak{}put\allowbreak{}Con\allowbreak{}tri\allowbreak{}but\allowbreak{}ion} & 关联 & 1 对 0..\textbackslash\{\}* & 一位学者多条署名 \arraybackslash \\
+\hline
+\texttt{Ins\allowbreak{}tit\allowbreak{}uti\allowbreak{}on} — \texttt{Out\allowbreak{}put\allowbreak{}Con\allowbreak{}tri\allowbreak{}but\allowbreak{}ion} & 关联 & 0..1 对 0..\textbackslash\{\}* & 署名单位可缺失 \arraybackslash \\
+\hline
+\texttt{Sch\allowbreak{}ola\allowbreak{}r} — \texttt{Ins\allowbreak{}tit\allowbreak{}uti\allowbreak{}on} & 关联 & \textbackslash\{\}* 对 1 & 学者隶属机构 \arraybackslash \\
+\hline
+\texttt{Aca\allowbreak{}dem\allowbreak{}icO\allowbreak{}utp\allowbreak{}ut} — \texttt{Out\allowbreak{}put\allowbreak{}Fie\allowbreak{}ldA\allowbreak{}ssi\allowbreak{}gnm\allowbreak{}ent} — \texttt{Aca\allowbreak{}dem\allowbreak{}icF\allowbreak{}iel\allowbreak{}d} & 关联（经关联类）\allowbreak{} & 1 对 0..\textbackslash\{\}* / 1 对 0..\textbackslash\{\}* & 多标签归属需主标签与映射来源 \arraybackslash \\
+\hline
+\texttt{Sch\allowbreak{}ola\allowbreak{}r} — \texttt{Cla\allowbreak{}imA\allowbreak{}ppl\allowbreak{}ica\allowbreak{}tio\allowbreak{}n} & 关联 & 1 对 0..\textbackslash\{\}* & 申请指向目标学者（UC-\allowbreak{}03/\allowbreak{}04）\allowbreak{} \arraybackslash \\
+\hline
+\texttt{Use\allowbreak{}rAc\allowbreak{}cou\allowbreak{}nt} — \texttt{Cla\allowbreak{}imA\allowbreak{}ppl\allowbreak{}ica\allowbreak{}tio\allowbreak{}n} & 关联 & 1 对 0..\textbackslash\{\}* & 申请人账号 \arraybackslash \\
+\hline
+\texttt{Use\allowbreak{}rAc\allowbreak{}cou\allowbreak{}nt} — \texttt{Sch\allowbreak{}ola\allowbreak{}r} & 关联 & 0..1 对 0..1 & 账号与学术身份分离 \arraybackslash \\
+\hline
+\texttt{Dat\allowbreak{}aSo\allowbreak{}urc\allowbreak{}e} — \texttt{Col\allowbreak{}lec\allowbreak{}tio\allowbreak{}nTa\allowbreak{}sk} & 关联 & 1 对 0..\textbackslash\{\}* & 任务必须挂已准入数据源 \arraybackslash \\
+\hline
+\texttt{Col\allowbreak{}lec\allowbreak{}tio\allowbreak{}nTa\allowbreak{}sk} — \texttt{Upd\allowbreak{}ate\allowbreak{}Rec\allowbreak{}ord} & 关联 & 1 对 0..\textbackslash\{\}* & 任务产生变更记录 \arraybackslash \\
+\hline
+\texttt{Upd\allowbreak{}ate\allowbreak{}Rec\allowbreak{}ord} $\dashrightarrow$ \texttt{Aca\allowbreak{}dem\allowbreak{}icO\allowbreak{}utp\allowbreak{}ut} / \texttt{Sch\allowbreak{}ola\allowbreak{}r} & 依赖（多态引用）\allowbreak{} & 0..\textbackslash\{\}* 对 0..1 & \texttt{ent\allowbreak{}ity\allowbreak{}Typ\allowbreak{}e + ent\allowbreak{}ity\allowbreak{}Id} 指向被改对象 \arraybackslash \\
+\hline
+\end{longtable}
+
+\subsection*{3.3 学术成果类型的继承/组合建模}
+\addcontentsline{toc}{subsection}{3.3 学术成果类型的继承/组合建模}
+
+公共信息（标识、类型、标题、来源、时间、检索与统计所需字段）由抽象类 \texttt{Aca\allowbreak{}dem\allowbreak{}icO\allowbreak{}utp\allowbreak{}ut} 承载，四类差异以子类扩展：\texttt{Paper} 放载体与引用指标，\texttt{Pat\allowbreak{}ent} 放专利号与法律状态，\texttt{Res\allowbreak{}ear\allowbreak{}chP\allowbreak{}roj\allowbreak{}ect} 放项目编号、依托机构与起止时间，\texttt{Award} 放奖项、等级与获奖者范围。该结构与根约束「\texttt{out\_\allowbreak{}out\allowbreak{}put} 主表 + 类型判别列 + 各类型扩展表」一一对应，新增成果类型时只需加子类与扩展表，不改公共契约。
+
+不采纳的两种方案：(1) 四条独立类——公共字段重复、检索与统计口径会分叉；(2) 用组合把四类子对象挂在成果下——会允许一项成果同时属于多类，违反 SRS-DAT-001“四类成果统一管理且不丢失关联”。
+
+关系侧采用“组合 + 关联类”而非裸多对多：署名顺序、署名单位、通讯作者与主标签都需要独立属性，用 \texttt{Out\allowbreak{}put\allowbreak{}Con\allowbreak{}tri\allowbreak{}but\allowbreak{}ion}、\texttt{Out\allowbreak{}put\allowbreak{}Fie\allowbreak{}ldA\allowbreak{}ssi\allowbreak{}gnm\allowbreak{}ent} 承载，避免多对多关联丢信息；机构排名按署名单位口径统计，因此机构只与署名关系相连，不与成果直连。
+
+\section*{4. 交互模型说明}
+\addcontentsline{toc}{section}{4. 交互模型说明}
+
+\subsection*{4.1 数据采集入库流程}
+\addcontentsline{toc}{subsection}{4.1 数据采集入库流程}
+
+\clearpage
+\begin{center}
+\includegraphics[width=\linewidth,height=0.86\textheight,keepaspectratio]{\detokenize{figures/数据采集入库时序图.png}}
+\par 数据采集入库时序图\end{center}
+\clearpage
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{|>{\hsize=0.279747\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.720253\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{项} & \textbf{内容} \arraybackslash \\
+\hline
+参与者 & 管理员、任务管理/调度/执行、外部数据源、快照、清洗归一、去重治理、业务库、更新记录和索引统计；控制/技术参与者不全部建实体 \arraybackslash \\
+\hline
+触发与前置条件 & UC-\allowbreak{}02 创建采集任务；许可、rob\allowbreak{}ots、限速及登记版本通过校验 \arraybackslash \\
+\hline
+关键消息顺序 & 创建/准入$\rightarrow$分片调度$\rightarrow$快照/断点$\rightarrow$采集结果$\rightarrow$异步清洗归并$\rightarrow$更新记录$\rightarrow$索引完成后可用 \arraybackslash \\
+\hline
+异常与分支 & 准入拒绝、采集/快照失败、退避重试、部分成功、停止/失败重开、下游失败；par\allowbreak{}tia\allowbreak{}l\_\allowbreak{}suc\allowbreak{}ces\allowbreak{}s 是结果语义，采集成功不等于下游可用 \arraybackslash \\
+\hline
+引用条款 & SRS-\allowbreak{}COL-\allowbreak{}001～007、ETL-\allowbreak{}001～007、DAT-\allowbreak{}006；SPEC-\allowbreak{}COLL-\allowbreak{}001/\allowbreak{}002、SPEC-\allowbreak{}ETL-\allowbreak{}001/\allowbreak{}002；解析失败分支和事件契约待补 \arraybackslash \\
+\hline
+\end{tabularx}
+\end{table}
+
+详细映射、消息与条款见 数据采集入库时序图-说明。
+
+\subsection*{4.2 门户认领审核流程}
+\addcontentsline{toc}{subsection}{4.2 门户认领审核流程}
+
+\clearpage
+\begin{center}
+\includegraphics[width=\linewidth,height=0.86\textheight,keepaspectratio]{\detokenize{figures/门户认领审核时序图.png}}
+\par 门户认领审核时序图\end{center}
+\clearpage
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{|>{\hsize=0.279747\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.720253\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{项} & \textbf{内容} \arraybackslash \\
+\hline
+参与者 & 申请人 Use\allowbreak{}rAc\allowbreak{}cou\allowbreak{}nt、认领系统、管理员、Cla\allowbreak{}imA\allowbreak{}ppl\allowbreak{}ica\allowbreak{}tio\allowbreak{}n、Cla\allowbreak{}imR\allowbreak{}evi\allowbreak{}ewR\allowbreak{}eco\allowbreak{}rd、目标 Sch\allowbreak{}ola\allowbreak{}r \arraybackslash \\
+\hline
+触发与前置条件 & UC-\allowbreak{}03/\allowbreak{}04 提交证明材料，管理员具审核资格；提交不授予门户管理资格 \arraybackslash \\
+\hline
+关键消息顺序 & 重复校验$\rightarrow$材料校验/提交$\rightarrow$身份验证$\rightarrow$待审核$\rightarrow$人工决定$\rightarrow$资格绑定$\rightarrow$通过/通知及留痕 \arraybackslash \\
+\hline
+异常与分支 & 重复提交、pen\allowbreak{}din\allowbreak{}g\_\allowbreak{}con\allowbreak{}dit\allowbreak{}ion\allowbreak{}s 补件、7 天未满足转 exp\allowbreak{}ire\allowbreak{}d、自审/并发失败、驳回、绑定失败保持待审核；竞争申请及驳回重申请未展开 \arraybackslash \\
+\hline
+引用条款 & SRS-\allowbreak{}PORT-\allowbreak{}002～007、表 4-\allowbreak{}1；SPEC-\allowbreak{}PORT-\allowbreak{}001 v0.1 §2.2 A～L；v0.2 M～O 的需求已确认，追加条款待评审 \arraybackslash \\
+\hline
+\end{tabularx}
+\end{table}
+
+详细映射、消息与条款见 门户认领审核时序图-说明。
+
+\subsection*{4.3 检索请求处理流程}
+\addcontentsline{toc}{subsection}{4.3 检索请求处理流程}
+
+\clearpage
+\begin{center}
+\includegraphics[width=\linewidth,height=0.86\textheight,keepaspectratio]{\detokenize{figures/检索请求处理时序图.png}}
+\par 检索请求处理时序图\end{center}
+\clearpage
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{|>{\hsize=0.279747\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.720253\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{项} & \textbf{内容} \arraybackslash \\
+\hline
+参与者 & 访客、检索系统、成果与子类、署名及领域关联；Sea\allowbreak{}rch\allowbreak{}Que\allowbreak{}ry/\allowbreak{}Sea\allowbreak{}rch\allowbreak{}Res\allowbreak{}ult/\allowbreak{}Fac\allowbreak{}etB\allowbreak{}uck\allowbreak{}et/\allowbreak{}Ran\allowbreak{}kin\allowbreak{}gCo\allowbreak{}nfi\allowbreak{}g 为控制/分析对象，类图未画 \arraybackslash \\
+\hline
+触发与前置条件 & UC-\allowbreak{}01 输入关键词、过滤、排序及分页，至少一个检索条件 \arraybackslash \\
+\hline
+关键消息顺序 & 参数校验$\rightarrow$排序配置$\rightarrow$相关度/引用量/最新发表排序$\rightarrow$只读查询$\rightarrow$命中与总数$\rightarrow$分面缓存/重算$\rightarrow$统一返回 \arraybackslash \\
+\hline
+异常与分支 & 空查询拒绝、缓存命中/未命中、空结果返回空列表及 0、查询异常明确报错；联想与部分分页边界未展开 \arraybackslash \\
+\hline
+引用条款 & SRS-\allowbreak{}SRCH-\allowbreak{}001～007；SPEC-\allowbreak{}SRCH-\allowbreak{}002 v0.1 §2.1～2.5；性能是需求目标，未执行性能测试 \arraybackslash \\
+\hline
+\end{tabularx}
+\end{table}
+
+详细映射、消息与条款见 检索请求处理时序图-说明。
+
+\section*{5. 分析模型一致性}
+\addcontentsline{toc}{section}{5. 分析模型一致性}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{|>{\hsize=0.550818\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.894646\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.554536\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{检查维度} & \textbf{结论} & \textbf{证据/未完成项} \arraybackslash \\
+\hline
+业务对象 $\rightarrow$ 类图 & 课程点名对象可定位，候选未全部独立成类 & §2 映射；6 个支撑候选未成类；分类树关系类型、学者机构及审核记录多重性存在候选/类图差异，TODO:作者论证 \arraybackslash \\
+\hline
+类图 $\rightarrow$ 时序图 & 三份说明提供参与者映射 & 说明 §1；控制对象不强行作为实体 \arraybackslash \\
+\hline
+时序图 $\rightarrow$ 用例/活动/状态图 & 主路径已有说明，不能宣称逐图全通过 & 采集解析失败、认领竞争/重申请未展开；旧图拼写待核，三图源包缺失 \arraybackslash \\
+\hline
+模型 $\rightarrow$ SRS & 对象与主要交互有追溯，创新范围与核心图覆盖不同 & 清单表 5-\allowbreak{}1；UC-\allowbreak{}05～07 无独立时序图，OPT-\allowbreak{}006～009 影响分析和创新验收待补 \arraybackslash \\
+\hline
+\end{tabularx}
+\end{table}
+
+逐项见 一致性检查清单，共 29 项；机器初查不替代非作者人工复核。
+
+\section*{6. AI 使用情况}
+\addcontentsline{toc}{section}{6. AI 使用情况}
+
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.142786\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.427252\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.429961\tablecontentwidth}|}
+\hline
+\textbf{环节} & \textbf{使用方式/生成内容} & \textbf{人工验证与状态} \arraybackslash \\
+\hline
+\endfirsthead
+\multicolumn{3}{r}{\normalsize（续表）}\\
+\hline
+\textbf{环节} & \textbf{使用方式/生成内容} & \textbf{人工验证与状态} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+对象识别 & 原清单记录 AI 辅助对象、关系和追溯 & 与声明“刘凯文未用 AI 生成”有编制归属差异，TODO:负责人澄清 \arraybackslash \\
+\hline
+类图 & Dee\allowbreak{}pSe\allowbreak{}ek Har\allowbreak{}nes\allowbreak{}s/\allowbreak{}dee\allowbreak{}pse\allowbreak{}ek-\allowbreak{}flash 辅助设计与只读复核，刘正阳绘图 & 原声明、类图说明与既有用户复核确认 \arraybackslash \\
+\hline
+采集时序 & Dee\allowbreak{}pSe\allowbreak{}ek Har\allowbreak{}nes\allowbreak{}s/\allowbreak{}Dee\allowbreak{}pSe\allowbreak{}ek 辅助逻辑及说明，吴文轩绘图 & 作者记录及既有用户确认，不补造精确版本/日期 \arraybackslash \\
+\hline
+认领/检索时序 & Cla\allowbreak{}ude Code/\allowbreak{}dee\allowbreak{}pse\allowbreak{}ek-\allowbreak{}flash 辅助梳理，王立斌绘图 & 2026-\allowbreak{}10-\allowbreak{}25 自述及既有确认，原梳理稿未随自述提供 \arraybackslash \\
+\hline
+统稿/交付说明/PPT & 既有声明记录吕海齐未用 AI 生成；邹恒洲委托 Codex 整理说明与 PPT & 历史确认不覆盖本轮新正文 \arraybackslash \\
+\hline
+本轮修订 & Codex 补正文、修正口径、索引及自查 & PRM-\allowbreak{}ANA\allowbreak{}LYS\allowbreak{}IS-\allowbreak{}029；机器检查见 §7；已通过（吕海齐，2026-\allowbreak{}11-\allowbreak{}02用户确认）\allowbreak{} \arraybackslash \\
+\hline
+\end{longtable}
+
+逐环节依据见 B组需求分析AI使用声明 §2；本轮进入唯一 AI 日志。
+
+\section*{7. 验证与局限}
+\addcontentsline{toc}{section}{7. 验证与局限}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{|>{\hsize=0.583291\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.926828\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.219516\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.270365\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\centering \textbf{验收项} & \textbf{实际方法/命令} & \textbf{结果与证据} & \textbf{局限/未运行项} \arraybackslash \\
+\hline
+\centering 文档门禁 & npm run check:docs & 检查 208 个文本文件、39 份提示词，0 问题；退出 0（权限获准后重跑）\allowbreak{} & 不验证审批真实性或模型正确性 \arraybackslash \\
+\hline
+\centering 检查器测试 & npm run test:docs & 3/\allowbreak{}3 通过，退出 0 & 不代表业务测试或覆盖率 \arraybackslash \\
+\hline
+\centering 差异格式 & git diff --check & 退出 0 & 不替代内容复核 \arraybackslash \\
+\hline
+\centering 模型一致性 & 29 项清单及图文说明交叉核对 & 有明确缺项，未宣布全部通过 & 未执行 Cod\allowbreak{}eAr\allowbreak{}ts 重导入及逐图人工复核 \arraybackslash \\
+\hline
+\centering 课程交付 & 附录 D 八项自查 & 报告 Word、三图源包、课堂反馈待闭环 & Word 人工转换、试讲、冻结和平台提交缺本轮证据 \arraybackslash \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section*{8. 未决事项与后续}
+\addcontentsline{toc}{section}{8. 未决事项与后续}
+
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-8\tabcolsep-5\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.390000\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.160000\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.140000\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.310000\tablecontentwidth}|}
+\hline
+\textbf{事项} & \textbf{影响} & \textbf{责任接口} & \textbf{解除条件/截止} \arraybackslash \\
+\hline
+\endfirsthead
+\multicolumn{4}{r}{\normalsize（续表）}\\
+\hline
+\textbf{事项} & \textbf{影响} & \textbf{责任接口} & \textbf{解除条件/截止} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+Q-\allowbreak{}B02：SRS v2.1 §7 已关闭 TBD-\allowbreak{}02；等于阈值的边界归属下沉实现阶段；已关闭（依据：SRS v2.1 §7，组长 2026-\allowbreak{}10-\allowbreak{}24）\allowbreak{}；实现边界待验证 & 自动合并/人工治理分支，不阻断对象识别 & 刘凯文组织对应岗位 & 算法负责人按 SPEC-\allowbreak{}ETL-\allowbreak{}002 §2.2 E 提供配置、样本及边界验证；TODO:待确认截止 \arraybackslash \\
+\hline
+Q-\allowbreak{}B03：可见性、共同维护和撤权已由 SRS v2.1 §7 确认；不做字段级可见性；部分关闭（组长 2026-\allowbreak{}10-\allowbreak{}24）\allowbreak{}；保留项：管理员岗位拆分、防冒领阈值 & B-\allowbreak{}P04、UC-\allowbreak{}05、OPT-\allowbreak{}005；不把需求确认写成 SPEC 整体生效 & 刘凯文组织对应岗位 & PORT-\allowbreak{}001 §2.2 M～O 仍待非作者评审；管理员岗位拆分、防冒领阈值为保留项；TODO:待确认截止 \arraybackslash \\
+\hline
+Q-\allowbreak{}B04：机构排名按署名关系计数，同成果同机构仅计一次，同分并列，自然年时间窗及口径版本已确认；部分关闭（依据：SRS v2.1 §7，组长 2026-\allowbreak{}10-\allowbreak{}24）\allowbreak{}；其余为保留项 & B-\allowbreak{}D06/\allowbreak{}B-\allowbreak{}D07/\allowbreak{}B-\allowbreak{}D09、B-\allowbreak{}P06；不以现任机构推断署名机构 & 刘凯文组织对应岗位 & 获奖关联粒度、多机构历史及有效成果计数、质量、分布和热点/网络指标仍需证据；TODO:待确认截止 \arraybackslash \\
+\hline
+Q-\allowbreak{}B05：分类体系已确认：最多三级、多标签、检索默认主标签、版本升级不覆盖历史；已关闭（依据：SRS v2.1 §3.4、§7，组长 2026-\allowbreak{}10-\allowbreak{}24）\allowbreak{} & B-\allowbreak{}D08、B-\allowbreak{}R02/\allowbreak{}03/\allowbreak{}05 & 刘凯文组织对应岗位 & 分类表与映射表按 SPEC-\allowbreak{}SRCH-\allowbreak{}001 草稿推进，评审后落地；TODO:待确认截止 \arraybackslash \\
+\hline
+Q-\allowbreak{}B06：创新项 SRS-\allowbreak{}OPT-\allowbreak{}001～009 全部纳入；选择部分已关闭；选择已关闭（组长 2026-\allowbreak{}10-\allowbreak{}24）\allowbreak{}；保留项：评价指标、独立验收及 SPEC/契约 & §6.2、后续模型与展示；不另造本组选择会议证据 & 刘凯文组织对应岗位 & B 组范围依据为共同 SRS v2.1 §3.11、§4.1 UC-\allowbreak{}08～UC-\allowbreak{}16、§7；评价指标及独立验收待补；TODO:待确认截止 \arraybackslash \\
+\hline
+Q-\allowbreak{}B07：SRS TBD-\allowbreak{}04 已关闭，字段与事件细节移交 con\allowbreak{}tra\allowbreak{}cts/；业务契约尚未编写；已关闭（依据：SRS v2.1 §7）\allowbreak{}；契约编写与验证待完成 & 三条时序图仅写业务消息，不据关闭状态推定契约存在 & 刘凯文组织对应岗位 & 接口负责人提供经评审 Ope\allowbreak{}nAP\allowbreak{}I/\allowbreak{}Sch\allowbreak{}ema/事件和验证计划；TODO:待确认截止 \arraybackslash \\
+\hline
+Q-\allowbreak{}B08：SRCH-\allowbreak{}002 的时间衰减公式使用 \texttt{$\Delta$years}，解释却写 180 天；SRS 的性能口径仍属草案；保留项（TBD-\allowbreak{}05 性能测量边界）\allowbreak{}；TBD-\allowbreak{}02 已关闭，时间单位歧义需排序负责人核实 & 排序解释和性能验收；不影响对象词表 & 刘凯文组织对应岗位 & 排序负责人明确时间单位；测试负责人固定测量边界；TODO:待确认截止 \arraybackslash \\
+\hline
+Q-\allowbreak{}B09：COLL-\allowbreak{}001 要求逐源判断许可、准入结论和调度频率；保留项（TBD-\allowbreak{}01/\allowbreak{}08：逐源准入、许可及限速依据待核验）\allowbreak{} & B-\allowbreak{}C01/\allowbreak{}B-\allowbreak{}C02；本稿不宣称任何源已获准采集 & 刘凯文组织对应岗位 & 数据/合规负责人核验许可和来源；按 SPEC 使用更严限速，登记默认值来源；TODO:待确认截止 \arraybackslash \\
+\hline
+Q-\allowbreak{}B10：ETL-\allowbreak{}001 来源缺失写告警，但 SRS DAT-\allowbreak{}002 要求验收记录可追溯；保留项（需求/数据负责人确认缺来源记录去向）\allowbreak{} & B-\allowbreak{}C04、B-\allowbreak{}I02 & 刘凯文组织对应岗位 & 明确缺来源记录在拒绝、隔离或等待补证中的去向；本组不把告警当成允许无来源发布；TODO:待确认截止 \arraybackslash \\
+\hline
+Q-\allowbreak{}B11：PORT-\allowbreak{}001 已明确材料审核后保留 90 天；SRS TBD-\allowbreak{}11 同时笼统列材料保留期；保留项（TBD-\allowbreak{}11：审计、快照及其他材料期限；认领材料 90 天按已生效 SPEC）\allowbreak{} & B-\allowbreak{}P02/\allowbreak{}B-\allowbreak{}P05、B-\allowbreak{}C04；不能以“全部待定”抹掉已有规则 & 刘凯文组织对应岗位 & 已明确部分按专项 SPEC 引用；审计、快照与其他材料期限单独确认；TODO:待确认截止 \arraybackslash \\
+\hline
+Q-\allowbreak{}B12：已提供的活动图应与认领状态表保持一致；共同基线索引登记了 \texttt{Pen\allowbreak{}din\allowbreak{}g\_\allowbreak{}con\allowbreak{}dit\allowbreak{}ion\allowbreak{}sto\allowbreak{}ns} 与 \texttt{pen\allowbreak{}din\allowbreak{}g\_\allowbreak{}con\allowbreak{}dit\allowbreak{}ion\allowbreak{}s} 的命名核对项；原记录标已验证；本轮旧图是否重导出无新证据，TODO:模型责任人补核 & 认领及采集时序图的一致性 & 刘凯文组织对应岗位 & 以已提供的图为依据核对状态命名；统一使用 \texttt{pen\allowbreak{}din\allowbreak{}g\_\allowbreak{}con\allowbreak{}dit\allowbreak{}ion\allowbreak{}s}，如需改图则在建模工具中更新并重新导出；同步核对自审、补件和停止边界；TODO:待确认截止 \arraybackslash \\
+\hline
+Q-\allowbreak{}B13：分片与批次、来源引用粒度、审核记录基数和类图分区属于本组建模建议；原记录已确认；本轮候选与类图关系差异需作者说明，见报告 §5 & 表 2-\allowbreak{}4、3-\allowbreak{}1 的候选关系 & 刘凯文组织对应岗位 & 刘凯文与相关模型责任人逐项论证后采用或调整，说明理由；TODO:待确认截止 \arraybackslash \\
+\hline
+采集 TODO-\allowbreak{}1～5 & 解析失败、阈值边界、索引事件、快照字段及图源 & 吴文轩及算法/架构/接口负责人 & 采集说明 §7；TODO:待确认截止 \arraybackslash \\
+\hline
+三图源包 & PNG 与同版工程对应待核 & 吴文轩、王立斌提供，邹恒洲归集 & 完整包、导出时间和 SHA-\allowbreak{}256；TODO:待确认截止 \arraybackslash \\
+\hline
+候选/类图差异 & 关系类型与基数需统一解释 & 刘凯文、刘正阳、吕海齐 & 作者取舍与同版图文；TODO:待确认 \arraybackslash \\
+\hline
+课堂反馈/交付 & C.1、团队名/组号、冻结与双组证据未闭环 & 参会人、组长、提交人 TODO:待确认 & 真实记录、正文评审与人工转 Word；TODO:待确认截止 \arraybackslash \\
+\hline
+\end{longtable}
+
+\section*{9. 提交材料清单}
+\addcontentsline{toc}{section}{9. 提交材料清单}
+
+按《研讨要求》§四（二）与 提交材料/REA\allowbreak{}DME.md 组装，八项材料状态以该文件为准。
+\end{document}

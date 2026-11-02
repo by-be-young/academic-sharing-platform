@@ -29,7 +29,7 @@
 | SPEC-COLL-002 | [采集任务状态机与限速重试](./collector/SPEC-COLL-002-采集任务状态机与限速重试.md) | collector | **已生效 v0.1** | `data-plane/collector/scheduler` | `tests/unit/collector/test_state_machine.py` |
 | SPEC-SRCH-001 | [ES 索引映射与分词策略](./search/SPEC-SRCH-001-ES索引映射与分词策略.md) | search | **草稿 v0.1 待评审**（未生效，`TODO:待指派`） | `data-plane/etl/index` | 契约测试（Mapping/模板） |
 | SPEC-SRCH-002 | [检索排序与分面规则](./search/SPEC-SRCH-002-检索排序与分面规则.md) | search | **已生效 v0.1** | `services/search-service` | `tests/unit/search/test_rank.py` |
-| SPEC-PORT-001 | [门户认领与审核流程](./portal/SPEC-PORT-001-门户认领与审核流程.md) | portal | **已生效 v0.2**（v0.1 状态机与审核流程已评审；v0.2 新增可见性范围、共同维护与撤权规则待评审；门户展示与成果维护流程仍待追加，`TODO:待指派`） | `services/scholar-service` | `tests/unit/scholar/test_claim.py` |
+| SPEC-PORT-001 | [门户认领与审核流程](./portal/SPEC-PORT-001-门户认领与审核流程.md) | portal | **v0.1 已生效；v0.2 §2.2 M～O 待评审**（v0.1 状态机与审核流程已评审；v0.2 新增可见性范围、共同维护与撤权规则待评审；门户展示与成果维护流程仍待追加，`TODO:待指派`） | `services/scholar-service` | `tests/unit/scholar/test_claim.py` |
 | SPEC-STAT-001 | [统计指标口径与共现网络](./stats/SPEC-STAT-001-统计指标口径与共现网络.md) | stats | **草稿 v0.3 待评审**（未生效，`TODO:待指派`） | `data-plane/analytics` | `tests/unit/stats/test_metrics.py` |
 | SPEC-SEC-001 | 认证鉴权与权限模型 | security | **待编写**（`TODO:待指派`） | `services/auth-service`, `services/gateway` | 集成测试 |
 | SPEC-INN-001 | [创新项能力与验收规则](./innovation/SPEC-INN-001-创新项能力与验收规则.md) | innovation | **草稿 v0.1 待评审**（未生效，`TODO:待指派`） | `services/**`、`data-plane/analytics`（规划） | `tests/unit/innovation/**`（规划） |
@@ -46,7 +46,7 @@
 | SPEC-STAT-001 | 统计指标口径与共现网络 | stats | 不可引用（草稿 v0.3 待评审） | SRS-STAT-001～005；TBD-06（计数类已关闭，有效成果计数与质量公式仍开放） | 计数、排名、网络与热点口径人工确认后评审生效；机构计数、同分与时间窗口径已在草稿 §2.2 R4 固化 |
 | SPEC-SEC-001 | 认证鉴权与权限模型 | security | 不可引用 | SRS-SEC-001/002；TBD-03 | 角色、对象级权限与审计边界人工确认后评审生效 |
 | SPEC-INN-001 | 创新项能力与验收规则 | innovation | 不可引用（草稿 v0.1 待评审） | SRS-INN-001；SRS-OPT-001～009；TBD-12（选择已关闭，评价指标仍开放） | 推荐/预测模型参数与评价指标人工确认后评审生效 |
-| SPEC-PORT-001（追加范围） | 门户展示字段与成果维护流程 | portal | 可引用 v0.1 规则与 v0.2 §2.2 M～O | SRS-PORT-001、006；TBD-03（可见性、共同维护、撤权已关闭） | 门户展示字段与维护流程细节追加并经评审后升版 |
+| SPEC-PORT-001（追加范围） | 门户展示字段与成果维护流程 | portal | 可引用 v0.1 生效规则；v0.2 §2.2 M～O 仅作待评审追加范围（需求确认见 SRS） | SRS-PORT-001、006；TBD-03（可见性、共同维护、撤权已关闭） | 门户展示字段与维护流程细节追加并经评审后升版 |
 | 管理域规范 | 采集任务管理、数据治理工作台与审计 | admin | 不可引用 | SRS-ADM-001/002；TBD-04/11 | 编号分配与 SPEC 评审生效 |
 
 > 上述条目只是待办登记，不是已批准规则；关闭前不得据此编码或验收。

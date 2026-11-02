@@ -88,3 +88,13 @@ Node 版本要求 ≥ 20，见根目录 `.nvmrc`；版本不符时 `.npmrc` 的 
 - 禁止在脚本中硬编码凭证，统一读取 `.env` 与环境变量 `ASP_*`；
 - 破坏性操作（清库、重建索引）必须要求显式确认参数（如 `-Force`）；
 - `make` 目标是脚本的薄封装，两者保持同步。
+
+### B 组需求分析提交稿
+
+在仓库根执行 python scripts/build-analysis-b-submission.py。
+
+该阶段适配器复用 build-submission-tex.py 的课程模板与转换器，仅生成需求分析报告的同名 LaTeX。版本历史来自各自 Markdown，未知封面信息保留 TODO，长标识符可折行，原 UML 图单独分页，不沿用旧作业分工与历史。
+
+随后在报告源文件目录执行 xelatex -interaction=nonstopmode -halt-on-error 两遍，并逐页检查 PDF。报告 Word 仍由人工转换。按用户2026-11-02确认，B组AI声明及修改说明仅维护Markdown和已有Word，不再生成或保留其TeX/PDF。
+
+2026-11-02：阶段适配器封面同步用户确认的B组需求分析职责和三对互评，导出版本对应报告v0.5。审核结论仍以Markdown及实际记录为准。
