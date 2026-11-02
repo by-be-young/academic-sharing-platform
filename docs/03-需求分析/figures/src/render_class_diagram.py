@@ -84,7 +84,7 @@ def draw_box(ax, name):
     x, y, w, h = b["x"], b["y"], b["w"], b["h"]
     ax.add_patch(Rectangle((x, y), w, h, facecolor="#FFFDF5", edgecolor="#333333", linewidth=0.9, zorder=3))
     ax.add_patch(Rectangle((x, y), w, TITLE_H, facecolor="#F2E6C9", edgecolor="#333333", linewidth=0.9, zorder=4))
-    ax.text(x + w / 2, y + TITLE_H / 2, name, ha="center", va="center",
+    ax.text(x + w / 2, y + TITLE_H / 2, name + ("（抽象）" if name == "学术成果" else ""), ha="center", va="center",
             fontsize=8.6, fontweight="bold", zorder=5)
     yy = y + TITLE_H + 0.03
     for attr in b["attrs"]:
