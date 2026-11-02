@@ -74,9 +74,9 @@
 <rect x="1057" y="1072" width="221.0" height="27" fill="white" stroke="white"/>
 <text x="1060" y="1094" font-size="22">[13] 保存断点与进度()</text>
 <rect x="35" y="1168" width="2210" height="78" fill="#edf4e7" stroke="#a9b7bf"/>
-<text x="50" y="1202" font-size="22">alt [可重试失败] 未达上限：RETRYING → RUNNING；达到上限：FAILED，保留原因与游标。</text>
+<text x="50" y="1202" font-size="22">alt [可重试失败] 先 RUNNING → FAILED；未达上限：FAILED → RETRYING → RUNNING；达到上限：FAILED，保留原因与游标。</text>
 <rect x="35" y="1264" width="2210" height="78" fill="#edf4e7" stroke="#a9b7bf"/>
-<text x="50" y="1298" font-size="22">alt [人工停止/重开] 非终态 → STOPPED；FAILED 可重开为 PENDING 并留痕；成功终态不能改停止。</text>
+<text x="50" y="1298" font-size="22">alt [人工停止/重开] 非终态 → STOPPED；FAILED 可重开为 PENDING 并留痕；终态停止请求拒绝并留痕。</text>
 <polyline points="995,1422 705,1422" fill="none" stroke="#243746" stroke-width="2"/>
 <polyline points="717,1415 705,1422 717,1429" fill="none" stroke="#243746" stroke-width="2"/>
 <rect x="710" y="1360" width="272.0" height="27" fill="white" stroke="white"/>
