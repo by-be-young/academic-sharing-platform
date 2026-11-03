@@ -4,7 +4,7 @@ category: codegen
 purpose: "让门户所有卡片容器背景铺满米字格线条，并把该规则写入架构文档 §9.3 合适位置"
 version: "1.0.0"
 model: "未提供精确模型标识（历史仅记录模型类别）"
-owner: 待指派
+owner: 张曹远臻
 created: "2026-09-30"
 lastEvaluated: "2026-10-13"
 effectScore: 4

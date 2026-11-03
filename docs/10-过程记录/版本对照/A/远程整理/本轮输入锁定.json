@@ -1,0 +1,30 @@
+{
+  "核查日期": "2026-11-03",
+  "性质": "本轮Git输入锁定；用户最终确定以merged-results合并结论为基线，图件未修改",
+  "负责人": "林绍宁",
+  "审核人": "吴昌骏",
+  "复核登记": "吴昌骏、张曹远臻、雷俊杰、林绍宁",
+  "远程引用": [
+    "origin/group-a/analysis/business-objects 61b5ac672cb9f6dfb3121931e63aafbc3bc5b50e",
+    "origin/group-a/analysis/class-diagrams e5cbfeb22c5b9f2d499ca1f8b7cee61ae4550415",
+    "origin/group-a/analysis/class-diagrams-20261030 f7eb007df68bfd309ff916dd9d447d1b434e42a5",
+    "origin/group-a/analysis/merged-report-ppt ba22e188c2910fa350d78a7b5a3cb8378e727698",
+    "origin/group-a/analysis/sequence-diagrams dbf06f38c2de9087a9f3df5d91f843b8e9bcbf16",
+    "origin/group-a/docs-update f9ba4a3e06a453a24ea5a7b081f82007f8fee6b9",
+    "origin/group-a/requirements-analysis f977914996edf251c12485d6a4f6994fc97f525c",
+    "origin/group-a/requirements-analysis-class-diagrams b034304d3e579e29c8aa34f1076eb9368ce92333",
+    "origin/group-a/stage-requirements-analysis 77d1709f9c2bb62da075243c7fc6fab300ab793d",
+    "origin/codex/group-a-sequence-main-flow 0798f3e0303d783c092d43d872d23f1b29a279c5",
+    "origin/codex/newdata f311ffe11d5226584fa05c0b388af433eb2a377a",
+    "origin/srs 42e09c9588b1993c3dfbcd548d277edfb8892ad5",
+    "origin/merged-results f1b8dd5a0cbe3739097c468fdfd070c1f1981688",
+    "origin/integration/backend-bootstrap a670a1f42e8f162ac20f4bfe0565f55c4ff34a4f"
+  ],
+  "文件SHA256": {
+    "docs/03-需求分析/figures/业务类图.png": "ba90fa4fae87a7fdf6af6f16940c7a980233921e80362160ae43ea120ef0185c",
+    "docs/03-需求分析/figures/数据采集入库时序图.png": "1ee0c20d47f148b0cdf1b78c5ed157572af89ed26210b6cd3c9b337a9fa8be8c",
+    "docs/03-需求分析/figures/门户认领审核时序图.png": "157720208d653961d4a56f874ccac6c1021b00e7de831072cf8905d5356f2575",
+    "docs/03-需求分析/figures/检索请求处理时序图.png": "2b0c86c1b762269c580a751d3518881a0ba37638791cee9ab14d407b901256c4",
+    "docs/03-需求分析/sources/第一小组_master_20261030214833.zip": "208627751db6aadc19019a09aa5bb058a1672519768b93a4e636a3e92ab8b17a"
+  }
+}

@@ -4,7 +4,7 @@ category: codegen
 purpose: "依据已评审 SPEC 与契约生成 api/application/domain/infrastructure 四层 Java 骨架"
 version: "1.0.0"
 model: "不适用（尚未使用，执行时登记实际模型）"
-owner: 待指派
+owner: 张曹远臻
 created: "2026-09-30"
 lastEvaluated: "2026-10-13"
 effectScore: 4

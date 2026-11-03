@@ -4,10 +4,10 @@ category: analysis
 purpose: 按课堂教师点评同步需求调研与建模交付物（数据量改 100 万条、学者角色合并、领域模型推后）
 version: 1.0.0
 model: deepseek-flash（DeepSeek Harness Web GUI）
-owner: 待指派
+owner: 张曹远臻
 created: 2026-10-16
-lastEvaluated: 2026-10-16
-effectScore: 待人工评审
+lastEvaluated: 2026-11-03
+effectScore: 3
 inputs: ["课堂教师点评 3 条", "docs/ 全部 Markdown 与提交 Word/PPT", "specs/ 六份已生效 SPEC", "tools/README.md", "scripts/build-submission-docs.py"]
 outputs: ["docs/ 与 specs/ 的真实源与提交件同步", "格物志-最终版-已修订.pptx（工作区根，待替换）", "新建模源包核对结论"]
 relatedSpec: 无（需求调研与建模交付物同步，不变更业务行为与接口）
@@ -19,7 +19,7 @@ stage: 需求调研与需求建模收尾
 
 # 按课堂点评同步需求调研与建模交付物
 
-> **版本** v1.0 | **日期** 2026-10-16 | **负责人** 待指派 | **评审状态** 待人工评审
+> **版本** v1.0 | **日期** 2026-10-16 | **负责人** 张曹远臻 | **评审状态** 待人工评审
 > **上游依据**：课堂研讨（2026-10-14）教师点评；教师后续发给小组的三条意见。
 
 ## 1. 使用场景
@@ -67,3 +67,11 @@ stage: 需求调研与需求建模收尾
 ## 7. 评估
 
 执行后于 `prompts/_evaluation/效果评估记录.md` 记录机器检查数据；人工修正量与 effectScore 须由真实评审补充。
+
+## 2026-11-03 本轮评估
+
+| 评估人 | 评估模型 | effectScore | 依据 |
+| --- | --- | --- | --- |
+| 林绍宁（Agent辅助，用户授权直接评分） | 6.1sol | 3/5 | 提示词有实际依赖缺失和文件占用返工，文档/图源同步曾不完整，复用需先核对环境。 |
+
+历史评分占位和未统计的人工修正量保留原记录；本表为当前评分，不补造一次通过率或未运行的测量。

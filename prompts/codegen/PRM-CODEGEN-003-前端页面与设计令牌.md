@@ -4,7 +4,7 @@ category: codegen
 purpose: "生成前端页面、组件与设计令牌，并要求所有视觉取值来自令牌文件"
 version: "1.0.0"
 model: "未提供精确模型标识（历史仅记录模型类别）"
-owner: 待指派
+owner: 张曹远臻
 created: "2026-09-30"
 lastEvaluated: "2026-10-13"
 effectScore: 3

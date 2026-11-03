@@ -1,0 +1,41 @@
+{
+  "title": "图 3-2a 数据采集入库：业务对象交互视图",
+  "output": "数据采集入库-业务对象视图",
+  "source": "依据：报告 §4.1/§4.4、SPEC-COLL-001/002、ETL-001/002、架构 ADR-004；原工程保留。",
+  "lanes": [
+    {"id":"admin","label":"管理员\n«actor»","kind":"actor"},
+    {"id":"source","label":"数据源\n«业务对象»","kind":"object"},
+    {"id":"task","label":"采集任务\n«业务对象»","kind":"object"},
+    {"id":"shard","label":"采集分片\n«业务对象»","kind":"object"},
+    {"id":"ref","label":"来源引用\n«业务对象»","kind":"object"},
+    {"id":"batch","label":"处理批次\n«业务对象»","kind":"object"},
+    {"id":"output","label":"学术成果\n«业务对象»","kind":"object"},
+    {"id":"update","label":"更新记录\n«业务对象»","kind":"object"}
+  ],
+  "events": [
+    {"kind":"message","from":"admin","to":"source","refs":"3","text":"数据源.读取准入结论()"},
+    {"kind":"branch","text":"alt [准入失败] 返回原因；不创建采集任务，不发布任务事件。以下主路径仅在准入通过时发生。"},
+    {"kind":"message","from":"admin","to":"task","refs":"1–7","text":"采集任务.创建(PENDING)"},
+    {"kind":"message","from":"task","to":"shard","refs":"7–9","text":"采集分片.划分任务()"},
+    {"kind":"message","from":"task","to":"task","refs":"8","text":"置 RUNNING()"},
+    {"kind":"note","text":"loop [分页/分片] 幂等键 taskId + shardId；同域配额共享；限速取已生效准入参数。"},
+    {"kind":"message","from":"shard","to":"source","refs":"9–10","text":"数据源.请求公开元数据()"},
+    {"kind":"message","from":"source","to":"shard","refs":"10","text":"返回记录与游标","return":true},
+    {"kind":"message","from":"shard","to":"ref","refs":"10–13","text":"来源引用.记录出处与采集时间()"},
+    {"kind":"message","from":"shard","to":"shard","refs":"13","text":"保存断点与进度()"},
+    {"kind":"branch","text":"alt [可重试失败] 先 RUNNING → FAILED；未达上限：FAILED → RETRYING → RUNNING；达到上限：FAILED，保留原因与游标。"},
+    {"kind":"branch","text":"alt [人工停止/重开] 非终态 → STOPPED；FAILED 可重开为 PENDING 并留痕；终态停止请求拒绝并留痕。"},
+    {"kind":"message","from":"shard","to":"task","refs":"14–16","text":"采集任务.汇总分片结果()"},
+    {"kind":"note","text":"partial_success 是成功数>0且失败数>0的结果摘要，不新增第七种采集状态；采集成功不等于索引已可用。"},
+    {"kind":"message","from":"task","to":"batch","refs":"17–18","text":"处理批次.创建并关联快照()"},
+    {"kind":"message","from":"batch","to":"batch","refs":"19–20","text":"清洗去重消歧()"},
+    {"kind":"note","text":"处理批次关联来源引用；学者、机构、领域与署名关系随归并更新；不确定项生成数据治理项。"},
+    {"kind":"branch","text":"critical [merge 本地事务] 写成果与关联、更新记录及 Outbox 同一事务提交；失败回滚，不发未提交事实事件。"},
+    {"kind":"message","from":"batch","to":"output","refs":"20–22","text":"学术成果.归并事实与关联()"},
+    {"kind":"message","from":"output","to":"update","refs":"22","text":"更新记录.记录变更与依据()"},
+    {"kind":"message","from":"batch","to":"batch","refs":"22","text":"汇总成功拒绝待治理计数()"},
+    {"kind":"note","text":"[23–28] Outbox 投递已提交成果变更并确认；[29–34] 版本化物理索引更新、查询经读别名。详见原图。"},
+    {"kind":"branch","text":"alt [索引失败，33–36] 不回滚 MySQL 事实或改采集终态；记录派生视图失败，重放/重建后恢复。"},
+    {"kind":"message","from":"task","to":"admin","refs":"36","text":"返回采集结果与派生状态","return":true}
+  ]
+}

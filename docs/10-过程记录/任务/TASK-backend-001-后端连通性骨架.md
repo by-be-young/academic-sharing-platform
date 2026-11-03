@@ -60,3 +60,11 @@
 PowerShell 实测发现运行日志占用构建目录；核对并停止旧实例，clean verify 通过，运行日志迁至 .run 后恢复 8080。
 JAR 和 Maven Wrapper 启动方式各 4 项 HTTP 检查，8/8 通过；18080 临时实例已停止，无应用逻辑修改。
 实际进程、命令与限制见交接的复测段；状态仍为待评审、未提交/推送。
+
+## 2026-10-27 目标 JDK 复测
+
+- 当前配置已满足目标：Java 25、Spring Boot 3.5.16、Maven Wrapper 3.9.9；本轮未修改源码、依赖或接口契约。
+- 初次使用本机默认 JDK 21 执行时因 `--release 25` 不受支持而失败；安装可信 Microsoft Build of OpenJDK 25 后重跑。
+- `cd services; .\mvnw.cmd -B -ntp clean test-compile`、`clean test`、`verify` 均 BUILD SUCCESS；当前无测试源文件，Surefire 报告 No tests to run。
+- 使用目标 JDK 启动打包 JAR 于临时端口后，`/ping` 与 `/api/v1/ping` 均返回 HTTP 200、`text/plain;charset=UTF-8`、`pong`；临时进程已停止。
+- Java 25 运行时升级无需新增代码改动；容器镜像、POM、入口文档与历史升级记录已保持一致，仍待人工 PR 评审。

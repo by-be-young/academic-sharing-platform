@@ -4,7 +4,7 @@ category: codegen
 purpose: "在数据库表 / ES Mapping / 领域实体 / DTO / 契约 Schema 之间建立字段映射，并生成转换代码"
 version: "1.0.0"
 model: "不适用（尚未使用，执行时登记实际模型）"
-owner: 待指派
+owner: 张曹远臻
 created: "2026-09-30"
 lastEvaluated: "2026-10-13"
 effectScore: 4

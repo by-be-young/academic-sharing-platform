@@ -22,57 +22,66 @@
 
 | 编号 | 名称 | 所属域 | 状态 | 覆盖模块 | 关联测试 |
 | --- | --- | --- | --- | --- | --- |
-| SPEC-ETL-001 | [数据清洗与字段归一规则](./etl/SPEC-ETL-001-数据清洗与字段归一规则.md) | etl | **已生效 v0.1** | `data-plane/etl/clean` | `tests/unit/etl/test_clean.py` |
-| SPEC-ETL-002 | [去重与学者消歧算法](./etl/SPEC-ETL-002-去重与学者消歧算法.md) | etl | **已生效 v0.1** | `data-plane/etl/dedup`, `disambig` | `tests/unit/etl/test_dedup.py` |
-| SPEC-ETL-003 | 增量更新与变更检测 | etl | **待编写**（`TODO:待指派`） | `data-plane/etl` | `tests/unit/etl/test_incremental.py` |
-| SPEC-COLL-001 | [数据源接入与合规准入](./collector/SPEC-COLL-001-数据源接入与合规准入.md) | collector | **已生效 v0.1** | `data-plane/collector/sources` | `tests/unit/collector/test_source_registry.py` |
-| SPEC-COLL-002 | [采集任务状态机与限速重试](./collector/SPEC-COLL-002-采集任务状态机与限速重试.md) | collector | **已生效 v0.1** | `data-plane/collector/scheduler` | `tests/unit/collector/test_state_machine.py` |
-| SPEC-SRCH-001 | [ES 索引映射与分词策略](./search/SPEC-SRCH-001-ES索引映射与分词策略.md) | search | **草稿 v0.1 待评审**（未生效，`TODO:待指派`） | `data-plane/etl/index` | 契约测试（Mapping/模板） |
-| SPEC-SRCH-002 | [检索排序与分面规则](./search/SPEC-SRCH-002-检索排序与分面规则.md) | search | **已生效 v0.1** | `services/search-service` | `tests/unit/search/test_rank.py` |
-| SPEC-PORT-001 | [门户认领与审核流程](./portal/SPEC-PORT-001-门户认领与审核流程.md) | portal | **已生效 v0.2**（v0.1 状态机与审核流程已评审；v0.2 新增可见性范围、共同维护与撤权规则待评审；门户展示与成果维护流程仍待追加，`TODO:待指派`） | `services/scholar-service` | `tests/unit/scholar/test_claim.py` |
-| SPEC-STAT-001 | [统计指标口径与共现网络](./stats/SPEC-STAT-001-统计指标口径与共现网络.md) | stats | **草稿 v0.3 待评审**（未生效，`TODO:待指派`） | `data-plane/analytics` | `tests/unit/stats/test_metrics.py` |
-| SPEC-SEC-001 | 认证鉴权与权限模型 | security | **待编写**（`TODO:待指派`） | `services/auth-service`, `services/gateway` | 集成测试 |
-| SPEC-INN-001 | [创新项能力与验收规则](./innovation/SPEC-INN-001-创新项能力与验收规则.md) | innovation | **草稿 v0.1 待评审**（未生效，`TODO:待指派`） | `services/**`、`data-plane/analytics`（规划） | `tests/unit/innovation/**`（规划） |
+| SPEC-ETL-001 | [数据清洗与字段归一规则](./etl/SPEC-ETL-001-数据清洗与字段归一规则.md) | etl | 文档评审通过 v0.4（实现与测试未验收） | `data-plane/etl/clean` | `tests/unit/etl/test_clean.py` |
+| SPEC-ETL-002 | [去重与学者消歧算法](./etl/SPEC-ETL-002-去重与学者消歧算法.md) | etl | 文档评审通过 v0.4（实现与测试未验收） | `data-plane/etl/dedup`, `disambig` | `tests/unit/etl/test_dedup.py` |
+| SPEC-ETL-003 | 增量更新与变更检测 | etl | **待编写**（张曹远臻） | `data-plane/etl` | `tests/unit/etl/test_incremental.py` |
+| SPEC-COLL-001 | [数据源接入与合规准入](./collector/SPEC-COLL-001-数据源接入与合规准入.md) | collector | 文档评审通过 v0.3（实现与测试未验收） | `data-plane/collector/sources` | `tests/unit/collector/test_source_registry.py` |
+| SPEC-COLL-002 | [采集任务状态机与限速重试](./collector/SPEC-COLL-002-采集任务状态机与限速重试.md) | collector | 文档评审通过 v0.3（实现与测试未验收） | `data-plane/collector/scheduler` | `tests/unit/collector/test_state_machine.py` |
+| SPEC-SRCH-001 | [ES 索引映射与分词策略](./search/SPEC-SRCH-001-ES索引映射与分词策略.md) | search | 文档评审通过 v0.5（实现与测试未验收） | `data-plane/etl/index` | 契约测试（Mapping/模板） |
+| SPEC-SRCH-002 | [检索排序与分面规则](./search/SPEC-SRCH-002-检索排序与分面规则.md) | search | 文档评审通过 v0.5（实现与测试未验收） | `services/search-service` | `tests/unit/search/test_rank.py` |
+| SPEC-PORT-001 | [门户认领与审核流程](./portal/SPEC-PORT-001-门户认领与审核流程.md) | portal | 文档评审通过 v0.6（实现与测试未验收） | `services/scholar-service` | `tests/unit/scholar/test_claim.py` |
+| SPEC-STAT-001 | [统计指标口径与共现网络](./stats/SPEC-STAT-001-统计指标口径与共现网络.md) | stats | 文档评审通过 v0.7（实现与测试未验收） | `data-plane/analytics` | `tests/unit/stats/test_metrics.py` |
+| SPEC-SEC-001 | 认证鉴权与权限模型 | security | **待编写**（张曹远臻） | `services/auth-service`, `services/gateway` | 集成测试 |
+| SPEC-INN-001 | [创新项能力与验收规则](./innovation/SPEC-INN-001-创新项能力与验收规则.md) | innovation | 文档评审通过 v0.4（实现与测试未验收） | `services/**`、`data-plane/analytics`（规划） | `tests/unit/innovation/**`（规划） |
 
-## 待编写规范清单（2026-10-21 核对）
+## 规范补充范围与本轮处置（2026-11-03）
 
-下列条目仍为**待编写**，目录或文件尚未建立；责任岗位待组长指派，Agent 不代填姓名。
-需求分析阶段只能引用 6 项已生效 SPEC；待编写项不得写入类图、时序图的“已确认规则”栏。
+九份现有SPEC的当前文档版本均已按用户授权完成评审，可以作为对应范围的文档依据。未形成的规范或追加细节不属于本次已有文档评审对象，不因此认定已完成。
 
-| 编号 | 名称 | 所属域 | 当前可引用性 | 阻塞来源 | 关闭条件 |
-| --- | --- | --- | --- | --- | --- |
-| SPEC-ETL-003 | 增量更新与变更检测 | etl | 不可引用 | SRS-ETL-006；TBD-08 | 变更检测规则与补偿时点经人工确认，形成 SPEC 并评审生效 |
-| SPEC-SRCH-001 | ES 索引映射与分词策略 | search | 不可引用（草稿 v0.1 待评审） | SRS-SRCH-001～004；TBD-09（已关闭，口径已落草稿 §2.2 C） | 分词器与词典、主标签优先级、回滚窗口经人工确认后评审生效 |
-| SPEC-STAT-001 | 统计指标口径与共现网络 | stats | 不可引用（草稿 v0.3 待评审） | SRS-STAT-001～005；TBD-06（计数类已关闭，有效成果计数与质量公式仍开放） | 计数、排名、网络与热点口径人工确认后评审生效；机构计数、同分与时间窗口径已在草稿 §2.2 R4 固化 |
-| SPEC-SEC-001 | 认证鉴权与权限模型 | security | 不可引用 | SRS-SEC-001/002；TBD-03 | 角色、对象级权限与审计边界人工确认后评审生效 |
-| SPEC-INN-001 | 创新项能力与验收规则 | innovation | 不可引用（草稿 v0.1 待评审） | SRS-INN-001；SRS-OPT-001～009；TBD-12（选择已关闭，评价指标仍开放） | 推荐/预测模型参数与评价指标人工确认后评审生效 |
-| SPEC-PORT-001（追加范围） | 门户展示字段与成果维护流程 | portal | 可引用 v0.1 规则与 v0.2 §2.2 M～O | SRS-PORT-001、006；TBD-03（可见性、共同维护、撤权已关闭） | 门户展示字段与维护流程细节追加并经评审后升版 |
-| 管理域规范 | 采集任务管理、数据治理工作台与审计 | admin | 不可引用 | SRS-ADM-001/002；TBD-04/11 | 编号分配与 SPEC 评审生效 |
-
-> 上述条目只是待办登记，不是已批准规则；关闭前不得据此编码或验收。
+| 范围 | 当前状态 | 本轮处置 |
+| --- | --- | --- |
+| SPEC-ETL-003、SPEC-SEC-001、管理域规范 | 尚未形成完整文件 | 不作为已有规范引用；不在本轮新增开发安排 |
+| SPEC-SRCH-001、SPEC-STAT-001、SPEC-INN-001 | 当前文档评审通过，版本见上表 | 关闭原草稿待评审项；实现与测试未验收 |
+| SPEC-PORT-001 追加范围 | 当前已有状态机、审核、可见性、共同维护及撤权条款评审通过；展示字段和维护流程的进一步细节未追加 | 只认可现有文档范围，不把未写内容算作已交付 |
 
 ## 规范—代码—测试对应关系表
 
-SPEC-ETL-001/002、SPEC-SRCH-002 已 **v0.1 生效**（组长终审；SRCH-002 另含配置入口与三道防线）；SPEC-COLL-001/002 经第一次评审后已 **v0.1 生效**；SPEC-PORT-001 **v0.1 已生效**，v0.2 追加的可见性、共同维护与撤权规则待评审；SPEC-STAT-001 为 **v0.3 草稿**，计数类口径已回填、整体仍未生效；SPEC-SRCH-001 与 SPEC-INN-001 于 2026-10-24 建立 **v0.1 草稿**（未生效）；其余对应关系均为规划。未实现条目不能作已完成证据；代码与测试均未实现，覆盖率待实际报告回填。
+九份现有规范已完成2026-11-03本轮文档评审。以下代码和测试路径表示原规范的对应范围；未实现条目、覆盖率和配置落地不作为完成证据。
 
 > 每次提交前更新本表；PR 描述必须引用对应 SPEC 编号。
 
 | SPEC 编号 | 规范版本 | 代码路径 | 测试路径 | 覆盖率 | 最后校验 |
 | --- | --- | --- | --- | --- | --- |
-| SPEC-ETL-001 | v0.1（已生效） | `data-plane/etl/clean/**`（规划，未实现） | `tests/unit/etl/test_clean.py`（规划，未实现） | 待测（未实现） | 2026-10-13 终审通过（仅文档门禁） |
-| SPEC-ETL-002 | v0.1（已生效） | `data-plane/etl/dedup/**`、`data-plane/etl/disambig/**`（规划，未实现） | `tests/unit/etl/test_dedup.py`（规划，未实现） | 待测（未实现） | 2026-10-13 终审通过（仅文档门禁） |
-| SPEC-ETL-003 | 待编写（`TODO:待指派`） | `data-plane/etl/**`（规划，未实现） | `tests/unit/etl/test_incremental.py`（规划，未实现） | 待测 | 未校验 |
-| SPEC-SRCH-001 | v0.1（草稿，未生效） | `data-plane/etl/index/**`（规划，未实现） | 契约测试（规划） | 待测 | 2026-10-24 建立草稿，待评审 |
-| SPEC-SRCH-002 | v0.1（已生效） | `services/search-service/**`（规划，未实现） | `tests/unit/search/test_rank.py`（规划，未实现） | 待测（未实现） | 2026-10-13 终审通过（仅文档门禁） |
-| SPEC-COLL-001 | v0.1（已生效） | `data-plane/collector/sources/**`（规划，未实现） | `tests/unit/collector/test_source_registry.py`（规划，未实现） | 待测（未实现） | 2026-10-13 第一次评审通过（仅文档门禁） |
-| SPEC-COLL-002 | v0.1（已生效） | `data-plane/collector/scheduler/**`（规划，未实现） | `tests/unit/collector/test_state_machine.py`（规划，未实现） | 待测（未实现） | 2026-10-13 第一次评审通过（仅文档门禁） |
-| SPEC-PORT-001 | v0.2（v0.1 已生效；v0.2 待评审） | `services/scholar-service/**`（规划，未实现） | `tests/unit/scholar/test_claim.py`（规划，未实现） | 待测（未实现） | 2026-10-13 第一次评审通过；2026-10-24 追加 v0.2 规则（仅文档门禁） |
-| SPEC-STAT-001 | v0.3（草稿，未生效） | `data-plane/analytics/**`（规划） | `tests/unit/stats/test_metrics.py`（规划） | 待测 | 2026-10-24 草稿回填 R4 计数口径并同步创新项范围，待评审 |
-| SPEC-SEC-001 | 待编写（`TODO:待指派`） | `services/auth-service/**`、`services/gateway/**`（规划，未实现） | 集成测试（规划） | 待测 | 未校验 |
-| SPEC-INN-001 | v0.1（草稿，未生效） | `services/**`、`data-plane/analytics/**`（规划，未实现） | `tests/unit/innovation/**`（规划） | 待测 | 2026-10-24 建立草稿，待评审 |
+| SPEC-ETL-001 | 文档评审通过 v0.4（实现与测试未验收） | `data-plane/etl/clean/**`（规划，未实现） | `tests/unit/etl/test_clean.py`（规划，未实现） | 待测（未实现） | 2026-11-03 用户授权文档评审通过 |
+| SPEC-ETL-002 | 文档评审通过 v0.4（实现与测试未验收） | `data-plane/etl/dedup/**`、`data-plane/etl/disambig/**`（规划，未实现） | `tests/unit/etl/test_dedup.py`（规划，未实现） | 待测（未实现） | 2026-11-03 用户授权文档评审通过 |
+| SPEC-ETL-003 | 待编写（张曹远臻） | `data-plane/etl/**`（规划，未实现） | `tests/unit/etl/test_incremental.py`（规划，未实现） | 待测 | 未校验 |
+| SPEC-SRCH-001 | 文档评审通过 v0.5（实现与测试未验收） | `data-plane/etl/index/**`（规划，未实现） | 契约测试（规划） | 待测 | 2026-11-03 用户授权文档评审通过 |
+| SPEC-SRCH-002 | 文档评审通过 v0.5（实现与测试未验收） | `services/search-service/**`（规划，未实现） | `tests/unit/search/test_rank.py`（规划，未实现） | 待测（未实现） | 2026-11-03 用户授权文档评审通过 |
+| SPEC-COLL-001 | 文档评审通过 v0.3（实现与测试未验收） | `data-plane/collector/sources/**`（规划，未实现） | `tests/unit/collector/test_source_registry.py`（规划，未实现） | 待测（未实现） | 2026-11-03 用户授权文档评审通过 |
+| SPEC-COLL-002 | 文档评审通过 v0.3（实现与测试未验收） | `data-plane/collector/scheduler/**`（规划，未实现） | `tests/unit/collector/test_state_machine.py`（规划，未实现） | 待测（未实现） | 2026-11-03 用户授权文档评审通过 |
+| SPEC-PORT-001 | 文档评审通过 v0.6（实现与测试未验收） | `services/scholar-service/**`（规划，未实现） | `tests/unit/scholar/test_claim.py`（规划，未实现） | 待测（未实现） | 2026-11-03 用户授权文档评审通过 |
+| SPEC-STAT-001 | 文档评审通过 v0.7（实现与测试未验收） | `data-plane/analytics/**`（规划） | `tests/unit/stats/test_metrics.py`（规划） | 待测 | 2026-11-03 用户授权文档评审通过 |
+| SPEC-SEC-001 | 待编写（张曹远臻） | `services/auth-service/**`、`services/gateway/**`（规划，未实现） | 集成测试（规划） | 待测 | 未校验 |
+| SPEC-INN-001 | 文档评审通过 v0.4（实现与测试未验收） | `services/**`、`data-plane/analytics/**`（规划，未实现） | `tests/unit/innovation/**`（规划） | 待测 | 2026-11-03 用户授权文档评审通过 |
 
 ## 评审规则
 
 1. 规范必须明确三件事：**做什么（功能）/ 怎么做（接口、算法、约束）/ 做到什么程度（验收标准与度量）**；
 2. 规范评审通过后方可进入编码；评审记录（评审人、意见、结论）附在 SPEC 文件末尾"评审记录"节；
 3. 代码行为与规范不一致时 **以规范为准**；确需变更须先升级规范版本（修订历史留痕）。
+
+## 2026-10-31 SRS 需求关闭同步
+
+SRS v2.2 的 TBD-01～13 需求决策全部关闭；残留九项采用 A 的决定由本会话用户明确给出。STAT-001 v0.5、INN-001 v0.2、SRCH-001 v0.3 为同步后的草稿；PORT-001 v0.4、SRCH-002 v0.3、COLL-001/002 v0.2 仅追加 SRS 已确认需求引用，新增版本待独立评审，旧生效范围保留。ETL-003/SEC-001 与业务契约仍待编写；这些设计/执行任务不再冒充 SRS 业务口径未决定，也不因 SRS 关闭而宣称已实现或已验收。
+
+## 2026-11-03 当前评审口径
+
+吴昌骏、张曹远臻、雷俊杰、林绍宁（2026-11-03用户授权登记）；负责人林绍宁、审核人吴昌骏。ETL-001/002、COLL-001/002、PORT-001、SRCH-001/002、STAT-001、INN-001均已按用户授权完成本轮文档评审；旧草稿或未评审描述属于历史版本。未实现的代码、契约和测试不列为本次文档待办，也不记为已完成。本轮修正时间衰减单位及统计跨服务数据访问表述。
+
+九份现有SPEC的当前文档版本均完成本轮用户授权评审。状态以各文件末尾2026-11-03结论为准；不把未编写的SPEC、契约或代码算作已经交付。
+
+## 修订记录
+
+| 日期 | 修改人 / 审核人 | 说明 |
+| --- | --- | --- |
+| 2026-11-03 | 林绍宁 / 吴昌骏 | 同步九份现有SPEC的文档评审状态和当前版本，关闭旧草稿待评审项；保留未形成文件及实现验收边界 |

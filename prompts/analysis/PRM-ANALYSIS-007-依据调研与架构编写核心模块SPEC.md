@@ -4,7 +4,7 @@ category: analysis
 purpose: "依据任务书、需求调研材料与架构设计，编写核心模块开发规范（SPEC）草稿，重点覆盖数据清洗规则、去重与消歧算法、检索排序规则"
 version: "1.0.0"
 model: "未提供精确模型标识（Copilot CLI 会话，强推理模型）"
-owner: 待指派
+owner: 张曹远臻
 created: "2026-10-12"
 lastEvaluated: "2026-10-13"
 effectScore: 4

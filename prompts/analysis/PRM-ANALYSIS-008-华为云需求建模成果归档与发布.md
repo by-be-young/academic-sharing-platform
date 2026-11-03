@@ -4,7 +4,7 @@ category: analysis
 purpose: "保护用户提供的华为云建模交付物，重置基线、归档并创建分支发布"
 version: "1.0.0"
 model: "Codex（精确模型标识未提供）"
-owner: 待指派
+owner: 张曹远臻
 created: "2026-10-12"
 lastEvaluated: "2026-10-13"
 effectScore: 5

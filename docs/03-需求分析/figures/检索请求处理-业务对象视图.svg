@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2280" height="1780" viewBox="0 0 2280 1780">
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="Microsoft YaHei,SimHei,sans-serif" font-size="22" fill="#243746">
+<text x="35" y="50" font-size="30">图 3-4a 检索请求处理：业务对象交互视图</text>
+<text x="35" y="90" font-size="22">业务对象补充视图 · 方括号追溯原图 · 横框为约束旁注，完整分支见原图 · 非 API/数据库调用</text>
+<polyline points="125,185 125,1690" fill="none" stroke="#243746" stroke-width="2" stroke-dasharray="7 7"/>
+<rect x="9" y="120" width="232" height="72" fill="#f3f4f5" stroke="#243746"/>
+<text x="103.0" y="152" font-size="22">访客</text>
+<text x="86.5" y="179" font-size="22">«actor»</text>
+<polyline points="415,185 415,1690" fill="none" stroke="#243746" stroke-width="2" stroke-dasharray="7 7"/>
+<rect x="299" y="120" width="232" height="72" fill="#f3f4f5" stroke="#243746"/>
+<text x="371.0" y="152" font-size="22">检索流程</text>
+<text x="365.5" y="179" font-size="22">«control»</text>
+<polyline points="705,185 705,1690" fill="none" stroke="#243746" stroke-width="2" stroke-dasharray="7 7"/>
+<rect x="589" y="120" width="232" height="72" fill="#e8f0f7" stroke="#243746"/>
+<text x="661.0" y="152" font-size="22">检索条件</text>
+<text x="660.0" y="179" font-size="22">«值对象»</text>
+<polyline points="995,185 995,1690" fill="none" stroke="#243746" stroke-width="2" stroke-dasharray="7 7"/>
+<rect x="879" y="120" width="232" height="72" fill="#e8f0f7" stroke="#243746"/>
+<text x="929.0" y="152" font-size="22">学术成果投影</text>
+<text x="917.0" y="179" font-size="22">«只读业务视图»</text>
+<polyline points="1285,185 1285,1690" fill="none" stroke="#243746" stroke-width="2" stroke-dasharray="7 7"/>
+<rect x="1169" y="120" width="232" height="72" fill="#e8f0f7" stroke="#243746"/>
+<text x="1219.0" y="152" font-size="22">署名关系投影</text>
+<text x="1207.0" y="179" font-size="22">«只读业务视图»</text>
+<polyline points="1575,185 1575,1690" fill="none" stroke="#243746" stroke-width="2" stroke-dasharray="7 7"/>
+<rect x="1459" y="120" width="232" height="72" fill="#e8f0f7" stroke="#243746"/>
+<text x="1531.0" y="152" font-size="22">学者投影</text>
+<text x="1497.0" y="179" font-size="22">«只读业务视图»</text>
+<polyline points="1865,185 1865,1690" fill="none" stroke="#243746" stroke-width="2" stroke-dasharray="7 7"/>
+<rect x="1749" y="120" width="232" height="72" fill="#e8f0f7" stroke="#243746"/>
+<text x="1799.0" y="152" font-size="22">来源引用投影</text>
+<text x="1787.0" y="179" font-size="22">«只读业务视图»</text>
+<polyline points="2155,185 2155,1690" fill="none" stroke="#243746" stroke-width="2" stroke-dasharray="7 7"/>
+<rect x="2039" y="120" width="232" height="72" fill="#f3f4f5" stroke="#243746"/>
+<text x="2111.0" y="152" font-size="22">分面缓存</text>
+<text x="2104.0" y="179" font-size="22">«derived»</text>
+<polyline points="125,270 415,270" fill="none" stroke="#243746" stroke-width="2"/>
+<polyline points="403,263 415,270 403,277" fill="none" stroke="#243746" stroke-width="2"/>
+<rect x="130" y="208" width="263.0" height="27" fill="white" stroke="white"/>
+<text x="133" y="230" font-size="22">[1–4] 提交检索请求（经网</text>
+<rect x="130" y="235" width="50.0" height="27" fill="white" stroke="white"/>
+<text x="133" y="257" font-size="22">关）</text>
+<polyline points="415,366 705,366" fill="none" stroke="#243746" stroke-width="2"/>
+<polyline points="693,359 705,366 693,373" fill="none" stroke="#243746" stroke-width="2"/>
+<rect x="420" y="304" width="268.0" height="27" fill="white" stroke="white"/>
+<text x="423" y="326" font-size="22">[4–5] 检索条件.校验条件与</text>
+<rect x="420" y="331" width="64.0" height="27" fill="white" stroke="white"/>
+<text x="423" y="353" font-size="22">排序()</text>
+<rect x="35" y="400" width="2210" height="78" fill="#edf4e7" stroke="#a9b7bf"/>
+<text x="50" y="434" font-size="22">alt [无关键词且无过滤条件] 返回补充条件提示；非法排序回退 relevance 并记录，缺省同样使用 relevance。</text>
+<polyline points="415,558 2155,558" fill="none" stroke="#243746" stroke-width="2"/>
+<polyline points="2143,551 2155,558 2143,565" fill="none" stroke="#243746" stroke-width="2"/>
+<rect x="420" y="496" width="339.0" height="27" fill="white" stroke="white"/>
+<text x="423" y="518" font-size="22">[9–10] 分面缓存.按完整条件读取()</text>
+<rect x="35" y="592" width="2210" height="78" fill="#fff8e7" stroke="#a9b7bf"/>
+<text x="50" y="626" font-size="22">alt [缓存命中] 复用分面，列表仍查询；else [未命中] 随列表执行分面聚合。缓存键包含完整查询条件。</text>
+<polyline points="415,750 995,750" fill="none" stroke="#243746" stroke-width="2"/>
+<polyline points="983,743 995,750 983,757" fill="none" stroke="#243746" stroke-width="2"/>
+<rect x="420" y="688" width="374.0" height="27" fill="white" stroke="white"/>
+<text x="423" y="710" font-size="22">[11–13] 学术成果.筛选稳定排序分页()</text>
+<polyline points="415,846 1285,846" fill="none" stroke="#243746" stroke-width="2"/>
+<polyline points="1273,839 1285,846 1273,853" fill="none" stroke="#243746" stroke-width="2"/>
+<rect x="420" y="784" width="396.0" height="27" fill="white" stroke="white"/>
+<text x="423" y="806" font-size="22">[11–13] 署名关系.读取作者顺序与角色()</text>
+<polyline points="415,942 1575,942" fill="none" stroke="#243746" stroke-width="2"/>
+<polyline points="1563,935 1575,942 1563,949" fill="none" stroke="#243746" stroke-width="2"/>
+<rect x="420" y="880" width="352.0" height="27" fill="white" stroke="white"/>
+<text x="423" y="902" font-size="22">[11–13] 学者.读取可公开门户信息()</text>
+<polyline points="415,1038 1865,1038" fill="none" stroke="#243746" stroke-width="2"/>
+<polyline points="1853,1031 1865,1038 1853,1045" fill="none" stroke="#243746" stroke-width="2"/>
+<rect x="420" y="976" width="374.0" height="27" fill="white" stroke="white"/>
+<text x="423" y="998" font-size="22">[11–13] 来源引用.读取成果追溯信息()</text>
+<rect x="35" y="1072" width="2210" height="78" fill="#fff8e7" stroke="#a9b7bf"/>
+<text x="50" y="1106" font-size="22">以上消息为领域读取语义，实际由 ES 读别名中的成果文档及嵌入信息满足；不新增跨服务查表或逐对象网络调用。</text>
+<rect x="35" y="1168" width="2210" height="78" fill="#fff8e7" stroke="#a9b7bf"/>
+<text x="50" y="1202" font-size="22">机构/领域用于过滤与分面；成果投影包含论文、专利、科研项目、获奖。认领材料等非公开信息不得进入公开结果。</text>
+<polyline points="415,1326 2155,1326" fill="none" stroke="#243746" stroke-width="2"/>
+<polyline points="2143,1319 2155,1326 2143,1333" fill="none" stroke="#243746" stroke-width="2"/>
+<rect x="420" y="1264" width="628.0" height="27" fill="white" stroke="white"/>
+<text x="423" y="1286" font-size="22">[14–15] [未命中且查询成功] 分面缓存.写回派生结果(TTL 5分钟)</text>
+<rect x="35" y="1360" width="2210" height="78" fill="#edf4e7" stroke="#a9b7bf"/>
+<text x="50" y="1394" font-size="22">alt [ES成功但无命中] 返回空列表和总数0；else [ES不可用，20–21] 返回服务不可用，不能以空列表冒充成功。</text>
+<polyline points="415,1518 125,1518" fill="none" stroke="#243746" stroke-width="2" stroke-dasharray="7 7"/>
+<polyline points="137,1511 125,1518 137,1525" fill="none" stroke="#243746" stroke-width="2"/>
+<rect x="130" y="1456" width="267.0" height="27" fill="white" stroke="white"/>
+<text x="133" y="1478" font-size="22">[16–19] 返回列表总数分页</text>
+<rect x="130" y="1483" width="72.0" height="27" fill="white" stroke="white"/>
+<text x="133" y="1505" font-size="22">与分面</text>
+<rect x="35" y="1552" width="2210" height="78" fill="#fff8e7" stroke="#a9b7bf"/>
+<text x="50" y="1586" font-size="22">查询全程不修改成果、署名、学者、机构、领域及来源事实；深分页遵守契约上限，联想分支沿用检索SPEC。</text>
+<text x="35" y="1737" font-size="22">依据：报告 §4.3、SRS UC-01、SPEC-SRCH-002；成果/学者等均为经 ES 读别名访问的只读投影。</text>
+</g></svg>

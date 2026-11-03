@@ -4,7 +4,7 @@ category: test
 purpose: "读取覆盖率报告，定位真实未覆盖分支，生成补测清单与用例"
 version: "1.0.0"
 model: "不适用（尚未使用，执行时登记实际模型）"
-owner: 待指派
+owner: 张曹远臻
 created: "2026-09-30"
 lastEvaluated: "2026-10-13"
 effectScore: 4

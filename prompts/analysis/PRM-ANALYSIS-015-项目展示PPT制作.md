@@ -4,7 +4,7 @@ category: analysis
 purpose: "依据用户提纲与原生模板制作项目展示 PPT"
 version: "1.0.0"
 model: "Codex（精确模型标识未提供）"
-owner: 【未知】
+owner: 张曹远臻
 created: "2026-10-13"
 lastEvaluated: "2026-10-13"
 effectScore: 3

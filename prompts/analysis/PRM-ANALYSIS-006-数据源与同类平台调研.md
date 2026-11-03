@@ -4,7 +4,7 @@ category: analysis
 purpose: "实地调研四类成果数据源与同类学术平台，产出字段清单、字段能力（分类/筛选/模糊搜索/关联推荐）映射、领域分类方案、同类平台分析与合规评估"
 version: "1.0.0"
 model: "deepseek-v4-pro（Claude Code 会话）"
-owner: 待指派
+owner: 张曹远臻
 created: "2026-10-11"
 lastEvaluated: "2026-10-13"
 effectScore: 4
