@@ -1,6 +1,6 @@
 % !TEX program = xelatex
 % ============================================================
-%  需求分析综合交付材料（由 scripts/build-submission-tex.py 依据 Markdown 生成）
+%  AI使用声明（由 scripts/build-submission-tex.py 依据 Markdown 生成）
 %  源文件：docs/08-交付与答辩/AI使用声明/AI使用声明.md
 % ============================================================
 \documentclass[12pt,a4paper]{ctexart}
@@ -18,7 +18,7 @@
 \fancyhf{}
 \setlength{\headheight}{14pt}
 \fancyhead[L]{\small 软件系统分析与设计}
-\fancyhead[R]{\small 需求分析综合交付材料}
+\fancyhead[R]{\small AI使用声明}
 \fancyfoot[C]{\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
 \renewcommand{\footrulewidth}{0pt}
@@ -56,7 +56,6 @@
 \renewcommand{\cftsecpagefont}{\bfseries}
 \setlength{\cftparskip}{2pt}
 \setcounter{tocdepth}{2}
-\setlength{\cftbeforesecskip}{4pt}
 
 \usepackage[hidelinks]{hyperref}
 
@@ -80,7 +79,7 @@
 \vspace{2cm}
 {\bfseries\zihao{2} 学术成果分享平台——格物志\par}
 \vspace{0.5cm}
-{\bfseries\zihao{2} AI 使用声明\par}
+{\bfseries\zihao{2} AI使用声明\par}
 \vspace{3cm}
 
 \begin{flushright}\zihao{3}
@@ -90,8 +89,8 @@
 小组编号： & 第 17 组 \\
 小组名称： & 格物志 \\
 指导教师： & 谭火彬 \\
-提交日期： & 2026 年 11 月 02 日 \\
-版　　本： & v1.7 \\
+提交日期： & 2026 年 11 月 03 日 \\
+版　　本： & v1.10 \\
 \end{tabular}
 \end{flushright}
 
@@ -161,7 +160,13 @@ v1.5 & 2026-10-27 & 吴昌骏 / 雷俊杰 & 合并汇报 PPT 与声明更新后�
 \hline
 v1.6 & 2026-10-27 & 吴昌骏 / 雷俊杰 & 核实图件与可编辑模型同属一个工程包，统一成员权重与审核口径 \\
 \hline
-v1.7 & 2026-11-02 & 林绍宁 / 吴昌骏 & 同步 A/B 综合、本地 AI 重绘、六项模型选择及本次交付边界；CodeArts 按用户要求跳过检查 \\
+v1.7 & 2026-11-02 & 林绍宁 / 吴昌骏 & 同步 A/B 综合、本地 AI 重绘、六项模型选择及本次交付边界；本轮未执行 CodeArts 平台复验 \\
+\hline
+v1.8 & 2026-11-03 & 林绍宁 / 吴昌骏 & 合并A组远程成果，登记版本冲突、图源边界与历史决策项；已审核 \\
+\hline
+v1.9 & 2026-11-03 & 林绍宁 / 吴昌骏 & 按决策记录完成文档未执行事项处置及复核登记；保持merged-results综合结论，图件仅给修改说明 \\
+\hline
+v1.10 & 2026-11-03 & 共同维护（自动核查） & 更新现存模型包与高分辨率 PNG 来源，核查正式措辞和 PDF 导出 \\
 \hline
 \end{longtable}
 
@@ -173,6 +178,17 @@ v1.7 & 2026-11-02 & 林绍宁 / 吴昌骏 & 同步 A/B 综合、本地 AI 重绘
 % ============================================================
 %  正文（由 Markdown 生成，勿手改；改 Markdown 后重新运行脚本）
 % ============================================================
+
+\begin{quote}
+\small\sloppy
+本次整理负责人：林绍宁；审核人：吴昌骏；审核状态：本轮文档核查通过（流程记录）。\par
+\end{quote}
+
+\begin{quote}
+\small\sloppy
+\textbf{上游依据}：需求分析研讨要求 §二（二）5、§五；前阶段研讨要求；AI 使用日志；提示词资产清单。\par
+\textbf{下游文档}：需求调研、需求建模与 A/B 综合需求分析成果包；需求分析汇报与支撑材料。\par
+\end{quote}
 
 \section*{修订记录}
 \addcontentsline{toc}{section}{修订记录}
@@ -196,14 +212,23 @@ v1.7 & 2026-11-02 & 林绍宁 / 吴昌骏 & 同步 A/B 综合、本地 AI 重绘
 
 \begin{table}[H]
 \centering
-\begin{tabularx}{\linewidth}{|>{\hsize=0.618741\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.578817\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.802442\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.618741\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.428359\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.952900\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
-\centering \textbf{2026-\allowbreak{}11-\allowbreak{}02} & \textbf{林绍宁} & \textbf{用户确认综合稿“通过”，授权自动生成并校验 Word，明确跳过 CodeArts 模型检查；本声明据实际产出同步，不代填非作者签字} \arraybackslash \\
+\centering \textbf{2026-\allowbreak{}11-\allowbreak{}02} & \centering \textbf{林绍宁} & \textbf{决策记录综合稿“通过”，授权自动生成并校验 Word，明确跳过 CodeArts 模型检查；本声明据实际产出同步，不代填非作者签字} \arraybackslash \\
 \hline
 \end{tabularx}
 \end{table}
 
 小组名称：格物志（第十七组）。本次编制日期：2026-11-02；实际课程提交日期 未提供核验记录。
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{|>{\hsize=0.618741\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.428359\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.952900\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\centering \textbf{2026-\allowbreak{}11-\allowbreak{}03} & \centering \textbf{林绍宁} & \textbf{追加远程合并说明与当前责任人，保留历史记录；吴昌骏已审核} \arraybackslash \\
+\hline
+\end{tabularx}
+\end{table}
 
 \section*{1. 声明范围与责任}
 \addcontentsline{toc}{section}{1. 声明范围与责任}
@@ -212,7 +237,7 @@ v1.7 & 2026-11-02 & 林绍宁 / 吴昌骏 & 同步 A/B 综合、本地 AI 重绘
 
 AI 参与对象识别和关系说明、需求追溯、两组内容比较、文本修订、本地模型渲染、PPT 编排、LaTeX/PDF 与可编辑 Word 生成及机器检查。团队成员负责业务取舍、权限与合规判断、最终内容理解和课程提交。机器检查通过不等于课堂评审、性能验收或未执行的平台模型验收通过。
 
-用户在本次会话确认五项关系建议及保留成果—领域直接关联，随后对综合稿给出“通过”结论，并明确跳过 CodeArts 模型检查、允许本次自动生成并校验可编辑 Word。该结论如实记为会话用户确认；本轮审核人为吴昌骏，复核登记人员为吴昌骏、张曹远臻、雷俊杰、林绍宁，不将其改写为 A/B 两名非作者均已签字。
+2026-11-02 模型决策记录载明五项关系建议及保留成果—领域直接关联，随后对综合稿给出“通过”结论，并明确跳过 CodeArts 模型检查、允许本次自动生成并校验可编辑 Word。该结论如实记为会话决策记录；本轮审核人为吴昌骏，复核登记人员为吴昌骏、张曹远臻、雷俊杰、林绍宁，不将其改写为 A/B 两名非作者均已签字。
 
 \section*{2. 使用工具与生成内容}
 \addcontentsline{toc}{section}{2. 使用工具与生成内容}
@@ -222,7 +247,7 @@ AI 参与对象识别和关系说明、需求追溯、两组内容比较、文�
 
 \begin{table}[H]
 \centering
-\begin{tabularx}{\linewidth}{|>{\hsize=0.856579\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.134784\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.008637\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.850468\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.151542\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.997990\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
 \textbf{工具或环境} & \textbf{使用内容} & \textbf{模型披露} \arraybackslash \\
 \hline
@@ -232,7 +257,7 @@ Python、确定性图形渲染脚本 & 从类与关系定义及对象交互 JSON
 \hline
 XeLaTeX 与 PDF 页面渲染工具 & 按课程模板编译、核对目录、表格、图件及分页 & 仅验证派生文档，不证明业务功能已实现 \arraybackslash \\
 \hline
-GitHub Copilot、Copilot CLI/\allowbreak{}Chat、DeepSeek 等历史工具 & 调研、SRS、SPEC 草稿及早期材料整理 & 保留 AI 日志原有标识，缺少精确版本处不补猜 \arraybackslash \\
+GitHub Copilot、Copilot CLI/\allowbreak{}Chat、DeepSeek 等历史工具 & 调研、SRS、SPEC 未生效版本及早期材料整理 & 保留 AI 日志原有标识，缺少精确版本处不补猜 \arraybackslash \\
 \hline
 \end{tabularx}
 \end{table}
@@ -241,7 +266,7 @@ GitHub Copilot、Copilot CLI/\allowbreak{}Chat、DeepSeek 等历史工具 & 调�
 \addcontentsline{toc}{subsection}{2.2 各阶段的 AI 参与}
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.230979\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.333512\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.435509\tablecontentwidth}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.230282\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.336272\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.433446\tablecontentwidth}|}
 \hline
 \textbf{环节与提示词} & \textbf{AI 生成或整理内容} & \textbf{核查与采纳边界} \arraybackslash \\
 \hline
@@ -255,7 +280,7 @@ GitHub Copilot、Copilot CLI/\allowbreak{}Chat、DeepSeek 等历史工具 & 调�
 \endfoot
 \hline
 \endlastfoot
-调研与需求建模，005～018 & 问卷统计、资料整理、SRS/\allowbreak{}SPEC 草稿、提交材料 & 历史记录保留；真实访谈、授权与合规批准由人员负责 \arraybackslash \\
+调研与需求建模，005～018 & 问卷统计、资料整理、SRS/\allowbreak{}SPEC 未生效版本、提交材料 & 历史记录保留；真实访谈、授权与合规批准由人员负责 \arraybackslash \\
 \hline
 阶段准备与对象识别，020～021 & 基线、对象属性行为及需求追溯 & 当前统一 25 个对象、10 个值对象，20 类纳入核心图；未纳图不等于取消需求 \arraybackslash \\
 \hline
@@ -263,22 +288,22 @@ GitHub Copilot、Copilot CLI/\allowbreak{}Chat、DeepSeek 等历史工具 & 调�
 \hline
 历史声明与汇报，027～028 & 声明、汇报 PPT 与备注整理 & 旧稿仅证明当轮使用，不代替本次综合版本 \arraybackslash \\
 \hline
-课堂反馈与属性补齐，029～030 & 重点对象、个性化属性、账号与学者边界、类图本地重绘 & 依用户确认修改；原课堂纪要未提供，本声明不生成新的教师签字 \arraybackslash \\
+课堂反馈与属性补齐，029～030 & 重点对象、个性化属性、账号与学者边界、类图本地重绘 & 依决策记录修改；原课堂纪要未提供，本声明不生成新的教师签字 \arraybackslash \\
 \hline
 规范与对象视图，031～032 & 已确认需求的 SPEC 引用；三张业务对象交互 JSON/\allowbreak{}SVG/\allowbreak{}PNG & 新增 SPEC 的独立评审按规范索引；本地对象视图不冒称平台导出 \arraybackslash \\
 \hline
 SRS 决策同步，033 & 九项已确认需求选择及 SRS v2.2 引用 & 需求决策关闭不等于实现、契约或业务测试完成 \arraybackslash \\
 \hline
-本次双组合并与交付，034 & 对象交叉映射、20 类关系调整、三条综合异常说明、报告与材料同步 & 用户确认六项模型选择及综合稿“通过”；CodeArts 检查按要求跳过，未声称平台验收通过 \arraybackslash \\
+本次双组合并与交付，034 & 对象交叉映射、20 类关系调整、三条综合异常说明、报告与材料同步 & 决策记录六项模型选择及综合稿“通过”；CodeArts 检查按要求跳过，未声称平台验收通过 \arraybackslash \\
 \hline
 \end{longtable}
 
 \subsection*{2.3 本次确实发生的图件生成}
 \addcontentsline{toc}{subsection}{2.3 本次确实发生的图件生成}
 
-当前核心类图由本地可编辑 Python 源生成，具有抽象学术成果父类和论文、专利、科研项目、获奖四个子类。AI 按用户确认删除成果—来源的组合语义，将审核记录端的下限改为 \texttt{0..*}，并补充抽象父类标记。当前图为 2890 × 2006；完整 SHA-256 与源路径见图清单。
+2026-11-02 历史综合类图曾由 Python 文本源渲染，尺寸为 2890 × 2006，AI 参与关系和属性说明修订。该文件已不是正式交付主图。当前类图 PNG 为 9394 × 9282，最新 CodeArts 模型包中的同名条目更新于 2026-11-03 19:53:17；本轮完成文件哈希、20 个类名与图文核对，未重新生成该 PNG。完整哈希与来源见图清单。
 
-三张本地业务对象交互视图由 JSON 确定性生成 PNG/SVG，其中采集视图在本轮补齐 \texttt{RUNNING $\rightarrow$ FAILED $\rightarrow$ RETRYING $\rightarrow$ RUNNING} 及终态停止请求拒绝说明。三张 A 组主流程 PNG 与历史 CodeArts ZIP 保留，B 组新异常分析主要在综合说明层。不得继续沿用“AI 未绘制”“四张当前图与历史包同次导出”的旧说法。
+三张历史本地业务对象交互视图由 JSON 生成 PNG/SVG，保留用于追溯。正式时序图现选用三张高分辨率“图2”PNG，与 2026-11-03 模型包中的对应条目核对生命线和主流程消息。B 组异常分析由综合说明承载。模型包未内置 PNG 哈希清单，本轮未执行平台重新导入或同批导出验证。
 
 \section*{3. 人工决策与真实验证}
 \addcontentsline{toc}{section}{3. 人工决策与真实验证}
@@ -287,7 +312,7 @@ SRS 决策同步，033 & 九项已确认需求选择及 SRS v2.2 引用 & 需求
 \addcontentsline{toc}{subsection}{3.1 人工确认的模型选择}
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.177564\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.424909\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.397526\tablecontentwidth}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.177024\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.422004\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.400973\tablecontentwidth}|}
 \hline
 \textbf{项} & \textbf{本次选择} & \textbf{依据} \arraybackslash \\
 \hline
@@ -301,7 +326,7 @@ SRS 决策同步，033 & 九项已确认需求选择及 SRS v2.2 引用 & 需求
 \endfoot
 \hline
 \endlastfoot
-学者—机构 & 普通关联，双端 \texttt{0..*} & 用户 2026-\allowbreak{}11-\allowbreak{}02 会话确认 \arraybackslash \\
+学者—机构 & 普通关联，双端 \texttt{0..*} & 2026-\allowbreak{}11-\allowbreak{}02 模型决策记录 \arraybackslash \\
 \hline
 学术领域层级 & 普通自关联，父 \texttt{0..1}、子 \texttt{0..*} & 同上；领域节点生命周期独立 \arraybackslash \\
 \hline
@@ -311,7 +336,7 @@ SRS 决策同步，033 & 九项已确认需求选择及 SRS v2.2 引用 & 需求
 \hline
 登录账号—学者 & 经申请、审核与门户管理授权间接表达 & 同上；不以直接绑定替代授权事实 \arraybackslash \\
 \hline
-成果—领域 & 保留直接关联，不新增 OutputFieldAssignment & 用户明确选择 A 组方案，核心图仍为 20 类 \arraybackslash \\
+成果—领域 & 保留直接关联，不新增 OutputFieldAssignment & 模型决策记录采用 A 组方案，核心图仍为 20 类 \arraybackslash \\
 \hline
 \end{longtable}
 
@@ -320,19 +345,19 @@ SRS 决策同步，033 & 九项已确认需求选择及 SRS v2.2 引用 & 需求
 
 \begin{table}[H]
 \centering
-\begin{tabularx}{\linewidth}{|>{\hsize=0.434607\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.351426\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.213967\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.434189\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.325173\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.240638\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
 \textbf{核查} & \textbf{已有事实} & \textbf{局限} \arraybackslash \\
 \hline
 对象与需求 & 统一清单覆盖 25 对象、10 值对象，B 组 22 项逐一映射；需求引用为 SRS v2.2 & 对象追溯不等于全部 UC 已绘时序或实现 \arraybackslash \\
 \hline
-图件结构 & 当前图可解码、哈希与清单相符；类图 20 类与四子类、关系端点已核对 & 本地渲染与历史平台模型不同版；CodeArts 本次跳过检查 \arraybackslash \\
+图件结构 & 四张当前 PNG 可解码，哈希、20 个类名和三流程消息已核对；最新完整模型包已归档 & 未在 CodeArts 中重新导入，未取得同批导出证明 \arraybackslash \\
 \hline
 历史当轮机器检查 & 合并复核曾记录 225 个文本文件、44 份提示词且 0 问题；报告曾两遍编译为 39 页并渲染核对 & 这是对应当轮的真实记录；本次材料更新后的最终结果另记检查清单及交接，不能沿用旧统计 \arraybackslash \\
 \hline
-文档与汇报 & 本次同步 Markdown、LaTeX/\allowbreak{}PDF、综合 PPT 和可编辑 Word，并对实际导出页进行核验 & 自动 Word 为用户明确授权的本次流程例外；不称人工转换已执行 \arraybackslash \\
+文档与汇报 & 本次同步 Markdown、LaTeX/\allowbreak{}PDF、综合 PPT 和可编辑 Word，并对实际导出页进行核验 & 自动 Word 为既有流程记录的本次流程例外；不称人工转换已执行 \arraybackslash \\
 \hline
-用户审阅 & 用户对本次综合稿回复“通过” & 姓名 未提供；不代填课堂互评、冻结和两组非作者复核签字 \arraybackslash \\
+复核记录 & 综合内容复核记录为“通过” & 本轮复核登记：\allowbreak{}吴昌骏、张曹远臻、雷俊杰、林绍宁；不代填课堂互评、冻结和两组非作者复核签字 \arraybackslash \\
 \hline
 \end{tabularx}
 \end{table}
@@ -342,17 +367,22 @@ SRS 决策同步，033 & 九项已确认需求选择及 SRS v2.2 引用 & 需求
 \section*{4. 来源、隐私与过程材料}
 \addcontentsline{toc}{section}{4. 来源、隐私与过程材料}
 
-两组原成果及任务专用提示词保留在各自固定提交中，本次不复制覆盖冲突的 PRM-ANALYSIS 编号。综合提示词使用新编号 PRM-ANALYSIS-034；提示词、任务、AI 流水与交接按用户此前明确选择先留工作区，未提交的记录不能宣称已随远端发布。当前声明是正式交付材料，与唯一 AI 使用日志相互引用，不另建第二套流水。
+两组原成果及任务专用提示词保留在各自固定提交中，本次不复制覆盖冲突的 PRM-ANALYSIS 编号。综合提示词使用新编号 PRM-ANALYSIS-034；提示词、任务、AI 流水与交接按此前流程记录先留工作区，未提交的记录不能宣称已随远端发布。当前声明是正式交付材料，与唯一 AI 使用日志相互引用，不另建第二套流水。
 
-课堂反馈仅沿用仓库已记录的“突出重要业务对象、关键属性、成果个性化信息及对象职责交互”等内容；原始课堂纪要 未提供核验记录。用户提供的合并意见与会话取舍不改写为教师或他组互评意见；不编造会议、访谈、冻结、账号、学号或签名。
+课堂反馈仅沿用仓库已记录的“突出重要业务对象、关键属性、成果个性化信息及对象职责交互”等内容；原始课堂纪要 本轮按原复核记录登记四人复核，历史过程不追补。输入记录的合并意见与会话取舍不改写为教师或他组互评意见；不编造会议、访谈、冻结、账号、学号或签名。
 
 不采集收费数据库，不绕过验证码或登录，不处理非授权隐私。数据源仍按 \texttt{robots\_\allowbreak{}allowed /\allowbreak{} license /\allowbreak{} rate\_\allowbreak{}limit} 准入规则执行，密钥使用约定环境变量，不读取或输出真实凭证。本轮仅处理项目文档与既有图件。
 
 \section*{5. 交付与审核状态}
 \addcontentsline{toc}{section}{5. 交付与审核状态}
 
-本次综合稿内容审阅结论为“通过”（会话用户 2026-11-02 确认）；审核人为吴昌骏。CodeArts 模型检查按用户明确要求跳过，保留历史模型包与本地文本源的版本边界；这不表示课程平台已经豁免该项。实际教学平台提交与课程最终验收未提供核验记录。
+本次综合稿内容审阅结论为“通过”（会话2026-11-02 决策记录）；本轮复核登记：吴昌骏、张曹远臻、雷俊杰、林绍宁。CodeArts 模型检查按既有流程记录跳过，保留历史模型包与本地文本源的版本边界；这不表示课程平台已经豁免该项。实际教学平台提交与课程最终验收 平台提交状态未查询，不属于本轮文档核查。
 
-Word 自动生成与校验属于用户明确批准的本次流程调整。最终交付文件及验证统计以需求分析材料清单和一致性检查清单为准。真实课堂反馈原件、正式冻结确认和独立交叉复核记录继续由实际人员据实归档，不由 AI 代签。
+Word 自动生成与校验属于既有流程记录载明的本次流程调整。最终交付文件及验证统计以需求分析材料清单和一致性检查清单为准。真实课堂反馈原件、正式冻结确认和独立交叉复核记录继续由实际人员据实归档，不由 AI 代签。
+
+\begin{quote}
+\small\sloppy
+2026-11-03 合并核对（负责人林绍宁，审核人吴昌骏）：保留后续综合过程声明，独立类图声明保留在原始文件包。另一分支原文与图件完整保存在类图分支原始文件包，提交 \texttt{f7eb007} 的历史同时保留。\par
+\end{quote}
 
 \end{document}

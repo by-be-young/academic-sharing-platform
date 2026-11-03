@@ -20,9 +20,9 @@ SUBMISSION = ANALYSIS / "提交材料"
 ITEMS = [
     ("01-需求分析报告", SUBMISSION / "01-需求分析报告-格物志.docx", ".docx"),
     ("02-核心业务类图", ANALYSIS / "figures" / "业务类图.png", ".png"),
-    ("03-数据采集入库时序图", ANALYSIS / "figures" / "数据采集入库时序图.png", ".png"),
-    ("04-门户认领审核时序图", ANALYSIS / "figures" / "门户认领审核时序图.png", ".png"),
-    ("05-检索请求处理时序图", ANALYSIS / "figures" / "检索请求处理时序图.png", ".png"),
+    ("03-数据采集入库时序图", ANALYSIS / "figures" / "数据采集入库时序图2.png", ".png"),
+    ("04-门户认领审核时序图", ANALYSIS / "figures" / "门户认领审核时序图2.png", ".png"),
+    ("05-检索请求处理时序图", ANALYSIS / "figures" / "检索请求处理时序图2.png", ".png"),
     ("06-汇报PPT", SUBMISSION / "06-需求分析汇报-格物志-综合-v1.0.pptx", ".pptx"),
     ("07-修改说明与版本记录表", SUBMISSION / "07-修改说明与版本记录表-格物志.docx", ".docx"),
     ("08-AI使用声明", SUBMISSION / "08-AI使用声明-格物志.docx", ".docx"),
