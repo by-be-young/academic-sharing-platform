@@ -10,7 +10,7 @@
 
 | 目录 | 用途 | 文件数 |
 | --- | --- | --- |
-| [`analysis/`](./analysis/) | 需求解析、架构分析、差异对照 | 33 |
+| [`analysis/`](./analysis/) | 需求解析、架构分析、差异对照 | 34 |
 | [`codegen/`](./codegen/) | 骨架生成、实体映射、前端页面、脚本 | 7 |
 | [`review/`](./review/) | 代码审查（AI Gold Zone）、安全与性能 | 1 |
 | [`test/`](./test/) | 单测生成、边界用例补齐、数据质量校验 | 2 |
@@ -91,6 +91,7 @@ notes: 已知失效模式与规避方式（首次评估后必填）
 | [`PRM-ANALYSIS-031`](./analysis/PRM-ANALYSIS-031-按用户确认口径同步SPEC.md) | 把四项确认口径同步进六个相关 SPEC 并更新规范索引状态 | 1.0.0 | TODO:待评估 | TODO:待复核 | 吴昌骏 / TODO:待复核 |
 | [`PRM-ANALYSIS-032`](./analysis/PRM-ANALYSIS-032-CD09业务对象交互视图补齐.md) | 补齐 CD-09 业务对象交互视图并核对原流程追溯 | 1.0.0 | 4/5（本地视图方式已确认） | 用户已确认采用 | 张曹远臻 |
 | [`PRM-ANALYSIS-033`](./analysis/PRM-ANALYSIS-033-SRS未决项关闭方案.md) | 准备九项 SRS 残留决策关闭方案，确认后同步 | 1.0.0 | 4/5（九项 A 已确认） | 用户已确认采用 | 张曹远臻 |
+| [`PRM-ANALYSIS-034`](./analysis/PRM-ANALYSIS-034-A组远程合并与文档核查.md) | A组远程合并与文档核查 | 1.0.0 | 待评估 | 待吴昌骏审核 | 林绍宁 |
 | [`PRM-CODEGEN-001`](./codegen/PRM-CODEGEN-001-依据SPEC生成服务骨架.md) | 依据 SPEC 生成 Java 服务分层骨架 | 1.0.0 | **4 / 5**（初步验收通过） | 未统计 | 吴昌骏、林绍宁 |
 | [`PRM-CODEGEN-002`](./codegen/PRM-CODEGEN-002-数据字段映射与实体转换.md) | 表 / ES 字段 ↔ 实体 / DTO 映射 | 1.0.0 | **4 / 5**（初步验收通过） | 未统计 | 吴昌骏、林绍宁 |
 | [`PRM-CODEGEN-003`](./codegen/PRM-CODEGEN-003-前端页面与设计令牌.md) | 前端页面、组件与设计令牌 | 1.0.0 | **3 / 5**（初步验收通过） | 11 处 | 吴昌骏、林绍宁 |
