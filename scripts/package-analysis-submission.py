@@ -52,7 +52,10 @@ def main() -> int:
 
     # 输出始终限制在仓库内；命名参数只作为单个文件名片段，不接受目录穿越。
     output_dir = Path(args.out).resolve()
-    if not output_dir.is_relative_to(REPO):
+    try:
+        output_dir.relative_to(REPO)
+    except ValueError:
+        # 兼容 Python 3.8：Path.is_relative_to 自 3.9 才提供。
         parser.error("--out 必须位于仓库内")
     for name in (args.team, args.group):
         if not name.strip() or any(c in name for c in '<>:"/\\|?*') or name in {".", ".."}:
