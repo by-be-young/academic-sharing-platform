@@ -6,8 +6,8 @@ version: 1.0.0
 model: 未提供精确模型标识（Doubao 办公工作流，Word skill + python-docx 脚本）
 owner: 张曹远臻
 created: 2026-10-13
-lastEvaluated: 2026-10-13
-effectScore: 待人工评审
+lastEvaluated: 2026-11-03
+effectScore: 4
 inputs: ["docs/00-任务书/软件系统分析与设计-文档参考模板.docx（版式基线：表格 single sz=4 边框、Normal 宋体五号、首行缩进 0.74 厘米样式）", "docs/01-需求调研/提交材料/需求调研报告.docx", "docs/02-需求建模/提交材料/核心模块开发规范（SPEC）.docx", "docs/02-需求建模/提交材料/软件需求规格说明书（SRS）.docx", "docs/11-提交材料/AI使用声明.docx", "docs/11-提交材料/提交材料自查清单（附录D）.docx", "docs/11-提交材料/修改说明与版本记录表.docx"]
 outputs: ["上述 6 份 .docx 的排版优化稿（原位回写）", "prompts/analysis/PRM-ANALYSIS-013-提交Word文档排版优化.md", "prompts/README.md §4 资产清单一行", "docs/10-过程记录/AI使用日志.md 一条 LOG"]
 relatedSpec: docs/00-任务书/软件系统分析与设计-文档参考模板.docx（版式基线）；docs/09-协作规范/07-AI-Agent使用规范.md
@@ -106,3 +106,11 @@ baseline: 不适用（共同维护材料，非双组独立对照）
 
 > 评估后记录验证结果与评分依据，同步 `lastEvaluated`/`effectScore`/`notes`；评分标准见 `prompts/README.md` §6.2。
 > 本轮真实执行明细见 `docs/10-过程记录/AI使用日志.md` 的 LOG-20261013-004。
+
+## 2026-11-03 本轮评估
+
+| 评估人 | 评估模型 | effectScore | 依据 |
+| --- | --- | --- | --- |
+| 林绍宁（Agent辅助，用户授权直接评分） | 6.1sol | 4/5 | 六份文档有排版检查、目录更新和逐页核对记录；本次未重新执行历史渲染，不评为直接交付满分。 |
+
+历史评分占位和未统计的人工修正量保留原记录；本表为当前评分，不补造一次通过率或未运行的测量。

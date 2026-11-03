@@ -3,11 +3,11 @@ id: PRM-ANALYSIS-034
 category: analysis
 purpose: A组远程分支合并、文档冲突与TODO核查
 version: 1.0.0
-model: Codex（精确模型标识未提供）
+model: 6.1sol
 owner: 林绍宁
 created: 2026-11-03
-lastEvaluated: 待评估
-effectScore: 待评估
+lastEvaluated: 2026-11-03
+effectScore: 3
 inputs: [A组远程分支, docs/03-需求分析, specs, contracts]
 outputs: [远程整理核查报告, TODO逐项清单, AI使用日志]
 relatedSpec: 无（不变更业务规则）
@@ -35,3 +35,11 @@ Adonis/AdonisKlein雷俊杰；Lin Shaoning/Derawaze林绍宁。
 ## 验证与评审
 
 运行文档门禁、空白检查和分支祖先覆盖检查。业务取舍及人工复核保持待确认。
+
+## 2026-11-03 本轮评估
+
+| 评估人 | 评估模型 | effectScore | 依据 |
+| --- | --- | --- | --- |
+| 林绍宁（Agent辅助，用户授权直接评分） | 6.1sol | 3/5 | 分支覆盖与冲突原件保全完成，但曾错误推断提交署名身份并对综合稿归属反复判断，需用户纠正，属于方向性失误。 |
+
+历史评分占位和未统计的人工修正量保留原记录；本表为当前评分，不补造一次通过率或未运行的测量。

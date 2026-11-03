@@ -6,8 +6,8 @@ version: 1.0.0
 model: 未提供精确模型标识（Copilot CLI 会话，强推理模型）
 owner: 张曹远臻
 created: 2026-10-12
-lastEvaluated: 2026-10-12
-effectScore: 待人工评审
+lastEvaluated: 2026-11-03
+effectScore: 4
 inputs: ["docs/02-需求建模/软件需求规格说明书-SRS.md（SRS-COL-001～007、SRS-PORT-002～005/007、§4.2/§4.3 状态草案、TBD-03/04/07/08）", "docs/01-项目框架与架构设计.md（§3.4、§6.1、§6.2、§7.2、§7.3、§7.4、§8.1、§8.2）", "docs/01-需求调研/合规评估报告.md、数据源调研记录表.md、同类平台分析报告.md", "根 AGENTS.md §8（爬虫伦理与合规红线）", "specs/_templates/SPEC-TEMPLATE.md；specs/README.md（编号与规划路径）"]
 outputs: ["specs/collector/SPEC-COLL-001-数据源接入与合规准入.md", "specs/collector/SPEC-COLL-002-采集任务状态机与限速重试.md", "specs/portal/SPEC-PORT-001-门户认领与审核流程.md"]
 relatedSpec: specs/collector/SPEC-COLL-001-数据源接入与合规准入.md；specs/collector/SPEC-COLL-002-采集任务状态机与限速重试.md；specs/portal/SPEC-PORT-001-门户认领与审核流程.md
@@ -97,3 +97,11 @@ stage: 需求建模
 | --- | --- | --- | --- | --- | --- | --- |
 | 2026-10-12 | 编写采集与认领 SPEC | 待人工评审 | 待人工评审 | 0 | 待人工评审 | 机器检查完成，未决项待人工确认 |
 | 2026-10-12 | 同任务 · 第一次评审决定落实并生效 | 待复核 | 按决定修订 COLL-001/002、PORT-001 并置为已生效 | 1 | 待人工评审 | 三份已生效；残留项见各 SPEC §2.5 |
+
+## 2026-11-03 本轮评估
+
+| 评估人 | 评估模型 | effectScore | 依据 |
+| --- | --- | --- | --- |
+| 林绍宁（Agent辅助，用户授权直接评分） | 6.1sol | 4/5 | 三份采集及认领规范已形成可审查规则和状态机，人工取舍有历史记录；技术实现未包含在评分中。 |
+
+历史评分占位和未统计的人工修正量保留原记录；本表为当前评分，不补造一次通过率或未运行的测量。
