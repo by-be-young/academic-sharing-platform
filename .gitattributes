@@ -1,0 +1,4 @@
+# 参考截图走 Git LFS（大二进制，避免膨胀主仓库历史）
+# 协作者需先执行: git lfs install
+docs/05-构件设计/ui/figures/**/*.png filter=lfs diff=lfs merge=lfs -text
+docs/05-构件设计/ui/figures/*.png filter=lfs diff=lfs merge=lfs -text
