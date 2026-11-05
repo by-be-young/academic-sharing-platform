@@ -176,7 +176,7 @@ JAR（8080）和 Wrapper spring-boot:run（18080）各 4 项 HTTP 断言，8/8 �
 | 使用者 / 小组 | 用户委托执行 / 共同维护材料（规范起草），不计双组独立成果 |
 | 工具 / 模型 | Copilot CLI（VS Code）/ 会话未提供精确模型标识 |
 | 类型 / 提示词 | 规范（SPEC）起草 / PRM-ANALYSIS-007 v1.0.0 |
-| 输入 | 任务书 三·（一）与二·（二）；`docs/00-任务书/需求调研与需求建模成果分组汇报研讨要求.md` 材料清单；架构设计 §6～§8；需求调研材料（数据源/领域/合规/同类平台）；`specs/_templates/SPEC-TEMPLATE.md`；`specs/README.md`；`contracts/README.md` |
+| 输入 | 任务书 三·（一）与二·（二）；`docs/00-任务书/01&02-需求调研与需求建模成果分组汇报研讨要求.md` 材料清单；架构设计 §6～§8；需求调研材料（数据源/领域/合规/同类平台）；`specs/_templates/SPEC-TEMPLATE.md`；`specs/README.md`；`contracts/README.md` |
 | 产出 | `specs/etl/SPEC-ETL-001-数据清洗与字段归一规则.md`、`specs/etl/SPEC-ETL-002-去重与学者消歧算法.md`、`specs/search/SPEC-SRCH-002-检索排序与分面规则.md`；同步更新 `specs/README.md`、`prompts/README.md`、本日志与效果评估流水 |
 | 前置合并 | 按用户授权将 `origin/group-b/requirement-research` 合并入 `develop`（新增数据源/领域/合规/同类平台材料），仅一处词云图片链接命名差异按 develop 的 ascii 文件名解决 |
 | 验证 | `npm run check:docs` 与 `git diff --check` 结果见本日志末尾补录；SPEC 无对应代码/测试，未跑业务测试 |

@@ -8,7 +8,7 @@ owner: 张曹远臻
 created: 2026-10-13
 lastEvaluated: 2026-11-03
 effectScore: 4
-inputs: ["docs/00-任务书/需求调研与需求建模成果分组汇报研讨要求.md（表3、附录C/D、§二 展示材料要求、§三 迭代一致性）", "docs/00-任务书/任务书全文（PDF提取）.md（三类用户、用例与状态图要求）", "docs/01-需求调研/需求调研报告.md、用户访谈记录.md、问卷统计结果.md、需求调研方案", "docs/02-需求建模/软件需求规格说明书-SRS.md、README.md、figures/ 与 sources/", "specs/portal/SPEC-PORT-001、specs/collector/SPEC-COLL-002、specs/README.md", "docs/11-提交材料/提交材料自查清单（附录D）.md"]
+inputs: ["docs/00-任务书/01&02-需求调研与需求建模成果分组汇报研讨要求.md（表3、附录C/D、§二 展示材料要求、§三 迭代一致性）", "docs/00-任务书/任务书全文（PDF提取）.md（三类用户、用例与状态图要求）", "docs/01-需求调研/需求调研报告.md、用户访谈记录.md、问卷统计结果.md、需求调研方案", "docs/02-需求建模/软件需求规格说明书-SRS.md、README.md、figures/ 与 sources/", "specs/portal/SPEC-PORT-001、specs/collector/SPEC-COLL-002、specs/README.md", "docs/11-提交材料/提交材料自查清单（附录D）.md"]
 outputs: ["docs/02-需求建模/用户故事.md（新增）", "docs/02-需求建模/软件需求规格说明书-SRS.md（§1.4、§2.6、§4.1～§4.3、§6.2、§7.1～§7.2）", "docs/02-需求建模/README.md（用户故事入口、图 2-3/2-4 已知差异）", "docs/01-需求调研/需求调研报告.md（§1、§2.8、§4～§6）", "docs/01-需求调研/用户访谈记录.md（头部状态、73 份口径）", "docs/01-需求调研/需求调研方案.md（§2.3 负责人栏）", "docs/11-提交材料/提交材料自查清单（附录D）.md", "docs/README.md"]
 relatedSpec: specs/portal/SPEC-PORT-001-门户认领与审核流程.md（§2.2 A/E/F/G 状态机与审核路径）；specs/collector/SPEC-COLL-002-采集任务状态机与限速重试.md（§2.2 A 停止适用范围）；specs/README.md
 notes: 已知失效模式：① 把「待人工评审」的新增文档直接写成「已通过」；② 编造组号/团队名/责任人姓名以填满空栏；③ 为了让文档与图一致而只替换 PNG 或直接改 ZIP 内部文件（违反 docs/02-需求建模/README.md 的接续维护规则，须用 CodeArts Modeling 改图后重新导出）；④ 改动问卷统计口径或权重以求「一致」；⑤ 把访谈补充诉求写成已批准范围。
@@ -20,7 +20,7 @@ stage: 需求建模（作业1/作业2 提交前）
 # 按研讨要求核对并补齐需求调研与需求建模交付物
 
 > **版本** v1.0　|　**日期** 2026-10-13　|　**负责人** 吴昌骏、林绍宁　|　**评审状态** 待评审
-> **上游依据**：[研讨要求](../../docs/00-课程要求/03-分组汇报研讨要求/需求调研与需求建模成果分组汇报研讨要求.md) 表3、附录D、§二、§三
+> **上游依据**：[研讨要求](../../docs/00-课程要求/03-分组汇报研讨要求/01&02-需求调研与需求建模成果分组汇报研讨要求.md) 表3、附录D、§二、§三
 > **下游文档**：`docs/02-需求建模/用户故事.md`、`docs/02-需求建模/软件需求规格说明书-SRS.md`、`prompts/README.md`
 
 ## 1. 使用场景
@@ -46,7 +46,7 @@ stage: 需求建模（作业1/作业2 提交前）
 找出未满足项并直接修订。只改文档，不改业务代码、契约与 specs/ 下的规则正文。
 
 【必读文件】
-- docs/00-任务书/需求调研与需求建模成果分组汇报研讨要求.md、任务书全文（PDF提取）.md
+- docs/00-任务书/01&02-需求调研与需求建模成果分组汇报研讨要求.md、任务书全文（PDF提取）.md
 - specs/README.md、specs/portal/SPEC-PORT-001-*.md、specs/collector/SPEC-COLL-002-*.md
 - docs/01-需求调研/**、docs/02-需求建模/**（含 figures/ 与 sources/）
 

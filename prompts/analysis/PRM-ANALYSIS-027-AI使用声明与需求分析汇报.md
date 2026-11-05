@@ -8,7 +8,7 @@ owner: "吴昌骏"
 created: "2026-10-27"
 lastEvaluated: "2026-10-27"
 effectScore: 4
-inputs: ["AGENTS.md", "docs/00-课程要求/03-分组汇报研讨要求/需求分析成果分组汇报研讨要求.md", "docs/03-需求分析/", "docs/10-过程记录/AI使用日志.md", "用户提供的 PPT 模板"]
+inputs: ["AGENTS.md", "docs/00-课程要求/03-分组汇报研讨要求/03-需求分析成果分组汇报研讨要求.md", "docs/03-需求分析/", "docs/10-过程记录/AI使用日志.md", "用户提供的 PPT 模板"]
 outputs: ["AI 使用声明 Markdown、LaTeX、PDF", "10 页需求分析汇报 PPTX 与讲者备注", "汇报说明与交接记录"]
 relatedSpec: "引用 SRS 与已生效 SPEC，不修改业务规则、契约或图元"
 notes: |

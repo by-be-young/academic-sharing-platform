@@ -8,7 +8,7 @@ owner: 张曹远臻
 created: "2026-10-12"
 lastEvaluated: "2026-10-13"
 effectScore: 4
-inputs: ["docs/00-任务书/任务书全文（PDF提取）.md（三·（一）规范驱动开发、二·（二）需求建模）", "docs/00-任务书/需求调研与需求建模成果分组汇报研讨要求.md", "docs/01-项目框架与架构设计.md（§6 数据架构、§7 接口、§8 采集与 ETL）", "docs/01-需求调研/数据源调研记录表.md、领域分类方案.md、合规评估报告.md、同类平台分析报告.md", "specs/_templates/SPEC-TEMPLATE.md", "specs/README.md（规范清单与编号）", "contracts/README.md"]
+inputs: ["docs/00-任务书/任务书全文（PDF提取）.md（三·（一）规范驱动开发、二·（二）需求建模）", "docs/00-任务书/01&02-需求调研与需求建模成果分组汇报研讨要求.md", "docs/01-项目框架与架构设计.md（§6 数据架构、§7 接口、§8 采集与 ETL）", "docs/01-需求调研/数据源调研记录表.md、领域分类方案.md、合规评估报告.md、同类平台分析报告.md", "specs/_templates/SPEC-TEMPLATE.md", "specs/README.md（规范清单与编号）", "contracts/README.md"]
 outputs: ["specs/etl/SPEC-ETL-001-数据清洗与字段归一规则.md", "specs/etl/SPEC-ETL-002-去重与学者消歧算法.md", "specs/search/SPEC-SRCH-002-检索排序与分面规则.md"]
 relatedSpec: "specs/etl/SPEC-ETL-001-数据清洗与字段归一规则.md；specs/etl/SPEC-ETL-002-去重与学者消歧算法.md；specs/search/SPEC-SRCH-002-检索排序与分面规则.md"
 notes: |
@@ -52,7 +52,7 @@ stage: "需求建模"
 核心模块起草 SPEC 草稿，重点覆盖：数据清洗规则、去重与消歧算法、检索排序规则。
 
 【必读文件】
-- docs/00-任务书/需求调研与需求建模成果分组汇报研讨要求.md ← 课程交付要求
+- docs/00-任务书/01&02-需求调研与需求建模成果分组汇报研讨要求.md ← 课程交付要求
 - specs/_templates/SPEC-TEMPLATE.md          ← 章节结构
 - docs/01-项目框架与架构设计.md §6/§7/§8       ← 数据/接口/ETL 事实来源
 - docs/01-需求调研/数据源调研记录表.md、领域分类方案.md、合规评估报告.md、同类平台分析报告.md
