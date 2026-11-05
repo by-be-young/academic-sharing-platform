@@ -8,7 +8,7 @@ owner: "吴昌骏"
 created: "2026-10-29"
 lastEvaluated: "2026-10-29"
 effectScore: 4
-inputs: ["AGENTS.md", "docs/00-课程要求/需求分析成果分组汇报研讨要求.md", "docs/03-需求分析/03-需求分析报告.md", "docs/03-需求分析/A组-业务对象清单.md", "docs/03-需求分析/02-一致性检查清单.md", "docs/03-需求分析/figures/业务类图.png", "docs/03-需求分析/figures/数据采集入库时序图.png", "docs/03-需求分析/figures/门户认领审核时序图.png", "docs/03-需求分析/figures/检索请求处理时序图.png", "docs/01&02-需求调研&需求建模/02-需求建模/提交材料/软件需求规格说明书（SRS）/软件需求规格说明书-SRS.md", "specs/collector/SPEC-COLL-002-采集任务状态机与限速重试.md", "specs/portal/SPEC-PORT-001-门户认领与审核流程.md", "specs/etl/SPEC-ETL-002-去重与学者消歧算法.md"]
+inputs: ["AGENTS.md", "docs/00-课程要求/03-分组汇报研讨要求/需求分析成果分组汇报研讨要求.md", "docs/03-需求分析/03-需求分析报告.md", "docs/10-过程记录/版本对照/需求分析阶段/A/原独立成果/A组-业务对象清单.md", "docs/03-需求分析/02-一致性检查清单.md", "docs/03-需求分析/figures/业务类图.png", "docs/10-过程记录/版本对照/需求分析阶段/A/历史图件/数据采集入库时序图.png", "docs/10-过程记录/版本对照/需求分析阶段/A/历史图件/门户认领审核时序图.png", "docs/10-过程记录/版本对照/需求分析阶段/A/历史图件/检索请求处理时序图.png", "docs/01&02-需求调研&需求建模/02-需求建模/提交材料/软件需求规格说明书（SRS）/软件需求规格说明书-SRS.md", "specs/collector/SPEC-COLL-002-采集任务状态机与限速重试.md", "specs/portal/SPEC-PORT-001-门户认领与审核流程.md", "specs/etl/SPEC-ETL-002-去重与学者消歧算法.md"]
 outputs: ["需求分析报告 §2/§3/§4/§5/§7/§8 修订", "A 组业务对象清单 v1.4", "02-一致性检查清单 v0.5", "阶段入口与 AI 使用日志条目", "重新生成的报告 .tex 与 .pdf"]
 relatedSpec: "SPEC-COLL-002、SPEC-PORT-001、SPEC-ETL-001/002（仅引用已生效条款，不新增规则）"
 notes: |

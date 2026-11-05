@@ -8,7 +8,7 @@ owner: "吴昌骏"
 created: "2026-10-27"
 lastEvaluated: "2026-10-27"
 effectScore: 4
-inputs: ["docs/03-需求分析/figures/业务类图.png", "docs/03-需求分析/A组-业务对象清单.md", "docs/03-需求分析/03-需求分析报告.md", "docs/10-过程记录/任务/TASK-analysis-002-A组需求分析独立成果.md"]
+inputs: ["docs/03-需求分析/figures/业务类图.png", "docs/10-过程记录/版本对照/需求分析阶段/A/原独立成果/A组-业务对象清单.md", "docs/03-需求分析/03-需求分析报告.md", "docs/10-过程记录/任务/TASK-analysis-002-A组需求分析独立成果.md"]
 outputs: ["需求分析报告核心业务类图说明", "图件与交付索引同步", "任务、交接、AI日志与评估记录"]
 relatedSpec: "引用现有 SRS 与 SPEC，不修改业务规则或契约"
 notes: |

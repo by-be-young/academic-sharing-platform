@@ -8,7 +8,7 @@ owner: "吴昌骏"
 created: "2026-10-27"
 lastEvaluated: "2026-10-27"
 effectScore: 4
-inputs: ["AGENTS.md", "docs/00-课程要求/需求分析成果分组汇报研讨要求.md", "docs/03-需求分析/", "docs/01&02-需求调研&需求建模/02-需求建模/提交材料/软件需求规格说明书（SRS）/软件需求规格说明书-SRS.md", "specs/collector/SPEC-COLL-001-数据源接入与合规准入.md", "specs/collector/SPEC-COLL-002-采集任务状态机与限速重试.md", "specs/portal/SPEC-PORT-001-门户认领与审核流程.md", "specs/search/SPEC-SRCH-002-检索排序与分面规则.md"]
+inputs: ["AGENTS.md", "docs/00-课程要求/03-分组汇报研讨要求/需求分析成果分组汇报研讨要求.md", "docs/03-需求分析/", "docs/01&02-需求调研&需求建模/02-需求建模/提交材料/软件需求规格说明书（SRS）/软件需求规格说明书-SRS.md", "specs/collector/SPEC-COLL-001-数据源接入与合规准入.md", "specs/collector/SPEC-COLL-002-采集任务状态机与限速重试.md", "specs/portal/SPEC-PORT-001-门户认领与审核流程.md", "specs/search/SPEC-SRCH-002-检索排序与分面规则.md"]
 outputs: ["需求分析报告 §1/§2/§4/§5/§7 正文", "02-一致性检查清单填写结果", "图件与源包索引状态同步", "AI 使用日志与评估记录条目"]
 relatedSpec: "SPEC-COLL-001、SPEC-COLL-002、SPEC-PORT-001、SPEC-SRCH-002（仅引用已生效条款，不新增规则）"
 notes: |
@@ -26,13 +26,13 @@ baseline: "group-a/requirements-analysis"
 
 ```text
 在仓库根目录工作。先读取根 AGENTS.md、docs/09-协作规范/07-AI-Agent使用规范.md、
-docs/00-课程要求/需求分析成果分组汇报研讨要求.md、A 组需求分析任务卡与需求分析目录全部文档。
+docs/00-课程要求/03-分组汇报研讨要求/需求分析成果分组汇报研讨要求.md、A 组需求分析任务卡与需求分析目录全部文档。
 
 第一步合并：把 A 组新提交的图件与源包合入 group-a/requirements-analysis。
 合并只解决文档冲突，保留双方事实；不删除任何一方成果，不推断源包内容超出其归档说明。
 
 第二步核对：逐张打开 docs/03-需求分析/figures 的四张 PNG，与以下事实源逐项对齐：
-- docs/03-需求分析/A组-业务对象清单.md（对象、关联、多重性、创新项范围）；
+- docs/10-过程记录/版本对照/需求分析阶段/A/原独立成果/A组-业务对象清单.md（对象、关联、多重性、创新项范围）；
 - SRS §2.2 参与者、§4.1 用例、§4.3 状态表；
 - 已生效 SPEC：SPEC-COLL-001/002、SPEC-PORT-001、SPEC-SRCH-002。
 只写图中可见的类名、生命线、消息编号与状态名；看不清的端点标注为图像不可判定，不猜数值。

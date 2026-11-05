@@ -8,7 +8,7 @@ owner: 雷俊杰
 created: "2026-10-27"
 lastEvaluated: "2026-10-27"
 effectScore: 4
-inputs: ["用户十二项处理反馈", "docs/03-需求分析/figures/业务类图.png", "docs/03-需求分析/03-需求分析报告.md", "docs/03-需求分析/A组-业务对象清单.md"]
+inputs: ["用户十二项处理反馈", "docs/03-需求分析/figures/业务类图.png", "docs/03-需求分析/03-需求分析报告.md", "docs/10-过程记录/版本对照/需求分析阶段/A/原独立成果/A组-业务对象清单.md"]
 outputs: ["报告类图说明与十二项处理表", "业务对象清单与图件状态同步", "AI日志与任务交接续记"]
 relatedSpec: "沿用 SRS 与现有 SPEC，不改变业务规则、契约或物理存储架构"
 notes: |

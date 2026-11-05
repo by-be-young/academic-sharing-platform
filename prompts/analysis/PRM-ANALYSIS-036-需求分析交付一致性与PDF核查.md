@@ -8,7 +8,7 @@ owner: 共同维护
 created: 2026-11-03
 lastEvaluated: 2026-11-03
 effectScore: 3
-inputs: [docs/00-课程要求/需求分析成果分组汇报研讨要求.md, docs/03-需求分析/README.md, docs/03-需求分析/03-需求分析报告.md]
+inputs: [docs/00-课程要求/03-分组汇报研讨要求/需求分析成果分组汇报研讨要求.md, docs/03-需求分析/README.md, docs/03-需求分析/03-需求分析报告.md]
 outputs: [需求分析交付文档修订, PDF与图文核查记录]
 relatedSpec: 无（文档与图示一致性核查，不调整业务规则）
 notes: 机器检查不能代替平台验收、课堂记录或人员签署；只用仓库证据补充事实，不编造审核结论

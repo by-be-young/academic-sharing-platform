@@ -2,7 +2,7 @@
 """Markdown → LaTeX（课程报告模板样式），用于提交文档的排版流程。
 
 用途：按根 `AGENTS.md` §8 的流程（Markdown → LaTeX → PDF → 人工转 Word），
-把 `docs/` 下的 Markdown 事实源转换为与 `docs/00-课程要求/课程报告模板.tex`
+把 `docs/` 下的 Markdown 事实源转换为与 `docs/00-课程要求/02-文档模板/课程报告模板.tex`
 一致的 LaTeX 源；随后在源文件目录用 xelatex 编译两遍。
 
 约定：

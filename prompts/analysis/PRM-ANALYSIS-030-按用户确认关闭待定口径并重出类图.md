@@ -8,7 +8,7 @@ owner: "吴昌骏"
 created: "2026-10-29"
 lastEvaluated: "2026-10-29"
 effectScore: 4
-inputs: ["AGENTS.md", "docs/03-需求分析/03-需求分析报告.md", "docs/03-需求分析/A组-业务对象清单.md", "docs/03-需求分析/02-一致性检查清单.md", "docs/03-需求分析/figures/业务类图.png", "docs/01&02-需求调研&需求建模/02-需求建模/提交材料/软件需求规格说明书（SRS）/软件需求规格说明书-SRS.md", "specs/portal/SPEC-PORT-001-门户认领与审核流程.md", "specs/etl/SPEC-ETL-002-去重与学者消歧算法.md"]
+inputs: ["AGENTS.md", "docs/03-需求分析/03-需求分析报告.md", "docs/10-过程记录/版本对照/需求分析阶段/A/原独立成果/A组-业务对象清单.md", "docs/03-需求分析/02-一致性检查清单.md", "docs/03-需求分析/figures/业务类图.png", "docs/01&02-需求调研&需求建模/02-需求建模/提交材料/软件需求规格说明书（SRS）/软件需求规格说明书-SRS.md", "specs/portal/SPEC-PORT-001-门户认领与审核流程.md", "specs/etl/SPEC-ETL-002-去重与学者消歧算法.md"]
 outputs: ["报告 v0.8", "A 组业务对象清单 v1.5", "02-一致性检查清单 v0.6", "图 3-1（2026-10-29 版）与渲染脚本", "figures/README、sources/README 状态同步", "AI 使用日志与交接条目"]
 relatedSpec: "SPEC-PORT-001、SPEC-ETL-002（引用已生效条款，不新增规则）"
 notes: |
