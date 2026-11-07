@@ -57,4 +57,14 @@ xelatex -interaction=nonstopmode -halt-on-error 架构调研报告.tex
 
 按主题分项提交到用户指定的新分支，推送至 `origin`，以Git日志及远端引用为发布证据；不合并、不强推、不向develop/master或备份仓库发布。授权人只登记张曹远臻，不代签非作者复核或架构技术决策。
 
+2026-11-07 实际完成的主题提交：
+
+| 提交 | 内容 |
+| --- | --- |
+| `85991f5` | 报告Markdown/LaTeX/PDF、可复现排版脚本及任务留痕 |
+| `a237132` | 共同架构与现状导航的既有约束澄清 |
+| `b5185de` | 文档、任务与过程索引同步 |
+
+`git push -u origin group-a/architecture/research-report`退出0，新分支已建立跟踪关系；`git ls-remote --heads origin group-a/architecture/research-report`返回 `b5185de468a2567b8adddf86eb607652e3a119af`，与本地HEAD一致。本条记录另作一笔后续提交并推送，其提交号由分支日志追溯。内容提交后文档门禁仍为251个文本文件、46份既有提示词、0问题；工作区检查无新增占位，`prompts/`相对输入基线无差异。
+
 本次仅交付调研材料，未执行来源准入、采集、云资源采购、CodeArts图源建模、Word转换、课堂提交、阶段冻结或双组讨论。接续时先按任务卡核对输入和范围，正式系统设计/ADR沿用现有SRS及SPEC；不要将研究建议直接当成新业务规则。
