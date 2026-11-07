@@ -62,6 +62,16 @@ xelatex -interaction=nonstopmode "核心模块开发规范（SPEC）.tex"
 `raw_attribute`（用 `gfm+raw_attribute`，`gfm` 不含该扩展，会把这段 XML 当普通文本写进 docx）；
 相对图片需显式 `--resource-path` 指向源目录，否则不会被嵌入文档。
 
+### 架构调研报告排版
+
+`build-architecture-research.py` 复用课程 LaTeX 转换器，将[架构调研 Markdown](../docs/04-架构设计/架构调研报告.md)生成同名 `.tex`，保留本报告参考资料的外部链接。封面使用十一月编制日期，成员表只列 A 组既有岗位，占比记为未单独核算，不沿用需求分析阶段贡献数值。
+
+```bash
+python scripts/build-architecture-research.py
+```
+
+随后在 `docs/04-架构设计` 执行两遍 `xelatex -interaction=nonstopmode -halt-on-error 架构调研报告.tex`，并逐页渲染检查。脚本仅用 Python 标准库；不下载资料、不修改公共模板或其他阶段产物。
+
 ### 需求分析成果打包
 
 `package-analysis-submission.py` 严格读取三份可编辑 Word、四张 PNG 与综合 PPT；缺项、空文件或损坏的 Office 容器返回失败，不以 PDF 或旧单组汇报代替。只在仓库内写压缩包，不递归清空暂存目录；组号与团队名不接受路径片段。
