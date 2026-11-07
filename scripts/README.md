@@ -44,6 +44,10 @@ Markdown → LaTeX → PDF → 人工转 Word。使用仓库课程报告模板�
 （封面、成员表、版本变更历史、目录、全边框表格、长表「（续表）」），再由 `xelatex` 编译两遍出 PDF。
 内容以 Markdown 为准，`.tex` 为生成物，不手改。
 
+`build-logical-architecture.py` 复用上述转换器，为 [逻辑架构图详细说明](../docs/04-架构设计/逻辑架构图详细说明.md)
+生成同版 LaTeX；沿用课程模板的 A 组成员条目，岗位不当作本次贡献，任务责任人为雷俊杰，用户审批已通过，本组非作者审核人和作业占比保留真实待确认状态。
+在仓库根执行 `python scripts/build-logical-architecture.py`，再按[架构入口](../docs/04-架构设计/README.md)编译两遍并检查 PDF。
+
 ```bash
 # 仓库根执行；产物与源文件同目录
 python scripts/build-submission-tex.py "docs/01&02-需求调研&需求建模/02-需求建模/提交材料/核心模块开发规范（SPEC）/核心模块开发规范（SPEC）.md"
