@@ -72,6 +72,16 @@ python scripts/build-architecture-research.py
 
 随后在 `docs/04-架构设计` 执行两遍 `xelatex -interaction=nonstopmode -halt-on-error 架构调研报告.tex`，并逐页渲染检查。脚本仅用 Python 标准库；不下载资料、不修改公共模板或其他阶段产物。
 
+### 系统架构设计说明书排版
+
+`build-system-architecture.py` 复用课程模板转换器，读取[系统架构设计说明书](../docs/04-架构设计/系统架构设计说明书.md)，生成同名 LaTeX；四列版本表与修订记录取自 Markdown，版本表后另页。成员表沿用 A 组四人的既有岗位，作业占比写“本稿不核算”；作者、授权人、复核人均为张曹远臻，各版本均已复核。
+
+```bash
+python scripts/build-system-architecture.py
+```
+
+脚本使用 ReportLab 绘制五层逻辑架构和一期华为云部署说明示意图，再用 `pdftoppm` 生成同名 PNG 供正文引用；图示 PDF/PNG 位于 `docs/04-架构设计/diagrams`，属于说明书插图，不是 CodeArts Modeling 正式源文件。LaTeX 转换仅用 Python 标准库，绘图另需已有 ReportLab 与 Poppler；可用 `--tex-only` 或 `--diagrams-only` 分别执行。随后在文档目录执行两遍 `xelatex -interaction=nonstopmode -halt-on-error 系统架构设计说明书.tex`，由交付者逐页渲染检查。
+
 ### 需求分析成果打包
 
 `package-analysis-submission.py` 严格读取三份可编辑 Word、四张 PNG 与综合 PPT；缺项、空文件或损坏的 Office 容器返回失败，不以 PDF 或旧单组汇报代替。只在仓库内写压缩包，不递归清空暂存目录；组号与团队名不接受路径片段。
