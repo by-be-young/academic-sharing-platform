@@ -6,6 +6,7 @@
 
 | 任务 | 类型 | 责任与状态入口 |
 | --- | --- | --- |
+| [TASK-architecture-003 A组部署拓扑详细说明](./TASK-architecture-003-A组部署拓扑详细说明.md) | A组部署设计说明；林绍宁编制 | 最新课程要求、19节点、21连线及建模清单；用户审阅通过，授权个人分支发布 |
 | [TASK-architecture-002 A组ADR整理](./TASK-architecture-002-A组ADR整理.md) | A组独立ADR；林绍宁编制 | 四条决策、替代方案、验证要求及同版排版；用户确认文档复核通过 |
 | [TASK-architecture-004 系统架构设计说明书](./TASK-architecture-004-系统架构设计说明书.md) | A组架构整编；张曹远臻编制、授权与复核 | v1.2 Markdown/LaTeX/PDF、配套示意与来源锁定，各版本已复核，验证发布见卡片和交接 |
 | [TASK-architecture-002 逻辑架构图详细说明](./TASK-architecture-002-逻辑架构图详细说明.md) | A 组说明草稿；用户已审批，责任人雷俊杰，审核人吴昌骏 | 五层节点、七类服务、通信链路、一致性、需求追溯与 Markdown/LaTeX/PDF；正式 CodeArts 图源另行完成 |
