@@ -8,6 +8,7 @@
 | --- | --- | --- |
 | [TASK-architecture-002 A组ADR整理](./TASK-architecture-002-A组ADR整理.md) | A组独立ADR；林绍宁编制 | 四条决策、替代方案、验证要求及同版排版；用户确认文档复核通过 |
 | [TASK-architecture-004 系统架构设计说明书](./TASK-architecture-004-系统架构设计说明书.md) | A组架构整编；张曹远臻编制、授权与复核 | v1.2 Markdown/LaTeX/PDF、配套示意与来源锁定，各版本已复核，验证发布见卡片和交接 |
+| [TASK-architecture-002 逻辑架构图详细说明](./TASK-architecture-002-逻辑架构图详细说明.md) | A 组说明草稿；用户已审批，责任人雷俊杰，审核人吴昌骏 | 五层节点、七类服务、通信链路、一致性、需求追溯与 Markdown/LaTeX/PDF；正式 CodeArts 图源另行完成 |
 | [TASK-architecture-001 A组架构调研](./TASK-architecture-001-A组架构调研.md) | A组独立调研；张曹远臻授权编制与分支发布 | 五个平台、一手来源、架构比较、Markdown/LaTeX/PDF与检查；非作者复核和阶段冻结待完成 |
 | [TASK-analysis-001 需求分析阶段准备](./TASK-analysis-001-需求分析阶段准备.md) | 共同维护；阶段准备，不计 A/B 独立成果 | 基线、交付骨架、核查模板与责任登记；实际状态见卡片 |
 | [TASK-collab-003 协作规范落地与首次组会](./TASK-collab-003-协作规范落地与首次组会.md) | 共同规范维护，不计 A/B 独立成果 | 文档链路、AI 留痕评审、Git/分支/编辑器规则；实际状态见卡片 |
