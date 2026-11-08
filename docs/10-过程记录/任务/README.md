@@ -6,6 +6,7 @@
 
 | 任务 | 类型 | 责任与状态入口 |
 | --- | --- | --- |
+| [TASK-architecture-003 A组部署拓扑详细说明](./TASK-architecture-003-A组部署拓扑详细说明.md) | A组部署设计说明；林绍宁编制 | 最新课程要求、19节点、21连线及建模清单；用户审阅通过，授权个人分支发布 |
 | [TASK-architecture-002 A组ADR整理](./TASK-architecture-002-A组ADR整理.md) | A组独立ADR；林绍宁编制 | 四条决策、替代方案、验证要求及同版排版；用户确认文档复核通过 |
 | [TASK-architecture-001 A组架构调研](./TASK-architecture-001-A组架构调研.md) | A组独立调研；张曹远臻授权编制与分支发布 | 五个平台、一手来源、架构比较、Markdown/LaTeX/PDF与检查；非作者复核和阶段冻结待完成 |
 | [TASK-analysis-001 需求分析阶段准备](./TASK-analysis-001-需求分析阶段准备.md) | 共同维护；阶段准备，不计 A/B 独立成果 | 基线、交付骨架、核查模板与责任登记；实际状态见卡片 |
