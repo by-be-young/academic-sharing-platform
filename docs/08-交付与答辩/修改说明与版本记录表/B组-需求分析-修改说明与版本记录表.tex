@@ -1,0 +1,263 @@
+% !TEX program = xelatex
+\documentclass[12pt,a4paper]{ctexart}
+\usepackage[top=2.5cm,bottom=2.5cm,left=2.8cm,right=2.8cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\setlength{\parskip}{0.3em}
+\setlength{\parindent}{2em}
+\setlength{\emergencystretch}{2em}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{16pt}
+\fancyhead[L]{\small 软件系统分析与设计}
+\fancyhead[R]{\small B组需求分析修改说明}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\usepackage{titlesec}
+\setcounter{secnumdepth}{-1}
+\titleformat{\section}{\centering\bfseries\Large\heiti}{}{0em}{}
+\titleformat{\subsection}{\bfseries\large\heiti}{}{0em}{}
+\titleformat{\subsubsection}{\bfseries\normalsize\heiti}{}{0em}{}
+\titlespacing{\section}{0pt}{1.5ex plus 1ex minus .2ex}{1.5ex plus .2ex}
+\titlespacing{\subsection}{0pt}{1.2ex plus 1ex minus .2ex}{1ex plus .2ex}
+\usepackage{etoolbox,array,longtable,multirow,tabularx,float,enumitem,listings}
+\setlist{nosep,leftmargin=2em}
+\renewcommand{\arraystretch}{1.3}
+\setlength{\tabcolsep}{4pt}
+\AtBeginEnvironment{table}{\normalsize}
+\lstset{basicstyle=\ttfamily\small,frame=none,columns=fullflexible,keepspaces=true,breaklines=true}
+\usepackage{graphicx,caption,tocloft}
+\captionsetup{font={small},labelfont={bf}}
+\renewcommand{\cftsecfont}{\bfseries}
+\renewcommand{\cftsecpagefont}{\bfseries}
+\setlength{\cftparskip}{2pt}
+\usepackage[hidelinks]{hyperref}
+\newlength{\tablecontentwidth}
+\setlength{\LTpre}{0.6em}\setlength{\LTpost}{0.6em}
+\setlength{\LTpre}{0.6em}\setlength{\LTpost}{0.6em}
+\setlength{\LTpre}{0.6em}\setlength{\LTpost}{0.6em}
+\AtBeginEnvironment{tabularx}{\xeCJKsetup{PunctStyle=plain}}
+\AtBeginEnvironment{longtable}{\xeCJKsetup{PunctStyle=plain}}
+\usepackage{needspace}
+\begin{document}
+\sloppy
+\begin{titlepage}
+\thispagestyle{empty}
+\vspace*{2cm}
+\begin{center}
+{\heiti\zihao{1} 软件系统分析与设计\par}
+\vspace{0.8cm}
+{\heiti\zihao{2} 课程作业\par}
+\vspace{2cm}
+{\bfseries\zihao{2} 学术成果分享平台——格物志\par}
+\vspace{0.5cm}
+{\bfseries\zihao{2} B组需求分析修改说明与版本记录表\par}
+\end{center}
+\vspace{2cm}
+\begin{flushright}\zihao{3}
+\begin{tabular}{ll}
+课程名称： & 软件系统分析与设计 \\
+小组组别： & B组 \\
+小组名称： & 格物志 \\
+指导教师： & 谭火彬 \\
+整理人： & 邹恒洲 \\
+指定复核人： & 王立斌 \\
+提交日期： & 2026年10月27日 \\
+版　　本： & v0.5 \\
+\end{tabular}
+\end{flushright}
+\vfill
+\begin{center}\zihao{4} 二〇二六年十月\end{center}
+\end{titlepage}
+\section*{项目组成员}
+\addcontentsline{toc}{section}{项目组成员}
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|c|c|X|X|}
+\hline
+\textbf{岗位行} & \textbf{姓名} & \textbf{主要工作} & \textbf{主要交付} \\
+\hline
+B-1 & 吕海齐 & 处理第二分组 PR；前端 & 本组前端与 PR 整理 \\ \hline
+B-2 & 邹恒洲 & 测试 & 用例、测试报告、缺陷复现与回归 \\ \hline
+B-3 & 刘正阳 & 前端 & 页面/组件、相关界面验证 \\ \hline
+B-4 & 吴文轩 & 后端 & 后端实现、相关 SPEC/契约与测试证据 \\ \hline
+B-5 & 王立斌 & 爬虫 & 采集模块、来源/限速/幂等说明与验证 \\ \hline
+B-6 & 刘凯文 & 爬虫 & 采集模块、来源/限速/幂等说明与验证 \\ \hline
+\end{tabularx}
+\end{table}
+\newpage
+\textbf{上游依据}：作业3研讨要求 §三、附录C；共同基线；本会话对 B 组本地 CodeArts 导出包的前序复核。
+
+\textbf{下游文档}：B 组需求分析报告、汇报 PPT 和作业3提交包。本文为课前草案，不代表团队综合稿。
+
+\textbf{负责人}：邹恒洲；\textbf{复核状态}：已完成（邹恒洲于2026-\allowbreak{}10-\allowbreak{}27确认）；\textbf{指定复核人}：王立斌。
+
+\Needspace{5\baselineskip}
+\section*{版本变更历史}
+
+
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-8\tabcolsep-5\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.1\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.17\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.25\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.48\tablecontentwidth}|}
+\hline
+\textbf{版本} & \textbf{提交日期} & \textbf{主要编制人/\allowbreak{}审核人} & \textbf{版本说明} \\ \hline
+\endfirsthead
+\multicolumn{4}{r}{（续表）}\\
+\hline
+\textbf{版本} & \textbf{提交日期} & \textbf{主要编制人/\allowbreak{}审核人} & \textbf{版本说明} \\ \hline
+\endhead
+\endfoot
+\endlastfoot
+v0.1 & 2026-\allowbreak{}10-\allowbreak{}26 & 邹恒洲（AI辅助）/\allowbreak{} 王立斌 & 起草；区分课堂反馈、内部复核和实际文档修改 \\ \hline
+v0.2 & 2026-\allowbreak{}10-\allowbreak{}27 & 邹恒洲（AI辅助）/\allowbreak{} 王立斌 & 补录12页WPS稿文字、已知信息及AI说明校订；模型待办未关闭 \\ \hline
+v0.3 & 2026-\allowbreak{}10-\allowbreak{}27 & 邹恒洲（AI辅助）/\allowbreak{} 王立斌 & 补录刘正阳AI记录及四图填入WPS原版的实际结果；保留同版核验和人工审核待办 \\ \hline
+v0.4 & 2026-\allowbreak{}10-\allowbreak{}27 & 邹恒洲（AI辅助）/\allowbreak{} 王立斌 & 校准当前图像和PPT状态；记录类图版本对应及投影可读性待核 \\ \hline
+v0.5 & 2026-\allowbreak{}10-\allowbreak{}27 & 邹恒洲（AI辅助）/\allowbreak{} 王立斌 & 按用户确认关闭当前复核和成员AI核实状态；将真正尚未发生的阶段交付流程单列 \\ \hline
+\end{longtable}
+\newpage
+
+
+\Needspace{5\baselineskip}
+\section*{修订记录}
+
+
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.19\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.23\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.58\tablecontentwidth}|}
+\hline
+\textbf{日期} & \textbf{修改人} & \textbf{说明} \\ \hline
+\endfirsthead
+\multicolumn{3}{r}{（续表）}\\
+\hline
+\textbf{日期} & \textbf{修改人} & \textbf{说明} \\ \hline
+\endhead
+\endfoot
+\endlastfoot
+2026-\allowbreak{}10-\allowbreak{}26 & 邹恒洲（AI辅助） & 建立 B 组作业3说明表；登记前序复核意见与验证要求，未修改模型 \\ \hline
+2026-\allowbreak{}10-\allowbreak{}27 & 邹恒洲（AI辅助） & 登记WPS稿模板清理、事实纠正和AI说明补充；人工审核仍待完成 \\ \hline
+2026-\allowbreak{}10-\allowbreak{}27 & 邹恒洲（AI辅助） & 按最新 B 组分支补录刘正阳AI证据；记录四张本地模型原图已填入WPS原版副本，源包对应和模型复核仍待确认 \\ \hline
+2026-\allowbreak{}10-\allowbreak{}27 & 邹恒洲（AI辅助） & 将四图填写版设为当前交付稿；补记类图PNG v1.5与分支说明v1.8的版本差异及竖版时序图投影可读性待核 \\ \hline
+2026-\allowbreak{}10-\allowbreak{}27 & 邹恒洲（AI辅助） & 记录用户确认：成果类型说明、类图图源、投影清晰度及成员AI使用情况均已核实，全部工作复核完成；本轮未改PPT或模型图 \\ \hline
+\end{longtable}
+
+
+\Needspace{5\baselineskip}
+\section*{1. 范围与填写规则}
+
+
+本表复用旧阶段表格结构，但不沿用作业1/\allowbreak{}2的反馈、日期、人员签字或“已生效”结论。2026-\allowbreak{}10-\allowbreak{}28 为本阶段研讨课计划日期；截至本稿起草日，未提供该次课堂反馈。最终课堂时间与提交节点以教学平台通知为准。
+
+
+
+\begin{itemize}
+\item C.1 仅登记本阶段真实教师点评与他组互评；每条注明来源、采纳或暂不采纳的理由。
+\item C.2 是 AI 辅助的课前内部复核线索，需作者和非作者复核，不记作教师意见。记录问题不等于完成修复。
+\item C.3 记录本次已写入的文档草案。实际改图人、改图日期、新图版本、非作者复核结论均应有证据后填写。
+\item 邹恒洲负责统筹全组修改与 AI 说明，不仅整理个人负责的 PPT；各模型作者提供实际处理证据，全组共同核对一致性。
+\end{itemize}
+
+
+\Needspace{10\baselineskip}
+\section*{表 C.1 课堂反馈修改说明（附录C七列）}
+
+
+当前无本阶段课堂反馈；下行是待填模板，不计为一条反馈或已完成修改。收到意见后逐条扩展。
+
+
+
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-14\tabcolsep-8\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.11\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.14\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.16\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.19\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.11\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.13\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.16\tablecontentwidth}|}
+\hline
+\textbf{序号} & \textbf{修改项} & \textbf{反馈来源（教师/\allowbreak{}互评）} & \textbf{修改内容} & \textbf{修改人} & \textbf{修改日期} & \textbf{验证方式} \\ \hline
+\endfirsthead
+\multicolumn{7}{r}{（续表）}\\
+\hline
+\textbf{序号} & \textbf{修改项} & \textbf{反馈来源（教师/\allowbreak{}互评）} & \textbf{修改内容} & \textbf{修改人} & \textbf{修改日期} & \textbf{验证方式} \\ \hline
+\endhead
+\endfoot
+\endlastfoot
+TODO:待填写 & TODO:记录真实反馈 & TODO:记录来源与原意 & TODO:采纳决定、理由和实际改动 & TODO:实际修改人 & TODO:实际修改日期 & TODO:修改前后证据、复核人及结论 \\ \hline
+\end{longtable}
+
+
+\Needspace{10\baselineskip}
+\section*{表 C.2 课前内部复核记录}
+
+
+复核输入为用户确认的本地最新导出包 \texttt{需\allowbreak{}求\allowbreak{}分\allowbreak{}析\allowbreak{}2\allowbreak{}组\allowbreak{}\_\allowbreak{}m\allowbreak{}a\allowbreak{}s\allowbreak{}t\allowbreak{}e\allowbreak{}r\allowbreak{}\_\allowbreak{}2\allowbreak{}0\allowbreak{}2\allowbreak{}6\allowbreak{}1\allowbreak{}0\allowbreak{}2\allowbreak{}6\allowbreak{}1\allowbreak{}8\allowbreak{}4\allowbreak{}6\allowbreak{}4\allowbreak{}6\allowbreak{}.\allowbreak{}z\allowbreak{}i\allowbreak{}p\allowbreak{}}（导出时间 2026-\allowbreak{}10-\allowbreak{}26 18:46:46）及数据采集时序图包 \texttt{数\allowbreak{}据\allowbreak{}采\allowbreak{}集\allowbreak{}入\allowbreak{}库\allowbreak{}时\allowbreak{}序\allowbreak{}图\allowbreak{}(\allowbreak{}1\allowbreak{}.\allowbreak{}0\allowbreak{})\allowbreak{}\_\allowbreak{}m\allowbreak{}a\allowbreak{}s\allowbreak{}t\allowbreak{}e\allowbreak{}r\allowbreak{}\_\allowbreak{}2\allowbreak{}0\allowbreak{}2\allowbreak{}6\allowbreak{}1\allowbreak{}0\allowbreak{}2\allowbreak{}6\allowbreak{}1\allowbreak{}8\allowbreak{}4\allowbreak{}6\allowbreak{}2\allowbreak{}1\allowbreak{}.\allowbreak{}z\allowbreak{}i\allowbreak{}p\allowbreak{}}（导出时间 2026-\allowbreak{}10-\allowbreak{}26 18:46:20）。前者元数据显示认领图更新于 18:33:45、检索图更新于 2026-\allowbreak{}10-\allowbreak{}25 20:32:45；类图对应 XML 为 274 字节空画布。后者的顺序图元数据显示更新于 2026-\allowbreak{}10-\allowbreak{}26 17:43:18。\texttt{g\allowbreak{}i\allowbreak{}t\allowbreak{} \allowbreak{}f\allowbreak{}e\allowbreak{}t\allowbreak{}c\allowbreak{}h\allowbreak{} \allowbreak{}o\allowbreak{}r\allowbreak{}i\allowbreak{}g\allowbreak{}i\allowbreak{}n\allowbreak{} \allowbreak{}g\allowbreak{}r\allowbreak{}o\allowbreak{}u\allowbreak{}p\allowbreak{}-\allowbreak{}b\allowbreak{}/\allowbreak{}s\allowbreak{}t\allowbreak{}a\allowbreak{}g\allowbreak{}e\allowbreak{}-\allowbreak{}r\allowbreak{}e\allowbreak{}q\allowbreak{}u\allowbreak{}i\allowbreak{}r\allowbreak{}e\allowbreak{}m\allowbreak{}e\allowbreak{}n\allowbreak{}t\allowbreak{}s\allowbreak{}-\allowbreak{}a\allowbreak{}n\allowbreak{}a\allowbreak{}l\allowbreak{}y\allowbreak{}s\allowbreak{}i\allowbreak{}s\allowbreak{}} 成功，远端阶段分支与当前基点均为 \texttt{7\allowbreak{}7\allowbreak{}d\allowbreak{}1\allowbreak{}7\allowbreak{}0\allowbreak{}9\allowbreak{}}；尝试刷新吴文轩个人分支时 GitHub 凭据不可用，以下 AI 记录只依据本地缓存分支 \texttt{o\allowbreak{}r\allowbreak{}i\allowbreak{}g\allowbreak{}i\allowbreak{}n\allowbreak{}/\allowbreak{}g\allowbreak{}r\allowbreak{}o\allowbreak{}u\allowbreak{}p\allowbreak{}-\allowbreak{}b\allowbreak{}/\allowbreak{}a\allowbreak{}n\allowbreak{}a\allowbreak{}l\allowbreak{}y\allowbreak{}s\allowbreak{}i\allowbreak{}s\allowbreak{}/\allowbreak{}w\allowbreak{}u\allowbreak{}w\allowbreak{}e\allowbreak{}n\allowbreak{}x\allowbreak{}u\allowbreak{}a\allowbreak{}n\allowbreak{}} @ \texttt{e\allowbreak{}9\allowbreak{}b\allowbreak{}9\allowbreak{}a\allowbreak{}f\allowbreak{}a\allowbreak{}}，不宣称该个人分支已实时刷新。下表只记录当前包内可观察结果，不推断作者其他版本状态。
+
+
+
+2026-\allowbreak{}10-\allowbreak{}27 用户提醒本地包 \texttt{需\allowbreak{}求\allowbreak{}建\allowbreak{}模\allowbreak{}\_\allowbreak{}m\allowbreak{}a\allowbreak{}s\allowbreak{}t\allowbreak{}e\allowbreak{}r\allowbreak{}\_\allowbreak{}2\allowbreak{}0\allowbreak{}2\allowbreak{}6\allowbreak{}1\allowbreak{}0\allowbreak{}2\allowbreak{}7\allowbreak{}0\allowbreak{}3\allowbreak{}1\allowbreak{}7\allowbreak{}5\allowbreak{}8\allowbreak{}.\allowbreak{}z\allowbreak{}i\allowbreak{}p\allowbreak{}} 可能属于 A 组。归属未确认，现暂不作为 B 组复核或汇报证据；此前基于该包作出的 B 组图源判断与 PPT 内容已撤回。B-\allowbreak{}REV-\allowbreak{}01 至 B-\allowbreak{}REV-\allowbreak{}06 仅记录经确认的 2026-\allowbreak{}10-\allowbreak{}26 B 组导出包观察。
+
+
+
+2026-\allowbreak{}10-\allowbreak{}27，邹恒洲确认全部工作复核完成，且类图图源、成果类型说明与投影清晰度已核实。以下状态表示复核结论，不自动表示本轮修改了模型图；原始发现与版本号作为历史依据保留。未提供的修改前后证据或签字不作推定。
+
+
+
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-12\tabcolsep-7\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.1\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.23\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.2\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.1\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.17\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.2\tablecontentwidth}|}
+\hline
+\textbf{编号} & \textbf{发现与影响} & \textbf{依据/\allowbreak{}建议} & \textbf{责任接口} & \textbf{状态} & \textbf{关闭所需证据} \\ \hline
+\endfirsthead
+\multicolumn{6}{r}{（续表）}\\
+\hline
+\textbf{编号} & \textbf{发现与影响} & \textbf{依据/\allowbreak{}建议} & \textbf{责任接口} & \textbf{状态} & \textbf{关闭所需证据} \\ \hline
+\endhead
+\endfoot
+\endlastfoot
+B-\allowbreak{}REV-\allowbreak{}01 & 认领图已把申请“已通过”和门户资格绑定区分开，并呈现绑定失败时提示重试 & PORT-\allowbreak{}001 §2.2 B、§2.3：只有已通过才授予资格，绑定失败不得静默成功 & 王立斌 & 已完成复核（2026-\allowbreak{}10-\allowbreak{}27，依据用户确认）；本轮未改图 & 图源 \texttt{8\allowbreak{}0\allowbreak{}0\allowbreak{}4\allowbreak{}5\allowbreak{}d\allowbreak{}f\allowbreak{}9\allowbreak{}b\allowbreak{}e\allowbreak{}c\allowbreak{}e\allowbreak{}4\allowbreak{}2\allowbreak{}0\allowbreak{}3\allowbreak{}9\allowbreak{}7\allowbreak{}3\allowbreak{}8\allowbreak{}b\allowbreak{}1\allowbreak{}7\allowbreak{}1\allowbreak{}6\allowbreak{}0\allowbreak{}c\allowbreak{}9\allowbreak{}7\allowbreak{}f\allowbreak{}d\allowbreak{}e\allowbreak{}.\allowbreak{}x\allowbreak{}m\allowbreak{}l\allowbreak{}}；复核结论由邹恒洲确认，未补写独立签字 \\ \hline
+B-\allowbreak{}REV-\allowbreak{}02 & 认领图参与者显示为“申请人”，不再把申请前身份直接写成认领后的学者资格 & SRS §3.5 与已确认的访客/\allowbreak{}学者角色口径 & 王立斌 & 已完成复核（2026-\allowbreak{}10-\allowbreak{}27，依据用户确认）；本轮未改图 & 图源同 B-\allowbreak{}REV-\allowbreak{}01；复核结论由邹恒洲确认 \\ \hline
+B-\allowbreak{}REV-\allowbreak{}03 & 检索图已覆盖查询校验、相关度/\allowbreak{}引用量/\allowbreak{}发表时间模式、分页输入、分面、空结果与异常路径；精确 tie-\allowbreak{}breaker、打分公式和缓存实现属于详细设计 & SRCH-\allowbreak{}002 §2.2～§2.4；研讨要求 §二（二）3 关注关键交互对象与消息顺序 & 王立斌 & 用户确认需求分析时序图以业务逻辑为主；实现细节不作为本阶段阻塞项 & 图源 \texttt{b\allowbreak{}5\allowbreak{}c\allowbreak{}a\allowbreak{}1\allowbreak{}9\allowbreak{}7\allowbreak{}5\allowbreak{}9\allowbreak{}5\allowbreak{}0\allowbreak{}8\allowbreak{}4\allowbreak{}0\allowbreak{}1\allowbreak{}0\allowbreak{}b\allowbreak{}b\allowbreak{}c\allowbreak{}5\allowbreak{}5\allowbreak{}e\allowbreak{}a\allowbreak{}9\allowbreak{}b\allowbreak{}9\allowbreak{}a\allowbreak{}e\allowbreak{}2\allowbreak{}6\allowbreak{}1\allowbreak{}6\allowbreak{}.\allowbreak{}x\allowbreak{}m\allowbreak{}l\allowbreak{}}；详细设计继续说明稳定排序与内部机制 \\ \hline
+B-\allowbreak{}REV-\allowbreak{}04 & 认领状态图中使用“待补件”“已过期”等中文标签，需明确分别对应 \texttt{p\allowbreak{}e\allowbreak{}n\allowbreak{}d\allowbreak{}i\allowbreak{}n\allowbreak{}g\allowbreak{}\_\allowbreak{}c\allowbreak{}o\allowbreak{}n\allowbreak{}d\allowbreak{}i\allowbreak{}t\allowbreak{}i\allowbreak{}o\allowbreak{}n\allowbreak{}s\allowbreak{}}、\texttt{e\allowbreak{}x\allowbreak{}p\allowbreak{}i\allowbreak{}r\allowbreak{}e\allowbreak{}d\allowbreak{}}，避免把补件误解为驳回 & PORT-\allowbreak{}001 §2.2 A/\allowbreak{}G 与 §2.3；保持业务状态含义一致，不要求展开实现类/\allowbreak{}方法 & 王立斌 & 已完成复核（2026-\allowbreak{}10-\allowbreak{}27，依据用户确认）；本轮未改图 & 图源 \texttt{8\allowbreak{}0\allowbreak{}0\allowbreak{}4\allowbreak{}5\allowbreak{}d\allowbreak{}f\allowbreak{}9\allowbreak{}b\allowbreak{}e\allowbreak{}c\allowbreak{}e\allowbreak{}4\allowbreak{}2\allowbreak{}0\allowbreak{}3\allowbreak{}9\allowbreak{}7\allowbreak{}3\allowbreak{}8\allowbreak{}b\allowbreak{}1\allowbreak{}7\allowbreak{}1\allowbreak{}6\allowbreak{}0\allowbreak{}c\allowbreak{}9\allowbreak{}7\allowbreak{}f\allowbreak{}d\allowbreak{}e\allowbreak{}.\allowbreak{}x\allowbreak{}m\allowbreak{}l\allowbreak{}}；不据复核完成推断本轮新增图注 \\ \hline
+B-\allowbreak{}REV-\allowbreak{}05 & 认领图有“同一身份申请”合并路径，但未见“同一门户多个不同申请人”的竞争处理路径 & PORT-\allowbreak{}001 §2.2 E、§2.3：同一门户竞争申请先到先审、后到挂起 & 王立斌 & 已完成复核（2026-\allowbreak{}10-\allowbreak{}27，依据用户确认）；本轮未改图 & 记录原复核关注点；是否采纳及图档修改以既有版本记录为准 \\ \hline
+B-\allowbreak{}REV-\allowbreak{}06 & 认领图呈现驳回与通知，但未见驳回后新建申请并关联原申请的后续路径 & PORT-\allowbreak{}001 §2.2 F、§2.3：驳回后新建申请并以 \texttt{p\allowbreak{}r\allowbreak{}e\allowbreak{}v\allowbreak{}i\allowbreak{}o\allowbreak{}u\allowbreak{}s\allowbreak{}\_\allowbreak{}a\allowbreak{}p\allowbreak{}p\allowbreak{}l\allowbreak{}i\allowbreak{}c\allowbreak{}a\allowbreak{}t\allowbreak{}i\allowbreak{}o\allowbreak{}n\allowbreak{}\_\allowbreak{}i\allowbreak{}d\allowbreak{}} 关联，不复用旧申请 & 王立斌 & 已完成复核（2026-\allowbreak{}10-\allowbreak{}27，依据用户确认）；本轮未改图 & 记录原复核关注点；不将复核确认当作修改前后证据 \\ \hline
+B-\allowbreak{}REV-\allowbreak{}07 & 旧的10月26日B组包类图为空；用户后续提供的类图PNG标注v1.5，刘正阳分支类图说明记录v1.8 & 研讨要求 §二（二）2、§四、附录D要求核心业务类图；需求分析时序图的粒度不替代类图 & 刘正阳；邹恒洲收集 & 类图图源无误，邹恒洲于2026-\allowbreak{}10-\allowbreak{}27确认；版本号保留各自来源记载 & 原PNG、分支类图说明§16.4及 \texttt{g\allowbreak{}r\allowbreak{}o\allowbreak{}u\allowbreak{}p\allowbreak{}-\allowbreak{}b\allowbreak{}/\allowbreak{}a\allowbreak{}n\allowbreak{}a\allowbreak{}l\allowbreak{}y\allowbreak{}s\allowbreak{}i\allowbreak{}s\allowbreak{}/\allowbreak{}b\allowbreak{}-\allowbreak{}c\allowbreak{}l\allowbreak{}a\allowbreak{}s\allowbreak{}s\allowbreak{}-\allowbreak{}d\allowbreak{}i\allowbreak{}a\allowbreak{}g\allowbreak{}r\allowbreak{}a\allowbreak{}m\allowbreak{}} @ \texttt{d\allowbreak{}1\allowbreak{}9\allowbreak{}5\allowbreak{}8\allowbreak{}1\allowbreak{}7\allowbreak{}}；不再把版本标注差异列作待核 \\ \hline
+B-\allowbreak{}REV-\allowbreak{}08 & 用户已提供类图与三张时序图PNG；正式归档时应与CodeArts工程源文件成套保存 & 研讨要求 §二（三）2、§四、附录D要求工程源文件与导出图成套提交 & 各图作者；邹恒洲收集 & 图源已核对；正式归档随阶段冻结/\allowbreak{}课程提交办理 & 后续归档清单记录工程包、导出图、来源时间与校验值；不属于本轮复核待办 \\ \hline
+\end{longtable}
+
+
+本轮文档同步未改任何模型图或源包。\texttt{需\allowbreak{}求\allowbreak{}建\allowbreak{}模\allowbreak{}\_\allowbreak{}m\allowbreak{}a\allowbreak{}s\allowbreak{}t\allowbreak{}e\allowbreak{}r\allowbreak{}\_\allowbreak{}2\allowbreak{}0\allowbreak{}2\allowbreak{}6\allowbreak{}1\allowbreak{}0\allowbreak{}2\allowbreak{}7\allowbreak{}0\allowbreak{}3\allowbreak{}1\allowbreak{}7\allowbreak{}5\allowbreak{}8\allowbreak{}.\allowbreak{}z\allowbreak{}i\allowbreak{}p\allowbreak{}} 归属未确认，用户提示可能属于 A 组，继续排除在 B 组证据之外。邹恒洲已确认全部工作复核完成；不在本记录中虚构非作者复核人的姓名、签字或模型修改证据。图档归档随阶段冻结/\allowbreak{}课程提交办理。
+
+
+
+\Needspace{10\baselineskip}
+\section*{表 C.3 本次实际文档修改}
+
+
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-10\tabcolsep-6\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.1\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.16\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.31\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.13\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.3\tablecontentwidth}|}
+\hline
+\textbf{编号} & \textbf{修改项} & \textbf{实际处理} & \textbf{编制人/\allowbreak{}日期} & \textbf{验证与状态} \\ \hline
+\endfirsthead
+\multicolumn{5}{r}{（续表）}\\
+\hline
+\textbf{编号} & \textbf{修改项} & \textbf{实际处理} & \textbf{编制人/\allowbreak{}日期} & \textbf{验证与状态} \\ \hline
+\endhead
+\endfoot
+\endlastfoot
+B-\allowbreak{}DOC-\allowbreak{}01 & 本阶段修改说明表 & 建立课堂反馈七列表、内部复核记录与关闭证据要求 & 邹恒洲（AI辅助）/\allowbreak{} 2026-\allowbreak{}10-\allowbreak{}26 & 草案已写入；全部工作复核完成（邹恒洲2026-\allowbreak{}10-\allowbreak{}27确认） \\ \hline
+B-\allowbreak{}DOC-\allowbreak{}02 & AI使用说明 & 建立本组各环节登记表、成员AI使用情况、验证与责任边界 & 邹恒洲（AI辅助）/\allowbreak{} 2026-\allowbreak{}10-\allowbreak{}26 & AI声明；用户确认成员AI使用情况及材料复核完成 \\ \hline
+B-\allowbreak{}DOC-\allowbreak{}03 & PPT提示词与汇报稿 & 按课程要求、SRS和已确认B组材料制作10页可编辑待补图稿；保留四张原图位置与讲者备注。排除归属未确认的新 ZIP，并修正姓名口径 & 邹恒洲（AI辅助）/\allowbreak{} 2026-\allowbreak{}10-\allowbreak{}26 至 2026-\allowbreak{}10-\allowbreak{}27 & PRM-\allowbreak{}ANALYSIS-\allowbreak{}026；v4 恢复稿已完成结构与逐页渲染检查；四张图待补，人工审阅和试讲未完成，不是课程终稿 \\ \hline
+B-\allowbreak{}DOC-\allowbreak{}04 & 待办清单与PPT续办 & 在不插入四张图的条件下补齐可见TODO和讲者备注；增加认领图作者核验点；姓名统一为邹恒洲 & 邹恒洲（AI辅助）/\allowbreak{} 2026-\allowbreak{}10-\allowbreak{}27 & v6待补图稿；10页结构、重新导入、布局和逐页渲染检查通过；图像、人工复核、试讲及终稿提交仍待完成 \\ \hline
+B-\allowbreak{}DOC-\allowbreak{}06 & WPS原版四图与信息填写、刘正阳AI记录补录 & 保留12页WPS原版版式与页序，插入四张PNG，更新类图摘要、三张时序图业务说明和全组AI情况；类图PNG标注v1.5、分支类图说明v1.8，版本号按来源记录 & 邹恒洲（AI辅助）/\allowbreak{} 2026-\allowbreak{}10-\allowbreak{}27 & 补图填写版；原执行记录见LOG-\allowbreak{}20261027-\allowbreak{}006；邹恒洲确认类图图源、成果类型说明、投影清晰度及全部工作复核完成；本轮未改PPT \\ \hline
+B-\allowbreak{}DOC-\allowbreak{}05 & 12页WPS稿文字校订 & 清模板残留和旧日期，补课程/\allowbreak{}阶段/\allowbreak{}研讨日期；修正UC编号、跨页引用与流程示意表述；补逐人AI情况，未知继续TODO；原稿保留 & 邹恒洲（AI辅助）/\allowbreak{} 2026-\allowbreak{}10-\allowbreak{}27 & 校订稿；12页结构、布局、字体策略、重新导入及逐页渲染检查通过；LOG-\allowbreak{}20261027-\allowbreak{}005。未修改模型，C.2未关闭；TODO:补图、人工审核和试讲 \\ \hline
+\end{longtable}
+
+
+文档门禁和本轮同步结果见 任务卡。邹恒洲已确认复核完成；该结论不替代模型图修改前后证据，也不表示本轮改图。
+
+
+
+\Needspace{5\baselineskip}
+\section*{2. 交付前闭环}
+
+
+\begin{enumerate}
+\item 复核已由邹恒洲于2026-\allowbreak{}10-\allowbreak{}27确认完成；未提供的逐项签字和人工修正数量不补写，模型图历史修改证据以作者版本记录为准。
+\item 确认 B 组冻结版本、课程组号和最终讲者，并在冻结/\allowbreak{}提交包中成套归档图像与 CodeArts 工程源文件。
+\item 研讨后登记 C.1 的真实反馈及处理；未发生的课堂反馈保持空待填模板。
+\item 已按课程模板完成 Markdown → LaTeX → PDF，保留同目录同名源文件；人工转 Word 由后续提交流程办理。
+\item 完成双组差异讨论、整合与交叉复核记录后，再记录课程平台提交人和提交结果。
+\end{enumerate}
+\end{document}
