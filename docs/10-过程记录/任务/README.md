@@ -8,6 +8,7 @@
 | --- | --- | --- |
 | [TASK-analysis-001 需求分析阶段准备](./TASK-analysis-001-需求分析阶段准备.md) | 共同维护；阶段准备，不计 A/B 独立成果 | 基线、交付骨架、核查模板与责任登记；实际状态见卡片 |
 | [TASK-architecture-b-001 B组架构调研与合并建议](./TASK-architecture-b-001-B组架构调研与合并建议.md) | B组架构独立调研 | 邹恒洲；11月7日报告已审核，合并建议11月9日处理 |
+| [TASK-architecture-b-002 B组架构决策记录（ADR）](./TASK-architecture-b-002-B组架构决策记录.md) | B组架构独立成果；ADR 汇总，待评审 | 王立斌；4 条 ADR 与过程留痕，非作者复核待办 |
 | [TASK-collab-004 第二次组会纪要](./TASK-collab-004-第二次组会纪要.md) | 全组过程记录 | 邹恒洲已审核通过；按PPT整理架构阶段分工与DDL，不记录逐人提问 |
 | [TASK-analysis-b-delivery-001 B组需求分析交付说明](./TASK-analysis-b-delivery-001-B组需求分析交付说明.md) | B组交付说明与PPT填写稿 | 邹恒洲；用户确认全部工作复核完成；PPT后续由用户处理，课程冻结/整合/提交事项见任务卡§11 |
 | [TASK-analysis-001 需求分析阶段准备](./TASK-analysis-001-需求分析阶段准备.md) | 共同维护；阶段准备，不计 A/B 独立成果 | 基线、交付骨架、核查模板与 TODO 约定；实际状态见卡片 |
