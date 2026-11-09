@@ -8,7 +8,7 @@ owner: 邹恒洲
 created: 2026-11-07
 lastEvaluated: 2026-11-10
 effectScore: 4 / 5（Agent评估；报告与建议均经邹恒洲审核）
-inputs: [docs/00-课程要求/任务书全文.md, docs/01-项目框架与架构设计.md, docs/10-过程记录/会议纪要/第二次组会纪要.md, 官方架构资料]
+inputs: [docs/00-课程要求/01-任务书/任务书全文.md, docs/01-项目框架与架构设计.md, docs/10-过程记录/会议纪要/第二次组会纪要.md, 官方架构资料]
 outputs: [docs/04-架构设计/B组-软件架构调研分析报告.md, docs/10-过程记录/合并建议/B组-架构设计合并建议.md]
 relatedSpec: specs/README.md
 notes: 不读取A组未冻结独立成果；官方能力不等于本项目实测结果；缺少双组冻结材料时只给B组建议，不伪造合并结论。
