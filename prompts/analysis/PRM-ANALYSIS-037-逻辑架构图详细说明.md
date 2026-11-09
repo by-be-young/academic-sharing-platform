@@ -11,7 +11,7 @@ effectScore: 4
 inputs: [docs/01-项目框架与架构设计.md, docs/04-架构设计/架构调研报告.md, docs/04-架构设计/README.md, specs/README.md, contracts/README.md]
 outputs: [逻辑架构图详细说明Markdown, LaTeX, PDF, 任务与交接]
 relatedSpec: SPEC-COLL-001/002、SPEC-ETL-001/002、SPEC-SRCH-001/002、SPEC-PORT-001、SPEC-STAT-001、SPEC-INN-001
-notes: 文档门禁和22页PDF核验通过；按调研补齐案例映射、细化限速并修复版本表缩进；保留契约歧义及人工评审待办，不将机器通过当人工批准
+notes: 原说明文档门禁和PDF核验通过；后续归档CodeArts PNG/原生项目包及解包文件，包结构可读，模型导入与语义仍待人工复核；保留契约歧义及评审待办，不将机器通过当人工批准
 taskId: TASK-architecture-002
 group: A
 stage: architecture
