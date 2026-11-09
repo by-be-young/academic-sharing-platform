@@ -13,6 +13,7 @@
 | [`analysis/`](./analysis/) | 需求解析、架构分析、差异对照 | 35 |
 | [`analysis/`](./analysis/) | 需求解析、架构分析、差异对照 | 30 |
 | [`analysis/`](./analysis/) | 需求解析、架构分析、差异对照 | 31 |
+| [`analysis/`](./analysis/) | 需求解析、架构分析、差异对照 | 37 |
 | [`codegen/`](./codegen/) | 骨架生成、实体映射、前端页面、脚本 | 7 |
 | [`review/`](./review/) | 代码审查（AI Gold Zone）、安全与性能 | 1 |
 | [`test/`](./test/) | 单测生成、边界用例补齐、数据质量校验 | 2 |
@@ -96,6 +97,7 @@ notes: 已知失效模式与规避方式（首次评估后必填）
 | [`PRM-ANALYSIS-034`](./analysis/PRM-ANALYSIS-034-A组远程合并与文档核查.md) | A组远程合并与文档核查 | 1.0.0 | 3/5 | 已完成文档评估（2026-11-03） | 林绍宁 |
 | [`PRM-ANALYSIS-035`](./analysis/PRM-ANALYSIS-035-按教师意见核定最新分析图.md) | 按教师意见核定最新分析图与正文 | 1.0.0 | 3/5 | 已完成文档评估（2026-11-03） | 林绍宁 |
 | [`PRM-ANALYSIS-036`](./analysis/PRM-ANALYSIS-036-需求分析交付一致性与PDF核查.md) | 核查需求分析交付材料、图文一致性与 PDF 导出结果 | 1.0.0 | 3/5 | 本地核查已执行 | 共同维护 |
+| [`PRM-ANALYSIS-039`](./analysis/PRM-ANALYSIS-039-B组部署架构拓扑图说明.md) | 依据架构/SRS/SPEC 与组会要求编写部署架构拓扑图详细说明、拓扑内容清单与 CodeArts Modeling 绘制注意事项 | 1.0.0 | 机器检查完成；评分待人工评审 | 待人工评审 | 刘正阳 |
 | [`PRM-CODEGEN-001`](./codegen/PRM-CODEGEN-001-依据SPEC生成服务骨架.md) | 依据 SPEC 生成 Java 服务分层骨架 | 1.0.0 | 4/5 | 未统计 | 吴昌骏、林绍宁 |
 | [`PRM-CODEGEN-002`](./codegen/PRM-CODEGEN-002-数据字段映射与实体转换.md) | 表 / ES 字段 ↔ 实体 / DTO 映射 | 1.0.0 | 4/5 | 未统计 | 吴昌骏、林绍宁 |
 | [`PRM-CODEGEN-003`](./codegen/PRM-CODEGEN-003-前端页面与设计令牌.md) | 前端页面、组件与设计令牌 | 1.0.0 | 3/5 | 11 处 | 吴昌骏、林绍宁 |
