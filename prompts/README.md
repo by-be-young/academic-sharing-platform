@@ -98,6 +98,7 @@ notes: 已知失效模式与规避方式（首次评估后必填）
 | [`PRM-ANALYSIS-037`](./analysis/PRM-ANALYSIS-037-逻辑架构图详细说明.md) | 五层逻辑架构图详细说明与同版 Markdown/LaTeX/PDF | 1.0.0 | 4/5 | 未统计（用户已审批） | 雷俊杰 |
 | [`PRM-ANALYSIS-039`](./analysis/PRM-ANALYSIS-039-A组架构阶段合并建议更新.md) | A组阶段新增内容、最新图稿与合并建议同版更新 | 1.0.0 | 5/5 | 无（用户已确认所有版本复核） | 张曹远臻 |
 | [`PRM-ANALYSIS-040`](./analysis/PRM-ANALYSIS-040-A组逻辑架构分支合并建议.md) | A组逻辑架构分支增量审查、合并建议与同版PDF归档 | 1.0.0 | 待评估 | 本轮合并后待补充 | 吴昌骏 |
+| [`PRM-ANALYSIS-042`](./analysis/PRM-ANALYSIS-042-B组架构调研与合并建议.md) | B组架构调研与A/B成果取舍合并建议 | 1.0.0 | 3/5 | 2026-11-11重写稿已审核 | 邹恒洲 |
 | [`PRM-ANALYSIS-041`](./analysis/PRM-ANALYSIS-041-双组架构阶段合并建议.md) | A/B阶段对照、最新四图与双组合并建议PDF | 1.0.0 | 5/5 | 无（用户已确认所有版本复核） | 张曹远臻 |
 | [`PRM-CODEGEN-001`](./codegen/PRM-CODEGEN-001-依据SPEC生成服务骨架.md) | 依据 SPEC 生成 Java 服务分层骨架 | 1.0.0 | 4/5 | 未统计 | 吴昌骏、林绍宁 |
 | [`PRM-CODEGEN-002`](./codegen/PRM-CODEGEN-002-数据字段映射与实体转换.md) | 表 / ES 字段 ↔ 实体 / DTO 映射 | 1.0.0 | 4/5 | 未统计 | 吴昌骏、林绍宁 |
