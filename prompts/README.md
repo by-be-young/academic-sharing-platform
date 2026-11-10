@@ -10,7 +10,7 @@
 
 | 目录 | 用途 | 文件数 |
 | --- | --- | --- |
-| [`analysis/`](./analysis/) | 需求解析、架构分析、差异对照 | 37 |
+| [`analysis/`](./analysis/) | 需求解析、架构分析、差异对照 | 39 |
 | [`codegen/`](./codegen/) | 骨架生成、实体映射、前端页面、脚本 | 7 |
 | [`review/`](./review/) | 代码审查（AI Gold Zone）、安全与性能 | 1 |
 | [`test/`](./test/) | 单测生成、边界用例补齐、数据质量校验 | 2 |
@@ -96,6 +96,7 @@ notes: 已知失效模式与规避方式（首次评估后必填）
 | [`PRM-ANALYSIS-036`](./analysis/PRM-ANALYSIS-036-需求分析交付一致性与PDF核查.md) | 核查需求分析交付材料、图文一致性与 PDF 导出结果 | 1.0.0 | 3/5 | 本地核查已执行 | 共同维护 |
 | [`PRM-ANALYSIS-038`](./analysis/PRM-ANALYSIS-038-系统架构设计说明书整编.md) | 两个架构分支整编为系统架构设计说明书及PDF | 1.0.0 | 4/5 | 用户无正文修正；AI自检修正排版 | 张曹远臻 |
 | [`PRM-ANALYSIS-037`](./analysis/PRM-ANALYSIS-037-逻辑架构图详细说明.md) | 五层逻辑架构图详细说明与同版 Markdown/LaTeX/PDF | 1.0.0 | 4/5 | 未统计（用户已审批） | 雷俊杰 |
+| [`PRM-ANALYSIS-039`](./analysis/PRM-ANALYSIS-039-A组架构阶段合并建议更新.md) | A组阶段新增内容、最新图稿与合并建议同版更新 | 1.0.0 | 5/5 | 无（用户已确认所有版本复核） | 张曹远臻 |
 | [`PRM-CODEGEN-001`](./codegen/PRM-CODEGEN-001-依据SPEC生成服务骨架.md) | 依据 SPEC 生成 Java 服务分层骨架 | 1.0.0 | 4/5 | 未统计 | 吴昌骏、林绍宁 |
 | [`PRM-CODEGEN-002`](./codegen/PRM-CODEGEN-002-数据字段映射与实体转换.md) | 表 / ES 字段 ↔ 实体 / DTO 映射 | 1.0.0 | 4/5 | 未统计 | 吴昌骏、林绍宁 |
 | [`PRM-CODEGEN-003`](./codegen/PRM-CODEGEN-003-前端页面与设计令牌.md) | 前端页面、组件与设计令牌 | 1.0.0 | 3/5 | 11 处 | 吴昌骏、林绍宁 |

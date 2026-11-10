@@ -126,3 +126,9 @@ Node 版本要求 ≥ 20，见根目录 `.nvmrc`；版本不符时 `.npmrc` 的 
 - 禁止在脚本中硬编码凭证，统一读取 `.env` 与环境变量 `ASP_*`；
 - 破坏性操作（清库、重建索引）必须要求显式确认参数（如 `-Force`）；
 - `make` 目标是脚本的薄封装，两者保持同步。
+
+### A 组阶段合并建议排版
+
+`build-architecture-merge-advice.py` 从 [A 组合并建议](../docs/04-架构设计/A组逻辑架构分支合并建议.md) 派生同名 LaTeX，复用课程模板封面、成员表和全边框表格，正式逻辑图与部署图使用横向独立页，原始 PNG 不重绘、不裁切。作者、授权人、复核人均为张曹远臻，所有版本已复核。
+
+在仓库根运行 `python scripts/build-architecture-merge-advice.py`，在 `docs/04-架构设计` 对同名 `.tex` 执行两遍 `xelatex -interaction=nonstopmode -halt-on-error`。脚本仅依赖 Python 标准库；编译使用已有 XeLaTeX 与 `pdflscape`。图源和本轮验证见 TASK-architecture-005 及其交接，中间文件不提交。

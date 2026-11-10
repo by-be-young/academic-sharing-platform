@@ -6,10 +6,11 @@
 
 | 任务 | 类型 | 责任与状态入口 |
 | --- | --- | --- |
+| [TASK-architecture-005 A组架构阶段合并建议](./TASK-architecture-005-A组架构阶段合并建议.md) | A组阶段增量与最新正式图源核对；张曹远臻编制、授权与复核，所有版本已复核 | 输入 `c7785c9`，更新原建议 Markdown/LaTeX/PDF，引用正式逻辑图及部署图；在阶段原分支提交推送，验证发布见交接 |
 | [TASK-architecture-003 A组部署拓扑详细说明](./TASK-architecture-003-A组部署拓扑详细说明.md) | A组部署设计说明；林绍宁编制 | 最新课程要求、19节点、21连线及建模清单；用户审阅通过，授权个人分支发布 |
 | [TASK-architecture-002 A组ADR整理](./TASK-architecture-002-A组ADR整理.md) | A组独立ADR；林绍宁编制 | 四条决策、替代方案、验证要求及同版排版；用户确认文档复核通过 |
-| [TASK-architecture-004 系统架构设计说明书](./TASK-architecture-004-系统架构设计说明书.md) | A组架构整编；张曹远臻编制、授权与复核 | v1.2 Markdown/LaTeX/PDF、配套示意与来源锁定，各版本已复核，验证发布见卡片和交接 |
-| [TASK-architecture-002 逻辑架构图详细说明](./TASK-architecture-002-逻辑架构图详细说明.md) | A 组说明草稿；用户已审批，责任人雷俊杰，审核人吴昌骏 | 五层节点、七类服务、通信链路、一致性、需求追溯与 Markdown/LaTeX/PDF；正式 CodeArts 图源另行完成 |
+| [TASK-architecture-004 系统架构设计说明书](./TASK-architecture-004-系统架构设计说明书.md) | A组架构整编；张曹远臻编制与授权，审核人吴昌骏 | v1.2 Markdown/LaTeX/PDF、配套示意与来源锁定，原次验证发布见卡片和交接；最新正式图源见阶段建议任务 |
+| [TASK-architecture-002 逻辑架构图详细说明](./TASK-architecture-002-逻辑架构图详细说明.md) | A 组说明草稿；用户已审批，责任人雷俊杰，审核人吴昌骏 | 五层节点、七类服务、通信链路、一致性、需求追溯与 Markdown/LaTeX/PDF；正式逻辑图和模型包已由本轮阶段任务归档，原材料作者与审核记录保留 |
 | [TASK-architecture-001 A组架构调研](./TASK-architecture-001-A组架构调研.md) | A组独立调研；张曹远臻授权编制与分支发布 | 五个平台、一手来源、架构比较、Markdown/LaTeX/PDF与检查；非作者复核和阶段冻结待完成 |
 | [TASK-analysis-001 需求分析阶段准备](./TASK-analysis-001-需求分析阶段准备.md) | 共同维护；阶段准备，不计 A/B 独立成果 | 基线、交付骨架、核查模板与责任登记；实际状态见卡片 |
 | [TASK-collab-003 协作规范落地与首次组会](./TASK-collab-003-协作规范落地与首次组会.md) | 共同规范维护，不计 A/B 独立成果 | 文档链路、AI 留痕评审、Git/分支/编辑器规则；实际状态见卡片 |
