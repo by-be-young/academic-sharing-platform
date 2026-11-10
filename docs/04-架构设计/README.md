@@ -1,6 +1,6 @@
 # 架构设计阶段入口
 
-本目录承载作业4架构调研与设计材料。当前有 A 组调研报告、逻辑架构图详细说明、部署拓扑图详细说明、系统架构设计说明书及同版排版产物，并已归档正式逻辑图、部署图及 CodeArts 原生模型包。本轮合并建议面向 A 组阶段整合，双组对照、正式冻结与课程提交仍按阶段流程承接。
+本目录承载作业4架构调研与设计材料。当前入口为 A+B 组架构阶段合并建议：按用户授权读取两组阶段提交，核对内容、正式图源、冲突和后续整合顺序。A 组既有调研、说明书、图源与单组建议保留历史，B 组四件原始图源按原字节归档；本轮仅在原 A 组阶段分支发布建议，不执行两组实际合并或课程提交。
 
 | 材料 | 入口与状态 |
 | --- | --- |
@@ -8,7 +8,9 @@
 | A组系统架构设计说明书 | [Markdown](./系统架构设计说明书.md)、[LaTeX](./系统架构设计说明书.tex)、[PDF](./系统架构设计说明书.pdf)，v1.2；张曹远臻编制与授权，审核人吴昌骏；含五层、服务、一期部署、四条 ADR 与需求追溯；按阶段输入保留原文及排版历史 |
 | A组逻辑架构图详细说明 | [Markdown](./逻辑架构图详细说明.md)、[LaTeX](./逻辑架构图详细说明.tex)、[PDF](./逻辑架构图详细说明.pdf)；结合调研五案例说明五层节点、服务、通信、一致性与需求追溯，保留原记录中的责任人雷俊杰、审核人吴昌骏；最新正式图源见下行 |
 | A组正式逻辑图及模型 | [正式逻辑架构图](./model-source/逻辑架构图.png)、[CodeArts 完整模型包](./model-source/第一小组_master_20261109170530.zip)；来自逻辑架构分支 `ac17f0b`，本轮按原字节引入，来源导出时间为 2026-11-09 17:05:30，不合并整个来源分支 |
-| A组架构阶段合并建议 | [Markdown](./A组逻辑架构分支合并建议.md)、[LaTeX](./A组逻辑架构分支合并建议.tex)、[PDF](./A组逻辑架构分支合并建议.pdf)；保留原文件名，正文扩展为阶段整合建议，引用最新正式逻辑图和部署图；作者、授权人与复核人均为张曹远臻，所有版本已复核 |
+| 当前 A+B 组架构阶段合并建议 | [Markdown](./A+B组架构阶段合并建议.md)、[LaTeX](./A+B组架构阶段合并建议.tex)、[PDF](./A+B组架构阶段合并建议.pdf)；锁定 A `28d5fbe`、B `3478e9b`，比较双方阶段新增内容与正式图表；作者、授权人与复核人均为张曹远臻，所有版本已复核 |
+| A组单组建议历史 | [Markdown](./A组逻辑架构分支合并建议.md)、[LaTeX](./A组逻辑架构分支合并建议.tex)、[PDF](./A组逻辑架构分支合并建议.pdf)；保留原次阶段整合范围、图表和验证，当前双组建议采用上一行新入口，不反向覆盖历史原稿 |
+| B组图源对照归档 | [来源与清单](./comparison/group-b/README.md)、[逻辑图](./comparison/group-b/逻辑架构图.png)、[部署图](./comparison/group-b/部署架构拓扑图.png)、[逻辑模型包](./comparison/group-b/架构设计二组_master_20261108181227.zip)、[部署模型包](./comparison/group-b/架构设计_master_20261109215116.zip)；来自 B `3478e9b` 的原始文件，只读核查后按原字节保存，不改来源作者或原审核记录 |
 | 共同架构基线 | [项目框架与架构设计](../01-项目框架与架构设计.md)，目标设计，不代表已实现 |
 | 课程要求 | [架构设计研讨要求](../00-课程要求/03-分组汇报研讨要求/04-架构设计成果分组汇报研讨要求.md)；本报告覆盖调研，不代替整个阶段九项材料 |
 | 当前任务 | [TASK-architecture-001](../10-过程记录/任务/TASK-architecture-001-A组架构调研.md)、[交接](../10-过程记录/交接/TASK-architecture-001-20261107-交接.md) |
@@ -16,10 +18,11 @@
 | ADR | [四条独立记录](./adr/README.md)与[汇总Markdown](./架构决策记录ADR.md)，v1.1；并已整编至系统说明书第10章，审核人吴昌骏，用户已确认文档复核通过 |
 | 部署详细说明 | [部署拓扑图详细说明](./部署拓扑图详细说明.md)，v1.3；林绍宁编制，审核人吴昌骏，用户已于2026-11-08审阅通过；节点、连线、网络与CodeArts绘图清单已整理 |
 | 部署图及源文件 | [导出图](./figures/部署架构拓扑图.png)、[完整模型包](./sources/第一小组_master_20261109022747.zip)；林绍宁提供，2026-11-09归档，审核人吴昌骏 |
-| 本轮阶段建议任务 | [TASK-architecture-005](../10-过程记录/任务/TASK-architecture-005-A组架构阶段合并建议.md)、[交接](../10-过程记录/交接/TASK-architecture-005-20261110-交接.md)；输入 `c7785c9`，更新、提交与推送均在 `group-a/stage-architecture`，本轮不执行双组整合或实际合并 |
+| 当前双组建议任务 | [TASK-architecture-006](../10-过程记录/任务/TASK-architecture-006-双组架构阶段合并建议.md)、[交接](../10-过程记录/交接/TASK-architecture-006-20261110-交接.md)、[真实输入与来源](../10-过程记录/版本对照/架构设计阶段/README.md)；原 A 分支提交推送，B 分支只读，不执行 Git 合并 |
+| A组单组建议任务历史 | [TASK-architecture-005](../10-过程记录/任务/TASK-architecture-005-A组架构阶段合并建议.md)、[交接](../10-过程记录/交接/TASK-architecture-005-20261110-交接.md)；保留 `c7785c9` 输入、A 组图源及原次发布证据 |
 | 实现与规范 | [现状导航](../项目现状与开发导航.md)、[SPEC索引](../../specs/README.md)、[契约入口](../../contracts/README.md) |
 
-报告调研 Semantic Scholar、OpenAlex、arXiv、Crossref 与 Zenodo/InvenioRDM，区分外部事实、项目约束及研究建议。A/B 冻结、对比与真实讨论尚未完成，不登记为综合稿。
+原 A 组报告调研 Semantic Scholar、OpenAlex、arXiv、Crossref 与 Zenodo/InvenioRDM，区分外部事实、项目约束及研究建议。本轮双组读取与比较已有用户明确授权，输入锁定用于本次建议，不登记为双方正式冻结；建议文档复核不代替真实会议、最终综合设计或实际 Git 合并。
 
 在仓库根生成 LaTeX：
 
@@ -86,6 +89,10 @@ xelatex -interaction=nonstopmode -halt-on-error 逻辑架构图详细说明.tex
 
 | 2026-11-09 | 林绍宁 | 归档用户提供的部署图与CodeArts源工程，登记图名、尺寸及哈希 |
 
-## 阶段合并建议构建
+## 历史 A 组单组建议构建
 
-在仓库根执行 `python scripts/build-architecture-merge-advice.py`，再在本目录执行两遍 `xelatex -interaction=nonstopmode -halt-on-error A组逻辑架构分支合并建议.tex`。建议沿用旧文件名，以 Markdown 为事实源，LaTeX/PDF 同版生成；实际验证与发布结果见本轮交接。后续对照整合按 `integration/<架构阶段>` 流程承接，不再建议将本阶段分支合回自身。
+在仓库根执行 `python scripts/build-architecture-merge-advice.py`，再在本目录执行两遍 `xelatex -interaction=nonstopmode -halt-on-error A组逻辑架构分支合并建议.tex`。此命令只再生成历史 A 组单组建议，不作为当前双组稿入口；旧稿实际验证与发布见 TASK-architecture-005 交接。
+
+## 当前 A+B 组建议构建
+
+在仓库根执行 `python scripts/build-ab-architecture-merge-advice.py`，以双组新 Markdown 生成同名 LaTeX；随后在本目录执行两遍 `xelatex -interaction=nonstopmode -halt-on-error A+B组架构阶段合并建议.tex`。旧 A 组单组稿及其 PDF 保留历史；新稿最终编译、渲染、文档门禁和发布结果见 TASK-architecture-006 交接。

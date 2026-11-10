@@ -6,7 +6,8 @@
 
 | 任务 | 类型 | 责任与状态入口 |
 | --- | --- | --- |
-| [TASK-architecture-005 A组架构阶段合并建议](./TASK-architecture-005-A组架构阶段合并建议.md) | A组阶段增量与最新正式图源核对；张曹远臻编制、授权与复核，所有版本已复核 | 输入 `c7785c9`，更新原建议 Markdown/LaTeX/PDF，引用正式逻辑图及部署图；在阶段原分支提交推送，验证发布见交接 |
+| [TASK-architecture-006 双组架构阶段合并建议](./TASK-architecture-006-双组架构阶段合并建议.md) | 当前双组建议；张曹远臻编制、授权与复核，所有版本已复核 | A `28d5fbe`、B `3478e9b` 已按用户授权对照，新建 A+B 建议 Markdown/LaTeX/PDF、原字节归档 B 组图源、同步记录；只发布 A 原分支，不实际合并 |
+| [TASK-architecture-005 A组架构阶段合并建议](./TASK-architecture-005-A组架构阶段合并建议.md) | 历史 A 组阶段建议；张曹远臻编制、授权与复核，所有版本已复核 | 保留 `c7785c9` 输入、旧 A 组建议和原次验证发布记录；当前双组建议见 TASK-architecture-006 |
 | [TASK-architecture-003 A组部署拓扑详细说明](./TASK-architecture-003-A组部署拓扑详细说明.md) | A组部署设计说明；林绍宁编制 | 最新课程要求、19节点、21连线及建模清单；用户审阅通过，授权个人分支发布 |
 | [TASK-architecture-002 A组ADR整理](./TASK-architecture-002-A组ADR整理.md) | A组独立ADR；林绍宁编制 | 四条决策、替代方案、验证要求及同版排版；用户确认文档复核通过 |
 | [TASK-architecture-004 系统架构设计说明书](./TASK-architecture-004-系统架构设计说明书.md) | A组架构整编；张曹远臻编制与授权，审核人吴昌骏 | v1.2 Markdown/LaTeX/PDF、配套示意与来源锁定，原次验证发布见卡片和交接；最新正式图源见阶段建议任务 |
