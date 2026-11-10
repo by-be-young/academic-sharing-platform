@@ -1,0 +1,12 @@
+{
+  "format_version" : 1.0,
+  "source_project_space_iuid" : "a580c1d270db491192a7d990f7f9604e",
+  "source_project_branch_uuid" : "",
+  "source_env" : "codeArts",
+  "meta_data_file" : "1_meta.zip",
+  "meta_data_file_hex" : "011b3f1740f2de1ae820acb18d272f8e59b6dd91e369bae1a7c0b75c4c217720ea04b4153b8a0bf5a5a408ac7643615864a7f51663577ba00df3f533cdad166d",
+  "data_file" : "2_data.zip",
+  "data_file_hex" : "b0f65c5e4e470039ca1217623f5358ab778ab1d28f7cd4072491ef12bedc2b969451c6f468d2eabb523d3eb4aa03e8f21051b6d83e25ca17292a380f29213419",
+  "create_time" : "2026-11-09 17:05:30",
+  "create_user" : "1143a093f23b46f0a7c44dd73416d624"
+}

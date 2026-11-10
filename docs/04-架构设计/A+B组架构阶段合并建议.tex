@@ -163,7 +163,7 @@ v1.2 & 2026-11-10 & 张曹远臻 / 张曹远臻 & 形成四张原图、对照表
 
 \begin{quote}
 \small\sloppy
-\textbf{上游依据}：A 组阶段建议、A 系统说明书、A 四条 ADR、本轮锁定的 B 阶段说明书/调研/逻辑/部署/ADR 与合并建议；源文件入口见 §2 和输入索引。\par
+\textbf{上游依据}：\href{\detokenize{https://github.com/by-be-young/academic-sharing-platform/blob/28d5fbee7dd8248f2fed51c4586a54770b2722a1/docs/04-%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1/A%E7%BB%84%E9%80%BB%E8%BE%91%E6%9E%B6%E6%9E%84%E5%88%86%E6%94%AF%E5%90%88%E5%B9%B6%E5%BB%BA%E8%AE%AE.md}}{A 阶段建议锁定稿}、A 系统说明书、A 四条 ADR、本轮锁定的 B 阶段说明书/调研/逻辑/部署/ADR 与合并建议；源文件入口见 §2 和输入索引。\par
 \textbf{作者、授权人、复核人}：张曹远臻；\textbf{状态}：已通过，所有版本均已复核，依据 2026-11-10 用户明确确认。\par
 \textbf{用途}：双组架构成果内容整合及后续 PR 审查；本轮在原 A 阶段分支发布建议，不执行整个 B 分支合并或修改业务规则。\par
 \end{quote}
@@ -189,7 +189,7 @@ v1.2 & 2026-11-10 & 张曹远臻 / 张曹远臻 & 形成四张原图、对照表
 
 两组都采用一期 Linux 单 ECS、逻辑职责与运行单元分离，CCE 作为后续演进；不存在需要裁决的“一组一期采用 CCE”分歧。真正部署差异是 A 的同机 RabbitMQ/Redis 与 B 图中的 DMS/DCS、RDS 主备和外部观测设施。建议以共同需求和实际容量/预算/恢复验证比较两种实现，既有图中的规格、版本和云组件不自动成为采购或运行承诺。
 
-现行规范可以直接校正的内容先列为修正项：索引物理写、别名读，统计受控供给，数据面 merge 唯一入口，来源准入限速。其余契约、采购、实例规格和演进条件保留为后续设计范围。本轮完成的是双组对照与建议书发布，没有执行业务规则裁决、整分支 Git 合并、双组会议、课程提交或云端验收。
+现行规范可以直接校正的内容先列为修正项：索引物理写、别名读，统计受控供给，数据面 merge 唯一入口，来源准入限速。其余契约、采购、实例规格和演进条件保留为后续设计范围。本轮完成的是双组对照与建议书发布，没有执行业务规则裁决、A/B 整分支 Git 合并、双组会议、课程提交或云端验收。
 
 \section*{2. 实际输入与新增范围}
 \addcontentsline{toc}{section}{2. 实际输入与新增范围}
@@ -229,6 +229,10 @@ v1.2 & 2026-11-10 & 张曹远臻 / 张曹远臻 & 形成四张原图、对照表
 \end{longtable}
 
 数字可用 \texttt{git merge-\allowbreak{}base}、\texttt{git rev-\allowbreak{}list -\allowbreak{}-\allowbreak{}left-\allowbreak{}right -\allowbreak{}-\allowbreak{}count A...B} 及 \texttt{git diff -\allowbreak{}-\allowbreak{}name-\allowbreak{}only <祖先>\allowbreak{} <组提交>\allowbreak{}} 复现。原 A 单组建议中的 42/65 路径使用其他比较起点，旧 B 建议以个人来源分支为输入，均不混用成本轮双组统计。
+
+发布前增补审阅：A远端并发前进至 \texttt{4780c815\allowbreak{}dcbfb859\allowbreak{}672c07d8\allowbreak{}ffd1913d\allowbreak{}4808eec9}，是同一A阶段合入逻辑分支 \texttt{ac17f0b}，并未合入B。相对初始A新增5笔可达提交、59路径；新A/B独有提交31/43，新A相对共同祖先100路径。已补读该增量：四件A原始PNG/ZIP及系统/部署关键正文没有变化，本文四图和技术建议仍适用。主表保留初始锁定口径，后续同步不混入原统计。当前同路径A单组PDF按远端版保留，初始阶段建议通过上方锁定链接追溯。
+
+并发A提交另占用提示词040，本轮原040（内容提交6dcfaf9）映射为041并保留来源历史；原稿与新稿都不互相覆盖。这是同A分支同步发布所需处理，不是A/B实际合并。
 
 \subsection*{2.2 双组材料和真实整合状态}
 \addcontentsline{toc}{subsection}{2.2 双组材料和真实整合状态}
@@ -434,7 +438,7 @@ CSS与客户端版本 & 兼容性以发布验证为条件 & 图固定ES8.x，其
 \subsection*{5.1 实际冲突范围}
 \addcontentsline{toc}{subsection}{5.1 实际冲突范围}
 
-按两输入点只读比较，七个文件为双方都修改且内容不同。只读 \texttt{git merge-\allowbreak{}tree -\allowbreak{}-\allowbreak{}trivial-\allowbreak{}merge <共同祖先>\allowbreak{} <A>\allowbreak{} <B>\allowbreak{}} 显示其中六个内容冲突；此检查不修改工作区、索引或引用，也不代表当前已完成合并或所有语义问题已解决。
+按初始两输入点只读比较，七个文件为双方都修改且内容不同。只读 \texttt{git merge-\allowbreak{}tree -\allowbreak{}-\allowbreak{}trivial-\allowbreak{}merge <共同祖先>\allowbreak{} <A>\allowbreak{} <B>\allowbreak{}} 显示其中六个内容冲突；此检查不修改工作区、索引或引用，也不代表当前已完成合并或所有语义问题已解决。
 
 \begin{table}[H]
 \centering
@@ -460,13 +464,13 @@ CSS与客户端版本 & 兼容性以发布验证为条件 & 图固定ES8.x，其
 
 \begin{table}[H]
 \centering
-\begin{tabularx}{\linewidth}{|>{\hsize=0.428359\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.178952\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.392689\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.428359\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.144184\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.427457\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
 \textbf{资产} & \textbf{已核对问题} & \textbf{综合稿处理建议} \arraybackslash \\
 \hline
 B 内部提示词 & PRM-\allowbreak{}ANALYSIS-\allowbreak{}021～030 各有两份同号文件，最终提交仍记录门禁问题 & 冻结原件以“组别+原提交+原路径+原ID”作保护键；综合资产重新分配唯一ID，记录旧$\rightarrow$新映射 \arraybackslash \\
 \hline
-跨组提示词 & A037/\allowbreak{}038/\allowbreak{}039=逻辑/\allowbreak{}系统/\allowbreak{}阶段建议，B037/\allowbreak{}038/\allowbreak{}039=逻辑/\allowbreak{}ADR/\allowbreak{}部署 & 不将同编号视为同资产；本轮新用双方均空闲的040，不替未来映射提前占用多个编号 \arraybackslash \\
+跨组提示词 & A037/\allowbreak{}038/\allowbreak{}039=逻辑/\allowbreak{}系统/\allowbreak{}阶段建议，B037/\allowbreak{}038/\allowbreak{}039=逻辑/\allowbreak{}ADR/\allowbreak{}部署 & 不将同编号视为同资产；初始预留040后遇并发A远端占用，故本轮改041，保留040$\rightarrow$041映射和原内容提交，不覆盖同事040 \arraybackslash \\
 \hline
 任务 & A两份TASK-\allowbreak{}architecture-\allowbreak{}002分别为ADR与逻辑；B使用b后缀任务 & 引用完整文件名，不以短ID覆盖；本轮TASK-\allowbreak{}architecture-\allowbreak{}006独立登记 \arraybackslash \\
 \hline
@@ -487,7 +491,7 @@ AI日志 & 跨组LOG-\allowbreak{}20261107-\allowbreak{}001/\allowbreak{}002/\al
 \item 对综合结果重跑文档门禁、模型与图文核查、两遍编译和逐页渲染，依实际评审记录通过后再走 PR 流程进入 develop。
 \end{enumerate}
 
-完整 B 分支还携带需求分析、PPT/Word 等历史增量。实际整合前区分历史归档与本轮架构范围，保留合法来源，不借“合并架构”静默覆盖其他阶段。此次只在原 A 阶段分支提交建议和来源引用，不创建整合分支、不修改 B 远端、不执行实际合并。
+完整 B 分支还携带需求分析、PPT/Word 等历史增量。实际整合前区分历史归档与本轮架构范围，保留合法来源，不借“合并架构”静默覆盖其他阶段。此次只在原 A 阶段分支提交建议和来源引用，不创建整合分支、不修改 B 远端、不执行 A/B 整分支合并。
 
 \section*{6. 验证、使用记录与交付}
 \addcontentsline{toc}{section}{6. 验证、使用记录与交付}
@@ -513,6 +517,6 @@ xelatex -interaction=nonstopmode -halt-on-error
 
 正文以 Markdown 为事实源，LaTeX/PDF 同版；四张正式图直接嵌入且原字节保留。PDF内容、页数、逐页渲染、包校验、当前工作区门禁和发布的实际结果见 TASK-architecture-006 交接。旧 A 单组建议与旧说明书 PDF 保留原版，不将本建议伪装成其他源文档已重编译。
 
-实际提示词 PRM-ANALYSIS-040 已在产出前保存登记；唯一 AI 使用日志记录辅助范围和验证。本轮未改业务代码，不运行前端/Maven/业务/性能/恢复测试、真实采集或采购。
+实际提示词最初以040在产出前保存登记，发布前因同A远端并发占号映射为 PRM-ANALYSIS-041；唯一 AI 使用日志记录辅助范围和验证。本轮未改业务代码，不运行前端/Maven/业务/性能/恢复测试、真实采集或采购。
 
 \end{document}
