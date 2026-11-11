@@ -97,3 +97,9 @@ xelatex -interaction=nonstopmode -halt-on-error 逻辑架构图详细说明.tex
 ## 当前 A+B 组建议构建
 
 在仓库根执行 `python scripts/build-ab-architecture-merge-advice.py`，以双组新 Markdown 生成同名 LaTeX；随后在本目录执行两遍 `xelatex -interaction=nonstopmode -halt-on-error A+B组架构阶段合并建议.tex`。旧 A 组单组稿及其 PDF 保留历史；新稿最终编译、渲染、文档门禁和发布结果见 TASK-architecture-006 交接。
+
+## 当前A/B整合复核（2026-11-11）
+
+以[系统说明书](./系统架构设计说明书.md)、[调研报告](./架构调研报告.md)、[统一ADR](./adr/README.md)及既有逻辑/部署说明为综合正文。B组独立正文与四件原图源统一在[来源归档](./comparison/group-b/README.md)，不另维护一套正式ADR或一期拓扑。
+
+[D01～D08、C01～C08逐项核查及必要文件清单](../10-过程记录/合并记录/架构设计阶段-合并记录.md)区分已落实与正式模型未完成项；图文门禁通过不等于正式模型更新已完成。本轮复核修订待审。

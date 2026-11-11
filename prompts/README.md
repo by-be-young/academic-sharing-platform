@@ -10,7 +10,7 @@
 
 | 目录 | 用途 | 文件数 |
 | --- | --- | --- |
-| [`analysis/`](./analysis/) | 需求解析、架构分析、差异对照 | 41 |
+| [`analysis/`](./analysis/) | 需求解析、架构分析、差异对照 | 47 |
 | [`codegen/`](./codegen/) | 骨架生成、实体映射、前端页面、脚本 | 7 |
 | [`review/`](./review/) | 代码审查（AI Gold Zone）、安全与性能 | 1 |
 | [`test/`](./test/) | 单测生成、边界用例补齐、数据质量校验 | 2 |
@@ -180,3 +180,11 @@ Agent 可依据产出质量、验证结果与已知问题，按 §6.2 直接填�
 ```bash
 git add prompts/ && git commit -m "feat(prompts): 新增 PRM-CODEGEN-001 服务骨架生成提示词"
 ```
+
+| [`PRM-ANALYSIS-045`](./analysis/PRM-ANALYSIS-045-B组逻辑架构分层与详细说明.md) | B组架构来源映射；原PRM-ANALYSIS-037，来源3478e9b | 1.0.0 | 沿用原评估 | 沿用原评审状态 | 见原稿 |
+
+| [`PRM-ANALYSIS-046`](./analysis/PRM-ANALYSIS-046-B组架构决策记录ADR.md) | B组架构来源映射；原PRM-ANALYSIS-038，来源3478e9b | 1.0.0 | 沿用原评估 | 沿用原评审状态 | 见原稿 |
+
+| [`PRM-ANALYSIS-047`](./analysis/PRM-ANALYSIS-047-B组部署架构拓扑图说明.md) | B组架构来源映射；原PRM-ANALYSIS-039，来源3478e9b | 1.0.0 | 沿用原评估 | 沿用原评审状态 | 见原稿 |
+
+| [`PRM-ANALYSIS-044`](./analysis/PRM-ANALYSIS-044-双组架构阶段分支整合.md) | 双组架构阶段分支整合 | 1.0.0 | 3/5（正式模型未完成） | 已获本轮会话提交授权；模型未完成 | TODO:待指派 |

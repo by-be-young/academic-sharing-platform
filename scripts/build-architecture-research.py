@@ -57,7 +57,7 @@ def main() -> None:
     )
     member_part = member_part.replace(
         r"\end{table}",
-        r"\end{table}" + "\n" + r"\noindent 本表保留A组既有岗位，非本次实际贡献证明；B组未参与本轮独立调研。",
+        r"\end{table}" + "\n" + r"\noindent 本表保留A组既有岗位，非本次实际贡献证明；原A稿独立调研记录保留；本轮综合修订吸收B组案例，状态见正文。",
     )
     tex = tex[:member_start] + member_part + tex[history_start:]
     # 参考条目保持段落完整，防止链接末字被拆到下一页。

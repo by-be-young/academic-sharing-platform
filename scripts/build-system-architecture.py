@@ -34,7 +34,7 @@ def build_tex() -> None:
         ("24371379", "吴昌骏", "A组前端与PR协调（既有岗位）", "本稿不核算"),
         ("24373150", "雷俊杰", "A组采集（既有岗位）", "本稿不核算"),
         ("24373146", "林绍宁", "A组测试（既有岗位）", "本稿不核算"),
-        ("24371078", OWNER, "A组后端；本稿作者、授权人、复核人", "本稿不核算"),
+        ("24371078", OWNER, "A组后端；原A稿作者，综合修订见记录", "本稿不核算"),
     ]
     tex = renderer.build_tex(
         str(SOURCE), "系统架构设计说明书", "系统架构设计说明书", None, None, None,
@@ -54,8 +54,8 @@ def build_tex() -> None:
         member_part, count=1,
     )
     member_part += (
-        r"\noindent 作者、授权人、复核人：张曹远臻。各版本均已复核。" + "\n\n"
-        + r"\noindent 成员表沿用A组岗位，不作为本稿个人贡献比例证明。" + "\n\n"
+        r"\noindent 原A稿作者张曹远臻，审核人吴昌骏；本轮综合修订待人工评审。" + "\n\n"
+        + r"\noindent 成员表沿用原A稿岗位；B组来源和本轮修改见正文，不核算个人贡献。" + "\n\n"
     )
     tex = tex[:member_start] + member_part + tex[history_start:]
     history_start = tex.index("% ========== 版本变更历史 ==========")

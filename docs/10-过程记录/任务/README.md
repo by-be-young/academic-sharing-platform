@@ -30,3 +30,12 @@
 | 日期 | 修改人 | 说明 |
 | --- | --- | --- |
 | 2026-11-08 | 张曹远臻 | 新增说明书任务及复核入口 |
+
+## B组架构来源
+
+- [TASK-architecture-b-001-B组架构调研与合并建议](./TASK-architecture-b-001-B组架构调研与合并建议.md)
+- [TASK-architecture-b-002-B组架构决策记录](./TASK-architecture-b-002-B组架构决策记录.md)
+- [TASK-architecture-b-003-B组部署架构拓扑图说明](./TASK-architecture-b-003-B组部署架构拓扑图说明.md)
+
+
+- [TASK-architecture-007 双组架构阶段整合](./TASK-architecture-007-双组架构阶段整合.md)：待评审。

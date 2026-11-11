@@ -120,7 +120,7 @@
 \hline
 \end{tabularx}
 \end{table}
-\noindent 本表保留A组既有岗位，非本次实际贡献证明；B组未参与本轮独立调研。
+\noindent 本表保留A组既有岗位，非本次实际贡献证明；原A稿独立调研记录保留；本轮综合修订吸收B组案例，状态见正文。
 
 % ========== 版本变更历史 ==========
 \section*{版本变更历史}
@@ -154,6 +154,11 @@ v1.2 & 2026-11-07 & Codex 起草；张曹远臻授权 / 非作者复核未进行
 
 \begin{quote}
 \small\sloppy
+\textbf{2026-11-11综合复核修订}：按D01纳入B组Netflix/Brooklin工程补充与对比维度，不改变技术栈或现有数据口径；原稿历史审核保留，本次修订待复核。\par
+\end{quote}
+
+\begin{quote}
+\small\sloppy
 \textbf{上游依据}：架构设计研讨要求、项目架构基线、SRS v2.2、规范索引。\par
 \textbf{下游文档}：系统架构设计说明书、独立 ADR、CodeArts Modeling 逻辑架构与部署模型（均为后续交付）；阶段入口。\par
 \end{quote}
@@ -163,11 +168,13 @@ v1.2 & 2026-11-07 & Codex 起草；张曹远臻授权 / 非作者复核未进行
 
 \begin{table}[H]
 \centering
-\begin{tabularx}{\linewidth}{|>{\hsize=0.618741\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.535553\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.845706\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.618741\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.595106\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.786154\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
 \centering \textbf{日期} & \textbf{修改人} & \textbf{说明} \arraybackslash \\
 \hline
 \centering 2026-\allowbreak{}11-\allowbreak{}07 & Codex；授权人张曹远臻 & 根据公开一手资料完成 A 组架构调研；本轮三个版本均为同日编制迭代，日期不代表课程提交或人工审核；发布授权不替代团队架构决策及非作者复核 \arraybackslash \\
+\hline
+\centering 2026-\allowbreak{}11-\allowbreak{}11 & TODO:待确认本轮修改人 & 按A/\allowbreak{}B取舍建议逐项回写与收敛；原稿历史评审保留，本次修订待复核 \arraybackslash \\
 \hline
 \end{tabularx}
 \end{table}
@@ -181,7 +188,7 @@ v1.2 & 2026-11-07 & Codex 起草；张曹远臻授权 / 非作者复核未进行
 
 本次覆盖课程要求中的架构调研与选型论证，重点核对两类有成熟案例支撑的模式：分层业务架构、数据管道架构；另外比较全面微服务化和局部插件扩展的适用条件。本文的部署建议以既有 SRS 为边界，既不调整消歧阈值、统计口径和认领权限，也不将外部平台的算法或生产规模直接引入课程系统。
 
-调研日期为 2026-11-07，小组为 A 组，起点为 \texttt{ed91ac4c\allowbreak{}3556c47b\allowbreak{}8ddc3783\allowbreak{}d0efb611\allowbreak{}ae724d25}。该提交是本轮真实输入锁定，A/B 架构阶段共同基线、冻结时点及非作者审核仍需由团队登记；本次没有读取 B 组未冻结成果，也不构成双组综合稿。
+原A稿调研日期为 2026-11-07，小组为 A 组，起点为 \texttt{ed91ac4c\allowbreak{}3556c47b\allowbreak{}8ddc3783\allowbreak{}d0efb611\allowbreak{}ae724d25}。该提交是本轮真实输入锁定，A/B 架构阶段共同基线、冻结时点及非作者审核仍需由团队登记；原A稿未读取B组未冻结成果；本轮按用户授权读取并吸收B组锁定来源，原独立期说明不适用于本次综合修订。
 
 \section*{2. 调研方法与证据边界}
 \addcontentsline{toc}{section}{2. 调研方法与证据边界}
@@ -270,8 +277,8 @@ SRS-\allowbreak{}NFR-\allowbreak{}011 & RPO 不超过 24 小时，RTO 不超过 
 
 一期已经确认 CodeArts 流水线部署到 Linux 单节点 ECS，不默认启用 CCE；云账号、地域、采购与预算仍由人批准。物理单节点不能提供跨节点高可用，成熟平台使用的集群机制只作为后续演进参考。参见 SRS §7.3.7、§7.3.9。
 
-\section*{4. 国际学术平台案例}
-\addcontentsline{toc}{section}{4. 国际学术平台案例}
+\section*{4. 国际平台案例与跨行业工程补充}
+\addcontentsline{toc}{section}{4. 国际平台案例与跨行业工程补充}
 
 \subsection*{4.1 Semantic Scholar：分阶段构建学术图谱}
 \addcontentsline{toc}{subsection}{4.1 Semantic Scholar：分阶段构建学术图谱}
@@ -320,15 +327,38 @@ InvenioRDM 官方架构说明区分展示、服务与数据层，服务入口可
 
 \textbf{研究判断}：业务规则应位于服务边界内，避免 HTTP 控制器、任务消费者和管理工具分别实现不同权限口径。事务库与检索库分离具有成熟实践，本项目继续采用已定 MySQL/ES，无需因为案例使用 PostgreSQL/OpenSearch 而换栈。工作进程隔离能帮助控制慢任务，但单节点资源仍会竞争。
 
-\subsection*{4.6 案例证据汇总}
-\addcontentsline{toc}{subsection}{4.6 案例证据汇总}
+\subsection*{4.6 Netflix：故障隔离与过载控制（B组工程补充）}
+\addcontentsline{toc}{subsection}{4.6 Netflix：故障隔离与过载控制（B组工程补充）}
 
-\begin{table}[H]
-\centering
-\begin{tabularx}{\linewidth}{|>{\hsize=0.618741\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.207129\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.174130\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+B组引用Netflix官方Hystrix及concurrency-limits资料，说明远程依赖隔离、熔断、快速失败、过载拒绝和在线/批处理流量的资源边界。[R17][R18] Hystrix已处于维护模式，本项目不因此引入该依赖；示例配额也不是Netflix线上配置。
+
+对格物志的启示是限制慢依赖和采集重试占用的资源，核验在线业务与后台任务竞争时的超时、拒绝和恢复。身份、权限和认领审批不得以“默认成功”降级，单ECS中的进程分离不等于跨节点隔离。实际行为按现有SPEC执行，本文没有测得隔离收益。
+
+\subsection*{4.7 LinkedIn/Brooklin：数据移动与进度恢复（B组工程补充）}
+\addcontentsline{toc}{subsection}{4.7 LinkedIn/Brooklin：数据移动与进度恢复（B组工程补充）}
+
+B组使用LinkedIn工程团队2019年公开的Brooklin子系统材料：连接数据源与目标存储/消息系统、分区进度与诊断、暂停及恢复，以及全量快照接续增量的需求。[R19] 这不是LinkedIn全站架构，CDC也不等于下游恰好处理一次。
+
+借鉴其任务范围、进度、积压和失败批次的可定位性，沿用本项目Outbox、taskId/shardId及快照重放；不引入Brooklin/Kafka替换既定RabbitMQ。索引重建同时校验历史回填与期间增量，删除、合并和旧版本重放仍按现有约束处理。
+
+\subsection*{4.8 案例证据汇总}
+\addcontentsline{toc}{subsection}{4.8 案例证据汇总}
+
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.206247\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.409927\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.383827\tablecontentwidth}|}
 \hline
 \textbf{对象} & \textbf{可验证机制} & \textbf{不能直接得出的结论} \arraybackslash \\
 \hline
+\endfirsthead
+\multicolumn{3}{r}{\small（续表）}\\
+\hline
+\textbf{对象} & \textbf{可验证机制} & \textbf{不能直接得出的结论} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
 Semantic Scholar & 分阶段处理、实体归并、数据分发 & 当前内部数据库、服务数、容器拓扑 \arraybackslash \\
 \hline
 OpenAlex & 多源清洗归并、快照与同步职责 & 全部内部事务边界、底层存储产品 \arraybackslash \\
@@ -339,8 +369,11 @@ Crossref & DOI 元数据、日期过滤、cursor 和配额 & 将注册元数据�
 \hline
 Zenodo/\allowbreak{}InvenioRDM & 业务分层、事务库与检索、后台任务 & 将 Web/\allowbreak{}worker 进程直接称为微服务 \arraybackslash \\
 \hline
-\end{tabularx}
-\end{table}
+Netflix公开容错项目 & 依赖隔离、过载拒绝和批处理背压 & 将历史库或示例参数当成当前线上配置 \arraybackslash \\
+\hline
+LinkedIn/\allowbreak{}Brooklin公开子系统 & 数据移动、分区进度、暂停恢复、快照与增量衔接 & 推断全站架构或端到端恰好一次 \arraybackslash \\
+\hline
+\end{longtable}
 
 \section*{5. 架构风格比较与取舍}
 \addcontentsline{toc}{section}{5. 架构风格比较与取舍}
@@ -358,37 +391,39 @@ Zenodo/\allowbreak{}InvenioRDM & 业务分层、事务库与检索、后台任�
 下表是针对格物志需求的研究判断，不是外部平台的跑分。“全面微服务化”指一期将各业务边界全部独立部署；“插件扩展”是可嵌入其他架构的局部机制，与前三项不完全同维。
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.142786\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.433092\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.424122\tablecontentwidth}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.142786\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.429398\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.427816\tablecontentwidth}|}
 \hline
-\centering \textbf{维度} & \textbf{分层业务 + 独立数据管道} & \textbf{一期全面微服务化} \arraybackslash \\
+\textbf{维度} & \textbf{分层业务 + 独立数据管道} & \textbf{一期全面微服务化} \arraybackslash \\
 \hline
 \endfirsthead
 \multicolumn{3}{r}{\small（续表）}\\
 \hline
-\centering \textbf{维度} & \textbf{分层业务 + 独立数据管道} & \textbf{一期全面微服务化} \arraybackslash \\
+\textbf{维度} & \textbf{分层业务 + 独立数据管道} & \textbf{一期全面微服务化} \arraybackslash \\
 \hline
 \endhead
 \hline
 \endfoot
 \hline
 \endlastfoot
-\centering 性能 & 调用路径短；管道可批处理；同机仍需控制 CPU、内存和索引 IO 竞争 & 可分域分配资源，但增加网络与序列化；没有测量不能保证更快 \arraybackslash \\
+性能 & 调用路径短；管道可批处理；同机仍需控制 CPU、内存和索引 IO 竞争 & 可分域分配资源，但增加网络与序列化；没有测量不能保证更快 \arraybackslash \\
 \hline
-\centering 可扩展性 & 来源适配器与处理阶段可独立扩展；模块边界需持续检查 & 边界清楚时便于独立发布，边界频繁变化会放大契约协调成本 \arraybackslash \\
+可扩展性 & 来源适配器与处理阶段可独立扩展；模块边界需持续检查 & 边界清楚时便于独立发布，边界频繁变化会放大契约协调成本 \arraybackslash \\
 \hline
-\centering 可用性 & 采集进程故障可与接口隔离；单节点故障仍影响演示 & 多节点与冗余配置后才可能获得更高可用性，服务数量本身无保证 \arraybackslash \\
+可用性 & 采集进程故障可与接口隔离；单节点故障仍影响演示 & 多节点与冗余配置后才可能获得更高可用性，服务数量本身无保证 \arraybackslash \\
 \hline
-\centering 安全性 & 集中入口加服务对象级校验；后台任务同样调用授权规则 & 服务身份、密钥、网络策略及跨服务权限管理成本更高 \arraybackslash \\
+安全性 & 集中入口加服务对象级校验；后台任务同样调用授权规则 & 服务身份、密钥、网络策略及跨服务权限管理成本更高 \arraybackslash \\
 \hline
-\centering 部署复杂度 & 符合现有单节点 ECS 目标，组件数量仍须控制 & 多服务版本、路由、发布与回滚矩阵更复杂，超出当前闭环能力 \arraybackslash \\
+部署复杂度 & 符合现有单节点 ECS 目标，组件数量仍须控制 & 多服务版本、路由、发布与回滚矩阵更复杂，超出当前闭环能力 \arraybackslash \\
 \hline
-\centering 可伸缩性 & 可先分离数据面、再根据瓶颈拆分服务；聚合业务模块不能单独扩容 & 服务可独立伸缩，但依赖库、消息和共享配额仍可能成为瓶颈 \arraybackslash \\
+可伸缩性 & 可先分离数据面、再根据瓶颈拆分服务；聚合业务模块不能单独扩容 & 服务可独立伸缩，但依赖库、消息和共享配额仍可能成为瓶颈 \arraybackslash \\
 \hline
-\centering 可测试性 & 纯领域单测、阶段样本重放和少量接口集成容易定位问题 & 单服务测试清楚，跨服务契约与端到端测试组合更多 \arraybackslash \\
+可测试性 & 纯领域单测、阶段样本重放和少量接口集成容易定位问题 & 单服务测试清楚，跨服务契约与端到端测试组合更多 \arraybackslash \\
 \hline
-\centering 可观测性 & 统一 taskId、shardId、traceId 与阶段状态；需识别处理完成和发布完成 & 需贯通网络链路、队列与多服务日志，追踪设施成为必要成本 \arraybackslash \\
+可观测性 & 统一 taskId、shardId、traceId 与阶段状态；需识别处理完成和发布完成 & 需贯通网络链路、队列与多服务日志，追踪设施成为必要成本 \arraybackslash \\
 \hline
-\centering 可信性 & 原始快照、规则版本、人工更正、来源和派生视图可关联 & 数据所有权更明确，但分布式一致性、版本错配和审计链更复杂 \arraybackslash \\
+可信性 & 原始快照、规则版本、人工更正、来源和派生视图可关联 & 数据所有权更明确，但分布式一致性、版本错配和审计链更复杂 \arraybackslash \\
+\hline
+故障隔离与背压 & 限制在途批任务、按分片恢复，仍须验证单机资源竞争 & 跨进程隔离需配套超时、拒绝和恢复，服务拆分不自动产生这些能力 \arraybackslash \\
 \hline
 \end{longtable}
 
@@ -584,8 +619,8 @@ ADR-\allowbreak{}004 Outbox 与幂等 & 事务性发件箱模式风险分析 [R1
 
 验证顺序建议为：来源样本与契约 $\rightarrow$ 单次采集/归并/索引最小闭环 $\rightarrow$ 重放与失败恢复 $\rightarrow$ 固定规模查询 $\rightarrow$ 统计和治理 $\rightarrow$ 备份恢复。先补缺失的增量、安全与管理域规范和业务契约，再实现依赖这些规则的模块。
 
-\section*{10. AI 使用说明与交付边界}
-\addcontentsline{toc}{section}{10. AI 使用说明与交付边界}
+\section*{10. 原A稿AI使用说明与交付边界（历史）}
+\addcontentsline{toc}{section}{10. 原A稿AI使用说明与交付边界（历史）}
 
 本报告由 Codex 辅助阅读共同基线、检索官方资料、整理对比并生成排版文件，精确模型标识未提供。子任务均为 A 组本次调研内部协作，不代表 B 组，不构成真实双组独立对照。AI 使用记录见全项目唯一 AI 使用日志，任务与验证见 TASK-architecture-001。
 
@@ -599,7 +634,7 @@ Markdown 为正文事实源，LaTeX 和 PDF 同版派生。PDF 到 Word 仍按�
 \interlinepenalty=10000
 \addcontentsline{toc}{section}{11. 参考资料与复核入口}
 
-资料均于 2026-11-07 访问。R1 固定历史论文版本，R6/R14 是浮动官方源码，其他是滚动官方文档；后续引用前应复核页面变化。部分 Semantic Scholar API 页面访问返回限制，因此本报告未以其接口细节作关键论据。未绕过访问控制。
+资料均于 2026-11-07 访问。R1 固定历史论文版本，R6/R14 是浮动官方源码，其他是滚动官方文档；后续引用前应复核页面变化。R17～R19沿用B组已核查的历史来源，来自3478e9b快照，本轮未重新联网验证。部分 Semantic Scholar API 页面访问返回限制，因此本报告未以其接口细节作关键论据。未绕过访问控制。
 
 \begin{itemize}
 \item [R1] Kinney 等，2023，The Semantic Scholar Open Data Platform，arXiv:2301.10140v1，§2--4。\href{\detokenize{https://arxiv.org/html/2301.10140v1}}{原始论文}
@@ -618,6 +653,12 @@ Markdown 为正文事实源，LaTeX 和 PDF 同版派生。PDF 到 Word 仍按�
 \item [R14] DSpace，authentication.cfg，官方 main 源码；仅证明局部认证插件。\href{\detokenize{https://github.com/DSpace/DSpace/blob/main/dspace/config/modules/authentication.cfg}}{官方认证配置}
 \item [R15] AWS Prescriptive Guidance，Transactional outbox pattern；仅作为模式资料，不构成使用 AWS 的建议。\href{\detokenize{https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html}}{官方模式说明}
 \item [R16] Elastic，Aliases；核对多动作切换与部分失败语义，部署版本仍需验证。\href{\detokenize{https://www.elastic.co/docs/manage-data/data-store/aliases}}{官方别名文档}
+\end{itemize}
+
+\begin{itemize}
+\item [R17] Netflix，Hystrix官方README；历史隔离机制与维护模式。\href{\detokenize{https://github.com/Netflix/Hystrix}}{原始资料}
+\item [R18] Netflix，concurrency-limits官方README；过载控制与示例边界。\href{\detokenize{https://github.com/Netflix/concurrency-limits}}{原始资料}
+\item [R19] LinkedIn Engineering，Open sourcing Brooklin（2019）；公开数据流子系统。\href{\detokenize{https://engineering.linkedin.com/blog/2019/brooklin-open-source}}{原始资料}
 \end{itemize}
 
 \end{document}
