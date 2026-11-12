@@ -64,7 +64,8 @@ def main() -> None:
     reference_heading = r"\section*{11. 参考资料与复核入口}"
     tex = tex.replace(reference_heading, reference_heading + "\n" + r"\interlinepenalty=10000")
     output = SOURCE.with_suffix(".tex")
-    output.write_text(tex, encoding="utf-8", newline="\n")
+    with open(output, "w", encoding="utf-8", newline="\n") as handle:
+        handle.write(tex)
     print(f"[OK] {output.relative_to(ROOT).as_posix()}")
 
 
