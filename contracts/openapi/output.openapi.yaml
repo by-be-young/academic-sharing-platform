@@ -1,0 +1,355 @@
+openapi: 3.1.0
+info:
+  title: SCHOLARIS 成果接口（设计草案）
+  version: 0.1.0-draft
+  description: TODO:待接口负责人与前后端人工评审。字段、枚举映射与示例均为候选传输设计；未实现、未发布。业务依据：SRS-SRCH-006、架构§7.2、SPEC-PORT-001；完整成果维护与治理规范待补。
+x-review-status: TODO:待人工评审
+paths:
+  /api/v1/outputs/{id}:
+    get:
+      operationId: getOutput
+      summary: 查询成果详情
+      description: 四类成果采用公共摘要+类型扩展。summary.type必须与typeDetails.type一致；缺失值为null，不臆造。TODO:类型扩展完整字段表随数据库构件设计评审补齐。
+      security: []
+      responses:
+        '200':
+          description: 处理成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/OutputDetail'
+                  traceId:
+                    type: string
+                required:
+                - code
+                - message
+                - data
+                - traceId
+              example:
+                code: 0
+                message: ok
+                traceId: trace-example-output
+                data:
+                  summary:
+                    id: output-example-1
+                    type: paper
+                    title: 示例：学术成果数据治理研究
+                    authors:
+                    - id: scholar-example-1
+                      name: 示例学者
+                      institutionNames:
+                      - 示例机构
+                      claimState: unclaimed
+                    relatedDate:
+                      value: '2025'
+                      precision: year
+                    citationCount: null
+                  abstract: null
+                  sources:
+                  - sourceId: source-example-1
+                    url: https://example.org/outputs/output-example-1
+                    collectedAt: '2026-11-12T02:00:00Z'
+                  typeDetails:
+                    type: paper
+                    doi: null
+                    venue: null
+          headers:
+            X-Trace-Id:
+              description: 与响应体traceId一致。
+              schema:
+                type: string
+        '403':
+          $ref: ./common.openapi.yaml#/components/responses/Error403
+        '404':
+          $ref: ./common.openapi.yaml#/components/responses/Error404
+        '500':
+          $ref: ./common.openapi.yaml#/components/responses/Error500
+        '503':
+          $ref: ./common.openapi.yaml#/components/responses/Error503
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: 目标资源标识；不假定UUID或数据库自增格式。
+        schema:
+          $ref: ./common.openapi.yaml#/components/schemas/Id
+  /api/v1/outputs/{id}/corrections:
+    post:
+      operationId: submitOutputCorrection
+      summary: 提交成果纠错意见
+      description: 仅记录纠错意见，不立即修改事实或授权维护。TODO:待管理域SPEC补齐处理流程、并发和重复提交策略后实施。
+      security:
+      - bearerAuth: []
+      responses:
+        '201':
+          description: 处理成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/CorrectionReceipt'
+                  traceId:
+                    type: string
+                required:
+                - code
+                - message
+                - data
+                - traceId
+          headers:
+            X-Trace-Id:
+              description: 与响应体traceId一致。
+              schema:
+                type: string
+            Location:
+              description: 经网关查询资源的相对URL。
+              schema:
+                type: string
+                format: uri-reference
+        '400':
+          $ref: ./common.openapi.yaml#/components/responses/Error400
+        '401':
+          $ref: ./common.openapi.yaml#/components/responses/Error401
+        '403':
+          $ref: ./common.openapi.yaml#/components/responses/Error403
+        '404':
+          $ref: ./common.openapi.yaml#/components/responses/Error404
+        '422':
+          $ref: ./common.openapi.yaml#/components/responses/Error422
+        '500':
+          $ref: ./common.openapi.yaml#/components/responses/Error500
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: 目标资源标识；不假定UUID或数据库自增格式。
+        schema:
+          $ref: ./common.openapi.yaml#/components/schemas/Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CorrectionRequest'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: 网关验签与路由权限，下游做对象鉴权。x-required-permission为逻辑权限说明，非已批准scope字符串；映射待SEC规范。
+  schemas:
+    OutputDetail:
+      oneOf:
+      - type: object
+        properties:
+          summary:
+            allOf:
+            - $ref: ./common.openapi.yaml#/components/schemas/OutputSummary
+            - type: object
+              properties:
+                type:
+                  type: string
+                  const: paper
+          abstract:
+            anyOf:
+            - type: string
+            - type: 'null'
+          sources:
+            type: array
+            items:
+              $ref: '#/components/schemas/SourceReference'
+          typeDetails:
+            $ref: '#/components/schemas/PaperDetails'
+        required:
+        - summary
+        - abstract
+        - sources
+        - typeDetails
+      - type: object
+        properties:
+          summary:
+            allOf:
+            - $ref: ./common.openapi.yaml#/components/schemas/OutputSummary
+            - type: object
+              properties:
+                type:
+                  type: string
+                  const: patent
+          abstract:
+            anyOf:
+            - type: string
+            - type: 'null'
+          sources:
+            type: array
+            items:
+              $ref: '#/components/schemas/SourceReference'
+          typeDetails:
+            $ref: '#/components/schemas/PatentDetails'
+        required:
+        - summary
+        - abstract
+        - sources
+        - typeDetails
+      - type: object
+        properties:
+          summary:
+            allOf:
+            - $ref: ./common.openapi.yaml#/components/schemas/OutputSummary
+            - type: object
+              properties:
+                type:
+                  type: string
+                  const: project
+          abstract:
+            anyOf:
+            - type: string
+            - type: 'null'
+          sources:
+            type: array
+            items:
+              $ref: '#/components/schemas/SourceReference'
+          typeDetails:
+            $ref: '#/components/schemas/ProjectDetails'
+        required:
+        - summary
+        - abstract
+        - sources
+        - typeDetails
+      - type: object
+        properties:
+          summary:
+            allOf:
+            - $ref: ./common.openapi.yaml#/components/schemas/OutputSummary
+            - type: object
+              properties:
+                type:
+                  type: string
+                  const: award
+          abstract:
+            anyOf:
+            - type: string
+            - type: 'null'
+          sources:
+            type: array
+            items:
+              $ref: '#/components/schemas/SourceReference'
+          typeDetails:
+            $ref: '#/components/schemas/AwardDetails'
+        required:
+        - summary
+        - abstract
+        - sources
+        - typeDetails
+    SourceReference:
+      type: object
+      properties:
+        sourceId: &id001
+          $ref: ./common.openapi.yaml#/components/schemas/Id
+        url:
+          type: string
+          format: uri
+        collectedAt:
+          type: string
+          description: UTC ISO-8601时间，例如2026-11-12T02:00:00Z。
+          format: date-time
+      required:
+      - sourceId
+      - url
+      - collectedAt
+    PaperDetails:
+      type: object
+      properties:
+        type:
+          const: paper
+          type: string
+        doi:
+          anyOf:
+          - type: string
+          - type: 'null'
+        venue:
+          anyOf:
+          - type: string
+          - type: 'null'
+      required:
+      - type
+      - doi
+      - venue
+    PatentDetails:
+      type: object
+      properties:
+        type:
+          const: patent
+          type: string
+        patentNumber:
+          anyOf:
+          - type: string
+          - type: 'null'
+      required:
+      - type
+      - patentNumber
+    ProjectDetails:
+      type: object
+      properties:
+        type:
+          const: project
+          type: string
+        projectNumber:
+          anyOf:
+          - type: string
+          - type: 'null'
+      required:
+      - type
+      - projectNumber
+    AwardDetails:
+      type: object
+      properties:
+        type:
+          const: award
+          type: string
+        awardName:
+          anyOf:
+          - type: string
+          - type: 'null'
+      required:
+      - type
+      - awardName
+    CorrectionRequest:
+      type: object
+      properties:
+        description:
+          type: string
+          minLength: 1
+        sourceReferences:
+          type: array
+          items:
+            type: string
+            format: uri
+      required:
+      - description
+      - sourceReferences
+    CorrectionReceipt:
+      type: object
+      properties:
+        id: *id001
+        status:
+          type: string
+          enum:
+          - submitted
+      required:
+      - id
+      - status

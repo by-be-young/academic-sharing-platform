@@ -1,0 +1,458 @@
+openapi: 3.1.0
+info:
+  title: SCHOLARIS 采集任务管理接口（设计草案）
+  version: 0.1.0-draft
+  description: TODO:待接口负责人与前后端人工评审。字段、枚举映射与示例均为候选传输设计；未实现、未发布。业务依据：SPEC-COLL-001 v0.3、SPEC-COLL-002 v0.3；增量窗口语义待ETL-003。
+x-review-status: TODO:待人工评审
+paths:
+  /api/v1/admin/collection/tasks:
+    post:
+      operationId: createCollectionTask
+      summary: 异步创建采集任务
+      description: 先核准数据源，再持久化任务与可靠投递依据，返回Location/statusUrl。只接收注册源标识，不接收任意抓取URL或降低限速参数。准入缺项40001，源不存在40401，源不可达50201。MQ故障按COLL-002
+        fail-fast，不能返回202冒充已调度。任务元数据所有方与Outbox投递边界待D-05确认。
+      security:
+      - bearerAuth: []
+      responses:
+        '202':
+          description: 请求已接受；后续结果通过查询获取
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/CollectionTask'
+                  traceId:
+                    type: string
+                required:
+                - code
+                - message
+                - data
+                - traceId
+              example:
+                code: 0
+                message: ok
+                traceId: trace-example-task
+                data:
+                  id: task-example-1
+                  status: PENDING
+                  resultStatus: null
+                  processed: 0
+                  total: null
+                  fetched: 0
+                  failed: 0
+                  progressUpdatedAt: '2026-11-12T02:00:00Z'
+                  downstream:
+                    indexState: pending
+                    statsState: pending
+                  failureReasons: []
+                  version: 1
+                  statusUrl: /api/v1/admin/collection/tasks/task-example-1
+          headers:
+            X-Trace-Id:
+              description: 与响应体traceId一致。
+              schema:
+                type: string
+            Location:
+              description: 经网关查询资源的相对URL。
+              schema:
+                type: string
+                format: uri-reference
+            Retry-After:
+              description: 建议查询间隔（秒），具体值由服务配置；TODO:待确认轮询策略。
+              schema:
+                type: string
+                pattern: ^[0-9]+$
+        '400':
+          $ref: ./common.openapi.yaml#/components/responses/Error400
+        '401':
+          $ref: ./common.openapi.yaml#/components/responses/Error401
+        '403':
+          $ref: ./common.openapi.yaml#/components/responses/Error403
+        '404':
+          $ref: ./common.openapi.yaml#/components/responses/Error404
+        '409':
+          $ref: ./common.openapi.yaml#/components/responses/Error409
+        '422':
+          $ref: ./common.openapi.yaml#/components/responses/Error422
+        '429':
+          $ref: ./common.openapi.yaml#/components/responses/Error429
+        '500':
+          $ref: ./common.openapi.yaml#/components/responses/Error500
+        '502':
+          $ref: ./common.openapi.yaml#/components/responses/Error502
+        '503':
+          $ref: ./common.openapi.yaml#/components/responses/Error503
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        description: 必填；按主体、操作和键绑定请求摘要。相同请求重放原结果，不同载荷同键409。TODO:待确认保存期限。
+        schema:
+          type: string
+          minLength: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CollectionTaskRequest'
+            example:
+              sourceId: source-example-1
+              mode: full
+              windowStart: null
+              windowEnd: null
+      x-required-permission: 采集管理
+    get:
+      operationId: listCollectionTasks
+      summary: 分页查询采集任务
+      description: 分页默认20、上限100为候选。
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: 处理成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/CollectionTaskPage'
+                  traceId:
+                    type: string
+                required:
+                - code
+                - message
+                - data
+                - traceId
+          headers:
+            X-Trace-Id:
+              description: 与响应体traceId一致。
+              schema:
+                type: string
+        '400':
+          $ref: ./common.openapi.yaml#/components/responses/Error400
+        '401':
+          $ref: ./common.openapi.yaml#/components/responses/Error401
+        '403':
+          $ref: ./common.openapi.yaml#/components/responses/Error403
+        '500':
+          $ref: ./common.openapi.yaml#/components/responses/Error500
+      parameters:
+      - name: status
+        in: query
+        required: false
+        description: 按六态过滤。
+        schema: &id001
+          type: string
+          enum:
+          - PENDING
+          - RUNNING
+          - SUCCESS
+          - FAILED
+          - RETRYING
+          - STOPPED
+      - name: page
+        in: query
+        required: false
+        description: 页码从1开始；与cursor互斥。
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: size
+        in: query
+        required: false
+        description: 请求页大小；检索超过100时截断，响应size为生效值。
+        schema:
+          type: integer
+          minimum: 1
+          default: 20
+      x-required-permission: 采集管理
+  /api/v1/admin/collection/tasks/{id}:
+    get:
+      operationId: getCollectionTask
+      summary: 查询采集进度及下游状态
+      description: 采集成功与检索/统计可用分开表达；粗进度30秒或10%变化上报，响应给出实际更新时间。partial_success作为结果字段，不增加第七状态。
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: 处理成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/CollectionTask'
+                  traceId:
+                    type: string
+                required:
+                - code
+                - message
+                - data
+                - traceId
+          headers:
+            X-Trace-Id:
+              description: 与响应体traceId一致。
+              schema:
+                type: string
+        '401':
+          $ref: ./common.openapi.yaml#/components/responses/Error401
+        '403':
+          $ref: ./common.openapi.yaml#/components/responses/Error403
+        '404':
+          $ref: ./common.openapi.yaml#/components/responses/Error404
+        '500':
+          $ref: ./common.openapi.yaml#/components/responses/Error500
+        '503':
+          $ref: ./common.openapi.yaml#/components/responses/Error503
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: 目标资源标识；不假定UUID或数据库自增格式。
+        schema:
+          $ref: ./common.openapi.yaml#/components/schemas/Id
+      x-required-permission: 采集管理
+  /api/v1/admin/collection/tasks/{id}/actions:
+    post:
+      operationId: actOnCollectionTask
+      summary: 停止或人工重开采集任务
+      description: stop仅PENDING/RUNNING/RETRYING；reopen仅FAILED→PENDING，保持分片幂等依据。自动重试由调度器负责。响应是接受动作时实际状态，不提前显示STOPPED；工作进程确认停止后查询可见。动作命名、版本与重复提交处理待D-03/D-05。
+      security:
+      - bearerAuth: []
+      responses:
+        '202':
+          description: 请求已接受；后续结果通过查询获取
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/CollectionTask'
+                  traceId:
+                    type: string
+                required:
+                - code
+                - message
+                - data
+                - traceId
+          headers:
+            X-Trace-Id:
+              description: 与响应体traceId一致。
+              schema:
+                type: string
+            Location:
+              description: 经网关查询资源的相对URL。
+              schema:
+                type: string
+                format: uri-reference
+            Retry-After:
+              description: 建议查询间隔（秒），具体值由服务配置；TODO:待确认轮询策略。
+              schema:
+                type: string
+                pattern: ^[0-9]+$
+        '400':
+          $ref: ./common.openapi.yaml#/components/responses/Error400
+        '401':
+          $ref: ./common.openapi.yaml#/components/responses/Error401
+        '403':
+          $ref: ./common.openapi.yaml#/components/responses/Error403
+        '404':
+          $ref: ./common.openapi.yaml#/components/responses/Error404
+        '409':
+          $ref: ./common.openapi.yaml#/components/responses/Error409
+        '422':
+          $ref: ./common.openapi.yaml#/components/responses/Error422
+        '500':
+          $ref: ./common.openapi.yaml#/components/responses/Error500
+        '503':
+          $ref: ./common.openapi.yaml#/components/responses/Error503
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: 目标资源标识；不假定UUID或数据库自增格式。
+        schema:
+          $ref: ./common.openapi.yaml#/components/schemas/Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CollectionTaskAction'
+            example:
+              action: stop
+              version: 1
+              reason: 示例：人工停止
+      x-required-permission: 采集管理
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: 网关验签与路由权限，下游做对象鉴权。x-required-permission为逻辑权限说明，非已批准scope字符串；映射待SEC规范。
+  schemas:
+    CollectionTask:
+      type: object
+      properties:
+        id: &id002
+          $ref: ./common.openapi.yaml#/components/schemas/Id
+        status: *id001
+        resultStatus:
+          anyOf:
+          - type: string
+            enum:
+            - complete
+            - partial_success
+          - type: 'null'
+        processed:
+          type: integer
+          minimum: 0
+        total:
+          anyOf:
+          - type: integer
+            minimum: 0
+            description: 未知总量为null，不能伪装为0。
+          - type: 'null'
+        fetched:
+          type: integer
+          minimum: 0
+        failed:
+          type: integer
+          minimum: 0
+        progressUpdatedAt: &id003
+          type: string
+          description: UTC ISO-8601时间，例如2026-11-12T02:00:00Z。
+          format: date-time
+        downstream:
+          type: object
+          properties:
+            indexState:
+              type: string
+              enum:
+              - pending
+              - processing
+              - ready
+              - failed
+            statsState:
+              type: string
+              enum:
+              - pending
+              - processing
+              - ready
+              - failed
+          required:
+          - indexState
+          - statsState
+        failureReasons:
+          type: array
+          items:
+            type: string
+        version:
+          type: integer
+          minimum: 1
+        statusUrl:
+          type: string
+          format: uri-reference
+      required:
+      - id
+      - status
+      - resultStatus
+      - processed
+      - total
+      - fetched
+      - failed
+      - progressUpdatedAt
+      - downstream
+      - failureReasons
+      - version
+      - statusUrl
+    CollectionTaskRequest:
+      type: object
+      properties:
+        sourceId: *id002
+        mode:
+          type: string
+          enum:
+          - full
+          - incremental
+        windowStart:
+          anyOf:
+          - *id003
+          - type: 'null'
+        windowEnd:
+          anyOf:
+          - *id003
+          - type: 'null'
+      required:
+      - sourceId
+      - mode
+      - windowStart
+      - windowEnd
+    CollectionTaskAction:
+      type: object
+      properties:
+        action:
+          type: string
+          enum:
+          - stop
+          - reopen
+        version:
+          type: integer
+          minimum: 1
+        reason:
+          type: string
+          minLength: 1
+      required:
+      - action
+      - version
+      - reason
+    CollectionTaskPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CollectionTask'
+        total:
+          type: integer
+          minimum: 0
+        page:
+          type: integer
+          minimum: 1
+        size:
+          type: integer
+          minimum: 1
+          maximum: 100
+      required:
+      - items
+      - total
+      - page
+      - size

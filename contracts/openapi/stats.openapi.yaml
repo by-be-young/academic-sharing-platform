@@ -1,0 +1,581 @@
+openapi: 3.1.0
+info:
+  title: SCHOLARIS 统计接口（设计草案）
+  version: 0.1.0-draft
+  description: TODO:待接口负责人与前后端人工评审。字段、枚举映射与示例均为候选传输设计；未实现、未发布。业务依据：SPEC-STAT-001 v0.7、SRS v2.2 §7.3.4/5/9；九项创新另见说明书扩展目录。
+x-review-status: TODO:待人工评审
+paths:
+  /api/v1/stats/overview:
+    get:
+      operationId: getStatsOverview
+      summary: 查询平台统计总览
+      description: 只读自有派生快照；归并别名不重复计有效成果；不按认领状态过滤。候选筛选参数不改变已评审统计口径。
+      security: []
+      responses:
+        '200':
+          description: 处理成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Overview'
+                  traceId:
+                    type: string
+                required:
+                - code
+                - message
+                - data
+                - traceId
+              examples:
+                notGenerated:
+                  summary: 未生成，不伪造零值
+                  value:
+                    code: 0
+                    message: ok
+                    traceId: trace-example-stats
+                    data:
+                      state: not_generated
+                      snapshot: null
+                noData:
+                  summary: 已生成，范围内确实无数据
+                  value:
+                    code: 0
+                    message: ok
+                    traceId: trace-example-stats
+                    data:
+                      state: ready
+                      snapshot:
+                        meta: &id001
+                          snapshotId: snapshot-example-1
+                          metricVersion: metric-example-v1
+                          dataAsOf: '2026-11-11T00:00:00Z'
+                          generatedAt: '2026-11-11T01:00:00Z'
+                          scope:
+                            yearFrom: 2025
+                            yearTo: 2025
+                            field: null
+                            institutionId: null
+                          isMock: true
+                        dataStatus: no_data
+                        result: &id002
+                          effectiveOutputs: 0
+                          scholars: 0
+                          institutions: 0
+                          outputsByType:
+                            paper: 0
+                            patent: 0
+                            project: 0
+                            award: 0
+                          unknownYearOutputs: 0
+                          unknownInstitutionOutputs: 0
+                refreshFailed:
+                  summary: 刷新失败，保留上次快照与旧时点
+                  value:
+                    code: 0
+                    message: ok
+                    traceId: trace-example-stats
+                    data:
+                      state: refresh_failed
+                      snapshot:
+                        meta: *id001
+                        dataStatus: no_data
+                        result: *id002
+          headers:
+            X-Trace-Id:
+              description: 与响应体traceId一致。
+              schema:
+                type: string
+        '400':
+          $ref: ./common.openapi.yaml#/components/responses/Error400
+        '403':
+          $ref: ./common.openapi.yaml#/components/responses/Error403
+        '500':
+          $ref: ./common.openapi.yaml#/components/responses/Error500
+        '503':
+          $ref: ./common.openapi.yaml#/components/responses/Error503
+      parameters: &id007
+      - &id003
+        name: yearFrom
+        in: query
+        required: false
+        description: 起始UTC自然年（含）。
+        schema:
+          type: integer
+      - &id004
+        name: yearTo
+        in: query
+        required: false
+        description: 结束UTC自然年（含）。
+        schema:
+          type: integer
+      - &id005
+        name: field
+        in: query
+        required: true
+        description: 领域代码。
+        schema:
+          type: string
+      - &id006
+        name: institutionId
+        in: query
+        required: false
+        description: 署名机构范围。
+        schema: &id009
+          $ref: ./common.openapi.yaml#/components/schemas/Id
+  /api/v1/stats/rankings:
+    get:
+      operationId: getInstitutionRankings
+      summary: 查询机构成果分类排名
+      description: 核心草案覆盖机构及成果分类排名。按成果署名单位计数，同成果同机构只计一次，同分并列且后名次顺延。TODO:待D-06确认榜单截断和同分跨页策略；学者/领域榜单不在本次Schema覆盖范围。
+      security: []
+      responses:
+        '200':
+          description: 处理成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Rankings'
+                  traceId:
+                    type: string
+                required:
+                - code
+                - message
+                - data
+                - traceId
+          headers:
+            X-Trace-Id:
+              description: 与响应体traceId一致。
+              schema:
+                type: string
+        '400':
+          $ref: ./common.openapi.yaml#/components/responses/Error400
+        '403':
+          $ref: ./common.openapi.yaml#/components/responses/Error403
+        '500':
+          $ref: ./common.openapi.yaml#/components/responses/Error500
+        '503':
+          $ref: ./common.openapi.yaml#/components/responses/Error503
+      parameters:
+      - *id003
+      - *id004
+      - *id005
+      - *id006
+      - name: type
+        in: query
+        required: false
+        description: 成果类型过滤。
+        schema:
+          $ref: ./common.openapi.yaml#/components/schemas/OutputType
+  /api/v1/stats/network/{scholarId}:
+    get:
+      operationId: getScholarNetwork
+      summary: 查询学者合作网络
+      description: 学者无向图，边权为唯一共同有效成果数；degree/(N-1)，单节点0。无合作返回仅含该学者的孤立节点。TODO:图规模和筛选分母见D-06。
+      security: []
+      responses:
+        '200':
+          description: 处理成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Network'
+                  traceId:
+                    type: string
+                required:
+                - code
+                - message
+                - data
+                - traceId
+          headers:
+            X-Trace-Id:
+              description: 与响应体traceId一致。
+              schema:
+                type: string
+        '400':
+          $ref: ./common.openapi.yaml#/components/responses/Error400
+        '403':
+          $ref: ./common.openapi.yaml#/components/responses/Error403
+        '404':
+          $ref: ./common.openapi.yaml#/components/responses/Error404
+        '500':
+          $ref: ./common.openapi.yaml#/components/responses/Error500
+        '503':
+          $ref: ./common.openapi.yaml#/components/responses/Error503
+      parameters:
+      - name: scholarId
+        in: path
+        required: true
+        description: 目标资源标识；不假定UUID或数据库自增格式。
+        schema:
+          $ref: ./common.openapi.yaml#/components/schemas/Id
+      - *id003
+      - *id004
+      - *id005
+      - *id006
+  /api/v1/stats/trends:
+    get:
+      operationId: getFieldTrends
+      summary: 查询领域历史热点
+      description: 自然年成果数及同比；上年为0则yearOnYear=null、comparisonStatus=no_base_period。预测独立扩展，不能把预测填入历史点。
+      security: []
+      responses:
+        '200':
+          description: 处理成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Trends'
+                  traceId:
+                    type: string
+                required:
+                - code
+                - message
+                - data
+                - traceId
+          headers:
+            X-Trace-Id:
+              description: 与响应体traceId一致。
+              schema:
+                type: string
+        '400':
+          $ref: ./common.openapi.yaml#/components/responses/Error400
+        '403':
+          $ref: ./common.openapi.yaml#/components/responses/Error403
+        '500':
+          $ref: ./common.openapi.yaml#/components/responses/Error500
+        '503':
+          $ref: ./common.openapi.yaml#/components/responses/Error503
+      parameters: *id007
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: 网关验签与路由权限，下游做对象鉴权。x-required-permission为逻辑权限说明，非已批准scope字符串；映射待SEC规范。
+  schemas:
+    Overview:
+      type: object
+      properties:
+        state: &id008
+          type: string
+          enum:
+          - not_generated
+          - refreshing
+          - ready
+          - refresh_failed
+        snapshot:
+          anyOf:
+          - type: object
+            properties:
+              meta:
+                $ref: ./common.openapi.yaml#/components/schemas/SnapshotMeta
+              dataStatus:
+                type: string
+                enum:
+                - available
+                - no_data
+              result:
+                type: object
+                properties:
+                  effectiveOutputs:
+                    type: integer
+                    minimum: 0
+                  scholars:
+                    type: integer
+                    minimum: 0
+                  institutions:
+                    type: integer
+                    minimum: 0
+                  outputsByType:
+                    type: object
+                    properties:
+                      paper:
+                        type: integer
+                        minimum: 0
+                      patent:
+                        type: integer
+                        minimum: 0
+                      project:
+                        type: integer
+                        minimum: 0
+                      award:
+                        type: integer
+                        minimum: 0
+                    required:
+                    - paper
+                    - patent
+                    - project
+                    - award
+                  unknownYearOutputs:
+                    type: integer
+                    minimum: 0
+                  unknownInstitutionOutputs:
+                    type: integer
+                    minimum: 0
+                required:
+                - effectiveOutputs
+                - scholars
+                - institutions
+                - outputsByType
+                - unknownYearOutputs
+                - unknownInstitutionOutputs
+            required:
+            - meta
+            - dataStatus
+            - result
+          - type: 'null'
+      required:
+      - state
+      - snapshot
+      description: 未生成时snapshot=null；刷新中/失败可携上一份可用快照，并保留旧meta。state=ready时snapshot必有值，合法零数据用no_data，与未生成区分。字段映射待D-06。
+      allOf:
+      - if:
+          properties:
+            state:
+              const: ready
+        then:
+          properties:
+            snapshot:
+              type: object
+      - if:
+          properties:
+            state:
+              const: not_generated
+        then:
+          properties:
+            snapshot:
+              type: 'null'
+    Rankings:
+      type: object
+      properties:
+        state: *id008
+        snapshot:
+          anyOf:
+          - type: object
+            properties:
+              meta:
+                $ref: ./common.openapi.yaml#/components/schemas/SnapshotMeta
+              dataStatus:
+                type: string
+                enum:
+                - available
+                - no_data
+              result:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    institutionId: *id009
+                    name:
+                      type: string
+                    rank:
+                      type: integer
+                      minimum: 1
+                    outputCount:
+                      type: integer
+                      minimum: 0
+                  required:
+                  - institutionId
+                  - name
+                  - rank
+                  - outputCount
+            required:
+            - meta
+            - dataStatus
+            - result
+          - type: 'null'
+      required:
+      - state
+      - snapshot
+      description: 未生成时snapshot=null；刷新中/失败可携上一份可用快照，并保留旧meta。state=ready时snapshot必有值，合法零数据用no_data，与未生成区分。字段映射待D-06。
+      allOf:
+      - if:
+          properties:
+            state:
+              const: ready
+        then:
+          properties:
+            snapshot:
+              type: object
+      - if:
+          properties:
+            state:
+              const: not_generated
+        then:
+          properties:
+            snapshot:
+              type: 'null'
+    Network:
+      type: object
+      properties:
+        state: *id008
+        snapshot:
+          anyOf:
+          - type: object
+            properties:
+              meta:
+                $ref: ./common.openapi.yaml#/components/schemas/SnapshotMeta
+              dataStatus:
+                type: string
+                enum:
+                - available
+                - no_data
+              result:
+                type: object
+                properties:
+                  nodes:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: *id009
+                        name:
+                          type: string
+                        degreeCentrality:
+                          type: number
+                          minimum: 0
+                          maximum: 1
+                      required:
+                      - id
+                      - name
+                      - degreeCentrality
+                  edges:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        source: *id009
+                        target: *id009
+                        sharedOutputCount:
+                          type: integer
+                          minimum: 1
+                      required:
+                      - source
+                      - target
+                      - sharedOutputCount
+                required:
+                - nodes
+                - edges
+            required:
+            - meta
+            - dataStatus
+            - result
+          - type: 'null'
+      required:
+      - state
+      - snapshot
+      description: 未生成时snapshot=null；刷新中/失败可携上一份可用快照，并保留旧meta。state=ready时snapshot必有值，合法零数据用no_data，与未生成区分。字段映射待D-06。
+      allOf:
+      - if:
+          properties:
+            state:
+              const: ready
+        then:
+          properties:
+            snapshot:
+              type: object
+      - if:
+          properties:
+            state:
+              const: not_generated
+        then:
+          properties:
+            snapshot:
+              type: 'null'
+    Trends:
+      type: object
+      properties:
+        state: *id008
+        snapshot:
+          anyOf:
+          - type: object
+            properties:
+              meta:
+                $ref: ./common.openapi.yaml#/components/schemas/SnapshotMeta
+              dataStatus:
+                type: string
+                enum:
+                - available
+                - no_data
+              result:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    year:
+                      type: integer
+                    outputCount:
+                      type: integer
+                      minimum: 0
+                    yearOnYear:
+                      anyOf:
+                      - type: number
+                      - type: 'null'
+                    comparisonStatus:
+                      type: string
+                      enum:
+                      - comparable
+                      - no_base_period
+                  required:
+                  - year
+                  - outputCount
+                  - yearOnYear
+                  - comparisonStatus
+            required:
+            - meta
+            - dataStatus
+            - result
+          - type: 'null'
+      required:
+      - state
+      - snapshot
+      description: 未生成时snapshot=null；刷新中/失败可携上一份可用快照，并保留旧meta。state=ready时snapshot必有值，合法零数据用no_data，与未生成区分。字段映射待D-06。
+      allOf:
+      - if:
+          properties:
+            state:
+              const: ready
+        then:
+          properties:
+            snapshot:
+              type: object
+      - if:
+          properties:
+            state:
+              const: not_generated
+        then:
+          properties:
+            snapshot:
+              type: 'null'
