@@ -17,3 +17,28 @@
 实际发布补记：合并提交`0394265dc6e87d5e7e0bbcdf3368fd76fe01ef4e`已推送`origin/integration/architecture-ab-20261111`，远端核验一致，A/B阶段均为祖先。develop仍为91e066e，PR尚未创建或合并；浏览器/连接器访问阻塞保留。
 
 最新同步：用户另行明确要求“推送到develop”；已普通快进91e066e→b4f712583a0bf16fe432eb8778b8e23da11adfcb，远端核验一致。此次直接推送采用用户本次明确授权，非PR合并，未强推或改变保护设置。文档整合Git同步完成，正式模型待办继续保留。
+
+## 5. 第二轮收敛结果（2026-11-12）
+
+修改人吕海齐，审核人吴昌骏。在当前 `develop` 基线上把剩余问题收口，用户随后授权直接提交并推送 `develop`。
+
+| 项目 | 结果 |
+| --- | --- |
+| 正式图口径 | 正式图 1、图 2 采用 A 组 CodeArts 模型；B 组图与原生包归档作只读对照，不重绘（用户 2026-11-12 决定） |
+| 说明书 | v1.2 → v1.3；删除“图件待修订/未完成”表述；新增 §13.3 本轮来源与责任；图注与图题去重 |
+| 证据链 | 新增 A/B 冻结清单（blob + 字节数 + 复现命令）、19 维差异对照表（含 7 个同路径冲突与编号映射）、合并记录台账 v1.5 与架构阶段合并行 |
+| 结构修复 | 重写 `docs/04-架构设计/README.md`；导航版本表去重（原有两个 v1.10）并补 v1.14；过程入口与导航状态同步；`prompts/README.md` 044～048 归位到主表 |
+| 提交材料 | [提交材料目录](../../04-架构设计/提交材料/README.md)：01 调研、02 说明书、05 ADR、07 组内过程记录、08 修改说明、09 AI 声明、10 自查清单（均为 docx），附打包与打开步骤 |
+| 生成脚本 | `scripts/build-architecture-submission-docx.py`（Markdown → docx，支持 `--only` 与 `--package`） |
+| 验证 | `npm run check:docs` 0 问题（339 文件/58 提示词）；`git diff --check` 通过；说明书两遍 XeLaTeX 通过、21 页、无 Overfull/Missing/错误；PDF 逐页渲染检查；Word 稿逐份回读（表格数吻合、02 号 2 张图、无 Markdown 残留） |
+| 未完成 | 汇报 PPT（用户决定不做）；课堂点评与互评（研讨课 2026-11-18 后）；CodeArts 平台重新导入；综合模型重绘；业务/性能/恢复测试；课程平台提交；Word 目录页码需在 Word/WPS 全选后按 F9 更新域 |
+
+复现命令（仓库根）：
+
+```bash
+npm run check:docs
+git diff --check
+python scripts/build-system-architecture.py --tex-only
+python scripts/build-architecture-submission-docx.py
+python scripts/build-architecture-submission-docx.py --package build/架构设计成果.zip
+```
