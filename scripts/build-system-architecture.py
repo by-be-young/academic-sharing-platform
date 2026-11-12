@@ -28,8 +28,8 @@ def build_tex() -> None:
     spec.loader.exec_module(renderer)
     text = SOURCE.read_text(encoding="utf-8")
     history = renderer.extract_version_rows(text)
-    if [row[0] for row in history] != ["v1.0", "v1.1", "v1.2"]:
-        raise ValueError("说明书须含四列版本表，按 v1.0、v1.1、v1.2 顺序登记")
+    if [row[0] for row in history] != ["v1.0", "v1.1", "v1.2", "v1.3"]:
+        raise ValueError("说明书须含四列版本表，按 v1.0～v1.3 顺序登记")
     renderer.MEMBERS = [
         ("24371379", "吴昌骏", "A组前端与PR协调（既有岗位）", "本稿不核算"),
         ("24373150", "雷俊杰", "A组采集（既有岗位）", "本稿不核算"),
@@ -76,8 +76,6 @@ def build_tex() -> None:
     tex = tex[:history_start] + short_history + tex[history_end:]
     # 插图固定在对应说明处，避免部署图漂移到安全治理章节之后。
     tex = tex.replace(r"\begin{figure}[htbp]", r"\begin{figure}[H]")
-    for caption in ("系统逻辑架构", "一期华为云部署"):
-        tex = tex.replace(r"\caption*{" + caption + "}" + "\n", "")
     # 长表前仅在剩余空间不足时换页，兼顾标题连排与页面利用率。
     reserve = (
         r"\par\begingroup\dimen0=\pagegoal\advance\dimen0 by-\pagetotal"
@@ -88,7 +86,8 @@ def build_tex() -> None:
         tex = tex.replace(r"\section*{" + heading + "}", reserve + r"\section*{" + heading + "}")
     # 公共模板原有版本历史后的另页命令保留，修订记录由 Markdown 正文生成。
     output = SOURCE.with_suffix(".tex")
-    output.write_text(tex, encoding="utf-8", newline="\n")
+    with open(output, "w", encoding="utf-8", newline="\n") as handle:
+        handle.write(tex)
     print(f"[OK] {output.relative_to(ROOT).as_posix()}")
 
 

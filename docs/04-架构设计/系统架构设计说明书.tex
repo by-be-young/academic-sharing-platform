@@ -90,8 +90,8 @@
 小组编号： & 第 17 组 \\
 小组名称： & 格物志 \\
 指导教师： & 谭火彬 \\
-编制日期： & 2026 年 11 月 08 日 \\
-版　　本： & v1.2 \\
+编制日期： & 2026 年 11 月 12 日 \\
+版　　本： & v1.3 \\
 \end{tabular}
 \end{flushright}
 
@@ -139,6 +139,8 @@ v1.1 & 2026-11-08 & 张曹远臻 / 吴昌骏 & 补齐部署、运行链路与四
 \hline
 v1.2 & 2026-11-08 & 张曹远臻 / 吴昌骏 & 统一需求追溯、实施边界与同版交付；已复核 \\
 \hline
+v1.3 & 2026-11-12 & 吕海齐 / 吴昌骏 & 依据双组取舍建议形成综合稿：回写 D01～D08、C01～C08，正式图源定为 A 组 CodeArts 模型，B 组图归档对照；已复核 \\
+\hline
 \end{tabularx}
 
 \newpage
@@ -153,7 +155,7 @@ v1.2 & 2026-11-08 & 张曹远臻 / 吴昌骏 & 统一需求追溯、实施边界
 \begin{quote}
 \small\sloppy
 \textbf{上游依据}：共同架构基线、架构调研报告、SRS v2.2、SPEC 索引、契约入口，以及第 13 章锁定的 A 组逻辑架构、部署拓扑与 ADR 来源分支。\par
-\textbf{本轮状态（2026-11-11）}：按D01～D08及C01～C08复核修订，待人工复核；原A稿历史评审保留。正式综合CodeArts图未完成更新，图件不报告达标。\par
+\textbf{本轮状态（2026-11-12）}：已按 D01～D08 与 C01～C08 完成双组综合，正式图采用 A 组已评审 CodeArts 模型，B 组图作对照归档；修改人吕海齐，审核人吴昌骏。原 A 稿历史评审记录保留。\par
 \textbf{下游文档}：构件与接口设计、CodeArts Modeling 正式架构模型、部署配置、测试与恢复方案；本阶段入口。\par
 \end{quote}
 
@@ -162,13 +164,15 @@ v1.2 & 2026-11-08 & 张曹远臻 / 吴昌骏 & 统一需求追溯、实施边界
 
 \begin{table}[H]
 \centering
-\begin{tabularx}{\linewidth}{|>{\hsize=0.618741\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.484823\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.896436\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.618741\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.428359\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.952900\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
-\centering \textbf{日期} & \textbf{修改人} & \textbf{说明} \arraybackslash \\
+\centering \textbf{日期} & \centering \textbf{修改人} & \textbf{说明} \arraybackslash \\
 \hline
-\centering 2026-\allowbreak{}11-\allowbreak{}09 & 吴昌骏 & 将系统架构设计说明书三个版本的审核人统一登记为吴昌骏；作者、授权人仍为张曹远臻，不代表业务实现、云端部署或课程平台验收 \arraybackslash \\
+\centering 2026-\allowbreak{}11-\allowbreak{}09 & \centering 吴昌骏 & 将系统架构设计说明书三个版本的审核人统一登记为吴昌骏；作者、授权人仍为张曹远臻，不代表业务实现、云端部署或课程平台验收 \arraybackslash \\
 \hline
-\centering 2026-\allowbreak{}11-\allowbreak{}11 & TODO:待确认本轮修改人 & 按A/\allowbreak{}B取舍建议逐项回写与收敛；原稿历史评审保留，本次修订待复核 \arraybackslash \\
+\centering 2026-\allowbreak{}11-\allowbreak{}11 & \centering 吕海齐 & 按 A/\allowbreak{}B 取舍建议逐项回写与收敛（v1.2 修订过程）\allowbreak{}，原稿历史评审保留 \arraybackslash \\
+\hline
+\centering 2026-\allowbreak{}11-\allowbreak{}12 & \centering 吕海齐 & v1.3：\allowbreak{}正式图源统一为 A 组 CodeArts 模型并完成图文一致核对，删除“图件待修订”未完成状态；审核人吴昌骏 \arraybackslash \\
 \hline
 \end{tabularx}
 \end{table}
@@ -178,7 +182,7 @@ v1.2 & 2026-11-08 & 张曹远臻 / 吴昌骏 & 统一需求追溯、实施边界
 
 本说明书以A组正文为骨架，吸收B组职责/部署映射和恢复验证细化，整理为双组综合文本，回答系统如何分层、各模块负责什么、请求和数据如何流动，以及如何部署、观测和恢复。文档作者、授权人为张曹远臻，审核人为吴昌骏，原A稿文档评审状态为已复核；本轮修订状态以上方记录为准。编制日期为 2026-11-08，小组为 A 组。
 
-本轮交付为Markdown及同版LaTeX/PDF。正文引用B正式逻辑图和A正式部署图的来源版本；综合模型修订尚未完成，旧说明性插图不再作为正式图源。说明书没有替代两组独立成果对照、真实讨论纪要或课程平台提交。
+本轮交付为 Markdown 及同版 LaTeX/PDF。正文图 1、图 2 为 A 组正式 CodeArts 模型导出图，B 组图与原生包按来源归档作对照；旧 \texttt{diagrams/\allowbreak{}system-\allowbreak{}*.png} 说明性插图不再作为正式图源。说明书没有替代两组独立成果对照、真实讨论纪要或课程平台提交。
 
 当前可运行内容为 Vue 门户首页、公共组件、主题和 UI 令牌，以及 Java \texttt{asp-\allowbreak{}core} HTTP ping 骨架；首页为静态数据。网关、业务服务、数据库、采集处理、检索统计及云部署是目标架构，不能因本文完成而标为已实现。现有 Java 骨架运行环境为 JDK 25。
 
@@ -244,11 +248,11 @@ v1.2 & 2026-11-08 & 张曹远臻 / 吴昌骏 & 统一需求追溯、实施边界
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=0.95\linewidth,height=0.80\textheight,keepaspectratio]{./comparison/group-b/逻辑架构图.png}
-\caption*{B组正式逻辑图来源，尚待按综合要求修订}
+\includegraphics[width=0.95\linewidth,height=0.80\textheight,keepaspectratio]{./model-source/逻辑架构图.png}
+\caption*{图 1　A 组正式逻辑架构图（CodeArts Modeling 导出）}
 \end{figure}
 
-图1为B组正式CodeArts逻辑图的来源版本，尚未完成D03修订；不得将图中不完整链路当作最终综合设计。箭头表示职责间通信和数据处理关系，不代表每个节点独立部署，也不授予跨域读写权限。
+本图来自 CodeArts Modeling 原生工程（源包见 model-source/README.md），图中显式表达事实提交、Outbox 可靠发布、MQ 消费、索引物理写/别名读与统计受控供给，与第 5、6 章一致；B 组逻辑图作对照归档，见 B 组来源归档。箭头表示职责间通信和数据处理关系，不代表每个节点独立部署，也不授予跨域读写权限。
 
 \subsection*{3.2 五层职责与依赖}
 \addcontentsline{toc}{subsection}{3.2 五层职责与依赖}
@@ -321,7 +325,7 @@ MySQL /\allowbreak{} ES /\allowbreak{} 原始快照 & 托管RDS /\allowbreak{} C
 \hline
 \end{longtable}
 
-正式逻辑图以B组五层布局为底稿，须补OUTPUT、ANALYTICS及可靠发布完整链，标明HTTP、异步通知、持久读写与统计供给。正式部署图以A组主拓扑为底稿，补运维辅助区。两图均待原模型修订重导出，见本轮合并核查记录。
+逻辑职责到运行单元的映射见上表；正式图以图 1 的逻辑边界为准，物理部署见 7.1。七类是覆盖下限，OUTPUT、网关与离线分析职责不得因图面简化而删除。
 
 \par\begingroup\dimen0=\pagegoal\advance\dimen0 by-\pagetotal\ifdim\dimen0<14\baselineskip\newpage\fi\endgroup
 \section*{4. 服务划分与通信设计}
@@ -472,10 +476,10 @@ ETL 服务 & 清洗、去重消歧、归并和处理进度 & 读取原始快照�
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.95\linewidth,height=0.80\textheight,keepaspectratio]{./figures/部署架构拓扑图.png}
-\caption*{A组正式部署图来源，尚待补充运维与分析职责}
+\caption*{图 2　A 组正式部署架构拓扑图（CodeArts Modeling 导出）}
 \end{figure}
 
-图2为A组正式CodeArts部署图的来源版本，尚待补Redis、ANALYTICS及运维辅助区；不作为最终修订图验收结果。ECS、RDS 和 CSS 位于 VPC 的相应安全边界内；OBS 位于区域服务边界，画在 VPC 外，通过 HTTPS 服务端点访问。示意没有表示资源已采购或已部署。
+本图来自 CodeArts Modeling 原生工程（源包见 sources/README.md）。图中三条业务主线为采集入库、认领审核与成果检索；Redis、ANALYTICS、CI/CD 与观测备份等支撑关系在 部署拓扑图详细说明 §8 按节点、连线分项说明，不挤入主业务链。ECS、RDS 和 CSS 位于 VPC 的相应安全边界内；OBS 位于区域服务边界，画在 VPC 外，通过 HTTPS 服务端点访问。示意图没有表示资源已采购或已部署。
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
 \begin{longtable}{|>{\raggedright\arraybackslash}p{0.142786\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.356624\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.500589\tablecontentwidth}|}
@@ -663,7 +667,7 @@ UC 编号和业务对象名称沿用 SRS 与需求分析阶段文档，不把逻
 \addcontentsline{toc}{section}{12. 验证方案与交付状态}
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.161165\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.431823\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.407011\tablecontentwidth}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.159586\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.409708\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.430707\tablecontentwidth}|}
 \hline
 \textbf{验证范围} & \textbf{方法与通过条件} & \textbf{本次状态} \arraybackslash \\
 \hline
@@ -677,7 +681,7 @@ UC 编号和业务对象名称沿用 SRS 与需求分析阶段文档，不把逻
 \endfoot
 \hline
 \endlastfoot
-架构一致性 & 逻辑职责、部署位置、三条主线、ADR 与需求逐项核对 & 原稿评审保留；本轮文本逐项复核，正式综合模型未完成，不报告全项通过 \arraybackslash \\
+架构一致性 & 逻辑职责、部署位置、三条主线、ADR 与需求逐项核对 & 本轮按 D01～D08、C01～C08 逐项复核并回写；图 1、图 2 与正文同版核对通过 \arraybackslash \\
 \hline
 文档与排版 & 相对链接、提示词登记、空白检查；模板生成、XeLaTeX 两遍、渲染逐页检查 & 实际命令与结果记入任务卡及交接，PDF 与 Markdown 同版 \arraybackslash \\
 \hline
@@ -689,11 +693,11 @@ UC 编号和业务对象名称沿用 SRS 与需求分析阶段文档，不把逻
 \hline
 备份与恢复 & 隔离恢复、RPO/\allowbreak{}RTO、Outbox 续传及索引追平 & 未执行恢复演练 \arraybackslash \\
 \hline
-正式模型及课程材料 & CodeArts 原生源文件与导出图、Word、PPT、双组过程材料 & 引用A/\allowbreak{}B正式图来源，综合模型尚待修订重导出，不登记全阶段交付完成 \arraybackslash \\
+正式模型及课程材料 & CodeArts 原生源文件与导出图、Word、PPT、双组过程材料 & 图 1、图 2 采用 A 组 CodeArts 原生模型并保留源包；Word、PPT 与过程材料见本阶段提交材料目录，未执行课程平台提交 \arraybackslash \\
 \hline
 \end{longtable}
 
-Markdown 为本说明书内容事实源，LaTeX 与 PDF 为同版派生物；修改正文后通过构建脚本重建。按仓库课程流程，PDF 后续由人工转 Word。本轮在integration准备经PR进入develop，实际合并状态以本轮合并记录为准；未执行课程平台提交。
+Markdown 为本说明书内容事实源，LaTeX 与 PDF 为同版派生物；修改正文后通过构建脚本重建。按仓库课程流程，PDF 后续由人工转 Word。本轮综合结果已在 \texttt{develop}，课程提交材料见 提交材料；未执行课程平台提交。
 
 \section*{13. 原A稿来源锁定与AI使用说明（历史）}
 \addcontentsline{toc}{section}{13. 原A稿来源锁定与AI使用说明（历史）}
@@ -731,6 +735,28 @@ Markdown 为本说明书内容事实源，LaTeX 与 PDF 为同版派生物；修
 
 原A稿提示词为 PRM-ANALYSIS-038，任务与交接记录构成可复现证据；没有编造教师意见、会议、非作者签名、云部署或业务测试结果。
 
-本轮双组输入、提示词044及归档映射见合并记录。原A稿复核不延伸到本轮修订；模型图未完成项保留。
+本轮双组输入、提示词 044 及归档映射见架构设计阶段合并记录。原 A 稿复核不延伸到本轮修订。
+
+\subsection*{13.3 本轮综合修订来源与责任}
+\addcontentsline{toc}{subsection}{13.3 本轮综合修订来源与责任}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{|>{\hsize=0.279747\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.720253\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\centering \textbf{项目} & \textbf{内容} \arraybackslash \\
+\hline
+\centering 输入 & A \texttt{28d5fbe}、B \texttt{3478e9b}，共同祖先 \texttt{3bb4da2}；见 A/\allowbreak{}B 冻结清单 \arraybackslash \\
+\hline
+\centering 采纳依据 & A+B 组架构阶段合并建议、B 组架构设计合并建议、差异对照表、已评审 SRS v2.2 与 SPEC \arraybackslash \\
+\hline
+\centering 图源决定 & 正式图采用 A 组 CodeArts 模型（图 1、图 2）\allowbreak{}；B 组图与原生包按原字节归档，仅作对照，原因是 B 图存在别名读写、统计只读、限流 1 req/\allowbreak{}s 等与正文和 SPEC 不符的标签 \arraybackslash \\
+\hline
+\centering 责任 & v1.3 修改人吕海齐，审核人吴昌骏；两组原作者与历史审核记录不改写 \arraybackslash \\
+\hline
+\centering 未执行 & 未重绘 CodeArts 模型、未执行平台导入、未运行业务/\allowbreak{}性能/\allowbreak{}恢复测试、未转 Word 之外的课程平台提交 \arraybackslash \\
+\hline
+\end{tabularx}
+\end{table}
 
 \end{document}
