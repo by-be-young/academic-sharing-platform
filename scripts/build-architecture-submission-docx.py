@@ -30,8 +30,6 @@ SUBMISSION = DIRECTORY / "提交材料"
 COURSE = "软件系统分析与设计"
 PROJECT = "格物志 SCHOLARIS 学术成果分享平台"
 TEAM = "格物志"
-AUTHOR = "吕海齐"
-REVIEWER = "吴昌骏"
 
 MEMBERS = [
     ("A-1", "吴昌骏", "第一分组前端 / PR 协调"),
@@ -47,13 +45,20 @@ MEMBERS = [
 ]
 
 DOCUMENTS = [
-    ("01", DIRECTORY / "架构调研报告.md", "软件架构调研分析报告", "软件架构调研分析报告"),
-    ("02", DIRECTORY / "系统架构设计说明书.md", "系统架构设计说明书", "系统架构设计说明书"),
-    ("05", DIRECTORY / "架构决策记录ADR.md", "架构决策记录（ADR）", "架构决策记录ADR"),
-    ("07", SUBMISSION / "07-组内过程记录.md", "组内过程记录", "组内过程记录"),
-    ("08", SUBMISSION / "08-修改说明与版本记录表.md", "修改说明与版本记录表", "修改说明与版本记录表"),
-    ("09", SUBMISSION / "09-AI使用声明.md", "AI 使用声明", "AI使用声明"),
-    ("10", SUBMISSION / "10-提交材料自查清单.md", "提交材料自查清单", "提交材料自查清单"),
+    ("01", DIRECTORY / "架构调研报告.md", "软件架构调研分析报告", "软件架构调研分析报告",
+     "原始编制：张曹远臻（A 组）；综合整合：吕海齐；审核：吴昌骏"),
+    ("02", DIRECTORY / "系统架构设计说明书.md", "系统架构设计说明书", "系统架构设计说明书",
+     "原始编制：张曹远臻（A 组）；综合修订：吕海齐；审核：吴昌骏"),
+    ("05", DIRECTORY / "架构决策记录ADR.md", "架构决策记录（ADR）", "架构决策记录ADR",
+     "原始编制：林绍宁（A 组）；综合整合：吕海齐；审核：吴昌骏"),
+    ("07", SUBMISSION / "07-组内过程记录.md", "组内过程记录", "组内过程记录",
+     "编制：吕海齐；审核：吴昌骏"),
+    ("08", SUBMISSION / "08-修改说明与版本记录表.md", "修改说明与版本记录表", "修改说明与版本记录表",
+     "编制：吕海齐；审核：吴昌骏"),
+    ("09", SUBMISSION / "09-AI使用声明.md", "AI 使用声明", "AI使用声明",
+     "编制：吕海齐；审核：吴昌骏"),
+    ("10", SUBMISSION / "10-提交材料自查清单.md", "提交材料自查清单", "提交材料自查清单",
+     "编制：吕海齐；审核：吴昌骏"),
 ]
 
 BODY_FONT = ("宋体", "Times New Roman")
@@ -215,7 +220,7 @@ def style_table(table, header_rows: int = 1) -> None:
             tr_pr.append(repeat)
 
 
-def cover_page(document: Document, title: str) -> None:
+def cover_page(document: Document, title: str, attribution: str) -> None:
     def centred(text: str, size: float, bold: bool = False, before: float = 0,
                 font: str = HEADING_FONT) -> None:
         paragraph = document.add_paragraph()
@@ -234,7 +239,7 @@ def cover_page(document: Document, title: str) -> None:
     centred(title, 26, True, 30)
     centred("架构设计阶段", 18, False, 12)
     centred(f"团队名称：{TEAM}", 14, False, 60)
-    centred(f"编制人：{AUTHOR}　　审核人：{REVIEWER}", 12, False, 10)
+    centred(attribution, 12, False, 10)
     centred("2026 年 11 月", 14, False, 10)
     document.add_page_break()
 
@@ -371,12 +376,12 @@ def add_paragraph(document: Document, text: str, *, indent: bool = True,
             run.font.color.rgb = colour
 
 
-def convert(source: Path, output: Path, title: str) -> int:
+def convert(source: Path, output: Path, title: str, attribution: str) -> int:
     lines = source.read_text(encoding="utf-8-sig").splitlines()
     document = Document()
     setup_styles(document)
     add_page_number_footer(document)
-    cover_page(document, title)
+    cover_page(document, title, attribution)
 
     index = 0
     counted = {"tables": 0, "images": 0, "headings": 0}
@@ -471,7 +476,7 @@ def package(target: Path) -> None:
     ]
     target.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as archive:
-        for number, _, _, stem in DOCUMENTS:
+        for number, _, _, stem, _ in DOCUMENTS:
             path = SUBMISSION / f"{number}-{stem}-{TEAM}.docx"
             if path.is_file():
                 archive.write(path, path.name)
@@ -487,11 +492,11 @@ def main() -> None:
     parser.add_argument("--package", type=Path, help="生成课程提交 zip 的目标路径")
     args = parser.parse_args()
 
-    for number, source, title, stem in DOCUMENTS:
+    for number, source, title, stem, attribution in DOCUMENTS:
         if args.only and args.only != number:
             continue
         output = SUBMISSION / f"{number}-{stem}-{TEAM}.docx"
-        convert(source, output, title)
+        convert(source, output, title, attribution)
 
     if args.package:
         package(args.package)

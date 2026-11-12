@@ -5,6 +5,8 @@
 *.log
 .DS_Store
 Thumbs.db
+# 课程提交包等本地构建产物，不入库
+build/
 # Obsidian 个人笔记工作区，不入库
 .obsidian/
 
