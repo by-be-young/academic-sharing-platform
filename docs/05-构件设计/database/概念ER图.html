@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>格物志 · 概念 E-R 图</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@logicflow/core@2.2.5/dist/index.css">
+<style>
+* { box-sizing: border-box }
+body { margin: 0; font: 15px "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; color: #182f45; background: #eef2f6 }
+nav { display: flex; align-items: center; gap: 12px; padding: 12px 24px; background: #fff }
+button { font: inherit; padding: 5px 12px; cursor: pointer }
+main { width: 1300px; margin: 16px auto; position: relative; background: white }
+header { padding: 24px 32px 0 }
+h1 { font-size: 27px; margin: 0 0 4px }
+p { margin: 0; color: #496279 }
+#canvas { height: 1030px }
+.band { position: absolute; left: 42px; pointer-events: none; z-index: 1; font-weight: bold }
+footer { padding: 0 32px 24px; font-size: 14px; line-height: 1.8 }
+@media print { nav { display: none } main { margin: 0 } }
+</style>
+</head>
+<body>
+<nav>
+  <input id="upload" type="file" accept=".json,application/json">
+  <button id="save" disabled>保存 JSON</button>
+  <span id="status">选择同目录的 LogicFlow JSON 图源</span>
+</nav>
+<main>
+  <header><h1>格物志 · 概念 E-R 图</h1><p>成果与署名、门户认领、采集与审计</p></header>
+  <span class="band" style="top:155px">成果类型</span>
+  <span class="band" style="top:337px">成果与分类</span>
+  <span class="band" style="top:756px">门户认领与审计</span>
+  <span class="band" style="top:668px;left:1012px">数据采集</span>
+  <div id="canvas"></div>
+  <footer>
+    <p>基数标在线的两端。空心三角指向成果父类型，每项成果对应论文、专利、科研项目、获奖之一。</p>
+    <p>审核前可无审核记录，已审核申请至少有一条。审计日志另以对象类型和标识引用管理操作对象。</p>
+  </footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@logicflow/core@2.2.5/dist/index.min.js"></script>
+<script>
+const { default: LogicFlow, RectNode, RectNodeModel, PolylineEdge, PolylineEdgeModel, h } = Core;
+const palette = {
+  core: ['#eef6ff', '#d5e8ff', '#4d78a2'], main: ['#e8f0ff', '#204e80', '#204e80'],
+  sub: ['#f2f5ff', '#e1e9fc', '#647ba3'], claim: ['#eefaf6', '#d6f0e6', '#518775'],
+  ingest: ['#fff7ed', '#fae8cf', '#9c7849']
+};
+// 概念实体使用两栏卡片，标题与关键属性来自图源属性。
+class EntityModel extends RectNodeModel {
+  setAttributes() {
+    const {w, h: height} = this.properties;
+    this.width = w;
+    this.height = height;
+  }
+}
+class Entity extends RectNode {
+  getShape() {
+    const { x, y, width, height, properties } = this.props.model;
+    const [body, head, stroke] = palette[properties.zone];
+    const left = x - width/2, top = y - height/2;
+    const text = (value, tx, ty, fill, size, weight) =>
+      h('text', {x:tx,y:ty,fill,fontSize:size,fontWeight:weight},value);
+    return h('g', {},
+      h('rect',{x:left,y:top,width,height,rx:7,fill:body,stroke,strokeWidth:1.4}),
+      h('path',{d:'M '+(left+7)+' '+top+' h '+(width-14)+' q 7 0 7 7 v 23 h '+(-width)+' v -23 q 0 -7 7 -7',fill:head}),
+      text(properties.title,left+12,top+21,properties.zone==='main'?'white':'#182f45',16,700),
+      ...properties.fields.map((field,index)=>text(field,left+12,top+49+index*19,'#243e56',13,400))
+    );
+  }
+}
+class RelationModel extends PolylineEdgeModel {
+  getArrowStyle() {
+    return {...super.getArrowStyle(), endArrowType:'none', startArrowType:'none'};
+  }
+}
+// 基数跟随连接端点，关系名称靠近最长线段，便于拖动后继续编辑。
+class Relation extends PolylineEdge {
+  getEdge() {
+    const {pointsList, properties:{label,a,b,kind}} = this.props.model;
+    const first=pointsList[0], last=pointsList.at(-1), previous=pointsList.at(-2);
+    const distance=(p,q)=>Math.hypot(q.x-p.x,q.y-p.y);
+    const caption=(value,x,y,anchor='middle')=>h('text',{
+      x,y,textAnchor:anchor,fontSize:12,fill:'#294964',stroke:'white',strokeWidth:5,
+      style:'paint-order:stroke;stroke-linejoin:round'
+    },value);
+    const endLabel=(value,p,q)=>{
+      if(p.y===q.y) return caption(value,p.x+Math.sign(q.x-p.x)*6,p.y+16,q.x>p.x?'start':'end');
+      return caption(value,p.x-6,p.y+Math.sign(q.y-p.y)*13,'end');
+    };
+    if(kind==='isa') {
+      const sign=Math.sign(previous.y-last.y);
+      return h('g',{},super.getEdge(),
+        h('polygon',{points:last.x+','+last.y+' '+(last.x-6)+','+(last.y+sign*12)+' '+(last.x+6)+','+(last.y+sign*12),fill:'white',stroke:'#557289'}));
+    }
+    let pair=[first,pointsList[1]];
+    for(let i=1;i<pointsList.length-1;i++){
+      if(distance(pointsList[i],pointsList[i+1])>distance(...pair)) pair=[pointsList[i],pointsList[i+1]];
+    }
+    const [p,q]=pair, mx=(p.x+q.x)/2, my=(p.y+q.y)/2;
+    return h('g',{},super.getEdge(),endLabel(a,first,pointsList[1]),endLabel(b,last,previous),
+      p.y===q.y?caption(label,mx,my-9):caption(label,mx+9,my+4,'start'));
+  }
+}
+const flow = new LogicFlow({
+  container:document.querySelector('#canvas'), stopScrollGraph:true, stopZoomGraph:true,
+  background:{color:'#ffffff'}, keyboard:{enabled:true}
+});
+flow.register({type:'entity',view:Entity,model:EntityModel});
+flow.register({type:'relation',view:Relation,model:RelationModel});
+flow.setTheme({polyline:{stroke:'#557289',strokeWidth:1.5},anchor:{r:3}});
+const upload = document.querySelector('#upload'), save = document.querySelector('#save');
+const status = document.querySelector('#status');
+function load(data) {
+  flow.render(data);
+  save.disabled = false;
+  status.textContent = '拖动实体调整布局 · 保存后替换图源';
+  window.graphReady = true;
+}
+upload.onchange = async () => {
+  if (!upload.files.length) return;
+  try { load(JSON.parse(await upload.files[0].text())); }
+  catch { status.textContent = '图源读取失败，请检查 JSON 格式'; }
+};
+save.onclick = () => {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(flow.getGraphData(),null,2)],{type:'application/json'}));
+  const link = Object.assign(document.createElement('a'),{href:url,download:'概念ER图.logicflow.json'});
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+if(location.protocol.startsWith('http')) {
+  fetch(encodeURI('./概念ER图.logicflow.json')).then(response=>response.json()).then(load).catch(()=>{});
+}
+</script>
+</body>
+</html>
