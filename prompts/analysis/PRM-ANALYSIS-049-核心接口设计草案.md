@@ -2,11 +2,11 @@
 id: PRM-ANALYSIS-049
 category: analysis
 purpose: 根据现有需求与规范设计核心接口，形成说明书与可审查OpenAPI草案
-version: 1.0.0
+version: 1.1.0
 model: GPT-6（精确子型号未提供）
 owner: TODO:待指派
 created: 2026-11-12
-lastEvaluated: 2026-11-12
+lastEvaluated: 2026-11-13
 effectScore: 3
 inputs: [AGENTS.md, docs/项目现状与开发导航.md, docs/01-项目框架与架构设计.md, specs/README.md, contracts/README.md]
 outputs: [接口设计说明书Markdown草案, 分服务OpenAPI草案, 任务与交接记录]

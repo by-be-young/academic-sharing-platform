@@ -58,7 +58,7 @@ notes: 已知失效模式与规避方式（首次评估后必填）
 
 | ID | 用途 | 版本 | 效果评估 | 人工修正量 | 负责人 |
 | --- | --- | --- | --- | --- | --- |
-| [`PRM-ANALYSIS-049`](./analysis/PRM-ANALYSIS-049-核心接口设计草案.md) | 核心接口说明书与分服务OpenAPI设计草案 | 1.0.0 | 3/5（设计首稿） | TODO:待人工评审 | TODO:待指派 |
+| [`PRM-ANALYSIS-049`](./analysis/PRM-ANALYSIS-049-核心接口设计草案.md) | 核心接口说明书与分服务OpenAPI设计草案（含最新develop迁移） | 1.1.0 | 3/5（设计首稿） | TODO:待人工评审 | TODO:待指派 |
 | [`PRM-ANALYSIS-001`](./analysis/PRM-ANALYSIS-001-任务书与需求文档解析.md) | 需求文档 → 结构化需求条目与追溯表 | 1.0.0 | 4/5 | 4 处 | 吴昌骏、林绍宁 |
 | [`PRM-ANALYSIS-002`](./analysis/PRM-ANALYSIS-002-架构分层与依赖分析.md) | 代码库 → 分层归属与依赖违规清单 | 1.0.0 | 4/5 | 6 处 | 吴昌骏、林绍宁 |
 | [`PRM-ANALYSIS-003`](./analysis/PRM-ANALYSIS-003-双组协作与Agent规范整理.md) | 十人双组协作、项目现状与 Agent 规范整理 | 1.0.0 | 4/5 | 未统计 | 吴昌骏、林绍宁 |
