@@ -31,6 +31,14 @@ check-docs.mjs 根据自身位置定位根目录，读取当前工作区 Git 跟
 GitHub 工作流 docs.yml 调用同样命令；当前课程 CodeArts 流水线需维护者接入，
 平台保护和 Required Check 也需有权限的人确认，仓库文件不代表它们已启用。
 
+### 接口设计契约检查
+
+仓库根执行`python scripts/check-api-drafts.py`检查本地引用、Schema、示例/默认值；
+执行`python scripts/check-api-decisions.py`验证用户2026-11-14采纳规则的正反边界，包括ID、
+材料字节、HTTP/业务码、局部失败、快照缺失/零数据、图上限及动作必填幂等键。
+两脚本只读本地契约，复用PyYAML/jsonschema，不请求网络或运行业务；不代替完整OpenAPI验证、
+客户端生成或真实业务/权限/状态机验收。编制人雷俊杰（Codex辅助），接口决定与结果见TASK-api-001。
+
 ### 提交文档排版
 
 当前流程见[课程资料](../docs/00-课程要求/README.md#模板与历史材料)与根 [AGENTS.md](../AGENTS.md) §8：

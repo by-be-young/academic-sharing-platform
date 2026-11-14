@@ -1,9 +1,9 @@
 openapi: 3.1.0
 info:
   title: SCHOLARIS 成果接口（设计草案）
-  version: 0.1.0-draft
-  description: TODO:待接口负责人与前后端人工评审。字段、枚举映射与示例均为候选传输设计；未实现、未发布。业务依据：SRS-SRCH-006、架构§7.2、SPEC-PORT-001；完整成果维护与治理规范待补。
-x-review-status: TODO:待人工评审
+  version: 0.2.0-draft
+  description: 2026-11-14本会话用户采用D-01～D-06、暂缓D-07；接口负责人确认、整稿及非作者复核TODO:待进行；未实现、未发布。 业务依据见接口说明书与相关SPEC；本版本只同步已采纳的具体条目，不补全D-07。
+x-review-status: 2026-11-14本会话用户采用D-01～D-06、暂缓D-07；接口负责人确认、整稿及非作者复核TODO:待进行；未实现、未发布。
 paths:
   /api/v1/outputs/{id}:
     get:
@@ -51,16 +51,16 @@ paths:
                     relatedDate:
                       value: '2025'
                       precision: year
-                    citationCount: null
-                  abstract: null
+                    citationCount:
+                  abstract:
                   sources:
                   - sourceId: source-example-1
                     url: https://example.org/outputs/output-example-1
                     collectedAt: '2026-11-12T02:00:00Z'
                   typeDetails:
                     type: paper
-                    doi: null
-                    venue: null
+                    doi:
+                    venue:
           headers:
             X-Trace-Id:
               description: 与响应体traceId一致。
@@ -151,7 +151,7 @@ components:
       type: http
       scheme: bearer
       bearerFormat: JWT
-      description: 网关验签与路由权限，下游做对象鉴权。x-required-permission为逻辑权限说明，非已批准scope字符串；映射待SEC规范。
+      description: JWT由网关验签及路由授权，服务校验对象及撤销状态；权限码与会话策略见common的x-auth-policy。SEC-001及完整认证契约属暂缓D-07。
   schemas:
     OutputDetail:
       oneOf:

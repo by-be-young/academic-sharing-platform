@@ -1,15 +1,16 @@
 openapi: 3.1.0
 info:
   title: SCHOLARIS 检索接口（设计草案）
-  version: 0.1.0-draft
-  description: TODO:待接口负责人与前后端人工评审。字段、枚举映射与示例均为候选传输设计；未实现、未发布。业务依据：SPEC-SRCH-001 v0.5、SPEC-SRCH-002 v0.5。
-x-review-status: TODO:待人工评审
+  version: 0.2.0-draft
+  description: 2026-11-14本会话用户采用D-01～D-06、暂缓D-07；接口负责人确认、整稿及非作者复核TODO:待进行；未实现、未发布。 业务依据见接口说明书与相关SPEC；本版本只同步已采纳的具体条目，不补全D-07。
+x-review-status: 2026-11-14本会话用户采用D-01～D-06、暂缓D-07；接口负责人确认、整稿及非作者复核TODO:待进行；未实现、未发布。
 paths:
   /api/v1/search/outputs:
     get:
       operationId: searchOutputs
       summary: 成果检索与分面
-      description: 空查询400/40001；size超100截断，非法sort回退；分面基于全部过滤后的结果集。不得按认领状态默认过滤或降权。ES失败503，不能伪装total=0。游标一致性待D-02评审。
+      description:
+        空查询40001；size超100截断，非法sort回退relevance并记录；三种模式relevance/citations/recency，不兼容旧字段加方向写法。分面基于全部过滤结果，不按认领默认过滤/降权。ES失败50301。深分页PIT+search_after及窗口/时限见common的x-pagination-policy。
       security: []
       responses:
         '200':
@@ -45,7 +46,7 @@ paths:
                       total: 0
                       page: 1
                       size: 20
-                      nextCursor: null
+                      nextCursor:
                       effectiveSort: relevance
                       facets:
                         type: []
@@ -72,11 +73,11 @@ paths:
                         relatedDate:
                           value: '2025'
                           precision: year
-                        citationCount: null
+                        citationCount:
                       total: 1
                       page: 1
                       size: 20
-                      nextCursor: null
+                      nextCursor:
                       effectiveSort: relevance
                       facets:
                         type:
@@ -140,14 +141,14 @@ paths:
       - name: sort
         in: query
         required: false
-        description: relevance、citations、recency；非法值回退relevance并记录。架构旧例citations,desc的兼容处理见待决项D-02。
+        description: relevance（默认）、citations、recency；其他值回退relevance并记录；不接受citations,desc为兼容别名。
         schema:
           type: string
           default: relevance
       - name: page
         in: query
         required: false
-        description: 页码从1开始；与cursor互斥。
+        description: 页码从1开始；显式page与cursor互斥，生效page*size不得超过10000，否则400并要求游标。
         schema:
           type: integer
           minimum: 1
@@ -155,7 +156,7 @@ paths:
       - name: size
         in: query
         required: false
-        description: 请求页大小；检索超过100时截断，响应size为生效值。
+        description: 默认20，上限100，超限截断并返回生效size；小于1或非整数400。
         schema:
           type: integer
           minimum: 1
@@ -163,14 +164,15 @@ paths:
       - name: cursor
         in: query
         required: false
-        description: 不透明深分页游标；与page互斥；固定筛选排序，切换条件重置。TODO:待确认快照与过期机制。
+        description: 不透明可校验游标；绑定查询/排序/可见范围/PIT。与显式page互斥，不传page不视为冲突；时限及失效原因见common的x-pagination-policy。
         schema:
           type: string
+          minLength: 1
   /api/v1/search/scholars:
     get:
       operationId: searchScholars
       summary: 学者检索
-      description: 仅返回允许公开的档案信息；分页上限100为候选技术约定，待D-02评审，不引入按认领状态过滤。
+      description: 仅返回允许公开的档案，不按认领状态默认过滤；普通列表默认20、上限100超限截断。本操作当前只有页码入口，不提供游标。
       security: []
       responses:
         '200':
@@ -217,7 +219,7 @@ paths:
       - name: page
         in: query
         required: false
-        description: 页码从1开始；与cursor互斥。
+        description: 页码从1开始。
         schema:
           type: integer
           minimum: 1
@@ -225,7 +227,7 @@ paths:
       - name: size
         in: query
         required: false
-        description: 请求页大小；检索超过100时截断，响应size为生效值。
+        description: 默认20，上限100，超限截断并返回生效size；小于1或非整数400。
         schema:
           type: integer
           minimum: 1
@@ -294,7 +296,7 @@ components:
       type: http
       scheme: bearer
       bearerFormat: JWT
-      description: 网关验签与路由权限，下游做对象鉴权。x-required-permission为逻辑权限说明，非已批准scope字符串；映射待SEC规范。
+      description: JWT由网关验签及路由授权，服务校验对象及撤销状态；权限码与会话策略见common的x-auth-policy。SEC-001及完整认证契约属暂缓D-07。
   schemas:
     FacetBucket:
       type: object

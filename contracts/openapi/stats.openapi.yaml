@@ -1,9 +1,9 @@
 openapi: 3.1.0
 info:
   title: SCHOLARIS 统计接口（设计草案）
-  version: 0.1.0-draft
-  description: TODO:待接口负责人与前后端人工评审。字段、枚举映射与示例均为候选传输设计；未实现、未发布。业务依据：SPEC-STAT-001 v0.7、SRS v2.2 §7.3.4/5/9；九项创新另见说明书扩展目录。
-x-review-status: TODO:待人工评审
+  version: 0.2.0-draft
+  description: 2026-11-14本会话用户采用D-01～D-06、暂缓D-07；接口负责人确认、整稿及非作者复核TODO:待进行；未实现、未发布。 业务依据见接口说明书与相关SPEC；本版本只同步已采纳的具体条目，不补全D-07。
+x-review-status: 2026-11-14本会话用户采用D-01～D-06、暂缓D-07；接口负责人确认、整稿及非作者复核TODO:待进行；未实现、未发布。
 paths:
   /api/v1/stats/overview:
     get:
@@ -42,7 +42,7 @@ paths:
                     traceId: trace-example-stats
                     data:
                       state: not_generated
-                      snapshot: null
+                      snapshot:
                 noData:
                   summary: 已生成，范围内确实无数据
                   value:
@@ -60,8 +60,8 @@ paths:
                           scope:
                             yearFrom: 2025
                             yearTo: 2025
-                            field: null
-                            institutionId: null
+                            field:
+                            institutionId:
                           isMock: true
                         dataStatus: no_data
                         result: &id002
@@ -133,7 +133,8 @@ paths:
     get:
       operationId: getInstitutionRankings
       summary: 查询机构成果分类排名
-      description: 核心草案覆盖机构及成果分类排名。按成果署名单位计数，同成果同机构只计一次，同分并列且后名次顺延。TODO:待D-06确认榜单截断和同分跨页策略；学者/领域榜单不在本次Schema覆盖范围。
+      description:
+        固定snapshotId分页，默认20/最多100超限截断并回显；后续页携首响应snapshot.meta.snapshotId，过滤/口径变化重查；不可用的指定快照400，禁止静默换新快照。同名次可跨页而名次不变。未来按名次Top-N须保留截止全部并列，过大要求缩小范围；本操作不是Top-N。
       security: []
       responses:
         '200':
@@ -181,11 +182,33 @@ paths:
         description: 成果类型过滤。
         schema:
           $ref: ./common.openapi.yaml#/components/schemas/OutputType
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+        description: 第2页及以后必须同时指定snapshotId。
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 20
+        description: 上限100超限截断，响应返回生效size；同次翻页保持size。
+      - name: snapshotId
+        in: query
+        required: false
+        schema:
+          $ref: ./common.openapi.yaml#/components/schemas/Id
+        description: 后续页固定首响应快照，查询范围及口径必须一致；第1页可不传以选择当前快照。
   /api/v1/stats/network/{scholarId}:
     get:
       operationId: getScholarNetwork
       summary: 查询学者合作网络
-      description: 学者无向图，边权为唯一共同有效成果数；degree/(N-1)，单节点0。无合作返回仅含该学者的孤立节点。TODO:图规模和筛选分母见D-06。
+      description: 同一快照完整筛选图上计算中心度/路径；展示最多500节点/5000边，超限42201并要求缩小范围，禁止静默截断。计算节点数及范围明示，不拿展示子图作分母或伪造无路径。
       security: []
       responses:
         '200':
@@ -224,6 +247,8 @@ paths:
           $ref: ./common.openapi.yaml#/components/responses/Error500
         '503':
           $ref: ./common.openapi.yaml#/components/responses/Error503
+        '422':
+          $ref: ./common.openapi.yaml#/components/responses/Error422
       parameters:
       - name: scholarId
         in: path
@@ -283,7 +308,7 @@ components:
       type: http
       scheme: bearer
       bearerFormat: JWT
-      description: 网关验签与路由权限，下游做对象鉴权。x-required-permission为逻辑权限说明，非已批准scope字符串；映射待SEC规范。
+      description: JWT由网关验签及路由授权，服务校验对象及撤销状态；权限码与会话策略见common的x-auth-policy。SEC-001及完整认证契约属暂缓D-07。
   schemas:
     Overview:
       type: object
@@ -359,7 +384,7 @@ components:
       required:
       - state
       - snapshot
-      description: 未生成时snapshot=null；刷新中/失败可携上一份可用快照，并保留旧meta。state=ready时snapshot必有值，合法零数据用no_data，与未生成区分。字段映射待D-06。
+      description: 未生成时snapshot=null；刷新中/失败可携上一份可用快照，并保留旧meta。state=ready时snapshot必有值，合法零数据用no_data，与未生成区分。D-06已采用此映射；旧快照保留实际时点，no_data与缺快照分开。
       allOf:
       - if:
           properties:
@@ -411,15 +436,29 @@ components:
                   - name
                   - rank
                   - outputCount
+                maxItems: 100
+              page:
+                type: integer
+                minimum: 1
+              size:
+                type: integer
+                minimum: 1
+                maximum: 100
+              total:
+                type: integer
+                minimum: 0
             required:
             - meta
             - dataStatus
             - result
+            - page
+            - size
+            - total
           - type: 'null'
       required:
       - state
       - snapshot
-      description: 未生成时snapshot=null；刷新中/失败可携上一份可用快照，并保留旧meta。state=ready时snapshot必有值，合法零数据用no_data，与未生成区分。字段映射待D-06。
+      description: 未生成时snapshot=null；刷新中/失败可携上一份可用快照，并保留旧meta。state=ready时snapshot必有值，合法零数据用no_data，与未生成区分。D-06已采用此映射；旧快照保留实际时点，no_data与缺快照分开。
       allOf:
       - if:
           properties:
@@ -471,6 +510,7 @@ components:
                       - id
                       - name
                       - degreeCentrality
+                    maxItems: 500
                   edges:
                     type: array
                     items:
@@ -485,9 +525,15 @@ components:
                       - source
                       - target
                       - sharedOutputCount
+                    maxItems: 5000
+                  calculationNodeCount:
+                    type: integer
+                    minimum: 0
+                    description: 同一快照完整筛选图的节点数；中心度分母依据此图，范围见snapshot.meta.scope。
                 required:
                 - nodes
                 - edges
+                - calculationNodeCount
             required:
             - meta
             - dataStatus
@@ -496,7 +542,7 @@ components:
       required:
       - state
       - snapshot
-      description: 未生成时snapshot=null；刷新中/失败可携上一份可用快照，并保留旧meta。state=ready时snapshot必有值，合法零数据用no_data，与未生成区分。字段映射待D-06。
+      description: 未生成时snapshot=null；刷新中/失败可携上一份可用快照，并保留旧meta。state=ready时snapshot必有值，合法零数据用no_data，与未生成区分。D-06已采用此映射；旧快照保留实际时点，no_data与缺快照分开。
       allOf:
       - if:
           properties:
@@ -561,7 +607,7 @@ components:
       required:
       - state
       - snapshot
-      description: 未生成时snapshot=null；刷新中/失败可携上一份可用快照，并保留旧meta。state=ready时snapshot必有值，合法零数据用no_data，与未生成区分。字段映射待D-06。
+      description: 未生成时snapshot=null；刷新中/失败可携上一份可用快照，并保留旧meta。state=ready时snapshot必有值，合法零数据用no_data，与未生成区分。D-06已采用此映射；旧快照保留实际时点，no_data与缺快照分开。
       allOf:
       - if:
           properties:

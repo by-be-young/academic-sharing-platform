@@ -1,15 +1,16 @@
 openapi: 3.1.0
 info:
   title: SCHOLARIS 学者门户与认领接口（设计草案）
-  version: 0.1.0-draft
-  description: TODO:待接口负责人与前后端人工评审。字段、枚举映射与示例均为候选传输设计；未实现、未发布。业务依据：SPEC-PORT-001 v0.6；材料传输待D-04，权限映射待SEC规范。
-x-review-status: TODO:待人工评审
+  version: 0.2.0-draft
+  description: 2026-11-14本会话用户采用D-01～D-06、暂缓D-07；接口负责人确认、整稿及非作者复核TODO:待进行；未实现、未发布。 业务依据见接口说明书与相关SPEC；本版本只同步已采纳的具体条目，不补全D-07。
+x-review-status: 2026-11-14本会话用户采用D-01～D-06、暂缓D-07；接口负责人确认、整稿及非作者复核TODO:待进行；未实现、未发布。
 paths:
   /api/v1/scholars/{id}:
     get:
       operationId: getScholarPortal
       summary: 查询学者门户
-      description: 聚合档案与四类成果计数；成果列表另行分页。按对象整体可见性过滤，未认领必须有unclaimed标识。聚合跨服务数据经契约取得；数据供给边界见D-06。
+      description:
+        门户基础信息不存在404、不可用503。基础成功允许researchFields/outputCounts局部成功，panelStatus逐板块表达ready/stale/unavailable及实际dataAsOf；不可用值null，不能假装空列表/零；旧缓存遇可见性或撤权变化立即失效。聚合仅经发布契约或自有读模型。
       security: []
       responses:
         '200':
@@ -57,7 +58,7 @@ paths:
     get:
       operationId: listScholarOutputs
       summary: 分页查询学者成果
-      description: 分页默认20、上限100为候选传输约定，待D-02确认。
+      description: 分页默认20、上限100超限截断，返回生效size；对象可见性逐次检查。
       security: []
       responses:
         '200':
@@ -120,7 +121,7 @@ paths:
       - name: size
         in: query
         required: false
-        description: 请求页大小；检索超过100时截断，响应size为生效值。
+        description: 默认20，上限100，超限截断并返回生效size；小于1或非整数400。
         schema:
           type: integer
           minimum: 1
@@ -129,7 +130,7 @@ paths:
     get:
       operationId: listScholarCoauthors
       summary: 查询学者合作者
-      description: 从统计数据供给契约取得，不能跨表查询。TODO:待D-06确定数量限制、快照元信息和分页后补齐，当前仅为候选结构。
+      description: 仅从发布统计契约或自有读模型取得，不跨表读取。当前数组结构缺固定快照/分页封装，TODO:待D-07后续完整契约补齐，不据此生成正式客户端。
       security: []
       responses:
         '200':
@@ -214,10 +215,10 @@ paths:
                   status: submitted
                   queueState: normal
                   missingConditions: []
-                  reviewReason: null
+                  reviewReason:
                   version: 1
                   submittedAt: '2026-11-12T02:00:00Z'
-                  reviewedAt: null
+                  reviewedAt:
           headers:
             X-Trace-Id:
               description: 与响应体traceId一致。
@@ -276,7 +277,7 @@ paths:
       - name: Idempotency-Key
         in: header
         required: true
-        description: 必填；按主体、操作和键绑定请求摘要。相同请求重放原结果，不同载荷同键409。TODO:待确认保存期限。
+        description: 主体+操作+键绑定规范化载荷摘要，与业务同事务持久化；完成后24小时；同载荷重放原HTTP状态/响应，异载荷40902，处理中40906及Retry-After；详见common的x-idempotency-policy。
         schema:
           type: string
           minLength: 1
@@ -290,12 +291,12 @@ paths:
               scholarId: scholar-example-1
               evidenceIds:
               - evidence-example-1
-              previousApplicationId: null
+              previousApplicationId:
   /api/v1/claims/mine:
     get:
       operationId: listMyClaims
       summary: 查询我的认领申请
-      description: 申请人来自可信认证上下文，不接受指定他人userId。分页默认20、上限100为候选。
+      description: 仅可信上下文中的申请人可查，不接受指定他人userId；分页默认20、上限100超限截断。
       security:
       - bearerAuth: []
       responses:
@@ -343,7 +344,7 @@ paths:
       - name: size
         in: query
         required: false
-        description: 请求页大小；检索超过100时截断，响应size为生效值。
+        description: 默认20，上限100，超限截断并返回生效size；小于1或非整数400。
         schema:
           type: integer
           minimum: 1
@@ -451,18 +452,17 @@ paths:
       - name: size
         in: query
         required: false
-        description: 请求页大小；检索超过100时截断，响应size为生效值。
+        description: 默认20，上限100，超限截断并返回生效size；小于1或非整数400。
         schema:
           type: integer
           minimum: 1
           default: 20
-      x-required-permission: 认领审核
+      x-required-permission: claim:review
   /api/v1/admin/claims/{id}/review:
     post:
       operationId: reviewClaim
       summary: 人工审核认领申请
-      description: 审核人由认证上下文取得；申请人不得自审；仅待审核可处理，version冲突或重复审核409。批准必须和资格绑定原子完成，绑定失败不得记approved；清晰/有效/一致三项核对通过后才可批准。
-        提交与审批授予时均检查账号最多一个有效门户资格；并发竞争不得绕过基数约束。
+      description: 审核人由认证上下文取得；申请人不得自审；仅待审核可处理，version冲突或重复审核409。批准必须和资格绑定原子完成，绑定失败不得记approved；清晰/有效/一致三项核对通过后才可批准。 提交与审批授予时均检查账号最多一个有效门户资格；并发竞争不得绕过基数约束。
       security:
       - bearerAuth: []
       responses:
@@ -529,12 +529,13 @@ paths:
                 consistent: true
               reason: 示例：三项人工材料核对完成
               version: 1
-      x-required-permission: 认领审核
+      x-required-permission: claim:review
   /api/v1/claim-evidence:
     post:
       operationId: uploadClaimEvidence
       summary: 上传认领证明材料
-      description: TODO:待D-04确认服务中转上传方案、5MB/20MB字节口径及隔离存储。上传本身不建立申请或授权。材料限PDF/JPG/PNG，服务校验实际内容；仅返回私有材料id，不返回公开OBS地址。
+      description:
+        服务中转私有上传，仅返回材料引用，不产生申请/授权或公开OBS地址。校验实际PDF/JPG/PNG和字节：单件<=5000000，绑定申请时关联总量<=20000000，超限41301、实际格式不支持41501。网关另留multipart封装开销。未绑定仅上传者可读，24小时清理；绑定规则见ClaimRequest。
       security:
       - bearerAuth: []
       responses:
@@ -644,12 +645,12 @@ paths:
         description: 目标资源标识；不假定UUID或数据库自增格式。
         schema:
           $ref: ./common.openapi.yaml#/components/schemas/Id
-      x-required-permission: 认领审核
+      x-required-permission: claim:review
   /api/v1/claim-evidence/{id}:
     get:
       operationId: readClaimEvidence
       summary: 受控读取认领证明材料
-      description: TODO:待D-04/SEC规范确认服务代理读取。仅材料所属申请人或有权审核该申请者可读；材料未绑定申请时仅上传者可读。每次做对象鉴权，禁止公开OBS地址。保留期沿用审核结束后90天；未绑定材料清理策略待确认。
+      description: 服务受控读取，每次对象鉴权；未绑定仅上传者可读；绑定后仅所属申请人或有权审核该申请者可读，不公开OBS地址。不能跨申请复用材料。审核决定事务时点起保留90天，未经审核超期从终结起90天；到期删本体及可恢复业务副本/缓存，备份须到期删除或可验证密钥失效；只留无正文审计元数据。
       security:
       - bearerAuth: []
       parameters:
@@ -701,7 +702,7 @@ components:
       type: http
       scheme: bearer
       bearerFormat: JWT
-      description: 网关验签与路由权限，下游做对象鉴权。x-required-permission为逻辑权限说明，非已批准scope字符串；映射待SEC规范。
+      description: JWT由网关验签及路由授权，服务校验对象及撤销状态；权限码与会话策略见common的x-auth-policy。SEC-001及完整认证契约属暂缓D-07。
   schemas:
     ClaimRequest:
       type: object
@@ -711,6 +712,7 @@ components:
         evidenceIds:
           type: array
           items: *id001
+          description: 仅绑定本人上传、未绑定其他申请的材料；最终列表总字节<=20000000并原子校验归属/总量。空材料按pending_conditions，不以422统一驳回。
         previousApplicationId:
           anyOf:
           - *id001
@@ -803,6 +805,7 @@ components:
       - checks
       - reason
       - version
+      description: 仅待审核且非自审；条件version冲突40901、已审结40903、账号已有其他有效资格40905；审核决定与资格绑定同事务，跨申请并发仍守账号资格唯一性。
     ClaimPage:
       type: object
       properties:
@@ -831,33 +834,136 @@ components:
         scholar:
           $ref: ./common.openapi.yaml#/components/schemas/ScholarCard
         researchFields:
-          type: array
-          items:
-            type: string
+          anyOf:
+          - &id003
+            type: array
+            items:
+              type: string
+          - type: 'null'
         outputCounts:
+          anyOf:
+          - &id004
+            type: object
+            properties:
+              paper:
+                type: integer
+                minimum: 0
+              patent:
+                type: integer
+                minimum: 0
+              project:
+                type: integer
+                minimum: 0
+              award:
+                type: integer
+                minimum: 0
+            required:
+            - paper
+            - patent
+            - project
+            - award
+          - type: 'null'
+        panelStatus:
           type: object
           properties:
-            paper:
-              type: integer
-              minimum: 0
-            patent:
-              type: integer
-              minimum: 0
-            project:
-              type: integer
-              minimum: 0
-            award:
-              type: integer
-              minimum: 0
+            researchFields:
+              type: object
+              properties:
+                state:
+                  type: string
+                  enum:
+                  - ready
+                  - stale
+                  - unavailable
+                dataAsOf:
+                  anyOf:
+                  - type: string
+                    format: date-time
+                  - type: 'null'
+              required:
+              - state
+              - dataAsOf
+              allOf:
+              - if:
+                  properties:
+                    state:
+                      enum:
+                      - ready
+                      - stale
+                then:
+                  properties:
+                    dataAsOf:
+                      type: string
+                      format: date-time
+            outputCounts:
+              type: object
+              properties:
+                state:
+                  type: string
+                  enum:
+                  - ready
+                  - stale
+                  - unavailable
+                dataAsOf:
+                  anyOf:
+                  - type: string
+                    format: date-time
+                  - type: 'null'
+              required:
+              - state
+              - dataAsOf
+              allOf:
+              - if:
+                  properties:
+                    state:
+                      enum:
+                      - ready
+                      - stale
+                then:
+                  properties:
+                    dataAsOf:
+                      type: string
+                      format: date-time
           required:
-          - paper
-          - patent
-          - project
-          - award
+          - researchFields
+          - outputCounts
       required:
       - scholar
       - researchFields
       - outputCounts
+      - panelStatus
+      description: 基础档案成功时逐板块报告局部结果；不可用对应null，stale保留旧值及旧时间。
+      allOf:
+      - if:
+          properties:
+            panelStatus:
+              properties:
+                researchFields:
+                  properties:
+                    state:
+                      const: unavailable
+        then:
+          properties:
+            researchFields:
+              type: 'null'
+        else:
+          properties:
+            researchFields: *id003
+      - if:
+          properties:
+            panelStatus:
+              properties:
+                outputCounts:
+                  properties:
+                    state:
+                      const: unavailable
+        then:
+          properties:
+            outputCounts:
+              type: 'null'
+        else:
+          properties:
+            outputCounts: *id004
     OutputPage:
       type: object
       properties:
@@ -900,6 +1006,7 @@ components:
         sizeBytes:
           type: integer
           minimum: 1
+          maximum: 5000000
       required:
       - id
       - mediaType

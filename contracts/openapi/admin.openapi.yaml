@@ -1,16 +1,16 @@
 openapi: 3.1.0
 info:
   title: SCHOLARIS 采集任务管理接口（设计草案）
-  version: 0.1.0-draft
-  description: TODO:待接口负责人与前后端人工评审。字段、枚举映射与示例均为候选传输设计；未实现、未发布。业务依据：SPEC-COLL-001 v0.3、SPEC-COLL-002 v0.3；增量窗口语义待ETL-003。
-x-review-status: TODO:待人工评审
+  version: 0.2.0-draft
+  description: 2026-11-14本会话用户采用D-01～D-06、暂缓D-07；接口负责人确认、整稿及非作者复核TODO:待进行；未实现、未发布。 业务依据见接口说明书与相关SPEC；本版本只同步已采纳的具体条目，不补全D-07。
+x-review-status: 2026-11-14本会话用户采用D-01～D-06、暂缓D-07；接口负责人确认、整稿及非作者复核TODO:待进行；未实现、未发布。
 paths:
   /api/v1/admin/collection/tasks:
     post:
       operationId: createCollectionTask
       summary: 异步创建采集任务
-      description: 先核准数据源，再持久化任务与可靠投递依据，返回Location/statusUrl。只接收注册源标识，不接收任意抓取URL或降低限速参数。准入缺项40001，源不存在40401，源不可达50201。MQ故障按COLL-002
-        fail-fast，不能返回202冒充已调度。任务元数据所有方与Outbox投递边界待D-05确认。
+      description:
+        admin唯一持有对外权威状态及控制记录，collector持有自有执行/分片日志。先核准注册源及配置版本，已知MQ不可用在受理前返回50301、不产生可调度有效任务；任务+Outbox+幂等受理记录同事务持久化后返回202及Location/statusUrl，之后投递故障可靠重试。准入缺项40001、源不存在40401、不可达50201；不允许任意抓取URL或降低限速。
       security:
       - bearerAuth: []
       responses:
@@ -42,9 +42,9 @@ paths:
                 data:
                   id: task-example-1
                   status: PENDING
-                  resultStatus: null
+                  resultStatus:
                   processed: 0
-                  total: null
+                  total:
                   fetched: 0
                   failed: 0
                   progressUpdatedAt: '2026-11-12T02:00:00Z'
@@ -54,6 +54,8 @@ paths:
                   failureReasons: []
                   version: 1
                   statusUrl: /api/v1/admin/collection/tasks/task-example-1
+                  attempt: 1
+                  operation:
           headers:
             X-Trace-Id:
               description: 与响应体traceId一致。
@@ -65,7 +67,7 @@ paths:
                 type: string
                 format: uri-reference
             Retry-After:
-              description: 建议查询间隔（秒），具体值由服务配置；TODO:待确认轮询策略。
+              description: 建议查询间隔秒数；初始5秒，无变化逐步退避至30秒，终态停止，页面隐藏暂停或降频。
               schema:
                 type: string
                 pattern: ^[0-9]+$
@@ -93,7 +95,7 @@ paths:
       - name: Idempotency-Key
         in: header
         required: true
-        description: 必填；按主体、操作和键绑定请求摘要。相同请求重放原结果，不同载荷同键409。TODO:待确认保存期限。
+        description: 主体+操作+键绑定规范化载荷摘要，与业务同事务持久化；完成后24小时；同载荷重放原HTTP状态/响应，异载荷40902，处理中40906及Retry-After；详见common的x-idempotency-policy。
         schema:
           type: string
           minLength: 1
@@ -106,13 +108,13 @@ paths:
             example:
               sourceId: source-example-1
               mode: full
-              windowStart: null
-              windowEnd: null
-      x-required-permission: 采集管理
+              windowStart:
+              windowEnd:
+      x-required-permission: collection:manage
     get:
       operationId: listCollectionTasks
       summary: 分页查询采集任务
-      description: 分页默认20、上限100为候选。
+      description: 默认20、最多100，超限截断并返回生效size。
       security:
       - bearerAuth: []
       responses:
@@ -175,12 +177,12 @@ paths:
       - name: size
         in: query
         required: false
-        description: 请求页大小；检索超过100时截断，响应size为生效值。
+        description: 默认20，上限100，超限截断并返回生效size；小于1或非整数400。
         schema:
           type: integer
           minimum: 1
           default: 20
-      x-required-permission: 采集管理
+      x-required-permission: collection:manage
   /api/v1/admin/collection/tasks/{id}:
     get:
       operationId: getCollectionTask
@@ -215,6 +217,11 @@ paths:
               description: 与响应体traceId一致。
               schema:
                 type: string
+            Retry-After:
+              description: 非终态建议查询间隔秒数，初始5、最多30；终态停止。
+              schema:
+                type: string
+                pattern: ^[0-9]+$
         '401':
           $ref: ./common.openapi.yaml#/components/responses/Error401
         '403':
@@ -232,12 +239,13 @@ paths:
         description: 目标资源标识；不假定UUID或数据库自增格式。
         schema:
           $ref: ./common.openapi.yaml#/components/schemas/Id
-      x-required-permission: 采集管理
+      x-required-permission: collection:manage
   /api/v1/admin/collection/tasks/{id}/actions:
     post:
       operationId: actOnCollectionTask
       summary: 停止或人工重开采集任务
-      description: stop仅PENDING/RUNNING/RETRYING；reopen仅FAILED→PENDING，保持分片幂等依据。自动重试由调度器负责。响应是接受动作时实际状态，不提前显示STOPPED；工作进程确认停止后查询可见。动作命名、版本与重复提交处理待D-03/D-05。
+      description:
+        stop仅PENDING/RUNNING/RETRYING；reopen仅FAILED到PENDING，动作体version条件更新。必填幂等键，绑定主体/动作/对象/版本；同键同载荷重放202、异载荷40902、处理中40906+Retry-After；换键非法迁移40904。可靠受理后202；停止在途用独立operation表达，worker确认才置STOPPED。重开递增attempt，拒绝旧尝试/乱序回执；分片键仍taskId+shardId。
       security:
       - bearerAuth: []
       responses:
@@ -273,7 +281,7 @@ paths:
                 type: string
                 format: uri-reference
             Retry-After:
-              description: 建议查询间隔（秒），具体值由服务配置；TODO:待确认轮询策略。
+              description: 建议查询间隔秒数；初始5秒，无变化逐步退避至30秒，终态停止，页面隐藏暂停或降频。
               schema:
                 type: string
                 pattern: ^[0-9]+$
@@ -300,6 +308,13 @@ paths:
         description: 目标资源标识；不假定UUID或数据库自增格式。
         schema:
           $ref: ./common.openapi.yaml#/components/schemas/Id
+      - name: Idempotency-Key
+        in: header
+        required: true
+        description: 主体+操作+键绑定规范化载荷摘要，与业务同事务持久化；完成后24小时；同载荷重放原HTTP状态/响应，异载荷40902，处理中40906及Retry-After；详见common的x-idempotency-policy。
+        schema:
+          type: string
+          minLength: 1
       requestBody:
         required: true
         content:
@@ -310,14 +325,14 @@ paths:
               action: stop
               version: 1
               reason: 示例：人工停止
-      x-required-permission: 采集管理
+      x-required-permission: collection:manage
 components:
   securitySchemes:
     bearerAuth:
       type: http
       scheme: bearer
       bearerFormat: JWT
-      description: 网关验签与路由权限，下游做对象鉴权。x-required-permission为逻辑权限说明，非已批准scope字符串；映射待SEC规范。
+      description: JWT由网关验签及路由授权，服务校验对象及撤销状态；权限码与会话策略见common的x-auth-policy。SEC-001及完整认证契约属暂缓D-07。
   schemas:
     CollectionTask:
       type: object
@@ -381,6 +396,30 @@ components:
         statusUrl:
           type: string
           format: uri-reference
+        attempt:
+          type: integer
+          minimum: 1
+          description: 执行尝试标识；重开后递增，用于隔离旧回执，不改变taskId+shardId分片幂等。
+        operation:
+          anyOf:
+          - type: object
+            properties:
+              action:
+                type: string
+                enum:
+                - stop
+                - reopen
+              state:
+                type: string
+                enum:
+                - accepted
+                - processing
+                - completed
+            required:
+            - action
+            - state
+          - type: 'null'
+          description: 独立动作进度；无动作时null，accepted/processing不等于已停止。
       required:
       - id
       - status
@@ -394,6 +433,9 @@ components:
       - failureReasons
       - version
       - statusUrl
+      - attempt
+      - operation
+      description: admin权威状态：RUNNING遇可重试错误直接RETRYING，再调度RUNNING；不可重试或耗尽才FAILED。回执必须验证taskId、attempt和顺序；FAILED只人工重开PENDING。
     CollectionTaskRequest:
       type: object
       properties:

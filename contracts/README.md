@@ -19,7 +19,7 @@
 ## 计划清单
 
 已实现的非业务连通性探针见 [core.openapi.yaml](./openapi/core.openapi.yaml)，仅确认 HTTP 服务可达。
-本轮已建立24个核心业务HTTP操作及共享模型的设计草案，见[草案目录](./接口设计草案目录.md)与[接口设计说明书](../docs/05-构件设计/api/接口设计说明书.md)。全部新增契约为`0.1.0-draft`，TODO:待接口负责人与前后端人工评审；仅用于设计，不作为已发布客户端/实现依据。业务行为未因草案而变更；具体技术待决项见说明书D-01～D-07。
+本轮已建立24个核心业务HTTP操作及共享模型的设计草案，见[草案目录](./接口设计草案目录.md)与[接口设计说明书](../docs/05-构件设计/api/接口设计说明书.md)。六份草案已升为`0.2.0-draft`：2026-11-14用户采用D-01～D-06、暂缓D-07，相关SPEC及架构已同步。接口负责人确认、整稿及非作者复核TODO:待进行；未发布客户端/实现，完整一期仍不齐。具体决定见说明书§9。
 
 | 契约文件 | 对应服务 | 状态 |
 | --- | --- | --- |
@@ -27,7 +27,7 @@
 | [scholar.openapi.yaml](./openapi/scholar.openapi.yaml) | scholar-service | 核心11操作设计草案，含私有材料；TODO:待评审 |
 | [output.openapi.yaml](./openapi/output.openapi.yaml) | output-service | 详情/纠错2操作设计草案，完整维护待补；TODO:待评审 |
 | [search.openapi.yaml](./openapi/search.openapi.yaml) | search-service | 检索/联想3操作设计草案；TODO:待评审 |
-| [stats.openapi.yaml](./openapi/stats.openapi.yaml) | stats-service | 基础统计4操作设计草案，图/榜单边界待补；TODO:待评审 |
+| [stats.openapi.yaml](./openapi/stats.openapi.yaml) | stats-service | 基础统计4操作设计草案，图/榜单边界已按D-06同步；TODO:待评审 |
 | [admin.openapi.yaml](./openapi/admin.openapi.yaml) | admin-service | 采集任务4操作设计草案；TODO:待评审 |
 | [common.openapi.yaml](./openapi/common.openapi.yaml) | 共享模型 | JSON Schema及错误响应草案，无业务路径；TODO:待评审 |
 | `events/collection.task.asyncapi.yaml` | collector ↔ admin | 待编写 |
@@ -37,3 +37,8 @@
 ## 草案静态检查
 
 在仓库根执行`python scripts/check-api-drafts.py`，需要PyYAML与jsonschema。检查本地引用、operationId、路径参数、Schema、已有示例及默认值；**不等同完整OpenAPI 3.1验证或真实接口测试**。本轮未生成聚合文件、客户端或服务端桩；正式发布前补齐全量验证与生成验证。
+另执行`python scripts/check-api-decisions.py`检查已采纳规则的60项Schema/必填头正反边界；该检查同样不代替业务运行验收。
+
+## 2026-11-14 修订记录
+
+雷俊杰（编制人，Codex辅助）按本会话用户决定同步契约与索引；确认人实名TODO:待确认；整稿及非作者复核TODO:待进行。
