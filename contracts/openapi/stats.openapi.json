@@ -1,0 +1,762 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "SCHOLARIS B组 stats接口草案",
+    "version": "0.1.0",
+    "description": "TODO:待邹恒洲与王立斌审核。字段和路径为B组技术草案，未实现。原共同基线91e066e；2026-11-13补读综合架构c0648d3，非分组准备稿fa4233a仅为候选来源。尚未覆盖完整认证、材料、治理、维护及创新接口。"
+  },
+  "servers": [
+    {
+      "url": "/api/v1"
+    }
+  ],
+  "paths": {
+    "/stats/overview": {
+      "get": {
+        "operationId": "getOverview",
+        "summary": "统计总览",
+        "description": "返回快照范围、口径版本、数据时间、刷新状态；缺失结果为null，不以0伪装。失败可携带旧快照但必须stale。机构归属按成果署名单位，不按学者当前机构；同成果同机构去重；同分同名次。网络/预测扩展见TODO-C07。 统计事实由所有方发布快照/Outbox增量供给，自有视图查询；eventId处理重复，对象版本防旧事件覆盖，两者不等于HTTP幂等键。删除/合并变化须传播，不因旧事件重放复活数据。",
+        "tags": [
+          "stats"
+        ],
+        "security": [],
+        "x-permission": "public",
+        "x-spec": "SPEC-STAT-001 §2.2R1～R7",
+        "parameters": [
+          {
+            "name": "field",
+            "in": "query",
+            "required": false,
+            "description": "领域代码",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "institutionId",
+            "in": "query",
+            "required": false,
+            "description": "机构标识",
+            "schema": {
+              "type": "string",
+              "description": "业务标识使用不透明字符串；不暴露数据库自增实现。TODO:与数据库设计映射。",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "yearFrom",
+            "in": "query",
+            "required": false,
+            "description": "自然年起点，不能大于yearTo",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "yearTo",
+            "in": "query",
+            "required": false,
+            "description": "自然年终点",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统计总览；详见操作说明",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/OverviewResponse"
+                },
+                "example": {
+                  "code": 0,
+                  "message": "ok",
+                  "data": {
+                    "meta": {
+                      "state": "not_generated",
+                      "snapshotId": null,
+                      "scope": {
+                        "field": null,
+                        "institutionId": null,
+                        "yearFrom": null,
+                        "yearTo": null
+                      },
+                      "definitionVersion": null,
+                      "dataAsOf": null,
+                      "lastAttemptAt": null,
+                      "stale": false
+                    },
+                    "result": null
+                  },
+                  "traceId": "example-trace"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "参数不合法",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/Error"
+                },
+                "example": {
+                  "code": 40001,
+                  "message": "参数不合法",
+                  "details": [],
+                  "traceId": "example-trace"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在或不可见",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/Error"
+                },
+                "example": {
+                  "code": 40401,
+                  "message": "资源不存在或不可见",
+                  "details": [],
+                  "traceId": "example-trace"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "请求限流",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/Error"
+                },
+                "example": {
+                  "code": 42901,
+                  "message": "请求限流",
+                  "details": [],
+                  "traceId": "example-trace"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "内部错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/Error"
+                },
+                "example": {
+                  "code": 50001,
+                  "message": "内部错误",
+                  "details": [],
+                  "traceId": "example-trace"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "依赖服务暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/Error"
+                },
+                "example": {
+                  "code": 50301,
+                  "message": "依赖服务暂不可用",
+                  "details": [],
+                  "traceId": "example-trace"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/stats/rankings": {
+      "get": {
+        "operationId": "getRankings",
+        "summary": "成果数量排行榜",
+        "description": "返回快照范围、口径版本、数据时间、刷新状态；缺失结果为null，不以0伪装。失败可携带旧快照但必须stale。机构归属按成果署名单位，不按学者当前机构；同成果同机构去重；同分同名次。网络/预测扩展见TODO-C07。 统计事实由所有方发布快照/Outbox增量供给，自有视图查询；eventId处理重复，对象版本防旧事件覆盖，两者不等于HTTP幂等键。删除/合并变化须传播，不因旧事件重放复活数据。",
+        "tags": [
+          "stats"
+        ],
+        "security": [],
+        "x-permission": "public",
+        "x-spec": "SPEC-STAT-001 §2.2R1～R7",
+        "parameters": [
+          {
+            "name": "field",
+            "in": "query",
+            "required": false,
+            "description": "领域代码",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "institutionId",
+            "in": "query",
+            "required": false,
+            "description": "机构标识",
+            "schema": {
+              "type": "string",
+              "description": "业务标识使用不透明字符串；不暴露数据库自增实现。TODO:与数据库设计映射。",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "yearFrom",
+            "in": "query",
+            "required": false,
+            "description": "自然年起点，不能大于yearTo",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "yearTo",
+            "in": "query",
+            "required": false,
+            "description": "自然年终点",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "dimension",
+            "in": "query",
+            "required": true,
+            "description": "排行维度",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "institution",
+                "scholar",
+                "field"
+              ]
+            }
+          },
+          {
+            "name": "metric",
+            "in": "query",
+            "required": false,
+            "description": "首版成果数量；影响力等其他已纳入指标见TODO-C07",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "output_count"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "页码，从1开始；与cursor互斥；两者均省略取第1页。",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "description": "实际页大小最大100，超过100截断。",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "成果数量排行榜；详见操作说明",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/RankingsResponse"
+                },
+                "example": {
+                  "code": 0,
+                  "message": "ok",
+                  "data": {
+                    "meta": {
+                      "state": "not_generated",
+                      "snapshotId": null,
+                      "scope": {
+                        "field": null,
+                        "institutionId": null,
+                        "yearFrom": null,
+                        "yearTo": null
+                      },
+                      "definitionVersion": null,
+                      "dataAsOf": null,
+                      "lastAttemptAt": null,
+                      "stale": false
+                    },
+                    "result": null
+                  },
+                  "traceId": "example-trace"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "参数不合法",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/Error"
+                },
+                "example": {
+                  "code": 40001,
+                  "message": "参数不合法",
+                  "details": [],
+                  "traceId": "example-trace"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在或不可见",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/Error"
+                },
+                "example": {
+                  "code": 40401,
+                  "message": "资源不存在或不可见",
+                  "details": [],
+                  "traceId": "example-trace"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "请求限流",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/Error"
+                },
+                "example": {
+                  "code": 42901,
+                  "message": "请求限流",
+                  "details": [],
+                  "traceId": "example-trace"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "内部错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/Error"
+                },
+                "example": {
+                  "code": 50001,
+                  "message": "内部错误",
+                  "details": [],
+                  "traceId": "example-trace"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "依赖服务暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/Error"
+                },
+                "example": {
+                  "code": 50301,
+                  "message": "依赖服务暂不可用",
+                  "details": [],
+                  "traceId": "example-trace"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/stats/network/{scholarId}": {
+      "get": {
+        "operationId": "getNetwork",
+        "summary": "学者合作网络",
+        "description": "返回快照范围、口径版本、数据时间、刷新状态；缺失结果为null，不以0伪装。失败可携带旧快照但必须stale。机构归属按成果署名单位，不按学者当前机构；同成果同机构去重；同分同名次。网络/预测扩展见TODO-C07。 统计事实由所有方发布快照/Outbox增量供给，自有视图查询；eventId处理重复，对象版本防旧事件覆盖，两者不等于HTTP幂等键。删除/合并变化须传播，不因旧事件重放复活数据。",
+        "tags": [
+          "stats"
+        ],
+        "security": [],
+        "x-permission": "public",
+        "x-spec": "SPEC-STAT-001 §2.2R1～R7",
+        "parameters": [
+          {
+            "name": "field",
+            "in": "query",
+            "required": false,
+            "description": "领域代码",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "institutionId",
+            "in": "query",
+            "required": false,
+            "description": "机构标识",
+            "schema": {
+              "type": "string",
+              "description": "业务标识使用不透明字符串；不暴露数据库自增实现。TODO:与数据库设计映射。",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "yearFrom",
+            "in": "query",
+            "required": false,
+            "description": "自然年起点，不能大于yearTo",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "yearTo",
+            "in": "query",
+            "required": false,
+            "description": "自然年终点",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "scholarId",
+            "in": "path",
+            "required": true,
+            "description": "业务标识",
+            "schema": {
+              "type": "string",
+              "description": "业务标识使用不透明字符串；不暴露数据库自增实现。TODO:与数据库设计映射。",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "学者合作网络；详见操作说明",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/NetworkResponse"
+                },
+                "example": {
+                  "code": 0,
+                  "message": "ok",
+                  "data": {
+                    "meta": {
+                      "state": "not_generated",
+                      "snapshotId": null,
+                      "scope": {
+                        "field": null,
+                        "institutionId": null,
+                        "yearFrom": null,
+                        "yearTo": null
+                      },
+                      "definitionVersion": null,
+                      "dataAsOf": null,
+                      "lastAttemptAt": null,
+                      "stale": false
+                    },
+                    "result": null
+                  },
+                  "traceId": "example-trace"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "参数不合法",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/Error"
+                },
+                "example": {
+                  "code": 40001,
+                  "message": "参数不合法",
+                  "details": [],
+                  "traceId": "example-trace"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在或不可见",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/Error"
+                },
+                "example": {
+                  "code": 40401,
+                  "message": "资源不存在或不可见",
+                  "details": [],
+                  "traceId": "example-trace"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "请求限流",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/Error"
+                },
+                "example": {
+                  "code": 42901,
+                  "message": "请求限流",
+                  "details": [],
+                  "traceId": "example-trace"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "内部错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/Error"
+                },
+                "example": {
+                  "code": 50001,
+                  "message": "内部错误",
+                  "details": [],
+                  "traceId": "example-trace"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "依赖服务暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/Error"
+                },
+                "example": {
+                  "code": 50301,
+                  "message": "依赖服务暂不可用",
+                  "details": [],
+                  "traceId": "example-trace"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/stats/trends": {
+      "get": {
+        "operationId": "getTrends",
+        "summary": "领域热点历史趋势",
+        "description": "返回快照范围、口径版本、数据时间、刷新状态；缺失结果为null，不以0伪装。失败可携带旧快照但必须stale。机构归属按成果署名单位，不按学者当前机构；同成果同机构去重；同分同名次。网络/预测扩展见TODO-C07。 统计事实由所有方发布快照/Outbox增量供给，自有视图查询；eventId处理重复，对象版本防旧事件覆盖，两者不等于HTTP幂等键。删除/合并变化须传播，不因旧事件重放复活数据。",
+        "tags": [
+          "stats"
+        ],
+        "security": [],
+        "x-permission": "public",
+        "x-spec": "SPEC-STAT-001 §2.2R1～R7",
+        "parameters": [
+          {
+            "name": "field",
+            "in": "query",
+            "required": false,
+            "description": "领域代码",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "institutionId",
+            "in": "query",
+            "required": false,
+            "description": "机构标识",
+            "schema": {
+              "type": "string",
+              "description": "业务标识使用不透明字符串；不暴露数据库自增实现。TODO:与数据库设计映射。",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "yearFrom",
+            "in": "query",
+            "required": false,
+            "description": "自然年起点，不能大于yearTo",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "name": "yearTo",
+            "in": "query",
+            "required": false,
+            "description": "自然年终点",
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "领域热点历史趋势；详见操作说明",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/TrendsResponse"
+                },
+                "example": {
+                  "code": 0,
+                  "message": "ok",
+                  "data": {
+                    "meta": {
+                      "state": "not_generated",
+                      "snapshotId": null,
+                      "scope": {
+                        "field": null,
+                        "institutionId": null,
+                        "yearFrom": null,
+                        "yearTo": null
+                      },
+                      "definitionVersion": null,
+                      "dataAsOf": null,
+                      "lastAttemptAt": null,
+                      "stale": false
+                    },
+                    "result": null
+                  },
+                  "traceId": "example-trace"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "参数不合法",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/Error"
+                },
+                "example": {
+                  "code": 40001,
+                  "message": "参数不合法",
+                  "details": [],
+                  "traceId": "example-trace"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在或不可见",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/Error"
+                },
+                "example": {
+                  "code": 40401,
+                  "message": "资源不存在或不可见",
+                  "details": [],
+                  "traceId": "example-trace"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "请求限流",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/Error"
+                },
+                "example": {
+                  "code": 42901,
+                  "message": "请求限流",
+                  "details": [],
+                  "traceId": "example-trace"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "内部错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/Error"
+                },
+                "example": {
+                  "code": 50001,
+                  "message": "内部错误",
+                  "details": [],
+                  "traceId": "example-trace"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "依赖服务暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/Error"
+                },
+                "example": {
+                  "code": 50301,
+                  "message": "依赖服务暂不可用",
+                  "details": [],
+                  "traceId": "example-trace"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "x-source-commits": {
+    "integratedArchitecture": "c0648d37102860373fda62739904c6b7524fbcfa",
+    "candidateReference": "fa4233ae7c9dc262b1205981750377aafa115464"
+  }
+}

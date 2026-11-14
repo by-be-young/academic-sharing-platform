@@ -32,3 +32,21 @@
 | `events/collection.task.asyncapi.yaml` | collector ↔ admin | 待编写 |
 | `events/output.ingested.asyncapi.yaml` | etl → search/stats/scholar | 待编写 |
 | `events/claim.asyncapi.yaml` | scholar ↔ admin/output | 待编写 |
+
+## B组接口设计草案（2026-11-12）
+
+当前个人分支新增五个服务的核心HTTP契约，尚待审核与协作对齐。上方“计划清单”的YAML文件仍为规划名称；本轮采用课程允许的JSON格式，以下是实际草案入口，不并存同义YAML。旧ping探针保持原样，不纳入业务聚合。
+
+| 服务 | 契约 | 状态 |
+| --- | --- | --- |
+| 检索 | [search.openapi.json](./openapi/search.openapi.json) | 核心草案，3项操作 |
+| 门户与认领 | [scholar.openapi.json](./openapi/scholar.openapi.json) | 核心草案，9项操作；含门户分页、审核详情 |
+| 成果 | [output.openapi.json](./openapi/output.openapi.json) | 详情与纠错受理草案，2项操作；类型扩展待补 |
+| 采集管理 | [admin.openapi.json](./openapi/admin.openapi.json) | 核心草案，5项操作 |
+| 统计 | [stats.openapi.json](./openapi/stats.openapi.json) | 基础查询草案，4项操作；创新与部分指标待补 |
+| 共享DTO | [api-common.schema.json](./schemas/api-common.schema.json) | 唯一字段来源，技术映射待审核 |
+| 聚合导入 | [bundle.openapi.json](./openapi/bundle.openapi.json) | 生成文件，勿手改；Swagger导入待验证 |
+
+说明与缺口见[B组接口设计说明书](../docs/05-构件设计/api/B组-接口设计说明书.md)。受保护接口的逻辑权限须在服务端执行，OpenAPI声明不代表鉴权已实现。认证、材料上传、门户维护、治理、创新扩展和内部事件仍需接续。
+
+构建：`node scripts/build-api-bundle.mjs`；一致性检查：`node scripts/build-api-bundle.mjs --check`；有限静态检查：`node scripts/check-api-draft.mjs --self-test`。不宣称已有完整标准校验或业务验收。
