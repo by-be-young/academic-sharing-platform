@@ -7,8 +7,8 @@
 
 | 材料 | 入口 | 状态 |
 | --- | --- | --- |
-| UI 设计说明书 | [Markdown](UI设计说明书.md)、[LaTeX](UI设计说明书.tex)、[PDF](UI设计说明书.pdf) | v1.2，技术稿完成；TODO:待人工审核 |
-| 视觉规范 | [视觉规范](视觉规范.md) | v2.1，仅描述项目设计语言 |
+| UI 设计说明书 | [Markdown](UI设计说明书.md)、[LaTeX](UI设计说明书.tex)、[PDF](UI设计说明书.pdf) | v1.3，技术稿完成；尚未人工审核 |
+| 视觉规范 | [视觉规范](视觉规范.md) | v2.2，仅描述项目设计语言 |
 | 设计令牌 | [tokens.css](../../../apps/packages/ui-tokens/tokens.css) | 唯一取值来源 |
 | 六类线框与三张架构/流程图 | [可编辑 SVG 与 PNG](figures/design/) | 9 份，源文件保留 |
 | 完整交互原型 | [Vue 工程说明](../../../apps/web/README.md) | 16 个具名页面，无业务占位页 |
@@ -26,7 +26,7 @@
 
 npm run check:ui 与 node tools/ui/render-design.cjs 的环境要求见 [tools/ui](../../../tools/ui/README.md)。
 文档排版由 python tools/ui/build-report.py 从 Markdown 和课程模板重建；在本目录用 XeLaTeX 编译两遍，临时文件放 build/ui/latex。
-离线浏览为截图与组件参考，完整业务交互仍需启动 Vue 工程；原型工具形式的教师认可 TODO:待确认。
+离线浏览为截图与组件参考，完整业务交互仍需启动 Vue 工程；原型工具形式的教师认可 未登记。
 
 ## 范围边界
 
