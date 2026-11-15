@@ -2,6 +2,7 @@
 import { ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { useTheme } from '@/composables/useTheme'
+import ActionButton from '@/components/ActionButton.vue'
 import logoUrl from '@/assets/brand/logo.png'
 const route = useRoute()
 const { theme, toggleTheme } = useTheme()
@@ -40,7 +41,7 @@ watch(
         <div class="wrap header-inner">
             <RouterLink class="brand" to="/" aria-label="格物志 SCHOLARIS 首页"
                 ><img :src="logoUrl" alt="" width="36" height="36" /><span
-                    ><strong>格物志<span class="brand-divider">/</span></strong
+                    ><strong>格物志</strong
                     ><small>SCHOLARIS</small></span
                 ></RouterLink
             >
@@ -56,11 +57,10 @@ watch(
                     :to="item.to"
                     :class="{ 'is-active': active(item.to) }"
                     :aria-current="active(item.to) ? 'page' : undefined"
-                    ><span>{{ item.label }}</span
-                    ><small>{{ item.en }}</small></RouterLink
+                    ><small>{{ item.en }}</small><span>{{ item.label }}</span></RouterLink
                 >
             </nav>
-            <div class="header-tools">
+            <div class="header-tools"><ActionButton class="header-login" text="登录" to="/login" size="xs" :rail="false" />
                 <button
                     class="icon-button theme-button"
                     type="button"

@@ -12,83 +12,17 @@ function search(): void {
 </script>
 <template>
     <div class="home wrap">
-        <div class="index-strip">
-            <span>OPEN KNOWLEDGE. CONNECTED.</span><span class="mono">VOL. 01 / 学术档案</span>
-        </div>
-        <section class="home-hero">
-            <div class="hero-copy">
-                <div class="eyebrow">
-                    <span class="signal-mark" />学术成果分享平台 <span class="mono">EST. 2026</span>
-                </div>
-                <h1>让每一次探索，<br />都有迹可循<span class="title-dot">.</span></h1>
-                <p>从一篇论文，到一片知识网络。<br />发现学术成果，连接研究者，整理属于你的学术足迹。</p>
-                <form class="hero-search" @submit.prevent="search">
-                    <label class="sr-only" for="home-query">检索学术成果</label
-                    ><span class="search-symbol" aria-hidden="true">⌕</span>
-                    <input
-                        id="home-query"
-                        v-model="query"
-                        type="search"
-                        placeholder="输入标题、作者或研究关键词"
-                    />
-                    <ActionButton text="检索" variant="signal" size="sm" :rail="false" type="submit" />
-                </form>
-                <div class="hot-queries">
-                    <span>探索方向</span
-                    ><RouterLink
-                        v-for="word in ['知识图谱', '复杂网络', '材料计算']"
-                        :key="word"
-                        :to="{ path: '/search', query: { q: word } }"
-                        >{{ word }} ↗</RouterLink
-                    >
-                </div>
-                <div class="hero-bottom">
-                    <span class="mono">01 — DISCOVER / CONNECT / ARCHIVE</span><span>向下探索 ↓</span>
-                </div>
-            </div>
-            <div class="archive-visual" aria-label="知识关联装饰示意">
-                <div class="visual-top"><span>RESEARCH ATLAS</span><span class="mono">FIG. 001</span></div>
-                <svg class="atlas" viewBox="0 0 480 330" aria-hidden="true">
-                    <g class="atlas-grid">
-                        <path
-                            d="M0 55H480M0 110H480M0 165H480M0 220H480M0 275H480M80 0V330M160 0V330M240 0V330M320 0V330M400 0V330"
-                        />
-                    </g>
-                    <g class="atlas-links">
-                        <path
-                            d="M80 220L160 100L240 165L320 55L400 110L320 255L240 165L160 275L80 220L240 165L400 110M160 100L320 55M160 100L320 255M320 255L160 275M80 220L80 55L160 100M400 110L400 275L320 255"
-                        />
-                    </g>
-                    <g class="atlas-nodes">
-                        <rect x="74" y="214" width="12" height="12" />
-                        <rect x="154" y="94" width="12" height="12" />
-                        <rect x="314" y="49" width="12" height="12" />
-                        <rect x="394" y="104" width="12" height="12" />
-                        <rect x="314" y="249" width="12" height="12" />
-                        <rect x="154" y="269" width="12" height="12" />
-                        <rect x="76" y="51" width="8" height="8" />
-                        <rect x="396" y="271" width="8" height="8" />
-                    </g>
-                    <rect class="atlas-core" x="225" y="150" width="30" height="30" />
-                    <g class="atlas-cross">
-                        <path d="M209 145v-10h10M261 135h10v10M209 185v10h10M261 195h10v-10" />
-                    </g>
-                    <g class="atlas-labels">
-                        <text x="94" y="207">DISCOVERY</text>
-                        <text x="174" y="85">RESEARCH</text>
-                        <text x="274" y="185">KNOWLEDGE</text>
-                        <text x="329" y="284">CONNECTION</text>
-                    </g>
-                </svg>
-                <div class="visual-bottom">
-                    <div>
-                        <span class="mono visual-index">12<span> / RECORDS</span></span>
-                        <p>每一项成果，都是连接的起点。</p>
-                    </div>
-                    <span class="visual-cross" aria-hidden="true">＋</span>
-                </div>
-                <span class="visual-side" aria-hidden="true">SCHOLARIS / KNOWLEDGE INFRASTRUCTURE</span>
-            </div>
+
+        <section class="restored-hero">
+            <div class="restored-eyebrow"><span>Academic Outputs Platform</span><span class="rule" aria-hidden="true" /><span>数据链路 · 采集 → 清洗 → 消歧 → 检索 → 统计</span></div>
+            <h1 class="restored-lockup"><span>格物</span><span class="restored-lockup-tail"><span>志</span><span class="restored-latin"><span>Scholaris</span><small>Gewuzhi</small></span></span></h1>
+            <p class="restored-sub">学术成果分享平台</p>
+            <form class="restored-search" @submit.prevent="search">
+                <label class="sr-only" for="home-query">检索学术成果</label>
+                <input id="home-query" v-model="query" type="search" placeholder="检索成果标题、作者或研究关键词" />
+                <ActionButton text="检索" variant="signal" type="submit" />
+            </form>
+            <div class="restored-summary"><p>汇聚论文、专利、科研项目与获奖信息，沿着成果与学者的关联，发现研究方向，整理学术足迹。</p><div><span class="eyebrow">ARCHIVE / UI PREVIEW</span><p>当前展示虚构样例</p><small>浏览档案，体验检索与认领流程。</small></div></div>
         </section>
         <section class="overview-band" aria-label="本地样例数据概况">
             <div class="overview-label">
