@@ -1,84 +1,63 @@
-# apps/web — 格物志 · 学术门户前端
+# apps/web — 格物志 · 学术门户 UI 原型
 
-Vue 3 + TypeScript + Vite。设计令牌来自工作区包 `@asp/ui-tokens`（唯一来源），
-视觉规范见 [`../../docs/01-项目框架与架构设计.md`](../../docs/01-项目框架与架构设计.md) §9.3。
+Vue 3 + TypeScript strict + Vite，使用 Vue Router、Pinia 与 npm workspaces。
+采用档案工业风，取值唯一来源为 @asp/ui-tokens；见[设计说明书](../../docs/05-构件设计/ui/UI设计说明书.md)和[视觉规范](../../docs/05-构件设计/ui/视觉规范.md)。
 
-## 运行
+## 启动与构建
 
-**推荐在仓库根目录执行**（npm workspaces，依赖统一安装一次）：
+在仓库根执行（Node >= 20）：
 
-```bash
-npm install       # 仓库根目录
-npm run dev       # → http://localhost:5173
-npm run build     # 类型检查 + 产出 apps/web/dist
-npm run preview   # 预览构建产物
-npm run typecheck # 仅类型检查
-```
+- npm install：安装既有依赖。
+- npm run dev：启动开发预览，默认 http://localhost:5173，以终端实际输出为准。
+- npm run typecheck：类型检查。
+- npm run build：类型检查与生产构建。
+- npm run check:docs：文档门禁。
 
-也可以只在本目录内操作：`cd apps/web && npm install && npm run dev`。
+npm run preview 预览构建产物。正式静态部署须配置 Vue Router history 回退，刷新子路由应返回入口页。
 
-需要 Node ≥ 20（见根目录 `.nvmrc` / `engines`）。
+## 16 个页面
 
-开发服务器把 `/api` 代理到 `http://localhost:8080`（网关），与生产环境同构；
-后端未启动时前端页面仍可正常浏览，只是接口请求会失败。
+| 页面 | 路由 | 本地交互 |
+| --- | --- | --- |
+| 首页 | / | 关键词入口、领域与最新档案 |
+| 成果档案 | /search | 查询、类型/学科/年份、排序、分页、URL 恢复及无效条件 |
+| 学者目录 | /scholars | 姓名、机构与领域查询 |
+| 学者门户 | /scholars/S002 | 未认领标识、四类成果筛选与研究足迹 |
+| 成果详情 | /outputs/DEMO-0001 | 元信息、作者、关键词、复制引用、来源缺失与推荐状态样张 |
+| 认领申请 | /claim | 三步表单、材料元信息校验、申请预览 |
+| 申请反馈 | /claim/status | 已提交、验证中、待补、过期、挂起、待审、通过、驳回、撤销 |
+| 门户维护 | /profile/manage | 信息与关联维护样张、本地预览与刷新恢复 |
+| 统计分析 | /stats | 范围、快照状态、四类分布、固定排名、网络筛选、路径与热点样张 |
+| 采集管理 | /admin/collection | 状态筛选、新建、停止与失败重开预览 |
+| 认领审核 | /admin/claims | 清单、理由、自审回避和状态冲突 |
+| 数据治理 | /admin/governance | 候选比较、影响与处理意见预览 |
+| 审计记录 | /admin/audit | 固定操作样张过滤与详情 |
+| 权限范围 | /admin/access | 四类逻辑权限只读说明 |
+| 登录样张 | /login | 只读演示账号、角色入口与登录结果样张 |
+| 能力目录 | /docs | 对应页面与能力范围，未发布业务 API |
 
-## 目录结构
+未知路径、未知学者和未知成果均有缺失反馈。
+全部人物、机构、成果和操作均为明确标记的虚构样例；没有登录会话、对象权限、网关业务客户端或真实持久化。
+认领文件只保留名称与大小，不读取或上传内容。审核、采集和治理预览不更改公开档案，也不生成真实授权或审计。
+大部分操作在离开页面或刷新后清空；检索条件和申请反馈样张状态保存在 URL，主题偏好保存在本地。
+统计机构表、路径和热点为独立固定设计样张，页面明确区分其数据范围；不要混入真实统计。
 
-```text
-src/
-├── main.ts                  # 应用入口：注入令牌样式、主题、路由、v-reveal 指令
-├── App.vue                  # 外壳：载入信号条 + 滚动进度 + 顶栏 + 视图 + 页脚
-├── router/index.ts          # 路由表（与设计文档 §9.2 一一对应）
-├── styles/app.css           # 页面级样式（只消费令牌，不重定义）
-├── components/
-│   ├── ActionButton.vue     # 行动按钮（三态 + 三种尺寸 + 可选路由跳转）
-│   ├── SwitchToggle.vue     # 滑块式切换按钮
-│   ├── SectionHead.vue      # 区块标题（编号 ｜ 竖线 ｜ 标题 ｜ 引导线 ｜ 右侧插槽）
-│   ├── CountUp.vue          # 数字滚动（tabular-nums）
-│   ├── ScrollProgress.vue   # 顶部滚动进度条
-│   ├── AppHeader.vue        # 顶栏导航
-│   └── AppFooter.vue        # 页脚
-├── composables/
-│   ├── useTheme.ts          # 亮暗主题（localStorage 持久化 + 跟随系统）
-│   └── useScrollProgress.ts # 滚动进度 / 已滚动标记 / UTC 时钟
-├── directives/reveal.ts     # v-reveal：方向性裁剪揭示
-├── data/home.ts             # 首页静态内容（待接入后端接口）
-└── views/
-    ├── HomeView.vue         # 首页（已完成）
-    └── PlaceholderView.vue  # 未实现页面的占位视图
-```
+## 共用结构
 
-## 按钮使用约定
+- src/data/demo.ts：强类型虚构档案。
+- src/views：路由级页面原型；复杂页面懒加载。
+- ActionButton、PageHeading、OutputList、AdminNav、PreviewBoundary：共用行动、标题、记录、管理导航和公共状态。
+- src/styles/app.css：消费项目令牌的响应式布局。
+- src/composables/useTheme.ts：主题持久化、圆环揭示与减少动效降级。
 
-两族按钮的完整规范见设计文档 §9.3.7，代码里只用 `ActionButton`：
+## 原型验收
 
-| 场景 | 用法 |
-| --- | --- |
-| 页面主行动（检索、开始认领） | `variant="signal"`（黄） |
-| 并列按钮中的对比项 | `variant="plate"`（深灰） |
-| 单个按钮且无需强调 | `variant="quiet"`（浅灰，默认） |
-| 卡片内 / 列表行内 | `size="xs"` |
-| 顶栏等受限处 | `size="sm"` |
+同业务路径可附加 uiState=loading、error、forbidden、empty 检查公共状态。
+这些参数只切换样张，不是服务响应或权限控制；错误重试移除 uiState 并保留查询。
+成果检索以 /search?type=paper 开始，确认分页、过滤回第一页、刷新、前进后退和非法参数。
+认领反馈用 status 参数，如 /claim/status?status=rejected；真实审核历史与业务状态尚未接入。
 
-**摆放**：位于矩形容器内时统一放**右下角**，即把按钮放进 `.action-row`（右对齐、自动顶到底部）；
-多个按钮放**同一行**。
-
-```vue
-<div class="action-row">
-  <ActionButton to="/scholars" variant="plate" text="先看看门户" />
-  <ActionButton to="/claim" variant="signal" text="开始认领" />
-</div>
-```
-
-## 两个必须注意的实现约束
-
-1. **`v-reveal` 不能用 IntersectionObserver**：入场动效用 `clip-path` 实现，而元素自身带
-   `clip-path` 时 Chromium 会把它判定为「与视口不相交」，回调永不触发（动画死锁）。
-   `src/directives/reveal.ts` 因此改用 `getBoundingClientRect()` 做位置判断。
-2. **行动按钮的纹理层要清掉基类底色**：`ActionButton` 复用 `.btn::before` 画波浪纹理，
-   必须显式写 `background-color: transparent`，否则会被基类的实色底盖成黑底。
-
-## 视觉红线（PR 会被打回）
-
-无渐变、无玻璃拟态、无卡片阴影、无超范围圆角、胶囊形只用于按钮与圆形图标徽章；
-强调色只作信号（不得作正文文字色）；所有颜色/圆角/间距必须来自令牌，禁止硬编码。
+运行 npm run check:ui 前提供环境可用的 Playwright 和 Chrome，说明见 [UI 验证工具](../../tools/ui/README.md)。
+项目没有安装 Playwright/Vitest 依赖；可复现浏览器脚本已存在，不能将本地样例验收称为完整业务 E2E。
+截图与机器报告默认输出 build/ui；已归档证据见 [UI 原型验证报告](../../docs/06-测试/UI原型验证报告.md)。
+完整设计交付见 [UI 设计入口](../../docs/05-构件设计/ui/README.md)，可直接打开离线截图浏览。

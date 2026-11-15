@@ -1,0 +1,40 @@
+{
+  "browser": "135.0.7049.42",
+  "layoutChecks": 96,
+  "widths": [
+    360,
+    768,
+    1280,
+    1920,
+    2560
+  ],
+  "workflows": [
+    "search",
+    "invalid-parameters",
+    "history",
+    "empty",
+    "missing-record",
+    "claim-materials",
+    "collection",
+    "review",
+    "self-review",
+    "review-conflict",
+    "snapshot-states",
+    "network-selection",
+    "network-filter",
+    "path-states",
+    "recommendation-states",
+    "governance-preview",
+    "audit-query",
+    "claim-feedback",
+    "profile-maintenance",
+    "login-preview",
+    "access-scope",
+    "state-preview",
+    "keyboard",
+    "theme",
+    "mobile-menu"
+  ],
+  "consoleErrors": [],
+  "businessRequests": []
+}

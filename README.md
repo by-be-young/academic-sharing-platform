@@ -8,7 +8,7 @@
 
 ## 当前状态与快速开始
 
-**当前已实现门户首页、公共 UI、主题和 Java 后端 ping 骨架；其他业务页是占位，后端业务与数据面尚待开发。**
+**当前已有 16 个页面的前端 UI 交互原型、公共组件、主题和 Java 后端 ping 骨架；前端使用明确标记的虚构样例，后端业务与数据面尚待开发。**
 架构目录树是目标规划；可用命令和开发缺项见[项目现状与开发导航](docs/项目现状与开发导航.md)。
 
 需要 Git、Node ≥ 20、npm。在仓库根执行：
@@ -23,6 +23,7 @@ npm run dev
 访问 Vite 输出地址，默认 `http://localhost:5173`；生产检查用 `npm run build`，
 预览用 `npm run preview`。文档门禁与其测试不需安装依赖：
 `npm run check:docs`、`npm run test:docs`。
+UI 设计与可打开原型见 [UI 设计入口](docs/05-构件设计/ui/README.md)。浏览器原型检查为 npm run check:ui，需环境提供 Playwright 与 Chrome，见 tools/ui/README.md。
 当前 make 全栈/迁移/测试命令缺配套工程，不作为新人前置步骤。
 
 ## 仓库与远程同步
