@@ -7,7 +7,7 @@ model: Copilot SDK in VS Code / 精确部署版本未提供
 owner: 吴昌骏
 created: 2026-11-15
 lastEvaluated: 2026-11-15
-effectScore: 3 / 5（Agent 评估；四类构件成稿且条款可回溯，人工评审与字段级核对未完成）
+effectScore: 3 / 5（Agent 评估；四类构件成稿且条款可回溯，人工评审已于 2026-11-15 通过，字段级核对与非作者复核未完成）
 inputs: [docs/00-课程要求/03-分组汇报研讨要求/05-构件设计成果分组汇报研讨要求.md, docs/01-项目框架与架构设计.md, specs/README.md, specs/collector/, specs/etl/, specs/search/, specs/stats/, docs/01&02-需求调研&需求建模/02-需求建模/提交材料/软件需求规格说明书（SRS）/软件需求规格说明书-SRS.md, docs/项目现状与开发导航.md]
 outputs: [docs/05-构件设计/algorithms/其他构件设计说明书.md, docs/05-构件设计/algorithms/README.md]
 relatedSpec: specs/collector/SPEC-COLL-001, specs/collector/SPEC-COLL-002, specs/etl/SPEC-ETL-001, specs/etl/SPEC-ETL-002, specs/search/SPEC-SRCH-001, specs/search/SPEC-SRCH-002, specs/stats/SPEC-STAT-001
@@ -20,7 +20,7 @@ baseline: c0648d3
 
 # 其他构件设计说明书起草
 
-> **版本** v1.0.0　|　**日期** 2026-11-15　|　**负责人** 吴昌骏　|　**评审状态** TODO:待评审
+> **版本** v1.0.0　|　**日期** 2026-11-15　|　**负责人** 吴昌骏　|　**评审状态** 已通过（评审人吴昌骏，2026-11-15，无内容修正）；非作者复核待办
 > **上游依据**：课程构件设计成果提交要求 二·（四）、附录 A 评分表；SRS v2.2；已评审 SPEC；架构设计 v1.3
 > **下游文档**：[`prompts/README.md`](../README.md) 资产清单；任务卡 TASK-component-a-001
 
@@ -113,4 +113,4 @@ baseline: c0648d3
 
 | 评估日期 | 使用场景 | 人工修正量 | effectScore | 结论 |
 | --- | --- | --- | --- | --- |
-| 2026-11-15 | 起草四类构件设计说明书（v0.1） | TODO:待评审后统计 | 3/5（Agent 评估） | 成稿结构完整、条款可回溯；人工评审、字段级核对与 A/B 对照未完成，故不给更高分 |
+| 2026-11-15 | 起草四类构件设计说明书（v0.1 → v0.2） | 0 处（2026-11-15 评审通过，未提内容修正） | 3/5（Agent 评估） | 成稿结构完整、条款可回溯、评审通过；字段级核对、`max_citation` 等参数落地与非作者复核未完成，故维持 3 分 |
