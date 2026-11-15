@@ -10,7 +10,7 @@
 
 | 目录 | 用途 | 文件数 |
 | --- | --- | --- |
-| [`analysis/`](./analysis/) | 需求解析、架构分析、差异对照 | 47 |
+| [`analysis/`](./analysis/) | 需求解析、架构分析、差异对照 | 49 |
 | [`codegen/`](./codegen/) | 骨架生成、实体映射、前端页面、脚本 | 7 |
 | [`review/`](./review/) | 代码审查（AI Gold Zone）、安全与性能 | 1 |
 | [`test/`](./test/) | 单测生成、边界用例补齐、数据质量校验 | 2 |
@@ -106,6 +106,7 @@ notes: 已知失效模式与规避方式（首次评估后必填）
 | [`PRM-ANALYSIS-046`](./analysis/PRM-ANALYSIS-046-B组架构决策记录ADR.md) | B 组架构来源映射；原 PRM-ANALYSIS-038，来源 `3478e9b` | 1.0.0 | 沿用原评估 | 沿用原评审状态 | 王立斌 |
 | [`PRM-ANALYSIS-047`](./analysis/PRM-ANALYSIS-047-B组部署架构拓扑图说明.md) | B 组架构来源映射；原 PRM-ANALYSIS-039，来源 `3478e9b` | 1.0.0 | 沿用原评估 | 沿用原评审状态 | 刘正阳 |
 | [`PRM-ANALYSIS-048`](./analysis/PRM-ANALYSIS-048-架构阶段综合收口与提交材料.md) | 架构阶段综合收口：冻结清单、差异对照、图源定稿与 Word 提交稿 | 1.0.0 | 4/5 | 见评估记录 | 吕海齐 |待评估 | 待人工核对 | TODO:待指派 |
+| [`PRM-ANALYSIS-051`](./analysis/PRM-ANALYSIS-051-其他构件设计说明书.md) | 构件设计阶段“其他构件设计”说明书：爬虫调度与反爬、增量更新、检索排序、统计分析的方案、参数与追溯 | 1.0.0 | 3/5 | TODO:待评审后统计 | 吴昌骏 |
 | [`PRM-CODEGEN-001`](./codegen/PRM-CODEGEN-001-依据SPEC生成服务骨架.md) | 依据 SPEC 生成 Java 服务分层骨架 | 1.0.0 | 4/5 | 未统计 | 吴昌骏、林绍宁 |
 | [`PRM-CODEGEN-002`](./codegen/PRM-CODEGEN-002-数据字段映射与实体转换.md) | 表 / ES 字段 ↔ 实体 / DTO 映射 | 1.0.0 | 4/5 | 未统计 | 吴昌骏、林绍宁 |
 | [`PRM-CODEGEN-003`](./codegen/PRM-CODEGEN-003-前端页面与设计令牌.md) | 前端页面、组件与设计令牌 | 1.0.0 | 3/5 | 11 处 | 吴昌骏、林绍宁 |
