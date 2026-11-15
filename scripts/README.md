@@ -44,6 +44,12 @@ Markdown → LaTeX → PDF → 人工转 Word。使用仓库课程报告模板�
 （封面、成员表、版本变更历史、目录、全边框表格、长表「（续表）」），再由 `xelatex` 编译两遍出 PDF。
 内容以 Markdown 为准，`.tex` 为生成物，不手改。
 
+`build-logical-architecture.py` 复用上述转换器，为 [逻辑架构图详细说明](../docs/04-架构设计/逻辑架构图详细说明.md)
+生成同版 LaTeX；沿用课程模板的 A 组成员条目，岗位不当作本次贡献，作业占比记为未单独核算。作者、授权人、复核人均为张曹远臻，所有版本已复核，依据 2026-11-09 用户确认登记。
+在仓库根执行 `python scripts/build-logical-architecture.py`，再按[架构入口](../docs/04-架构设计/README.md)编译两遍并检查 PDF。
+
+`build-architecture-merge-advice.py` 复用逻辑架构说明生成器的课程模板函数，将[A 组逻辑架构分支合并建议](../docs/04-架构设计/A组逻辑架构分支合并建议.md)派生为同名 LaTeX。在仓库根执行 `python scripts/build-architecture-merge-advice.py`，随后在 `docs/04-架构设计` 对同名 `.tex` 用 XeLaTeX 编译两遍；中间文件不提交。
+
 ```bash
 # 仓库根执行；产物与源文件同目录
 python scripts/build-submission-tex.py "docs/01&02-需求调研&需求建模/02-需求建模/提交材料/核心模块开发规范（SPEC）/核心模块开发规范（SPEC）.md"
@@ -61,6 +67,26 @@ xelatex -interaction=nonstopmode "核心模块开发规范（SPEC）.tex"
 旧脚本维护注意：正文分页符与目录域以 raw OpenXML 注入，输入方言必须支持
 `raw_attribute`（用 `gfm+raw_attribute`，`gfm` 不含该扩展，会把这段 XML 当普通文本写进 docx）；
 相对图片需显式 `--resource-path` 指向源目录，否则不会被嵌入文档。
+
+### 架构调研报告排版
+
+`build-architecture-research.py` 复用课程 LaTeX 转换器，将[架构调研 Markdown](../docs/04-架构设计/架构调研报告.md)生成同名 `.tex`，保留本报告参考资料的外部链接。封面使用十一月编制日期，成员表只列 A 组既有岗位，占比记为未单独核算，不沿用需求分析阶段贡献数值。
+
+```bash
+python scripts/build-architecture-research.py
+```
+
+随后在 `docs/04-架构设计` 执行两遍 `xelatex -interaction=nonstopmode -halt-on-error 架构调研报告.tex`，并逐页渲染检查。脚本仅用 Python 标准库；不下载资料、不修改公共模板或其他阶段产物。
+
+### 系统架构设计说明书排版
+
+`build-system-architecture.py` 复用课程模板转换器，读取[系统架构设计说明书](../docs/04-架构设计/系统架构设计说明书.md)，生成同名 LaTeX；四列版本表与修订记录取自 Markdown，版本表后另页。成员表沿用 A 组四人的既有岗位，作业占比写“本稿不核算”；作者、授权人、复核人均为张曹远臻，各版本均已复核。
+
+```bash
+python scripts/build-system-architecture.py
+```
+
+脚本使用 ReportLab 绘制五层逻辑架构和一期华为云部署说明示意图，再用 `pdftoppm` 生成同名 PNG 供正文引用；图示 PDF/PNG 位于 `docs/04-架构设计/diagrams`，属于说明书插图，不是 CodeArts Modeling 正式源文件。LaTeX 转换仅用 Python 标准库，绘图另需已有 ReportLab 与 Poppler；可用 `--tex-only` 或 `--diagrams-only` 分别执行。随后在文档目录执行两遍 `xelatex -interaction=nonstopmode -halt-on-error 系统架构设计说明书.tex`，由交付者逐页渲染检查。
 
 ### 需求分析成果打包
 
@@ -102,3 +128,13 @@ Node 版本要求 ≥ 20，见根目录 `.nvmrc`；版本不符时 `.npmrc` 的 
 - 禁止在脚本中硬编码凭证，统一读取 `.env` 与环境变量 `ASP_*`；
 - 破坏性操作（清库、重建索引）必须要求显式确认参数（如 `-Force`）；
 - `make` 目标是脚本的薄封装，两者保持同步。
+
+### 历史 A 单组逻辑建议
+
+`build-architecture-merge-advice.py` 保留并发 A 远端的历史逻辑建议生成实现及原审核信息；旧文档和 PDF 按原来源归档。当前双组稿使用下方独立入口，不通过该旧脚本更新。
+
+### A+B 双组架构合并建议
+
+`build-ab-architecture-merge-advice.py` 独立复用公共课程转换器并使用双组成员表，将 [A+B 建议](../docs/04-架构设计/A+B组架构阶段合并建议.md)派生为同名 LaTeX。新稿直接嵌入 A/B 各两张正式原图，B纵向逻辑图保留竖向页，其他图单页横向排版；来源外链在PDF中可点击。旧单组脚本保留并发远端实现，不自动改写旧单组PDF。
+
+仓库根执行 `python scripts/build-ab-architecture-merge-advice.py`，随后在 `docs/04-架构设计` 对 `A+B组架构阶段合并建议.tex` 执行两遍 `xelatex -interaction=nonstopmode -halt-on-error`。仅复用Python标准库及已有XeLaTeX；实际结果见TASK-architecture-006交接。

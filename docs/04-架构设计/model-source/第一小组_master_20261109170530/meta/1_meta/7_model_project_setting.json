@@ -1,0 +1,10 @@
+{
+  "show_stereotype" : "true",
+  "show_line_stereotype" : "true",
+  "show_from_tag" : "false",
+  "show_from_package" : "true",
+  "auto_resize" : "false",
+  "read_only" : "",
+  "is_create_root_diagram" : "Disable",
+  "syn_move_tree_node" : ""
+}

@@ -6,6 +6,13 @@
 
 | 任务 | 类型 | 责任与状态入口 |
 | --- | --- | --- |
+| [TASK-architecture-006 双组架构阶段合并建议](./TASK-architecture-006-双组架构阶段合并建议.md) | 当前双组建议；张曹远臻编制、授权与复核，所有版本已复核 | A `28d5fbe`、B `3478e9b` 已按用户授权对照，新建 A+B 建议 Markdown/LaTeX/PDF、原字节归档 B 组图源、同步记录；只发布 A 原分支，不实际合并 |
+| [TASK-architecture-005 A组架构阶段合并建议](./TASK-architecture-005-A组架构阶段合并建议.md) | 历史 A 组阶段建议；张曹远臻编制、授权与复核，所有版本已复核 | 保留 `c7785c9` 输入、旧 A 组建议和原次验证发布记录；当前双组建议见 TASK-architecture-006 |
+| [TASK-architecture-003 A组部署拓扑详细说明](./TASK-architecture-003-A组部署拓扑详细说明.md) | A组部署设计说明；林绍宁编制 | 最新课程要求、19节点、21连线及建模清单；用户审阅通过，授权个人分支发布 |
+| [TASK-architecture-002 A组ADR整理](./TASK-architecture-002-A组ADR整理.md) | A组独立ADR；林绍宁编制 | 四条决策、替代方案、验证要求及同版排版；用户确认文档复核通过 |
+| [TASK-architecture-004 系统架构设计说明书](./TASK-architecture-004-系统架构设计说明书.md) | A组架构整编；张曹远臻编制与授权，审核人吴昌骏 | v1.2 Markdown/LaTeX/PDF、配套示意与来源锁定，原次验证发布见卡片和交接；最新正式图源见阶段建议任务 |
+| [TASK-architecture-002 逻辑架构图详细说明](./TASK-architecture-002-逻辑架构图详细说明.md) | A 组说明草稿；用户已审批，责任人雷俊杰，审核人吴昌骏 | 五层节点、七类服务、通信链路、一致性、需求追溯与 Markdown/LaTeX/PDF；正式逻辑图和模型包已由本轮阶段任务归档，原材料作者与审核记录保留 |
+| [TASK-architecture-001 A组架构调研](./TASK-architecture-001-A组架构调研.md) | A组独立调研；张曹远臻授权编制与分支发布 | 五个平台、一手来源、架构比较、Markdown/LaTeX/PDF与检查；非作者复核和阶段冻结待完成 |
 | [TASK-analysis-001 需求分析阶段准备](./TASK-analysis-001-需求分析阶段准备.md) | 共同维护；阶段准备，不计 A/B 独立成果 | 基线、交付骨架、核查模板与责任登记；实际状态见卡片 |
 | [TASK-collab-003 协作规范落地与首次组会](./TASK-collab-003-协作规范落地与首次组会.md) | 共同规范维护，不计 A/B 独立成果 | 文档链路、AI 留痕评审、Git/分支/编辑器规则；实际状态见卡片 |
 | [TASK-modeling-002 华为云建模成果归档](./TASK-modeling-002-华为云建模成果归档.md) | 人工绘图成果共同归档 | 四张 PNG、原生工程包、完整性验证与分支发布 |
@@ -16,3 +23,19 @@
 | [TASK-collab-002 匿名岗位与新人引导](./TASK-collab-002-匿名岗位与新人引导.md) | 共同文档维护，不重分配人员 | 姓名由组长填；任务状态见卡片 |
 | [TASK-research-001 问卷新数据同步](./TASK-research-001-问卷新数据同步.md) | 共同材料数据同步，不计 A/B 独立成果 | 73 份问卷下游文档更新；第 11、18 题平均分口径待人工复核 |
 | [TASK-docs-001 需求终稿口径与问卷纠错](./TASK-docs-001-需求终稿口径与问卷纠错.md) | 用户确认口径的共同修订 | 源文档及 PPT 已改，编译与图源接续见任务卡 |
+| [TASK-docs-002 构件设计要求转写](./TASK-docs-002-构件设计要求转写.md) | 共同课程要求文档维护，不计 A/B 独立成果 | 将课程组构件设计 PDF 转写为 Markdown；人工逐项核验待完成 |
+
+## 修订记录
+
+| 日期 | 修改人 | 说明 |
+| --- | --- | --- |
+| 2026-11-08 | 张曹远臻 | 新增说明书任务及复核入口 |
+
+## B组架构来源
+
+- [TASK-architecture-b-001-B组架构调研与合并建议](./TASK-architecture-b-001-B组架构调研与合并建议.md)
+- [TASK-architecture-b-002-B组架构决策记录](./TASK-architecture-b-002-B组架构决策记录.md)
+- [TASK-architecture-b-003-B组部署架构拓扑图说明](./TASK-architecture-b-003-B组部署架构拓扑图说明.md)
+
+
+- [TASK-architecture-007 双组架构阶段整合](./TASK-architecture-007-双组架构阶段整合.md)：待评审。

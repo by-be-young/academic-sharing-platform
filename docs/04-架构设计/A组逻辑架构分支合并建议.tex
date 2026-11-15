@@ -1,0 +1,383 @@
+% !TEX program = xelatex
+% ============================================================
+%  A组逻辑架构合并建议（由 scripts/build-submission-tex.py 依据 Markdown 生成）
+%  源文件：docs/04-架构设计/A组逻辑架构分支合并建议.md
+% ============================================================
+\documentclass[12pt,a4paper]{ctexart}
+
+\usepackage[top=2.5cm,bottom=2.5cm,left=2.8cm,right=2.8cm]{geometry}
+
+\usepackage{setspace}
+\onehalfspacing
+\setlength{\parskip}{0.3em}
+\setlength{\parindent}{2em}
+\setlength{\emergencystretch}{2em}\exhyphenpenalty=10000
+
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{14pt}
+\fancyhead[L]{\small 软件系统分析与设计}
+\fancyhead[R]{\small A组逻辑架构合并建议}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\usepackage{titlesec}
+% 标题编号沿用 Markdown 原文，故不显示 LaTeX 自动编号
+\setcounter{secnumdepth}{-1}
+\titleformat{\section}{\centering\bfseries\Large\heiti}{}{0em}{}
+\titleformat{\subsection}{\bfseries\large\heiti}{}{0em}{}
+\titleformat{\subsubsection}{\bfseries\normalsize\heiti}{}{0em}{}
+\titlespacing{\section}{0pt}{1.5ex plus 1ex minus .2ex}{1.5ex plus .2ex}
+\titlespacing{\subsection}{0pt}{1.2ex plus 1ex minus .2ex}{1ex plus .2ex}
+
+\usepackage{etoolbox}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{listings}
+\setlist{nosep,leftmargin=2em}
+\renewcommand{\arraystretch}{1.3}
+\setlength{\tabcolsep}{4pt}
+\AtBeginEnvironment{table}{\normalsize}
+\lstset{basicstyle=\ttfamily\small,frame=none,columns=fullflexible,
+  keepspaces=true,breaklines=true,aboveskip=0.6em,belowskip=0.6em}
+
+\usepackage{graphicx}
+\usepackage{grffile}
+\usepackage{caption}
+\captionsetup{font={small},labelfont={bf}}
+\usepackage{tocloft}
+\renewcommand{\cftsecfont}{\bfseries}
+\renewcommand{\cftsecpagefont}{\bfseries}
+\setlength{\cftparskip}{2pt}
+\setcounter{tocdepth}{2}
+
+\usepackage[hidelinks]{hyperref}
+
+% 表格内容宽度不含列间留白与边框，避免固定列宽越过页边距
+\newlength{\tablecontentwidth}
+
+\AtBeginEnvironment{tabularx}{\xeCJKsetup{PunctStyle=plain}}
+\AtBeginEnvironment{longtable}{\xeCJKsetup{PunctStyle=plain}}
+
+\begin{document}
+\sloppy
+
+% ========== 封面 ==========
+\begin{titlepage}
+\thispagestyle{empty}
+\vspace*{2cm}
+\begin{center}
+{\heiti\zihao{1} 软件系统分析与设计\par}
+\vspace{0.8cm}
+{\heiti\zihao{2} 课程作业\par}
+\vspace{2cm}
+{\bfseries\zihao{2} 学术成果分享平台——格物志\par}
+\vspace{0.5cm}
+{\bfseries\zihao{2} A组逻辑架构合并建议\par}
+\vspace{3cm}
+
+\begin{flushright}\zihao{3}
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{ll}
+课程名称： & 软件系统分析与设计 \\
+小组编号： & 第 17 组 \\
+小组名称： & 格物志 \\
+指导教师： & 谭火彬 \\
+编制日期： & 2026 年 11 月 09 日 \\
+版　　本： & v1.2 \\
+\end{tabular}
+\end{flushright}
+
+\vfill
+\begin{center}\zihao{4}
+二〇二六年十一月
+\end{center}
+\end{center}
+\end{titlepage}
+
+% ========== 项目组成员 ==========
+\section*{项目组成员}
+\addcontentsline{toc}{section}{项目组成员}
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{|p{2cm}|p{1.7cm}|X|p{2.1cm}|}
+\hline
+\textbf{学号} & \textbf{姓名} & \textbf{主要承担工作} & \textbf{作业占比} \\
+\hline
+24371379 & 吴昌骏 & A 组前端与 PR 协调（既有岗位） & 未单独核算 \\
+\hline
+24373150 & 雷俊杰 & A 组采集（既有岗位） & 未单独核算 \\
+\hline
+24373146 & 林绍宁 & A 组测试（既有岗位） & 未单独核算 \\
+\hline
+24371078 & 张曹远臻 & A 组后端（既有岗位） & 未单独核算 \\
+\hline
+\end{tabularx}
+\end{table}
+\noindent 本表沿用A组既有岗位，贡献占比未单独核算。本稿作者、授权人为张曹远臻，审核人为吴昌骏，所有版本均已复核，依据2026年11月9日用户确认登记。AI仅辅助编写与校核，B组未参与本次编制。
+
+% ========== 版本变更历史 ==========
+\section*{版本变更历史}
+\addcontentsline{toc}{section}{版本变更历史}
+\noindent
+\begin{tabularx}{\linewidth}{|p{1.0cm}|p{2.1cm}|p{3.5cm}|X|}
+\hline
+\textbf{版本} & \textbf{提交日期} & \textbf{主要编制人/审核人} & \textbf{版本说明} \\
+\hline
+v1.0 & 2026-11-09 & 张曹远臻 / 吴昌骏 & 核对分支增量与归档清单，已复核 \\
+\hline
+v1.1 & 2026-11-09 & 张曹远臻 / 吴昌骏 & 形成合并范围、技术依据及实施边界，已复核 \\
+\hline
+v1.2 & 2026-11-09 & 张曹远臻 / 吴昌骏 & 同步关联文档并形成 Markdown、LaTeX 与 PDF，已复核 \\
+\hline
+\end{tabularx}
+
+\newpage
+% ========== 目录 ==========
+\tableofcontents
+\newpage
+
+% ============================================================
+%  正文（由 Markdown 生成，勿手改；改 Markdown 后重新运行脚本）
+% ============================================================
+
+\begin{quote}
+\small\sloppy
+\textbf{上游依据}：逻辑架构图详细说明、CodeArts 逻辑图、共同架构、架构阶段入口。\par
+\textbf{作者}：张曹远臻；\textbf{授权人}：张曹远臻；\textbf{审核人}：吴昌骏。\par
+\textbf{评审状态}：已通过，所有版本均已复核，依据 2026-11-09 用户明确确认登记。\par
+\textbf{下游用途}：A 组阶段分支 PR 的审查与整合依据；本次执行范围为文档更新、提交和推送原分支。\par
+\end{quote}
+
+\section*{修订记录}
+\addcontentsline{toc}{section}{修订记录}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{|>{\hsize=0.618741\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.428359\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.952900\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\centering \textbf{日期} & \centering \textbf{修改人} & \textbf{说明} \arraybackslash \\
+\hline
+\centering 2026-\allowbreak{}11-\allowbreak{}09 & \centering 张曹远臻 & 完成三轮编制：\allowbreak{}增量核查、建议形成与交付排版；作者、授权人及复核人统一按本轮用户确认登记，所有版本已复核。三行版本记录为同日编制迭代，日期为编制日期。 \arraybackslash \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section*{1. 合并结论}
+\addcontentsline{toc}{section}{1. 合并结论}
+
+建议将 \texttt{group-\allowbreak{}a/\allowbreak{}architecture/\allowbreak{}logical-\allowbreak{}architecture-\allowbreak{}detail} 作为“A 组逻辑架构文档与模型补充”通过 PR 合入 \texttt{group-\allowbreak{}a/\allowbreak{}stage-\allowbreak{}architecture}。本分支补齐五层职责、七类服务、关键连线、一致性设计和需求追溯，并保留可编辑 CodeArts 源包，能够作为系统架构设计说明书逻辑视图章节的输入。
+
+本次建议覆盖详细说明、模型原件、排版脚本及其过程证据。合并后仍按现行 SPEC 与契约逐项实现业务功能；文档复核状态不改变业务接口尚未编写的事实。此次没有执行 Git 合并、B 组对照、课程平台提交或业务实现验收。
+
+\section*{2. 比较基准与新增范围}
+\addcontentsline{toc}{section}{2. 比较基准与新增范围}
+
+\subsection*{2.1 输入锁定}
+\addcontentsline{toc}{subsection}{2.1 输入锁定}
+
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-4\tabcolsep-3\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.146879\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.853121\tablecontentwidth}|}
+\hline
+\textbf{项目} & \textbf{本轮核对值} \arraybackslash \\
+\hline
+\endfirsthead
+\multicolumn{2}{r}{\small（续表）}\\
+\hline
+\textbf{项目} & \textbf{本轮核对值} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+源分支 & \texttt{group-\allowbreak{}a/\allowbreak{}\allowbreak{}architecture/\allowbreak{}\allowbreak{}logical-\allowbreak{}architecture-\allowbreak{}detail} \arraybackslash \\
+\hline
+阅读起点 & \texttt{4b85a282\allowbreak{}b1453b9c\allowbreak{}936ad7c5\allowbreak{}e9975d0b\allowbreak{}507e7148}；开工时与远端一致、工作区干净 \arraybackslash \\
+\hline
+分支来源与增量起点 & \texttt{f553ffa5\allowbreak{}9730822a\allowbreak{}2dd4c181\allowbreak{}3f330b0c\allowbreak{}557ed173}，以原任务卡记载为依据 \arraybackslash \\
+\hline
+原有新增提交 & \texttt{7c75a47}：\allowbreak{}详细说明与排版；\texttt{c00334d}：\allowbreak{}发布核验；\texttt{4b85a28}：\allowbreak{}模型归档与审核记录 \arraybackslash \\
+\hline
+比较结果 & 上述起点至阅读起点共 56 个变动路径；数字不包含本轮新建建议书及后续同步修改 \arraybackslash \\
+\hline
+建议 PR 目标 & \texttt{group-\allowbreak{}a/\allowbreak{}\allowbreak{}stage-\allowbreak{}architecture}；远端核对提交为 \texttt{3e6cdbad\allowbreak{}92f7980b\allowbreak{}348cf0d0\allowbreak{}30a715a4\allowbreak{}bb029162} \arraybackslash \\
+\hline
+基线性质 & 为本次阅读与合并建议的真实输入，不登记为双组正式冻结记录 \arraybackslash \\
+\hline
+\end{longtable}
+
+\subsection*{2.2 文件级整合建议}
+\addcontentsline{toc}{subsection}{2.2 文件级整合建议}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{|>{\hsize=0.476582\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.405123\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.118296\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{材料} & \textbf{对应路径} & \textbf{建议处理} \arraybackslash \\
+\hline
+逻辑架构说明 & \texttt{docs/\allowbreak{}\allowbreak{}04-\allowbreak{}架构设计/\allowbreak{}\allowbreak{}逻辑架构图详细说明.md} 及同名 \texttt{.tex/\allowbreak{}\allowbreak{}.pdf} & 同版纳入；以 Markdown 为事实源，派生稿重新生成 \arraybackslash \\
+\hline
+逻辑图和模型原件 & \texttt{docs/\allowbreak{}\allowbreak{}04-\allowbreak{}架构设计/\allowbreak{}\allowbreak{}model-\allowbreak{}source/\allowbreak{}\allowbreak{}} & 保留 PNG、原始 ZIP 和解包目录，不重写模型内容 \arraybackslash \\
+\hline
+排版生成器 & \texttt{scripts/\allowbreak{}\allowbreak{}build-\allowbreak{}logical-\allowbreak{}architecture.py} & 沿用公共课程模板，统一作者、授权和复核信息 \arraybackslash \\
+\hline
+原任务证据 & TASK-\allowbreak{}architecture-\allowbreak{}002、交接、PRM-\allowbreak{}ANALYSIS-\allowbreak{}037、AI 日志与评估记录 & 按本轮复核结论同步，纠正旧图源状态和 XML 计数 \arraybackslash \\
+\hline
+本轮建议和索引 & 本建议书、TASK-\allowbreak{}architecture-\allowbreak{}003、交接、PRM-\allowbreak{}ANALYSIS-\allowbreak{}038、相关 README & 一并纳入，供审查者复现和定位 \arraybackslash \\
+\hline
+\end{tabularx}
+\end{table}
+
+架构调研报告、SRS、共同架构和现行 SPEC 是本分支的已有输入，不计为本次 56 个路径中的新增成果。继承的调研内容继续按原路径引用，不复制形成第二套架构规则。
+
+\section*{3. 支持合并的技术依据}
+\addcontentsline{toc}{section}{3. 支持合并的技术依据}
+
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.171469\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.378997\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.449534\tablecontentwidth}|}
+\hline
+\textbf{审查项} & \textbf{新增材料中的证据} & \textbf{合并价值} \arraybackslash \\
+\hline
+\endfirsthead
+\multicolumn{3}{r}{\small（续表）}\\
+\hline
+\textbf{审查项} & \textbf{新增材料中的证据} & \textbf{合并价值} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+五层职责与依赖方向 & 说明 §2～3；模型含 L1～L5 与网关入口 & 解释采集、处理、存储、服务、展现边界，禁止前端直连存储和跨域私有表访问 \arraybackslash \\
+\hline
+七类服务覆盖 & 说明 §4；图中采集、处理、检索、门户认领、统计、认证、管理模块 & 对应课程职责，同时保留成果、网关和离线分析边界 \arraybackslash \\
+\hline
+事实与派生一致性 & 说明 §6.1；图中 MERGE$\rightarrow$MySQL 标注同事务写事实与 Outbox，经投递器、MQ、INDEX 更新索引 & 避免将 MySQL 与 ES 直接双写误认为可靠同步；明确至少一次投递与幂等 \arraybackslash \\
+\hline
+索引读写与重建 & 说明 §6.2；SEARCH$\rightarrow$ES 为读别名，INDEX$\rightarrow$ES 为写版本化索引 & 对齐 SRCH-\allowbreak{}001 与共同架构，区分重建、追平和别名切换 \arraybackslash \\
+\hline
+统计受控供给 & 说明 §5.5、§8.1；图含统计派生数据及受控统计供给 & 与 SRS §7.3.9、STAT-\allowbreak{}001 R5 一致，不将共享 MySQL 实例等同于跨域读表权限 \arraybackslash \\
+\hline
+用例和对象追溯 & 说明 §7 的对象责任表及用例/\allowbreak{}SPEC 映射 & 便于后续系统设计说明书和开发任务逐项追溯 \arraybackslash \\
+\hline
+部署与实现边界 & 说明 §1.2、§6.3、§9 & 保留一期单节点 ECS 目标与渐进拆分；不由逻辑服务数量推定部署已完成 \arraybackslash \\
+\hline
+\end{longtable}
+
+本轮同时核对调研报告中的五案例映射、来源限速解释和当前实现状态。采集限速按 COLL-001 的默认请求间隔 10 秒、硬下限 2 秒、并发不超过 2，并与 Crawl-delay 取最严格限制；不将根规范 1 req/s 的上界当作默认速率。本轮引用仓库已有资料，没有重新进行外部调研。
+
+\section*{4. CodeArts 归档核对}
+\addcontentsline{toc}{section}{4. CodeArts 归档核对}
+
+\subsection*{4.1 结构和数量}
+\addcontentsline{toc}{subsection}{4.1 结构和数量}
+
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-4\tabcolsep-3\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.145505\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.854495\tablecontentwidth}|}
+\hline
+\textbf{检查对象} & \textbf{实际结果} \arraybackslash \\
+\hline
+\endfirsthead
+\multicolumn{2}{r}{\small（续表）}\\
+\hline
+\textbf{检查对象} & \textbf{实际结果} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+外层原件 & \texttt{第一小组\_\allowbreak{}master\_\allowbreak{}20261109\allowbreak{}170530.zip}，创建时间记录为 2026-\allowbreak{}11-\allowbreak{}09 17:05:30 \arraybackslash \\
+\hline
+解包目录 & 39 个文件：\allowbreak{}22 个 XML、15 个 JSON、2 个内层 ZIP \arraybackslash \\
+\hline
+图清单 & \texttt{diagrams.json} 共 22 条；不是 24 个图模型 XML \arraybackslash \\
+\hline
+本次逻辑图标识 & \texttt{a55ac9dd\allowbreak{}45634593\allowbreak{}af973b21\allowbreak{}3413210c}，记录的最后更新时间为 2026-\allowbreak{}11-\allowbreak{}09 16:59:37 \arraybackslash \\
+\hline
+本次逻辑图结构 & 29 条元素 JSON 记录，未计五个层分组；38 条关系 JSON 记录中含一条 multiplicity 辅助关系，不写成 38 条业务通信边 \arraybackslash \\
+\hline
+核验边界 & 本地包、XML/\allowbreak{}JSON 与 PNG 可读取；本轮未在 CodeArts 中重新导入，不登记平台导入测试通过 \arraybackslash \\
+\hline
+\end{longtable}
+
+原始模型包包含其他图记录，整包保存便于追溯，不将包内所有历史图都认定为本次新建的逻辑图。原件和解包目录都纳入，避免只保留截图导致后续无法编辑。
+
+\subsection*{4.2 非阻塞表现问题}
+\addcontentsline{toc}{subsection}{4.2 非阻塞表现问题}
+
+当前截图与原生节点存在“去重与消岐 DEDUP”用字及外部数据源名称中显示字面 \texttt{<br>\allowbreak{}} 的问题。建议后续在 CodeArts 统一为“消歧”并清理名称换行标记后重新导出；本轮保留用户提供原件。两项问题不改变服务职责和数据链路，记录为图稿完善建议，不据此冒称已修改模型。
+
+\section*{5. 合并范围与后续实施边界}
+\addcontentsline{toc}{section}{5. 合并范围与后续实施边界}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{|>{\hsize=1.042404\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.849129\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.108467\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{具体依据} & \textbf{本次整合处理} & \textbf{后续实施边界} \arraybackslash \\
+\hline
+共同架构 §3.4 发布 \texttt{claim.reviewed}，同节成果订阅和 §7.4 使用 \texttt{claim.approved} & 保留说明 §8.2 的具体矛盾，说明按审核结果与资格变化描述职责，不指定事件名 & 接口设计须定义两类事件的关系、消费者和版本；本轮不自行改名 \arraybackslash \\
+\hline
+架构 §3.4 采集访问 MySQL 任务表，§7.3 由 ADMIN 创建任务 & 保留任务所有权及受控状态更新边界 & 在业务契约中规定元数据所有方和状态写入口，不开放跨服务私有表共写 \arraybackslash \\
+\hline
+业务契约尚未编写 & 不把逻辑连线转换为已批准的字段 Schema & 先完成 OpenAPI、事件、幂等落点、版本、水位和失败响应的契约评审 \arraybackslash \\
+\hline
+ETL-\allowbreak{}003、SEC-\allowbreak{}001、完整管理域规范缺失 & 如实登记规范现状，继续引用已有规范 & 实现依赖这些规则的功能前补齐相应 SPEC \arraybackslash \\
+\hline
+性能、恢复与一致性目标 & 保留现有目标和验证计划 & 文档检查不产生压测、覆盖率、删除传播、增量追平或恢复演练证据 \arraybackslash \\
+\hline
+\end{tabularx}
+\end{table}
+
+上述事项属于后续接口和实现范围，不影响本轮文档复核已通过的登记。本建议书没有新增业务规则、数据口径、权限或合规决策，也没有将尚未执行的测试改写为完成。
+
+\section*{6. 关联文档同步与整合顺序}
+\addcontentsline{toc}{section}{6. 关联文档同步与整合顺序}
+
+先整合详细说明及原始模型，再整合排版生成器和同版导出稿，最后逐项合并导航、任务、交接、提示词与日志条目。README、提示词清单及唯一 AI 日志属于共享文件，应保留目标分支已有条目，避免用源分支整文件覆盖新增记录。
+
+本轮将详细说明中的正式图源状态改为已归档，将作者、授权人、复核人及所有版本复核信息按用户确认同步；旧交接的 XML 计数统一为 22。成员表沿用课程模板中的 A 组成员和既有岗位，贡献占比记为未单独核算，不编造比例。
+
+PR 的建议范围是 A 组架构阶段内部整合。保留源分支和原始模型引用；完成阶段整合后，再按仓库双组流程准备独立成果对照。本轮没有读取 B 组未冻结成果，不编造双组会议、冻结或交叉复核记录。
+
+\section*{7. 验证与复现}
+\addcontentsline{toc}{section}{7. 验证与复现}
+
+在仓库根生成同版 LaTeX：
+
+\begin{lstlisting}
+python scripts/build-logical-architecture.py
+python scripts/build-architecture-merge-advice.py
+npm run check:docs
+git diff --check
+\end{lstlisting}
+
+在 \texttt{docs/\allowbreak{}04-\allowbreak{}架构设计} 对以下两份文档分别编译两遍：
+
+\begin{lstlisting}
+xelatex -interaction=nonstopmode -halt-on-error 逻辑架构图详细说明.tex
+xelatex -interaction=nonstopmode -halt-on-error 逻辑架构图详细说明.tex
+xelatex -interaction=nonstopmode -halt-on-error
+    A组逻辑架构分支合并建议.tex
+xelatex -interaction=nonstopmode -halt-on-error
+    A组逻辑架构分支合并建议.tex
+\end{lstlisting}
+
+PDF 检查覆盖封面、成员表、三行版本历史、目录、完整边框表格、分页、中文和正文可检索性；实际页数、检查输出及发布证据统一见 TASK-architecture-003 交接。未更改业务代码，本轮不运行前端、Maven、业务测试或性能测试。
+
+\section*{8. 编制过程与 AI 使用说明}
+\addcontentsline{toc}{section}{8. 编制过程与 AI 使用说明}
+
+张曹远臻为本文作者、授权人和复核人，所有版本已复核，登记依据为本轮用户明确确认。AI 辅助读取 Git 增量、整理模型清单、起草建议和生成排版，不作为作者或签署人。实际提示词在产出前保存为 PRM-ANALYSIS-038，执行记录进入全项目唯一 AI 使用日志。
+
+本轮纠正了旧材料中的图源状态、XML 计数和复核信息，保留事件及元数据契约的真实缺口。Markdown 为事实源，LaTeX/PDF 为同版派生；本次授权包括逐项提交并推送原分支，不延伸为实际合并或课程提交。
+
+\end{document}

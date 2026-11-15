@@ -1,0 +1,830 @@
+% !TEX program = xelatex
+% ============================================================
+%  逻辑架构图详细说明（由 scripts/build-submission-tex.py 依据 Markdown 生成）
+%  源文件：docs/04-架构设计/逻辑架构图详细说明.md
+% ============================================================
+\documentclass[12pt,a4paper]{ctexart}
+
+\usepackage[top=2.5cm,bottom=2.5cm,left=2.8cm,right=2.8cm]{geometry}
+
+\usepackage{setspace}
+\onehalfspacing
+\setlength{\parskip}{0.3em}
+\setlength{\parindent}{2em}
+\setlength{\emergencystretch}{2em}\exhyphenpenalty=10000
+
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{14pt}
+\fancyhead[L]{\small 软件系统分析与设计}
+\fancyhead[R]{\small 逻辑架构图详细说明}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\usepackage{titlesec}
+% 标题编号沿用 Markdown 原文，故不显示 LaTeX 自动编号
+\setcounter{secnumdepth}{-1}
+\titleformat{\section}{\centering\bfseries\Large\heiti}{}{0em}{}
+\titleformat{\subsection}{\bfseries\large\heiti}{}{0em}{}
+\titleformat{\subsubsection}{\bfseries\normalsize\heiti}{}{0em}{}
+\titlespacing{\section}{0pt}{1.5ex plus 1ex minus .2ex}{1.5ex plus .2ex}
+\titlespacing{\subsection}{0pt}{1.2ex plus 1ex minus .2ex}{1ex plus .2ex}
+
+\usepackage{etoolbox}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{listings}
+\setlist{nosep,leftmargin=2em}
+\renewcommand{\arraystretch}{1.3}
+\setlength{\tabcolsep}{4pt}
+\AtBeginEnvironment{table}{\normalsize}
+\lstset{basicstyle=\ttfamily\small,frame=none,columns=fullflexible,
+  keepspaces=true,breaklines=true,aboveskip=0.6em,belowskip=0.6em}
+
+\usepackage{graphicx}
+\usepackage{grffile}
+\usepackage{caption}
+\captionsetup{font={small},labelfont={bf}}
+\usepackage{tocloft}
+\renewcommand{\cftsecfont}{\bfseries}
+\renewcommand{\cftsecpagefont}{\bfseries}
+\setlength{\cftparskip}{2pt}
+\setcounter{tocdepth}{2}
+
+\usepackage[hidelinks]{hyperref}
+
+% 表格内容宽度不含列间留白与边框，避免固定列宽越过页边距
+\newlength{\tablecontentwidth}
+
+\AtBeginEnvironment{tabularx}{\xeCJKsetup{PunctStyle=plain}}
+\AtBeginEnvironment{longtable}{\xeCJKsetup{PunctStyle=plain}}
+
+\begin{document}
+\sloppy
+
+% ========== 封面 ==========
+\begin{titlepage}
+\thispagestyle{empty}
+\vspace*{2cm}
+\begin{center}
+{\heiti\zihao{1} 软件系统分析与设计\par}
+\vspace{0.8cm}
+{\heiti\zihao{2} 课程作业\par}
+\vspace{2cm}
+{\bfseries\zihao{2} 学术成果分享平台——格物志\par}
+\vspace{0.5cm}
+{\bfseries\zihao{2} 逻辑架构图详细说明\par}
+\vspace{3cm}
+
+\begin{flushright}\zihao{3}
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{ll}
+课程名称： & 软件系统分析与设计 \\
+小组编号： & 第 17 组 \\
+小组名称： & 格物志 \\
+指导教师： & 谭火彬 \\
+编制日期： & 2026 年 11 月 07 日 \\
+版　　本： & v1.2 \\
+\end{tabular}
+\end{flushright}
+
+\vfill
+\begin{center}\zihao{4}
+二〇二六年十一月
+\end{center}
+\end{center}
+\end{titlepage}
+
+% ========== 项目组成员 ==========
+\section*{项目组成员}
+\addcontentsline{toc}{section}{项目组成员}
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{|p{2cm}|p{1.7cm}|X|p{2.1cm}|}
+\hline
+\textbf{学号} & \textbf{姓名} & \textbf{主要承担工作} & \textbf{作业占比} \\
+\hline
+24371379 & 吴昌骏 & A 组前端与 PR 协调（既有岗位） & 未单独核算 \\
+\hline
+24373150 & 雷俊杰 & A 组采集（既有岗位） & 未单独核算 \\
+\hline
+24373146 & 林绍宁 & A 组测试（既有岗位） & 未单独核算 \\
+\hline
+24371078 & 张曹远臻 & A 组后端（既有岗位） & 未单独核算 \\
+\hline
+\end{tabularx}
+\end{table}
+\noindent 本表沿用A组既有岗位，贡献占比未单独核算。本稿作者、授权人为张曹远臻，审核人为吴昌骏，所有版本均已复核，依据2026年11月9日用户确认登记。AI仅辅助编写与校核，B组未参与本次编制。
+
+% ========== 版本变更历史 ==========
+\section*{版本变更历史}
+\addcontentsline{toc}{section}{版本变更历史}
+\noindent
+\begin{tabularx}{\linewidth}{|p{1.0cm}|p{2.1cm}|p{3.5cm}|X|}
+\hline
+\textbf{版本} & \textbf{提交日期} & \textbf{主要编制人/审核人} & \textbf{版本说明} \\
+\hline
+v1.0 & 2026-11-07 & 张曹远臻 / 吴昌骏 & 建立五层职责、节点释义和服务划分说明；已复核，日期为编制日期 \\
+\hline
+v1.1 & 2026-11-07 & 张曹远臻 / 吴昌骏 & 衔接调研五案例，补齐链路、一致性、用例追溯及图文差异；已复核 \\
+\hline
+v1.2 & 2026-11-07 & 张曹远臻 / 吴昌骏 & 形成课程模板 LaTeX/PDF；同步图源归档、人员信息与核验记录，已复核 \\
+\hline
+\end{tabularx}
+
+\newpage
+% ========== 目录 ==========
+\tableofcontents
+\newpage
+
+% ============================================================
+%  正文（由 Markdown 生成，勿手改；改 Markdown 后重新运行脚本）
+% ============================================================
+
+\begin{quote}
+\small\sloppy
+\textbf{上游依据}：A 组架构调研报告 v1.2；共同架构基线 §3.2、§3.4、§5.3、§6.3、§8、§11；SRS v2.2；SPEC 索引；契约入口；课程架构研讨要求 二\textperiodcentered{}（二）2/3/6。\par
+\textbf{下游文档}：系统架构设计说明书逻辑架构章节、CodeArts Modeling 逻辑架构图、架构阶段汇报。\par
+\textbf{状态与范围}：已通过；作者、授权人为张曹远臻，审核人为吴昌骏，所有版本均已复核，依据 2026-11-09 用户明确确认登记。CodeArts 逻辑架构模型与图稿已归档；解释既有目标设计，未进行业务实现或双组综合。\par
+\end{quote}
+
+\section*{修订记录}
+\addcontentsline{toc}{section}{修订记录}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{|>{\hsize=0.618741\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.428359\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.952900\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\centering \textbf{日期} & \centering \textbf{修改人} & \textbf{说明} \arraybackslash \\
+\hline
+\centering 2026-\allowbreak{}11-\allowbreak{}07 & \centering 张曹远臻 & 依据当前 A 组分支与共同基线编写五层说明，AI 辅助整理 \arraybackslash \\
+\hline
+\centering 2026-\allowbreak{}11-\allowbreak{}07 & \centering 张曹远臻 & 按“参考调研报告”要求完善说明；仅引用本组调研，不把外部经验当新批准规则 \arraybackslash \\
+\hline
+\centering 2026-\allowbreak{}11-\allowbreak{}07 & \centering 张曹远臻 & 完成课程模板排版与核验；三行版本为同日编制迭代 \arraybackslash \\
+\hline
+\centering 2026-\allowbreak{}11-\allowbreak{}09 & \centering 张曹远臻 & 按本轮用户确认统一作者、授权人、复核人，所有版本已复核；同步图源状态、合并建议及同版导出稿，保留业务契约缺口 \arraybackslash \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section*{1. 说明对象与总体设计}
+\addcontentsline{toc}{section}{1. 说明对象与总体设计}
+
+\subsection*{1.1 说明对象}
+\addcontentsline{toc}{subsection}{1.1 说明对象}
+
+本文解释共同架构基线 §3.2 的分层架构图，并结合 §3.4 的服务划分及现行 SRS/SPEC 说明连线的准确含义。图中 \texttt{WEB}、\texttt{GW}、\texttt{MERGE} 等为基线节点标识；以下按原标识逐一对应，便于在 CodeArts Modeling 中补充中文职责与连线标签。
+
+逻辑图回答“谁负责什么、谁能调用谁、数据怎样成为可检索的成果”。ECS、容器、副本、安全组及实例规格属于部署视图；本图中的一个逻辑服务不等于一台云服务器，也不意味着该服务当前已运行。
+
+\subsection*{1.2 可纳入设计说明书的总体描述}
+\addcontentsline{toc}{subsection}{1.2 可纳入设计说明书的总体描述}
+
+格物志采用五层分层架构，以采集层、处理层、存储层、服务层和展现层组织系统能力。采集层从经准入的公开来源获取四类学术成果，形成可追溯的原始快照；处理层执行清洗、去重、学者消歧与实体归并，经统一入口形成 MySQL 业务事实，并构建检索和分析所需的派生数据；存储层分别提供事实持久化、全文检索、缓存、对象归档及消息缓冲；服务层按认证、门户与认领、成果、检索、统计、管理等职责封装用例，通过网关向展现层提供服务；展现层承载公众门户、学者维护入口和管理界面。
+
+在线查询与后台数据生产通过事实库、快照、契约和事件衔接。用户请求不必等待采集任务完成；事实写入与索引更新按事务性发件箱和幂等消费实现最终一致。服务边界保持逻辑独立，一期按既有 ADR-003 渐进部署；SRS §7.3.7 已明确 Linux 单节点 ECS 演示目标，不由逻辑服务数量推导必须采用 CCE 或多节点部署。
+
+\subsection*{1.3 调研结论如何落实到逻辑图}
+\addcontentsline{toc}{subsection}{1.3 调研结论如何落实到逻辑图}
+
+本节根据调研报告 §4～6 归纳已有证据对本图的解释作用，外部事实出处继续沿用该报告 §11 的 R 编号。本文未重新访问外部网站，不将其 2026-11-07 调研记录包装为本次新增外部核验。案例支持职责分离思路，不批准新来源、算法或存储选型。
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{|>{\hsize=0.730732\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.114716\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.154552\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{调研对象与报告位置} & \textbf{对本图的具体启示} & \textbf{采用边界} \arraybackslash \\
+\hline
+Semantic Scholar，§4.1，R1 & SCHED/\allowbreak{}SNAPSHOT 与 CLEAN/\allowbreak{}DEDUP/\allowbreak{}MERGE 分阶段；保留中间结果、人工校正及来源依据 & 不由历史论文推定当前服务拓扑，不新增 PDF 全文采集、嵌入或生成摘要 \arraybackslash \\
+\hline
+OpenAlex，§4.2，R2～R4 & 区分来源记录 ID、内部成果身份、合并与删除；批次就绪、增量和下游发布分别可观察 & 更新时间过滤不能完整发现删除；具体方案仍待 SPEC-\allowbreak{}ETL-\allowbreak{}003 与契约评审 \arraybackslash \\
+\hline
+arXiv，§4.3，R7～R9 & 在采集适配器区分作品、版本、元数据修改时间和采集时间，保留游标与重放依据 & 不把元数据更新时间当发表时间，不因此将 arXiv 登记为已批准来源 \arraybackslash \\
+\hline
+Crossref，§4.4，R10～R13 & 采集适配器封装 cursor、时间窗、退避和配额；请求成功、快照保存、归并、可检索分开 & DOI 是匹配依据，不授予覆盖人工维护字段或采集全文的权利 \arraybackslash \\
+\hline
+Zenodo/\allowbreak{}InvenioRDM，§4.5，R5/\allowbreak{}R6 & 服务层统一授权与业务校验；事务事实、派生搜索、缓存和后台任务分别成块 & 保留项目 MySQL/\allowbreak{}ES 选型；worker 不等于独立微服务，提交后动作不自动等于 Outbox \arraybackslash \\
+\hline
+\end{tabularx}
+\end{table}
+
+这与调研报告 §5.3 的“分层业务 + 独立数据管道 + 逻辑边界 + 渐进拆分”结论一致。五层图不应画成一期全面微服务化，也不因来源适配器存在就宣称整体采用微内核架构；是否扩展为运行时插件须另有规范和安全评审。
+
+\section*{2. 图的阅读方式与依赖规则}
+\addcontentsline{toc}{section}{2. 图的阅读方式与依赖规则}
+
+\subsection*{2.1 两条主线}
+\addcontentsline{toc}{subsection}{2.1 两条主线}
+
+数据生产主线为“外部来源 $\rightarrow$ 采集 $\rightarrow$ 原始快照 $\rightarrow$ 清洗/去重/消歧 $\rightarrow$ 归并事实 $\rightarrow$ 派生索引和统计”。用户访问主线为“浏览器 $\rightarrow$ 网关 $\rightarrow$ 业务服务 $\rightarrow$ 该服务有权访问的事实或派生存储 $\rightarrow$ 返回结果”。两条主线在存储和受控事件上衔接。
+
+五层排列是职责划分，不要求每个请求顺序经过全部五层。检索不回调采集器，采集器也不借用服务实现类写业务库。运行时存在消息投递和数据读取，不表示存储组件在代码层反向依赖消费者。
+
+\subsection*{2.2 允许依赖与禁止事项}
+\addcontentsline{toc}{subsection}{2.2 允许依赖与禁止事项}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{|>{\hsize=0.428359\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.072141\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.499500\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\centering \textbf{层} & \textbf{允许的依赖和访问} & \textbf{关键边界} \arraybackslash \\
+\hline
+\centering L5 展现层 & 通过 HTTP 调用 L4 网关；按契约生成客户端 & 不直连 MySQL、ES、Redis、OBS 或 MQ；不在浏览器持有基础设施凭据 \arraybackslash \\
+\hline
+\centering L4 服务层 & 调用契约；访问本服务负责的 L3 数据与基础设施 & 不导入 L1/\allowbreak{}L2 实现；不跨服务直读写业务表或共享 infrastructure \arraybackslash \\
+\hline
+\centering L3 存储层 & 为有权限的生产者和消费者提供持久化/\allowbreak{}缓冲能力 & 不承载上层业务审批逻辑；同一 MySQL 实例不等于共享表访问权 \arraybackslash \\
+\hline
+\centering L2 处理层 & 消费 L1 快照与元数据；访问授权 L3 资源 & 不依赖 Java 服务内部代码；数据面业务事实写入只能经 merge \arraybackslash \\
+\hline
+\centering L1 采集层 & 访问已准入来源，写 OBS 快照并交换任务事件 & 不直接写成果、学者、署名等业务表；不绕过来源访问控制 \arraybackslash \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection*{2.3 连线语义}
+\addcontentsline{toc}{subsection}{2.3 连线语义}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{|>{\hsize=0.428359\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.795637\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.776004\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{连线类型} & \textbf{正式图建议标签} & \textbf{解释} \arraybackslash \\
+\hline
+同步调用 & HTTP/\allowbreak{}JSON；请求/\allowbreak{}响应 & 前端统一到网关，跨服务按 OpenAPI；不是 Java/\allowbreak{}Python 内部类互调 \arraybackslash \\
+\hline
+异步消息 & 事件或任务；发布/\allowbreak{}消费 & 经 MQ 交付；传递任务、快照定位或业务变更，消息载荷由契约确定 \arraybackslash \\
+\hline
+持久化访问 & 事实读写、快照读写、缓存访问 & 标明数据所有方和读写权限，不能只画无归属的数据库箭头 \arraybackslash \\
+\hline
+派生数据供给 & 初始快照/\allowbreak{}增量事件 & 数据所有方经已发布契约提供；不意味着消费者获准直连其私有表 \arraybackslash \\
+\hline
+结果返回 & 查询结果/\allowbreak{}任务状态 & 简图可省略回程；省略响应线不意味着请求没有返回值 \arraybackslash \\
+\hline
+\end{tabularx}
+\end{table}
+
+基线逻辑图混用实线和虚线表达运行时流向，不能只凭线型判断依赖。已归档 CodeArts 图给主要连线增加标签；基线的 \texttt{MQ $\rightarrow$ CLEAN} 表示 ETL 收到任务触发，不是每条领域事件都要进入清洗。
+
+\section*{3. 五层节点详细说明}
+\addcontentsline{toc}{section}{3. 五层节点详细说明}
+
+\subsection*{3.1 L1 采集层}
+\addcontentsline{toc}{subsection}{3.1 L1 采集层}
+
+采集层解决“从哪里、在什么许可和频率下取得原始数据”。对应规划目录 \texttt{data-\allowbreak{}plane/\allowbreak{}collector}，主要输出原始快照、来源信息、抓取批次及任务结果，不输出已经完成归并的业务主记录。
+
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.211668\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.348210\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.440123\tablecontentwidth}|}
+\hline
+\textbf{基线节点} & \textbf{职责与输入输出} & \textbf{边界与依据} \arraybackslash \\
+\hline
+\endfirsthead
+\multicolumn{3}{r}{\small（续表）}\\
+\hline
+\textbf{基线节点} & \textbf{职责与输入输出} & \textbf{边界与依据} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+SCHED 调度器/\allowbreak{}状态机 & 接收任务请求，按数据源配置调度分片，维护进度、断点与状态 & 状态迁移按 SPEC-\allowbreak{}COLL-\allowbreak{}002；采集幂等键为 \texttt{taskId + shardId} \arraybackslash \\
+\hline
+SRC\_\allowbreak{}PAPER 论文源 & 由来源适配器获取论文元数据和来源标识 & 图中的 OpenAlex、DBLP 是候选来源示例，不等于已逐源准入 \arraybackslash \\
+\hline
+SRC\_\allowbreak{}PATENT 专利源 & 获取公开专利记录，保留来源原值 & 不把付费检索或绕过登录当作来源接入能力 \arraybackslash \\
+\hline
+SRC\_\allowbreak{}PROJECT 项目源 & 获取公开科研项目记录及其关联信息 & NSFC 等名称只代表拟接入来源；是否可采由准入记录决定 \arraybackslash \\
+\hline
+SRC\_\allowbreak{}AWARD 获奖源 & 获取公开获奖记录，保留成果类型和来源 & 不为凑四类数量伪造来源、字段或类型分布 \arraybackslash \\
+\hline
+SNAPSHOT 原始快照 & 将原始响应和采集元数据落 OBS，供 ETL 定位和重放 & 快照是原始证据，不能以清洗后记录覆盖原始依据 \arraybackslash \\
+\hline
+\end{longtable}
+
+来源必须登记 \texttt{robots\_\allowbreak{}allowed /\allowbreak{} license /\allowbreak{} rate\_\allowbreak{}limit}。根规则的单域名 $\leq$ 1 req/s 是上界；SPEC-COLL-001 R4 进一步规定请求间隔缺失默认 10 秒、硬下限 2 秒、并发 $\leq$ 2，并与 Crawl-delay 和来源要求取最严格值，同域多个任务共享配额。不能因图上标注“限速”就采用 1 req/s 作为默认速率。调研报告 §6.3 同样强调不因外部来源允许更快就自动提速。禁止采集收费数据库、全文、绕过验证码或登录、采集隐私。
+
+采集完成只说明原始数据抓取结束，不等于清洗成功、事实入库成功、检索已可见或统计已刷新。任务状态按 SPEC-COLL-002 执行；任务元数据也须有明确所有方，不能将基线“采集访问 MySQL 任务表”扩展为任意读写管理服务私有表，细化问题见 §8。
+
+\subsection*{3.2 L2 处理层}
+\addcontentsline{toc}{subsection}{3.2 L2 处理层}
+
+处理层解决“怎样将不同来源的原始记录转为统一、可追溯、可检索的学术成果”。对应 \texttt{data-\allowbreak{}plane/\allowbreak{}etl} 及 \texttt{data-\allowbreak{}plane/\allowbreak{}analytics} 的规划范围；以快照和任务元数据为输入，处理阶段之间不以 HTTP 互调。快照、阶段产物和断点用于恢复，不把整个长任务绑定到浏览器请求。
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{|>{\hsize=0.645212\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.944082\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.410706\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{基线节点} & \textbf{职责} & \textbf{主要输出与约束} \arraybackslash \\
+\hline
+CLEAN 清洗规范化 & 字段映射、格式与日期归一、必收字段校验、分类规则处理 & 输出规范记录及质量问题；不补造缺失事实；按 SPEC-\allowbreak{}ETL-\allowbreak{}001 \arraybackslash \\
+\hline
+DEDUP 去重与消歧 & 识别重复成果和同名学者，形成匹配结果及依据 & 去重解决同一成果多记录，消歧解决同名/\allowbreak{}异名实体；按 SPEC-\allowbreak{}ETL-\allowbreak{}002，不自行改阈值 \arraybackslash \\
+\hline
+MERGE 归并/\allowbreak{}关系构建 & 将处理结果落为主成果、类型扩展、学者和署名等关系 & \texttt{data-\allowbreak{}plane/\allowbreak{}\allowbreak{}etl/\allowbreak{}\allowbreak{}merge} 是数据面写业务事实库的唯一入口；保留来源与变更依据 \arraybackslash \\
+\hline
+INDEX 索引构建 & 由已提交事实构建检索文档，处理增量和重建 & 只写版本化物理索引，经读别名提供查询；不作为事实写入第二入口 \arraybackslash \\
+\hline
+ANALYTICS 离线统计与图分析 & 按既定口径预计算分布、排行、合作网络、热点和已纳入创新项 & 读取自有派生数据或已发布供给；结果携带口径版本和时点，不写回业务事实 \arraybackslash \\
+\hline
+\end{tabularx}
+\end{table}
+
+清洗与匹配规则分别见 SPEC-ETL-001、SPEC-ETL-002。来源记录、规范记录、归并实体和索引文档是不同阶段的表示；同一实体可对应多条来源记录，不能把来源条数当有效成果数。
+
+\texttt{MERGE $\rightarrow$ INDEX $\rightarrow$ ES} 是事实形成后的派生关系，不能解释为同一进程依次“写 MySQL、写 ES”即可保证成功。增量链路须按 ADR-004 经过业务事务与 Outbox；索引只消费已提交事实或其受控变更。原始快照重放和索引重建也分别面向原始数据与已提交事实，不可混称为同一恢复步骤。
+
+\subsection*{3.3 L3 存储层}
+\addcontentsline{toc}{subsection}{3.3 L3 存储层}
+
+存储层是不同数据职责的集合。OBS 保存原始证据，MySQL 保存业务事实，ES 保存搜索/聚合派生视图，Redis 保存可重建的缓存与辅助状态，MQ 缓冲任务和领域事件。它们不共同构成一个跨引擎本地事务。
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{|>{\hsize=0.713932\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.991296\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.294772\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{基线节点} & \textbf{数据职责} & \textbf{访问及恢复边界} \arraybackslash \\
+\hline
+RDS：\allowbreak{}MySQL & 成果、学者、机构、关系、认领和审计等所属域事实；本地事务与 Outbox & 按域隔离表访问；数据面事实写入经 merge；不能从 ES 反向覆盖事实 \arraybackslash \\
+\hline
+ES：\allowbreak{}Elasticsearch/\allowbreak{}CSS & 成果、学者、机构的检索文档及获准的派生查询 & 成果写 \texttt{asp\_\allowbreak{}outputs\_\allowbreak{}vN}，查 \texttt{asp\_\allowbreak{}outputs}；不能充当统计事实源 \arraybackslash \\
+\hline
+REDIS：\allowbreak{}Redis/\allowbreak{}DCS & 热点缓存、限流、令牌辅助及幂等辅助状态 & 不保存唯一业务事实；缓存命中也须符合对象可见性规则 \arraybackslash \\
+\hline
+OBS：\allowbreak{}对象存储 & 原始快照、归档及授权业务材料 & 原始来源快照和认领证明材料分别管理；不得因都在 OBS 就公开全部对象 \arraybackslash \\
+\hline
+MQ：\allowbreak{}AMQP 消息队列 & 异步任务、进度、事实变更及派生刷新通知 & 至少一次交付需幂等；成功投递不等于消费或派生更新成功 \arraybackslash \\
+\hline
+\end{tabularx}
+\end{table}
+
+MySQL 为事实源，ES 为派生视图。成果沿用 \texttt{out\_\allowbreak{}output} 主表加类型扩展表的继承模型；四类成果共用主身份与来源关系，类型特有内容由相应扩展承载。新增类型需同步判别列、扩展表与 ES Mapping，本文不新增类型或 DDL。
+
+MQ 在五层图中置于存储层，表示消息持久化与缓冲基础设施，不表示它是数据库或能决定业务状态。OBS、Redis、MQ 也不能成为前端绕过网关的访问通道。
+
+\subsection*{3.4 L4 服务层}
+\addcontentsline{toc}{subsection}{3.4 L4 服务层}
+
+服务层承载用户用例、权限、事务与应用编排。网关统一接入，业务服务各自负责领域状态；图中同时划分成果服务与门户服务，是为了区分成果事实管理、学者档案和门户资格，避免把“登录用户”“学者实体”“已获门户管理资格”当成同一对象。
+
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.184452\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.387887\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.427662\tablecontentwidth}|}
+\hline
+\textbf{基线节点} & \textbf{核心职责} & \textbf{不承担的职责} \arraybackslash \\
+\hline
+\endfirsthead
+\multicolumn{3}{r}{\small（续表）}\\
+\hline
+\textbf{基线节点} & \textbf{核心职责} & \textbf{不承担的职责} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+GW 网关 & 路由、认证前置、路由级权限、限流、追踪标识 & 不替代服务内部对象级鉴权、认领审批或事实归并 \arraybackslash \\
+\hline
+AUTH 认证服务 & 账号、角色、权限，JWT 签发与刷新 & 登录成功不自动授予任何学者门户维护资格 \arraybackslash \\
+\hline
+SCHOLAR 门户与认领 & 学者档案、门户聚合、申请、材料校验、审核和资格管理 & 消歧分数不作为认领资格；不借审核页面跨写成果域表 \arraybackslash \\
+\hline
+OUTPUT 成果服务 & 四类成果详情、所属域维护、署名关系、纠错处理 & 不执行外部抓取；不把客户端输入直接当已治理事实 \arraybackslash \\
+\hline
+SEARCH 检索服务 & 查询解析、过滤、分面、排序、分页和联想 & 不直接建索引，不修改 MySQL 事实或代替门户权限规则 \arraybackslash \\
+\hline
+STATS 统计服务 & 对外提供排行、统计图、网络、热点及获准分析结果 & 不跨域直读业务表，不以搜索结果数量替代统计事实 \arraybackslash \\
+\hline
+ADMIN 管理服务 & 采集管理、来源配置、治理编排、审计与字典 & 管理界面不是通用写库入口；认领领域判断仍由所属服务执行 \arraybackslash \\
+\hline
+\end{longtable}
+
+网关按 ADR-006 校验身份和路由权限；接收请求的服务继续检查对象归属、门户资格和可见性。管理员权限按 SRS §7.3.2 分为采集管理、认领审核、数据治理和权限配置四类，不能把“管理员”当成可执行所有动作的单一授权。
+
+Java 服务内部遵循 \texttt{api $\rightarrow$ application $\rightarrow$ domain $\leftarrow$ infrastructure}：api 接收/转换请求，application 编排用例与事务，domain 表达业务规则和仓储接口，infrastructure 实现数据库、ES、MQ 及外部客户端适配。该代码依赖与运行时“应用调用仓储实现”不是同一概念；领域层不依赖 Spring/JPA/ES 客户端。分层检查是目标工程要求，当前没有据此宣称已存在 ArchUnit 门禁。
+
+\subsection*{3.5 L5 展现层}
+\addcontentsline{toc}{subsection}{3.5 L5 展现层}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{|>{\hsize=0.558761\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.859701\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.581538\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{基线节点} & \textbf{面向角色及界面} & \textbf{输入输出与边界} \arraybackslash \\
+\hline
+WEB 学术门户 & 访客检索与查看；用户认领；获授权学者维护门户 & 提交查询、申请、维护动作，呈现成果、进度和权限内内容；业务客户端按契约生成 \arraybackslash \\
+\hline
+ADMINWEB 管理后台 & 获相应权限的管理员 & 提交任务、审核或治理动作，展示状态与审计结果；隐藏按钮不能替代后端鉴权 \arraybackslash \\
+\hline
+\end{tabularx}
+\end{table}
+
+\texttt{apps/\allowbreak{}web} 是门户载体，\texttt{apps/\allowbreak{}admin-\allowbreak{}web} 是规划中的管理端载体。前端负责交互和反馈，不能以页面跳转、前端状态或本地缓存判定认领已经通过。静态样例须明确标注；接口未就绪时不能把样例展示当成真实入库、检索或统计链路。
+
+\section*{4. 七类服务要求与图中模块的对应}
+\addcontentsline{toc}{section}{4. 七类服务要求与图中模块的对应}
+
+课程要求的七类服务是职责覆盖下限，基线增加网关、成果服务和离线分析边界，故不是“只有七个框”。采集与 ETL 属于数据面；分析的离线生产与统计的在线查询分别承担不同职责。
+
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.148869\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.438695\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.412437\tablecontentwidth}|}
+\hline
+\textbf{课程要求} & \textbf{基线模块/\allowbreak{}规划位置} & \textbf{通信与协作} \arraybackslash \\
+\hline
+\endfirsthead
+\multicolumn{3}{r}{\small（续表）}\\
+\hline
+\textbf{课程要求} & \textbf{基线模块/\allowbreak{}规划位置} & \textbf{通信与协作} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+数据采集服务 & SCHED、四类 SRC、SNAPSHOT；\texttt{data-\allowbreak{}plane/\allowbreak{}\allowbreak{}collector} & 消费任务，写快照，发布状态/\allowbreak{}完成事件 \arraybackslash \\
+\hline
+数据处理服务 & CLEAN、DEDUP、MERGE、INDEX；\texttt{data-\allowbreak{}plane/\allowbreak{}\allowbreak{}etl} & 读取快照和元数据，经 merge 形成事实，按事件更新索引 \arraybackslash \\
+\hline
+检索服务 & SEARCH；\texttt{services/\allowbreak{}\allowbreak{}search-\allowbreak{}service} & 网关 HTTP 请求，读 ES 别名及缓存；索引写入由数据面负责 \arraybackslash \\
+\hline
+门户与认领服务 & SCHOLAR；\texttt{services/\allowbreak{}\allowbreak{}scholar-\allowbreak{}service} & HTTP 用例，所属域事务和审核事件；与成果域按契约协作 \arraybackslash \\
+\hline
+统计服务 & STATS 与 ANALYTICS；\texttt{services/\allowbreak{}\allowbreak{}stats-\allowbreak{}service}、\texttt{data-\allowbreak{}plane/\allowbreak{}\allowbreak{}analytics} & 离线预计算与在线查询；初始快照/\allowbreak{}增量事件供给 \arraybackslash \\
+\hline
+认证服务 & AUTH；\texttt{services/\allowbreak{}\allowbreak{}auth-\allowbreak{}service} & 登录与令牌操作，配合网关；安全 SPEC 和业务契约尚待完成 \arraybackslash \\
+\hline
+管理后台 & ADMINWEB 与 ADMIN；\texttt{apps/\allowbreak{}\allowbreak{}admin-\allowbreak{}web}、\texttt{services/\allowbreak{}\allowbreak{}admin-\allowbreak{}service} & 前端经网关操作后端管理域，长任务异步执行 \arraybackslash \\
+\hline
+\end{longtable}
+
+补充模块中，GW 提供统一入口；OUTPUT 隔离成果事实与门户资格；ANALYTICS 隔离离线计算与在线统计请求。单仓不等于共享内部实现；同进程部署也不得绕过所属域边界。相关目标目录不能当作当前存在的工程模块，现状见 §9。
+
+\section*{5. 关键连线与典型业务链路}
+\addcontentsline{toc}{section}{5. 关键连线与典型业务链路}
+
+\subsection*{5.1 主要连线解释清单}
+\addcontentsline{toc}{subsection}{5.1 主要连线解释清单}
+
+本表用于核对基线逻辑图与后续正式图中的连线。事件名仅引用架构示意，当前均无完整业务契约；最终 Schema、版本和路由由接口负责人评审。
+
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.142786\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.283875\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.573339\tablecontentwidth}|}
+\hline
+\centering \textbf{编号} & \textbf{起点与终点} & \textbf{传递内容与约束} \arraybackslash \\
+\hline
+\endfirsthead
+\multicolumn{3}{r}{\small（续表）}\\
+\hline
+\centering \textbf{编号} & \textbf{起点与终点} & \textbf{传递内容与约束} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+\centering E01 & WEB/\allowbreak{}ADMINWEB $\rightarrow$ GW & 用户请求与认证信息；返回查询结果、业务状态或任务标识 \arraybackslash \\
+\hline
+\centering E02 & GW $\rightarrow$ AUTH/\allowbreak{}业务服务 & 按路由进入所属服务；入口鉴权后仍做对象级权限检查 \arraybackslash \\
+\hline
+\centering E03 & ADMIN $\rightarrow$ MQ $\rightarrow$ SCHED & 采集任务请求；浏览器获得受理与任务标识，不同步等待全链完成 \arraybackslash \\
+\hline
+\centering E04 & 来源适配器 $\rightarrow$ SNAPSHOT $\rightarrow$ OBS & 原始数据和来源/\allowbreak{}批次依据；读写完成与采集完成分别记录 \arraybackslash \\
+\hline
+\centering E05 & MQ/\allowbreak{}OBS $\rightarrow$ ETL & 消息触发处理，按定位读取快照；MQ 不替代原始文件仓储 \arraybackslash \\
+\hline
+\centering E06 & CLEAN $\rightarrow$ DEDUP $\rightarrow$ MERGE & 规范记录、匹配依据和归并结果；单次重放仍遵守幂等 \arraybackslash \\
+\hline
+\centering E07 & MERGE $\rightarrow$ MySQL/\allowbreak{}Outbox & 在所属事实写入事务中保存业务变化和待发布事件，不能跨域越权写库 \arraybackslash \\
+\hline
+\centering E08 & Outbox $\rightarrow$ MQ $\rightarrow$ INDEX & 传递已提交事实变更；按 eventId 幂等及对象版本处理，不将重复投递重复计数 \arraybackslash \\
+\hline
+\centering E09 & INDEX $\rightarrow$ ES，SEARCH $\rightarrow$ ES & 前者写物理索引，后者读别名；搜索服务不取得索引管理职责 \arraybackslash \\
+\hline
+\centering E10 & SCHOLAR/\allowbreak{}OUTPUT $\rightarrow$ 所属域事实/\allowbreak{}Outbox & 审核、维护和纠错先更新所属事实，再传播变化；跨域协作经契约 \arraybackslash \\
+\hline
+\centering E11 & 数据所有方 $\rightarrow$ ANALYTICS/\allowbreak{}统计自有视图 & 经发布的初始快照和增量事件供给；无跨服务直读业务表权限 \arraybackslash \\
+\hline
+\centering E12 & STATS $\rightarrow$ 自有派生结果 $\rightarrow$ WEB & 查询已发布统计及口径/\allowbreak{}时点；结果新鲜度与计算是否成功分别展示 \arraybackslash \\
+\hline
+\end{longtable}
+
+\subsection*{5.2 采集、归并与检索发布}
+\addcontentsline{toc}{subsection}{5.2 采集、归并与检索发布}
+
+\begin{enumerate}
+\item 管理员从 ADMINWEB 提交任务，GW 与 ADMIN 校验采集权限及幂等要求，受理后返回任务标识。任务创建与通知可靠性按所属域事务/Outbox 及未来契约落实。
+\item SCHED 领取任务并再次满足准入、生效限速和状态机约束；适配器按来源语义分页，将快照与元数据存 OBS。此时记录的是原始获取完成。
+\item ETL 收到匹配的完成通知，读取快照，依次清洗、去重、消歧、归并。MERGE 是本链路数据面事实写入入口，写入成功后仍要区分派生发布状态。
+\item 事实变更经 Outbox/MQ 进入索引构建；INDEX 写物理索引，查询别名指向可用版本后数据才能被 SEARCH 返回。统计按自身供给与刷新链路更新，不依赖“采集任务成功”推定可用。
+\end{enumerate}
+
+此链路落实调研报告 §4.1/4.2/4.4 的阶段区分；幂等和恢复场景对应其 §9“阶段重放”“事实与事件部分失败”。来源合并、删除和撤回不能仅按更新时间轮询推定完成传播；具体实现待增量 SPEC 和契约，本文不补造处理规则。
+
+\subsection*{5.3 检索与查看成果}
+\addcontentsline{toc}{subsection}{5.3 检索与查看成果}
+
+\begin{enumerate}
+\item WEB 经 GW 将关键词、分类、过滤、排序和分页条件交给 SEARCH；SEARCH 按 SPEC-SRCH-002 查询读别名，必要时使用获准缓存。
+\item SEARCH 返回命中、分面及分页结果；打开成果详情或学者门户时，由 OUTPUT/SCHOLAR 提供相应所属域视图，跨域聚合经契约取得数据。
+\item 无结果、无效条件、读别名异常和下游失败按规范反馈；不在一次查询中临时抓取外部数据，也不把 ES 不可用降级成任意跨表全库扫描。
+\end{enumerate}
+
+这一职责分离对应调研报告 §4.5 的事务事实与派生搜索分离。查询性能仍需在有/无导入负载的相同环境下验证；分开进程和使用缓存本身不证明 P95 达标。
+
+\subsection*{5.4 门户认领、审核与治理回流}
+\addcontentsline{toc}{subsection}{5.4 门户认领、审核与治理回流}
+
+\begin{enumerate}
+\item 已认证用户通过 WEB 提交认领，SCHOLAR 检查申请条件及材料，生成待审核申请；登录账号、学者身份和门户维护资格分别管理。
+\item 有认领审核权限的管理员经 ADMINWEB/GW 发起审核，所属认领用例执行材料核验、权限和自审回避；不因界面位于管理后台就将审核规则放入前端或跨域写库。
+\item 审核结论保存于所属事实并保留依据，获准后按规范建立资格；需更新成果归属、索引或统计的变化通过已评审契约传播。具体事件名存在基线差异，见 §8。
+\item 维护、纠错、资格撤销和可见性变化由所属服务处理，对受影响缓存和派生结果按契约更新。不能从旧门户缓存继续授权维护；消歧算法也不能代替人工认领审核。
+\end{enumerate}
+
+权限与状态按 SPEC-PORT-001；此闭环衔接调研报告 §4.1 的人工校正、§4.5 的统一服务授权。成果治理预览保持只读，同版本执行核对和过期预览拒绝按 SRS §7.3.8 的 OPT-009，不新增自动审核或治理阈值。
+
+\subsection*{5.5 统计与离线分析}
+\addcontentsline{toc}{subsection}{5.5 统计与离线分析}
+
+数据所有方经发布契约提供初始快照，后续事实事件更新统计自有视图；ANALYTICS 按固定范围、时间和口径版本计算并发布结果，STATS 经 GW 响应查询，WEB 呈现排行、网络或时序。初始快照衔接增量的具体水位和字段需在契约中落实，不能假设“先快照后监听”天然无遗漏。
+
+统计依据 MySQL 业务事实的受控供给，不读取检索 ES 的命中数作为统计事实。统计自有派生索引可以由 ES 承载，但须与通用检索视图的所有权和用途分清。依据为 SPEC-STAT-001 R5、SRS §7.3.9，以及调研报告 §6.1/6.2。
+
+创新能力按 SPEC-INN-001 和 SRS §7.3.8 接入原有责任边界；一期推荐使用公开标题/关键词，不因图中有检索日志就改成行为推荐，不因存在合作网络就新增图数据库。
+
+\section*{6. 一致性、故障隔离与质量属性}
+\addcontentsline{toc}{section}{6. 一致性、故障隔离与质量属性}
+
+\subsection*{6.1 事实到派生视图的一致性}
+\addcontentsline{toc}{subsection}{6.1 事实到派生视图的一致性}
+
+业务事实和 \texttt{msg\_\allowbreak{}outbox} 在同一本地事务内提交，投递器把待发送事件交给 MQ，消费者再更新自有视图。事实回滚时不得发布为已提交；投递失败由未确认事件重投。已投递后发生崩溃会带来重复，因此按 \texttt{eventId} 幂等；不同版本的事件还需拒绝旧版本覆盖新版本。幂等不等于有序，也不等于端到端恰好一次。
+
+这是既有 ADR-004 与 SRS §7.3.9 的约束，对应调研报告 §6.2/8.1；不能把 Zenodo/InvenioRDM 的提交后动作直接当成可靠消息证明。消费顺序、快照与增量边界、状态落点和对账供给由正式契约细化，不在本说明中自行确定。Redis 幂等辅助也不能替代持久化事实和已批准的消费约束。
+
+正常运行时，事实提交到检索可见 $\leq$ 5 分钟，统计每日刷新且时点滞后 $\leq$ 24 小时；目标来自 SRS §7.3.5，不采用 ADR 文字中的“秒级”作为已经实现的承诺。故障期间明确报告积压和滞后，恢复后重放至追平，不通过重复计数制造“恢复成功”。
+
+\subsection*{6.2 索引重建与回滚}
+\addcontentsline{toc}{subsection}{6.2 索引重建与回滚}
+
+按 SPEC-SRCH-001 新建 \texttt{asp\_\allowbreak{}outputs\_\allowbreak{}vN} 与模板、全量回填、校验后原子切换读别名，旧物理索引保留 7 天作为回滚窗口。重建期间 SEARCH 继续查活动别名，不能将读别名作为写入目标。
+
+调研报告 §6.2/9 提醒：别名切换只改变查询目标，不会自动追平回填期间的新事件。后续设计须明确增量追平与水位、Mapping/计数/字段抽样/查询校验，并检查切换结果；相关失败行为需演练，本文不将计划写成已通过。基线 §5.5 的 \texttt{out\_\allowbreak{}outputs\_\allowbreak{}v1} 仅是旧命名例子，实际索引约定按 §6.3 和现行 SRCH-001 的 \texttt{asp\_\allowbreak{}outputs\_\allowbreak{}vN}，不能混用。
+
+\subsection*{6.3 调研九维比较在本图中的落实}
+\addcontentsline{toc}{subsection}{6.3 调研九维比较在本图中的落实}
+
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.142786\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.380452\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.476761\tablecontentwidth}|}
+\hline
+\centering \textbf{质量属性} & \textbf{图中的设计响应} & \textbf{仍须取得的证据} \arraybackslash \\
+\hline
+\endfirsthead
+\multicolumn{3}{r}{\small（续表）}\\
+\hline
+\centering \textbf{质量属性} & \textbf{图中的设计响应} & \textbf{仍须取得的证据} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+\centering 性能 & SEARCH 读模型和缓存，ANALYTICS 离线预计算 & 固定百万可检索数据、100 并发的冷热 P95 与错误率；同时做导入负载对照 \arraybackslash \\
+\hline
+\centering 可扩展性 & 来源适配器、清洗阶段、成果主表/\allowbreak{}扩展表与逻辑服务边界 & 新源/\allowbreak{}新类型变更的契约、Mapping 和回归范围 \arraybackslash \\
+\hline
+\centering 可用性 & 采集与在线请求异步分开，旧索引维持查询 & 停采与重建期间查询验证；单节点不能推定跨节点高可用 \arraybackslash \\
+\hline
+\centering 安全性 & 网关入口、服务对象级鉴权、逐源准入 & 角色×对象权限矩阵、自审拒绝和未准入来源拒绝证据 \arraybackslash \\
+\hline
+\centering 部署复杂度 & 一期按 ECS 编排、服务渐进拆分 & 真实构建/\allowbreak{}部署/\allowbreak{}回滚记录，不由逻辑图推定已有 Compose 或 CCE \arraybackslash \\
+\hline
+\centering 可伸缩性 & 数据工作进程可分离，业务模块保留边界 & CPU/\allowbreak{}内存/\allowbreak{}IO 曲线和积压趋势，再决定限载或拆分 \arraybackslash \\
+\hline
+\centering 可测试性 & 阶段输入输出、快照重放、纯领域规则 & 夹具、契约与故障测试；四类核心模块至少三类行覆盖率 $\geq$ 80\% 的真实报告 \arraybackslash \\
+\hline
+\centering 可观测性 & 请求/\allowbreak{}事件/\allowbreak{}任务标识贯通，阶段状态与新鲜度分开 & 从 traceId 追到 taskId、shardId、事实版本和派生发布的日志 \arraybackslash \\
+\hline
+\centering 可信性 & 原始来源、规则版本、人工更正和事实权威 & 来源可追溯、分层人工真值质量核验、重复/\allowbreak{}删除/\allowbreak{}归并传播记录 \arraybackslash \\
+\hline
+\end{longtable}
+
+九维来自调研报告 §5.2；这里是对其结论的架构解释，不是新的跑分或加权选型。检索 P95 < 500 ms、分面 P95 < 800 ms 是现有目标，完整环境和计时边界以 SRS §7.3.3 为准。当前没有实现或压测，全部性能与覆盖率证据尚未产生。
+
+\subsection*{6.4 故障场景与图上观察点}
+\addcontentsline{toc}{subsection}{6.4 故障场景与图上观察点}
+
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.209354\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.338812\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.451834\tablecontentwidth}|}
+\hline
+\textbf{对应调研报告 §9 场景} & \textbf{应观察的节点/\allowbreak{}边} & \textbf{实现后核对内容} \arraybackslash \\
+\hline
+\endfirsthead
+\multicolumn{3}{r}{\small（续表）}\\
+\hline
+\textbf{对应调研报告 §9 场景} & \textbf{应观察的节点/\allowbreak{}边} & \textbf{实现后核对内容} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+来源限流及阶段重放 & SCHED、SNAPSHOT、OBS、MERGE & 共享配额未突破；重复 taskId/\allowbreak{}shardId 不重复写入 \arraybackslash \\
+\hline
+事实与事件部分失败 & MERGE/\allowbreak{}业务服务、Outbox、MQ、INDEX & 事实提交与事件可追溯，重投不造成重复处理 \arraybackslash \\
+\hline
+乱序、删除和归并 & 数据供给、INDEX、统计自有视图 & 旧版本不覆盖新版本；受影响派生结果正确传播 \arraybackslash \\
+\hline
+回填期间持续写入 & 新/\allowbreak{}旧物理索引、增量水位、读别名 & 切换前追平并校验，失败维持或恢复正确读目标 \arraybackslash \\
+\hline
+同机资源竞争 & 数据面、在线 SEARCH、存储 & 有/\allowbreak{}无导入负载的同版查询对照；进程分开不等于无竞争 \arraybackslash \\
+\hline
+备份与恢复 & 事实、Outbox、来源/\allowbreak{}口径配置、索引 & 隔离环境恢复并重建派生视图，验证实际 RPO/\allowbreak{}RTO \arraybackslash \\
+\hline
+\end{longtable}
+
+这些是后续验证输入，不是本次已执行测试。备份不能只保存 ES；恢复目标与保留期限沿用 SRS §7.3.7，不另作采购或运维决策。
+
+\section*{7. 与需求分析对象、用例的衔接}
+\addcontentsline{toc}{section}{7. 与需求分析对象、用例的衔接}
+
+\subsection*{7.1 核心对象的责任归属}
+\addcontentsline{toc}{subsection}{7.1 核心对象的责任归属}
+
+本节以 需求分析报告、共同架构 §6 与 SRS 对象/用例为输入作职责映射，不改分析类图，不新增类编号、数据库字段或表所有权。
+
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.244010\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.403182\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.352808\tablecontentwidth}|}
+\hline
+\textbf{业务对象或信息} & \textbf{主要责任边界} & \textbf{逻辑图中的表现} \arraybackslash \\
+\hline
+\endfirsthead
+\multicolumn{3}{r}{\small（续表）}\\
+\hline
+\textbf{业务对象或信息} & \textbf{主要责任边界} & \textbf{逻辑图中的表现} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+账号、角色与权限 & AUTH；业务服务做对象级判定 & GW 入口鉴权与 AUTH，不能以学者档案替代账号 \arraybackslash \\
+\hline
+学者、机构与门户资格 & SCHOLAR 的档案/\allowbreak{}认领责任边界；机构事实供给待契约细化 & 门户聚合、申请、材料核验和资格变化 \arraybackslash \\
+\hline
+成果及类型扩展、署名/\allowbreak{}来源关系 & OUTPUT 所属域维护；数据面归并写入遵守 merge 边界 & MERGE 形成事实，OUTPUT 展示/\allowbreak{}维护，INDEX 派生 \arraybackslash \\
+\hline
+数据源、任务与原始快照 & ADMIN 管理、collector 执行；元数据所有权待契约细化 & SCHED、四类 SRC、SNAPSHOT 和 OBS \arraybackslash \\
+\hline
+检索文档、统计快照和图分析结果 & INDEX/\allowbreak{}SEARCH 与 ANALYTICS/\allowbreak{}STATS 分别负责 & 均为派生表示，不替代成果/\allowbreak{}学者事实 \arraybackslash \\
+\hline
+治理、审核及审计信息 & 相应领域用例执行，ADMIN 提供管理入口与编排 & 变更回流事实，经事件影响检索/\allowbreak{}统计 \arraybackslash \\
+\hline
+\end{longtable}
+
+\subsection*{7.2 用例到模块与规范的追溯}
+\addcontentsline{toc}{subsection}{7.2 用例到模块与规范的追溯}
+
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.325028\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.280310\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.394662\tablecontentwidth}|}
+\hline
+\textbf{SRS 用例/\allowbreak{}需求} & \textbf{承载模块} & \textbf{规则入口及缺口} \arraybackslash \\
+\hline
+\endfirsthead
+\multicolumn{3}{r}{\small（续表）}\\
+\hline
+\textbf{SRS 用例/\allowbreak{}需求} & \textbf{承载模块} & \textbf{规则入口及缺口} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+UC-\allowbreak{}01；SRS-\allowbreak{}SRCH-\allowbreak{}001～007 & WEB、GW、SEARCH、OUTPUT、SCHOLAR & SRCH-\allowbreak{}001/\allowbreak{}002、PORT-\allowbreak{}001；业务 OpenAPI 待编写 \arraybackslash \\
+\hline
+UC-\allowbreak{}02；SRS-\allowbreak{}COL、SRS-\allowbreak{}ETL & ADMIN、SCHED、OBS、CLEAN/\allowbreak{}DEDUP/\allowbreak{}MERGE/\allowbreak{}INDEX & COLL-\allowbreak{}001/\allowbreak{}002、ETL-\allowbreak{}001/\allowbreak{}002；ETL-\allowbreak{}003 尚未编写 \arraybackslash \\
+\hline
+UC-\allowbreak{}03/\allowbreak{}04；SRS-\allowbreak{}PORT 认领与审核 & AUTH、SCHOLAR、ADMINWEB & PORT-\allowbreak{}001；申请人不得自审，认领事件契约待评审 \arraybackslash \\
+\hline
+UC-\allowbreak{}05/\allowbreak{}12/\allowbreak{}14/\allowbreak{}15；门户管理、可见性、时间线与完善提示 & WEB、SCHOLAR、OUTPUT & PORT-\allowbreak{}001、INN-\allowbreak{}001；展示和维护的追加细节按现行索引边界 \arraybackslash \\
+\hline
+UC-\allowbreak{}06/\allowbreak{}08/\allowbreak{}09/\allowbreak{}10；SRS-\allowbreak{}STAT、OPT-\allowbreak{}001～003 & ANALYTICS、STATS、WEB & STAT-\allowbreak{}001、INN-\allowbreak{}001；只读受控数据供给与公开标题/\allowbreak{}关键词推荐 \arraybackslash \\
+\hline
+UC-\allowbreak{}07/\allowbreak{}16；SRS-\allowbreak{}ADM、OPT-\allowbreak{}009 & ADMIN、所属领域服务、merge/\allowbreak{}派生更新 & ETL-\allowbreak{}002、INN-\allowbreak{}001；完整管理域规范尚未形成 \arraybackslash \\
+\hline
+UC-\allowbreak{}11/\allowbreak{}13；OPT-\allowbreak{}004/\allowbreak{}006 & OUTPUT、SCHOLAR、WEB & INN-\allowbreak{}001；补充说明来源/\allowbreak{}生成标记、来源完整度非质量评价 \arraybackslash \\
+\hline
+SRS-\allowbreak{}SEC-\allowbreak{}001/\allowbreak{}002；SRS-\allowbreak{}NFR-\allowbreak{}008/\allowbreak{}009 & GW、AUTH、对象所属服务、采集准入 & SRS §7.3.1/\allowbreak{}7.3.2；SEC-\allowbreak{}001 尚未编写，不能据图直接编码全部权限 \arraybackslash \\
+\hline
+\end{longtable}
+
+九份现有 SPEC 的当前文档版本已于 2026-11-03 完成评审，准确版本以 SPEC 索引为准；SRS 局部历史“草稿”表述不作为当前状态。文档批准不等于相应模块实现、测试或覆盖率验收。
+
+\section*{8. 基线图歧义与正式建模标注}
+\addcontentsline{toc}{section}{8. 基线图歧义与正式建模标注}
+
+\subsection*{8.1 已有规则可以解释的粗粒度连线}
+\addcontentsline{toc}{subsection}{8.1 已有规则可以解释的粗粒度连线}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{|>{\hsize=0.639623\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.360377\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{基线位置/\allowbreak{}画法} & \textbf{详细解释及正式图处理} \arraybackslash \\
+\hline
+§3.2 的 STATS 只读连 MySQL、RDS $\rightarrow$ ANALYTICS & 按 §3.4 已有澄清、SRS §7.3.9、STAT-\allowbreak{}001 R5，表示自有派生数据或发布供给；正式图补“数据所有方/\allowbreak{}契约/\allowbreak{}统计自有视图”，不可直连他域私有表 \arraybackslash \\
+\hline
+§3.2 的 MERGE $\rightarrow$ INDEX $\rightarrow$ ES & 是事实派生关系；正式图显式补 Outbox、投递器和事件消费，避免表示为无可靠性保障的直接双写 \arraybackslash \\
+\hline
+§3.2 的 SEARCH 与 STATS 共连 ES & SEARCH 读检索别名，STATS 只能读获准自有派生结果；共享存储产品不等于共享事实所有权 \arraybackslash \\
+\hline
+§3.2 的 MQ $\rightarrow$ CLEAN、SNAPSHOT $\rightarrow$ CLEAN & 分别是任务触发和数据供给；正式图分清完成通知与 OBS 快照读取，避免每条消息触发全部 ETL \arraybackslash \\
+\hline
+§3.2 的 ADMINWEB 与 ADMIN、SCHOLAR & 管理端是用户界面，认领规则在所属服务；正式图应能追到所属用例而不画成通用管理服务跨域写库 \arraybackslash \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection*{8.2 后续接口设计与本次归档边界}
+\addcontentsline{toc}{subsection}{8.2 后续接口设计与本次归档边界}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{|>{\hsize=0.956663\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.124430\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.918907\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{具体依据/\allowbreak{}缺口} & \textbf{后续设计范围或当前事实} & \textbf{本次边界} \arraybackslash \\
+\hline
+架构 §3.4 写发布 \texttt{claim.reviewed}，同节成果订阅和 §7.4 使用 \texttt{claim.approved} & 业务契约尚未定义审核结果与通过事件的关系、消费者和版本，接口负责人在契约设计中处理 & 不自行选择或改名；说明按审核结果与资格变化描述职责，不指定事件名 \arraybackslash \\
+\hline
+§3.4 采集访问 MySQL 任务表，§7.3 又由 ADMIN 创建任务 & 业务契约尚未明确任务元数据所有方、状态写入入口及供给方式 & 不将共用数据库解释为跨服务读写同一私有表的授权 \arraybackslash \\
+\hline
+现有业务契约均待编写 & 消息 Schema、幂等落点、对象版本、水位及失败响应属于后续接口设计范围 & 本文不另写字段级 Schema、不把架构示例当可生成客户端的契约 \arraybackslash \\
+\hline
+CodeArts 逻辑架构图源及导出图已归档 & 原始 PNG、ZIP 和解包内容已保存；见架构设计入口，实际含 22 个 XML & 文档与模型复核已通过；本轮未执行 CodeArts 重导入或课程提交 \arraybackslash \\
+\hline
+本文和关联留痕所有版本均已复核 & 作者、授权人为张曹远臻，审核人为吴昌骏，依据 2026-\allowbreak{}11-\allowbreak{}09 用户确认登记 & 不据此编造双组冻结、讨论、实际合并或业务实现验收 \arraybackslash \\
+\hline
+\end{tabularx}
+\end{table}
+
+已归档模型包含五层、七类服务及网关、成果、离线分析边界，明确 Outbox、读别名查询、版本化索引写入及统计受控供给。图像和原生导出包见架构入口。节点“消岐”和外部来源中的字面换行标记属于后续图稿完善建议，详见A 组合并建议，本轮保留原件。
+
+\section*{9. 实现状态与交付核验}
+\addcontentsline{toc}{section}{9. 实现状态与交付核验}
+
+\subsection*{9.1 目标设计与实际工程}
+\addcontentsline{toc}{subsection}{9.1 目标设计与实际工程}
+
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.263640\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.390372\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.345988\tablecontentwidth}|}
+\hline
+\textbf{范围} & \textbf{当前事实} & \textbf{本文用途} \arraybackslash \\
+\hline
+\endfirsthead
+\multicolumn{3}{r}{\small（续表）}\\
+\hline
+\textbf{范围} & \textbf{当前事实} & \textbf{本文用途} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+Vue 门户首页、公共组件、UI 令牌 & 已有实现，首页使用静态样例；其他页面仍有占位 & 说明展现层承载方式，不视为业务链路验收 \arraybackslash \\
+\hline
+Java asp-\allowbreak{}core & 只有 HTTP ping 骨架，使用 JDK 25 & 不冒充 AUTH/\allowbreak{}SEARCH 等业务服务已完成 \arraybackslash \\
+\hline
+网关、业务服务、数据库/\allowbreak{}ES/\allowbreak{}MQ/\allowbreak{}OBS 链路 & 尚无可运行全链路 & 各节点和连线均为目标设计 \arraybackslash \\
+\hline
+Python 采集/\allowbreak{}ETL/\allowbreak{}分析 & 目录与职责规划，无 Python 工程闭环 & 供后续 SPEC/\allowbreak{}契约与任务拆解，不执行真实采集 \arraybackslash \\
+\hline
+业务契约与缺失 SPEC & 业务 OpenAPI/\allowbreak{}事件仍待编写；ETL-\allowbreak{}003、SEC-\allowbreak{}001、完整管理域规范缺失 & 缺口先评审，再实现依赖规则的代码 \arraybackslash \\
+\hline
+正式模型、双组综合、课程提交 & 正式逻辑图及原生模型已归档、所有版本已复核；双组综合和课程提交未执行 & 本文为 A 组详细说明，不等于完整设计说明书或整个阶段完成 \arraybackslash \\
+\hline
+\end{longtable}
+
+现状按 项目导航 和实际工程核对；架构表中的早期 Java 21、完整目录树、Compose/CCE 例子不能充当当前运行证据。
+
+\subsection*{9.2 本次验证记录}
+\addcontentsline{toc}{subsection}{9.2 本次验证记录}
+
+历史生成和检查结果保存在原任务交接。本轮同步人员与图源状态后重新生成同版 LaTeX/PDF；实际编译、页数、渲染与文档门禁结果统一见TASK-architecture-003 交接，不把旧稿 22/23 页混作本轮页数。未执行业务、性能或恢复测试。
+
+\section*{10. 编制过程与 AI 使用说明}
+\addcontentsline{toc}{section}{10. 编制过程与 AI 使用说明}
+
+本稿作者、授权人为张曹远臻，审核人为吴昌骏，所有版本均已复核，依据 2026-11-09 用户明确确认登记。AI 辅助阅读共同架构和本组调研并整理说明，不作为作者或签署人。v1.0 建立分层职责和服务说明；v1.1 按用户“参考调研报告”的要求，将五案例证据、九维取舍、七服务映射及故障计划落到节点和连线；v1.2 完成课程模板排版并同步归档状态。本轮未读取 B 组未冻结成果，没有发生双组讨论、差异裁决或双组交叉复核。
+
+原提示词见 PRM-ANALYSIS-037，本轮增量审查与同步见 PRM-ANALYSIS-038，唯一 AI 流水见 AI 使用日志，原任务见 TASK-architecture-002。本轮用户已授权文档更新、逐项提交并推送原分支。
+
+§8.2 保留后续契约设计范围，不因文档复核通过而宣称契约已完成。Markdown 为正文事实源，LaTeX/PDF 同版；正式图源已归档，人工 Word 转换、双组综合及平台提交未执行。
+
+\end{document}
