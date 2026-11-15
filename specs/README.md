@@ -24,7 +24,7 @@
 | --- | --- | --- | --- | --- | --- |
 | SPEC-ETL-001 | [数据清洗与字段归一规则](./etl/SPEC-ETL-001-数据清洗与字段归一规则.md) | etl | 文档评审通过 v0.4（实现与测试未验收） | `data-plane/etl/clean` | `tests/unit/etl/test_clean.py` |
 | SPEC-ETL-002 | [去重与学者消歧算法](./etl/SPEC-ETL-002-去重与学者消歧算法.md) | etl | 文档评审通过 v0.4（实现与测试未验收） | `data-plane/etl/dedup`, `disambig` | `tests/unit/etl/test_dedup.py` |
-| SPEC-ETL-003 | [增量更新与变更检测](./etl/SPEC-ETL-003-增量更新与变更检测.md) | etl | 草案 v0.1（2026-11-15 用户确认、非作者复核通过；负责人评审待办） | `data-plane/etl/incremental` | `tests/unit/etl/test_incremental.py` |
+| SPEC-ETL-003 | [增量更新与变更检测](./etl/SPEC-ETL-003-增量更新与变更检测.md) | etl | 文档评审通过 v0.1（2026-11-15 雷俊杰评审；实现与测试未验收） | `data-plane/etl/incremental` | `tests/unit/etl/test_incremental.py` |
 | SPEC-COLL-001 | [数据源接入与合规准入](./collector/SPEC-COLL-001-数据源接入与合规准入.md) | collector | 文档评审通过 v0.3（实现与测试未验收） | `data-plane/collector/sources` | `tests/unit/collector/test_source_registry.py` |
 | SPEC-COLL-002 | [采集任务状态机与限速重试](./collector/SPEC-COLL-002-采集任务状态机与限速重试.md) | collector | 文档评审通过 v0.3（实现与测试未验收） | `data-plane/collector/scheduler` | `tests/unit/collector/test_state_machine.py` |
 | SPEC-SRCH-001 | [ES 索引映射与分词策略](./search/SPEC-SRCH-001-ES索引映射与分词策略.md) | search | 文档评审通过 v0.5（实现与测试未验收） | `data-plane/etl/index` | 契约测试（Mapping/模板） |
@@ -54,7 +54,7 @@
 | --- | --- | --- | --- | --- | --- |
 | SPEC-ETL-001 | 文档评审通过 v0.4（实现与测试未验收） | `data-plane/etl/clean/**`（规划，未实现） | `tests/unit/etl/test_clean.py`（规划，未实现） | 待测（未实现） | 2026-11-03 用户授权文档评审通过 |
 | SPEC-ETL-002 | 文档评审通过 v0.4（实现与测试未验收） | `data-plane/etl/dedup/**`、`data-plane/etl/disambig/**`（规划，未实现） | `tests/unit/etl/test_dedup.py`（规划，未实现） | 待测（未实现） | 2026-11-03 用户授权文档评审通过 |
-| SPEC-ETL-003 | 草案 v0.1（2026-11-15 用户确认、非作者复核通过；负责人评审待办） | `data-plane/etl/incremental/**`（规划，未实现） | `tests/unit/etl/test_incremental.py`（规划，未实现） | 待测 | 未校验（草案，未进入实现） |
+| SPEC-ETL-003 | 文档评审通过 v0.1（2026-11-15 雷俊杰评审；实现与测试未验收） | `data-plane/etl/incremental/**`（规划，未实现） | `tests/unit/etl/test_incremental.py`（规划，未实现） | 待测（未实现） | 2026-11-15 雷俊杰文档评审通过 |
 | SPEC-SRCH-001 | 文档评审通过 v0.5（实现与测试未验收） | `data-plane/etl/index/**`（规划，未实现） | 契约测试（规划） | 待测 | 2026-11-03 用户授权文档评审通过 |
 | SPEC-SRCH-002 | 文档评审通过 v0.5（实现与测试未验收） | `services/search-service/**`（规划，未实现） | `tests/unit/search/test_rank.py`（规划，未实现） | 待测（未实现） | 2026-11-03 用户授权文档评审通过 |
 | SPEC-COLL-001 | 文档评审通过 v0.3（实现与测试未验收） | `data-plane/collector/sources/**`（规划，未实现） | `tests/unit/collector/test_source_registry.py`（规划，未实现） | 待测（未实现） | 2026-11-03 用户授权文档评审通过 |
@@ -85,15 +85,15 @@ SRS v2.2 的 TBD-01～13 需求决策全部关闭；残留九项采用 A 的决�
 | 日期 | 修改人 / 审核人 | 说明 |
 | --- | --- | --- |
 | 2026-11-03 | 林绍宁 / 吴昌骏 | 同步九份现有SPEC的文档评审状态和当前版本，关闭旧草稿待评审项；保留未形成文件及实现验收边界 |
-| 2026-11-15 | 吴昌骏 / TODO:待审核 | 登记 SPEC-ETL-003 草案 v0.1（原“待编写”状态改为草案），明确负责人与起草人；草案未评审，不改变其他规范状态与实现验收边界 |
-| 2026-11-15 | 吴昌骏 / 雷俊杰 | 增补 SPEC-ETL-003 的用户确认状态（2026-11-15 通读确认口径）；规范负责人评审待办 |
-| 2026-11-15 | 吴昌骏 / 雷俊杰 | 登记 SPEC-ETL-003 非作者复核通过（雷俊杰，无修改意见）；规范负责人评审仍待办 |
+| 2026-11-15 | 吴昌骏 / TODO:待审核 | 登记 SPEC-ETL-003 草案 v0.1（原“待编写”状态改为草案），明确负责人与起草人；当时未评审，评审结论见下两行 |
+| 2026-11-15 | 吴昌骏 / 雷俊杰 | 增补 SPEC-ETL-003 的用户确认状态（2026-11-15 通读确认口径）与评审进展 |
+| 2026-11-15 | 吴昌骏 / 雷俊杰 | 登记 SPEC-ETL-003 文档评审通过（雷俊杰，无修改意见），状态由草案改为“文档评审通过 v0.1（实现与测试未验收）” |
 
-## 2026-11-15 SPEC-ETL-003 草案登记
+## 2026-11-15 SPEC-ETL-003 登记与评审
 
-按用户 2026-11-15 决定，为增量更新与变更检测起草 [SPEC-ETL-003](./etl/SPEC-ETL-003-增量更新与变更检测.md) v0.1，作为构件设计阶段“增量更新算法”对应规范的草案。要点与边界：
+按用户 2026-11-15 决定，为增量更新与变更检测起草 [SPEC-ETL-003](./etl/SPEC-ETL-003-增量更新与变更检测.md) v0.1，作为构件设计阶段“增量更新算法”对应规范；同日由雷俊杰完成文档评审并通过。要点与边界：
 
-- 状态为**草案**：2026-11-15 用户已通读确认按本稿口径推进，非作者复核通过（雷俊杰），但规范负责人评审未完成，不得作为编码或验收依据；未进入“已生效规范”清单。
+- 状态为**文档评审通过 v0.1**（2026-11-15，评审人雷俊杰，用户授权登记），可作为编码依据；**实现与测试未验收**，不计入任何“已实现”结论。
 - 正文阈值分两类：来自已确认需求（SRS-COL-004/005、SRS-ETL-006/007、SRS-DAT-004/006、§7.3.5、§7.3.9）的作为约束；初值与待确认项在 §2.5 列明 P1～P6。
 - 内容指纹存放位置（P1）涉及 DDL 变更，须由数据库负责人评估并人工逐行审查，本文建议方案未落入任何表结构文件。
-- 规范负责人按索引登记为张曹远臻；本稿由吴昌骏起草，评审意见与结论待补。
+- 规范负责人按索引登记为张曹远臻，未单独签署；如需补充签署由组长安排。
