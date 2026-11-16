@@ -24,8 +24,8 @@
 | [`数据库设计说明书.md`](./数据库设计说明书.md) / `.tex` / `.pdf` | 主交付：概念模型、逻辑模型、数据字典、索引、ES 映射、缓存、容量、一致性、迁移、追溯；PDF 由 XeLaTeX 编译，含横排附录 B |
 | [`字段字典.md`](./字段字典.md) / `字段字典.txt` | 24 表逐字段说明（类型/可空/键/说明），供接口映射 |
 | [`model/asp-schema.dbml`](./model/asp-schema.dbml) | **模型事实源**（dbml）：24 张表、字段、索引、关系 |
-| [`model/er-diagram-final.png`](./model/er-diagram-final.png) | E-R 图（CodeArts 导出，3136×2108） |
-| [`model/er-diagram-final.pdf`](./model/er-diagram-final.pdf) | E-R 图**矢量版**（由 SVG 转换，供 LaTeX 嵌入） |
+| [`model/er-diagram-final.png`](./model/er-diagram-final.png) | E-R 图（3600×2420，由 SVG 重渲染，体积已压缩） |
+| [`model/er-diagram-final.pdf`](./model/er-diagram-final.pdf) | E-R 图 300dpi 封装（供 LaTeX 嵌入） |
 | [`model/src/数据库ER图.svg`](./model/src/) | **可编辑源文件**（CodeArts 导出 SVG） |
 | [`sql/V1__init_schema.sql`](./sql/V1__init_schema.sql) | 可执行 DDL（MySQL 8.0 / Flyway `V1`） |
 | [`es/index-mapping.md`](./es/index-mapping.md) | ES 索引映射、分词、分面、别名与重建校验 |
@@ -49,7 +49,7 @@
 | 绘制工具 | 华为云 CodeArts Modeling（人工绘制，非脚本生成） |
 | 导出能力 | 该版本**仅支持导出图片**（PNG / JPEG / SVG），**不提供工程包导出** |
 | 源文件 | 可编辑矢量源 `model/src/数据库ER图.svg` 已归档；逻辑模型源以 `model/asp-schema.dbml` 为准 |
-| 矢量嵌入 | SVG 转 PDF 后由 LaTeX 直接嵌入，PDF 内为矢量、可无损放大 |
+| 嵌入方式 | 由 SVG 以 2 倍分辨率重渲染后嵌入 LaTeX；中文 SVG 转纯矢量 PDF 的工具链在本机不可用（详见 `DDL验证记录.md` 同目录说明） |
 
 ## 当前状态
 
