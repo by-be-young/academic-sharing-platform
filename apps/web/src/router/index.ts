@@ -7,10 +7,12 @@ import HomeView from '@/views/HomeView.vue'
  * 除首页外均指向占位视图，待对应页面原型确认后逐个替换。
  */
 const placeholder = () => import('@/views/PlaceholderView.vue')
+/** 成果检索页（已按视觉规范 v2.0 实现，见 docs/05-构件设计/ui/pages/01-成果检索页.md） */
+const SearchView = () => import('@/views/SearchView.vue')
 
 const routes: RouteRecordRaw[] = [
     { path: '/', name: 'home', component: HomeView, meta: { title: '首页' } },
-    { path: '/search', name: 'search', component: placeholder, meta: { title: '成果检索' } },
+    { path: '/search', name: 'search', component: SearchView, meta: { title: '成果检索', immersive: true } },
     { path: '/scholars', name: 'scholars', component: placeholder, meta: { title: '学者检索' } },
     { path: '/scholars/:id', name: 'scholar-detail', component: placeholder, meta: { title: '学者门户' } },
     { path: '/outputs/:id', name: 'output-detail', component: placeholder, meta: { title: '成果详情' } },
