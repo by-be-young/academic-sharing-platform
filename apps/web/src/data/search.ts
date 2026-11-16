@@ -1,15 +1,22 @@
 /**
  * 成果检索页静态样例数据与类型定义。
  *
- * 用途：契约 `contracts/openapi/search.openapi.json` 尚未合入本分支，
- *       按 apps/AGENTS.md「契约与生成客户端落地前保留明确静态样例，不假造接口」，
- *       本文件提供**带明显样例标记**的数据，字段名严格按契约 c1 口径（camelCase）。
+ * **字段口径以契约为唯一事实源**：
+ *   `contracts/schemas/api-common.schema.json` @ 83c452d（$defs: Output / Author / EntityRef /
+ *   FacetBucket / PageMeta / SearchResult / SearchResultResponse）。
  *
- * 契约口径来源：对接记录 §1（type=paper/patent/project/award、year、citationCount、
- *   fields[].id+name、nextCursor、data.facets）与视觉规范 v2.0。
+ * 契约硬约束（`additionalProperties: false`，多一个字段即违约）：
+ *   - `Output` 只有：id、type、title、year、authors[]、fields[]、citationCount、abstract、sourceUrls；
+ *     **没有** venue / keywords / doi / 顶层 institutions / isUnread / sourceCode。
+ *   - `authors` 是对象数组（Author），机构挂在 `authors[].institutions`（EntityRef）。
+ *   - `facets` 四个数组，元素是 `FacetBucket{value,count}`（value 为字符串，year 亦然）。
+ *   - `SearchResult.effectiveSort` 必填：服务端回执实际生效排序（非法 sort 回退后以它为准）。
+ *   - `PageMeta.page` 在游标模式下为 null。
+ *
+ * 数据为**带「［样例］」前缀**的静态样例，契约尚未合入主干（apps/AGENTS 允许明确标注的静态样例）。
  */
 
-/** 成果类型枚举（契约口径；中文名见 TYPE_LABEL） */
+/** 成果类型枚举（契约 enum） */
 export type OutputType = 'paper' | 'patent' | 'project' | 'award'
 
 export const TYPE_LABEL: Record<OutputType, string> = {
@@ -19,7 +26,6 @@ export const TYPE_LABEL: Record<OutputType, string> = {
     award: '获奖',
 }
 
-/** 单字方块（v2.0 §7.3 分类项） */
 export const TYPE_GLYPH: Record<OutputType, string> = {
     paper: '论',
     patent: '专',
@@ -30,230 +36,253 @@ export const TYPE_GLYPH: Record<OutputType, string> = {
 export type SortMode = 'relevance' | 'citations' | 'recency'
 export type ViewMode = 'grid' | 'list'
 
-/** 检索结果条目（列表/卡片共用；`any` 一律禁止） */
+/** EntityRef：不透明 ASCII 标识 + 名称（D-01：客户端不解析 id 结构） */
+export interface EntityRef {
+    id: string
+    name: string
+}
+
+/** Author：契约 required = scholarId、name、claimed、institutions */
+export interface Author {
+    scholarId: string
+    name: string
+    claimed: boolean
+    institutions: EntityRef[]
+    authorOrder?: number | null
+    role?: 'author' | 'inventor' | 'leader' | 'winner'
+    affiliationRaw?: string | null
+}
+
+/** Output：严格对齐契约，不得增删字段 */
 export interface OutputItem {
     id: string
-    title: string
     type: OutputType
+    title: string
     year: number | null
-    /** 作者名（按署名顺序） */
-    authors: string[]
-    /** 作者所属机构 {id,name}，与学者当前机构不同概念（对接记录 §1 第 2 条） */
-    institutions: Array<{ id: string; name: string }>
-    /** 学科领域 {id,name}；不默认 id 等同学科代码 */
-    fields: Array<{ id: string; name: string }>
-    venue: string | null
+    authors: Author[]
+    fields: EntityRef[]
     citationCount: number | null
-    /** 来源追溯（结构化字段；缺失即为空） */
-    sourceCode: string | null
-    sourceUrl: string | null
-    fetchedAt: string | null
-    /** 未查看状态（NEW 角标依据；接口字段待确认，样例中为 true/false） */
-    isUnread: boolean
+    abstract: string | null
+    sourceUrls: string[]
 }
 
-/** 分面计数（`data.facets`） */
+/** FacetBucket：契约只有 value + count，**不含显示名**（分面名称缺口见 TODO-API-01） */
+export interface FacetBucket {
+    value: string
+    count: number
+}
+
 export interface Facets {
-    type: Record<OutputType, number>
-    field: Array<{ id: string; name: string; count: number }>
-    institution: Array<{ id: string; name: string; count: number }>
-    year: Array<{ year: number; count: number }>
+    type: FacetBucket[]
+    field: FacetBucket[]
+    year: FacetBucket[]
+    institution: FacetBucket[]
 }
 
-/** 统一响应体（仅取本页所需字段；`traceId` 用于失败态展示） */
+/** PageMeta：page 在游标模式为 null；size 上限 100 */
+export interface PageMeta {
+    page: number | null
+    size: number
+    total: number
+    nextCursor: string | null
+}
+
+export interface SearchResult {
+    items: OutputItem[]
+    pagination: PageMeta
+    effectiveSort: SortMode
+    facets: Facets
+}
+
 export interface SearchResponse {
     code: number
     message: string
+    data: SearchResult
     traceId: string
-    data: {
-        items: OutputItem[]
-        pagination: { total: number; page: number; size: number; nextCursor: string | null }
-        facets: Facets
-    }
 }
 
-/** 著录完整度所需的 6 项必填元数据（D5=A 裁决口径） */
-const COMPLETENESS_KEYS = ['title', 'authors', 'institutions', 'year', 'type', 'sourceCode'] as const
-
 /**
- * 计算著录完整度（D5=A）：6 项必填元数据中已填项占比。
+ * 著录完整度（D5=A 裁决）：6 项必填元数据中已填项占比。
+ *
+ * 口径按契约可用字段落定：标题、作者、机构（authors[].institutions）、年份、类型、来源链接。
  * 纯前端计算，不依赖接口新增字段。
  */
 export function buildCompleteness(item: OutputItem): number {
-    const filled = COMPLETENESS_KEYS.filter((key) => {
-        const value = item[key]
-        if (Array.isArray(value)) return value.length > 0
-        return value !== null && value !== ''
-    }).length
-    return Math.round((filled / COMPLETENESS_KEYS.length) * 100)
+    const hasAuthors = item.authors.length > 0
+    const hasInstitutions = item.authors.some((a) => a.institutions.length > 0)
+    const checks: boolean[] = [
+        item.title !== '',
+        hasAuthors,
+        hasInstitutions,
+        item.year !== null,
+        item.type !== undefined,
+        item.sourceUrls.length > 0,
+    ]
+    const filled = checks.filter(Boolean).length
+    return Math.round((filled / checks.length) * 100)
 }
 
-/** 样例标记：所有样例标题统一前缀，便于肉眼与机器识别（避免误入正式数据判定） */
+/** 作者名列表（卡片/行副标题用） */
+export function authorNames(item: OutputItem): string[] {
+    return item.authors.map((a) => a.name)
+}
+
+/** 首个署名机构名（契约中机构在作者下，非成果顶层） */
+export function primaryInstitution(item: OutputItem): string | null {
+    for (const author of item.authors) {
+        if (author.institutions.length > 0) return author.institutions[0].name
+    }
+    return null
+}
+
 const SAMPLE_PREFIX = '［样例］'
 
-function makeItem(seed: Omit<OutputItem, 'title' | 'isUnread'> & { title: string; isUnread?: boolean }): OutputItem {
-    return { ...seed, title: SAMPLE_PREFIX + seed.title, isUnread: seed.isUnread ?? false }
+function author(name: string, instId: string, instName: string, claimed = false): Author {
+    return { scholarId: `sch-${instId}-${name}`, name, claimed, institutions: [{ id: instId, name: instName }] }
 }
 
-/** 静态样例条目（8 条，覆盖 4 类型与不同完整度） */
+/** 静态样例条目（8 条）：'paper 5 / patent 1 / project 1 / award 1' */
 export const SAMPLE_ITEMS: OutputItem[] = [
-    makeItem({
+    {
         id: 'out-0001',
-        title: '低维材料界面电荷转移机制研究',
         type: 'paper',
+        title: `${SAMPLE_PREFIX}低维材料界面电荷转移机制研究`,
         year: 2026,
-        authors: ['张某某', '李某某'],
-        institutions: [{ id: 'inst-buaa', name: '北京航空航天大学' }],
+        authors: [author('张某某', 'inst-buaa', '北京航空航天大学', true), author('李某某', 'inst-buaa', '北京航空航天大学')],
         fields: [{ id: 'f-0812', name: '计算机科学与技术' }],
-        venue: '物理学报',
         citationCount: 128,
-        sourceCode: 'openalex',
-        sourceUrl: 'https://example.org/out-0001',
-        fetchedAt: '2026-10-20T03:12:00Z',
-        isUnread: true,
-    }),
-    makeItem({
+        abstract: '样例摘要：界面电荷转移的测量与建模。',
+        sourceUrls: ['https://example.org/out-0001'],
+    },
+    {
         id: 'out-0002',
-        title: '城市热岛效应的多尺度观测方法',
         type: 'paper',
+        title: `${SAMPLE_PREFIX}城市热岛效应的多尺度观测方法`,
         year: 2026,
-        authors: ['王某某'],
-        institutions: [{ id: 'inst-buaa', name: '北京航空航天大学' }],
+        authors: [author('王某某', 'inst-buaa', '北京航空航天大学')],
         fields: [{ id: 'f-0813', name: '建筑学' }],
-        venue: '城市规划学刊',
         citationCount: 87,
-        sourceCode: 'crossref',
-        sourceUrl: 'https://example.org/out-0002',
-        fetchedAt: '2026-10-21T05:00:00Z',
-        isUnread: true,
-    }),
-    makeItem({
+        abstract: '样例摘要：多尺度观测与校正。',
+        sourceUrls: ['https://example.org/out-0002'],
+    },
+    {
         id: 'out-0003',
-        title: '一种面向异构数据的索引构建装置',
         type: 'patent',
+        title: `${SAMPLE_PREFIX}一种面向异构数据的索引构建装置`,
         year: 2025,
-        authors: ['赵某某'],
-        institutions: [{ id: 'inst-tsinghua', name: '清华大学' }],
+        authors: [{ ...author('赵某某', 'inst-tsinghua', '清华大学'), role: 'inventor' }],
         fields: [{ id: 'f-0812', name: '计算机科学与技术' }],
-        venue: null,
         citationCount: null,
-        sourceCode: 'patent-office',
-        sourceUrl: null,
-        fetchedAt: '2026-09-11T02:30:00Z',
-        isUnread: false,
-    }),
-    makeItem({
+        abstract: null,
+        sourceUrls: [],
+    },
+    {
         id: 'out-0004',
-        title: '面向科研数据共享的分布式协议研究',
         type: 'project',
+        title: `${SAMPLE_PREFIX}面向科研数据共享的分布式协议研究`,
         year: 2026,
-        authors: ['陈某某', '刘某某'],
-        institutions: [{ id: 'inst-buaa', name: '北京航空航天大学' }],
+        authors: [
+            { ...author('陈某某', 'inst-buaa', '北京航空航天大学'), role: 'leader' },
+            author('刘某某', 'inst-buaa', '北京航空航天大学'),
+        ],
         fields: [{ id: 'f-0812', name: '计算机科学与技术' }],
-        venue: null,
         citationCount: null,
-        sourceCode: 'nsfc',
-        sourceUrl: 'https://example.org/out-0004',
-        fetchedAt: '2026-10-02T08:45:00Z',
-        isUnread: true,
-    }),
-    makeItem({
+        abstract: '样例摘要：分布式共享协议设计。',
+        sourceUrls: ['https://example.org/out-0004'],
+    },
+    {
         id: 'out-0005',
-        title: '区域创新投入与产出效率评估',
         type: 'paper',
+        title: `${SAMPLE_PREFIX}区域创新投入与产出效率评估`,
         year: 2025,
-        authors: ['孙某某'],
-        institutions: [{ id: 'inst-tsinghua', name: '清华大学' }],
+        authors: [author('孙某某', 'inst-tsinghua', '清华大学')],
         fields: [{ id: 'f-1201', name: '管理科学与工程' }],
-        venue: '科研管理',
         citationCount: 42,
-        sourceCode: 'openalex',
-        sourceUrl: 'https://example.org/out-0005',
-        fetchedAt: '2026-08-30T11:20:00Z',
-        isUnread: false,
-    }),
-    makeItem({
+        abstract: '样例摘要：投入产出效率测算。',
+        sourceUrls: ['https://example.org/out-0005'],
+    },
+    {
         id: 'out-0006',
-        title: '高性能计算平台资源调度优化方法',
         type: 'paper',
+        title: `${SAMPLE_PREFIX}高性能计算平台资源调度优化方法`,
         year: 2024,
-        authors: ['周某某', '吴某某', '郑某某'],
-        institutions: [{ id: 'inst-buaa', name: '北京航空航天大学' }],
+        authors: [
+            author('周某某', 'inst-buaa', '北京航空航天大学'),
+            author('吴某某', 'inst-buaa', '北京航空航天大学'),
+            author('郑某某', 'inst-buaa', '北京航空航天大学'),
+        ],
         fields: [{ id: 'f-0812', name: '计算机科学与技术' }],
-        venue: '计算机学报',
         citationCount: 231,
-        sourceCode: 'dblp',
-        sourceUrl: 'https://example.org/out-0006',
-        fetchedAt: '2026-07-15T09:00:00Z',
-        isUnread: false,
-    }),
-    makeItem({
+        abstract: '样例摘要：调度策略与实测结果。',
+        sourceUrls: ['https://example.org/out-0006'],
+    },
+    {
         id: 'out-0007',
-        title: '面向材料基因工程的数据库关键技术',
         type: 'award',
+        title: `${SAMPLE_PREFIX}面向材料基因工程的数据库关键技术`,
         year: 2025,
-        authors: ['钱某某'],
-        institutions: [{ id: 'inst-cas', name: '中国科学院' }],
+        authors: [{ ...author('钱某某', 'inst-cas', '中国科学院'), role: 'winner' }],
         fields: [{ id: 'f-0805', name: '材料科学与工程' }],
-        venue: null,
         citationCount: null,
-        sourceCode: null,
-        sourceUrl: null,
-        fetchedAt: null,
-        isUnread: false,
-    }),
-    makeItem({
+        abstract: null,
+        sourceUrls: [],
+    },
+    {
         id: 'out-0008',
-        title: '多源学术成果去重与消歧算法',
         type: 'paper',
+        title: `${SAMPLE_PREFIX}多源学术成果去重与消歧算法`,
         year: 2026,
-        authors: ['冯某某'],
-        institutions: [],
+        authors: [author('冯某某', 'inst-buaa', '北京航空航天大学')],
         fields: [{ id: 'f-0812', name: '计算机科学与技术' }],
-        venue: null,
         citationCount: 15,
-        sourceCode: null,
-        sourceUrl: null,
-        fetchedAt: null,
-        isUnread: true,
-    }),
+        abstract: null,
+        sourceUrls: [],
+    },
 ]
 
 /**
- * 由样例条目即时统计分面计数。
+ * 由样例条目实时统计分面（契约要求计数与结果集一致，故不写死常量）。
  *
- * 为什么不再写死：写死的计数与条目必然漂移（曾出现「论文 4 条、实际 5 条」与
- * 「全部 7 条、实际 8 条」）。契约要求分面计数与结果集一致（SPEC-SRCH-002 §2.2 C），
- * 故样例侧也按条目实时统计。
+ * ⚠️ TODO-API-01：`FacetBucket` 只有 value/count，**没有显示名**，而 value 是不透明 ID，
+ * 故界面只能靠结果集反查名称。已向接口方提出「分面 bucket 需带 name」的需求。
  */
-function buildFacetsFrom(items: OutputItem[]): Facets {
-    const type: Record<OutputType, number> = { paper: 0, patent: 0, project: 0, award: 0 }
-    const fieldMap = new Map<string, { id: string; name: string; count: number }>()
-    const instMap = new Map<string, { id: string; name: string; count: number }>()
-    const yearMap = new Map<number, number>()
+export function buildFacetsFrom(items: OutputItem[]): Facets {
+    const typeMap = new Map<string, number>()
+    const fieldMap = new Map<string, number>()
+    const instMap = new Map<string, number>()
+    const yearMap = new Map<string, number>()
 
     for (const item of items) {
-        type[item.type] += 1
-        for (const f of item.fields) {
-            const hit = fieldMap.get(f.id) ?? { id: f.id, name: f.name, count: 0 }
-            hit.count += 1
-            fieldMap.set(f.id, hit)
+        typeMap.set(item.type, (typeMap.get(item.type) ?? 0) + 1)
+        for (const f of item.fields) fieldMap.set(f.id, (fieldMap.get(f.id) ?? 0) + 1)
+        for (const a of item.authors) {
+            for (const i of a.institutions) instMap.set(i.id, (instMap.get(i.id) ?? 0) + 1)
         }
-        for (const i of item.institutions) {
-            const hit = instMap.get(i.id) ?? { id: i.id, name: i.name, count: 0 }
-            hit.count += 1
-            instMap.set(i.id, hit)
-        }
-        if (item.year !== null) yearMap.set(item.year, (yearMap.get(item.year) ?? 0) + 1)
+        if (item.year !== null) yearMap.set(String(item.year), (yearMap.get(String(item.year)) ?? 0) + 1)
     }
 
+    const toBuckets = (map: Map<string, number>): FacetBucket[] =>
+        [...map.entries()].map(([value, count]) => ({ value, count })).sort((a, b) => b.count - a.count)
+
     return {
-        type,
-        field: [...fieldMap.values()].sort((a, b) => b.count - a.count),
-        institution: [...instMap.values()].sort((a, b) => b.count - a.count),
-        year: [...yearMap.entries()].map(([year, count]) => ({ year, count })).sort((a, b) => b.year - a.year),
+        type: toBuckets(typeMap),
+        field: toBuckets(fieldMap),
+        institution: toBuckets(instMap),
+        year: [...yearMap.entries()].map(([value, count]) => ({ value, count })).sort((a, b) => Number(b.value) - Number(a.value)),
     }
 }
 
-/** 样例分面计数：由 `SAMPLE_ITEMS` 实时统计，保证与结果集一致 */
+/** 样例分面：由 SAMPLE_ITEMS 实时统计 */
 export const SAMPLE_FACETS: Facets = buildFacetsFrom(SAMPLE_ITEMS)
+
+/** 由结果集建立「不透明 ID → 显示名」映射（补偿 FacetBucket 无 name，TODO-API-01） */
+export function buildNameIndex(items: OutputItem[]): Map<string, string> {
+    const index = new Map<string, string>()
+    for (const item of items) {
+        for (const f of item.fields) index.set(f.id, f.name)
+        for (const a of item.authors) {
+            for (const i of a.institutions) index.set(i.id, i.name)
+        }
+    }
+    return index
+}

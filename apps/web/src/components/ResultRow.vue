@@ -7,7 +7,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-import { TYPE_GLYPH, TYPE_LABEL, type OutputItem } from '@/data/search'
+import { primaryInstitution, TYPE_GLYPH, TYPE_LABEL, type OutputItem } from '@/data/search'
 
 const props = defineProps<{
     item: OutputItem
@@ -21,10 +21,10 @@ const glyph = computed(() => TYPE_GLYPH[props.item.type])
 
 const subText = computed(() => {
     const parts: string[] = [TYPE_LABEL[props.item.type]]
-    const inst = props.item.institutions[0]?.name
+    const inst = primaryInstitution(props.item)
     if (inst) parts.push(inst)
     if (props.item.year !== null) parts.push(String(props.item.year))
-    if (props.item.venue) parts.push(props.item.venue)
+    if (props.item.fields[0]) parts.push(props.item.fields[0].name)
     return parts.join(' · ')
 })
 
@@ -40,7 +40,7 @@ const citeText = computed(() =>
         <span class="glyph" aria-hidden="true">{{ glyph }}</span>
         <span class="main">
             <span class="t">
-                <span v-if="item.isUnread" class="new">NEW</span>{{ item.title }}
+                <!-- TODO(API-01)：契约 Output 无 isUnread，NEW 标记待字段确认 -->{{ item.title }}
             </span>
             <span class="d">{{ subText }}</span>
         </span>

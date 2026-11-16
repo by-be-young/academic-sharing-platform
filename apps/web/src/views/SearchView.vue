@@ -16,6 +16,7 @@ import ResultCard from '@/components/ResultCard.vue'
 import ResultRow from '@/components/ResultRow.vue'
 import TopBarV2 from '@/components/TopBarV2.vue'
 import {
+    buildNameIndex,
     SAMPLE_FACETS,
     SAMPLE_ITEMS,
     TYPE_GLYPH,
@@ -136,19 +137,25 @@ function loadOutputs(): SearchResponse | never {
                 items: [],
                 pagination: { total: 0, page: 1, size: size.value, nextCursor: null },
                 facets: SAMPLE_FACETS,
+                effectiveSort: sort.value,
             },
         }
     }
 
     const filtered = SAMPLE_ITEMS.filter((item) => {
         if (q.value !== '') {
-            const haystack = `${item.title}${item.authors.join('')}${item.venue ?? ''}`
+            const haystack = `${item.title}${item.authors.map((a) => a.name).join('')}${item.fields.map((f) => f.name).join('')}`
             if (!haystack.includes(q.value)) return false
         }
-        if (onlyUnread.value && !item.isUnread) return false
+        // TODO(API-01)：契约 Output 无 isUnread，"仅显示未查看"暂无数据支撑，条件置为不生效
+        // 契约 Output 无 isUnread：该条件暂不生效（见下方复选框 disabled）
         if (typeFilter.value.length > 0 && !typeFilter.value.includes(item.type)) return false
         if (fieldFilter.value.length > 0 && !item.fields.some((f) => fieldFilter.value.includes(f.id))) return false
-        if (instFilter.value.length > 0 && !item.institutions.some((i) => instFilter.value.includes(i.id))) return false
+        if (instFilter.value.length > 0) {
+            // 契约中机构挂在作者下，不在成果顶层
+            const instIds = item.authors.flatMap((a) => a.institutions.map((i) => i.id))
+            if (!instIds.some((id) => instFilter.value.includes(id))) return false
+        }
         if (yearFrom.value !== null && (item.year === null || item.year < yearFrom.value)) return false
         if (yearTo.value !== null && (item.year === null || item.year > yearTo.value)) return false
         return true
@@ -174,6 +181,7 @@ function loadOutputs(): SearchResponse | never {
             items: sorted.slice(start, start + size.value),
             pagination: { total: sorted.length, page: page.value, size: size.value, nextCursor: null },
             facets: SAMPLE_FACETS,
+                effectiveSort: sort.value,
         },
     }
 }
@@ -219,7 +227,21 @@ function submitKeyword(): void {
 }
 
 /* —— 分面计数与分页计算 —— */
-const typeCounts = computed(() => SAMPLE_FACETS.type)
+/** 分面 bucket → 类型计数（契约 facets.type 为 {value,count} 数组） */
+const typeCounts = computed<Record<OutputType, number>>(() => {
+    const out: Record<OutputType, number> = { paper: 0, patent: 0, project: 0, award: 0 }
+    for (const bucket of SAMPLE_FACETS.type) {
+        const key = bucket.value
+        if (key === 'paper' || key === 'patent' || key === 'project' || key === 'award') out[key] = bucket.count
+    }
+    return out
+})
+
+/** 不透明 ID → 显示名（补偿 FacetBucket 无 name，TODO-API-01） */
+const nameIndex = computed(() => buildNameIndex(SAMPLE_ITEMS))
+function nameOf(id: string): string {
+    return nameIndex.value.get(id) ?? id
+}
 
 const pageCount = computed(() => Math.max(1, Math.ceil(total.value / size.value)))
 
@@ -273,9 +295,9 @@ function resetAll(): void {
                             条</span></span>
                 </button>
 
-                <label class="rail-foot">
-                    <input type="checkbox" :checked="onlyUnread" @change="pushQuery({ unread: onlyUnread ? null : '1' })" />
-                    仅显示未查看
+                <label class="rail-foot" title="TODO(API-01)：契约 Output 无 isUnread 字段，暂不可用">
+                    <input type="checkbox" :checked="onlyUnread" disabled @change="pushQuery({ unread: onlyUnread ? null : '1' })" />
+                    仅显示未查看（待接口）
                 </label>
             </aside>
 
@@ -289,10 +311,10 @@ function resetAll(): void {
                                 学科 <span aria-hidden="true">▾</span>
                             </button>
                             <div v-if="openChip === 'field'" class="panel">
-                                <label v-for="f in SAMPLE_FACETS.field" :key="f.id" class="opt">
-                                    <input type="checkbox" :checked="fieldFilter.includes(f.id)"
-                                        @change="selectSingle('field', f.id)" />
-                                    {{ f.name }} <b>{{ f.count }}</b>
+                                <label v-for="f in SAMPLE_FACETS.field" :key="f.value" class="opt">
+                                    <input type="checkbox" :checked="fieldFilter.includes(f.value)"
+                                        @change="selectSingle('field', f.value)" />
+                                    {{ nameOf(f.value) }} <b>{{ f.count }}</b>
                                 </label>
                             </div>
                         </div>
@@ -312,8 +334,8 @@ function resetAll(): void {
                                 </div>
                                 <!-- 年份直方图放在弹层内（D7） -->
                                 <div class="hist">
-                                    <span v-for="y in SAMPLE_FACETS.year" :key="y.year" class="hist-col"
-                                        :style="{ height: `${Math.min(100, y.count * 18)}%` }" :title="`${y.year}：${y.count} 条`"></span>
+                                    <span v-for="y in SAMPLE_FACETS.year" :key="y.value" class="hist-col"
+                                        :style="{ height: `${Math.min(100, y.count * 18)}%` }" :title="`${y.value}：${y.count} 条`"></span>
                                 </div>
                             </div>
                         </div>
@@ -324,10 +346,10 @@ function resetAll(): void {
                                 机构 <span aria-hidden="true">▾</span>
                             </button>
                             <div v-if="openChip === 'inst'" class="panel">
-                                <label v-for="i in SAMPLE_FACETS.institution" :key="i.id" class="opt">
-                                    <input type="checkbox" :checked="instFilter.includes(i.id)"
-                                        @change="selectSingle('inst', i.id)" />
-                                    {{ i.name }} <b>{{ i.count }}</b>
+                                <label v-for="i in SAMPLE_FACETS.institution" :key="i.value" class="opt">
+                                    <input type="checkbox" :checked="instFilter.includes(i.value)"
+                                        @change="selectSingle('inst', i.value)" />
+                                    {{ nameOf(i.value) }} <b>{{ i.count }}</b>
                                 </label>
                             </div>
                         </div>

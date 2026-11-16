@@ -8,7 +8,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-import { buildCompleteness, TYPE_LABEL, type OutputItem } from '@/data/search'
+import { authorNames, buildCompleteness, primaryInstitution, TYPE_LABEL, type OutputItem } from '@/data/search'
 
 const props = defineProps<{
     item: OutputItem
@@ -26,7 +26,7 @@ const completeness = computed(() => buildCompleteness(props.item))
 
 /** 作者展示：超过 3 位显示「等 N 人」 */
 const authorsText = computed(() => {
-    const names = props.item.authors
+    const names = authorNames(props.item)
     if (names.length === 0) return '作者未详'
     if (names.length <= 3) return names.join('、')
     return `${names.slice(0, 3).join('、')} 等 ${names.length} 人`
@@ -34,7 +34,7 @@ const authorsText = computed(() => {
 
 const subText = computed(() => {
     const parts = [authorsText.value]
-    const inst = props.item.institutions[0]?.name
+    const inst = primaryInstitution(props.item)
     if (inst) parts.push(inst)
     if (props.item.year !== null) parts.push(String(props.item.year))
     return parts.join(' · ')
@@ -46,7 +46,7 @@ const subText = computed(() => {
         @keydown.enter.prevent="emit('open', item.id)" @keydown.space.prevent="emit('open', item.id)">
         <div class="card-head">
             <span class="no">{{ code }}</span>
-            <span v-if="item.isUnread" class="flag">NEW</span>
+            <!-- TODO(API-01)：契约 Output 无 isUnread，NEW 角标待字段确认后启用 -->
         </div>
 
         <!-- 图区：契约暂无封面字段，用自制 SVG 占位（不复用游戏素材） -->
@@ -66,7 +66,7 @@ const subText = computed(() => {
 
             <div class="meta-row">
                 <span class="tag">{{ TYPE_LABEL[item.type] }}</span>
-                <span class="venue">{{ item.venue ?? '—' }}</span>
+                <span class="venue">{{ item.fields[0]?.name ?? '—' }}</span>
                 <span class="cite">
                     <template v-if="item.citationCount !== null">被引 {{ item.citationCount }}</template>
                     <template v-else>被引 —</template>
