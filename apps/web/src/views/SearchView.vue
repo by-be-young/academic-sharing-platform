@@ -43,6 +43,9 @@ const SORT_OPTIONS: Array<{ value: SortMode; label: string }> = [
 /** 各分面 chip 弹层开关（同一时刻只开一个） */
 const openChip = ref<'' | 'field' | 'year' | 'inst'>('')
 
+/** 服务端回执的实际生效排序（契约 SearchResult.effectiveSort 必填）：非法 sort 回退后以此为准 */
+const effectiveSort = ref<SortMode>('relevance')
+
 const state = ref<PageState>('idle')
 const traceId = ref('')
 const keywordInput = ref('')
@@ -204,6 +207,7 @@ function runQuery(): void {
             items.value = res.data.items
             total.value = res.data.pagination.total
             traceId.value = res.traceId
+            effectiveSort.value = res.data.effectiveSort
             state.value = res.data.items.length === 0 ? 'empty' : 'ready'
         } catch (error) {
             const trace = (error as { traceId?: string }).traceId ?? 'trace-unknown'
@@ -363,6 +367,10 @@ function resetAll(): void {
                             <option v-for="o in SORT_OPTIONS" :key="o.value" :value="o.value">{{ o.label }}</option>
                         </select>
                     </label>
+
+                    <span v-if="effectiveSort !== sort" class="eff" title="服务端回执的实际排序">
+                        实际生效：{{ effectiveSort }}
+                    </span>
 
                     <div class="view-toggle" role="group" aria-label="视图切换">
                         <button class="iconbtn" :aria-pressed="view === 'grid'" title="网格视图"
@@ -722,6 +730,14 @@ function resetAll(): void {
 .iconbtn:focus-visible {
     outline: var(--asp-focus-ring);
     outline-offset: -2px;
+}
+
+/* 回执排序提示：与请求值不一致时显示（契约 effectiveSort） */
+.eff {
+    font-family: var(--asp-font-mono);
+    font-size: var(--asp-fs-meta);
+    color: var(--asp-ink-muted);
+    white-space: nowrap;
 }
 
 /* —— ③ 结果区 —— */
