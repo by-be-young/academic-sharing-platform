@@ -1,0 +1,369 @@
+格物志 SCHOLARIS · B 组数据库字段字典 v0.1（2026-11-15）
+依据：V1__init_schema.sql / asp-schema.dbml；重点覆盖学者、四类成果、认领与审核、材料引用、采集任务。
+
+【通用约定】
+· 主键：id BIGINT UNSIGNED，雪花 ID（非自增）
+· 时间：DATETIME(3)，统一存 UTC；对外 ISO-8601
+· 通用列：created_at / updated_at（NOT NULL）、created_by（可空）、deleted TINYINT(1) 逻辑删除、version INT 乐观锁
+· 外键：不建物理外键约束，由应用层与 ETL 保证引用完整性
+
+==============================================================
+一、学者
+==============================================================
+
+表：学者（sch_scholar）
+  id                   BIGINT           NOT NULL  PK
+  name                 VARCHAR(128)     NOT NULL   // 展示名
+  name_original        VARCHAR(256)     可空         // 原文姓名，ETL-001 R2
+  name_norm            VARCHAR(256)     NOT NULL   // 归一化姓名
+  orcid                VARCHAR(32)      可空         // 外部标识，可为空
+  external_ids         JSON             可空         // 其它外部标识
+  institution_id       BIGINT           可空        FK→sch_institution.id  // 主机构，可空
+  title                VARCHAR(64)      可空         // 职称
+  homepage             VARCHAR(512)     可空       
+  created_at           DATETIME(3)      NOT NULL 
+  updated_at           DATETIME(3)      NOT NULL 
+  created_by           BIGINT           可空       
+  deleted              TINYINT(1)       NOT NULL 
+  version              INT              NOT NULL 
+
+表：学者-领域（sch_scholar_field）
+  scholar_id           BIGINT           NOT NULL  FK→sch_scholar.id
+  field_id             BIGINT           NOT NULL  FK→sch_field.id
+  is_primary           TINYINT(1)       NOT NULL 
+
+==============================================================
+二、四类成果
+==============================================================
+
+表：学术成果（公共主表）（out_output）
+  id                   BIGINT           NOT NULL  PK
+  output_type          VARCHAR(16)      NOT NULL   // paper/patent/project/award
+  title                VARCHAR(512)     NOT NULL 
+  title_norm           VARCHAR(512)     可空         // 归一化标题，不覆盖展示标题
+  doi                  VARCHAR(128)     可空         // 论文 DOI，可空
+  publish_date         DATE             可空         // 相关日期，精度见 date_precision
+  date_precision       VARCHAR(8)       NOT NULL   // day/month/year/unknown
+  primary_source_id    BIGINT           可空         // 首发数据源
+  language             CHAR(8)          可空         // BCP-47
+  created_at           DATETIME(3)      NOT NULL 
+  updated_at           DATETIME(3)      NOT NULL 
+  created_by           BIGINT           可空       
+  deleted              TINYINT(1)       NOT NULL   // 合并后逻辑删除，指向主记录
+  version              INT              NOT NULL 
+
+表：论文扩展（out_paper）
+  output_id            BIGINT           NOT NULL  PK,FK→out_output.id  // 与 out_output 一对一
+  venue                VARCHAR(256)     可空         // 期刊/会议
+  volume               VARCHAR(32)      可空       
+  issue                VARCHAR(32)      可空       
+  pages                VARCHAR(64)      可空       
+  abstract             TEXT             可空       
+  keywords             JSON             可空       
+  citation_count       INT              可空         // 可用引用指标，非真实性证明
+  citation_source      VARCHAR(32)      可空       
+
+表：专利扩展（out_patent）
+  output_id            BIGINT           NOT NULL  PK,FK→out_output.id
+  patent_no            VARCHAR(64)      可空       
+  applicant            VARCHAR(256)     可空       
+  inventors            JSON             可空       
+  filing_date          DATE             可空       
+  grant_date           DATE             可空       
+  legal_status         VARCHAR(32)      可空       
+
+表：项目扩展（out_project）
+  output_id            BIGINT           NOT NULL  PK,FK→out_output.id
+  project_no           VARCHAR(64)      可空       
+  leader_name          VARCHAR(128)     可空       
+  institution_id       BIGINT           可空         // 依托机构
+  category             VARCHAR(64)      可空       
+  start_date           DATE             可空       
+  end_date             DATE             可空       
+  amount               DECIMAL(18,2)    可空         // 暂不采集（保留列）
+
+表：获奖扩展（out_award）
+  output_id            BIGINT           NOT NULL  PK,FK→out_output.id
+  award_name           VARCHAR(256)     可空       
+  award_level          VARCHAR(64)      可空       
+  awarding_body        VARCHAR(256)     可空       
+  award_year           SMALLINT         可空       
+  institution_id       BIGINT           可空         // 机构获奖时填写，可不关联学者
+
+表：成果-学者署名（out_output_author）
+  id                   BIGINT           NOT NULL  PK
+  output_id            BIGINT           NOT NULL  FK→out_output.id
+  scholar_id           BIGINT           NOT NULL  FK→sch_scholar.id
+  role                 VARCHAR(16)      NOT NULL   // author/inventor/leader/winner
+  author_order         SMALLINT         可空         // 仅论文有顺序，缺失不推断
+  affiliation_raw      VARCHAR(256)     可空         // 署名单位原文
+  institution_id       BIGINT           可空         // 署名单位归一结果
+
+表：成果-领域（out_output_field）
+  output_id            BIGINT           NOT NULL  FK→out_output.id
+  field_id             BIGINT           NOT NULL  FK→sch_field.id
+  is_primary           TINYINT(1)       NOT NULL 
+
+表：来源引用（out_source_ref）
+  id                   BIGINT           NOT NULL  PK
+  output_id            BIGINT           NOT NULL  FK→out_output.id
+  source_id            BIGINT           NOT NULL  FK→col_source.id
+  source_url           VARCHAR(1024)    可空       
+  snapshot_ref         VARCHAR(512)     可空         // OBS 快照引用
+  collected_at         DATETIME(3)      NOT NULL 
+  is_mock              TINYINT(1)       NOT NULL   // 模拟数据必须可见
+
+==============================================================
+三、认领申请与审核（含材料引用）
+==============================================================
+
+表：认领申请（clm_claim_request）
+  id                   BIGINT           NOT NULL  PK
+  scholar_id           BIGINT           NOT NULL  FK→sch_scholar.id  // 目标学者档案
+  applicant_user_id    BIGINT           NOT NULL  FK→sys_user.id  // 申请人账号
+  status               VARCHAR(24)      NOT NULL   // submitted/verifying/pending_review/pending_conditions/expired/approved/rejected
+  material_refs        JSON             可空         // 证明材料引用（OBS）
+  submitted_at         DATETIME(3)      NOT NULL 
+  verified_at          DATETIME(3)      可空       
+  reviewed_at          DATETIME(3)      可空       
+  reviewer_id          BIGINT           可空         // 审核人，禁止与申请人相同
+  reject_reason        VARCHAR(512)     可空       
+  previous_application_id BIGINT           可空         // 驳回后新建申请的原单引用
+  idempotency_key      VARCHAR(64)      可空         // 同一身份重复申请幂等
+  created_at           DATETIME(3)      NOT NULL 
+  updated_at           DATETIME(3)      NOT NULL 
+  version              INT              NOT NULL 
+
+表：认领审核决定（clm_claim_review）
+  id                   BIGINT           NOT NULL  PK
+  claim_id             BIGINT           NOT NULL  FK→clm_claim_request.id
+  reviewer_id          BIGINT           NOT NULL 
+  decision             VARCHAR(16)      NOT NULL   // approve/reject
+  checklist            JSON             可空         // 逐项勾选：清晰/有效/一致
+  comment              VARCHAR(512)     可空       
+  decided_at           DATETIME(3)      NOT NULL 
+
+==============================================================
+四、采集任务
+==============================================================
+
+表：数据源登记（col_source）
+  id                   BIGINT           NOT NULL  PK
+  source_key           VARCHAR(64)      NOT NULL 
+  name                 VARCHAR(128)     NOT NULL 
+  source_type          VARCHAR(16)      NOT NULL 
+  access_method        VARCHAR(64)      可空       
+  permission_status    VARCHAR(16)      NOT NULL   // pending/approved/rejected
+  robots_allowed       TINYINT(1)       可空       
+  license              VARCHAR(128)     可空       
+  rate_limit_qps       DECIMAL(6,2)     可空         // 单域名 QPS，硬下限见 SPEC-COLL-001
+  mock_data_ref        VARCHAR(512)     可空       
+  status               VARCHAR(16)      NOT NULL   // active/inactive/degraded
+  registered_version   VARCHAR(32)      NOT NULL 
+  created_at           DATETIME(3)      NOT NULL 
+  updated_at           DATETIME(3)      NOT NULL 
+  version              INT              NOT NULL 
+
+表：采集任务（col_task）
+  id                   BIGINT           NOT NULL  PK
+  source_id            BIGINT           NOT NULL  FK→col_source.id
+  scope                JSON             可空         // 范围描述
+  window_start         DATETIME(3)      可空       
+  window_end           DATETIME(3)      可空       
+  status               VARCHAR(16)      NOT NULL   // pending/running/success/failed/retrying/stopped
+  progress_done        INT              NOT NULL 
+  progress_total       INT              NOT NULL 
+  retry_count          TINYINT          NOT NULL 
+  result_code          VARCHAR(24)      可空         // success/partial_success
+  fail_reason          VARCHAR(512)     可空       
+  idempotency_key      VARCHAR(64)      可空       
+  operator_id          BIGINT           可空       
+  started_at           DATETIME(3)      可空       
+  finished_at          DATETIME(3)      可空       
+  stopped_at           DATETIME(3)      可空       
+  stop_reason          VARCHAR(256)     可空       
+  created_at           DATETIME(3)      NOT NULL 
+  updated_at           DATETIME(3)      NOT NULL 
+  version              INT              NOT NULL 
+
+表：采集分片日志（col_task_log）
+  id                   BIGINT           NOT NULL  PK
+  task_id              BIGINT           NOT NULL  FK→col_task.id
+  shard_id             VARCHAR(64)      NOT NULL 
+  window_start         DATETIME(3)      可空       
+  window_end           DATETIME(3)      可空       
+  cursor_value         VARCHAR(512)     可空         // 断点游标
+  status               VARCHAR(16)      NOT NULL   // running/success/failed/skipped
+  processed_count      INT              NOT NULL 
+  failed_count         INT              NOT NULL 
+  error_msg            VARCHAR(512)     可空       
+  started_at           DATETIME(3)      可空       
+  finished_at          DATETIME(3)      可空       
+
+==============================================================
+五、配套表（供对照）
+==============================================================
+
+表：机构（sch_institution）
+  id                   BIGINT           NOT NULL  PK  // 雪花 ID
+  name                 VARCHAR(256)     NOT NULL   // 机构规范名
+  name_norm            VARCHAR(256)     NOT NULL   // 归一化名，用于查重
+  name_en              VARCHAR(256)     可空       
+  aliases              JSON             可空         // 别名数组，ETL-001 R3
+  country              CHAR(2)          可空         // ISO 3166-1 alpha-2
+  parent_id            BIGINT           可空         // 上下级机构
+  created_at           DATETIME(3)      NOT NULL 
+  updated_at           DATETIME(3)      NOT NULL 
+  deleted              TINYINT(1)       NOT NULL 
+  version              INT              NOT NULL 
+
+表：学术领域（sch_field）
+  id                   BIGINT           NOT NULL  PK
+  code                 VARCHAR(32)      NOT NULL   // 领域代码
+  name                 VARCHAR(128)     NOT NULL 
+  parent_code          VARCHAR(32)      可空         // 父领域代码，最多三级
+  level                TINYINT          NOT NULL 
+  category_version     VARCHAR(16)      NOT NULL   // 分类体系版本，升级不覆盖历史
+  source_tag           VARCHAR(64)      可空         // 源分类标签映射
+  created_at           DATETIME(3)      NOT NULL 
+  updated_at           DATETIME(3)      NOT NULL 
+  deleted              TINYINT(1)       NOT NULL 
+  version              INT              NOT NULL 
+
+表：登录账号（sys_user）
+  id                   BIGINT           NOT NULL  PK
+  username             VARCHAR(64)      NOT NULL 
+  password_hash        VARCHAR(256)     NOT NULL 
+  status               VARCHAR(16)      NOT NULL 
+  created_at           DATETIME(3)      NOT NULL 
+  updated_at           DATETIME(3)      NOT NULL 
+  deleted              TINYINT(1)       NOT NULL 
+
+表：审计日志（sys_audit_log）
+  id                   BIGINT           NOT NULL  PK
+  operator_id          BIGINT           可空         // 系统任务为空
+  action               VARCHAR(64)      NOT NULL 
+  resource_type        VARCHAR(32)      NOT NULL 
+  resource_id          BIGINT           可空       
+  result               VARCHAR(16)      NOT NULL   // success/failure
+  detail               JSON             可空       
+  ip                   VARCHAR(45)      可空       
+  created_at           DATETIME(3)      NOT NULL 
+
+表：更新记录（out_update_record）
+  id                   BIGINT           NOT NULL  PK
+  target_type          VARCHAR(16)      NOT NULL   // output/scholar/institution/field
+  target_id            BIGINT           NOT NULL 
+  change_type          VARCHAR(16)      NOT NULL   // create/update/merge/delete/restore
+  change_summary       JSON             可空       
+  reason               VARCHAR(512)     可空       
+  source_ref_id        BIGINT           可空       
+  batch_id             BIGINT           可空         // 处理批次
+  operator_id          BIGINT           可空         // 空表示系统任务
+  created_at           DATETIME(3)      NOT NULL 
+
+表：统计日快照（sta_metric_daily）
+  id                   BIGINT           NOT NULL  PK
+  metric_code          VARCHAR(48)      NOT NULL   // 如 output_count/citation_sum
+  scope_type           VARCHAR(16)      NOT NULL   // institution/field/scholar/global
+  scope_id             BIGINT           可空       
+  stat_date            DATE             NOT NULL 
+  value                DECIMAL(20,4)    NOT NULL 
+  metric_version       VARCHAR(16)      NOT NULL 
+  generated_at         DATETIME(3)      NOT NULL 
+
+表：事务发件箱（sys_outbox）
+  id                   BIGINT           NOT NULL  PK
+  aggregate_type       VARCHAR(32)      NOT NULL 
+  aggregate_id         BIGINT           NOT NULL 
+  event_type           VARCHAR(64)      NOT NULL 
+  payload              JSON             NOT NULL 
+  status               VARCHAR(16)      NOT NULL   // pending/sent/failed
+  retry_count          TINYINT          NOT NULL 
+  created_at           DATETIME(3)      NOT NULL 
+  sent_at              DATETIME(3)      可空       
+
+表：角色（sys_role）
+  id                   BIGINT           NOT NULL  PK
+  code                 VARCHAR(32)      NOT NULL   // visitor/scholar/admin
+  name                 VARCHAR(64)      NOT NULL 
+
+表：账号-角色（sys_user_role）
+  user_id              BIGINT           NOT NULL  FK→sys_user.id
+  role_id              BIGINT           NOT NULL  FK→sys_role.id
+
+==============================================================
+六、枚举取值
+==============================================================
+· out_output.output_type：paper 论文 / patent 专利 / project 科研项目 / award 获奖
+· out_output.date_precision：day 精确到日 / month 仅年月 / year 仅年份 / unknown 未知
+· out_output_author.role：author 论文作者 / inventor 专利发明人 / leader 项目负责人 / winner 获奖者
+· clm_claim_request.status：submitted 已提交待验证 / verifying 材料验证中 / pending_review 待人工审核 / pending_conditions 条件通过待补材料 / expired 超时失效 / approved 通过 / rejected 驳回
+· clm_claim_review.decision：approve 通过 / reject 驳回
+· col_source.source_type：oa 公开数据源 / patent 专利源 / project 项目源 / award 获奖源
+· col_source.permission_status：pending 待合规确认 / approved 已许可 / rejected 不允许
+· col_source.status：active 启用 / inactive 停用 / degraded 降级
+· col_task.status：pending 待执行 / running 运行中 / success 成功 / failed 失败 / retrying 重试中 / stopped 已停止
+· col_task.result_code：success 全部成功 / partial_success 部分成功（属结果语义，不是第 7 种状态）
+· col_task_log.status：running 执行中 / success 成功 / failed 失败 / skipped 跳过
+
+==============================================================
+七、日期只有年份或年月时怎么存
+==============================================================
+方案：publish_date DATE 可空 + date_precision 标精度。
+  精确到日 → publish_date=2026-11-15，precision=day
+  仅年月   → publish_date=2026-11-01，precision=month（接口/页面只输出 2026-11）
+  仅年份   → publish_date=2026-01-01，precision=year（接口/页面只输出 2026）
+  未知     → publish_date=NULL，precision=unknown
+原则：接口与页面必须按精度裁剪，不得把 month/year 补成完整日期展示。
+待定：若要求“不补月日”，可改为增加 publish_year SMALLINT 列。
+
+==============================================================
+八、关联关系（16 关联 + 2 自关联 + 4 泛化）
+==============================================================
+ 1. sch_scholar.institution_id → sch_institution（N:1）
+ 2. sch_scholar_field.scholar_id → sch_scholar（N:1）
+ 3. sch_scholar_field.field_id → sch_field（N:1）
+ 4. out_output_author.output_id → out_output（N:1）
+ 5. out_output_author.scholar_id → sch_scholar（N:1）
+ 6. out_output_author.institution_id → sch_institution（N:1）
+ 7. out_output_field.output_id → out_output（N:1）
+ 8. out_output_field.field_id → sch_field（N:1）
+ 9. out_source_ref.output_id → out_output（N:1）
+10. out_source_ref.source_id → col_source（N:1）
+11. col_task.source_id → col_source（N:1）
+12. col_task_log.task_id → col_task（N:1）
+13. clm_claim_request.scholar_id → sch_scholar（N:1）
+14. clm_claim_request.applicant_user_id → sys_user（N:1）
+15. clm_claim_review.claim_id → clm_claim_request（N:1）
+16. clm_claim_review.reviewer_id → sys_user（N:1）
+17. out_update_record.target_id → out_output（N:0..1 弱引用）
+18. sta_metric_daily.scope_id → sch_institution（N:0..1 弱引用）
+19. sch_institution.parent_id → sch_institution（N:0..1 自关联）
+20. sch_field.parent_code → sch_field（N:0..1 自关联）
+21. out_paper.output_id → out_output（泛化（空心三角））
+22. out_patent.output_id → out_output（泛化（空心三角））
+23. out_project.output_id → out_output（泛化（空心三角））
+24. out_award.output_id → out_output（泛化（空心三角））
+
+==============================================================
+九、唯一约束与幂等键
+==============================================================
+  sch_institution        name_norm                                      机构归一化名唯一
+  sch_field              code                                           领域代码唯一
+  sch_scholar            orcid                                          ORCID 唯一（可空）
+  out_output             doi                                            DOI 唯一（可空）
+  out_output_author      (output_id, scholar_id, role)                  同一成果同一人同一角色只一条
+  col_source             source_key                                     数据源标识唯一
+  col_task               idempotency_key                                创建任务幂等
+  col_task_log           (task_id, shard_id)                            分片不重复执行
+  clm_claim_request      idempotency_key                                重复提交幂等
+  sys_user               username                                       账号唯一
+  sta_metric_daily       (metric_code, scope_type, scope_id, stat_date) 同口径同日只一条
+
+==============================================================
+十、乐观锁 version 分布
+==============================================================
+有 version：sch_scholar、out_output、clm_claim_request、col_task、col_source、sys_user
+无 version：out_output_author、out_output_field、sch_scholar_field、sys_user_role、col_task_log 及四张成果扩展表
+更新范式：UPDATE clm_claim_request SET status=?, version=version+1 WHERE id=? AND version=?

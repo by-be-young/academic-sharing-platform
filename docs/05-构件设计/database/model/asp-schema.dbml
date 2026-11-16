@@ -1,0 +1,451 @@
+// 格物志 SCHOLARIS · 数据库模型（dbml）
+// B 组构件设计阶段 · 数据库设计 · v0.1（2026-11-15）
+// 约定：MySQL 8.0 / InnoDB / utf8mb4；时间一律存 UTC（DATETIME(3)）
+// 通用字段：id 雪花主键、created_at/updated_at、created_by、deleted 逻辑删除、version 乐观锁
+
+Project asp_scholaris {
+  database_type: 'MySQL'
+  Note: 'B 组数据库设计 v0.1；依据 SRS v2.2 表 3-1、架构 §6.2、SPEC-COLL/ETL/PORT/SRCH/STAT'
+}
+
+// ============ 主数据：机构 / 领域 / 学者 ============
+
+Table sch_institution {
+  id bigint [pk, note: '雪花 ID']
+  name varchar(256) [not null, note: '机构规范名']
+  name_norm varchar(256) [not null, note: '归一化名，用于查重']
+  name_en varchar(256)
+  aliases json [note: '别名数组，ETL-001 R3']
+  country char(2) [note: 'ISO 3166-1 alpha-2']
+  parent_id bigint [note: '上下级机构']
+  created_at datetime(3) [not null]
+  updated_at datetime(3) [not null]
+  deleted tinyint(1) [not null, default: 0]
+  version int [not null, default: 0]
+
+  indexes {
+    name_norm [unique, name: 'uk_institution_norm']
+    country [name: 'idx_country']
+    parent_id [name: 'idx_parent']
+  }
+}
+
+Table sch_field {
+  id bigint [pk]
+  code varchar(32) [not null, note: '领域代码']
+  name varchar(128) [not null]
+  parent_code varchar(32) [note: '父领域代码，最多三级']
+  level tinyint [not null, default: 1]
+  category_version varchar(16) [not null, note: '分类体系版本，升级不覆盖历史']
+  source_tag varchar(64) [note: '源分类标签映射']
+  created_at datetime(3) [not null]
+  updated_at datetime(3) [not null]
+  deleted tinyint(1) [not null, default: 0]
+  version int [not null, default: 0]
+
+  indexes {
+    code [unique, name: 'uk_field_code']
+    parent_code [name: 'idx_parent_code']
+    (category_version, level) [name: 'idx_version_level']
+  }
+}
+
+Table sch_scholar {
+  id bigint [pk]
+  name varchar(128) [not null, note: '展示名']
+  name_original varchar(256) [note: '原文姓名，ETL-001 R2']
+  name_norm varchar(256) [not null, note: '归一化姓名']
+  orcid varchar(32) [note: '外部标识，可为空']
+  external_ids json [note: '其它外部标识']
+  institution_id bigint [note: '主机构，可空']
+  title varchar(64) [note: '职称']
+  homepage varchar(512)
+  created_at datetime(3) [not null]
+  updated_at datetime(3) [not null]
+  created_by bigint
+  deleted tinyint(1) [not null, default: 0]
+  version int [not null, default: 0]
+
+  indexes {
+    orcid [unique, name: 'uk_scholar_orcid']
+    name_norm [name: 'idx_name_norm']
+    institution_id [name: 'idx_institution']
+  }
+}
+
+Table sch_scholar_field {
+  scholar_id bigint [not null]
+  field_id bigint [not null]
+  is_primary tinyint(1) [not null, default: 0]
+
+  indexes {
+    (scholar_id, field_id) [pk]
+    field_id [name: 'idx_field']
+  }
+}
+
+// ============ 成果：公共主表 + 四类扩展 ============
+
+Table out_output {
+  id bigint [pk]
+  output_type varchar(16) [not null, note: 'paper/patent/project/award']
+  title varchar(512) [not null]
+  title_norm varchar(512) [note: '归一化标题，不覆盖展示标题']
+  doi varchar(128) [note: '论文 DOI，可空']
+  publish_date date [note: '相关日期，精度见 date_precision']
+  date_precision varchar(8) [not null, default: 'day', note: 'day/month/year/unknown']
+  primary_source_id bigint [note: '首发数据源']
+  language char(8) [note: 'BCP-47']
+  created_at datetime(3) [not null]
+  updated_at datetime(3) [not null]
+  created_by bigint
+  deleted tinyint(1) [not null, default: 0, note: '合并后逻辑删除，指向主记录']
+  version int [not null, default: 0]
+
+  indexes {
+    doi [unique, name: 'uk_output_doi']
+    (output_type, publish_date) [name: 'idx_type_publish_date']
+    primary_source_id [name: 'idx_source']
+    title_norm [name: 'idx_title_norm']
+  }
+}
+
+Table out_paper {
+  output_id bigint [pk, note: '与 out_output 一对一']
+  venue varchar(256) [note: '期刊/会议']
+  volume varchar(32)
+  issue varchar(32)
+  pages varchar(64)
+  abstract text
+  keywords json
+  citation_count int [note: '可用引用指标，非真实性证明']
+  citation_source varchar(32)
+}
+
+Table out_patent {
+  output_id bigint [pk]
+  patent_no varchar(64)
+  applicant varchar(256)
+  inventors json
+  filing_date date
+  grant_date date
+  legal_status varchar(32)
+
+  indexes {
+    patent_no [name: 'idx_patent_no']
+  }
+}
+
+Table out_project {
+  output_id bigint [pk]
+  project_no varchar(64)
+  leader_name varchar(128)
+  institution_id bigint [note: '依托机构']
+  category varchar(64)
+  start_date date
+  end_date date
+  amount decimal(18,2) [note: '暂不采集（保留列，源级确认后再启用）']
+
+  indexes {
+    project_no [name: 'idx_project_no']
+    institution_id [name: 'idx_institution']
+  }
+}
+
+Table out_award {
+  output_id bigint [pk]
+  award_name varchar(256)
+  award_level varchar(64)
+  awarding_body varchar(256)
+  award_year smallint
+  institution_id bigint [note: '机构获奖时填写，可不关联学者']
+}
+
+// ============ 关系表 ============
+
+Table out_output_author {
+  id bigint [pk]
+  output_id bigint [not null]
+  scholar_id bigint [not null]
+  role varchar(16) [not null, note: 'author/inventor/leader/winner']
+  author_order smallint [note: '仅论文有顺序，缺失不推断']
+  affiliation_raw varchar(256) [note: '署名单位原文']
+  institution_id bigint [note: '署名单位归一结果']
+
+  indexes {
+    (output_id, scholar_id, role) [unique, name: 'uk_output_scholar_role']
+    scholar_id [name: 'idx_scholar_id']
+    institution_id [name: 'idx_institution']
+  }
+}
+
+Table out_output_field {
+  output_id bigint [not null]
+  field_id bigint [not null]
+  is_primary tinyint(1) [not null, default: 0]
+
+  indexes {
+    (output_id, field_id) [pk]
+    field_id [name: 'idx_field_id']
+  }
+}
+
+// ============ 来源与变更追溯 ============
+
+Table out_source_ref {
+  id bigint [pk]
+  output_id bigint [not null]
+  source_id bigint [not null]
+  source_url varchar(1024)
+  snapshot_ref varchar(512) [note: 'OBS 快照引用']
+  collected_at datetime(3) [not null]
+  is_mock tinyint(1) [not null, default: 0, note: '模拟数据必须可见']
+
+  indexes {
+    output_id [name: 'idx_output']
+    (source_id, collected_at) [name: 'idx_source_time']
+  }
+}
+
+Table out_update_record {
+  id bigint [pk]
+  target_type varchar(16) [not null, note: 'output/scholar/institution/field']
+  target_id bigint [not null]
+  change_type varchar(16) [not null, note: 'create/update/merge/delete/restore']
+  change_summary json
+  reason varchar(512)
+  source_ref_id bigint
+  batch_id bigint [note: '处理批次']
+  operator_id bigint [note: '空表示系统任务']
+  created_at datetime(3) [not null]
+
+  indexes {
+    (target_type, target_id, created_at) [name: 'idx_target_time']
+    batch_id [name: 'idx_batch']
+  }
+}
+
+// ============ 采集 ============
+
+Table col_source {
+  id bigint [pk]
+  source_key varchar(64) [not null]
+  name varchar(128) [not null]
+  source_type varchar(16) [not null]
+  access_method varchar(64)
+  permission_status varchar(16) [not null, default: 'pending', note: 'pending/approved/rejected']
+  robots_allowed tinyint(1)
+  license varchar(128)
+  rate_limit_qps decimal(6,2) [note: '单域名 QPS，硬下限见 SPEC-COLL-001']
+  mock_data_ref varchar(512)
+  status varchar(16) [not null, default: 'inactive', note: 'active/inactive/degraded']
+  registered_version varchar(32) [not null]
+  created_at datetime(3) [not null]
+  updated_at datetime(3) [not null]
+  version int [not null, default: 0]
+
+  indexes {
+    source_key [unique, name: 'uk_source_key']
+    (status, source_type) [name: 'idx_status_type']
+  }
+}
+
+Table col_task {
+  id bigint [pk]
+  source_id bigint [not null]
+  scope json [note: '范围描述']
+  window_start datetime(3)
+  window_end datetime(3)
+  status varchar(16) [not null, default: 'pending', note: 'pending/running/success/failed/retrying/stopped']
+  progress_done int [not null, default: 0]
+  progress_total int [not null, default: 0]
+  retry_count tinyint [not null, default: 0]
+  result_code varchar(24) [note: 'success/partial_success']
+  fail_reason varchar(512)
+  idempotency_key varchar(64)
+  operator_id bigint
+  started_at datetime(3)
+  finished_at datetime(3)
+  stopped_at datetime(3)
+  stop_reason varchar(256)
+  created_at datetime(3) [not null]
+  updated_at datetime(3) [not null]
+  version int [not null, default: 0]
+
+  indexes {
+    idempotency_key [unique, name: 'uk_idempotency']
+    (source_id, status) [name: 'idx_source_status']
+    started_at [name: 'idx_started_at']
+  }
+}
+
+Table col_task_log {
+  id bigint [pk]
+  task_id bigint [not null]
+  shard_id varchar(64) [not null]
+  window_start datetime(3)
+  window_end datetime(3)
+  cursor_value varchar(512) [note: '断点游标']
+  status varchar(16) [not null, note: 'running/success/failed/skipped']
+  processed_count int [not null, default: 0]
+  failed_count int [not null, default: 0]
+  error_msg varchar(512)
+  started_at datetime(3)
+  finished_at datetime(3)
+
+  indexes {
+    (task_id, shard_id) [unique, name: 'uk_task_shard']
+    task_id [name: 'idx_task_id']
+  }
+}
+
+// ============ 认领 ============
+
+Table clm_claim_request {
+  id bigint [pk]
+  scholar_id bigint [not null, note: '目标学者档案']
+  applicant_user_id bigint [not null, note: '申请人账号']
+  status varchar(24) [not null, note: 'submitted/verifying/pending_review/pending_conditions/expired/approved/rejected']
+  material_refs json [note: '证明材料引用（OBS）']
+  submitted_at datetime(3) [not null]
+  verified_at datetime(3)
+  reviewed_at datetime(3)
+  reviewer_id bigint [note: '审核人，禁止与申请人相同']
+  reject_reason varchar(512)
+  previous_application_id bigint [note: '驳回后新建申请的原单引用']
+  idempotency_key varchar(64) [note: '同一身份重复申请幂等']
+  created_at datetime(3) [not null]
+  updated_at datetime(3) [not null]
+  version int [not null, default: 0]
+
+  indexes {
+    idempotency_key [unique, name: 'uk_claim_idem']
+    (scholar_id, status) [name: 'idx_scholar_status']
+    (status, submitted_at) [name: 'idx_status_submitted']
+    applicant_user_id [name: 'idx_applicant']
+  }
+}
+
+Table clm_claim_review {
+  id bigint [pk]
+  claim_id bigint [not null]
+  reviewer_id bigint [not null]
+  decision varchar(16) [not null, note: 'approve/reject']
+  checklist json [note: '逐项勾选：清晰/有效/一致']
+  comment varchar(512)
+  decided_at datetime(3) [not null]
+
+  indexes {
+    (claim_id, decided_at) [name: 'idx_claim_time']
+  }
+}
+
+// ============ 账号与审计 ============
+
+Table sys_user {
+  id bigint [pk]
+  username varchar(64) [not null]
+  password_hash varchar(256) [not null]
+  status varchar(16) [not null, default: 'active']
+  created_at datetime(3) [not null]
+  updated_at datetime(3) [not null]
+  deleted tinyint(1) [not null, default: 0]
+
+  indexes {
+    username [unique, name: 'uk_username']
+  }
+}
+
+Table sys_role {
+  id bigint [pk]
+  code varchar(32) [not null, note: 'visitor/scholar/admin']
+  name varchar(64) [not null]
+
+  indexes {
+    code [unique, name: 'uk_role_code']
+  }
+}
+
+Table sys_user_role {
+  user_id bigint [not null]
+  role_id bigint [not null]
+
+  indexes {
+    (user_id, role_id) [pk]
+  }
+}
+
+Table sys_audit_log {
+  id bigint [pk]
+  operator_id bigint [note: '系统任务为空']
+  action varchar(64) [not null]
+  resource_type varchar(32) [not null]
+  resource_id bigint
+  result varchar(16) [not null, note: 'success/failure']
+  detail json
+  ip varchar(45)
+  created_at datetime(3) [not null]
+
+  indexes {
+    (operator_id, created_at) [name: 'idx_operator_created_at']
+    (resource_type, resource_id) [name: 'idx_resource']
+  }
+}
+
+// ============ 统计与事件 ============
+
+Table sta_metric_daily {
+  id bigint [pk]
+  metric_code varchar(48) [not null, note: '如 output_count/citation_sum']
+  scope_type varchar(16) [not null, note: 'institution/field/scholar/global']
+  scope_id bigint
+  stat_date date [not null]
+  value decimal(20,4) [not null, default: 0]
+  metric_version varchar(16) [not null]
+  generated_at datetime(3) [not null]
+
+  indexes {
+    (metric_code, scope_type, scope_id, stat_date) [unique, name: 'uk_metric_date_scope']
+  }
+}
+
+Table sys_outbox {
+  id bigint [pk]
+  aggregate_type varchar(32) [not null]
+  aggregate_id bigint [not null]
+  event_type varchar(64) [not null]
+  payload json [not null]
+  status varchar(16) [not null, default: 'pending', note: 'pending/sent/failed']
+  retry_count tinyint [not null, default: 0]
+  created_at datetime(3) [not null]
+  sent_at datetime(3)
+
+  indexes {
+    (status, created_at) [name: 'idx_status_created']
+    (aggregate_type, aggregate_id) [name: 'idx_aggregate']
+  }
+}
+
+// ============ 关系 ============
+
+Ref: out_paper.output_id > out_output.id
+Ref: out_patent.output_id > out_output.id
+Ref: out_project.output_id > out_output.id
+Ref: out_award.output_id > out_output.id
+Ref: out_output_author.output_id > out_output.id
+Ref: out_output_author.scholar_id > sch_scholar.id
+Ref: out_output_field.output_id > out_output.id
+Ref: out_output_field.field_id > sch_field.id
+Ref: out_source_ref.output_id > out_output.id
+Ref: out_source_ref.source_id > col_source.id
+Ref: sch_scholar.institution_id > sch_institution.id
+Ref: sch_scholar_field.scholar_id > sch_scholar.id
+Ref: sch_scholar_field.field_id > sch_field.id
+Ref: col_task.source_id > col_source.id
+Ref: col_task_log.task_id > col_task.id
+Ref: clm_claim_request.scholar_id > sch_scholar.id
+Ref: clm_claim_request.applicant_user_id > sys_user.id
+Ref: clm_claim_review.claim_id > clm_claim_request.id
+Ref: sys_user_role.user_id > sys_user.id
+Ref: sys_user_role.role_id > sys_role.id
+
