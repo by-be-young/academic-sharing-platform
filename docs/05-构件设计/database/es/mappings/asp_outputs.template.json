@@ -1,0 +1,115 @@
+{
+  "index_patterns": ["asp_outputs_v*"],
+  "priority": 100,
+  "template": {
+    "settings": {
+      "number_of_shards": 1,
+      "number_of_replicas": 1,
+      "refresh_interval": "5s",
+      "analysis": {
+        "filter": {
+          "cn_synonym": {
+            "type": "synonym_graph",
+            "synonyms_path": "analysis/synonyms.txt",
+            "updateable": true
+          }
+        },
+        "analyzer": {
+          "asp_ik_index": {
+            "type": "custom",
+            "tokenizer": "ik_max_word",
+            "filter": ["lowercase", "cn_synonym"]
+          },
+          "asp_ik_search": {
+            "type": "custom",
+            "tokenizer": "ik_smart",
+            "filter": ["lowercase", "cn_synonym"]
+          },
+          "asp_english": {
+            "type": "standard",
+            "stopwords": "_english_"
+          }
+        }
+      }
+    },
+    "mappings": {
+      "dynamic": "strict",
+      "properties": {
+        "output_id": { "type": "keyword" },
+        "output_type": { "type": "keyword" },
+        "source_id": { "type": "keyword" },
+
+        "title": {
+          "type": "text",
+          "analyzer": "asp_ik_index",
+          "search_analyzer": "asp_ik_search",
+          "fields": { "raw": { "type": "keyword", "ignore_above": 512 } }
+        },
+        "abstract": {
+          "type": "text",
+          "analyzer": "asp_ik_index",
+          "search_analyzer": "asp_ik_search"
+        },
+        "keywords": { "type": "keyword" },
+        "keywords_text": {
+          "type": "text",
+          "analyzer": "asp_ik_index",
+          "search_analyzer": "asp_ik_search"
+        },
+        "venue": {
+          "type": "text",
+          "analyzer": "asp_ik_index",
+          "search_analyzer": "asp_ik_search"
+        },
+        "venue_raw": { "type": "keyword", "ignore_above": 256 },
+
+        "publish_date": {
+          "type": "date",
+          "format": "yyyy-MM-dd||yyyy-MM||yyyy||strict_date_optional_time"
+        },
+        "publish_year": { "type": "integer" },
+        "date_precision": { "type": "keyword" },
+
+        "authors": {
+          "type": "nested",
+          "properties": {
+            "scholar_id": { "type": "keyword" },
+            "name": {
+              "type": "text",
+              "analyzer": "asp_ik_index",
+              "search_analyzer": "asp_ik_search"
+            },
+            "order": { "type": "integer" },
+            "affiliation_raw": { "type": "text" },
+            "institution_id": { "type": "keyword" }
+          }
+        },
+        "author_names_text": {
+          "type": "text",
+          "analyzer": "asp_ik_index",
+          "search_analyzer": "asp_ik_search"
+        },
+        "institution_ids": { "type": "keyword" },
+
+        "claim_status": { "type": "keyword" },
+
+        "field_codes": { "type": "keyword" },
+        "primary_field_code": { "type": "keyword" },
+        "field_version": { "type": "keyword" },
+        "is_unclassified": { "type": "boolean" },
+
+        "source_ids": { "type": "keyword" },
+        "source_urls": { "type": "keyword", "index": false },
+        "collected_at": { "type": "date" },
+        "license": { "type": "keyword" },
+        "is_mock": { "type": "boolean" },
+
+        "citation_count": { "type": "integer", "null_value": -1 },
+        "updated_at": { "type": "date" }
+      }
+    },
+    "aliases": {
+      "asp_outputs": {}
+    }
+  }
+}
