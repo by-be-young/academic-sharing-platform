@@ -146,3 +146,9 @@ Node 版本要求 ≥ 20，见根目录 `.nvmrc`；版本不符时 `.npmrc` 的 
 - `node scripts/check-api-draft.mjs --self-test`：检查内部引用、路径参数、operationId、保护接口声明及示例；包含5个负例和1个正例。
 
 示例校验支持本稿使用的type、enum、const、required、additionalProperties、anyOf、allOf、if/then、minimum/maximum、minLength/minItems、items和properties；日期/URI仅作基本格式检查。它不是完整OpenAPI/JSON Schema标准验证器，不替代Swagger导入或运行时跨字段、权限及状态机测试。脚本从自身位置解析仓库路径，不需要新增依赖。
+
+接口草案检查器接续覆盖maxLength、pattern和maxItems，并加入共同规则7项拒绝边界、2项接受边界；这仍是有限验证，不代替完整OpenAPI标准校验。
+
+详情接续支持OpenAPI具名examples校验和date日历有效性检查；增加5项拒绝边界与2项接受边界，覆盖日期精度/闰日、成果类型错配及私有来源字段泄漏。
+
+存储对接增加进度3项负例/2项正例：未知总量不得变成0，totalKnown与total一致，未知百分比不补0；已知空任务可以表示total=0。

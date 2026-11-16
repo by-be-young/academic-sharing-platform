@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "SCHOLARIS B组 stats接口草案",
-    "version": "0.1.0",
-    "description": "TODO:待邹恒洲与王立斌审核。字段和路径为B组技术草案，未实现。原共同基线91e066e；2026-11-13补读综合架构c0648d3，非分组准备稿fa4233a仅为候选来源。尚未覆盖完整认证、材料、治理、维护及创新接口。"
+    "version": "0.2.0-draft",
+    "description": "B组核心接口草案；2026-11-15邹恒洲确认D-01～D-06为团队共同规则，已对接现有操作；扩展操作及实现仍待完成。"
   },
   "servers": [
     {
@@ -39,8 +39,10 @@
             "description": "机构标识",
             "schema": {
               "type": "string",
-              "description": "业务标识使用不透明字符串；不暴露数据库自增实现。TODO:与数据库设计映射。",
-              "minLength": 1
+              "description": "D-01：不透明ASCII标识，客户端不解析内部结构。",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"
             }
           },
           {
@@ -88,7 +90,8 @@
                       "definitionVersion": null,
                       "dataAsOf": null,
                       "lastAttemptAt": null,
-                      "stale": false
+                      "stale": false,
+                      "noData": false
                     },
                     "result": null
                   },
@@ -184,7 +187,7 @@
       "get": {
         "operationId": "getRankings",
         "summary": "成果数量排行榜",
-        "description": "返回快照范围、口径版本、数据时间、刷新状态；缺失结果为null，不以0伪装。失败可携带旧快照但必须stale。机构归属按成果署名单位，不按学者当前机构；同成果同机构去重；同分同名次。网络/预测扩展见TODO-C07。 统计事实由所有方发布快照/Outbox增量供给，自有视图查询；eventId处理重复，对象版本防旧事件覆盖，两者不等于HTTP幂等键。删除/合并变化须传播，不因旧事件重放复活数据。",
+        "description": "返回快照范围、口径版本、数据时间、刷新状态；缺失结果为null，不以0伪装。失败可携带旧快照但必须stale。机构归属按成果署名单位，不按学者当前机构；同成果同机构去重；同分同名次。网络/预测扩展见TODO-C07。 统计事实由所有方发布快照/Outbox增量供给，自有视图查询；eventId处理重复，对象版本防旧事件覆盖，两者不等于HTTP幂等键。删除/合并变化须传播，不因旧事件重放复活数据。 D-06：固定snapshotId分页，同名次可跨页但名次不变；按名次Top-N必须保留截止全部并列，不静默裁剪。",
         "tags": [
           "stats"
         ],
@@ -208,8 +211,10 @@
             "description": "机构标识",
             "schema": {
               "type": "string",
-              "description": "业务标识使用不透明字符串；不暴露数据库自增实现。TODO:与数据库设计映射。",
-              "minLength": 1
+              "description": "D-01：不透明ASCII标识，客户端不解析内部结构。",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"
             }
           },
           {
@@ -278,6 +283,19 @@
               "minimum": 1,
               "default": 20
             }
+          },
+          {
+            "name": "snapshotId",
+            "in": "query",
+            "required": false,
+            "description": "D-06：首请求可省略，后续页必须带首次meta.snapshotId；快照失效拒绝并要求重启，不能跨快照拼页。",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])",
+              "description": "D-01：不透明ASCII标识，客户端不解析内部结构。"
+            }
           }
         ],
         "responses": {
@@ -304,7 +322,8 @@
                       "definitionVersion": null,
                       "dataAsOf": null,
                       "lastAttemptAt": null,
-                      "stale": false
+                      "stale": false,
+                      "noData": false
                     },
                     "result": null
                   },
@@ -400,7 +419,7 @@
       "get": {
         "operationId": "getNetwork",
         "summary": "学者合作网络",
-        "description": "返回快照范围、口径版本、数据时间、刷新状态；缺失结果为null，不以0伪装。失败可携带旧快照但必须stale。机构归属按成果署名单位，不按学者当前机构；同成果同机构去重；同分同名次。网络/预测扩展见TODO-C07。 统计事实由所有方发布快照/Outbox增量供给，自有视图查询；eventId处理重复，对象版本防旧事件覆盖，两者不等于HTTP幂等键。删除/合并变化须传播，不因旧事件重放复活数据。",
+        "description": "返回快照范围、口径版本、数据时间、刷新状态；缺失结果为null，不以0伪装。失败可携带旧快照但必须stale。机构归属按成果署名单位，不按学者当前机构；同成果同机构去重；同分同名次。网络/预测扩展见TODO-C07。 统计事实由所有方发布快照/Outbox增量供给，自有视图查询；eventId处理重复，对象版本防旧事件覆盖，两者不等于HTTP幂等键。删除/合并变化须传播，不因旧事件重放复活数据。 D-06：显示上限500节点/5000边，超限422要求缩小范围，禁止截断；中心度等计算基于完整筛选图，calculationNodeCount表示计算图规模。",
         "tags": [
           "stats"
         ],
@@ -424,8 +443,10 @@
             "description": "机构标识",
             "schema": {
               "type": "string",
-              "description": "业务标识使用不透明字符串；不暴露数据库自增实现。TODO:与数据库设计映射。",
-              "minLength": 1
+              "description": "D-01：不透明ASCII标识，客户端不解析内部结构。",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"
             }
           },
           {
@@ -455,8 +476,10 @@
             "description": "业务标识",
             "schema": {
               "type": "string",
-              "description": "业务标识使用不透明字符串；不暴露数据库自增实现。TODO:与数据库设计映射。",
-              "minLength": 1
+              "description": "D-01：不透明ASCII标识，客户端不解析内部结构。",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"
             }
           }
         ],
@@ -484,7 +507,8 @@
                       "definitionVersion": null,
                       "dataAsOf": null,
                       "lastAttemptAt": null,
-                      "stale": false
+                      "stale": false,
+                      "noData": false
                     },
                     "result": null
                   },
@@ -572,6 +596,22 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "图规模超限，42201，要求缩小范围。",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/Error"
+                },
+                "example": {
+                  "code": 42201,
+                  "message": "网络规模超过500节点或5000边，请缩小范围",
+                  "details": [],
+                  "traceId": "example-trace"
+                }
+              }
+            }
           }
         }
       }
@@ -580,7 +620,7 @@
       "get": {
         "operationId": "getTrends",
         "summary": "领域热点历史趋势",
-        "description": "返回快照范围、口径版本、数据时间、刷新状态；缺失结果为null，不以0伪装。失败可携带旧快照但必须stale。机构归属按成果署名单位，不按学者当前机构；同成果同机构去重；同分同名次。网络/预测扩展见TODO-C07。 统计事实由所有方发布快照/Outbox增量供给，自有视图查询；eventId处理重复，对象版本防旧事件覆盖，两者不等于HTTP幂等键。删除/合并变化须传播，不因旧事件重放复活数据。",
+        "description": "返回快照范围、口径版本、数据时间、刷新状态；缺失结果为null，不以0伪装。失败可携带旧快照但必须stale。机构归属按成果署名单位，不按学者当前机构；同成果同机构去重；同分同名次。网络/预测扩展见TODO-C07。 统计事实由所有方发布快照/Outbox增量供给，自有视图查询；eventId处理重复，对象版本防旧事件覆盖，两者不等于HTTP幂等键。删除/合并变化须传播，不因旧事件重放复活数据。 当前趋势按UTC自然年，月粒度未批准；当前不完整年用partial标识。",
         "tags": [
           "stats"
         ],
@@ -604,8 +644,10 @@
             "description": "机构标识",
             "schema": {
               "type": "string",
-              "description": "业务标识使用不透明字符串；不暴露数据库自增实现。TODO:与数据库设计映射。",
-              "minLength": 1
+              "description": "D-01：不透明ASCII标识，客户端不解析内部结构。",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"
             }
           },
           {
@@ -653,7 +695,8 @@
                       "definitionVersion": null,
                       "dataAsOf": null,
                       "lastAttemptAt": null,
-                      "stale": false
+                      "stale": false,
+                      "noData": false
                     },
                     "result": null
                   },
@@ -758,5 +801,48 @@
   "x-source-commits": {
     "integratedArchitecture": "c0648d37102860373fda62739904c6b7524fbcfa",
     "candidateReference": "fa4233ae7c9dc262b1205981750377aafa115464"
+  },
+  "x-team-decisions": {
+    "confirmedBy": "邹恒洲",
+    "confirmedOn": "2026-11-15",
+    "scope": "D-01～D-06团队共同规则；D-07及缺失设计不因此完成",
+    "sourceCommit": "b276ccec84b82b662c912d5f845168db4bd59323",
+    "idempotency": {
+      "scope": "主体+操作+键+规范化载荷摘要，同事务持久化",
+      "completedRetentionHours": 24,
+      "inProgress": "40906+Retry-After，不能按完成记录清理",
+      "payloadConflict": 40902,
+      "replay": "首次HTTP状态及受理响应；事务未提交的5xx/503可同键重试"
+    },
+    "auth": {
+      "accessTokenMinutes": 15,
+      "refreshIdleDays": 7,
+      "refreshAbsoluteDays": 30,
+      "storage": "访问令牌内存；刷新令牌同站HttpOnly/Secure Cookie",
+      "controls": "轮换/重用检测，Origin/CSRF，退出撤销且受保护操作即时检查；完整SEC与认证操作仍待补"
+    },
+    "materials": {
+      "transport": "服务中转上传/受控读取；私有引用，不暴露OBS地址",
+      "maxFileBytes": 5000000,
+      "maxApplicationBytes": 20000000,
+      "unboundRetentionHours": 24,
+      "afterTerminationRetentionDays": 90,
+      "supplement": "仅pending_conditions，原单最终引用列表+version；不重置7天；已审结不可改",
+      "ownership": "上传者、所属申请人和有权审核者逐次对象检查，禁止跨申请复用"
+    },
+    "events": {
+      "feed": "版本化一致快照+Outbox；分区水位/校验和/分片计数",
+      "ordering": "eventId去重+对象version防旧值；删除/合并传播，不将消息时间当全局水位",
+      "retries": 5,
+      "failure": "消费事务提交后确认；暂时失败退避后死信，不支持版本/不可解析直接隔离；同版本异内容告警"
+    },
+    "errors": {
+      "40901": "通用冲突",
+      "40902": "幂等载荷冲突",
+      "40903": "审核已处理",
+      "40904": "非法状态迁移",
+      "40905": "已有其他有效门户资格",
+      "40906": "同请求处理中"
+    }
   }
 }

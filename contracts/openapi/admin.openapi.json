@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "SCHOLARIS B组 admin接口草案",
-    "version": "0.1.0",
-    "description": "TODO:待邹恒洲与王立斌审核。字段和路径为B组技术草案，未实现。原共同基线91e066e；2026-11-13补读综合架构c0648d3，非分组准备稿fa4233a仅为候选来源。尚未覆盖完整认证、材料、治理、维护及创新接口。"
+    "version": "0.2.0-draft",
+    "description": "B组核心接口草案；2026-11-15邹恒洲确认D-01～D-06为团队共同规则，已对接现有操作；扩展操作及实现仍待完成。"
   },
   "servers": [
     {
@@ -24,7 +24,7 @@
             "bearerAuth": []
           }
         ],
-        "x-permission": "collection-management",
+        "x-permission": "collection:manage",
         "x-spec": "SPEC-COLL-001；UI支撑接口草案",
         "parameters": [
           {
@@ -199,7 +199,7 @@
       "post": {
         "operationId": "createCollectionTask",
         "summary": "提交采集任务",
-        "description": "持久任务成功且通知可靠受理后返回202；MQ不可用不得无声成功，返回503并保留可追踪失败记录。相同幂等键查询既有受理结果；不重复派发。源未准入422、源不存在404；认证账号必须有采集管理权限。 TODO-C04:现行COLL-002的MQ不可用fail-fast与综合Outbox持久后重投，在任务受理阶段的边界尚未统一。本稿503是候选失败分支；已持久受理的幂等键必须定位原任务，不能盲目二次创建。不得把事实变更Outbox恢复保证直接等同所有任务HTTP受理语义。",
+        "description": "D-05：admin原子持久化任务、Outbox和幂等受理记录后202。受理前已知MQ故障503，不产生可调度有效任务；可靠受理后投递失败保留并重投，不重新建单。源必须已准入，配置版本固定。",
         "tags": [
           "admin"
         ],
@@ -208,14 +208,14 @@
             "bearerAuth": []
           }
         ],
-        "x-permission": "collection-management",
+        "x-permission": "collection:manage",
         "x-spec": "SPEC-COLL-001/002；共同架构 §7.3",
         "parameters": [
           {
             "name": "Idempotency-Key",
             "in": "header",
             "required": true,
-            "description": "同一调用人/操作内去重；同键不同请求体返回409；保留时长TODO-C05。",
+            "description": "D-03：主体+操作+键及载荷摘要同事务持久化，完成后保留24小时；同键异体40902，处理中40906+Retry-After；同键同体重放首次状态/响应。",
             "schema": {
               "type": "string",
               "minLength": 1
@@ -365,7 +365,7 @@
             }
           },
           "409": {
-            "description": "状态冲突、幂等冲突或并发操作冲突",
+            "description": "40901通用冲突；40902同键异载荷；40906同请求处理中，返回Retry-After。",
             "content": {
               "application/json": {
                 "schema": {
@@ -376,6 +376,15 @@
                   "message": "状态冲突、幂等冲突或并发操作冲突",
                   "details": [],
                   "traceId": "example-trace"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "仅40906处理中时返回建议等待秒数。",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
                 }
               }
             }
@@ -428,7 +437,7 @@
             "bearerAuth": []
           }
         ],
-        "x-permission": "collection-management",
+        "x-permission": "collection:manage",
         "x-spec": "SRS-COL；UI支撑接口草案",
         "parameters": [
           {
@@ -495,7 +504,20 @@
                         "updatedAt": "2026-11-12T00:00:00Z",
                         "indexReady": false,
                         "statisticsReady": false,
-                        "failureReason": null
+                        "failureReason": null,
+                        "version": 0,
+                        "attempt": 1,
+                        "operation": null,
+                        "failure": null,
+                        "progress": {
+                          "processed": 10,
+                          "total": null,
+                          "totalKnown": false,
+                          "percent": null,
+                          "unit": "record",
+                          "phase": null,
+                          "updatedAt": "2026-11-12T00:00:00Z"
+                        }
                       }
                     ],
                     "pagination": {
@@ -638,7 +660,7 @@
             "bearerAuth": []
           }
         ],
-        "x-permission": "collection-management",
+        "x-permission": "collection:manage",
         "x-spec": "SPEC-COLL-002 §2.2H/I",
         "parameters": [
           {
@@ -648,8 +670,10 @@
             "description": "业务标识",
             "schema": {
               "type": "string",
-              "description": "业务标识使用不透明字符串；不暴露数据库自增实现。TODO:与数据库设计映射。",
-              "minLength": 1
+              "description": "D-01：不透明ASCII标识，客户端不解析内部结构。",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"
             }
           }
         ],
@@ -676,7 +700,20 @@
                     "updatedAt": "2026-11-12T00:00:00Z",
                     "indexReady": false,
                     "statisticsReady": false,
-                    "failureReason": null
+                    "failureReason": null,
+                    "version": 0,
+                    "attempt": 1,
+                    "operation": null,
+                    "failure": null,
+                    "progress": {
+                      "processed": 10,
+                      "total": null,
+                      "totalKnown": false,
+                      "percent": null,
+                      "unit": "record",
+                      "phase": null,
+                      "updatedAt": "2026-11-12T00:00:00Z"
+                    }
                   },
                   "traceId": "example-trace"
                 }
@@ -801,8 +838,8 @@
     "/admin/collection/tasks/{id}/actions": {
       "post": {
         "operationId": "actOnCollectionTask",
-        "summary": "停止、重试或重开",
-        "description": "202只表示动作受理；stop仅PENDING/RUNNING/RETRYING；retry仅FAILED且未超重试上限；reopen仅FAILED。SUCCESS/STOPPED拒绝stop。状态冲突409；服务端原子检查并审计。 TODO-C04:retry暴露为人工动作仍为候选；自动重试与人工reopen的允许入口、计数和可观察迁移需统一后才能实现。",
+        "summary": "停止或失败重开",
+        "description": "D-05：stop仅非终态，等待worker确认后STOPPED；reopen仅FAILED，递增attempt后PENDING；自动重试由调度执行，不提供人工retry。version条件更新冲突409。 202只代表受理；不返回虚构stoppedAt或原始OBS路径。",
         "tags": [
           "admin"
         ],
@@ -811,7 +848,7 @@
             "bearerAuth": []
           }
         ],
-        "x-permission": "collection-management",
+        "x-permission": "collection:manage",
         "x-spec": "SPEC-COLL-002 §2.2A/D/I",
         "parameters": [
           {
@@ -821,15 +858,17 @@
             "description": "业务标识",
             "schema": {
               "type": "string",
-              "description": "业务标识使用不透明字符串；不暴露数据库自增实现。TODO:与数据库设计映射。",
-              "minLength": 1
+              "description": "D-01：不透明ASCII标识，客户端不解析内部结构。",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"
             }
           },
           {
             "name": "Idempotency-Key",
             "in": "header",
             "required": true,
-            "description": "同一调用人/操作内去重；同键不同请求体返回409；保留时长TODO-C05。",
+            "description": "D-03：主体+操作+键及载荷摘要同事务持久化，完成后保留24小时；同键异体40902，处理中40906+Retry-After；同键同体重放首次状态/响应。",
             "schema": {
               "type": "string",
               "minLength": 1
@@ -979,7 +1018,7 @@
             }
           },
           "409": {
-            "description": "状态冲突、幂等冲突或并发操作冲突",
+            "description": "40901通用冲突；40902同键异载荷；40906同请求处理中，返回Retry-After。",
             "content": {
               "application/json": {
                 "schema": {
@@ -990,6 +1029,15 @@
                   "message": "状态冲突、幂等冲突或并发操作冲突",
                   "details": [],
                   "traceId": "example-trace"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "仅40906处理中时返回建议等待秒数。",
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
                 }
               }
             }
@@ -1019,7 +1067,8 @@
                 "$ref": "../schemas/api-common.schema.json#/$defs/TaskAction"
               },
               "example": {
-                "action": "stop"
+                "action": "stop",
+                "version": 0
               }
             }
           }
@@ -1039,5 +1088,48 @@
   "x-source-commits": {
     "integratedArchitecture": "c0648d37102860373fda62739904c6b7524fbcfa",
     "candidateReference": "fa4233ae7c9dc262b1205981750377aafa115464"
+  },
+  "x-team-decisions": {
+    "confirmedBy": "邹恒洲",
+    "confirmedOn": "2026-11-15",
+    "scope": "D-01～D-06团队共同规则；D-07及缺失设计不因此完成",
+    "sourceCommit": "b276ccec84b82b662c912d5f845168db4bd59323",
+    "idempotency": {
+      "scope": "主体+操作+键+规范化载荷摘要，同事务持久化",
+      "completedRetentionHours": 24,
+      "inProgress": "40906+Retry-After，不能按完成记录清理",
+      "payloadConflict": 40902,
+      "replay": "首次HTTP状态及受理响应；事务未提交的5xx/503可同键重试"
+    },
+    "auth": {
+      "accessTokenMinutes": 15,
+      "refreshIdleDays": 7,
+      "refreshAbsoluteDays": 30,
+      "storage": "访问令牌内存；刷新令牌同站HttpOnly/Secure Cookie",
+      "controls": "轮换/重用检测，Origin/CSRF，退出撤销且受保护操作即时检查；完整SEC与认证操作仍待补"
+    },
+    "materials": {
+      "transport": "服务中转上传/受控读取；私有引用，不暴露OBS地址",
+      "maxFileBytes": 5000000,
+      "maxApplicationBytes": 20000000,
+      "unboundRetentionHours": 24,
+      "afterTerminationRetentionDays": 90,
+      "supplement": "仅pending_conditions，原单最终引用列表+version；不重置7天；已审结不可改",
+      "ownership": "上传者、所属申请人和有权审核者逐次对象检查，禁止跨申请复用"
+    },
+    "events": {
+      "feed": "版本化一致快照+Outbox；分区水位/校验和/分片计数",
+      "ordering": "eventId去重+对象version防旧值；删除/合并传播，不将消息时间当全局水位",
+      "retries": 5,
+      "failure": "消费事务提交后确认；暂时失败退避后死信，不支持版本/不可解析直接隔离；同版本异内容告警"
+    },
+    "errors": {
+      "40901": "通用冲突",
+      "40902": "幂等载荷冲突",
+      "40903": "审核已处理",
+      "40904": "非法状态迁移",
+      "40905": "已有其他有效门户资格",
+      "40906": "同请求处理中"
+    }
   }
 }

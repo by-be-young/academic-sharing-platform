@@ -50,8 +50,10 @@
       "properties": {
         "id": {
           "type": "string",
-          "description": "业务标识使用不透明字符串；不暴露数据库自增实现。TODO:与数据库设计映射。",
-          "minLength": 1
+          "description": "D-01：不透明ASCII标识，客户端不解析内部结构。",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"
         },
         "name": {
           "type": "string"
@@ -68,8 +70,10 @@
       "properties": {
         "scholarId": {
           "type": "string",
-          "description": "业务标识使用不透明字符串；不暴露数据库自增实现。TODO:与数据库设计映射。",
-          "minLength": 1
+          "description": "D-01：不透明ASCII标识，客户端不解析内部结构。",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"
         },
         "name": {
           "type": "string"
@@ -82,6 +86,37 @@
           "items": {
             "$ref": "#/$defs/EntityRef"
           }
+        },
+        "authorOrder": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "署名原始顺序；未知为null，不由数组位置推断；起始编号待DDL/来源确认。"
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "author",
+            "inventor",
+            "leader",
+            "winner"
+          ]
+        },
+        "affiliationRaw": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 255
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
@@ -97,8 +132,10 @@
       "properties": {
         "id": {
           "type": "string",
-          "description": "业务标识使用不透明字符串；不暴露数据库自增实现。TODO:与数据库设计映射。",
-          "minLength": 1
+          "description": "D-01：不透明ASCII标识，客户端不解析内部结构。",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"
         },
         "type": {
           "type": "string",
@@ -182,8 +219,10 @@
       "properties": {
         "id": {
           "type": "string",
-          "description": "业务标识使用不透明字符串；不暴露数据库自增实现。TODO:与数据库设计映射。",
-          "minLength": 1
+          "description": "D-01：不透明ASCII标识，客户端不解析内部结构。",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"
         },
         "name": {
           "type": "string"
@@ -207,6 +246,51 @@
           "anyOf": [
             {
               "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "orcid": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 32
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "nameOriginal": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 255
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "来源原文姓名，不保证是英文名；不输出内部归一化姓名。"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 64
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "homepage": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 512
             },
             {
               "type": "null"
@@ -404,8 +488,10 @@
           "anyOf": [
             {
               "type": "string",
-              "description": "业务标识使用不透明字符串；不暴露数据库自增实现。TODO:与数据库设计映射。",
-              "minLength": 1
+              "description": "D-01：不透明ASCII标识，客户端不解析内部结构。",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"
             },
             {
               "type": "null"
@@ -442,33 +528,57 @@
           "$ref": "#/$defs/Scholar"
         },
         "outputs": {
-          "$ref": "#/$defs/OutputPage"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/OutputPage"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "updatedAt": {
           "type": "string",
           "format": "date-time"
+        },
+        "panelStatus": {
+          "type": "object",
+          "properties": {
+            "outputs": {
+              "$ref": "#/$defs/PanelState"
+            }
+          },
+          "required": [
+            "outputs"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
         "scholar",
         "outputs",
-        "updatedAt"
+        "updatedAt",
+        "panelStatus"
       ],
       "additionalProperties": false,
-      "description": "仅返回访问者可见的门户数据；完整指标由统计接口查询，未生成不能填0。"
+      "description": "D-06：基础门户成功时允许板块局部失败，outputs=null并明确unavailable；旧快照标stale及真实时点。基础对象不存在404，不可用503。权限变化使旧缓存立即失效。"
     },
     "Claim": {
       "type": "object",
       "properties": {
         "id": {
           "type": "string",
-          "description": "业务标识使用不透明字符串；不暴露数据库自增实现。TODO:与数据库设计映射。",
-          "minLength": 1
+          "description": "D-01：不透明ASCII标识，客户端不解析内部结构。",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"
         },
         "scholarId": {
           "type": "string",
-          "description": "业务标识使用不透明字符串；不暴露数据库自增实现。TODO:与数据库设计映射。",
-          "minLength": 1
+          "description": "D-01：不透明ASCII标识，客户端不解析内部结构。",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"
         },
         "status": {
           "type": "string",
@@ -503,12 +613,18 @@
             }
           ]
         },
-        "previous_application_id": {
+        "version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "previousApplicationId": {
           "anyOf": [
             {
               "type": "string",
-              "description": "业务标识使用不透明字符串；不暴露数据库自增实现。TODO:与数据库设计映射。",
-              "minLength": 1
+              "description": "D-01：不透明ASCII标识，客户端不解析内部结构。",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"
             },
             {
               "type": "null"
@@ -524,7 +640,8 @@
         "submittedAt",
         "updatedAt",
         "reason",
-        "previous_application_id"
+        "previousApplicationId",
+        "version"
       ],
       "additionalProperties": false,
       "description": "竞争申请先到先审、后到挂起；挂起不等于pending_conditions，状态映射见TODO-C04。"
@@ -553,22 +670,27 @@
       "properties": {
         "scholarId": {
           "type": "string",
-          "description": "业务标识使用不透明字符串；不暴露数据库自增实现。TODO:与数据库设计映射。",
-          "minLength": 1
+          "description": "D-01：不透明ASCII标识，客户端不解析内部结构。",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"
         },
         "evidenceIds": {
           "type": "array",
           "items": {
             "type": "string",
-            "description": "业务标识使用不透明字符串；不暴露数据库自增实现。TODO:与数据库设计映射。",
-            "minLength": 1
-          },
-          "minItems": 1
+            "description": "D-01：不透明ASCII标识，客户端不解析内部结构。",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"
+          }
         },
-        "previous_application_id": {
+        "previousApplicationId": {
           "type": "string",
-          "description": "业务标识使用不透明字符串；不暴露数据库自增实现。TODO:与数据库设计映射。",
-          "minLength": 1
+          "description": "D-01：不透明ASCII标识，客户端不解析内部结构。",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"
         }
       },
       "required": [
@@ -576,7 +698,7 @@
         "evidenceIds"
       ],
       "additionalProperties": false,
-      "description": "只接收已验证归属的材料标识，不接收任意远端URL。上传/补件传输待TODO-C03；格式PDF/JPG/PNG、单件≤5MB、合计≤20MB。"
+      "description": "D-04：材料不足进入pending_conditions，不因引用列表为空一律拒绝；驳回后新单以previousApplicationId关联旧单。"
     },
     "ClaimReview": {
       "type": "object",
@@ -611,12 +733,17 @@
             "consistent"
           ],
           "additionalProperties": false
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 0
         }
       },
       "required": [
         "decision",
         "reason",
-        "checks"
+        "checks",
+        "version"
       ],
       "additionalProperties": false,
       "description": "approve要求三项均true；必须人工审核、禁止自审；并发审核以服务端状态原子检查防止重复授权。",
@@ -654,8 +781,10 @@
       "properties": {
         "sourceId": {
           "type": "string",
-          "description": "业务标识使用不透明字符串；不暴露数据库自增实现。TODO:与数据库设计映射。",
-          "minLength": 1
+          "description": "D-01：不透明ASCII标识，客户端不解析内部结构。",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"
         },
         "mode": {
           "type": "string",
@@ -677,8 +806,10 @@
       "properties": {
         "taskId": {
           "type": "string",
-          "description": "业务标识使用不透明字符串；不暴露数据库自增实现。TODO:与数据库设计映射。",
-          "minLength": 1
+          "description": "D-01：不透明ASCII标识，客户端不解析内部结构。",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"
         },
         "status": {
           "type": "string",
@@ -703,13 +834,17 @@
       "properties": {
         "taskId": {
           "type": "string",
-          "description": "业务标识使用不透明字符串；不暴露数据库自增实现。TODO:与数据库设计映射。",
-          "minLength": 1
+          "description": "D-01：不透明ASCII标识，客户端不解析内部结构。",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"
         },
         "sourceId": {
           "type": "string",
-          "description": "业务标识使用不透明字符串；不暴露数据库自增实现。TODO:与数据库设计映射。",
-          "minLength": 1
+          "description": "D-01：不透明ASCII标识，客户端不解析内部结构。",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"
         },
         "status": {
           "type": "string",
@@ -773,6 +908,37 @@
               "type": "null"
             }
           ]
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "operation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TaskOperation"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "progress": {
+          "$ref": "#/$defs/TaskProgress"
+        },
+        "failure": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TaskFailure"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
@@ -787,10 +953,15 @@
         "updatedAt",
         "indexReady",
         "statisticsReady",
-        "failureReason"
+        "failureReason",
+        "version",
+        "attempt",
+        "operation",
+        "progress",
+        "failure"
       ],
       "additionalProperties": false,
-      "description": "六态与业务结果分开：partial_success是结果，不增加第七状态。该映射为TODO-C04技术草案；total未知返回null，失败明细不暴露凭据。"
+      "description": "D-05：admin唯一维护权威状态。attempt为执行轮次，人工reopen递增；retryCount为自动重试次数，两者不混用。六态不变，partial_success为结果；采集完成不等于ETL/索引可用。progress取自新增草案；计数器succeeded的落快照/入库混合含义暂不采用。"
     },
     "TaskPage": {
       "type": "object",
@@ -818,30 +989,35 @@
           "type": "string",
           "enum": [
             "stop",
-            "retry",
             "reopen"
           ]
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 0
         }
       },
       "required": [
-        "action"
+        "action",
+        "version"
       ],
       "additionalProperties": false,
-      "description": "stop仅非终态；retry只在FAILED且额度允许；reopen为人工重开，不是stop。操作权限均为采集管理。"
+      "description": "D-05：stop仅非终态，等待worker确认后STOPPED；reopen仅FAILED，递增attempt后PENDING；自动重试由调度执行，不提供人工retry。version条件更新冲突409。"
     },
     "ActionAccepted": {
       "type": "object",
       "properties": {
         "taskId": {
           "type": "string",
-          "description": "业务标识使用不透明字符串；不暴露数据库自增实现。TODO:与数据库设计映射。",
-          "minLength": 1
+          "description": "D-01：不透明ASCII标识，客户端不解析内部结构。",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"
         },
         "requestedAction": {
           "type": "string",
           "enum": [
             "stop",
-            "retry",
             "reopen"
           ]
         },
@@ -863,8 +1039,10 @@
       "properties": {
         "id": {
           "type": "string",
-          "description": "业务标识使用不透明字符串；不暴露数据库自增实现。TODO:与数据库设计映射。",
-          "minLength": 1
+          "description": "D-01：不透明ASCII标识，客户端不解析内部结构。",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"
         },
         "name": {
           "type": "string"
@@ -916,8 +1094,10 @@
           "anyOf": [
             {
               "type": "string",
-              "description": "业务标识使用不透明字符串；不暴露数据库自增实现。TODO:与数据库设计映射。",
-              "minLength": 1
+              "description": "D-01：不透明ASCII标识，客户端不解析内部结构。",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"
             },
             {
               "type": "null"
@@ -941,8 +1121,10 @@
               "anyOf": [
                 {
                   "type": "string",
-                  "description": "业务标识使用不透明字符串；不暴露数据库自增实现。TODO:与数据库设计映射。",
-                  "minLength": 1
+                  "description": "D-01：不透明ASCII标识，客户端不解析内部结构。",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"
                 },
                 {
                   "type": "null"
@@ -1014,6 +1196,9 @@
         },
         "stale": {
           "type": "boolean"
+        },
+        "noData": {
+          "type": "boolean"
         }
       },
       "required": [
@@ -1023,10 +1208,11 @@
         "definitionVersion",
         "dataAsOf",
         "lastAttemptAt",
-        "stale"
+        "stale",
+        "noData"
       ],
       "additionalProperties": false,
-      "description": "not_generated时结果为null；有旧快照刷新失败可保留结果，但state=failed、stale=true；不得用0掩盖缺失。"
+      "description": "D-06：state区分ready/not_generated/refreshing/failed，noData仅表示计算成功但无数据。未生成result=null且无快照时间；刷新失败可携旧快照并stale=true；若请求依赖本身不可访问则503，不能一律200。"
     },
     "OverviewValue": {
       "type": "object",
@@ -1070,6 +1256,10 @@
             "award"
           ],
           "additionalProperties": false
+        },
+        "fieldCount": {
+          "type": "integer",
+          "minimum": 0
         }
       },
       "required": [
@@ -1093,6 +1283,9 @@
         "value": {
           "type": "number",
           "minimum": 0
+        },
+        "tie": {
+          "type": "boolean"
         }
       },
       "required": [
@@ -1109,7 +1302,8 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/EntityRef"
-          }
+          },
+          "maxItems": 500
         },
         "edges": {
           "type": "array",
@@ -1118,13 +1312,17 @@
             "properties": {
               "source": {
                 "type": "string",
-                "description": "业务标识使用不透明字符串；不暴露数据库自增实现。TODO:与数据库设计映射。",
-                "minLength": 1
+                "description": "D-01：不透明ASCII标识，客户端不解析内部结构。",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"
               },
               "target": {
                 "type": "string",
-                "description": "业务标识使用不透明字符串；不暴露数据库自增实现。TODO:与数据库设计映射。",
-                "minLength": 1
+                "description": "D-01：不透明ASCII标识，客户端不解析内部结构。",
+                "minLength": 1,
+                "maxLength": 64,
+                "pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"
               },
               "weight": {
                 "type": "integer",
@@ -1137,14 +1335,21 @@
               "weight"
             ],
             "additionalProperties": false
-          }
+          },
+          "maxItems": 5000
+        },
+        "calculationNodeCount": {
+          "type": "integer",
+          "minimum": 0
         }
       },
       "required": [
         "nodes",
-        "edges"
+        "edges",
+        "calculationNodeCount"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "D-06：显示上限500节点/5000边，超限422要求缩小范围，禁止截断；中心度等计算基于完整筛选图，calculationNodeCount表示计算图规模。"
     },
     "TrendPoint": {
       "type": "object",
@@ -1156,6 +1361,10 @@
         "value": {
           "type": "number",
           "minimum": 0
+        },
+        "partial": {
+          "type": "boolean",
+          "description": "当前自然年未完整时标true。"
         }
       },
       "required": [
@@ -1278,8 +1487,10 @@
               "properties": {
                 "field": {
                   "type": "string",
-                  "description": "业务标识使用不透明字符串；不暴露数据库自增实现。TODO:与数据库设计映射。",
-                  "minLength": 1
+                  "description": "D-01：不透明ASCII标识，客户端不解析内部结构。",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"
                 },
                 "historical": {
                   "type": "array",
@@ -1421,7 +1632,7 @@
           "type": "string"
         },
         "data": {
-          "$ref": "#/$defs/Output"
+          "$ref": "#/$defs/OutputDetail"
         },
         "traceId": {
           "type": "string",
@@ -1933,6 +2144,1031 @@
         "traceId"
       ],
       "additionalProperties": false
+    },
+    "TaskOperation": {
+      "type": "object",
+      "properties": {
+        "action": {
+          "type": "string",
+          "enum": [
+            "stop",
+            "reopen"
+          ]
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "accepted",
+            "completed",
+            "failed"
+          ]
+        },
+        "requestedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "completedAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "action",
+        "state",
+        "requestedAt",
+        "completedAt"
+      ],
+      "additionalProperties": false,
+      "description": "停止受理时completedAt=null；worker确认后才completed，不用STOPPING第七状态。"
+    },
+    "TaskProgress": {
+      "type": "object",
+      "properties": {
+        "processed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "total": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "totalKnown": {
+          "type": "boolean"
+        },
+        "percent": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unit": {
+          "type": "string",
+          "enum": [
+            "record",
+            "shard",
+            "page"
+          ]
+        },
+        "phase": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "processed",
+        "total",
+        "totalKnown",
+        "percent",
+        "unit",
+        "phase",
+        "updatedAt"
+      ],
+      "additionalProperties": false,
+      "description": "采集草案输入映射：total未知时totalKnown=false、percent=null；已知total=0也不进行除零。processed/total/update与任务兼容字段保持一致，阶段与计数口径需构件负责人确认。",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "total": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "total"
+            ]
+          },
+          "then": {
+            "properties": {
+              "totalKnown": {
+                "const": false
+              },
+              "percent": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "total": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "total"
+            ]
+          },
+          "then": {
+            "properties": {
+              "totalKnown": {
+                "const": true
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "totalKnown": {
+                "const": false
+              }
+            },
+            "required": [
+              "totalKnown"
+            ]
+          },
+          "then": {
+            "properties": {
+              "total": {
+                "type": "null"
+              },
+              "percent": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "totalKnown": {
+                "const": true
+              }
+            },
+            "required": [
+              "totalKnown"
+            ]
+          },
+          "then": {
+            "properties": {
+              "total": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      ]
+    },
+    "TaskFailureItem": {
+      "type": "object",
+      "properties": {
+        "shardId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])",
+          "description": "D-01：不透明ASCII标识，客户端不解析内部结构。"
+        },
+        "stage": {
+          "type": "string",
+          "enum": [
+            "fetch",
+            "parse",
+            "snapshot",
+            "persist"
+          ]
+        },
+        "code": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "retryable": {
+          "type": "boolean"
+        },
+        "attempts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sourceRef": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "lastErrorAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "shardId",
+        "stage",
+        "code",
+        "message",
+        "retryable",
+        "attempts",
+        "sourceRef",
+        "lastErrorAt"
+      ],
+      "additionalProperties": false
+    },
+    "TaskFailure": {
+      "type": "object",
+      "properties": {
+        "failedCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reasonSummary": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "code",
+              "count",
+              "message"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TaskFailureItem"
+          },
+          "maxItems": 100
+        },
+        "truncated": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "failedCount",
+        "reasonSummary",
+        "items",
+        "truncated"
+      ],
+      "additionalProperties": false,
+      "description": "最多返回100项脱敏明细，更多时truncated=true；汇总覆盖完整范围。任务/分片错误码独立于HTTP错误码，33001等来源草案值未登记为正式字典。"
+    },
+    "PanelState": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "type": "string",
+          "enum": [
+            "ready",
+            "unavailable",
+            "stale"
+          ]
+        },
+        "dataAsOf": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "message": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "state",
+        "dataAsOf",
+        "message"
+      ],
+      "additionalProperties": false
+    },
+    "PaperDetails": {
+      "type": "object",
+      "properties": {
+        "venue": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 255
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "volume": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 32
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "issue": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 32
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "pages": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 64
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "citationSource": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 32
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "venue",
+        "volume",
+        "issue",
+        "pages",
+        "citationSource"
+      ],
+      "additionalProperties": false
+    },
+    "PatentDetails": {
+      "type": "object",
+      "properties": {
+        "patentNo": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 64
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "applicant": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 255
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "filingDate": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date",
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "grantDate": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date",
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "legalStatus": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 32
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "patentNo",
+        "applicant",
+        "filingDate",
+        "grantDate",
+        "legalStatus"
+      ],
+      "additionalProperties": false
+    },
+    "ProjectDetails": {
+      "type": "object",
+      "properties": {
+        "projectNo": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 64
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "leaderName": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "institution": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EntityRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "category": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 64
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "startDate": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date",
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "endDate": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date",
+              "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "projectNo",
+        "leaderName",
+        "institution",
+        "category",
+        "startDate",
+        "endDate"
+      ],
+      "additionalProperties": false
+    },
+    "AwardDetails": {
+      "type": "object",
+      "properties": {
+        "awardName": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 255
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "awardLevel": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 64
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "awardingBody": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 255
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "awardYear": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "institution": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EntityRef"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "awardName",
+        "awardLevel",
+        "awardingBody",
+        "awardYear",
+        "institution"
+      ],
+      "additionalProperties": false
+    },
+    "OutputSource": {
+      "type": "object",
+      "properties": {
+        "sourceCode": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "sourceUrl": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "uri",
+              "maxLength": 1024
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "fetchedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "isMock": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "sourceCode",
+        "sourceUrl",
+        "fetchedAt",
+        "isMock"
+      ],
+      "additionalProperties": false,
+      "description": "由source_key/source_url/collected_at/is_mock映射；仅公开来源信息，不含snapshot_ref或OBS对象键。"
+    },
+    "OutputDetail": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "D-01：不透明ASCII标识，客户端不解析内部结构。",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "paper",
+            "patent",
+            "project",
+            "award"
+          ]
+        },
+        "title": {
+          "type": "string"
+        },
+        "year": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "authors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Author"
+          }
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EntityRef"
+          }
+        },
+        "citationCount": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "abstract": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sourceUrls": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "doi": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "language": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 8
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "publishDate": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "datePrecision": {
+          "type": "string",
+          "enum": [
+            "day",
+            "month",
+            "year",
+            "unknown"
+          ]
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/OutputSource"
+          }
+        },
+        "details": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PaperDetails"
+            },
+            {
+              "$ref": "#/$defs/PatentDetails"
+            },
+            {
+              "$ref": "#/$defs/ProjectDetails"
+            },
+            {
+              "$ref": "#/$defs/AwardDetails"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "title",
+        "year",
+        "authors",
+        "fields",
+        "citationCount",
+        "abstract",
+        "sourceUrls",
+        "doi",
+        "language",
+        "publishDate",
+        "datePrecision",
+        "sources",
+        "details"
+      ],
+      "additionalProperties": false,
+      "description": "B组详情字段映射草案，依据吴文轩字段字典v0.1；详情与列表分离。字段为null表示未知/未收录，不填造默认值。",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "datePrecision": {
+                "const": "day"
+              }
+            },
+            "required": [
+              "datePrecision"
+            ]
+          },
+          "then": {
+            "properties": {
+              "publishDate": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])(?![\\s\\S])"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "datePrecision": {
+                "const": "month"
+              }
+            },
+            "required": [
+              "datePrecision"
+            ]
+          },
+          "then": {
+            "properties": {
+              "publishDate": {
+                "type": "string",
+                "pattern": "^\\d{4}-(0[1-9]|1[0-2])(?![\\s\\S])"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "datePrecision": {
+                "const": "year"
+              }
+            },
+            "required": [
+              "datePrecision"
+            ]
+          },
+          "then": {
+            "properties": {
+              "publishDate": {
+                "type": "string",
+                "pattern": "^\\d{4}(?![\\s\\S])"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "datePrecision": {
+                "const": "unknown"
+              }
+            },
+            "required": [
+              "datePrecision"
+            ]
+          },
+          "then": {
+            "properties": {
+              "publishDate": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "paper"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "details": {
+                "$ref": "#/$defs/PaperDetails"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "patent"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "details": {
+                "$ref": "#/$defs/PatentDetails"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "project"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "details": {
+                "$ref": "#/$defs/ProjectDetails"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "award"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "details": {
+                "$ref": "#/$defs/AwardDetails"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "x-team-decisions": {
+    "confirmedBy": "邹恒洲",
+    "confirmedOn": "2026-11-15",
+    "scope": "D-01～D-06团队共同规则；D-07及缺失设计不因此完成",
+    "sourceCommit": "b276ccec84b82b662c912d5f845168db4bd59323",
+    "idempotency": {
+      "scope": "主体+操作+键+规范化载荷摘要，同事务持久化",
+      "completedRetentionHours": 24,
+      "inProgress": "40906+Retry-After，不能按完成记录清理",
+      "payloadConflict": 40902,
+      "replay": "首次HTTP状态及受理响应；事务未提交的5xx/503可同键重试"
+    },
+    "auth": {
+      "accessTokenMinutes": 15,
+      "refreshIdleDays": 7,
+      "refreshAbsoluteDays": 30,
+      "storage": "访问令牌内存；刷新令牌同站HttpOnly/Secure Cookie",
+      "controls": "轮换/重用检测，Origin/CSRF，退出撤销且受保护操作即时检查；完整SEC与认证操作仍待补"
+    },
+    "materials": {
+      "transport": "服务中转上传/受控读取；私有引用，不暴露OBS地址",
+      "maxFileBytes": 5000000,
+      "maxApplicationBytes": 20000000,
+      "unboundRetentionHours": 24,
+      "afterTerminationRetentionDays": 90,
+      "supplement": "仅pending_conditions，原单最终引用列表+version；不重置7天；已审结不可改",
+      "ownership": "上传者、所属申请人和有权审核者逐次对象检查，禁止跨申请复用"
+    },
+    "events": {
+      "feed": "版本化一致快照+Outbox；分区水位/校验和/分片计数",
+      "ordering": "eventId去重+对象version防旧值；删除/合并传播，不将消息时间当全局水位",
+      "retries": 5,
+      "failure": "消费事务提交后确认；暂时失败退避后死信，不支持版本/不可解析直接隔离；同版本异内容告警"
+    },
+    "errors": {
+      "40901": "通用冲突",
+      "40902": "幂等载荷冲突",
+      "40903": "审核已处理",
+      "40904": "非法状态迁移",
+      "40905": "已有其他有效门户资格",
+      "40906": "同请求处理中"
     }
   }
 }

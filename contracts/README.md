@@ -50,3 +50,5 @@
 说明与缺口见[B组接口设计说明书](../docs/05-构件设计/api/B组-接口设计说明书.md)。受保护接口的逻辑权限须在服务端执行，OpenAPI声明不代表鉴权已实现。认证、材料上传、门户维护、治理、创新扩展和内部事件仍需接续。
 
 构建：`node scripts/build-api-bundle.mjs`；一致性检查：`node scripts/build-api-bundle.mjs --check`；有限静态检查：`node scripts/check-api-draft.mjs --self-test`。不宣称已有完整标准校验或业务验收。
+
+详情字段接续：GET /outputs/{id}现使用OutputDetail与四类details，并带公开来源和日期精度；列表摘要不变。68个共享Schema、182个请求/响应示例的有限检查通过。字段映射来源及剩余限制见[数据库对接记录](../docs/05-构件设计/api/B组-数据库字段对接记录.md)。技术草案尚待集中复核。

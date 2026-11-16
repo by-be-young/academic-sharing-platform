@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "SCHOLARIS B组 search接口草案",
-    "version": "0.1.0",
-    "description": "TODO:待邹恒洲与王立斌审核。字段和路径为B组技术草案，未实现。原共同基线91e066e；2026-11-13补读综合架构c0648d3，非分组准备稿fa4233a仅为候选来源。尚未覆盖完整认证、材料、治理、维护及创新接口。"
+    "version": "0.2.0-draft",
+    "description": "B组核心接口草案；2026-11-15邹恒洲确认D-01～D-06为团队共同规则，已对接现有操作；扩展操作及实现仍待完成。"
   },
   "servers": [
     {
@@ -15,7 +15,7 @@
       "get": {
         "operationId": "searchOutputs",
         "summary": "成果检索",
-        "description": "无关键词且无过滤返回40001；无效sort回退relevance；size>100截断；分面基于过滤后结果；认领状态不默认过滤/降权；ES不可用503，不伪造空结果。page与cursor互斥，游标过期/与查询不匹配返回400。排序加唯一ID保证稳定。 跨页期间数据或索引切换时，唯一ID排序不保证快照一致性；TODO-C05确定快照游标/弱一致策略及有效期，不能宣称已解决动态漏项。",
+        "description": "空查询40001；非法sort回退relevance；size超100截断；ES不可用503。D-02：PIT+search_after游标绑定查询、排序、可见性和快照，PIT每次保活2分钟，应用游标首次查询起最长15分钟。page/cursor互斥，页码窗口最多10000条。过期/无效/权限变化/旧索引移除400，必须重新查询；索引切换不静默迁移游标。",
         "tags": [
           "search"
         ],
@@ -63,8 +63,10 @@
             "description": "机构标识",
             "schema": {
               "type": "string",
-              "description": "业务标识使用不透明字符串；不暴露数据库自增实现。TODO:与数据库设计映射。",
-              "minLength": 1
+              "description": "D-01：不透明ASCII标识，客户端不解析内部结构。",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"
             }
           },
           {
@@ -91,7 +93,7 @@
             "name": "sort",
             "in": "query",
             "required": false,
-            "description": "支持relevance、citations、recency；兼容citations,desc；其他输入回退relevance。",
+            "description": "D-02：仅relevance/citations/recency模式；其他输入回退relevance，删除citations,desc兼容。",
             "schema": {
               "type": "string",
               "default": "relevance"
@@ -267,7 +269,7 @@
       "get": {
         "operationId": "searchScholars",
         "summary": "学者检索",
-        "description": "学者检索 跨页期间数据或索引切换时，唯一ID排序不保证快照一致性；TODO-C05确定快照游标/弱一致策略及有效期，不能宣称已解决动态漏项。",
+        "description": "学者检索；固定排序，普通列表默认20最多100，超限截断；ES失败503。",
         "tags": [
           "search"
         ],
@@ -300,8 +302,10 @@
             "description": "机构标识",
             "schema": {
               "type": "string",
-              "description": "业务标识使用不透明字符串；不暴露数据库自增实现。TODO:与数据库设计映射。",
-              "minLength": 1
+              "description": "D-01：不透明ASCII标识，客户端不解析内部结构。",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"
             }
           },
           {
@@ -598,5 +602,48 @@
   "x-source-commits": {
     "integratedArchitecture": "c0648d37102860373fda62739904c6b7524fbcfa",
     "candidateReference": "fa4233ae7c9dc262b1205981750377aafa115464"
+  },
+  "x-team-decisions": {
+    "confirmedBy": "邹恒洲",
+    "confirmedOn": "2026-11-15",
+    "scope": "D-01～D-06团队共同规则；D-07及缺失设计不因此完成",
+    "sourceCommit": "b276ccec84b82b662c912d5f845168db4bd59323",
+    "idempotency": {
+      "scope": "主体+操作+键+规范化载荷摘要，同事务持久化",
+      "completedRetentionHours": 24,
+      "inProgress": "40906+Retry-After，不能按完成记录清理",
+      "payloadConflict": 40902,
+      "replay": "首次HTTP状态及受理响应；事务未提交的5xx/503可同键重试"
+    },
+    "auth": {
+      "accessTokenMinutes": 15,
+      "refreshIdleDays": 7,
+      "refreshAbsoluteDays": 30,
+      "storage": "访问令牌内存；刷新令牌同站HttpOnly/Secure Cookie",
+      "controls": "轮换/重用检测，Origin/CSRF，退出撤销且受保护操作即时检查；完整SEC与认证操作仍待补"
+    },
+    "materials": {
+      "transport": "服务中转上传/受控读取；私有引用，不暴露OBS地址",
+      "maxFileBytes": 5000000,
+      "maxApplicationBytes": 20000000,
+      "unboundRetentionHours": 24,
+      "afterTerminationRetentionDays": 90,
+      "supplement": "仅pending_conditions，原单最终引用列表+version；不重置7天；已审结不可改",
+      "ownership": "上传者、所属申请人和有权审核者逐次对象检查，禁止跨申请复用"
+    },
+    "events": {
+      "feed": "版本化一致快照+Outbox；分区水位/校验和/分片计数",
+      "ordering": "eventId去重+对象version防旧值；删除/合并传播，不将消息时间当全局水位",
+      "retries": 5,
+      "failure": "消费事务提交后确认；暂时失败退避后死信，不支持版本/不可解析直接隔离；同版本异内容告警"
+    },
+    "errors": {
+      "40901": "通用冲突",
+      "40902": "幂等载荷冲突",
+      "40903": "审核已处理",
+      "40904": "非法状态迁移",
+      "40905": "已有其他有效门户资格",
+      "40906": "同请求处理中"
+    }
   }
 }
