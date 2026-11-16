@@ -4,7 +4,7 @@
 | --- | --- |
 | 验证对象 | `sql/V1__init_schema.sql`（24 张表、217 个字段） |
 | 执行时间 | 2026-11-16 |
-| 执行环境 | 本机 MySQL **9.4.0**（`D:\MySQL`），临时库 `asp_ddl_check`，验证后已删除 |
+| 执行环境 | 本机 MySQL **9.4.0**（安装目录由运行环境提供），临时库 `asp_ddl_check`，验证后已删除 |
 | 执行账号 | 临时账号 `ddlcheck`（仅该库权限） |
 | 结论 | **通过**：24 表全部建成，无语法错误；主键、唯一键、索引、默认值、事务行为均符合预期 |
 
@@ -42,22 +42,10 @@
 | 字符集极端场景（emoji、生僻字） | 未测 | 需要时补 `utf8mb4` 四字节字符用例 |
 | 外键约束 | 设计上不建物理外键 | 引用完整性由应用层保证，不在 DDL 层验证 |
 
-## 四、复现命令
+## 四、复现要求
 
-```powershell
-# 1) 建临时库与账号（root 执行一次）
-CREATE DATABASE IF NOT EXISTS asp_ddl_check CHARACTER SET utf8mb4;
-CREATE USER IF NOT EXISTS 'ddlcheck'@'localhost' IDENTIFIED BY 'DdlCheck#2026';
-GRANT ALL PRIVILEGES ON asp_ddl_check.* TO 'ddlcheck'@'localhost';
+由执行者在隔离临时数据库中验证，客户端从 PATH 获取，连接信息使用 ASP_* 环境变量或受控凭证配置；不得将口令和机器安装路径写入仓库。使用 `sql/V1__init_schema.sql` 建表后核对表、字段、索引与事务结果，清理由执行者确认目标后进行。
 
-# 2) 执行 DDL
-$env:MYSQL_PWD="DdlCheck#2026"
-Get-Content .\sql\V1__init_schema.sql -Raw -Encoding utf8 |
-  & "D:\MySQL\bin\mysql.exe" -u ddlcheck --default-character-set=utf8mb4 asp_ddl_check
+2026-11-17：审核人吕海齐；本轮仅核对来源验证记录并清理不可移植路径及固定口令示例，未重跑数据库。MySQL 8.0 兼容性与逐行人工 DDL 审查为 TODO:待验证，负责人吕海齐。
 
-# 3) 校验
-& "D:\MySQL\bin\mysql.exe" -u ddlcheck -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='asp_ddl_check';" asp_ddl_check
-
-# 4) 清理
-& "D:\MySQL\bin\mysql.exe" -u ddlcheck -e "DROP DATABASE asp_ddl_check;"
-```
+本轮审核（2026-11-17）：审核人吕海齐（用户指定）；用户授权设计归档合并，验证及剩余事项见 TASK-component-b-review-001；不代表实施验收。

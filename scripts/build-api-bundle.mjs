@@ -49,7 +49,7 @@ rewrite(bundle);
 const target = path.join(root, 'contracts/openapi/bundle.openapi.json');
 const serialized = JSON.stringify(bundle, null, 2) + '\n';
 if (process.argv.includes('--check')) {
-  if (await readFile(target, 'utf8') !== serialized) throw new Error('聚合文件过期，请重新构建');
+  if ((await readFile(target, 'utf8')).replace(/\r\n/g, '\n') !== serialized) throw new Error('聚合文件过期，请重新构建');
   console.log(`聚合一致性通过：${services.length}个服务、${operationIds.size}项操作。不是完整OpenAPI标准校验或业务验收。`);
 } else {
   await writeFile(target, serialized, 'utf8');

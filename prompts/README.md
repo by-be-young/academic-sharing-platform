@@ -193,3 +193,4 @@ git add prompts/ && git commit -m "feat(prompts): 新增 PRM-CODEGEN-001 服务�
 | --- | --- | --- | --- | --- |
 | [`PRM-ANALYSIS-050`](./analysis/PRM-ANALYSIS-050-B组接口设计初稿.md) | B组核心接口契约及说明书 | 1.0.0 | 3 / 5（Agent评估） | 邹恒洲 |
 | [`PRM-REVIEW-002`](./review/PRM-REVIEW-002-B组构件设计非作者复核.md) | B组旧快照非作者复核 | 1.0.0 | 待评估 | 未统计 | 王立斌 |
+| [`PRM-REVIEW-003`](./review/PRM-REVIEW-003-B组构件阶段合并审核.md) | B组构件阶段合并审核 | 1.0.0 | 4/5（Agent评估） | 未统计 | 吕海齐 |

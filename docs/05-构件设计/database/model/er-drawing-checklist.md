@@ -380,3 +380,6 @@
 | retry_count | Private | TINYINT | short | -- | -- |
 | created_at | Private | DATETIME(3) | string | -- | -- |
 | sent_at | Private | DATETIME(3) | string | -- | -- |
+
+
+本轮审核（2026-11-17）：审核人吕海齐（用户指定）；用户授权设计归档合并，验证及剩余事项见 TASK-component-b-review-001；不代表实施验收。
