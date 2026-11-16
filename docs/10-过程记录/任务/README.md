@@ -39,3 +39,5 @@
 
 
 - [TASK-architecture-007 双组架构阶段整合](./TASK-architecture-007-双组架构阶段整合.md)：待评审。
+
+[TASK-api-b-001 B组接口设计](./TASK-api-b-001-B组接口设计.md)：邹恒洲负责，23项核心接口草案完成；协作、标准验证与审核待办。

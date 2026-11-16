@@ -185,3 +185,9 @@ Agent 可依据产出质量、验证结果与已知问题，按 §6.2 直接填�
 ```bash
 git add prompts/ && git commit -m "feat(prompts): 新增 PRM-CODEGEN-001 服务骨架生成提示词"
 ```
+
+## B组构件接口设计
+
+| ID | 用途 | 版本 | 效果 | 负责人 |
+| --- | --- | --- | --- | --- |
+| [`PRM-ANALYSIS-050`](./analysis/PRM-ANALYSIS-050-B组接口设计初稿.md) | B组核心接口契约及说明书 | 1.0.0 | 3 / 5（Agent评估） | 邹恒洲 |
