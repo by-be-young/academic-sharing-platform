@@ -1,0 +1,1043 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "SCHOLARIS B组 admin接口草案",
+    "version": "0.1.0",
+    "description": "已审核（王立斌，2026-11-16）。字段和路径为B组技术草案，未实现。原共同基线91e066e；2026-11-13补读综合架构c0648d3，非分组准备稿fa4233a仅为候选来源。尚未覆盖完整认证、材料、治理、维护及创新接口。"
+  },
+  "servers": [
+    {
+      "url": "/api/v1"
+    }
+  ],
+  "paths": {
+    "/admin/collection/sources": {
+      "get": {
+        "operationId": "listCollectionSources",
+        "summary": "可选采集源",
+        "description": "可选采集源",
+        "tags": [
+          "admin"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-permission": "collection-management",
+        "x-spec": "SPEC-COLL-001；UI支撑接口草案",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "页码，从1开始；与cursor互斥；两者均省略取第1页。",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "description": "实际页大小最大100，超过100截断。",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "可选采集源；详见操作说明",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/SourcePageResponse"
+                },
+                "example": {
+                  "code": 0,
+                  "message": "ok",
+                  "data": {
+                    "items": [
+                      {
+                        "id": "source-example",
+                        "name": "已准入示例源",
+                        "admitted": true
+                      }
+                    ],
+                    "pagination": {
+                      "page": 1,
+                      "size": 20,
+                      "total": 1,
+                      "nextCursor": null
+                    }
+                  },
+                  "traceId": "example-trace"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "参数不合法",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/Error"
+                },
+                "example": {
+                  "code": 40001,
+                  "message": "参数不合法",
+                  "details": [],
+                  "traceId": "example-trace"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在或不可见",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/Error"
+                },
+                "example": {
+                  "code": 40401,
+                  "message": "资源不存在或不可见",
+                  "details": [],
+                  "traceId": "example-trace"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "请求限流",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/Error"
+                },
+                "example": {
+                  "code": 42901,
+                  "message": "请求限流",
+                  "details": [],
+                  "traceId": "example-trace"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "内部错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/Error"
+                },
+                "example": {
+                  "code": 50001,
+                  "message": "内部错误",
+                  "details": [],
+                  "traceId": "example-trace"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "依赖服务暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/Error"
+                },
+                "example": {
+                  "code": 50301,
+                  "message": "依赖服务暂不可用",
+                  "details": [],
+                  "traceId": "example-trace"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未认证或凭据失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/Error"
+                },
+                "example": {
+                  "code": 40101,
+                  "message": "未认证或凭据失效",
+                  "details": [],
+                  "traceId": "example-trace"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "缺少功能/对象权限；审核还须禁止自审",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/Error"
+                },
+                "example": {
+                  "code": 40301,
+                  "message": "缺少功能/对象权限；审核还须禁止自审",
+                  "details": [],
+                  "traceId": "example-trace"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/collection/tasks": {
+      "post": {
+        "operationId": "createCollectionTask",
+        "summary": "提交采集任务",
+        "description": "持久任务成功且通知可靠受理后返回202；MQ不可用不得无声成功，返回503并保留可追踪失败记录。相同幂等键查询既有受理结果；不重复派发。源未准入422、源不存在404；认证账号必须有采集管理权限。 待定-C04:现行COLL-002的MQ不可用fail-fast与综合Outbox持久后重投，在任务受理阶段的边界尚未统一。本稿503是候选失败分支；已持久受理的幂等键必须定位原任务，不能盲目二次创建。不得把事实变更Outbox恢复保证直接等同所有任务HTTP受理语义。",
+        "tags": [
+          "admin"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-permission": "collection-management",
+        "x-spec": "SPEC-COLL-001/002；共同架构 §7.3",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "同一调用人/操作内去重；同键不同请求体返回409；保留时长待定-C05。",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "提交采集任务；详见操作说明",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/TaskAcceptedResponse"
+                },
+                "example": {
+                  "code": 0,
+                  "message": "ok",
+                  "data": {
+                    "taskId": "task-example",
+                    "status": "PENDING",
+                    "statusUrl": "/api/v1/admin/collection/tasks/task-example"
+                  },
+                  "traceId": "example-trace"
+                }
+              }
+            },
+            "headers": {
+              "Location": {
+                "description": "当前调用者有权访问的进度或资源地址",
+                "schema": {
+                  "type": "string",
+                  "format": "uri-reference"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "参数不合法",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/Error"
+                },
+                "example": {
+                  "code": 40001,
+                  "message": "参数不合法",
+                  "details": [],
+                  "traceId": "example-trace"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在或不可见",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/Error"
+                },
+                "example": {
+                  "code": 40401,
+                  "message": "资源不存在或不可见",
+                  "details": [],
+                  "traceId": "example-trace"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "请求限流",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/Error"
+                },
+                "example": {
+                  "code": 42901,
+                  "message": "请求限流",
+                  "details": [],
+                  "traceId": "example-trace"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "内部错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/Error"
+                },
+                "example": {
+                  "code": 50001,
+                  "message": "内部错误",
+                  "details": [],
+                  "traceId": "example-trace"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "依赖服务暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/Error"
+                },
+                "example": {
+                  "code": 50301,
+                  "message": "依赖服务暂不可用",
+                  "details": [],
+                  "traceId": "example-trace"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未认证或凭据失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/Error"
+                },
+                "example": {
+                  "code": 40101,
+                  "message": "未认证或凭据失效",
+                  "details": [],
+                  "traceId": "example-trace"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "缺少功能/对象权限；审核还须禁止自审",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/Error"
+                },
+                "example": {
+                  "code": 40301,
+                  "message": "缺少功能/对象权限；审核还须禁止自审",
+                  "details": [],
+                  "traceId": "example-trace"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "状态冲突、幂等冲突或并发操作冲突",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/Error"
+                },
+                "example": {
+                  "code": 40901,
+                  "message": "状态冲突、幂等冲突或并发操作冲突",
+                  "details": [],
+                  "traceId": "example-trace"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "业务校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/Error"
+                },
+                "example": {
+                  "code": 42201,
+                  "message": "业务校验失败",
+                  "details": [],
+                  "traceId": "example-trace"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/api-common.schema.json#/$defs/TaskCreate"
+              },
+              "example": {
+                "sourceId": "source-example",
+                "mode": "incremental"
+              }
+            }
+          }
+        },
+        "x-open-issues": [
+          "待定-C04",
+          "待定-C05"
+        ]
+      },
+      "get": {
+        "operationId": "listCollectionTasks",
+        "summary": "采集任务列表",
+        "description": "采集任务列表",
+        "tags": [
+          "admin"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-permission": "collection-management",
+        "x-spec": "SRS-COL；UI支撑接口草案",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "任务状态",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PENDING",
+                "RUNNING",
+                "SUCCESS",
+                "FAILED",
+                "STOPPED",
+                "RETRYING"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "页码，从1开始；与cursor互斥；两者均省略取第1页。",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "description": "实际页大小最大100，超过100截断。",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "采集任务列表；详见操作说明",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/TaskPageResponse"
+                },
+                "example": {
+                  "code": 0,
+                  "message": "ok",
+                  "data": {
+                    "items": [
+                      {
+                        "taskId": "task-example",
+                        "sourceId": "source-example",
+                        "status": "RUNNING",
+                        "result": "unknown",
+                        "processed": 10,
+                        "total": null,
+                        "failed": 0,
+                        "retryCount": 0,
+                        "updatedAt": "2026-11-12T00:00:00Z",
+                        "indexReady": false,
+                        "statisticsReady": false,
+                        "failureReason": null
+                      }
+                    ],
+                    "pagination": {
+                      "page": 1,
+                      "size": 20,
+                      "total": 1,
+                      "nextCursor": null
+                    }
+                  },
+                  "traceId": "example-trace"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "参数不合法",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/Error"
+                },
+                "example": {
+                  "code": 40001,
+                  "message": "参数不合法",
+                  "details": [],
+                  "traceId": "example-trace"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在或不可见",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/Error"
+                },
+                "example": {
+                  "code": 40401,
+                  "message": "资源不存在或不可见",
+                  "details": [],
+                  "traceId": "example-trace"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "请求限流",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/Error"
+                },
+                "example": {
+                  "code": 42901,
+                  "message": "请求限流",
+                  "details": [],
+                  "traceId": "example-trace"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "内部错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/Error"
+                },
+                "example": {
+                  "code": 50001,
+                  "message": "内部错误",
+                  "details": [],
+                  "traceId": "example-trace"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "依赖服务暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/Error"
+                },
+                "example": {
+                  "code": 50301,
+                  "message": "依赖服务暂不可用",
+                  "details": [],
+                  "traceId": "example-trace"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未认证或凭据失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/Error"
+                },
+                "example": {
+                  "code": 40101,
+                  "message": "未认证或凭据失效",
+                  "details": [],
+                  "traceId": "example-trace"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "缺少功能/对象权限；审核还须禁止自审",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/Error"
+                },
+                "example": {
+                  "code": 40301,
+                  "message": "缺少功能/对象权限；审核还须禁止自审",
+                  "details": [],
+                  "traceId": "example-trace"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/collection/tasks/{id}": {
+      "get": {
+        "operationId": "getCollectionTask",
+        "summary": "任务状态与进度",
+        "description": "粗粒度进度按30秒或10%变化更新；总数未知返回null；indexReady与statisticsReady独立，SUCCESS不表示下游可用。",
+        "tags": [
+          "admin"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-permission": "collection-management",
+        "x-spec": "SPEC-COLL-002 §2.2H/I",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "业务标识",
+            "schema": {
+              "type": "string",
+              "description": "业务标识使用不透明字符串；不暴露数据库自增实现。待定：与数据库设计映射。",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "任务状态与进度；详见操作说明",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/TaskResponse"
+                },
+                "example": {
+                  "code": 0,
+                  "message": "ok",
+                  "data": {
+                    "taskId": "task-example",
+                    "sourceId": "source-example",
+                    "status": "RUNNING",
+                    "result": "unknown",
+                    "processed": 10,
+                    "total": null,
+                    "failed": 0,
+                    "retryCount": 0,
+                    "updatedAt": "2026-11-12T00:00:00Z",
+                    "indexReady": false,
+                    "statisticsReady": false,
+                    "failureReason": null
+                  },
+                  "traceId": "example-trace"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "参数不合法",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/Error"
+                },
+                "example": {
+                  "code": 40001,
+                  "message": "参数不合法",
+                  "details": [],
+                  "traceId": "example-trace"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在或不可见",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/Error"
+                },
+                "example": {
+                  "code": 40401,
+                  "message": "资源不存在或不可见",
+                  "details": [],
+                  "traceId": "example-trace"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "请求限流",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/Error"
+                },
+                "example": {
+                  "code": 42901,
+                  "message": "请求限流",
+                  "details": [],
+                  "traceId": "example-trace"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "内部错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/Error"
+                },
+                "example": {
+                  "code": 50001,
+                  "message": "内部错误",
+                  "details": [],
+                  "traceId": "example-trace"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "依赖服务暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/Error"
+                },
+                "example": {
+                  "code": 50301,
+                  "message": "依赖服务暂不可用",
+                  "details": [],
+                  "traceId": "example-trace"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未认证或凭据失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/Error"
+                },
+                "example": {
+                  "code": 40101,
+                  "message": "未认证或凭据失效",
+                  "details": [],
+                  "traceId": "example-trace"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "缺少功能/对象权限；审核还须禁止自审",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/Error"
+                },
+                "example": {
+                  "code": 40301,
+                  "message": "缺少功能/对象权限；审核还须禁止自审",
+                  "details": [],
+                  "traceId": "example-trace"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/collection/tasks/{id}/actions": {
+      "post": {
+        "operationId": "actOnCollectionTask",
+        "summary": "停止、重试或重开",
+        "description": "202只表示动作受理；stop仅PENDING/RUNNING/RETRYING；retry仅FAILED且未超重试上限；reopen仅FAILED。SUCCESS/STOPPED拒绝stop。状态冲突409；服务端原子检查并审计。 待定-C04:retry暴露为人工动作仍为候选；自动重试与人工reopen的允许入口、计数和可观察迁移需统一后才能实现。",
+        "tags": [
+          "admin"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "x-permission": "collection-management",
+        "x-spec": "SPEC-COLL-002 §2.2A/D/I",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "业务标识",
+            "schema": {
+              "type": "string",
+              "description": "业务标识使用不透明字符串；不暴露数据库自增实现。待定：与数据库设计映射。",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "同一调用人/操作内去重；同键不同请求体返回409；保留时长待定-C05。",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "停止、重试或重开；详见操作说明",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/ActionAcceptedResponse"
+                },
+                "example": {
+                  "code": 0,
+                  "message": "ok",
+                  "data": {
+                    "taskId": "task-example",
+                    "requestedAction": "stop",
+                    "statusUrl": "/api/v1/admin/collection/tasks/task-example"
+                  },
+                  "traceId": "example-trace"
+                }
+              }
+            },
+            "headers": {
+              "Location": {
+                "description": "当前调用者有权访问的进度或资源地址",
+                "schema": {
+                  "type": "string",
+                  "format": "uri-reference"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "参数不合法",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/Error"
+                },
+                "example": {
+                  "code": 40001,
+                  "message": "参数不合法",
+                  "details": [],
+                  "traceId": "example-trace"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "资源不存在或不可见",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/Error"
+                },
+                "example": {
+                  "code": 40401,
+                  "message": "资源不存在或不可见",
+                  "details": [],
+                  "traceId": "example-trace"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "请求限流",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/Error"
+                },
+                "example": {
+                  "code": 42901,
+                  "message": "请求限流",
+                  "details": [],
+                  "traceId": "example-trace"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "内部错误",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/Error"
+                },
+                "example": {
+                  "code": 50001,
+                  "message": "内部错误",
+                  "details": [],
+                  "traceId": "example-trace"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "依赖服务暂不可用",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/Error"
+                },
+                "example": {
+                  "code": 50301,
+                  "message": "依赖服务暂不可用",
+                  "details": [],
+                  "traceId": "example-trace"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未认证或凭据失效",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/Error"
+                },
+                "example": {
+                  "code": 40101,
+                  "message": "未认证或凭据失效",
+                  "details": [],
+                  "traceId": "example-trace"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "缺少功能/对象权限；审核还须禁止自审",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/Error"
+                },
+                "example": {
+                  "code": 40301,
+                  "message": "缺少功能/对象权限；审核还须禁止自审",
+                  "details": [],
+                  "traceId": "example-trace"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "状态冲突、幂等冲突或并发操作冲突",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/Error"
+                },
+                "example": {
+                  "code": 40901,
+                  "message": "状态冲突、幂等冲突或并发操作冲突",
+                  "details": [],
+                  "traceId": "example-trace"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "业务校验失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "../schemas/api-common.schema.json#/$defs/Error"
+                },
+                "example": {
+                  "code": 42201,
+                  "message": "业务校验失败",
+                  "details": [],
+                  "traceId": "example-trace"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "../schemas/api-common.schema.json#/$defs/TaskAction"
+              },
+              "example": {
+                "action": "stop"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "x-source-commits": {
+    "integratedArchitecture": "c0648d37102860373fda62739904c6b7524fbcfa",
+    "candidateReference": "fa4233ae7c9dc262b1205981750377aafa115464"
+  }
+}
