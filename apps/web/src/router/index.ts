@@ -7,6 +7,8 @@ import HomeView from '@/views/HomeView.vue'
  * 核心页面为本地交互原型，业务契约接入前不发起业务请求。
  */
 const placeholder = () => import('@/views/PlaceholderView.vue')
+/** 成果检索页（已按视觉规范 v2.0 实现，见 docs/05-构件设计/ui/pages/01-成果检索页.md） */
+const SearchView = () => import('@/views/SearchView.vue')
 
 const routes: RouteRecordRaw[] = [
     { path: '/', name: 'home', component: HomeView, meta: { title: '首页' } },

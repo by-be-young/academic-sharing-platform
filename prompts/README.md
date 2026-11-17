@@ -116,6 +116,7 @@ notes: 已知失效模式与规避方式（首次评估后必填）
 | [`PRM-CODEGEN-005`](./codegen/PRM-CODEGEN-005-卡片米字格纹理.md) | 卡片米字格纹理与设计文档同步 | 1.0.0 | 4/5 | 未统计 | 吴昌骏、林绍宁 |
 | [`PRM-CODEGEN-006`](./codegen/PRM-CODEGEN-006-后端连通性骨架.md) | Java 后端启动与 ping 连通性 | 1.0.0 | 5/5 | 未统计 | 吴昌骏、林绍宁 |
 | [`PRM-CODEGEN-007`](./codegen/PRM-CODEGEN-007-Java运行时升级.md) | Java 运行时升级到最新 LTS 并同步构建/容器入口 | 1.0.0 | 4/5 | 已通过评审 | 吴昌骏 / 雷俊杰 |
+| [`PRM-CODEGEN-008`](./codegen/PRM-CODEGEN-008-UI页面设计文档与字段清单.md) | 页面级设计文档：字段清单、筛选排序分页、表单必填、加载/空/失败态与板块降级 | 1.0.0 | TODO:待评估 | TODO:待评审 | 刘正阳 |
 | [`PRM-REVIEW-001`](./review/PRM-REVIEW-001-代码审查GoldZone.md) | 代码审查（仅 AI 能力区内的问题） | 1.0.0 | 4/5 | 未统计 | 吴昌骏、林绍宁 |
 | [`PRM-TEST-001`](./test/PRM-TEST-001-依据验收标准生成单测.md) | 验收标准 → 失败优先的单元测试 | 1.0.0 | 4/5 | 未统计 | 吴昌骏、林绍宁 |
 | [`PRM-TEST-002`](./test/PRM-TEST-002-覆盖率缺口补齐.md) | 覆盖率报告 → 补测清单与用例 | 1.0.0 | 4/5 | 未统计 | 吴昌骏、林绍宁 |
@@ -188,3 +189,11 @@ Agent 可依据产出质量、验证结果与已知问题，按 §6.2 直接填�
 ```bash
 git add prompts/ && git commit -m "feat(prompts): 新增 PRM-CODEGEN-001 服务骨架生成提示词"
 ```
+
+## B组构件接口设计
+
+| ID | 用途 | 版本 | 效果 | 负责人 |
+| --- | --- | --- | --- | --- |
+| [`PRM-ANALYSIS-050`](./analysis/PRM-ANALYSIS-050-B组接口设计初稿.md) | B组核心接口契约及说明书 | 1.0.0 | 3 / 5（Agent评估） | 邹恒洲 |
+| [`PRM-REVIEW-002`](./review/PRM-REVIEW-002-B组构件设计非作者复核.md) | B组旧快照非作者复核 | 1.0.0 | 待评估 | 未统计 | 王立斌 |
+| [`PRM-REVIEW-003`](./review/PRM-REVIEW-003-B组构件阶段合并审核.md) | B组构件阶段合并审核 | 1.0.0 | 4/5（Agent评估） | 未统计 | 吕海齐 |

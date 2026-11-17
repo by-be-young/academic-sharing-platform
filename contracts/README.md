@@ -42,3 +42,23 @@
 ## 2026-11-14 修订记录
 
 雷俊杰（编制人，Codex辅助）按本会话用户决定同步契约与索引；确认人实名TODO:待确认；整稿及非作者复核TODO:待进行。
+
+## B 组 JSON 草案（对照，2026-11-12）
+
+B 组另建立一套 JSON 草案，23 项操作、共享 Schema 与聚合文件；按课程 `07-OpenAPI 文档-团队名.yaml` 要求，**终稿以本目录 YAML 为准，JSON 草案保留作对照与校验来源**，不再两套并行维护。
+
+| 服务 | 契约 | 状态 |
+| --- | --- | --- |
+| 检索 | [search.openapi.json](./openapi/search.openapi.json) | 核心草案，3 项操作 |
+| 门户与认领 | [scholar.openapi.json](./openapi/scholar.openapi.json) | 核心草案，9 项操作；含门户分页、审核详情 |
+| 成果 | [output.openapi.json](./openapi/output.openapi.json) | 详情与纠错受理草案，2 项操作；类型扩展待补 |
+| 采集管理 | [admin.openapi.json](./openapi/admin.openapi.json) | 核心草案，5 项操作 |
+| 统计 | [stats.openapi.json](./openapi/stats.openapi.json) | 基础查询草案，4 项操作；创新与部分指标待补 |
+| 共享 DTO | [api-common.schema.json](./schemas/api-common.schema.json) | 字段对照来源，技术映射待审核 |
+| 聚合导入 | [bundle.openapi.json](./openapi/bundle.openapi.json) | 生成文件，勿手改；Swagger 导入待验证 |
+
+说明与缺口见[B组接口设计说明书](../docs/05-构件设计/api/B组-接口设计说明书.md)。受保护接口的逻辑权限须在服务端执行，OpenAPI 声明不代表鉴权已实现。认证、材料上传、门户维护、治理、创新扩展和内部事件仍需接续。
+
+构建：`node scripts/build-api-bundle.mjs`；一致性检查：`node scripts/build-api-bundle.mjs --check`；有限静态检查：`node scripts/check-api-draft.mjs --self-test`。不宣称已有完整标准校验或业务验收。
+
+详情字段接续：`GET /outputs/{id}` 现使用 OutputDetail 与四类 details，并带公开来源和日期精度；68 个共享 Schema、182 个请求/响应示例的有限检查通过。字段映射来源及剩余限制见[数据库对接记录](../docs/05-构件设计/api/B组-数据库字段对接记录.md)。
