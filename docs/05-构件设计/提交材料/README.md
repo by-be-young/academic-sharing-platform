@@ -1,6 +1,6 @@
 # 构件设计提交材料（作业 5）
 
-> 课程作业 5 提交包索引。按《构件设计成果分组汇报研讨要求》表 2 的 9 类材料组织，包内文件按“序号-文件名-团队名”命名。团队名为“格物志”，组号 **17**。本阶段不制作 PPT，不执行 PDF 转 Word；Word 版由提交负责人按既有模板人工转换后放入。
+> 课程作业 5 提交包索引。按《构件设计成果分组汇报研讨要求》表 2 的 9 类材料组织，包内文件按“序号-文件名-团队名”命名。团队名为“格物志”，组号 **17**。本阶段 PPT 见 10-构件设计总结与展示-格物志.pptx；本包只放 PDF；Word 版由成员后续从 PDF 自行转换。
 
 ## 1. 提交包结构
 
@@ -8,15 +8,15 @@
 
 | 序号 | 包内文件名 | 仓库源文件 | 状态 |
 | --- | --- | --- | --- |
-| 01 | `01-数据库设计说明书-格物志.docx` | `docs/05-构件设计/database/数据库设计说明书.md`（同目录 tex/pdf/docx） | md/tex/pdf 已就绪；docx 待人工转换 |
+| 01 | `01-数据库设计说明书-格物志.docx` | `docs/05-构件设计/database/数据库设计说明书.md`（同目录 tex/pdf/docx） | md/tex/pdf/docx 已就绪；docx 为提交包正式版 |
 | 02 | `02-数据库设计模型文件-格物志/` | `database/schema.dbml`（29 表）、`database/schema.sql`（DDL）、`database/概念ER图.logicflow.json` | 已就绪 |
 | 03 | `03-E-R 图-格物志.png` | `database/概念ER图.png`（源：`概念ER图.logicflow.json`、`概念ER图.html`） | 已就绪 |
-| 04 | `04-UI 设计说明书-格物志.docx` | `docs/05-构件设计/ui/UI设计说明书.md`（同目录 tex/pdf） | md/tex/pdf 已就绪；docx 待人工转换 |
+| 04 | `04-UI 设计说明书-格物志.docx` | `docs/05-构件设计/ui/UI设计说明书.md`（同目录 tex/pdf/docx） | md/tex/pdf/docx 已就绪；docx 为提交包正式版 |
 | 05 | `05-UI 原型文件-格物志/` | `apps/web`（Vue 原型工程）、`ui/prototype.html`、`ui/UI原型浏览.html`、`ui/figures/prototypes/` | 已就绪 |
-| 06 | `06-接口设计说明书-格物志.docx` | `docs/05-构件设计/api/接口设计说明书.md` | md 已就绪；docx 待人工转换 |
+| 06 | `06-接口设计说明书-格物志.docx` | `docs/05-构件设计/api/接口设计说明书.md` | md/docx 已就绪；docx 为提交包正式版 |
 | 07 | `07-OpenAPI 文档-格物志.yaml` | `docs/05-构件设计/提交材料/07-OpenAPI文档-格物志.yaml`（源：`contracts/openapi/scholaris.openapi.yaml`） | 已就绪，导入校验通过 |
-| 08 | `08-组内过程记录-格物志.docx` | `docs/05-构件设计/提交材料/08-组内过程记录-构件设计.md` | md 已就绪；docx 待人工转换 |
-| 09 | `09-AI 使用声明-格物志.docx` | `docs/05-构件设计/提交材料/09-AI使用声明-构件设计.md` | md 已就绪；docx 待人工转换 |
+| 08 | `08-组内过程记录-格物志.docx` | `docs/05-构件设计/提交材料/08-组内过程记录-构件设计.md` | md/tex/pdf/docx 已就绪；docx 为提交包正式版 |
+| 09 | `09-AI 使用声明-格物志.docx` | `docs/05-构件设计/提交材料/09-AI使用声明-构件设计.md` | md/docx 已就绪；docx 为提交包正式版 |
 
 ## 2. 一致性支撑材料
 
@@ -35,14 +35,14 @@
 
 ## 3. 打包步骤
 
-1. 按上表建立 `构件设计成果/` 目录与 01–09 子项，Word 版由提交负责人转换后放入对应序号。
+1. 按上表建立 `构件设计成果/` 目录与 01–09 子项，本包使用 PDF，不再放 Word。
 2. 02 模型文件目录放入 `schema.dbml`、`schema.sql`、`概念ER图.logicflow.json`；如需只读预览，附 `概念ER图.png`。
 3. 05 原型目录放入 `apps/web` 的可运行版本（剔除 `node_modules`、`dist` 缓存）与 `ui/prototype.html`、`ui/UI原型浏览.html`、原型截图。
 4. 07 直接使用本目录 `07-OpenAPI文档-格物志.yaml`；如源文件更新，重新复制并运行校验。
-5. 压缩为 `17-格物志-构件设计成果.zip`，在平台确认 9 项齐全、文档可打开、模型与说明书一致。
+5. 压缩为 `17-格物志-构件设计成果.zip`，在平台确认 PDF 与源文件齐全、文档可打开、模型与说明书一致；当前已生成 `dist/17-格物志-构件设计成果.zip`。
 
 ## 4. 本轮范围说明
 
-- 不含 PPT 制作；不含 PDF 转 Word。
-- Word 版由人工转换后提交，仓库内保留 Markdown/LaTeX/PDF 源，避免机器转换破坏封面、目录、图表编号与表格边框。
+- PPT 见 10-构件设计总结与展示-格物志.pptx。
+- Word 版由 `python scripts/build-component-submission-docx.py` 从 Markdown 生成；封面、成员表、版本历史与目录域由脚本统一，首次打开需按 F9 更新目录。
 - 未发生的会议、评审与签字不补记；待人工拍板事项见 `08-组内过程记录-构件设计.md` §8。

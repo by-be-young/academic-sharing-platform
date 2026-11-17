@@ -1,0 +1,292 @@
+% !TEX program = xelatex
+% ============================================================
+%  AI 使用声明（构件设计阶段）（由 scripts/build-submission-tex.py 依据 Markdown 生成）
+%  源文件：docs/05-构件设计/提交材料/09-AI使用声明-构件设计.md
+% ============================================================
+\documentclass[12pt,a4paper]{ctexart}
+
+\usepackage[top=2.5cm,bottom=2.5cm,left=2.8cm,right=2.8cm]{geometry}
+
+\usepackage{setspace}
+\onehalfspacing
+\setlength{\parskip}{0.3em}
+\setlength{\parindent}{2em}
+\setlength{\emergencystretch}{2em}\exhyphenpenalty=10000
+
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{14pt}
+\fancyhead[L]{\small 软件系统分析与设计}
+\fancyhead[R]{\small AI 使用声明（构件设计阶段）}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\usepackage{titlesec}
+% 标题编号沿用 Markdown 原文，故不显示 LaTeX 自动编号
+\setcounter{secnumdepth}{-1}
+\titleformat{\section}{\centering\bfseries\Large\heiti}{}{0em}{}
+\titleformat{\subsection}{\bfseries\large\heiti}{}{0em}{}
+\titleformat{\subsubsection}{\bfseries\normalsize\heiti}{}{0em}{}
+\titlespacing{\section}{0pt}{1.5ex plus 1ex minus .2ex}{1.5ex plus .2ex}
+\titlespacing{\subsection}{0pt}{1.2ex plus 1ex minus .2ex}{1ex plus .2ex}
+
+\usepackage{etoolbox}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{listings}
+\setlist{nosep,leftmargin=2em}
+\renewcommand{\arraystretch}{1.3}
+\setlength{\tabcolsep}{4pt}
+\AtBeginEnvironment{table}{\normalsize}
+\lstset{basicstyle=\ttfamily\small,frame=none,columns=fullflexible,
+  keepspaces=true,breaklines=true,aboveskip=0.6em,belowskip=0.6em}
+
+\usepackage{graphicx}
+\usepackage{grffile}
+\usepackage{caption}
+\captionsetup{font={small},labelfont={bf}}
+\usepackage{tocloft}
+\renewcommand{\cftsecfont}{\bfseries}
+\renewcommand{\cftsecpagefont}{\bfseries}
+\setlength{\cftparskip}{2pt}
+\setcounter{tocdepth}{2}
+
+\usepackage[hidelinks]{hyperref}
+
+% 表格内容宽度不含列间留白与边框，避免固定列宽越过页边距
+\newlength{\tablecontentwidth}
+
+\AtBeginEnvironment{tabularx}{\xeCJKsetup{PunctStyle=plain}}
+\AtBeginEnvironment{longtable}{\xeCJKsetup{PunctStyle=plain}}
+
+\begin{document}
+\sloppy
+
+% ========== 封面 ==========
+\begin{titlepage}
+\thispagestyle{empty}
+\vspace*{1cm}
+\begin{center}
+{\heiti\zihao{1} 软件系统分析与设计\par}
+\vspace{0.8cm}
+{\heiti\zihao{2} 课程作业\par}
+\vspace{0.6cm}
+{\bfseries\zihao{2} 学术成果分享平台——格物志\par}
+\vspace{0.5cm}
+{\bfseries\zihao{2} AI 使用声明\par}
+\vspace{0.6cm}
+
+\begin{flushright}\zihao{4}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{ll}
+课程名称： & 软件系统分析与设计 \\
+小组编号： & 第 17 组 \\
+小组名称： & 点击输入文字 \\
+指导教师： & 谭火彬 \\
+提交日期： & 2026 年 11 月 17 日 \\
+版　　本： & v1.0 \\
+\end{tabular}
+\end{flushright}
+
+\vfill
+\begin{center}\zihao{4}
+二〇二六年十一月
+\end{center}
+\end{center}
+\end{titlepage}
+
+% ========== 项目组成员 ==========
+\section*{项目组成员}
+\addcontentsline{toc}{section}{项目组成员}
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{|p{2.6cm}|p{2.2cm}|X|p{2.3cm}|}
+\hline
+\textbf{学号} & \textbf{姓名} & \textbf{主要承担工作} & \textbf{作业占比} \\
+\hline
+24371379 & 吴昌骏 & UI 说明书与原型、总稿整合、提交包 & 1.015 \\
+\hline
+24373150 & 雷俊杰 & 接口说明书与 7 份 OpenAPI & 1.015 \\
+\hline
+24373146 & 林绍宁 & 数据库说明书与 DDL & 1.015 \\
+\hline
+24371078 & 张曹远臻 & 接口规范与后端契约 & 1.014 \\
+\hline
+22376204 & 王立斌 & 其他构件参数与采集口径核对 & 0.980 \\
+\hline
+24373192 & 吕海齐 &  UI 页面、视觉规范与阶段整合 & 1.015 \\
+\hline
+24371355 & 邹恒洲 & 数据库说明书、过程文档 & 1.015 \\
+\hline
+24373526 & 吴文轩 & 数据库模型、DDL、字段字典 & 0.991 \\
+\hline
+24371380 & 刘凯文 & 采集统计接口草案、其他构件设计 & 0.980 \\
+\hline
+24373343 & 刘正阳 &  UI 页面文档与状态说明 & 0.960 \\
+\hline
+\end{tabularx}
+\end{table}
+
+% ========== 版本变更历史 ==========
+\section*{版本变更历史}
+\addcontentsline{toc}{section}{版本变更历史}
+\begin{longtable}{|p{0.08\linewidth}|p{0.15\linewidth}|p{0.23\linewidth}|p{0.43\linewidth}|}
+\hline
+\textbf{版本} & \textbf{提交日期} & \textbf{主要编制人/审核人} & \textbf{版本说明} \\
+\hline
+\endfirsthead
+\multicolumn{4}{r}{（续表）}\\
+\hline
+\textbf{版本} & \textbf{提交日期} & \textbf{主要编制人/审核人} & \textbf{版本说明} \\
+\hline
+\endhead
+v1.0 & 2026-11-17 & 吴昌骏 / 张曹远臻 & 汇总构件设计阶段各环节 AI 工具、生成内容、人工验证与责任边界，形成阶段声明 \\
+\hline
+\end{longtable}
+
+\newpage
+% ========== 目录 ==========
+\tableofcontents
+\newpage
+
+% ============================================================
+%  正文（由 Markdown 生成，勿手改；改 Markdown 后重新运行脚本）
+% ============================================================
+
+\begin{quote}
+\small\sloppy
+课程作业 5（构件设计）提交材料 09。按课程 AI 使用政策“声明、理解、责任”的要求，说明本阶段数据库设计、UI 设计、接口设计、其他构件设计与组内合并各环节的 AI 使用方式、生成内容与人工验证情况。本声明只登记已发生的使用记录，不以 AI 结论代替团队决策。\par
+\end{quote}
+
+\section*{1. 声明}
+\addcontentsline{toc}{section}{1. 声明}
+
+本团队在构件设计阶段使用了生成式 AI 辅助资料核对、结构起草、文档整理、契约草稿与检查脚本编写。AI 生成或改写的全部内容均经团队成员逐项阅读、修改与验证后才进入提交版本；未经验证的内容不写入主稿。关键设计决策由团队成员负责，不由 AI 代替。
+
+本阶段使用的工具与模型：
+
+表 1 工具与模型
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{|>{\hsize=0.539111\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.794666\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.666223\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{工具} & \textbf{模型} & \textbf{使用范围} \arraybackslash \\
+\hline
+Copilot SDK in VS Code & 精确部署版本未提供 & 方案一其他构件设计说明书起草与图表整理 \arraybackslash \\
+\hline
+Codex & GPT-\allowbreak{}6（精确子型号未提供）\allowbreak{} & 方案一接口设计、方案二数据库、UI 与接口草案、差异核对与合并 \arraybackslash \\
+\hline
+豆包桌面 Agent & 精确部署版本未提供 & 差异对照、合并执行与文档一致性检查 \arraybackslash \\
+\hline
+\end{tabularx}
+\end{table}
+
+精确模型版本由使用者按实际环境提供，本声明不推测未提供的子型号。
+
+\section*{2. 理解}
+\addcontentsline{toc}{section}{2. 理解}
+
+\subsection*{2.1 AI 参与环节与生成内容}
+\addcontentsline{toc}{subsection}{2.1 AI 参与环节与生成内容}
+
+表 2 各环节 AI 使用与人工验证
+
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-8\tabcolsep-5\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.154135\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.237716\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.340827\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.267322\tablecontentwidth}|}
+\hline
+\textbf{环节} & \textbf{AI 参与内容} & \textbf{人工修改与验证} & \textbf{记录} \arraybackslash \\
+\hline
+\endfirsthead
+\multicolumn{4}{r}{\small（续表）}\\
+\hline
+\textbf{环节} & \textbf{AI 参与内容} & \textbf{人工修改与验证} & \textbf{记录} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+数据库设计（方案一）\allowbreak{} & 核对上游 SRS/\allowbreak{}架构资料、整理字段字典与模型草稿、起草说明书章节、生成 DDL 检查脚本 & 人工确定 29 表结构与约束；MySQL 8.0.45 实跑建表；反例验证重复署名机构、空角色、错误子类、重复主领域、自审等；林绍宁复核 DDL & 说明书 §6、\texttt{DDL验证记录.md} \arraybackslash \\
+\hline
+数据库设计（方案二）\allowbreak{} & 生成 24 表 DBML/\allowbreak{}DDL、字段字典、三份 ES 模板、CodeArts SVG 整理与说明书草稿 & 人工统一 \texttt{VARCHAR} 长度、确认 E-\allowbreak{}R 与模型一致；MySQL 9.4 实跑 217 字段/\allowbreak{}68 索引；吴文轩复核并归档 & \texttt{方案二-\allowbreak{}数据库设计-\allowbreak{}AI使用记录.md}、\texttt{DDL验证记录.md} \arraybackslash \\
+\hline
+UI 设计（方案一）\allowbreak{} & 页面结构草稿、视觉规范条目整理、原型截图归档说明 & 人工确定 16 页清单与导航；类型检查与生产构建通过；逐页核对截图与说明书 & UI 说明书 v1.3、视觉规范 v2.2 \arraybackslash \\
+\hline
+UI 设计（方案二）\allowbreak{} & 10 份页面文档草稿、字段级说明、状态矩阵整理 & 人工按路由核对页面与接口；未实现页面改为“待补”而非宣称完成 & 阶段 AI 使用记录 \arraybackslash \\
+\hline
+\hline
+接口设计（方案二）\allowbreak{} & 6 份 JSON＋bundle、错误码表、采集统计草案与对接记录 & 人工核对 22 path/\allowbreak{}68 schema/\allowbreak{}23 项 API；与 主方案逐项对照，冲突处保留两套口径待决 & 方案二接口说明书、对接记录 \arraybackslash \\
+\hline
+其他构件（方案一）\allowbreak{} & 爬虫调度、增量更新、检索排序、统计四章草稿与 Mermaid 图 & 人工按 SRS 与已评审 SPEC 逐条核对；发现架构与 SPEC 不一致时以 SPEC 为准并登记 DIF；未定义口径不补默认值 & 其他构件说明书 v0.2 \arraybackslash \\
+\hline
+差异对照与合并 & 逐路径差异统计、冲突清单、合并处置脚本与文档改写 & 人工确认主稿取舍；19 个冲突逐路径处置；文档检查 0 问题；署名按提交作者统一 & 差异对照 v1.2、阶段 AI 使用记录 \arraybackslash \\
+\hline
+\end{longtable}
+
+\subsection*{2.2 AI 使用记录覆盖范围}
+\addcontentsline{toc}{subsection}{2.2 AI 使用记录覆盖范围}
+
+本阶段各环节的 AI 使用均按统一模板登记，覆盖范围主要包括：
+
+\begin{itemize}
+\item 接口规范与 OpenAPI 编制；
+\item 其他构件设计说明书；
+\item 构件设计阶段 方案对照 差异核对与合并建议；
+\item 文档整理与一致性检查。
+\end{itemize}
+
+\subsection*{2.3 人工验证方式}
+\addcontentsline{toc}{subsection}{2.3 人工验证方式}
+
+\begin{enumerate}
+\item \textbf{文档检查}：检查 444 个文本文件，结果 0 问题。
+\item \textbf{前端可运行}：类型检查 0 错误，生产构建通过，原型页面可浏览。
+\item \textbf{数据库实跑}：方案一 \texttt{schema.sql} 在 MySQL 8.0.45 建 29 表并通过反例；方案二 DDL 在 MySQL 9.4 建 24 表、217 字段、68 索引。
+\item \textbf{OpenAPI 导入校验}：7 份 YAML 解析通过（26 个操作）；合并单文件 \texttt{contracts/\allowbreak{}openapi/\allowbreak{}scholaris.openapi.yaml} 经 \texttt{openapi-\allowbreak{}spec-\allowbreak{}validator} 校验通过。
+\item \textbf{逐项对照}：数据库八类核心表、UI 六类页面、接口五类清单、其他构件四类设计逐条对照课程要求与 SRS/SPEC，缺项登记为待办而非补写结论。
+\item \textbf{交叉复核}：方案一张曹远臻、方案二吴昌骏按非作者视角复核主稿与差异记录；复核意见以文件版本行为准。
+\end{enumerate}
+
+\section*{3. 责任}
+\addcontentsline{toc}{section}{3. 责任}
+
+\subsection*{3.1 责任划分}
+\addcontentsline{toc}{subsection}{3.1 责任划分}
+
+\begin{itemize}
+\item \textbf{编制人}：对文档结构、内容取舍与提交版本负责，逐段确认 AI 生成内容与设计事实一致。
+\item \textbf{审核人}：对术语、表—接口—页面一致性、图表编号与文件可用性负责。
+\item \textbf{模块负责人}：对数据库表结构、接口契约、页面交互等关键决策负责；AI 只提供候选与检查结果。
+\item \textbf{整合人}：对 方案对照 合并的主稿取舍、冲突处置与提交包完整性负责。
+\end{itemize}
+
+\subsection*{3.2 AI 不承担的事项}
+\addcontentsline{toc}{subsection}{3.2 AI 不承担的事项}
+
+\begin{enumerate}
+\item 不代替团队成员确认表数量、物理外键、ENUM 实现、学者—机构基数、材料存储方式、ES 字段命名、接口终稿归属等设计决策。
+\item 不代替 DBA 逐行审查 DDL，不代替真实数据库迁移与回滚演练。
+\item 不代替 UI 评审、接口负责人确认与非作者复核。
+\item 不生成未发生的会议纪要、评审意见或签字。
+\item 不采集收费数据库、不绕过验证码或登录、不引入个人隐私数据；示例数据使用公开或模拟数据。
+\end{enumerate}
+
+\subsection*{3.3 已知限制}
+\addcontentsline{toc}{subsection}{3.3 已知限制}
+
+\begin{enumerate}
+\item 七项表结构/命名取舍仍未拍板，主稿与 对照稿并存说明。
+\item 视觉规范 v2.3 未完成 UI 评审，提交口径为 v2.2。
+\item 熔断双条件与 1 小时重叠窗口未回写 \texttt{SPEC-\allowbreak{}COLL-\allowbreak{}002}、\texttt{SPEC-\allowbreak{}ETL-\allowbreak{}003}，标注“待生效”。
+\item 接口终稿归属与材料上传接口取舍未定；对照方案独有采集源选择接口未并入合并 YAML。
+\item 本阶段未制作 PPT，未执行 PDF 转 Word；Word 版说明书由人工转换后提交。
+\end{enumerate}
+
+\end{document}
