@@ -32,16 +32,16 @@ PROJECT = "格物志 SCHOLARIS 学术成果分享平台"
 TEAM = "格物志"
 
 MEMBERS = [
-    ("A-1", "吴昌骏", "第一分组前端 / PR 协调"),
-    ("A-2", "张曹远臻", "第一分组后端"),
-    ("A-3", "雷俊杰", "第一分组爬虫"),
-    ("A-4", "林绍宁", "第一分组测试"),
-    ("B-1", "吕海齐", "第二分组前端 / PR 协调"),
-    ("B-2", "邹恒洲", "第二分组测试"),
-    ("B-3", "刘正阳", "第二分组前端"),
-    ("B-4", "吴文轩", "第二分组后端"),
-    ("B-5", "王立斌", "第二分组爬虫"),
-    ("B-6", "刘凯文", "第二分组爬虫"),
+    ("A-1", "吴昌骏", "A 组 PR、架构整合与提交材料", "1.015"),
+    ("A-2", "张曹远臻", "系统架构说明书、调研与合并建议", "1.009"),
+    ("A-3", "雷俊杰", "逻辑架构图与模型归档", "1.015"),
+    ("A-4", "林绍宁", "部署拓扑详细说明、ADR", "1.015"),
+    ("B-1", "吕海齐", "B 组 PR、系统说明书综合与合并", "1.009"),
+    ("B-2", "邹恒洲", "架构调研报告、双组取舍建议", "1.015"),
+    ("B-3", "刘正阳", "部署拓扑图、说明与绘制清单", "0.983"),
+    ("B-4", "吴文轩", "B 组系统架构说明书与架构图", "0.965"),
+    ("B-5", "王立斌", "B 组 ADR 与索引", "1.009"),
+    ("B-6", "刘凯文", "B 组逻辑架构图说明与模型归档", "0.965"),
 ]
 
 DOCUMENTS = [
@@ -245,18 +245,19 @@ def cover_page(document: Document, title: str, attribution: str) -> None:
 
     heading = document.add_paragraph("项目组成员", style="Heading 1")
     heading.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    table = document.add_table(rows=1, cols=3)
-    for index, caption in enumerate(("岗位行", "姓名", "分工")):
+    table = document.add_table(rows=1, cols=4)
+    for index, caption in enumerate(("岗位行", "姓名", "分工", "权重-3")):
         table.rows[0].cells[index].text = caption
-    for post, name, duty in MEMBERS:
+    for post, name, duty, weight in MEMBERS:
         cells = table.add_row().cells
         cells[0].text = post
         cells[1].text = name
         cells[2].text = duty
+        cells[3].text = weight
     style_table(table)
     fit_table(table)
     note = document.add_paragraph(
-        "说明：岗位与姓名按 2026-10-21 拟分工记录；本表不推定个人贡献比例，学号未在仓库登记，故不填。"
+        "说明：岗位与姓名按 2026-10-21 拟分工记录；分工按本阶段提交内容简写；权重按组内贡献安排登记，审核与复核不计入；学号未在仓库登记，故不填。"
     )
     note.paragraph_format.first_line_indent = Pt(0)
     note.paragraph_format.space_before = Pt(6)
