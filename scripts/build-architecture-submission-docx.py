@@ -238,7 +238,9 @@ def cover_page(document: Document, title: str, attribution: str) -> None:
     centred(PROJECT, 14, False, 40)
     centred(title, 26, True, 30)
     centred("架构设计阶段", 18, False, 12)
-    centred(f"团队名称：{TEAM}", 14, False, 60)
+    centred("小组编号：第 17 组", 12, False, 60)
+    centred("小组名称：点击输入文字", 12, False, 6)
+    centred(f"团队名称：{TEAM}", 12, False, 6)
     centred(attribution, 12, False, 10)
     centred("2026 年 11 月", 14, False, 10)
     document.add_page_break()
@@ -386,6 +388,7 @@ def convert(source: Path, output: Path, title: str, attribution: str) -> int:
 
     index = 0
     counted = {"tables": 0, "images": 0, "headings": 0}
+    skip_member_level = None
     while index < len(lines):
         line = lines[index]
         stripped = line.strip()
@@ -421,6 +424,15 @@ def convert(source: Path, output: Path, title: str, attribution: str) -> int:
         if heading:
             level = len(heading.group(1))
             text = plain(heading.group(2))
+            if skip_member_level is not None and level <= skip_member_level:
+                skip_member_level = None
+            if text == "项目组成员":
+                skip_member_level = level
+                index += 1
+                continue
+            if skip_member_level is not None:
+                index += 1
+                continue
             paragraph = document.add_paragraph(text, style=f"Heading {level}")
             if level == 1:
                 paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
