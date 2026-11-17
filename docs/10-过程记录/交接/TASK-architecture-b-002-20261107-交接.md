@@ -6,7 +6,7 @@
 | 小组 / 类型 | B组 / ADR 汇总（独立对照） |
 | 当前分支 / 提交 | `group-b/architecture/adr`（从 `origin/group-b/architecture/research-report` 建，基点 `98cd7a4`）；提交与推送结果见 Git 记录 |
 | 共同基线 / 冻结 | 基点 `98cd7a4`；阶段共同基线 `TODO:待 B-1 确认`；本轮不把本地基点冒充阶段冻结 |
-| 责任人 / 复核人 | 王立斌 / `TODO:待指派` |
+| 责任人 / 复核人 | 王立斌 / 吴昌骏 |
 | 状态 | 待评审 |
 
 ## 1. 本轮产出
