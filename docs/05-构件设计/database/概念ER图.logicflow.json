@@ -1,0 +1,985 @@
+{
+  "nodes": [
+    {
+      "id": "scholar",
+      "type": "entity",
+      "x": 150,
+      "y": 325,
+      "properties": {
+        "title": "学者",
+        "fields": [
+          "学者标识、姓名",
+          "外部标识"
+        ],
+        "zone": "core",
+        "w": 186,
+        "h": 81
+      }
+    },
+    {
+      "id": "institution",
+      "type": "entity",
+      "x": 150,
+      "y": 520,
+      "properties": {
+        "title": "机构",
+        "fields": [
+          "机构标识、规范名称",
+          "机构别名、国家或地区"
+        ],
+        "zone": "core",
+        "w": 186,
+        "h": 81
+      }
+    },
+    {
+      "id": "author",
+      "type": "entity",
+      "x": 465,
+      "y": 325,
+      "properties": {
+        "title": "署名关系",
+        "fields": [
+          "作者顺序、署名角色",
+          "署名时的机构"
+        ],
+        "zone": "core",
+        "w": 186,
+        "h": 81
+      }
+    },
+    {
+      "id": "output",
+      "type": "entity",
+      "x": 780,
+      "y": 325,
+      "properties": {
+        "title": "学术成果",
+        "fields": [
+          "统一成果标识、类型",
+          "标题、相关时间"
+        ],
+        "zone": "main",
+        "w": 208,
+        "h": 81
+      }
+    },
+    {
+      "id": "source-ref",
+      "type": "entity",
+      "x": 1120,
+      "y": 325,
+      "properties": {
+        "title": "来源引用",
+        "fields": [
+          "来源名称、外部标识",
+          "原始记录定位"
+        ],
+        "zone": "core",
+        "w": 186,
+        "h": 81
+      }
+    },
+    {
+      "id": "field",
+      "type": "entity",
+      "x": 780,
+      "y": 520,
+      "properties": {
+        "title": "学术领域",
+        "fields": [
+          "领域代码、名称",
+          "分类版本、父领域"
+        ],
+        "zone": "core",
+        "w": 186,
+        "h": 81
+      }
+    },
+    {
+      "id": "paper",
+      "type": "entity",
+      "x": 380,
+      "y": 167,
+      "properties": {
+        "title": "论文",
+        "fields": [
+          "DOI、期刊或会议",
+          "摘要、关键词、引用指标"
+        ],
+        "zone": "sub",
+        "w": 186,
+        "h": 81
+      }
+    },
+    {
+      "id": "patent",
+      "type": "entity",
+      "x": 625,
+      "y": 167,
+      "properties": {
+        "title": "专利",
+        "fields": [
+          "专利号、法律状态",
+          "发明人、申请人、日期"
+        ],
+        "zone": "sub",
+        "w": 186,
+        "h": 81
+      }
+    },
+    {
+      "id": "project",
+      "type": "entity",
+      "x": 910,
+      "y": 167,
+      "properties": {
+        "title": "科研项目",
+        "fields": [
+          "项目编号、负责人",
+          "依托机构、类别、起止时间"
+        ],
+        "zone": "sub",
+        "w": 186,
+        "h": 81
+      }
+    },
+    {
+      "id": "award",
+      "type": "entity",
+      "x": 1160,
+      "y": 167,
+      "properties": {
+        "title": "获奖",
+        "fields": [
+          "奖项名称、等级、年份",
+          "获奖者、获奖机构、关联成果"
+        ],
+        "zone": "sub",
+        "w": 220,
+        "h": 81
+      }
+    },
+    {
+      "id": "account",
+      "type": "entity",
+      "x": 150,
+      "y": 771,
+      "properties": {
+        "title": "登录账号",
+        "fields": [
+          "账号标识"
+        ],
+        "zone": "claim",
+        "w": 186,
+        "h": 62
+      }
+    },
+    {
+      "id": "claim",
+      "type": "entity",
+      "x": 465,
+      "y": 771,
+      "properties": {
+        "title": "认领申请",
+        "fields": [
+          "申请标识、状态",
+          "提交时间、待补件期限"
+        ],
+        "zone": "claim",
+        "w": 186,
+        "h": 81
+      }
+    },
+    {
+      "id": "review",
+      "type": "entity",
+      "x": 780,
+      "y": 771,
+      "properties": {
+        "title": "认领审核记录",
+        "fields": [
+          "审核人、决定",
+          "审核理由、审核时间"
+        ],
+        "zone": "claim",
+        "w": 186,
+        "h": 81
+      }
+    },
+    {
+      "id": "grant",
+      "type": "entity",
+      "x": 465,
+      "y": 950,
+      "properties": {
+        "title": "门户管理授权",
+        "fields": [
+          "账号、学者",
+          "授权状态及起止时间"
+        ],
+        "zone": "claim",
+        "w": 186,
+        "h": 81
+      }
+    },
+    {
+      "id": "source",
+      "type": "entity",
+      "x": 1120,
+      "y": 670,
+      "properties": {
+        "title": "数据源",
+        "fields": [
+          "数据源标识、名称",
+          "准入状态"
+        ],
+        "zone": "ingest",
+        "w": 186,
+        "h": 81
+      }
+    },
+    {
+      "id": "task",
+      "type": "entity",
+      "x": 1120,
+      "y": 821,
+      "properties": {
+        "title": "采集任务",
+        "fields": [
+          "任务标识、状态",
+          "执行时间、进度"
+        ],
+        "zone": "ingest",
+        "w": 186,
+        "h": 81
+      }
+    },
+    {
+      "id": "shard",
+      "type": "entity",
+      "x": 1120,
+      "y": 972,
+      "properties": {
+        "title": "采集分片",
+        "fields": [
+          "分片标识、游标",
+          "执行状态、重试次数"
+        ],
+        "zone": "ingest",
+        "w": 186,
+        "h": 81
+      }
+    },
+    {
+      "id": "audit",
+      "type": "entity",
+      "x": 150,
+      "y": 950,
+      "properties": {
+        "title": "审计日志",
+        "fields": [
+          "操作人、操作类型",
+          "对象类型及标识、时间"
+        ],
+        "zone": "claim",
+        "w": 186,
+        "h": 81
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "author-scholar",
+      "type": "relation",
+      "sourceNodeId": "scholar",
+      "targetNodeId": "author",
+      "startPoint": {
+        "x": 243,
+        "y": 325
+      },
+      "endPoint": {
+        "x": 372,
+        "y": 325
+      },
+      "pointsList": [
+        {
+          "x": 243,
+          "y": 325
+        },
+        {
+          "x": 372,
+          "y": 325
+        }
+      ],
+      "properties": {
+        "label": "参与署名",
+        "a": "1",
+        "b": "0..*",
+        "kind": "relation"
+      }
+    },
+    {
+      "id": "author-output",
+      "type": "relation",
+      "sourceNodeId": "author",
+      "targetNodeId": "output",
+      "startPoint": {
+        "x": 558,
+        "y": 325
+      },
+      "endPoint": {
+        "x": 676,
+        "y": 325
+      },
+      "pointsList": [
+        {
+          "x": 558,
+          "y": 325
+        },
+        {
+          "x": 676,
+          "y": 325
+        }
+      ],
+      "properties": {
+        "label": "归属成果",
+        "a": "0..*",
+        "b": "1",
+        "kind": "relation"
+      }
+    },
+    {
+      "id": "affiliation",
+      "type": "relation",
+      "sourceNodeId": "scholar",
+      "targetNodeId": "institution",
+      "startPoint": {
+        "x": 150,
+        "y": 366
+      },
+      "endPoint": {
+        "x": 150,
+        "y": 479
+      },
+      "pointsList": [
+        {
+          "x": 150,
+          "y": 366
+        },
+        {
+          "x": 150,
+          "y": 479
+        }
+      ],
+      "properties": {
+        "label": "任职",
+        "a": "0..*",
+        "b": "0..*",
+        "kind": "relation"
+      }
+    },
+    {
+      "id": "signed-institution",
+      "type": "relation",
+      "sourceNodeId": "author",
+      "targetNodeId": "institution",
+      "startPoint": {
+        "x": 465,
+        "y": 366
+      },
+      "endPoint": {
+        "x": 243,
+        "y": 505
+      },
+      "pointsList": [
+        {
+          "x": 465,
+          "y": 366
+        },
+        {
+          "x": 465,
+          "y": 473
+        },
+        {
+          "x": 265,
+          "y": 473
+        },
+        {
+          "x": 265,
+          "y": 505
+        },
+        {
+          "x": 243,
+          "y": 505
+        }
+      ],
+      "properties": {
+        "label": "署名单位",
+        "a": "0..*",
+        "b": "0..*",
+        "kind": "relation"
+      }
+    },
+    {
+      "id": "source-evidence",
+      "type": "relation",
+      "sourceNodeId": "output",
+      "targetNodeId": "source-ref",
+      "startPoint": {
+        "x": 884,
+        "y": 325
+      },
+      "endPoint": {
+        "x": 1027,
+        "y": 325
+      },
+      "pointsList": [
+        {
+          "x": 884,
+          "y": 325
+        },
+        {
+          "x": 1027,
+          "y": 325
+        }
+      ],
+      "properties": {
+        "label": "来源证据",
+        "a": "0..*",
+        "b": "1..*",
+        "kind": "relation"
+      }
+    },
+    {
+      "id": "field-output",
+      "type": "relation",
+      "sourceNodeId": "output",
+      "targetNodeId": "field",
+      "startPoint": {
+        "x": 780,
+        "y": 366
+      },
+      "endPoint": {
+        "x": 780,
+        "y": 479
+      },
+      "pointsList": [
+        {
+          "x": 780,
+          "y": 366
+        },
+        {
+          "x": 780,
+          "y": 479
+        }
+      ],
+      "properties": {
+        "label": "归类",
+        "a": "0..*",
+        "b": "1..*",
+        "kind": "relation"
+      }
+    },
+    {
+      "id": "field-scholar",
+      "type": "relation",
+      "sourceNodeId": "scholar",
+      "targetNodeId": "field",
+      "startPoint": {
+        "x": 57,
+        "y": 325
+      },
+      "endPoint": {
+        "x": 740,
+        "y": 561
+      },
+      "pointsList": [
+        {
+          "x": 57,
+          "y": 325
+        },
+        {
+          "x": 30,
+          "y": 325
+        },
+        {
+          "x": 30,
+          "y": 594
+        },
+        {
+          "x": 740,
+          "y": 594
+        },
+        {
+          "x": 740,
+          "y": 561
+        }
+      ],
+      "properties": {
+        "label": "研究领域",
+        "a": "0..*",
+        "b": "0..*",
+        "kind": "relation"
+      }
+    },
+    {
+      "id": "parent",
+      "type": "relation",
+      "sourceNodeId": "field",
+      "targetNodeId": "field",
+      "startPoint": {
+        "x": 873,
+        "y": 505
+      },
+      "endPoint": {
+        "x": 873,
+        "y": 547
+      },
+      "pointsList": [
+        {
+          "x": 873,
+          "y": 505
+        },
+        {
+          "x": 963,
+          "y": 505
+        },
+        {
+          "x": 963,
+          "y": 547
+        },
+        {
+          "x": 873,
+          "y": 547
+        }
+      ],
+      "properties": {
+        "label": "上下级",
+        "a": "0..1",
+        "b": "0..*",
+        "kind": "relation"
+      }
+    },
+    {
+      "id": "isa-paper",
+      "type": "relation",
+      "sourceNodeId": "paper",
+      "targetNodeId": "output",
+      "startPoint": {
+        "x": 380,
+        "y": 208
+      },
+      "endPoint": {
+        "x": 700,
+        "y": 284
+      },
+      "pointsList": [
+        {
+          "x": 380,
+          "y": 208
+        },
+        {
+          "x": 380,
+          "y": 243
+        },
+        {
+          "x": 700,
+          "y": 243
+        },
+        {
+          "x": 700,
+          "y": 284
+        }
+      ],
+      "properties": {
+        "label": "",
+        "a": "",
+        "b": "",
+        "kind": "isa"
+      }
+    },
+    {
+      "id": "isa-patent",
+      "type": "relation",
+      "sourceNodeId": "patent",
+      "targetNodeId": "output",
+      "startPoint": {
+        "x": 625,
+        "y": 208
+      },
+      "endPoint": {
+        "x": 752,
+        "y": 284
+      },
+      "pointsList": [
+        {
+          "x": 625,
+          "y": 208
+        },
+        {
+          "x": 625,
+          "y": 243
+        },
+        {
+          "x": 752,
+          "y": 243
+        },
+        {
+          "x": 752,
+          "y": 284
+        }
+      ],
+      "properties": {
+        "label": "",
+        "a": "",
+        "b": "",
+        "kind": "isa"
+      }
+    },
+    {
+      "id": "isa-project",
+      "type": "relation",
+      "sourceNodeId": "project",
+      "targetNodeId": "output",
+      "startPoint": {
+        "x": 910,
+        "y": 208
+      },
+      "endPoint": {
+        "x": 808,
+        "y": 284
+      },
+      "pointsList": [
+        {
+          "x": 910,
+          "y": 208
+        },
+        {
+          "x": 910,
+          "y": 243
+        },
+        {
+          "x": 808,
+          "y": 243
+        },
+        {
+          "x": 808,
+          "y": 284
+        }
+      ],
+      "properties": {
+        "label": "",
+        "a": "",
+        "b": "",
+        "kind": "isa"
+      }
+    },
+    {
+      "id": "isa-award",
+      "type": "relation",
+      "sourceNodeId": "award",
+      "targetNodeId": "output",
+      "startPoint": {
+        "x": 1160,
+        "y": 208
+      },
+      "endPoint": {
+        "x": 860,
+        "y": 284
+      },
+      "pointsList": [
+        {
+          "x": 1160,
+          "y": 208
+        },
+        {
+          "x": 1160,
+          "y": 243
+        },
+        {
+          "x": 860,
+          "y": 243
+        },
+        {
+          "x": 860,
+          "y": 284
+        }
+      ],
+      "properties": {
+        "label": "",
+        "a": "",
+        "b": "",
+        "kind": "isa"
+      }
+    },
+    {
+      "id": "claim-scholar",
+      "type": "relation",
+      "sourceNodeId": "scholar",
+      "targetNodeId": "claim",
+      "startPoint": {
+        "x": 243,
+        "y": 342
+      },
+      "endPoint": {
+        "x": 465,
+        "y": 730
+      },
+      "pointsList": [
+        {
+          "x": 243,
+          "y": 342
+        },
+        {
+          "x": 302,
+          "y": 342
+        },
+        {
+          "x": 302,
+          "y": 704
+        },
+        {
+          "x": 465,
+          "y": 704
+        },
+        {
+          "x": 465,
+          "y": 730
+        }
+      ],
+      "properties": {
+        "label": "认领目标",
+        "a": "1",
+        "b": "0..*",
+        "kind": "relation"
+      }
+    },
+    {
+      "id": "apply",
+      "type": "relation",
+      "sourceNodeId": "account",
+      "targetNodeId": "claim",
+      "startPoint": {
+        "x": 243,
+        "y": 771
+      },
+      "endPoint": {
+        "x": 372,
+        "y": 771
+      },
+      "pointsList": [
+        {
+          "x": 243,
+          "y": 771
+        },
+        {
+          "x": 372,
+          "y": 771
+        }
+      ],
+      "properties": {
+        "label": "发起",
+        "a": "1",
+        "b": "0..*",
+        "kind": "relation"
+      }
+    },
+    {
+      "id": "review-claim",
+      "type": "relation",
+      "sourceNodeId": "claim",
+      "targetNodeId": "review",
+      "startPoint": {
+        "x": 558,
+        "y": 771
+      },
+      "endPoint": {
+        "x": 687,
+        "y": 771
+      },
+      "pointsList": [
+        {
+          "x": 558,
+          "y": 771
+        },
+        {
+          "x": 687,
+          "y": 771
+        }
+      ],
+      "properties": {
+        "label": "审核轨迹",
+        "a": "1",
+        "b": "0..*",
+        "kind": "relation"
+      }
+    },
+    {
+      "id": "previous-claim",
+      "type": "relation",
+      "sourceNodeId": "claim",
+      "targetNodeId": "claim",
+      "startPoint": {
+        "x": 415,
+        "y": 812
+      },
+      "endPoint": {
+        "x": 520,
+        "y": 812
+      },
+      "pointsList": [
+        {
+          "x": 415,
+          "y": 812
+        },
+        {
+          "x": 415,
+          "y": 855
+        },
+        {
+          "x": 520,
+          "y": 855
+        },
+        {
+          "x": 520,
+          "y": 812
+        }
+      ],
+      "properties": {
+        "label": "前序申请",
+        "a": "0..1",
+        "b": "0..*",
+        "kind": "relation"
+      }
+    },
+    {
+      "id": "grant-claim",
+      "type": "relation",
+      "sourceNodeId": "claim",
+      "targetNodeId": "grant",
+      "startPoint": {
+        "x": 558,
+        "y": 794
+      },
+      "endPoint": {
+        "x": 558,
+        "y": 950
+      },
+      "pointsList": [
+        {
+          "x": 558,
+          "y": 794
+        },
+        {
+          "x": 607,
+          "y": 794
+        },
+        {
+          "x": 607,
+          "y": 950
+        },
+        {
+          "x": 558,
+          "y": 950
+        }
+      ],
+      "properties": {
+        "label": "审核通过",
+        "a": "1",
+        "b": "0..1",
+        "kind": "relation"
+      }
+    },
+    {
+      "id": "audit-account",
+      "type": "relation",
+      "sourceNodeId": "account",
+      "targetNodeId": "audit",
+      "startPoint": {
+        "x": 150,
+        "y": 802
+      },
+      "endPoint": {
+        "x": 150,
+        "y": 909
+      },
+      "pointsList": [
+        {
+          "x": 150,
+          "y": 802
+        },
+        {
+          "x": 150,
+          "y": 909
+        }
+      ],
+      "properties": {
+        "label": "记录操作",
+        "a": "1",
+        "b": "0..*",
+        "kind": "relation"
+      }
+    },
+    {
+      "id": "source-task",
+      "type": "relation",
+      "sourceNodeId": "source",
+      "targetNodeId": "task",
+      "startPoint": {
+        "x": 1120,
+        "y": 711
+      },
+      "endPoint": {
+        "x": 1120,
+        "y": 780
+      },
+      "pointsList": [
+        {
+          "x": 1120,
+          "y": 711
+        },
+        {
+          "x": 1120,
+          "y": 780
+        }
+      ],
+      "properties": {
+        "label": "任务来源",
+        "a": "1",
+        "b": "0..*",
+        "kind": "relation"
+      }
+    },
+    {
+      "id": "task-shard",
+      "type": "relation",
+      "sourceNodeId": "task",
+      "targetNodeId": "shard",
+      "startPoint": {
+        "x": 1120,
+        "y": 862
+      },
+      "endPoint": {
+        "x": 1120,
+        "y": 931
+      },
+      "pointsList": [
+        {
+          "x": 1120,
+          "y": 862
+        },
+        {
+          "x": 1120,
+          "y": 931
+        }
+      ],
+      "properties": {
+        "label": "任务分片",
+        "a": "1",
+        "b": "1..*",
+        "kind": "relation"
+      }
+    }
+  ]
+}

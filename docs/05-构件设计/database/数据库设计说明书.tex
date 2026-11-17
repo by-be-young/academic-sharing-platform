@@ -1,0 +1,899 @@
+% !TEX program = xelatex
+% ============================================================
+%  课程报告通用模板 —— 软件系统分析与设计
+%  格物志 SCHOLARIS 点击输入文字
+% ============================================================
+\documentclass[12pt,a4paper]{ctexart}
+
+% ========== 页面与边距 ==========
+\usepackage[top=2.5cm,bottom=2.5cm,left=2.8cm,right=2.8cm]{geometry}
+
+% ========== 行距与段落 ==========
+\usepackage{setspace}
+\onehalfspacing
+\setlength{\parskip}{0.3em}
+\setlength{\parindent}{2em}
+\setlength{\emergencystretch}{2em}
+
+% ========== 页眉页脚 ==========
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{14pt}
+\fancyhead[L]{\small 软件系统分析与设计}
+\fancyhead[R]{\small 数据库设计说明书}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% ========== 标题样式 ==========
+\usepackage{titlesec}
+\titleformat{\section}{\centering\bfseries\Large\heiti}{第\,\chinese{section}\,章}{0.5em}{}
+\titleformat{\subsection}{\bfseries\large\heiti}{\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}{\bfseries\normalsize\heiti}{\thesubsubsection}{0.5em}{}
+\titlespacing{\section}{0pt}{1.5ex plus 1ex minus .2ex}{1.5ex plus .2ex}
+\titlespacing{\subsection}{0pt}{1.2ex plus 1ex minus .2ex}{1ex plus .2ex}
+
+% ========== 表格 ==========
+\usepackage{etoolbox}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{float}
+\renewcommand{\arraystretch}{1.3}
+\setlength{\tabcolsep}{4pt}
+\AtBeginEnvironment{table}{\normalsize}
+
+% ========== 图表与目录 ==========
+\usepackage{graphicx}
+\usepackage{caption}
+\captionsetup{font={small},labelfont={bf}}
+\usepackage{tocloft}
+\renewcommand{\cftsecfont}{\bfseries}
+\renewcommand{\cftsecpagefont}{\bfseries}
+\setlength{\cftparskip}{2pt}
+
+% ========== 超链接 ==========
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+% ============================================================
+
+\AtBeginEnvironment{tabularx}{\xeCJKsetup{PunctStyle=plain}}
+\AtBeginEnvironment{longtable}{\xeCJKsetup{PunctStyle=plain}}
+
+\hypersetup{pdftitle={数据库设计说明书},pdfauthor={},pdfcreator={},pdfproducer={}}
+\urlstyle{same}
+\begin{document}
+
+% ========== 封面 ==========
+\begin{titlepage}
+\thispagestyle{empty}
+\vspace*{2cm}
+\begin{center}
+{\heiti\zihao{1} 软件系统分析与设计\par}
+\vspace{0.8cm}
+{\heiti\zihao{2} 课程作业\par}
+\vspace{2cm}
+{\bfseries\zihao{2} 学术成果分享平台——格物志\par}
+\vspace{0.5cm}
+{\bfseries\zihao{2} 数据库设计说明书\par}
+\vspace{3cm}
+
+\begin{flushright}\zihao{3}
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{ll}
+课程名称： & 软件系统分析与设计 \\
+小组编号： & 第 17 组 \\
+小组名称： & 点击输入文字 \\
+指导教师： & 谭火彬 \\
+编制日期： & 2026 年 11 月 13 日 \\
+版　　本： & v1.0 \\
+\end{tabular}
+\end{flushright}
+
+\vfill
+\begin{center}\zihao{4}
+二〇二六年十一月
+\end{center}
+\end{center}
+\end{titlepage}
+
+% ========== 项目组成员 ==========
+\section*{项目组成员}
+\addcontentsline{toc}{section}{项目组成员}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|c|c|X|c|}
+\hline
+\textbf{学号} & \textbf{姓名} & \textbf{主要承担工作} & \textbf{作业占比}  \\
+\hline
+24371379 & 吴昌骏 & 团队成员 & —  \\
+\hline
+24373150 & 雷俊杰 & 团队成员 & —  \\
+\hline
+24373146 & 林绍宁 & 数据库设计 & —  \\
+\hline
+24371078 & 张曹远臻 & 团队成员 & —  \\
+\hline
+22376204 & 王立斌 & 团队成员 & —  \\
+\hline
+24373192 & 吕海齐 & 团队成员 & —  \\
+\hline
+24371355 & 邹恒洲 & 团队成员 & —  \\
+\hline
+24373526 & 吴文轩 & 团队成员 & —  \\
+\hline
+24371380 & 刘凯文 & 团队成员 & —  \\
+\hline
+24373343 & 刘正阳 & 团队成员 & —  \\
+\hline
+\end{tabularx}
+\end{table}
+
+% ========== 版本变更历史 ==========
+% 版本号规则（详见 docs/09-协作规范/06-文档编写规范.md §3.5）：
+%   1. 全文档只用一个版本号，文首“版本”必须等于本表最后一行；
+%   2. Markdown / LaTeX / PDF / Word 同版本，不写“源版本/排版版本”；
+%   3. 编号为 v主.次：内容修订升次版本，结构调整或重新发布升主版本；
+%   4. 只追加行，不删改历史行。
+\section*{版本变更历史}
+\addcontentsline{toc}{section}{版本变更历史}
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|c|c|X|X|}
+\hline
+\textbf{版本} & \textbf{提交日期} & \textbf{主要编制人/审核人} & \textbf{版本说明}  \\
+\hline
+v1.0 & 2026-11-13 & 林绍宁 & A 组数据库设计评审稿  \\
+\hline
+\end{tabularx}
+\end{table}
+
+\newpage
+% ========== 目录 ==========
+\tableofcontents
+\newpage
+
+% ============================================================
+
+编制人：林绍宁。版本：v1.0。编制日期：2026-\allowbreak{}11-\allowbreak{}13。A 组评审稿。
+
+\section{设计范围与依据}
+
+数据库支撑学术成果采集、清洗入库、门户认领、检索与统计。MySQL 保存事实，Elasticsearch 保存可重建的公开检索视图，Redis 缓存可重算的热点数据。设计沿用业务对象清单、系统数据架构、ADR-\allowbreak{}001、ADR-\allowbreak{}004，以及采集、认领、检索和统计 SPEC。表和字段名称供接口与数据面协作参考，接口和事件契约由相应负责人维护。
+
+核心域依次为学者、机构、成果、署名关系、领域、认领申请、采集任务及审计。配套表承载分类关系、四种成果扩展、来源、认领授权及审核、分片、可靠发布和统计快照。完整列定义、索引和外键见《MySQL 字段字典》。
+
+\section{概念 E-R 模型}
+
+图 1 以学术成果为中心。论文、专利、科研项目和获奖各保留专属字段。成果与学者通过署名关系相连。每条署名可关联零到多个机构，按来源记录历史归属，单个署名与同一机构只关联一次。学者的当前任职单独维护。成果归并后保留全部有效来源，来源引用可以被多个成果使用。
+
+领域为版本化分类树，最多三级。一项成果可关联多个有效领域。认领申请可有零到多条审核记录，驳回重提关联原申请。任务通过任务标识和分片标识定位分片。审计日志以对象类型和标识关联管理操作对象。
+
+\begin{figure}[p]\centering\includegraphics[width=\textwidth,height=.87\textheight,keepaspectratio]{概念ER图.png}\caption{概念 E-R 图}\end{figure}\clearpage
+
+\section{MySQL 物理模型}
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{.19\textwidth}|>{\raggedright\arraybackslash}p{.26\textwidth}|>{\raggedright\arraybackslash}p{.45\textwidth}|}
+\hline
+\textbf{核心对象} & \textbf{表名} & \textbf{键与查询路径} \\ \hline
+\endfirsthead
+\multicolumn{3}{r}{（续表）} \\
+\hline
+\textbf{核心对象} & \textbf{表名} & \textbf{键与查询路径} \\ \hline
+\endhead
+学者 & sch\_\allowbreak{}scholar & 主键标识、ORCID 唯一、归一姓名索引 \\ \hline
+机构 & sch\_\allowbreak{}institution & 主键标识、归一名与地区候选查询、地区索引 \\ \hline
+成果 & out\_\allowbreak{}output & 主键标识、类型与时间联合索引；论文 DOI 归一后唯一 \\ \hline
+署名 & out\_\allowbreak{}output\_\allowbreak{}author & 成果、学者与归一角色组合唯一；按学者反查成果 \\ \hline
+领域 & sch\_\allowbreak{}field & 分类版本与领域代码组合唯一；按父领域读取树 \\ \hline
+认领申请 & clm\_\allowbreak{}claim\_\allowbreak{}request & 按目标学者和状态查询，按状态、提交时间与标识定位审核队列 \\ \hline
+采集任务 & col\_\allowbreak{}task & 按数据源及状态、领取队列、开始时间查询 \\ \hline
+审计日志 & sys\_\allowbreak{}audit\_\allowbreak{}log & 按操作人或资源过滤并按时间追溯 \\ \hline
+\end{longtable}
+
+标识采用应用生成的无符号整数，跨系统接口可按契约以字符串传输。时间戳使用 UTC，来源年份、月份和完整日期分列，保留未知日期与原始精度。历史来源、审核和审计采用保留引用的外键规则。机构同名场景由归一流程识别，归一名与地区索引用于检索候选。
+
+成果主表与扩展表通过标识和类型联合外键保证类型匹配。一次入库事务提交主表、对应扩展、有效来源及 Outbox。主领域唯一索引保证同一成果同版本最多一个主领域。写入事务保证已分类成果有一个主领域、已入库成果有有效来源、父子层级相差一级且无环。未分类成果保留零条有效分类关系，检索投影记录未分类标记。
+
+认领审核以版本校验和事务处理，审核通过时同时保存审核记录和授权。自审由数据库约束拒绝，授权唯一键保证一个账号和一个学者各最多一条当前授权，撤销后保留历史。待补件截止按七天规则计算，申请有效状态、材料总大小、审核前置条件及合法状态迁移由服务事务校验。分片组合主键保证重复交付可以识别，采集成功和索引可见分别记录。
+
+Outbox 与事实同一事务提交，发布确认后写发布时间。消费方与事件标识组合唯一，按对象版本抵御乱序重放。Redis 可加速幂等判断，持久消费结果由 MySQL 保存。物理模型文件是课程用的逻辑合图，服务部署沿既有领域边界分配表，跨服务引用由契约维护。
+
+\section{Elasticsearch 检索设计}
+
+以一条公开成果生成一篇文档，使用成果标识作为文档 ID，写入版本化物理索引 asp\_\allowbreak{}outputs\_\allowbreak{}vN，经 asp\_\allowbreak{}outputs 读别名查询。数据库事实版本用于处理乱序更新。下线、删除或归并的旧成果应同步移除相应投影。
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{.19\textwidth}|>{\raggedright\arraybackslash}p{.26\textwidth}|>{\raggedright\arraybackslash}p{.45\textwidth}|}
+\hline
+\textbf{分组} & \textbf{设计} \\ \hline
+\endfirsthead
+\multicolumn{2}{r}{（续表）} \\
+\hline
+\textbf{分组} & \textbf{设计} \\ \hline
+\endhead
+标识和分类 & output\_\allowbreak{}id、type、fields.code、primary\_\allowbreak{}field\_\allowbreak{}code、taxonomy\_\allowbreak{}version 使用 keyword；未分类另记 UNCLASSIFIED 和布尔标记 \\ \hline
+文本 & 标题、摘要、关键词、发表载体使用 ik\_\allowbreak{}max\_\allowbreak{}word 建索引和 ik\_\allowbreak{}smart 查询；标题加权由检索规则配置 \\ \hline
+时间和指标 & 年用 integer，月用 short，完整日期用 strict\_\allowbreak{}date；日期精度为 keyword，未知引用量保留缺失 \\ \hline
+作者和机构 & authors 为 nested，保留学者标识、位次、角色、认领状态及多机构标识；institutions.id 投影去重后的署名机构，用于成果级分面 \\ \hline
+来源与权限 & sources 为 nested，保留来源标识、外部标识、公开地址、许可、署名及采集时间。索引只投影可公开字段，模拟数据单独标记 \\ \hline
+分面 & 类型、领域、机构用 terms；年份为整型，按年用 histogram，interval 为 1；先应用查询和筛选，再聚合相同结果集 \\ \hline
+\end{longtable}
+
+人名和机构名使用治理维护的词典和同义词。模板文件包含成果索引字段定义，部署时配置对应版本 IK 插件及词典。认领状态用于展示与跳转，不参加默认排序或过滤。重建校验总量、类型、领域、来源分组与未分类数量，再补齐增量并原子切换别名，旧索引保留七天以便回滚。未知日期仍为未知，筛选和排序不能把年份精度补成具体月日。
+
+\section{Redis 缓存设计}
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{.19\textwidth}|>{\raggedright\arraybackslash}p{.26\textwidth}|>{\raggedright\arraybackslash}p{.45\textwidth}|}
+\hline
+\textbf{数据} & \textbf{键与时效} & \textbf{读写和失效} \\ \hline
+\endfirsthead
+\multicolumn{3}{r}{（续表）} \\
+\hline
+\textbf{数据} & \textbf{键与时效} & \textbf{读写和失效} \\ \hline
+\endhead
+分类树 & asp:\allowbreak{}field:\allowbreak{}tree:\allowbreak{}\{\allowbreak{}taxonomyVersion\}\allowbreak{}，分类变更主动失效 & 读未命中时从 sch\_\allowbreak{}field 加载指定版本；版本升级切换当前版本键，历史版本按需重建 \\ \hline
+排行榜 & asp:\allowbreak{}rank:\allowbreak{}\{\allowbreak{}scope\}\allowbreak{}:\allowbreak{}\{\allowbreak{}period\}\allowbreak{}:\allowbreak{}\{\allowbreak{}page\}\allowbreak{}，TTL 10 分钟 & scope 规范化包含榜单指标、统计范围和分类版本；从已完成的每日统计快照读取；发布新快照后失效受影响范围的缓存 \\ \hline
+检索分面 & asp:\allowbreak{}search:\allowbreak{}facet:\allowbreak{}\{\allowbreak{}queryHash\}\allowbreak{}，TTL 5 分钟 & 哈希覆盖规范化查询、过滤、公开范围和活动索引版本；索引切换后新请求自然使用新键 \\ \hline
+门户视图 & asp:\allowbreak{}scholar:\allowbreak{}portal:\allowbreak{}\{\allowbreak{}id\}\allowbreak{}，TTL 30 分钟 & 只缓存公开聚合视图；成果或公开门户事实变更后失效；授权判断查询事实源 \\ \hline
+\end{longtable}
+
+缓存采用 Cache-\allowbreak{}Aside，更新成功后再使对应键失效。排行榜按成果与机构去重，同一成果同一机构只计一次。缓存未命中可从事实或派生快照重建，缓存值只存公开读模型。
+
+\section{验证与交付}
+
+MySQL 8.0.45 在独立测试实例成功创建 29 张表。正向数据覆盖零机构与双机构署名。反例验证重复署名机构、空角色重复署名、错误成果子类、重复主领域、自审、重复有效授权、重复采集分片和非法日期精度均被拒绝。DBML 通过本地解析，字段字典从实际数据库元数据提取。Elasticsearch 模板为设计稿，尚待带 IK 插件的目标环境验证。
+
+交付包括概念图源与 PNG、DBML 模型、DDL、字段字典、索引模板与本说明书。AI 用于核对上游资料、整理模型与文档、执行 DDL 验证。当前是 A 组评审稿，课程 Word 按仓库流程由成员从同版 PDF 转出。
+\clearpage
+\appendix
+\section{MySQL 字段字典}
+
+数据库设计 v1.0。字段、索引和外键取自 MySQL 8.0.45 的实际建表结果。CHECK 表达式及生成列定义见 schema.sql。
+
+\subsection{clm\_\allowbreak{}claim\_\allowbreak{}material}
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{.19\textwidth}|>{\raggedright\arraybackslash}p{.17\textwidth}|>{\raggedright\arraybackslash}p{.075\textwidth}|>{\raggedright\arraybackslash}p{.19\textwidth}|>{\raggedright\arraybackslash}p{.265\textwidth}|}
+\hline
+\textbf{字段} & \textbf{类型} & \textbf{可空} & \textbf{默认与属性} & \textbf{说明} \\ \hline
+\endfirsthead
+\multicolumn{5}{r}{（续表）} \\
+\hline
+\textbf{字段} & \textbf{类型} & \textbf{可空} & \textbf{默认与属性} & \textbf{说明} \\ \hline
+\endhead
+id & bigint unsigned & 否 & — & 认领材料标识 \\ \hline
+claim\_\allowbreak{}id & bigint unsigned & 否 & — & 申请标识 \\ \hline
+object\_\allowbreak{}key & varchar(\allowbreak{}512) & 否 & — & 受控对象存储键 \\ \hline
+file\_\allowbreak{}type & enum(\allowbreak{}'pdf',\allowbreak{}'jpg',\allowbreak{}'png') & 否 & — & 材料类型 \\ \hline
+byte\_\allowbreak{}size & int unsigned & 否 & — & 单件字节数 \\ \hline
+delete\_\allowbreak{}after & datetime(\allowbreak{}6) & 是 & — & 审核结束后设置保留到期时间 UTC \\ \hline
+\end{longtable}
+
+索引：claim\_\allowbreak{}id（普通，claim\_\allowbreak{}id）；idx\_\allowbreak{}material\_\allowbreak{}expiry（普通，delete\_\allowbreak{}after）；PRIMARY（主键，id）。
+
+外键：claim\_\allowbreak{}id $\rightarrow$ clm\_\allowbreak{}claim\_\allowbreak{}request（id）。
+
+\subsection{clm\_\allowbreak{}claim\_\allowbreak{}request}
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{.19\textwidth}|>{\raggedright\arraybackslash}p{.17\textwidth}|>{\raggedright\arraybackslash}p{.075\textwidth}|>{\raggedright\arraybackslash}p{.19\textwidth}|>{\raggedright\arraybackslash}p{.265\textwidth}|}
+\hline
+\textbf{字段} & \textbf{类型} & \textbf{可空} & \textbf{默认与属性} & \textbf{说明} \\ \hline
+\endfirsthead
+\multicolumn{5}{r}{（续表）} \\
+\hline
+\textbf{字段} & \textbf{类型} & \textbf{可空} & \textbf{默认与属性} & \textbf{说明} \\ \hline
+\endhead
+id & bigint unsigned & 否 & — & 申请标识 \\ \hline
+account\_\allowbreak{}id & bigint unsigned & 否 & — & 申请账号 \\ \hline
+scholar\_\allowbreak{}id & bigint unsigned & 否 & — & 目标学者 \\ \hline
+previous\_\allowbreak{}application\_\allowbreak{}id & bigint unsigned & 是 & — & 驳回后重提关联的旧申请 \\ \hline
+status & enum(\allowbreak{}'submitted',\allowbreak{}'verifying',\allowbreak{}'pending\_\allowbreak{}conditions',\allowbreak{}'pending\_\allowbreak{}review',\allowbreak{}'approved',\allowbreak{}'rejected',\allowbreak{}'expired') & 否 & — & 持久化申请状态 \\ \hline
+submitted\_\allowbreak{}at & datetime(\allowbreak{}6) & 否 & — & 提交时间 UTC \\ \hline
+conditions\_\allowbreak{}due\_\allowbreak{}at & datetime(\allowbreak{}6) & 是 & — & 待补件截止 UTC \\ \hline
+version & bigint unsigned & 否 & 1 & 并发审核版本 \\ \hline
+\end{longtable}
+
+索引：account\_\allowbreak{}id（普通，account\_\allowbreak{}id）；idx\_\allowbreak{}claim\_\allowbreak{}due（普通，status、conditions\_\allowbreak{}due\_\allowbreak{}at）；idx\_\allowbreak{}claim\_\allowbreak{}queue（普通，status、submitted\_\allowbreak{}at、id）；idx\_\allowbreak{}claim\_\allowbreak{}scholar\_\allowbreak{}status（普通，scholar\_\allowbreak{}id、status）；previous\_\allowbreak{}application\_\allowbreak{}id（普通，previous\_\allowbreak{}application\_\allowbreak{}id）；PRIMARY（主键，id）；uk\_\allowbreak{}claim\_\allowbreak{}grant\_\allowbreak{}identity（唯一，id、account\_\allowbreak{}id、scholar\_\allowbreak{}id）；uk\_\allowbreak{}claim\_\allowbreak{}review\_\allowbreak{}identity（唯一，id、account\_\allowbreak{}id）。
+
+外键：account\_\allowbreak{}id $\rightarrow$ sys\_\allowbreak{}user（id）。
+
+外键：scholar\_\allowbreak{}id $\rightarrow$ sch\_\allowbreak{}scholar（id）。
+
+外键：previous\_\allowbreak{}application\_\allowbreak{}id $\rightarrow$ clm\_\allowbreak{}claim\_\allowbreak{}request（id）。
+
+\subsection{clm\_\allowbreak{}claim\_\allowbreak{}review}
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{.19\textwidth}|>{\raggedright\arraybackslash}p{.17\textwidth}|>{\raggedright\arraybackslash}p{.075\textwidth}|>{\raggedright\arraybackslash}p{.19\textwidth}|>{\raggedright\arraybackslash}p{.265\textwidth}|}
+\hline
+\textbf{字段} & \textbf{类型} & \textbf{可空} & \textbf{默认与属性} & \textbf{说明} \\ \hline
+\endfirsthead
+\multicolumn{5}{r}{（续表）} \\
+\hline
+\textbf{字段} & \textbf{类型} & \textbf{可空} & \textbf{默认与属性} & \textbf{说明} \\ \hline
+\endhead
+id & bigint unsigned & 否 & — & 审核记录标识 \\ \hline
+claim\_\allowbreak{}id & bigint unsigned & 否 & — & 申请标识 \\ \hline
+applicant\_\allowbreak{}id & bigint unsigned & 否 & — & 申请账号，和申请记录一致 \\ \hline
+reviewer\_\allowbreak{}id & bigint unsigned & 否 & — & 审核账号 \\ \hline
+decision & enum(\allowbreak{}'approved',\allowbreak{}'rejected') & 否 & — & 审核决定 \\ \hline
+reason & varchar(\allowbreak{}1024) & 否 & — & 审核依据或驳回理由 \\ \hline
+reviewed\_\allowbreak{}at & datetime(\allowbreak{}6) & 否 & — & 审核时间 UTC \\ \hline
+\end{longtable}
+
+索引：claim\_\allowbreak{}id（普通，claim\_\allowbreak{}id、applicant\_\allowbreak{}id）；idx\_\allowbreak{}review\_\allowbreak{}history（普通，claim\_\allowbreak{}id、reviewed\_\allowbreak{}at）；PRIMARY（主键，id）；reviewer\_\allowbreak{}id（普通，reviewer\_\allowbreak{}id）。
+
+外键：claim\_\allowbreak{}id,\allowbreak{}applicant\_\allowbreak{}id $\rightarrow$ clm\_\allowbreak{}claim\_\allowbreak{}request（id,\allowbreak{}account\_\allowbreak{}id）。
+
+外键：reviewer\_\allowbreak{}id $\rightarrow$ sys\_\allowbreak{}user（id）。
+
+\subsection{clm\_\allowbreak{}portal\_\allowbreak{}grant}
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{.19\textwidth}|>{\raggedright\arraybackslash}p{.17\textwidth}|>{\raggedright\arraybackslash}p{.075\textwidth}|>{\raggedright\arraybackslash}p{.19\textwidth}|>{\raggedright\arraybackslash}p{.265\textwidth}|}
+\hline
+\textbf{字段} & \textbf{类型} & \textbf{可空} & \textbf{默认与属性} & \textbf{说明} \\ \hline
+\endfirsthead
+\multicolumn{5}{r}{（续表）} \\
+\hline
+\textbf{字段} & \textbf{类型} & \textbf{可空} & \textbf{默认与属性} & \textbf{说明} \\ \hline
+\endhead
+id & bigint unsigned & 否 & — & 授权标识 \\ \hline
+claim\_\allowbreak{}id & bigint unsigned & 否 & — & 已通过的申请标识 \\ \hline
+account\_\allowbreak{}id & bigint unsigned & 否 & — & 受授权账号 \\ \hline
+scholar\_\allowbreak{}id & bigint unsigned & 否 & — & 授权门户对应学者 \\ \hline
+granted\_\allowbreak{}at & datetime(\allowbreak{}6) & 否 & — & 授予时间 UTC \\ \hline
+revoked\_\allowbreak{}at & datetime(\allowbreak{}6) & 是 & — & 撤销时间 UTC \\ \hline
+active\_\allowbreak{}marker & tinyint & 是 & STORED GENERATED & 当前有效授权标记 \\ \hline
+\end{longtable}
+
+索引：claim\_\allowbreak{}id（普通，claim\_\allowbreak{}id、account\_\allowbreak{}id、scholar\_\allowbreak{}id）；PRIMARY（主键，id）；uk\_\allowbreak{}grant\_\allowbreak{}active\_\allowbreak{}account（唯一，account\_\allowbreak{}id、active\_\allowbreak{}marker）；uk\_\allowbreak{}grant\_\allowbreak{}active\_\allowbreak{}scholar（唯一，scholar\_\allowbreak{}id、active\_\allowbreak{}marker）；uk\_\allowbreak{}grant\_\allowbreak{}claim（唯一，claim\_\allowbreak{}id）。
+
+外键：claim\_\allowbreak{}id,\allowbreak{}account\_\allowbreak{}id,\allowbreak{}scholar\_\allowbreak{}id $\rightarrow$ clm\_\allowbreak{}claim\_\allowbreak{}request（id,\allowbreak{}account\_\allowbreak{}id,\allowbreak{}scholar\_\allowbreak{}id）。
+
+\subsection{col\_\allowbreak{}source}
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{.19\textwidth}|>{\raggedright\arraybackslash}p{.17\textwidth}|>{\raggedright\arraybackslash}p{.075\textwidth}|>{\raggedright\arraybackslash}p{.19\textwidth}|>{\raggedright\arraybackslash}p{.265\textwidth}|}
+\hline
+\textbf{字段} & \textbf{类型} & \textbf{可空} & \textbf{默认与属性} & \textbf{说明} \\ \hline
+\endfirsthead
+\multicolumn{5}{r}{（续表）} \\
+\hline
+\textbf{字段} & \textbf{类型} & \textbf{可空} & \textbf{默认与属性} & \textbf{说明} \\ \hline
+\endhead
+id & bigint unsigned & 否 & — & 数据源标识 \\ \hline
+name & varchar(\allowbreak{}255) & 否 & — & 公开数据源名称 \\ \hline
+robots\_\allowbreak{}allowed & tinyint(\allowbreak{}1) & 否 & — & 是否允许采集 \\ \hline
+license & varchar(\allowbreak{}255) & 否 & — & 许可标识或登记名称 \\ \hline
+rate\_\allowbreak{}limit & decimal(\allowbreak{}8,\allowbreak{}4) & 否 & — & 每秒请求上限 \\ \hline
+\end{longtable}
+
+索引：PRIMARY（主键，id）。
+
+\subsection{col\_\allowbreak{}task}
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{.19\textwidth}|>{\raggedright\arraybackslash}p{.17\textwidth}|>{\raggedright\arraybackslash}p{.075\textwidth}|>{\raggedright\arraybackslash}p{.19\textwidth}|>{\raggedright\arraybackslash}p{.265\textwidth}|}
+\hline
+\textbf{字段} & \textbf{类型} & \textbf{可空} & \textbf{默认与属性} & \textbf{说明} \\ \hline
+\endfirsthead
+\multicolumn{5}{r}{（续表）} \\
+\hline
+\textbf{字段} & \textbf{类型} & \textbf{可空} & \textbf{默认与属性} & \textbf{说明} \\ \hline
+\endhead
+id & bigint unsigned & 否 & — & 任务标识 \\ \hline
+source\_\allowbreak{}id & bigint unsigned & 否 & — & 任务数据源 \\ \hline
+status & enum(\allowbreak{}'PENDING',\allowbreak{}'RUNNING',\allowbreak{}'SUCCESS',\allowbreak{}'FAILED',\allowbreak{}'RETRYING',\allowbreak{}'STOPPED',\allowbreak{}'PARTIAL\_\allowbreak{}SUCCESS') & 否 & — & 任务状态 \\ \hline
+created\_\allowbreak{}at & datetime(\allowbreak{}6) & 否 & CURRENT\_\allowbreak{}TIMESTAMP(\allowbreak{}6)，DEFAULT\_\allowbreak{}GENERATED & 提交时间 UTC \\ \hline
+started\_\allowbreak{}at & datetime(\allowbreak{}6) & 是 & — & 开始时间 UTC \\ \hline
+finished\_\allowbreak{}at & datetime(\allowbreak{}6) & 是 & — & 结束时间 UTC \\ \hline
+processed\_\allowbreak{}count & int unsigned & 否 & 0 & 已处理数量 \\ \hline
+total\_\allowbreak{}count & int unsigned & 是 & — & 可用总数量 \\ \hline
+version & bigint unsigned & 否 & 1 & 并发状态更新版本 \\ \hline
+\end{longtable}
+
+索引：idx\_\allowbreak{}task\_\allowbreak{}schedule（普通，status、created\_\allowbreak{}at、id）；idx\_\allowbreak{}task\_\allowbreak{}source\_\allowbreak{}status（普通，source\_\allowbreak{}id、status）；idx\_\allowbreak{}task\_\allowbreak{}started（普通，started\_\allowbreak{}at）；PRIMARY（主键，id）。
+
+外键：source\_\allowbreak{}id $\rightarrow$ col\_\allowbreak{}source（id）。
+
+\subsection{col\_\allowbreak{}task\_\allowbreak{}log}
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{.19\textwidth}|>{\raggedright\arraybackslash}p{.17\textwidth}|>{\raggedright\arraybackslash}p{.075\textwidth}|>{\raggedright\arraybackslash}p{.19\textwidth}|>{\raggedright\arraybackslash}p{.265\textwidth}|}
+\hline
+\textbf{字段} & \textbf{类型} & \textbf{可空} & \textbf{默认与属性} & \textbf{说明} \\ \hline
+\endfirsthead
+\multicolumn{5}{r}{（续表）} \\
+\hline
+\textbf{字段} & \textbf{类型} & \textbf{可空} & \textbf{默认与属性} & \textbf{说明} \\ \hline
+\endhead
+task\_\allowbreak{}id & bigint unsigned & 否 & — & 任务标识 \\ \hline
+shard\_\allowbreak{}id & varchar(\allowbreak{}128) & 否 & — & 任务内分片标识 \\ \hline
+status & enum(\allowbreak{}'PENDING',\allowbreak{}'RUNNING',\allowbreak{}'SUCCESS',\allowbreak{}'FAILED',\allowbreak{}'RETRYING',\allowbreak{}'STOPPED') & 否 & — & 分片执行状态 \\ \hline
+cursor\_\allowbreak{}value & text & 是 & — & 断点游标 \\ \hline
+retry\_\allowbreak{}count & smallint unsigned & 否 & 0 & 已重试次数 \\ \hline
+last\_\allowbreak{}error & varchar(\allowbreak{}1024) & 是 & — & 最近失败原因 \\ \hline
+updated\_\allowbreak{}at & datetime(\allowbreak{}6) & 否 & CURRENT\_\allowbreak{}TIMESTAMP(\allowbreak{}6)，DEFAULT\_\allowbreak{}GENERATED on update CURRENT\_\allowbreak{}TIMESTAMP(\allowbreak{}6) & 最近更新时间 UTC \\ \hline
+\end{longtable}
+
+索引：PRIMARY（主键，task\_\allowbreak{}id、shard\_\allowbreak{}id）。
+
+外键：task\_\allowbreak{}id $\rightarrow$ col\_\allowbreak{}task（id）。
+
+\subsection{evt\_\allowbreak{}consumed}
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{.19\textwidth}|>{\raggedright\arraybackslash}p{.17\textwidth}|>{\raggedright\arraybackslash}p{.075\textwidth}|>{\raggedright\arraybackslash}p{.19\textwidth}|>{\raggedright\arraybackslash}p{.265\textwidth}|}
+\hline
+\textbf{字段} & \textbf{类型} & \textbf{可空} & \textbf{默认与属性} & \textbf{说明} \\ \hline
+\endfirsthead
+\multicolumn{5}{r}{（续表）} \\
+\hline
+\textbf{字段} & \textbf{类型} & \textbf{可空} & \textbf{默认与属性} & \textbf{说明} \\ \hline
+\endhead
+consumer\_\allowbreak{}code & varchar(\allowbreak{}64) & 否 & — & 消费方标识 \\ \hline
+event\_\allowbreak{}id & varchar(\allowbreak{}64) & 否 & — & 事件标识 \\ \hline
+aggregate\_\allowbreak{}version & bigint unsigned & 否 & — & 已处理对象版本 \\ \hline
+completed\_\allowbreak{}at & datetime(\allowbreak{}6) & 否 & — & 消费完成时间 UTC \\ \hline
+\end{longtable}
+
+索引：PRIMARY（主键，consumer\_\allowbreak{}code、event\_\allowbreak{}id）。
+
+\subsection{evt\_\allowbreak{}outbox}
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{.19\textwidth}|>{\raggedright\arraybackslash}p{.17\textwidth}|>{\raggedright\arraybackslash}p{.075\textwidth}|>{\raggedright\arraybackslash}p{.19\textwidth}|>{\raggedright\arraybackslash}p{.265\textwidth}|}
+\hline
+\textbf{字段} & \textbf{类型} & \textbf{可空} & \textbf{默认与属性} & \textbf{说明} \\ \hline
+\endfirsthead
+\multicolumn{5}{r}{（续表）} \\
+\hline
+\textbf{字段} & \textbf{类型} & \textbf{可空} & \textbf{默认与属性} & \textbf{说明} \\ \hline
+\endhead
+event\_\allowbreak{}id & varchar(\allowbreak{}64) & 否 & — & 事件唯一标识 \\ \hline
+aggregate\_\allowbreak{}type & varchar(\allowbreak{}64) & 否 & — & 对象类型 \\ \hline
+aggregate\_\allowbreak{}id & varchar(\allowbreak{}128) & 否 & — & 对象标识 \\ \hline
+aggregate\_\allowbreak{}version & bigint unsigned & 否 & — & 对象事实版本 \\ \hline
+event\_\allowbreak{}type & varchar(\allowbreak{}64) & 否 & — & 事件类型 \\ \hline
+payload & json & 否 & — & 待发布契约载荷 \\ \hline
+created\_\allowbreak{}at & datetime(\allowbreak{}6) & 否 & CURRENT\_\allowbreak{}TIMESTAMP(\allowbreak{}6)，DEFAULT\_\allowbreak{}GENERATED & 创建时间 UTC \\ \hline
+published\_\allowbreak{}at & datetime(\allowbreak{}6) & 是 & — & 发布确认时间 UTC \\ \hline
+\end{longtable}
+
+索引：idx\_\allowbreak{}outbox\_\allowbreak{}dispatch（普通，published\_\allowbreak{}at、created\_\allowbreak{}at）；idx\_\allowbreak{}outbox\_\allowbreak{}version（普通，aggregate\_\allowbreak{}type、aggregate\_\allowbreak{}id、aggregate\_\allowbreak{}version）；PRIMARY（主键，event\_\allowbreak{}id）。
+
+\subsection{out\_\allowbreak{}award}
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{.19\textwidth}|>{\raggedright\arraybackslash}p{.17\textwidth}|>{\raggedright\arraybackslash}p{.075\textwidth}|>{\raggedright\arraybackslash}p{.19\textwidth}|>{\raggedright\arraybackslash}p{.265\textwidth}|}
+\hline
+\textbf{字段} & \textbf{类型} & \textbf{可空} & \textbf{默认与属性} & \textbf{说明} \\ \hline
+\endfirsthead
+\multicolumn{5}{r}{（续表）} \\
+\hline
+\textbf{字段} & \textbf{类型} & \textbf{可空} & \textbf{默认与属性} & \textbf{说明} \\ \hline
+\endhead
+output\_\allowbreak{}id & bigint unsigned & 否 & — & 获奖成果标识 \\ \hline
+output\_\allowbreak{}type & enum(\allowbreak{}'paper',\allowbreak{}'patent',\allowbreak{}'project',\allowbreak{}'award') & 否 & award & 获奖类型 \\ \hline
+award\_\allowbreak{}name & varchar(\allowbreak{}255) & 否 & — & 奖项名称 \\ \hline
+award\_\allowbreak{}level & varchar(\allowbreak{}128) & 是 & — & 奖项等级 \\ \hline
+institution\_\allowbreak{}id & bigint unsigned & 是 & — & 获奖机构，机构单独获奖时可无个人获奖者 \\ \hline
+\end{longtable}
+
+索引：institution\_\allowbreak{}id（普通，institution\_\allowbreak{}id）；output\_\allowbreak{}id（普通，output\_\allowbreak{}id、output\_\allowbreak{}type）；PRIMARY（主键，output\_\allowbreak{}id）。
+
+外键：output\_\allowbreak{}id,\allowbreak{}output\_\allowbreak{}type $\rightarrow$ out\_\allowbreak{}output（id,\allowbreak{}output\_\allowbreak{}type）。
+
+外键：institution\_\allowbreak{}id $\rightarrow$ sch\_\allowbreak{}institution（id）。
+
+\subsection{out\_\allowbreak{}award\_\allowbreak{}output}
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{.19\textwidth}|>{\raggedright\arraybackslash}p{.17\textwidth}|>{\raggedright\arraybackslash}p{.075\textwidth}|>{\raggedright\arraybackslash}p{.19\textwidth}|>{\raggedright\arraybackslash}p{.265\textwidth}|}
+\hline
+\textbf{字段} & \textbf{类型} & \textbf{可空} & \textbf{默认与属性} & \textbf{说明} \\ \hline
+\endfirsthead
+\multicolumn{5}{r}{（续表）} \\
+\hline
+\textbf{字段} & \textbf{类型} & \textbf{可空} & \textbf{默认与属性} & \textbf{说明} \\ \hline
+\endhead
+award\_\allowbreak{}id & bigint unsigned & 否 & — & 获奖成果标识 \\ \hline
+output\_\allowbreak{}id & bigint unsigned & 否 & — & 关联成果标识 \\ \hline
+\end{longtable}
+
+索引：output\_\allowbreak{}id（普通，output\_\allowbreak{}id）；PRIMARY（主键，award\_\allowbreak{}id、output\_\allowbreak{}id）。
+
+外键：award\_\allowbreak{}id $\rightarrow$ out\_\allowbreak{}award（output\_\allowbreak{}id）。
+
+外键：output\_\allowbreak{}id $\rightarrow$ out\_\allowbreak{}output（id）。
+
+\subsection{out\_\allowbreak{}award\_\allowbreak{}recipient}
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{.19\textwidth}|>{\raggedright\arraybackslash}p{.17\textwidth}|>{\raggedright\arraybackslash}p{.075\textwidth}|>{\raggedright\arraybackslash}p{.19\textwidth}|>{\raggedright\arraybackslash}p{.265\textwidth}|}
+\hline
+\textbf{字段} & \textbf{类型} & \textbf{可空} & \textbf{默认与属性} & \textbf{说明} \\ \hline
+\endfirsthead
+\multicolumn{5}{r}{（续表）} \\
+\hline
+\textbf{字段} & \textbf{类型} & \textbf{可空} & \textbf{默认与属性} & \textbf{说明} \\ \hline
+\endhead
+id & bigint unsigned & 否 & — & 获奖者记录标识 \\ \hline
+award\_\allowbreak{}id & bigint unsigned & 否 & — & 获奖成果标识 \\ \hline
+scholar\_\allowbreak{}id & bigint unsigned & 是 & — & 已匹配学者 \\ \hline
+recipient\_\allowbreak{}name & varchar(\allowbreak{}255) & 否 & — & 来源记载获奖者姓名 \\ \hline
+\end{longtable}
+
+索引：PRIMARY（主键，id）；scholar\_\allowbreak{}id（普通，scholar\_\allowbreak{}id）；uk\_\allowbreak{}award\_\allowbreak{}recipient（唯一，award\_\allowbreak{}id、scholar\_\allowbreak{}id）。
+
+外键：award\_\allowbreak{}id $\rightarrow$ out\_\allowbreak{}award（output\_\allowbreak{}id）。
+
+外键：scholar\_\allowbreak{}id $\rightarrow$ sch\_\allowbreak{}scholar（id）。
+
+\subsection{out\_\allowbreak{}output}
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{.19\textwidth}|>{\raggedright\arraybackslash}p{.17\textwidth}|>{\raggedright\arraybackslash}p{.075\textwidth}|>{\raggedright\arraybackslash}p{.19\textwidth}|>{\raggedright\arraybackslash}p{.265\textwidth}|}
+\hline
+\textbf{字段} & \textbf{类型} & \textbf{可空} & \textbf{默认与属性} & \textbf{说明} \\ \hline
+\endfirsthead
+\multicolumn{5}{r}{（续表）} \\
+\hline
+\textbf{字段} & \textbf{类型} & \textbf{可空} & \textbf{默认与属性} & \textbf{说明} \\ \hline
+\endhead
+id & bigint unsigned & 否 & — & 统一成果标识 \\ \hline
+output\_\allowbreak{}type & enum(\allowbreak{}'paper',\allowbreak{}'patent',\allowbreak{}'project',\allowbreak{}'award') & 否 & — & 成果类型判别 \\ \hline
+title & varchar(\allowbreak{}512) & 否 & — & 成果标题 \\ \hline
+related\_\allowbreak{}year & smallint unsigned & 是 & — & 来源年份 \\ \hline
+related\_\allowbreak{}month & tinyint unsigned & 是 & — & 来源提供月份时填写 \\ \hline
+related\_\allowbreak{}date & date & 是 & — & 仅来源精确到日时填写 \\ \hline
+date\_\allowbreak{}precision & enum(\allowbreak{}'day',\allowbreak{}'month',\allowbreak{}'year',\allowbreak{}'unknown') & 否 & — & 来源日期精度 \\ \hline
+is\_\allowbreak{}public & tinyint(\allowbreak{}1) & 否 & 0 & 是否允许公开投影 \\ \hline
+is\_\allowbreak{}simulated & tinyint(\allowbreak{}1) & 否 & 0 & 模拟数据标记 \\ \hline
+version & bigint unsigned & 否 & 1 & 事实版本，供乐观锁和索引投影 \\ \hline
+created\_\allowbreak{}at & datetime(\allowbreak{}6) & 否 & CURRENT\_\allowbreak{}TIMESTAMP(\allowbreak{}6)，DEFAULT\_\allowbreak{}GENERATED & 创建时间 UTC \\ \hline
+updated\_\allowbreak{}at & datetime(\allowbreak{}6) & 否 & CURRENT\_\allowbreak{}TIMESTAMP(\allowbreak{}6)，DEFAULT\_\allowbreak{}GENERATED on update CURRENT\_\allowbreak{}TIMESTAMP(\allowbreak{}6) & 更新时间 UTC \\ \hline
+\end{longtable}
+
+索引：idx\_\allowbreak{}output\_\allowbreak{}type\_\allowbreak{}time（普通，output\_\allowbreak{}type、related\_\allowbreak{}year、related\_\allowbreak{}month、related\_\allowbreak{}date）；PRIMARY（主键，id）；uk\_\allowbreak{}output\_\allowbreak{}id\_\allowbreak{}type（唯一，id、output\_\allowbreak{}type）。
+
+\subsection{out\_\allowbreak{}output\_\allowbreak{}author}
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{.19\textwidth}|>{\raggedright\arraybackslash}p{.17\textwidth}|>{\raggedright\arraybackslash}p{.075\textwidth}|>{\raggedright\arraybackslash}p{.19\textwidth}|>{\raggedright\arraybackslash}p{.265\textwidth}|}
+\hline
+\textbf{字段} & \textbf{类型} & \textbf{可空} & \textbf{默认与属性} & \textbf{说明} \\ \hline
+\endfirsthead
+\multicolumn{5}{r}{（续表）} \\
+\hline
+\textbf{字段} & \textbf{类型} & \textbf{可空} & \textbf{默认与属性} & \textbf{说明} \\ \hline
+\endhead
+id & bigint unsigned & 否 & — & 署名关系标识 \\ \hline
+output\_\allowbreak{}id & bigint unsigned & 否 & — & 成果标识 \\ \hline
+scholar\_\allowbreak{}id & bigint unsigned & 否 & — & 学者标识，可为未认领档案 \\ \hline
+author\_\allowbreak{}order & int unsigned & 是 & — & 来源给出的正整数位次，未知为空 \\ \hline
+author\_\allowbreak{}role & varchar(\allowbreak{}64) & 是 & — & 来源角色，未知为空 \\ \hline
+role\_\allowbreak{}key & varchar(\allowbreak{}64) & 是 & STORED GENERATED & 用于统一空角色的唯一键 \\ \hline
+\end{longtable}
+
+索引：idx\_\allowbreak{}author\_\allowbreak{}scholar（普通，scholar\_\allowbreak{}id、output\_\allowbreak{}id）；PRIMARY（主键，id）；uk\_\allowbreak{}output\_\allowbreak{}scholar\_\allowbreak{}role（唯一，output\_\allowbreak{}id、scholar\_\allowbreak{}id、role\_\allowbreak{}key）。
+
+外键：output\_\allowbreak{}id $\rightarrow$ out\_\allowbreak{}output（id）。
+
+外键：scholar\_\allowbreak{}id $\rightarrow$ sch\_\allowbreak{}scholar（id）。
+
+\subsection{out\_\allowbreak{}output\_\allowbreak{}author\_\allowbreak{}institution}
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{.19\textwidth}|>{\raggedright\arraybackslash}p{.17\textwidth}|>{\raggedright\arraybackslash}p{.075\textwidth}|>{\raggedright\arraybackslash}p{.19\textwidth}|>{\raggedright\arraybackslash}p{.265\textwidth}|}
+\hline
+\textbf{字段} & \textbf{类型} & \textbf{可空} & \textbf{默认与属性} & \textbf{说明} \\ \hline
+\endfirsthead
+\multicolumn{5}{r}{（续表）} \\
+\hline
+\textbf{字段} & \textbf{类型} & \textbf{可空} & \textbf{默认与属性} & \textbf{说明} \\ \hline
+\endhead
+author\_\allowbreak{}id & bigint unsigned & 否 & — & 署名关系标识 \\ \hline
+institution\_\allowbreak{}id & bigint unsigned & 否 & — & 署名时的机构标识 \\ \hline
+\end{longtable}
+
+索引：idx\_\allowbreak{}signed\_\allowbreak{}institution（普通，institution\_\allowbreak{}id、author\_\allowbreak{}id）；PRIMARY（主键，author\_\allowbreak{}id、institution\_\allowbreak{}id）。
+
+外键：author\_\allowbreak{}id $\rightarrow$ out\_\allowbreak{}output\_\allowbreak{}author（id）。
+
+外键：institution\_\allowbreak{}id $\rightarrow$ sch\_\allowbreak{}institution（id）。
+
+\subsection{out\_\allowbreak{}output\_\allowbreak{}field}
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{.19\textwidth}|>{\raggedright\arraybackslash}p{.17\textwidth}|>{\raggedright\arraybackslash}p{.075\textwidth}|>{\raggedright\arraybackslash}p{.19\textwidth}|>{\raggedright\arraybackslash}p{.265\textwidth}|}
+\hline
+\textbf{字段} & \textbf{类型} & \textbf{可空} & \textbf{默认与属性} & \textbf{说明} \\ \hline
+\endfirsthead
+\multicolumn{5}{r}{（续表）} \\
+\hline
+\textbf{字段} & \textbf{类型} & \textbf{可空} & \textbf{默认与属性} & \textbf{说明} \\ \hline
+\endhead
+output\_\allowbreak{}id & bigint unsigned & 否 & — & 成果标识 \\ \hline
+field\_\allowbreak{}id & bigint unsigned & 否 & — & 领域节点标识 \\ \hline
+taxonomy\_\allowbreak{}version & varchar(\allowbreak{}32) & 否 & — & 领域分类版本 \\ \hline
+is\_\allowbreak{}primary & tinyint(\allowbreak{}1) & 否 & 0 & 是否主领域 \\ \hline
+primary\_\allowbreak{}marker & tinyint & 是 & STORED GENERATED & 同版本最多一个主领域 \\ \hline
+\end{longtable}
+
+索引：idx\_\allowbreak{}output\_\allowbreak{}field（普通，field\_\allowbreak{}id、taxonomy\_\allowbreak{}version）；PRIMARY（主键，output\_\allowbreak{}id、field\_\allowbreak{}id）；uk\_\allowbreak{}output\_\allowbreak{}primary\_\allowbreak{}field（唯一，output\_\allowbreak{}id、taxonomy\_\allowbreak{}version、primary\_\allowbreak{}marker）。
+
+外键：output\_\allowbreak{}id $\rightarrow$ out\_\allowbreak{}output（id）。
+
+外键：field\_\allowbreak{}id,\allowbreak{}taxonomy\_\allowbreak{}version $\rightarrow$ sch\_\allowbreak{}field（id,\allowbreak{}taxonomy\_\allowbreak{}version）。
+
+\subsection{out\_\allowbreak{}output\_\allowbreak{}source}
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{.19\textwidth}|>{\raggedright\arraybackslash}p{.17\textwidth}|>{\raggedright\arraybackslash}p{.075\textwidth}|>{\raggedright\arraybackslash}p{.19\textwidth}|>{\raggedright\arraybackslash}p{.265\textwidth}|}
+\hline
+\textbf{字段} & \textbf{类型} & \textbf{可空} & \textbf{默认与属性} & \textbf{说明} \\ \hline
+\endfirsthead
+\multicolumn{5}{r}{（续表）} \\
+\hline
+\textbf{字段} & \textbf{类型} & \textbf{可空} & \textbf{默认与属性} & \textbf{说明} \\ \hline
+\endhead
+output\_\allowbreak{}id & bigint unsigned & 否 & — & 成果标识 \\ \hline
+source\_\allowbreak{}ref\_\allowbreak{}id & bigint unsigned & 否 & — & 来源引用标识 \\ \hline
+\end{longtable}
+
+索引：PRIMARY（主键，output\_\allowbreak{}id、source\_\allowbreak{}ref\_\allowbreak{}id）；source\_\allowbreak{}ref\_\allowbreak{}id（普通，source\_\allowbreak{}ref\_\allowbreak{}id）。
+
+外键：output\_\allowbreak{}id $\rightarrow$ out\_\allowbreak{}output（id）。
+
+外键：source\_\allowbreak{}ref\_\allowbreak{}id $\rightarrow$ out\_\allowbreak{}source\_\allowbreak{}ref（id）。
+
+\subsection{out\_\allowbreak{}paper}
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{.19\textwidth}|>{\raggedright\arraybackslash}p{.17\textwidth}|>{\raggedright\arraybackslash}p{.075\textwidth}|>{\raggedright\arraybackslash}p{.19\textwidth}|>{\raggedright\arraybackslash}p{.265\textwidth}|}
+\hline
+\textbf{字段} & \textbf{类型} & \textbf{可空} & \textbf{默认与属性} & \textbf{说明} \\ \hline
+\endfirsthead
+\multicolumn{5}{r}{（续表）} \\
+\hline
+\textbf{字段} & \textbf{类型} & \textbf{可空} & \textbf{默认与属性} & \textbf{说明} \\ \hline
+\endhead
+output\_\allowbreak{}id & bigint unsigned & 否 & — & 论文成果标识 \\ \hline
+output\_\allowbreak{}type & enum(\allowbreak{}'paper',\allowbreak{}'patent',\allowbreak{}'project',\allowbreak{}'award') & 否 & paper & 论文类型 \\ \hline
+doi & varchar(\allowbreak{}255) & 是 & — & 归一 DOI \\ \hline
+venue & varchar(\allowbreak{}255) & 是 & — & 期刊或会议 \\ \hline
+abstract & text & 是 & — & 摘要 \\ \hline
+keywords & json & 是 & — & 关键词列表 \\ \hline
+citation\_\allowbreak{}count & int unsigned & 是 & — & 可用引用量，未知为空 \\ \hline
+\end{longtable}
+
+索引：output\_\allowbreak{}id（普通，output\_\allowbreak{}id、output\_\allowbreak{}type）；PRIMARY（主键，output\_\allowbreak{}id）；uk\_\allowbreak{}output\_\allowbreak{}doi（唯一，doi）。
+
+外键：output\_\allowbreak{}id,\allowbreak{}output\_\allowbreak{}type $\rightarrow$ out\_\allowbreak{}output（id,\allowbreak{}output\_\allowbreak{}type）。
+
+\subsection{out\_\allowbreak{}patent}
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{.19\textwidth}|>{\raggedright\arraybackslash}p{.17\textwidth}|>{\raggedright\arraybackslash}p{.075\textwidth}|>{\raggedright\arraybackslash}p{.19\textwidth}|>{\raggedright\arraybackslash}p{.265\textwidth}|}
+\hline
+\textbf{字段} & \textbf{类型} & \textbf{可空} & \textbf{默认与属性} & \textbf{说明} \\ \hline
+\endfirsthead
+\multicolumn{5}{r}{（续表）} \\
+\hline
+\textbf{字段} & \textbf{类型} & \textbf{可空} & \textbf{默认与属性} & \textbf{说明} \\ \hline
+\endhead
+output\_\allowbreak{}id & bigint unsigned & 否 & — & 专利成果标识 \\ \hline
+output\_\allowbreak{}type & enum(\allowbreak{}'paper',\allowbreak{}'patent',\allowbreak{}'project',\allowbreak{}'award') & 否 & patent & 专利类型 \\ \hline
+patent\_\allowbreak{}no & varchar(\allowbreak{}128) & 是 & — & 专利号 \\ \hline
+applicants & json & 是 & — & 来源记录的申请主体，发明人通过署名关系记录 \\ \hline
+application\_\allowbreak{}date & date & 是 & — & 来源提供的完整申请日 \\ \hline
+grant\_\allowbreak{}date & date & 是 & — & 来源提供的完整授权日 \\ \hline
+legal\_\allowbreak{}status & varchar(\allowbreak{}64) & 是 & — & 法律状态 \\ \hline
+\end{longtable}
+
+索引：idx\_\allowbreak{}patent\_\allowbreak{}no（普通，patent\_\allowbreak{}no）；output\_\allowbreak{}id（普通，output\_\allowbreak{}id、output\_\allowbreak{}type）；PRIMARY（主键，output\_\allowbreak{}id）。
+
+外键：output\_\allowbreak{}id,\allowbreak{}output\_\allowbreak{}type $\rightarrow$ out\_\allowbreak{}output（id,\allowbreak{}output\_\allowbreak{}type）。
+
+\subsection{out\_\allowbreak{}project}
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{.19\textwidth}|>{\raggedright\arraybackslash}p{.17\textwidth}|>{\raggedright\arraybackslash}p{.075\textwidth}|>{\raggedright\arraybackslash}p{.19\textwidth}|>{\raggedright\arraybackslash}p{.265\textwidth}|}
+\hline
+\textbf{字段} & \textbf{类型} & \textbf{可空} & \textbf{默认与属性} & \textbf{说明} \\ \hline
+\endfirsthead
+\multicolumn{5}{r}{（续表）} \\
+\hline
+\textbf{字段} & \textbf{类型} & \textbf{可空} & \textbf{默认与属性} & \textbf{说明} \\ \hline
+\endhead
+output\_\allowbreak{}id & bigint unsigned & 否 & — & 科研项目成果标识 \\ \hline
+output\_\allowbreak{}type & enum(\allowbreak{}'paper',\allowbreak{}'patent',\allowbreak{}'project',\allowbreak{}'award') & 否 & project & 科研项目类型 \\ \hline
+project\_\allowbreak{}no & varchar(\allowbreak{}128) & 是 & — & 资助或立项编号 \\ \hline
+principal\_\allowbreak{}id & bigint unsigned & 否 & — & 项目负责人对应的学者 \\ \hline
+institution\_\allowbreak{}id & bigint unsigned & 是 & — & 依托机构 \\ \hline
+category & varchar(\allowbreak{}128) & 是 & — & 项目类别 \\ \hline
+starts\_\allowbreak{}on & date & 是 & — & 来源提供的完整起始日 \\ \hline
+ends\_\allowbreak{}on & date & 是 & — & 来源提供的完整结束日 \\ \hline
+\end{longtable}
+
+索引：idx\_\allowbreak{}project\_\allowbreak{}no（普通，project\_\allowbreak{}no）；institution\_\allowbreak{}id（普通，institution\_\allowbreak{}id）；output\_\allowbreak{}id（普通，output\_\allowbreak{}id、output\_\allowbreak{}type）；PRIMARY（主键，output\_\allowbreak{}id）；principal\_\allowbreak{}id（普通，principal\_\allowbreak{}id）。
+
+外键：output\_\allowbreak{}id,\allowbreak{}output\_\allowbreak{}type $\rightarrow$ out\_\allowbreak{}output（id,\allowbreak{}output\_\allowbreak{}type）。
+
+外键：principal\_\allowbreak{}id $\rightarrow$ sch\_\allowbreak{}scholar（id）。
+
+外键：institution\_\allowbreak{}id $\rightarrow$ sch\_\allowbreak{}institution（id）。
+
+\subsection{out\_\allowbreak{}source\_\allowbreak{}ref}
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{.19\textwidth}|>{\raggedright\arraybackslash}p{.17\textwidth}|>{\raggedright\arraybackslash}p{.075\textwidth}|>{\raggedright\arraybackslash}p{.19\textwidth}|>{\raggedright\arraybackslash}p{.265\textwidth}|}
+\hline
+\textbf{字段} & \textbf{类型} & \textbf{可空} & \textbf{默认与属性} & \textbf{说明} \\ \hline
+\endfirsthead
+\multicolumn{5}{r}{（续表）} \\
+\hline
+\textbf{字段} & \textbf{类型} & \textbf{可空} & \textbf{默认与属性} & \textbf{说明} \\ \hline
+\endhead
+id & bigint unsigned & 否 & — & 来源引用标识 \\ \hline
+source\_\allowbreak{}id & bigint unsigned & 否 & — & 已登记数据源 \\ \hline
+external\_\allowbreak{}id & varchar(\allowbreak{}255) & 否 & — & 源内稳定标识 \\ \hline
+source\_\allowbreak{}url & varchar(\allowbreak{}2048) & 是 & — & 公开来源地址 \\ \hline
+snapshot\_\allowbreak{}key & varchar(\allowbreak{}512) & 是 & — & OBS 原始记录定位 \\ \hline
+attribution & varchar(\allowbreak{}255) & 是 & — & 来源署名 \\ \hline
+collected\_\allowbreak{}at & datetime(\allowbreak{}6) & 否 & — & 采集时间 UTC \\ \hline
+\end{longtable}
+
+索引：PRIMARY（主键，id）；uk\_\allowbreak{}source\_\allowbreak{}external（唯一，source\_\allowbreak{}id、external\_\allowbreak{}id）。
+
+外键：source\_\allowbreak{}id $\rightarrow$ col\_\allowbreak{}source（id）。
+
+\subsection{sch\_\allowbreak{}field}
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{.19\textwidth}|>{\raggedright\arraybackslash}p{.17\textwidth}|>{\raggedright\arraybackslash}p{.075\textwidth}|>{\raggedright\arraybackslash}p{.19\textwidth}|>{\raggedright\arraybackslash}p{.265\textwidth}|}
+\hline
+\textbf{字段} & \textbf{类型} & \textbf{可空} & \textbf{默认与属性} & \textbf{说明} \\ \hline
+\endfirsthead
+\multicolumn{5}{r}{（续表）} \\
+\hline
+\textbf{字段} & \textbf{类型} & \textbf{可空} & \textbf{默认与属性} & \textbf{说明} \\ \hline
+\endhead
+id & bigint unsigned & 否 & — & 版本内领域节点标识 \\ \hline
+taxonomy\_\allowbreak{}version & varchar(\allowbreak{}32) & 否 & — & 分类版本 \\ \hline
+code & varchar(\allowbreak{}64) & 否 & — & 领域代码 \\ \hline
+name & varchar(\allowbreak{}255) & 否 & — & 领域名称 \\ \hline
+parent\_\allowbreak{}id & bigint unsigned & 是 & — & 同版本父节点 \\ \hline
+depth & tinyint unsigned & 否 & — & 层级，从一级起 \\ \hline
+\end{longtable}
+
+索引：idx\_\allowbreak{}field\_\allowbreak{}parent（普通，parent\_\allowbreak{}id、taxonomy\_\allowbreak{}version）；PRIMARY（主键，id）；uk\_\allowbreak{}field\_\allowbreak{}id\_\allowbreak{}version（唯一，id、taxonomy\_\allowbreak{}version）；uk\_\allowbreak{}field\_\allowbreak{}version\_\allowbreak{}code（唯一，taxonomy\_\allowbreak{}version、code）。
+
+外键：parent\_\allowbreak{}id,\allowbreak{}taxonomy\_\allowbreak{}version $\rightarrow$ sch\_\allowbreak{}field（id,\allowbreak{}taxonomy\_\allowbreak{}version）。
+
+\subsection{sch\_\allowbreak{}institution}
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{.19\textwidth}|>{\raggedright\arraybackslash}p{.17\textwidth}|>{\raggedright\arraybackslash}p{.075\textwidth}|>{\raggedright\arraybackslash}p{.19\textwidth}|>{\raggedright\arraybackslash}p{.265\textwidth}|}
+\hline
+\textbf{字段} & \textbf{类型} & \textbf{可空} & \textbf{默认与属性} & \textbf{说明} \\ \hline
+\endfirsthead
+\multicolumn{5}{r}{（续表）} \\
+\hline
+\textbf{字段} & \textbf{类型} & \textbf{可空} & \textbf{默认与属性} & \textbf{说明} \\ \hline
+\endhead
+id & bigint unsigned & 否 & — & 机构标识 \\ \hline
+name & varchar(\allowbreak{}255) & 否 & — & 规范名称 \\ \hline
+name\_\allowbreak{}norm & varchar(\allowbreak{}255) & 否 & — & 归一名称 \\ \hline
+name\_\allowbreak{}en & varchar(\allowbreak{}255) & 是 & — & 英文名称 \\ \hline
+aliases & json & 是 & — & 可用别名列表 \\ \hline
+country\_\allowbreak{}code & char(\allowbreak{}2) & 是 & — & 国家或地区代码 \\ \hline
+\end{longtable}
+
+索引：idx\_\allowbreak{}institution\_\allowbreak{}country（普通，country\_\allowbreak{}code）；idx\_\allowbreak{}institution\_\allowbreak{}norm（普通，name\_\allowbreak{}norm、country\_\allowbreak{}code）；PRIMARY（主键，id）。
+
+\subsection{sch\_\allowbreak{}scholar}
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{.19\textwidth}|>{\raggedright\arraybackslash}p{.17\textwidth}|>{\raggedright\arraybackslash}p{.075\textwidth}|>{\raggedright\arraybackslash}p{.19\textwidth}|>{\raggedright\arraybackslash}p{.265\textwidth}|}
+\hline
+\textbf{字段} & \textbf{类型} & \textbf{可空} & \textbf{默认与属性} & \textbf{说明} \\ \hline
+\endfirsthead
+\multicolumn{5}{r}{（续表）} \\
+\hline
+\textbf{字段} & \textbf{类型} & \textbf{可空} & \textbf{默认与属性} & \textbf{说明} \\ \hline
+\endhead
+id & bigint unsigned & 否 & — & 学者标识 \\ \hline
+display\_\allowbreak{}name & varchar(\allowbreak{}255) & 否 & — & 展示姓名 \\ \hline
+name\_\allowbreak{}norm & varchar(\allowbreak{}255) & 否 & — & 归一姓名，用于候选匹配 \\ \hline
+orcid & char(\allowbreak{}19) & 是 & — & 可用 ORCID，缺失为空 \\ \hline
+created\_\allowbreak{}at & datetime(\allowbreak{}6) & 否 & CURRENT\_\allowbreak{}TIMESTAMP(\allowbreak{}6)，DEFAULT\_\allowbreak{}GENERATED & 创建时间 UTC \\ \hline
+updated\_\allowbreak{}at & datetime(\allowbreak{}6) & 否 & CURRENT\_\allowbreak{}TIMESTAMP(\allowbreak{}6)，DEFAULT\_\allowbreak{}GENERATED on update CURRENT\_\allowbreak{}TIMESTAMP(\allowbreak{}6) & 最后更新时间 UTC \\ \hline
+\end{longtable}
+
+索引：idx\_\allowbreak{}scholar\_\allowbreak{}name（普通，name\_\allowbreak{}norm）；PRIMARY（主键，id）；uk\_\allowbreak{}scholar\_\allowbreak{}orcid（唯一，orcid）。
+
+\subsection{sch\_\allowbreak{}scholar\_\allowbreak{}field}
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{.19\textwidth}|>{\raggedright\arraybackslash}p{.17\textwidth}|>{\raggedright\arraybackslash}p{.075\textwidth}|>{\raggedright\arraybackslash}p{.19\textwidth}|>{\raggedright\arraybackslash}p{.265\textwidth}|}
+\hline
+\textbf{字段} & \textbf{类型} & \textbf{可空} & \textbf{默认与属性} & \textbf{说明} \\ \hline
+\endfirsthead
+\multicolumn{5}{r}{（续表）} \\
+\hline
+\textbf{字段} & \textbf{类型} & \textbf{可空} & \textbf{默认与属性} & \textbf{说明} \\ \hline
+\endhead
+scholar\_\allowbreak{}id & bigint unsigned & 否 & — & 学者标识 \\ \hline
+field\_\allowbreak{}id & bigint unsigned & 否 & — & 版本化领域节点标识 \\ \hline
+\end{longtable}
+
+索引：field\_\allowbreak{}id（普通，field\_\allowbreak{}id）；PRIMARY（主键，scholar\_\allowbreak{}id、field\_\allowbreak{}id）。
+
+外键：scholar\_\allowbreak{}id $\rightarrow$ sch\_\allowbreak{}scholar（id）。
+
+外键：field\_\allowbreak{}id $\rightarrow$ sch\_\allowbreak{}field（id）。
+
+\subsection{sch\_\allowbreak{}scholar\_\allowbreak{}institution}
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{.19\textwidth}|>{\raggedright\arraybackslash}p{.17\textwidth}|>{\raggedright\arraybackslash}p{.075\textwidth}|>{\raggedright\arraybackslash}p{.19\textwidth}|>{\raggedright\arraybackslash}p{.265\textwidth}|}
+\hline
+\textbf{字段} & \textbf{类型} & \textbf{可空} & \textbf{默认与属性} & \textbf{说明} \\ \hline
+\endfirsthead
+\multicolumn{5}{r}{（续表）} \\
+\hline
+\textbf{字段} & \textbf{类型} & \textbf{可空} & \textbf{默认与属性} & \textbf{说明} \\ \hline
+\endhead
+scholar\_\allowbreak{}id & bigint unsigned & 否 & — & 学者标识 \\ \hline
+institution\_\allowbreak{}id & bigint unsigned & 否 & — & 任职机构标识 \\ \hline
+\end{longtable}
+
+索引：idx\_\allowbreak{}affiliation\_\allowbreak{}institution（普通，institution\_\allowbreak{}id、scholar\_\allowbreak{}id）；PRIMARY（主键，scholar\_\allowbreak{}id、institution\_\allowbreak{}id）。
+
+外键：scholar\_\allowbreak{}id $\rightarrow$ sch\_\allowbreak{}scholar（id）。
+
+外键：institution\_\allowbreak{}id $\rightarrow$ sch\_\allowbreak{}institution（id）。
+
+\subsection{sta\_\allowbreak{}metric\_\allowbreak{}daily}
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{.19\textwidth}|>{\raggedright\arraybackslash}p{.17\textwidth}|>{\raggedright\arraybackslash}p{.075\textwidth}|>{\raggedright\arraybackslash}p{.19\textwidth}|>{\raggedright\arraybackslash}p{.265\textwidth}|}
+\hline
+\textbf{字段} & \textbf{类型} & \textbf{可空} & \textbf{默认与属性} & \textbf{说明} \\ \hline
+\endfirsthead
+\multicolumn{5}{r}{（续表）} \\
+\hline
+\textbf{字段} & \textbf{类型} & \textbf{可空} & \textbf{默认与属性} & \textbf{说明} \\ \hline
+\endhead
+id & bigint unsigned & 否 & — & 统计快照记录标识 \\ \hline
+snapshot\_\allowbreak{}date & date & 否 & — & 快照业务日期 \\ \hline
+metric\_\allowbreak{}code & varchar(\allowbreak{}64) & 否 & — & 指标编码 \\ \hline
+scope\_\allowbreak{}code & varchar(\allowbreak{}64) & 否 & — & 统计范围 \\ \hline
+period\_\allowbreak{}code & varchar(\allowbreak{}32) & 否 & — & 统计期间 \\ \hline
+taxonomy\_\allowbreak{}version & varchar(\allowbreak{}32) & 否 & — & 所用分类版本 \\ \hline
+entity\_\allowbreak{}key & varchar(\allowbreak{}128) & 否 & — & 榜单主体标识 \\ \hline
+metric\_\allowbreak{}value & decimal(\allowbreak{}24,\allowbreak{}6) & 否 & — & 指标值 \\ \hline
+\end{longtable}
+
+索引：idx\_\allowbreak{}metric\_\allowbreak{}rank（普通，metric\_\allowbreak{}code、scope\_\allowbreak{}code、period\_\allowbreak{}code、taxonomy\_\allowbreak{}version、snapshot\_\allowbreak{}date、metric\_\allowbreak{}value、entity\_\allowbreak{}key）；PRIMARY（主键，id）；uk\_\allowbreak{}metric\_\allowbreak{}date\_\allowbreak{}scope（唯一，snapshot\_\allowbreak{}date、metric\_\allowbreak{}code、scope\_\allowbreak{}code、period\_\allowbreak{}code、taxonomy\_\allowbreak{}version、entity\_\allowbreak{}key）。
+
+\subsection{sys\_\allowbreak{}audit\_\allowbreak{}log}
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{.19\textwidth}|>{\raggedright\arraybackslash}p{.17\textwidth}|>{\raggedright\arraybackslash}p{.075\textwidth}|>{\raggedright\arraybackslash}p{.19\textwidth}|>{\raggedright\arraybackslash}p{.265\textwidth}|}
+\hline
+\textbf{字段} & \textbf{类型} & \textbf{可空} & \textbf{默认与属性} & \textbf{说明} \\ \hline
+\endfirsthead
+\multicolumn{5}{r}{（续表）} \\
+\hline
+\textbf{字段} & \textbf{类型} & \textbf{可空} & \textbf{默认与属性} & \textbf{说明} \\ \hline
+\endhead
+id & bigint unsigned & 否 & — & 审计日志标识 \\ \hline
+operator\_\allowbreak{}id & bigint unsigned & 否 & — & 管理操作人 \\ \hline
+action\_\allowbreak{}code & varchar(\allowbreak{}64) & 否 & — & 操作类型 \\ \hline
+resource\_\allowbreak{}type & varchar(\allowbreak{}64) & 否 & — & 被操作对象类型 \\ \hline
+resource\_\allowbreak{}id & varchar(\allowbreak{}128) & 否 & — & 被操作对象标识 \\ \hline
+result\_\allowbreak{}code & varchar(\allowbreak{}64) & 否 & — & 处理结果 \\ \hline
+created\_\allowbreak{}at & datetime(\allowbreak{}6) & 否 & CURRENT\_\allowbreak{}TIMESTAMP(\allowbreak{}6)，DEFAULT\_\allowbreak{}GENERATED & 操作时间 UTC \\ \hline
+\end{longtable}
+
+索引：idx\_\allowbreak{}audit\_\allowbreak{}operator\_\allowbreak{}time（普通，operator\_\allowbreak{}id、created\_\allowbreak{}at）；idx\_\allowbreak{}audit\_\allowbreak{}resource\_\allowbreak{}time（普通，resource\_\allowbreak{}type、resource\_\allowbreak{}id、created\_\allowbreak{}at）；PRIMARY（主键，id）。
+
+外键：operator\_\allowbreak{}id $\rightarrow$ sys\_\allowbreak{}user（id）。
+
+\subsection{sys\_\allowbreak{}user}
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{.19\textwidth}|>{\raggedright\arraybackslash}p{.17\textwidth}|>{\raggedright\arraybackslash}p{.075\textwidth}|>{\raggedright\arraybackslash}p{.19\textwidth}|>{\raggedright\arraybackslash}p{.265\textwidth}|}
+\hline
+\textbf{字段} & \textbf{类型} & \textbf{可空} & \textbf{默认与属性} & \textbf{说明} \\ \hline
+\endfirsthead
+\multicolumn{5}{r}{（续表）} \\
+\hline
+\textbf{字段} & \textbf{类型} & \textbf{可空} & \textbf{默认与属性} & \textbf{说明} \\ \hline
+\endhead
+id & bigint unsigned & 否 & — & 账号标识 \\ \hline
+username & varchar(\allowbreak{}128) & 否 & — & 登录名 \\ \hline
+\end{longtable}
+
+索引：PRIMARY（主键，id）；username（唯一，username）。
+\end{document}
