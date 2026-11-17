@@ -1,0 +1,407 @@
+% !TEX program = xelatex
+% ============================================================
+%  组内过程记录（构件设计阶段）（由 scripts/build-submission-tex.py 依据 Markdown 生成）
+%  源文件：docs/05-构件设计/提交材料/08-组内过程记录-构件设计.md
+% ============================================================
+\documentclass[12pt,a4paper]{ctexart}
+
+\usepackage[top=2.5cm,bottom=2.5cm,left=2.8cm,right=2.8cm]{geometry}
+
+\usepackage{setspace}
+\onehalfspacing
+\setlength{\parskip}{0.3em}
+\setlength{\parindent}{2em}
+\setlength{\emergencystretch}{2em}\exhyphenpenalty=10000
+
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{14pt}
+\fancyhead[L]{\small 软件系统分析与设计}
+\fancyhead[R]{\small 组内过程记录（构件设计阶段）}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\usepackage{titlesec}
+% 标题编号沿用 Markdown 原文，故不显示 LaTeX 自动编号
+\setcounter{secnumdepth}{-1}
+\titleformat{\section}{\centering\bfseries\Large\heiti}{}{0em}{}
+\titleformat{\subsection}{\bfseries\large\heiti}{}{0em}{}
+\titleformat{\subsubsection}{\bfseries\normalsize\heiti}{}{0em}{}
+\titlespacing{\section}{0pt}{1.5ex plus 1ex minus .2ex}{1.5ex plus .2ex}
+\titlespacing{\subsection}{0pt}{1.2ex plus 1ex minus .2ex}{1ex plus .2ex}
+
+\usepackage{etoolbox}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{listings}
+\setlist{nosep,leftmargin=2em}
+\renewcommand{\arraystretch}{1.3}
+\setlength{\tabcolsep}{4pt}
+\AtBeginEnvironment{table}{\normalsize}
+\lstset{basicstyle=\ttfamily\small,frame=none,columns=fullflexible,
+  keepspaces=true,breaklines=true,aboveskip=0.6em,belowskip=0.6em}
+
+\usepackage{graphicx}
+\usepackage{grffile}
+\usepackage{caption}
+\captionsetup{font={small},labelfont={bf}}
+\usepackage{tocloft}
+\renewcommand{\cftsecfont}{\bfseries}
+\renewcommand{\cftsecpagefont}{\bfseries}
+\setlength{\cftparskip}{2pt}
+\setcounter{tocdepth}{2}
+
+\usepackage[hidelinks]{hyperref}
+
+% 表格内容宽度不含列间留白与边框，避免固定列宽越过页边距
+\newlength{\tablecontentwidth}
+
+\AtBeginEnvironment{tabularx}{\xeCJKsetup{PunctStyle=plain}}
+\AtBeginEnvironment{longtable}{\xeCJKsetup{PunctStyle=plain}}
+
+\begin{document}
+\sloppy
+
+% ========== 封面 ==========
+\begin{titlepage}
+\thispagestyle{empty}
+\vspace*{2cm}
+\begin{center}
+{\heiti\zihao{1} 软件系统分析与设计\par}
+\vspace{0.8cm}
+{\heiti\zihao{2} 课程作业\par}
+\vspace{2cm}
+{\bfseries\zihao{2} 学术成果分享平台——格物志\par}
+\vspace{0.5cm}
+{\bfseries\zihao{2} 组内过程记录\par}
+\vspace{3cm}
+
+\begin{flushright}\zihao{3}
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{ll}
+课程名称： & 软件系统分析与设计 \\
+小组编号： & 第 17 组 \\
+小组名称： & 格物志 \\
+指导教师： & 谭火彬 \\
+提交日期： & 2026 年 11 月 17 日 \\
+版　　本： & v1.1 \\
+\end{tabular}
+\end{flushright}
+
+\vfill
+\begin{center}\zihao{4}
+二〇二六年十一月
+\end{center}
+\end{center}
+\end{titlepage}
+
+% ========== 项目组成员 ==========
+\section*{项目组成员}
+\addcontentsline{toc}{section}{项目组成员}
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{|p{2.6cm}|p{2.2cm}|X|p{2.3cm}|}
+\hline
+\textbf{学号} & \textbf{姓名} & \textbf{主要承担工作} & \textbf{作业占比} \\
+\hline
+24371379 & 吴昌骏 & UI 说明书与原型、总分支整合、提交包 & 1.015 \\
+\hline
+24373150 & 雷俊杰 & 接口说明书与 7 份 OpenAPI & 1.015 \\
+\hline
+24373146 & 林绍宁 & 数据库说明书与 DDL & 1.015 \\
+\hline
+24371078 & 张曹远臻 & 接口规范与后端契约 & 1.014 \\
+\hline
+22376204 & 王立斌 & 其他构件参数与采集口径核对 & 0.98 \\
+\hline
+24373192 & 吕海齐 & B 组 UI 页面、视觉规范与阶段整合 & 1.015 \\
+\hline
+24371355 & 邹恒洲 & B 组数据库说明书、过程文档 & 1.015 \\
+\hline
+24373526 & 吴文轩 & B 组数据库模型、DDL、字段字典 & 0.991 \\
+\hline
+24371380 & 刘凯文 & 采集统计接口草案、其他构件设计 & 0.98 \\
+\hline
+24373343 & 刘正阳 & B 组 UI 页面文档与状态说明 & 0.96 \\
+\hline
+\end{tabularx}
+\end{table}
+
+% ========== 版本变更历史 ==========
+\section*{版本变更历史}
+\addcontentsline{toc}{section}{版本变更历史}
+\begin{longtable}{|p{0.08\linewidth}|p{0.15\linewidth}|p{0.23\linewidth}|p{0.43\linewidth}|}
+\hline
+\textbf{版本} & \textbf{提交日期} & \textbf{主要编制人/审核人} & \textbf{版本说明} \\
+\hline
+\endfirsthead
+\multicolumn{4}{r}{（续表）}\\
+\hline
+\textbf{版本} & \textbf{提交日期} & \textbf{主要编制人/审核人} & \textbf{版本说明} \\
+\hline
+\endhead
+v1.0 & 2026-11-17 & 吴昌骏 / 张曹远臻 & 汇总 A/B 独立成果、差异对照 v1.0～v1.2、合并提交 `6dffbc5` 与署名整治 `92957bf`，形成构件设计阶段组内过程记录 \\
+\hline
+v1.1 & 2026-11-17 & 吴昌骏 / 张曹远臻 & 按课程报告模板补项目组成员学号、分工与阶段权重；同步 Markdown、LaTeX、PDF \\
+\hline
+\end{longtable}
+
+\newpage
+% ========== 目录 ==========
+\tableofcontents
+\newpage
+
+% ============================================================
+%  正文（由 Markdown 生成，勿手改；改 Markdown 后重新运行脚本）
+% ============================================================
+
+\begin{quote}
+\small\sloppy
+课程作业 5（构件设计）提交材料 08。记录第一分组（A 组）与第二分组（B 组）按不同技术路线、AI 工具与模型独立完成构件设计，经差异对照、组内迭代、择优合并与交叉复核形成单一提交版本的过程。本文件只登记已发生的提交与文件，不补记未发生的会议、签字与评审结论。\par
+\end{quote}
+
+\section*{修订记录}
+\addcontentsline{toc}{section}{修订记录}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{|>{\hsize=0.618741\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.428359\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.952900\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\centering \textbf{日期} & \centering \textbf{修改人} & \textbf{说明} \arraybackslash \\
+\hline
+\centering 2026-\allowbreak{}11-\allowbreak{}17 & \centering 吴昌骏 & 依据差异对照、合并记录、AI 使用日志与 Git 提交建立本记录；未发生事项保持空缺 \arraybackslash \\
+\hline
+\centering 2026-\allowbreak{}11-\allowbreak{}17 & \centering 吴昌骏 & 补项目组成员学号、分工与阶段权重，按模板统一三格式；审核人张曹远臻 \arraybackslash \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section*{1. 目的与范围}
+\addcontentsline{toc}{section}{1. 目的与范围}
+
+本记录对应《软件系统分析与设计》课程实践作业 5（构件设计），覆盖数据库设计、UI 设计、接口设计、其他构件设计四类成果，以及两组从独立设计到合并提交的迭代过程。范围限于 \texttt{docs/\allowbreak{}05-\allowbreak{}构件设计/\allowbreak{}}、\texttt{contracts/\allowbreak{}openapi/\allowbreak{}}、\texttt{apps/\allowbreak{}web/\allowbreak{}} 与 \texttt{docs/\allowbreak{}10-\allowbreak{}过程记录/\allowbreak{}} 中的构件设计相关材料；不包含架构设计作业材料，也不包含本阶段之外的 PPT 与文档格式转换。
+
+\section*{2. 组织与分工}
+\addcontentsline{toc}{section}{2. 组织与分工}
+
+团队 10 人，第一分组 4 人、第二分组 6 人，两组均配置前端、后端、爬虫与测试岗位；阶段整合与提交由总 PR 岗位负责，A/B 各一名非作者复核。成员、主要承担工作与作业占比见文首「项目组成员」表。
+
+\section*{3. 两小组独立设计的技术路线对比}
+\addcontentsline{toc}{section}{3. 两小组独立设计的技术路线对比}
+
+两组以共同基线 \texttt{c0648d3} 为起点，在各自阶段分支独立完成构件设计，未互相复制未冻结成果。差异对照见 \texttt{docs/\allowbreak{}10-\allowbreak{}过程记录/\allowbreak{}差异对照/\allowbreak{}20261117-\allowbreak{}构件设计阶段-\allowbreak{}AB差异对照与合并建议.md}（v1.2）。
+
+表 1 技术路线、工具与模型对比
+
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-8\tabcolsep-5\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.145823\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.314225\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.303782\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.236171\tablecontentwidth}|}
+\hline
+\textbf{维度} & \textbf{A 组} & \textbf{B 组} & \textbf{差异与取舍} \arraybackslash \\
+\hline
+\endfirsthead
+\multicolumn{4}{r}{\small（续表）}\\
+\hline
+\textbf{维度} & \textbf{A 组} & \textbf{B 组} & \textbf{差异与取舍} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+组织方式 & 4 人按模块并行，任务卡＋交接单驱动，阶段分支 \texttt{group-\allowbreak{}a/\allowbreak{}\allowbreak{}stage-\allowbreak{}component} & 6 人按页面/\allowbreak{}文档并行，任务卡＋交付归档驱动，阶段分支 \texttt{group-\allowbreak{}b/\allowbreak{}\allowbreak{}stage-\allowbreak{}component} & 两套过程证据均保留，不互相覆盖 \arraybackslash \\
+\hline
+AI 工具与模型 & 其他构件用 Copilot SDK in VS Code；接口共享分支用 Codex /\allowbreak{} GPT-\allowbreak{}6（精确子型号未提供）\allowbreak{} & 数据库、UI、接口以 Codex /\allowbreak{} GPT-\allowbreak{}6（精确子型号未提供）\allowbreak{}为主 & 工具不同、产物结构不同，是本次对照的主要来源之一 \arraybackslash \\
+\hline
+数据库 & MySQL 8.0 口径；DBML 物理模型＋\texttt{schema.sql}，29 表、35 处物理外键、11 处 ENUM；ES 成果索引模板 1 份；缓存 4 类键 & MySQL 9.4 实跑；24 表、217 字段、68 索引、0 物理外键、0 ENUM；ES 三索引模板＋映射文档；缓存 6 类键；Flyway 版本与回滚 & 取 A 的表覆盖与约束，B 的三索引、容量/\allowbreak{}迁移与逐表追溯作为补强候选；表数量、外键、ENUM 仍为人工决定项 \arraybackslash \\
+\hline
+UI & 说明书＋可运行 Vue 工程＋29 张原型截图、9 张线框 SVG；16 个具名页面；视觉规范 v2.1$\rightarrow$v2.2 & 11 个路由、10 份页面设计文档；视觉规范 v2.0（按钮三族、四态、35 张实机采样）\allowbreak{} & 以 A 的实现与图为交付主体，B 的页面字段级说明并入逐页文档；视觉规范合并为 v2.3 仍需 UI 评审 \arraybackslash \\
+\hline
+接口 & 接口设计说明书 v1.3＋35 条评审建议＋7 份分域 YAML（26 个操作，含 2 个 \texttt{ping}）\allowbreak{} & 说明书＋6 份 JSON＋bundle（22 path /\allowbreak{} 68 schema /\allowbreak{} 23 项 API）\allowbreak{}＋4 份对接记录 & 以 A 的 YAML 与说明书为主稿，B 的错误码、示例与采集源选择作为对照；两份说明书择一已按 A 主稿落地 \arraybackslash \\
+\hline
+其他构件 & 7 章＋附录 A/\allowbreak{}B/\allowbreak{}C，约 54 KB，5 张 Mermaid 图、38 张表，20 项参数总表 & 8 节，约 16 KB，结构更轻 & 取 A 的结构，吸收 B 的熔断双条件与 1 小时重叠窗口；参数回写 SPEC 前不生效 \arraybackslash \\
+\hline
+过程证据 & 任务卡、交接单、差异对照、合并记录 & 任务卡、交付归档、AI 使用记录、DDL 验证记录 & 两套均保留，B 原稿归档到 \texttt{docs/\allowbreak{}\allowbreak{}10-\allowbreak{}过程记录/\allowbreak{}\allowbreak{}差异对照/\allowbreak{}\allowbreak{}group-\allowbreak{}b/\allowbreak{}\allowbreak{}} \arraybackslash \\
+\hline
+\end{longtable}
+
+表 2 成果规模对照
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{|>{\hsize=0.428359\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.365257\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.206384\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\centering \textbf{成果} & \textbf{A 组} & \textbf{B 组} \arraybackslash \\
+\hline
+\centering 数据库 & 说明书 md/\allowbreak{}tex/\allowbreak{}pdf/\allowbreak{}docx、LogicFlow E-\allowbreak{}R 源＋PNG、DBML、29 表 DDL、字段字典、ES 模板、缓存设计 & 说明书 md/\allowbreak{}tex/\allowbreak{}pdf、CodeArts SVG＋PNG、24 表 DBML/\allowbreak{}DDL、字段字典、三份 ES 模板、DDL 验证记录 \arraybackslash \\
+\hline
+\centering UI & 说明书、视觉规范 v2.2、11 份页面文档、Vue 原型工程与截图 & 11 路由、10 份页面文档、视觉规范 v2.0、组件样张 \arraybackslash \\
+\hline
+\centering 接口 & 说明书 v1.3、7 份 YAML、评审建议、采集统计草案 & 说明书、6 份 JSON＋bundle、4 份对接记录 \arraybackslash \\
+\hline
+\centering 其他构件 & 7 章说明书＋3 个附录 & 8 节说明书 \arraybackslash \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section*{4. 迭代过程}
+\addcontentsline{toc}{section}{4. 迭代过程}
+
+表 3 构件设计阶段迭代时间线
+
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.206247\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.473631\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.320122\tablecontentwidth}|}
+\hline
+\centering \textbf{日期} & \textbf{事件} & \textbf{证据} \arraybackslash \\
+\hline
+\endfirsthead
+\multicolumn{3}{r}{\small（续表）}\\
+\hline
+\centering \textbf{日期} & \textbf{事件} & \textbf{证据} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+\centering 2026-\allowbreak{}11-\allowbreak{}13 & A 组数据库设计完成并提交（29 表、E-\allowbreak{}R、DDL、ES/\allowbreak{}缓存设计）\allowbreak{} & \texttt{90de4f9} \arraybackslash \\
+\hline
+\centering 2026-\allowbreak{}11-\allowbreak{}13 & A 组接口共享分支迁移与依赖检查，确定以最新共同基线重建 & \texttt{LOG-\allowbreak{}20261113-\allowbreak{}001}、接口分支 \texttt{codex/\allowbreak{}\allowbreak{}interface-\allowbreak{}design-\allowbreak{}latest} \arraybackslash \\
+\hline
+\centering 2026-\allowbreak{}11-\allowbreak{}14 & A 组接口采纳 D-\allowbreak{}01～D-\allowbreak{}06、暂缓 D-\allowbreak{}07，35 条推荐进入设计 & \texttt{LOG-\allowbreak{}20261114-\allowbreak{}002}、接口说明书 v1.3 \arraybackslash \\
+\hline
+\centering 2026-\allowbreak{}11-\allowbreak{}14 & B 组 UI 页面文档补齐、接口对接答复与基线对齐 & \texttt{LOG-\allowbreak{}20261114-\allowbreak{}001/\allowbreak{}\allowbreak{}002}、\texttt{LOG-\allowbreak{}20261116-\allowbreak{}001} \arraybackslash \\
+\hline
+\centering 2026-\allowbreak{}11-\allowbreak{}15 & A 组其他构件设计说明书 v0.1 完成（爬虫调度、增量更新、检索排序、统计）\allowbreak{} & \texttt{LOG-\allowbreak{}20261115-\allowbreak{}001}、\texttt{TASK-\allowbreak{}component-\allowbreak{}a-\allowbreak{}001} \arraybackslash \\
+\hline
+\centering 2026-\allowbreak{}11-\allowbreak{}16 & B 组数据库设计交付（24 表、CodeArts E-\allowbreak{}R、三索引、DDL 验证）\allowbreak{} & \texttt{fd23e5e}、\texttt{TASK-\allowbreak{}component-\allowbreak{}b-\allowbreak{}001}、\texttt{DDL验证记录.md} \arraybackslash \\
+\hline
+\centering 2026-\allowbreak{}11-\allowbreak{}17 & 建立 A/\allowbreak{}B 差异对照 v1.0（46 项维度、15 个同路径重叠、8 个内容冲突）\allowbreak{} & 差异对照 v1.0 \arraybackslash \\
+\hline
+\centering 2026-\allowbreak{}11-\allowbreak{}17 & 补合接口共享分支 \texttt{b276cce} 后复算为 v1.1（22 个同路径、12 个冲突）\allowbreak{} & 差异对照 v1.1、\texttt{c38ea27} \arraybackslash \\
+\hline
+\centering 2026-\allowbreak{}11-\allowbreak{}17 & 在 \texttt{integration/\allowbreak{}\allowbreak{}component-\allowbreak{}design} 执行 \texttt{git merge -\allowbreak{}-\allowbreak{}no-\allowbreak{}ff}，19 个冲突逐路径处置，合并提交 \texttt{6dffbc5} & 合并记录、差异对照 v1.2 §11 \arraybackslash \\
+\hline
+\centering 2026-\allowbreak{}11-\allowbreak{}17 & 按提交作者统一 84 份文档署名，补齐 B 组账号对应，推送 \texttt{92957bf} & \texttt{92957bf}、\texttt{docs/\allowbreak{}\allowbreak{}10-\allowbreak{}过程记录/\allowbreak{}\allowbreak{}分组名单.md} v2.6 \arraybackslash \\
+\hline
+\end{longtable}
+
+\section*{5. 差异与取舍}
+\addcontentsline{toc}{section}{5. 差异与取舍}
+
+\subsection*{5.1 合并基线}
+\addcontentsline{toc}{subsection}{5.1 合并基线}
+
+\begin{itemize}
+\item 数据库：以 A 组 29 表为骨架；B 组的 \texttt{sys\_\allowbreak{}role}/\texttt{sys\_\allowbreak{}user\_\allowbreak{}role}、\texttt{out\_\allowbreak{}update\_\allowbreak{}record} 作为候选并入，B 的容量估算、迁移规则与逐表需求追溯作为补强材料保留在对照稿。
+\item UI：以 A 组说明书、视觉规范 v2.2、Vue 原型与截图为交付主体；B 组 10 份页面文档的字段级说明并入 \texttt{ui/\allowbreak{}pages/\allowbreak{}}，B 的“学者检索”“消歧工作台”“审计日志”独立文档保留。
+\item 接口：以 A 组说明书 v1.3 与 7 份 YAML 为主稿；B 组的错误码表、示例与 \texttt{GET /\allowbreak{}admin/\allowbreak{}collection/\allowbreak{}sources} 作为对照登记，暂不并入 YAML（终稿归属与材料上传接口仍待人工决定）。
+\item 其他构件：以 A 组 7 章结构为主，吸收 B 的熔断双条件（连续失败分片 $\geq$ 5 且失败率 $\geq$ 50\%、样本下限 10）与 1 小时重叠窗口；两参数标注“待回写 SPEC 后生效”。
+\item 过程材料：A/B 各自说明书、AI 记录、任务卡均保留；B 原稿归档到 \texttt{docs/\allowbreak{}10-\allowbreak{}过程记录/\allowbreak{}差异对照/\allowbreak{}group-\allowbreak{}b/\allowbreak{}}，不删除、不改写。
+\end{itemize}
+
+\subsection*{5.2 冲突处置}
+\addcontentsline{toc}{subsection}{5.2 冲突处置}
+
+合并共处理 19 个冲突路径，处置原则为“能同时保留则并流，不能则按提交边界择主稿”：
+
+表 4 主要冲突与处置
+
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.281919\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.462856\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.255225\tablecontentwidth}|}
+\hline
+\textbf{路径类别} & \textbf{处置} & \textbf{理由} \arraybackslash \\
+\hline
+\endfirsthead
+\multicolumn{3}{r}{\small（续表）}\\
+\hline
+\textbf{路径类别} & \textbf{处置} & \textbf{理由} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+前端 \texttt{App.vue}、路由、\texttt{SearchView.vue} & 取 A 原稿；B 的沉浸式顶栏未接线，合并会引入 \texttt{TS2339/\allowbreak{}\allowbreak{}TS6133} & 保持可编译与既有导航 \arraybackslash \\
+\hline
+\texttt{contracts/\allowbreak{}\allowbreak{}README.md} 与 OpenAPI & 以 A 的 YAML 为终稿，B 组 JSON 草案单列“对照” & 课程要求 YAML，且 A 已过静态检查 \arraybackslash \\
+\hline
+数据库说明书 md/\allowbreak{}tex/\allowbreak{}pdf & 取 A 主稿，B 版归档 & 表数量与约束口径不同，需单一说明书 \arraybackslash \\
+\hline
+其他构件说明书 & 取 A 主稿并吸收 B 两参数 & 结构完整且有 SPEC 支撑 \arraybackslash \\
+\hline
+AI 使用日志、效果评估 & 按“A 条目在前、B 条目在后”并流，保留 \texttt{LOG-\allowbreak{}…-\allowbreak{}B-\allowbreak{}…}、\texttt{PRM-\allowbreak{}ANALYSIS-\allowbreak{}050}、\texttt{PRM-\allowbreak{}REVIEW-\allowbreak{}003} & 保留两组真实使用痕迹 \arraybackslash \\
+\hline
+四份 SPEC & 取 A 的 D 项条款，保留 B 的“B组共同规则接续”来源段 & 避免覆盖已评审条款 \arraybackslash \\
+\hline
+\end{longtable}
+
+\subsection*{5.3 合并后验证}
+\addcontentsline{toc}{subsection}{5.3 合并后验证}
+
+\begin{itemize}
+\item \texttt{npm run check:\allowbreak{}docs}：444 个文本文件、65 份提示词、0 问题。
+\item \texttt{npm run typecheck}（\texttt{vue-\allowbreak{}tsc -\allowbreak{}-\allowbreak{}noEmit}）：0 错误；\texttt{npm run build} 通过。
+\item OpenAPI：7 份 YAML 静态解析通过（26 个操作），合并单文件 \texttt{contracts/\allowbreak{}openapi/\allowbreak{}scholaris.openapi.yaml} 经 \texttt{openapi-\allowbreak{}spec-\allowbreak{}validator} 校验通过。
+\item DDL：A 组 \texttt{schema.sql} 在 MySQL 8.0.45 实跑 29 表；反例见说明书 §6 与 \texttt{DDL验证记录.md} 的 B 组对照。
+\item 术语：表名、接口路径、页面名称以 A 主稿为单一来源，B 对照稿不改写术语。
+\end{itemize}
+
+\section*{6. 交叉复核与责任}
+\addcontentsline{toc}{section}{6. 交叉复核与责任}
+
+\begin{itemize}
+\item A 组非作者复核：张曹远臻（后端/契约视角）；B 组非作者复核：吴昌骏（整合与提交视角）。
+\item 复核对象为合并后的单一主稿、差异对照与合并记录；复核结论以文件版本行与合并记录为准，不补记未发生的会议或签字。
+\item 关键设计决策（表数量、物理外键、ENUM 实现、学者—机构基数、材料表与 JSON 取舍、ES 字段命名、接口终稿归属、原型工具认可）由团队成员决定；本记录只登记候选方案与影响，不代替拍板。
+\end{itemize}
+
+\section*{7. 证据索引}
+\addcontentsline{toc}{section}{7. 证据索引}
+
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-4\tabcolsep-3\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.160100\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.839900\tablecontentwidth}|}
+\hline
+\textbf{证据} & \textbf{路径} \arraybackslash \\
+\hline
+\endfirsthead
+\multicolumn{2}{r}{\small（续表）}\\
+\hline
+\textbf{证据} & \textbf{路径} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+差异对照 v1.2 & \texttt{docs/\allowbreak{}\allowbreak{}10-\allowbreak{}过程记录/\allowbreak{}\allowbreak{}差异对照/\allowbreak{}\allowbreak{}20261117-\allowbreak{}构件设计阶段-\allowbreak{}AB差异对照与合并建议.md} \arraybackslash \\
+\hline
+合并记录 & \texttt{docs/\allowbreak{}\allowbreak{}10-\allowbreak{}过程记录/\allowbreak{}\allowbreak{}合并记录/\allowbreak{}\allowbreak{}构件设计阶段-\allowbreak{}合并记录.md} \arraybackslash \\
+\hline
+B 组原稿归档 & \texttt{docs/\allowbreak{}\allowbreak{}10-\allowbreak{}过程记录/\allowbreak{}\allowbreak{}差异对照/\allowbreak{}\allowbreak{}group-\allowbreak{}b/\allowbreak{}\allowbreak{}} \arraybackslash \\
+\hline
+A/\allowbreak{}B 版本对照 & \texttt{docs/\allowbreak{}\allowbreak{}10-\allowbreak{}过程记录/\allowbreak{}\allowbreak{}版本对照/\allowbreak{}\allowbreak{}} \arraybackslash \\
+\hline
+AI 使用日志 & \texttt{docs/\allowbreak{}\allowbreak{}10-\allowbreak{}过程记录/\allowbreak{}\allowbreak{}AI使用日志.md} \arraybackslash \\
+\hline
+分支与提交 & \texttt{group-\allowbreak{}a/\allowbreak{}\allowbreak{}stage-\allowbreak{}component}（\texttt{25e1abb}）\allowbreak{}、补合接口 \texttt{c38ea27}、B 阶段 \texttt{1983db1}、合并 \texttt{6dffbc5}、署名整治 \texttt{92957bf} \arraybackslash \\
+\hline
+\end{longtable}
+
+\section*{8. 未完成事项与限制}
+\addcontentsline{toc}{section}{8. 未完成事项与限制}
+
+\begin{enumerate}
+\item 七项表结构/命名取舍未拍板，数据库主稿与 B 对照稿仍并存说明。
+\item 接口终稿归属、材料上传接口是否保留未定；B 独有采集源选择接口未并入合并 YAML。
+\item 视觉规范 v2.3 尚未完成 UI 评审，当前以 v2.2 为提交口径。
+\item 两参数（熔断双条件、1 小时重叠）未回写 \texttt{SPEC-\allowbreak{}COLL-\allowbreak{}002}、\texttt{SPEC-\allowbreak{}ETL-\allowbreak{}003}，标注“待生效”。
+\item 本阶段不包含 PPT 制作与 PDF 转 Word；Word 版说明书由人工转换后提交。
+\end{enumerate}
+
+\end{document}

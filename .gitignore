@@ -3,6 +3,10 @@
 .env.*
 !.env.example
 *.log
+# LaTeX 编译中间产物，不入库
+*.aux
+*.out
+*.toc
 .DS_Store
 Thumbs.db
 # 课程提交包等本地构建产物，不入库

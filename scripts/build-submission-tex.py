@@ -576,7 +576,7 @@ PREAMBLE = r"""% !TEX program = xelatex
 
 \vfill
 \begin{center}\zihao{4}
-二〇二六年十月
+@@COVER_MONTH@@
 \end{center}
 \end{center}
 \end{titlepage}
@@ -586,7 +586,7 @@ PREAMBLE = r"""% !TEX program = xelatex
 \addcontentsline{toc}{section}{项目组成员}
 \begin{table}[H]
 \centering
-\begin{tabularx}{\linewidth}{|>{\hsize=0.540541\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.476821\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=2.567568\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.405405\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\begin{tabularx}{\linewidth}{|p{2.6cm}|p{2.2cm}|X|p{2.3cm}|}
 \hline
 \textbf{学号} & \textbf{姓名} & \textbf{主要承担工作} & \textbf{作业占比} \\
 \hline
@@ -621,6 +621,27 @@ PREAMBLE = r"""% !TEX program = xelatex
 """
 
 
+def extract_member_rows(md_text):
+    """从 Markdown 的“项目组成员”表提取行；找不到时返回空列表，由调用方回退到内置表。"""
+    lines = md_text.splitlines()
+    rows = []
+    inside = False
+    for line in lines:
+        stripped = line.strip()
+        if re.match(r"^#{1,6}\s*项目组成员", stripped):
+            inside = True
+            continue
+        if inside and re.match(r"^#{1,6}\s", stripped):
+            break
+        if not inside or not stripped.startswith("|"):
+            continue
+        cells = [cell.strip() for cell in stripped.strip("|").split("|")]
+        if len(cells) != 4 or set(cells[0]) <= set("- ") or cells[0] == "学号":
+            continue
+        rows.append(tuple(cells))
+    return rows
+
+
 def extract_version_rows(md_text):
     """从 Markdown 的“版本变更历史”表提取行；找不到时返回空列表，由调用方回退到内置表。"""
     lines = md_text.splitlines()
@@ -652,6 +673,7 @@ def build_tex(md_path, doc_title, header_right, version, date, version_note,
     history = extract_version_rows(source_text)
     if not history:
         history = list(VERSION_HISTORY)
+    members = extract_member_rows(source_text) or list(MEMBERS)
     if version is None:
         if not history:
             raise SystemExit("Markdown 缺少版本变更历史表，请用 --version 指定")
@@ -661,6 +683,8 @@ def build_tex(md_path, doc_title, header_right, version, date, version_note,
     if date is None:
         date = history[-1][1]
     year, month, day = date.split("-")
+    month_cn = "十一" if month == "11" else "十二" if month == "12" else "一二三四五六七八九十"[int(month) - 1]
+    year_cn = "".join("〇一二三四五六七八九"[int(ch)] for ch in year)
     fields = [
         ("@@HEADER_RIGHT@@", header_right),
         ("@@SOURCE@@", os.path.relpath(md_path, REPO).replace("\\", "/")),
@@ -670,7 +694,8 @@ def build_tex(md_path, doc_title, header_right, version, date, version_note,
         ("@@TEACHER@@", TEACHER),
         ("@@DATE@@", "%s 年 %s 月 %s 日" % (year, month, day)),
         ("@@VERSION@@", version),
-        ("@@MEMBER_ROWS@@", "\n".join("%s & %s & %s & %s \\\\\n\\hline" % row for row in MEMBERS)),
+        ("@@COVER_MONTH@@", "%s年%s月" % (year_cn, month_cn)),
+        ("@@MEMBER_ROWS@@", "\n".join("%s & %s & %s & %s \\\\\n\\hline" % row for row in members)),
         ("@@VERSION_ROWS@@", "\n".join("%s & %s & %s & %s \\\\\n\\hline" % row for row in history)),
     ]
     preamble = PREAMBLE
