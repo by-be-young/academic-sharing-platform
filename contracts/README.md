@@ -36,8 +36,23 @@
 
 ## 草案静态检查
 
-在仓库根执行`python scripts/check-api-drafts.py`，需要PyYAML与jsonschema。检查本地引用、operationId、路径参数、Schema、已有示例及默认值；**不等同完整OpenAPI 3.1验证或真实接口测试**。本轮未生成聚合文件、客户端或服务端桩；正式发布前补齐全量验证与生成验证。
+在仓库根执行`python scripts/check-api-drafts.py`，需要PyYAML与jsonschema。检查本地引用、operationId、路径参数、Schema、已有示例及默认值；**不等同完整OpenAPI 3.1验证或真实接口测试**。2026-11-17 已补单文件聚合与 `openapi-spec-validator` 结构校验（见下节）；客户端或服务端桩仍未生成，正式发布前补齐生成验证。
 另执行`python scripts/check-api-decisions.py`检查已采纳规则的60项Schema/必填头正反边界；该检查同样不代替业务运行验收。
+
+## 2026-11-17 合并与校验
+
+构件设计阶段合并后，新增单文件聚合 [scholaris.openapi.yaml](./openapi/scholaris.openapi.yaml)，由 6 份业务 YAML 与 `common.openapi.yaml` 内联 `$ref` 生成：25 个 path、26 个操作（24 个业务操作＋2 个 `ping`）、36 个 Schema、12 个响应。生成脚本不写入仓库，聚合文件可重复生成；提交包副本为 `docs/05-构件设计/提交材料/07-OpenAPI文档.yaml`。
+
+校验结果：
+
+| 检查 | 命令/工具 | 结果 |
+| --- | --- | --- |
+| 单文件 YAML 解析 | PyYAML | 25 path/26 操作，通过 |
+| OpenAPI 3.1 结构校验 | `openapi-spec-validator` | 通过（`validate()` 无错误） |
+| 分域文件解析 | 7 份 YAML | 26 个操作，通过 |
+| 路径与说明书一致 | 人工对照接口说明书 §4 | 一致；B 独有 `GET /admin/collection/sources` 未并入，待接口负责人决定 |
+
+限制：校验只证明文档结构合法与引用可解析，不代表鉴权、业务联调、性能或真实接口测试已完成；`bundle.openapi.yaml` 聚合文件仍未建立。
 
 ## 2026-11-14 修订记录
 
