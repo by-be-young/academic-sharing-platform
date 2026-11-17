@@ -2,16 +2,16 @@
 id: PRM-ANALYSIS-052
 category: analysis
 purpose: 对照 A/B 两组构件设计阶段同类成果，按课程要求登记差异并给出分维度合并建议
-version: 1.0.0
+version: 1.1.0
 model: 豆包（Doubao）桌面 Agent；精确部署版本未提供
-owner: TODO:待指派
+owner: 吴昌骏
 created: 2026-11-17
 lastEvaluated: 2026-11-17
 effectScore: 3 / 5（Agent 评估：差异有文件与统计证据支撑，但表结构、字段命名等取舍仍需人工裁决）
 inputs: [docs/00-课程要求/03-分组汇报研讨要求/05-构件设计成果分组汇报研讨要求.md, docs/00-课程要求/01-任务书/任务书全文.md, docs/01-项目框架与架构设计.md, specs/README.md, docs/05-构件设计/, docs/10-过程记录/差异对照/20261112-架构设计-差异对照表.md]
 outputs: [docs/10-过程记录/差异对照/20261117-构件设计阶段-AB差异对照与合并建议.md]
 relatedSpec: specs/collector/SPEC-COLL-001, specs/collector/SPEC-COLL-002, specs/etl/SPEC-ETL-001, specs/etl/SPEC-ETL-002, specs/etl/SPEC-ETL-003, specs/portal/SPEC-PORT-001, specs/search/SPEC-SRCH-001, specs/search/SPEC-SRCH-002, specs/stats/SPEC-STAT-001
-notes: 已知失效模式：把篇幅当作质量、用“两组一致”代替正确性复核、替团队决定表结构、把未跑通的验证写成已通过。规避：逐项给文件证据、相同结论回引 SPEC、取舍项标 TODO、未执行项显式声明。
+notes: v1.1.0 补充：接口设计分支合入 A 阶段分支后复算规模与冲突，接口对照改为两套草案并列。已知失效模式：把篇幅当作质量、用“两组一致”代替正确性复核、替团队决定表结构、把未跑通的验证写成已通过。规避：逐项给文件证据、相同结论回引 SPEC、取舍项标 TODO、未执行项显式声明。
 taskId: TASK-component-ab-compare-001
 group: A/B 综合
 stage: component-design
@@ -20,7 +20,7 @@ baseline: c0648d3
 
 # 构件设计阶段 A/B 差异对照与合并建议
 
-> **版本** v1.0.0　|　**日期** 2026-11-17　|　**负责人** TODO:待指派　|　**评审状态** 待评审
+> **版本** v1.1.0　|　**日期** 2026-11-17　|　**负责人** 吴昌骏　|　**评审状态** 待评审
 > **上游依据**：构件设计成果提交要求（作业 5）二～四、附录 A/C；任务书 二·（五）；已评审 SPEC 与 SRS
 > **下游文档**：组内过程记录、阶段合并记录、提交材料清单
 
