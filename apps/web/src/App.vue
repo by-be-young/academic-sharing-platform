@@ -4,6 +4,7 @@ import { RouterView } from 'vue-router'
 import AppFooter from '@/components/AppFooter.vue'
 import AppHeader from '@/components/AppHeader.vue'
 import ScrollProgress from '@/components/ScrollProgress.vue'
+import PreviewBoundary from '@/components/PreviewBoundary.vue'
 </script>
 
 <template>
@@ -14,8 +15,8 @@ import ScrollProgress from '@/components/ScrollProgress.vue'
 
     <AppHeader />
 
-    <main>
-        <RouterView />
+    <main id="main-content" tabindex="-1">
+        <PreviewBoundary><RouterView /></PreviewBoundary>
     </main>
 
     <AppFooter />
