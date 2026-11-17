@@ -6,6 +6,7 @@
 
 | 任务 | 类型 | 责任与状态入口 |
 | --- | --- | --- |
+| [TASK-api-001 核心接口设计草案](./TASK-api-001-核心接口设计草案.md) | 非分组接口首稿，独立分支codex/interface-design-latest（最新develop基线） | Markdown、24业务HTTP操作与共享模型、扩展与事件目录；用户授权提交推送；技术评审TODO:待人工评审，未实施 |
 | [TASK-architecture-006 双组架构阶段合并建议](./TASK-architecture-006-双组架构阶段合并建议.md) | 当前双组建议；张曹远臻编制、授权与复核，所有版本已复核 | A `28d5fbe`、B `3478e9b` 已按用户授权对照，新建 A+B 建议 Markdown/LaTeX/PDF、原字节归档 B 组图源、同步记录；只发布 A 原分支，不实际合并 |
 | [TASK-architecture-005 A组架构阶段合并建议](./TASK-architecture-005-A组架构阶段合并建议.md) | 历史 A 组阶段建议；张曹远臻编制、授权与复核，所有版本已复核 | 保留 `c7785c9` 输入、旧 A 组建议和原次验证发布记录；当前双组建议见 TASK-architecture-006 |
 | [TASK-architecture-003 A组部署拓扑详细说明](./TASK-architecture-003-A组部署拓扑详细说明.md) | A组部署设计说明；林绍宁编制 | 最新课程要求、19节点、21连线及建模清单；用户审阅通过，授权个人分支发布 |

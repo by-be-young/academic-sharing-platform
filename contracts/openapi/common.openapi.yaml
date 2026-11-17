@@ -1,0 +1,482 @@
+openapi: 3.1.0
+info:
+  title: SCHOLARIS API共享模型（设计草案）
+  version: 0.2.0-draft
+  description: 2026-11-14本会话用户采用D-01～D-06、暂缓D-07；接口负责人确认、整稿及非作者复核TODO:待进行；未实现、未发布。 业务依据见接口说明书与相关SPEC；本版本只同步已采纳的具体条目，不补全D-07。
+paths: {}
+components:
+  schemas:
+    Id:
+      type: string
+      description: 服务端生成的不透明1～64位ASCII字符串；允许字母、数字、下划线、短横线，客户端不解析结构。
+      minLength: 1
+      maxLength: 64
+      pattern: ^[A-Za-z0-9_-]+(?![\s\S])
+    OutputType:
+      type: string
+      description: 四类成果的候选传输枚举。
+      enum:
+      - paper
+      - patent
+      - project
+      - award
+    RelatedDate:
+      description: 保留来源实际日期精度；未知值必须为null，不编造月日。
+      oneOf:
+      - type: object
+        required:
+        - value
+        - precision
+        properties:
+          value:
+            type: string
+            pattern: ^\d{4}$
+          precision:
+            type: string
+            const: year
+      - type: object
+        required:
+        - value
+        - precision
+        properties:
+          value:
+            type: string
+            pattern: ^\d{4}-(0[1-9]|1[0-2])$
+          precision:
+            type: string
+            const: month
+      - type: object
+        required:
+        - value
+        - precision
+        properties:
+          value:
+            type: string
+            format: date
+          precision:
+            type: string
+            const: day
+      - type: object
+        required:
+        - value
+        - precision
+        properties:
+          value:
+            type: 'null'
+          precision:
+            type: string
+            const: unknown
+    Error:
+      type: object
+      properties:
+        code:
+          type: integer
+          description: 业务码与HTTP映射见components/responses和契约目录；失败不使用HTTP 200。
+        message:
+          type: string
+        details:
+          type: array
+          items:
+            type: object
+            properties:
+              field:
+                type: string
+                minLength: 1
+              reason:
+                type: string
+            required:
+            - field
+            - reason
+          description: 字段错误数组，field采用契约字段名；非字段错误用$request，无细分错误返回[]；reason仅含可公开原因。
+        traceId:
+          type: string
+      required:
+      - code
+      - message
+      - details
+      - traceId
+    ScholarCard:
+      type: object
+      properties:
+        id: &id001
+          $ref: ./common.openapi.yaml#/components/schemas/Id
+        name:
+          type: string
+        institutionNames:
+          type: array
+          items:
+            type: string
+        claimState:
+          type: string
+          enum:
+          - unclaimed
+          - claimed
+      required:
+      - id
+      - name
+      - institutionNames
+      - claimState
+    OutputSummary:
+      type: object
+      properties:
+        id: *id001
+        type:
+          $ref: ./common.openapi.yaml#/components/schemas/OutputType
+        title:
+          type: string
+        authors:
+          type: array
+          items:
+            $ref: ./common.openapi.yaml#/components/schemas/ScholarCard
+        relatedDate:
+          $ref: ./common.openapi.yaml#/components/schemas/RelatedDate
+        citationCount:
+          anyOf:
+          - type: integer
+            minimum: 0
+          - type: 'null'
+      required:
+      - id
+      - type
+      - title
+      - authors
+      - relatedDate
+      - citationCount
+    Scope:
+      type: object
+      properties:
+        yearFrom:
+          anyOf:
+          - type: integer
+          - type: 'null'
+        yearTo:
+          anyOf:
+          - type: integer
+          - type: 'null'
+        field:
+          anyOf:
+          - type: string
+          - type: 'null'
+        institutionId:
+          anyOf:
+          - *id001
+          - type: 'null'
+      required:
+      - yearFrom
+      - yearTo
+      - field
+      - institutionId
+    SnapshotMeta:
+      type: object
+      properties:
+        snapshotId: *id001
+        metricVersion:
+          type: string
+        dataAsOf: &id002
+          type: string
+          description: UTC ISO-8601时间，例如2026-11-12T02:00:00Z。
+          format: date-time
+        generatedAt: *id002
+        scope:
+          $ref: ./common.openapi.yaml#/components/schemas/Scope
+        isMock:
+          type: boolean
+          description: 隔离模拟样本必须标识，不得进入正式统计。
+      required:
+      - snapshotId
+      - metricVersion
+      - dataAsOf
+      - generatedAt
+      - scope
+      - isMock
+  responses:
+    Error400:
+      description: 参数错误
+      content:
+        application/json:
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/Error'
+            - properties:
+                code:
+                  enum:
+                  - 40001
+          example:
+            code: 40001
+            message: 参数或请求条件不满足约定
+            details: []
+            traceId: trace-example-error
+      headers:
+        X-Trace-Id:
+          schema:
+            type: string
+    Error401:
+      description: 未认证或凭据无效
+      content:
+        application/json:
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/Error'
+            - properties:
+                code:
+                  enum:
+                  - 40101
+          example:
+            code: 40101
+            message: 未认证或凭据无效
+            details: []
+            traceId: trace-example-error
+      headers:
+        X-Trace-Id:
+          schema:
+            type: string
+        WWW-Authenticate:
+          schema:
+            type: string
+          description: Bearer认证质询。
+    Error403:
+      description: 无逻辑权限、对象越权或自审
+      content:
+        application/json:
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/Error'
+            - properties:
+                code:
+                  enum:
+                  - 40301
+          example:
+            code: 40301
+            message: 无对应逻辑或对象权限
+            details: []
+            traceId: trace-example-error
+      headers:
+        X-Trace-Id:
+          schema:
+            type: string
+    Error404:
+      description: 40401通用资源不存在；采集创建中仍具体表示数据源注册条目不存在。
+      content:
+        application/json:
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/Error'
+            - properties:
+                code:
+                  enum:
+                  - 40401
+          example:
+            code: 40401
+            message: 目标资源不存在
+            details: []
+            traceId: trace-example-error
+      headers:
+        X-Trace-Id:
+          schema:
+            type: string
+    Error409:
+      description: 40901通用/版本冲突；40902幂等载荷不同；40903审核已处理；40904非法迁移；40905已有其他有效门户资格；40906相同请求处理中。
+      content:
+        application/json:
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/Error'
+            - properties:
+                code:
+                  enum:
+                  - 40901
+                  - 40902
+                  - 40903
+                  - 40904
+                  - 40905
+                  - 40906
+          example:
+            code: 40901
+            message: 资源版本或通用业务冲突
+            details: []
+            traceId: trace-example-error
+      headers:
+        X-Trace-Id:
+          schema:
+            type: string
+        Retry-After:
+          description: 40906相同请求处理中时必给建议重试秒数；其他冲突无此要求。
+          schema:
+            type: string
+            pattern: ^[0-9]+$
+    Error413:
+      description: 材料单件或总量超限
+      content:
+        application/json:
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/Error'
+            - properties:
+                code:
+                  enum:
+                  - 41301
+          example:
+            code: 41301
+            message: 材料单件或关联总量超限
+            details: []
+            traceId: trace-example-error
+      headers:
+        X-Trace-Id:
+          schema:
+            type: string
+    Error415:
+      description: 不支持的材料媒体类型
+      content:
+        application/json:
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/Error'
+            - properties:
+                code:
+                  enum:
+                  - 41501
+          example:
+            code: 41501
+            message: 实际媒体类型不支持
+            details: []
+            traceId: trace-example-error
+      headers:
+        X-Trace-Id:
+          schema:
+            type: string
+    Error422:
+      description: 业务校验未通过；认领材料缺失走pending_conditions
+      content:
+        application/json:
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/Error'
+            - properties:
+                code:
+                  enum:
+                  - 42201
+          example:
+            code: 42201
+            message: 业务条件不满足或图规模超限
+            details: []
+            traceId: trace-example-error
+      headers:
+        X-Trace-Id:
+          schema:
+            type: string
+    Error429:
+      description: 请求被限流
+      content:
+        application/json:
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/Error'
+            - properties:
+                code:
+                  enum:
+                  - 42901
+          example:
+            code: 42901
+            message: 请求被限流
+            details: []
+            traceId: trace-example-error
+      headers:
+        X-Trace-Id:
+          schema:
+            type: string
+        Retry-After:
+          description: 服务可给出建议重试间隔（秒）。
+          schema:
+            type: string
+            pattern: ^[0-9]+$
+    Error500:
+      description: 服务内部失败
+      content:
+        application/json:
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/Error'
+            - properties:
+                code:
+                  enum:
+                  - 50001
+          example:
+            code: 50001
+            message: 服务内部失败
+            details: []
+            traceId: trace-example-error
+      headers:
+        X-Trace-Id:
+          schema:
+            type: string
+    Error502:
+      description: 上游数据源不可达
+      content:
+        application/json:
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/Error'
+            - properties:
+                code:
+                  enum:
+                  - 50201
+          example:
+            code: 50201
+            message: 数据源不可达
+            details: []
+            traceId: trace-example-error
+      headers:
+        X-Trace-Id:
+          schema:
+            type: string
+    Error503:
+      description: 检索、存储或消息依赖不可用
+      content:
+        application/json:
+          schema:
+            allOf:
+            - $ref: '#/components/schemas/Error'
+            - properties:
+                code:
+                  enum:
+                  - 50301
+          example:
+            code: 50301
+            message: 依赖不可用
+            details: []
+            traceId: trace-example-error
+      headers:
+        X-Trace-Id:
+          schema:
+            type: string
+        Retry-After:
+          description: 服务可给出建议重试间隔（秒）。
+          schema:
+            type: string
+            pattern: ^[0-9]+$
+x-review-status: 2026-11-14本会话用户采用D-01～D-06、暂缓D-07；接口负责人确认、整稿及非作者复核TODO:待进行；未实现、未发布。
+x-auth-policy:
+  decision: D-01
+  permissions:
+    collection:manage: 采集管理
+    claim:review: 认领审核
+    data:govern: 数据治理
+    permission:configure: 权限配置
+  accessTokenSeconds: 900
+  refreshIdleSeconds: 604800
+  refreshAbsoluteSeconds: 2592000
+  description: 访问令牌仅页面内存；刷新令牌同站HttpOnly/Secure Cookie、轮换和重用检测；刷新/退出校验Origin及CSRF。退出/撤权立即使受保护操作失效，不能等待JWT到期。网关移除外部身份头，服务仅接收可验证网关身份。门户维护另检查本人有效资格；完整凭据/密钥/操作矩阵/可信上下文格式属暂缓D-07。
+x-idempotency-policy:
+  decision: D-03
+  completedRetentionSeconds: 86400
+  description:
+    按用户主体+业务操作+键持久化唯一约束；摘要覆盖规范化请求全部业务字段、附件引用及空值。受理记录与业务同事务；校验/鉴权失败不占键，未提交5xx/503允许原键重试。完成后24小时内同载荷重放首次HTTP状态/响应；不同载荷40902；处理中40906并携Retry-After。处理中记录不按完成TTL清理；到期仍遵守业务唯一性。异步当前状态另查询。审核/任务动作体version条件更新，冲突重新读取，不自动覆盖；未使用If-Match。
+x-pagination-policy:
+  decision: D-02
+  defaultSize: 20
+  maxSize: 100
+  maxPageWindow: 10000
+  pitKeepAliveSeconds: 120
+  cursorMaxAgeSeconds: 900
+  description:
+    普通列表页码>=1、默认20、上限100超限截断并返回生效size；非法page/size返回400。成果深分页采用PIT+search_after，page与cursor互斥；有效page*size<=10000。游标服务端校验并绑定查询/排序/可见范围/快照；过滤排序改变须重查；PIT每次保活2分钟，应用游标从首次查询起最长15分钟。无效/到期/权限变化/旧索引移除400并给可区分原因要求重查；索引切换不静默迁移旧游标，旧索引清理兼容活动PIT。榜单另按固定快照。
