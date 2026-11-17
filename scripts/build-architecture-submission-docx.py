@@ -46,11 +46,11 @@ MEMBERS = [
 
 DOCUMENTS = [
     ("01", DIRECTORY / "架构调研报告.md", "软件架构调研分析报告", "软件架构调研分析报告",
-     "原始编制：张曹远臻（A 组）；综合整合：吕海齐；审核：吴昌骏"),
+     "编制：张曹远臻；修改：吕海齐；审核：吴昌骏"),
     ("02", DIRECTORY / "系统架构设计说明书.md", "系统架构设计说明书", "系统架构设计说明书",
-     "原始编制：张曹远臻（A 组）；综合修订：吕海齐；审核：吴昌骏"),
+     "编制：张曹远臻；修改：吕海齐；审核：吴昌骏"),
     ("05", DIRECTORY / "架构决策记录ADR.md", "架构决策记录（ADR）", "架构决策记录ADR",
-     "原始编制：林绍宁（A 组）；综合整合：吕海齐；审核：吴昌骏"),
+     "编制：林绍宁；修改：吕海齐；审核：吴昌骏"),
     ("07", SUBMISSION / "07-组内过程记录.md", "组内过程记录", "组内过程记录",
      "编制：吕海齐；审核：吴昌骏"),
     ("08", SUBMISSION / "08-修改说明与版本记录表.md", "修改说明与版本记录表", "修改说明与版本记录表",
@@ -220,7 +220,8 @@ def style_table(table, header_rows: int = 1) -> None:
             tr_pr.append(repeat)
 
 
-def cover_page(document: Document, title: str, attribution: str) -> None:
+def cover_page(document: Document, title: str, attribution: str,
+               version: str, submission_date: str) -> None:
     def centred(text: str, size: float, bold: bool = False, before: float = 0,
                 font: str = HEADING_FONT) -> None:
         paragraph = document.add_paragraph()
@@ -238,11 +239,15 @@ def cover_page(document: Document, title: str, attribution: str) -> None:
     centred(PROJECT, 14, False, 40)
     centred(title, 26, True, 30)
     centred("架构设计阶段", 18, False, 12)
-    centred("小组编号：第 17 组", 12, False, 60)
+    centred(f"课程名称：{COURSE}", 12, False, 40)
+    centred("小组编号：第 17 组", 12, False, 6)
     centred("小组名称：点击输入文字", 12, False, 6)
     centred(f"团队名称：{TEAM}", 12, False, 6)
-    centred(attribution, 12, False, 10)
-    centred("2026 年 11 月", 14, False, 10)
+    centred("指导教师：谭火彬", 12, False, 6)
+    centred(f"提交日期：{submission_date}", 12, False, 6)
+    centred(f"版本：{version}", 12, False, 6)
+    centred(attribution, 12, False, 18)
+    centred("二〇二六年十一月", 14, False, 12)
     document.add_page_break()
 
     heading = document.add_paragraph("项目组成员", style="Heading 1")
@@ -379,12 +384,36 @@ def add_paragraph(document: Document, text: str, *, indent: bool = True,
             run.font.color.rgb = colour
 
 
+def version_meta(source: Path) -> tuple[str, str]:
+    """读取 Markdown 版本变更历史最后一行，供封面版本与提交日期使用。"""
+    lines = source.read_text(encoding="utf-8-sig").splitlines()
+    start = next((i for i, line in enumerate(lines)
+                  if line.strip().startswith("| 版本 |") and "提交日期" in line), None)
+    if start is None:
+        return "v1.0", "2026 年 11 月"
+    rows = []
+    for line in lines[start + 2:]:
+        if not line.strip().startswith("|"):
+            break
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        if len(cells) >= 2 and re.match(r"v\d+\.\d+", cells[0]):
+            rows.append(cells)
+    if not rows:
+        return "v1.0", "2026 年 11 月"
+    version, date = rows[-1][0], rows[-1][1]
+    if re.match(r"\d{4}-\d{2}-\d{2}", date):
+        parts = date.split("-")
+        date = f"{parts[0]} 年 {parts[1]} 月 {parts[2]} 日"
+    return version, date
+
+
 def convert(source: Path, output: Path, title: str, attribution: str) -> int:
+    version, submission_date = version_meta(source)
     lines = source.read_text(encoding="utf-8-sig").splitlines()
     document = Document()
     setup_styles(document)
     add_page_number_footer(document)
-    cover_page(document, title, attribution)
+    cover_page(document, title, attribution, version, submission_date)
 
     index = 0
     counted = {"tables": 0, "images": 0, "headings": 0}
@@ -392,6 +421,14 @@ def convert(source: Path, output: Path, title: str, attribution: str) -> int:
     while index < len(lines):
         line = lines[index]
         stripped = line.strip()
+
+        if skip_member_level is not None:
+            heading = re.match(r"^(#{1,4})\s+", stripped)
+            if heading and len(heading.group(1)) <= skip_member_level:
+                skip_member_level = None
+            else:
+                index += 1
+                continue
 
         if stripped.startswith("```"):
             fence: list[str] = []

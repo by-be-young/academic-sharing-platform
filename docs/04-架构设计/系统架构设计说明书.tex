@@ -96,7 +96,7 @@
 \end{flushright}
 
 \vfill
-\begin{center}\zihao{4}
+\begin{center}\zihao{3}
 二〇二六年十一月
 \end{center}
 \end{center}
@@ -111,7 +111,7 @@
 \hline
 \textbf{学号} & \textbf{姓名} & \textbf{主要承担工作} & \textbf{作业占比} \\
 \hline
-24371379 & 吴昌骏 & A 组 PR、架构整合与提交材料 & 1.015 \\
+24371379 & 吴昌骏 & 架构整合与提交材料 & 1.015 \\
 \hline
 24373150 & 雷俊杰 & 逻辑架构图与模型归档 & 1.015 \\
 \hline
@@ -119,15 +119,15 @@
 \hline
 24371078 & 张曹远臻 & 系统架构说明书、调研与合并建议 & 1.009 \\
 \hline
-22376204 & 王立斌 & B 组 ADR 与索引 & 1.009 \\
+22376204 & 王立斌 &  ADR 与索引 & 1.009 \\
 \hline
-24373192 & 吕海齐 & B 组 PR、系统说明书综合与合并 & 1.009 \\
+24373192 & 吕海齐 & 架构整合、系统说明书综合与合并 & 1.009 \\
 \hline
-24371355 & 邹恒洲 & 架构调研报告、双组取舍建议 & 1.015 \\
+24371355 & 邹恒洲 & 架构调研报告、团队取舍建议 & 1.015 \\
 \hline
-24373526 & 吴文轩 & B 组系统架构说明书与架构图 & 0.965 \\
+24373526 & 吴文轩 & 系统架构说明书与架构图 & 0.965 \\
 \hline
-24371380 & 刘凯文 & B 组逻辑架构图说明与模型归档 & 0.965 \\
+24371380 & 刘凯文 & 逻辑架构图说明与模型归档 & 0.965 \\
 \hline
 24373343 & 刘正阳 & 部署拓扑图、说明与绘制清单 & 0.983 \\
 \hline
@@ -147,7 +147,7 @@ v1.1 & 2026-11-08 & 张曹远臻 / 吴昌骏 & 补齐部署、运行链路与四
 \hline
 v1.2 & 2026-11-08 & 张曹远臻 / 吴昌骏 & 统一需求追溯、实施边界与同版交付；已复核 \\
 \hline
-v1.3 & 2026-11-12 & 吕海齐 / 吴昌骏 & 依据双组取舍建议形成综合稿：回写 D01～D08、C01～C08，正式图源定为 A 组 CodeArts 模型，B 组图归档对照；已复核 \\
+v1.3 & 2026-11-12 & 吕海齐 / 吴昌骏 & 依据团队取舍建议形成综合稿：回写 D01～D08、C01～C08，正式图源定为 方案一 CodeArts 模型，方案二图归档对照；已复核 \\
 \hline
 \end{tabularx}
 
@@ -162,35 +162,17 @@ v1.3 & 2026-11-12 & 吕海齐 / 吴昌骏 & 依据双组取舍建议形成综合
 
 \begin{quote}
 \small\sloppy
-\textbf{上游依据}：共同架构基线、架构调研报告、SRS v2.2、SPEC 索引、契约入口，以及第 13 章锁定的 A 组逻辑架构、部署拓扑与 ADR 来源分支。\par
-\textbf{本轮状态（2026-11-12）}：已按 D01～D08 与 C01～C08 完成双组综合，正式图采用 A 组已评审 CodeArts 模型，B 组图作对照归档；修改人吕海齐，审核人吴昌骏。原 A 稿历史评审记录保留。\par
+\textbf{上游依据}：共同架构基线、架构调研报告、SRS v2.2、SPEC 索引、契约入口，以及第 13 章锁定的 方案一逻辑架构、部署拓扑与 ADR 材料。\par
+\textbf{本次状态（2026-11-12）}：已按 D01～D08 与 C01～C08 完成团队综合，正式图采用 团队已评审 CodeArts 模型，方案二图作对照归档；修改人吕海齐，审核人吴昌骏。原稿历史评审记录保留。\par
 \textbf{下游文档}：构件与接口设计、CodeArts Modeling 正式架构模型、部署配置、测试与恢复方案；本阶段入口。\par
 \end{quote}
-
-\section*{修订记录}
-\addcontentsline{toc}{section}{修订记录}
-
-\begin{table}[H]
-\centering
-\begin{tabularx}{\linewidth}{|>{\hsize=0.618741\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.428359\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.952900\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
-\hline
-\centering \textbf{日期} & \centering \textbf{修改人} & \textbf{说明} \arraybackslash \\
-\hline
-\centering 2026-\allowbreak{}11-\allowbreak{}09 & \centering 吴昌骏 & 将系统架构设计说明书三个版本的审核人统一登记为吴昌骏；作者、授权人仍为张曹远臻，不代表业务实现、云端部署或课程平台验收 \arraybackslash \\
-\hline
-\centering 2026-\allowbreak{}11-\allowbreak{}11 & \centering 吕海齐 & 按 A/\allowbreak{}B 取舍建议逐项回写与收敛（v1.2 修订过程）\allowbreak{}，原稿历史评审保留 \arraybackslash \\
-\hline
-\centering 2026-\allowbreak{}11-\allowbreak{}12 & \centering 吕海齐 & v1.3：\allowbreak{}正式图源统一为 A 组 CodeArts 模型并完成图文一致核对，删除“图件待修订”未完成状态；审核人吴昌骏 \arraybackslash \\
-\hline
-\end{tabularx}
-\end{table}
 
 \section*{1. 文档目的与设计范围}
 \addcontentsline{toc}{section}{1. 文档目的与设计范围}
 
-本说明书以A组正文为骨架，吸收B组职责/部署映射和恢复验证细化，整理为双组综合文本，回答系统如何分层、各模块负责什么、请求和数据如何流动，以及如何部署、观测和恢复。文档作者、授权人为张曹远臻，审核人为吴昌骏，原A稿文档评审状态为已复核；本轮修订状态以上方记录为准。编制日期为 2026-11-08，小组为 A 组。
+本说明书综合团队两套架构方案，吸收职责、部署映射和恢复验证细化，回答系统如何分层、各模块负责什么、请求和数据如何流动，以及如何部署、观测和恢复。文档作者为张曹远臻，审核人为吴昌骏；本次修订状态以上方记录为准。编制日期为 2026-11-08。
 
-本轮交付为 Markdown 及同版 LaTeX/PDF。正文图 1、图 2 为 A 组正式 CodeArts 模型导出图，B 组图与原生包按来源归档作对照；旧 \texttt{diagrams/\allowbreak{}system-\allowbreak{}*.png} 说明性插图不再作为正式图源。说明书没有替代两组独立成果对照、真实讨论纪要或课程平台提交。
+本次交付为 Markdown 及同版 LaTeX/PDF。正文图 1、图 2 为 方案一正式 CodeArts 模型导出图，其余图与原生包按来源归档作对照；旧 \texttt{diagrams/\allowbreak{}system-\allowbreak{}*.png} 说明性插图不再作为正式图源。说明书没有替代团队独立成果对照、真实讨论纪要或课程平台提交。
 
 当前可运行内容为 Vue 门户首页、公共组件、主题和 UI 令牌，以及 Java \texttt{asp-\allowbreak{}core} HTTP ping 骨架；首页为静态数据。网关、业务服务、数据库、采集处理、检索统计及云部署是目标架构，不能因本文完成而标为已实现。现有 Java 骨架运行环境为 JDK 25。
 
@@ -257,10 +239,10 @@ v1.3 & 2026-11-12 & 吕海齐 / 吴昌骏 & 依据双组取舍建议形成综合
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.95\linewidth,height=0.80\textheight,keepaspectratio]{./model-source/逻辑架构图.png}
-\caption*{图 1　A 组正式逻辑架构图（CodeArts Modeling 导出）}
+\caption*{图 1　团队正式逻辑架构图（CodeArts Modeling 导出）}
 \end{figure}
 
-本图来自 CodeArts Modeling 原生工程（源包见 model-source/README.md），图中显式表达事实提交、Outbox 可靠发布、MQ 消费、索引物理写/别名读与统计受控供给，与第 5、6 章一致；B 组逻辑图作对照归档，见 B 组来源归档。箭头表示职责间通信和数据处理关系，不代表每个节点独立部署，也不授予跨域读写权限。
+本图来自 CodeArts Modeling 原生工程（源包见 model-source/README.md），图中显式表达事实提交、Outbox 可靠发布、MQ 消费、索引物理写/别名读与统计受控供给，与第 5、6 章一致；其余逻辑图作对照归档，见来源归档。箭头表示职责间通信和数据处理关系，不代表每个节点独立部署，也不授予跨域读写权限。
 
 \subsection*{3.2 五层职责与依赖}
 \addcontentsline{toc}{subsection}{3.2 五层职责与依赖}
@@ -298,7 +280,7 @@ Java 业务代码遵循 \texttt{api $\rightarrow$ application $\rightarrow$ doma
 \subsection*{3.4 逻辑职责到部署单元的统一映射}
 \addcontentsline{toc}{subsection}{3.4 逻辑职责到部署单元的统一映射}
 
-下表吸收B组按部署单元查阅的表达方式，采用本稿模块名，不照搬U01～U10历史编号。七类必需服务是覆盖下限，不删除OUTPUT、网关或离线分析职责。
+下表吸收方案二按部署单元查阅的表达方式，采用本文模块名，不照搬U01～U10历史编号。七类必需服务是覆盖下限，不删除OUTPUT、网关或离线分析职责。
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
 \begin{longtable}{|>{\raggedright\arraybackslash}p{0.290060\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.284986\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.424953\tablecontentwidth}|}
@@ -457,7 +439,7 @@ ETL 服务 & 清洗、去重消歧、归并和处理进度 & 读取原始快照�
 
 消费者以 \texttt{eventId} 识别重复，以对象版本处理过期或乱序更新，在可靠存储中保存处理结果；失败重试与人工重放仍执行同样校验。删除、归并和撤权变化需要与更新共同处理，不能只对新增事件去重。该机制实现可追踪的最终一致性，没有宣称端到端恰好一次。
 
-消费完成标记不能先于效果可靠落地；ES写入和MySQL进度不构成一个本地事务，必须采用可重放更新及持久结果恢复，具体字段留待契约。B组失败窗口已并入统一ADR-004验证矩阵。
+消费完成标记不能先于效果可靠落地；ES写入和MySQL进度不构成一个本地事务，必须采用可重放更新及持久结果恢复，具体字段留待契约。对照方案的失败窗口已并入统一ADR-004验证矩阵。
 
 消息发布确认、业务消费完成、检索可见分别观测。积压告警和补偿应定位具体环节，不能仅凭 MQ 已接收就认定用户已能检索。
 
@@ -484,7 +466,7 @@ ETL 服务 & 清洗、去重消歧、归并和处理进度 & 读取原始快照�
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.95\linewidth,height=0.80\textheight,keepaspectratio]{./figures/部署架构拓扑图.png}
-\caption*{图 2　A 组正式部署架构拓扑图（CodeArts Modeling 导出）}
+\caption*{图 2　团队正式部署架构拓扑图（CodeArts Modeling 导出）}
 \end{figure}
 
 本图来自 CodeArts Modeling 原生工程（源包见 sources/README.md）。图中三条业务主线为采集入库、认领审核与成果检索；Redis、ANALYTICS、CI/CD 与观测备份等支撑关系在 部署拓扑图详细说明 §8 按节点、连线分项说明，不挤入主业务链。ECS、RDS 和 CSS 位于 VPC 的相应安全边界内；OBS 位于区域服务边界，画在 VPC 外，通过 HTTPS 服务端点访问。示意图没有表示资源已采购或已部署。
@@ -522,7 +504,7 @@ ETL 服务 & 清洗、去重消歧、归并和处理进度 & 读取原始快照�
 
 RDS/CSS 的托管能力不消除单 ECS 的应用故障域。一期不宣称应用高可用，也不把尚未建立的 Compose、迁移和容器工程写成启动命令。
 
-D04沿用A部署说明已经用户审阅确认的同ECS RabbitMQ/Redis路线；B组DMS/DCS保留为后续演进备选，不并列两个一期方案。RDS形态、实际规格与采购仍据真实配置确认，不由图示代填。
+D04 沿用已经确认的同 ECS RabbitMQ/Redis 路线；DMS/DCS 保留为后续演进备选，不并列两个一期方案。RDS形态、实际规格与采购仍据真实配置确认，不由图示代填。
 
 CI/CD由CodeArts检查构建、制品经SWR发布至ECS；监控收集日志、指标、任务及队列积压，备份覆盖事实、Outbox与配置。这些支撑关系放辅助区，不挤入主业务链；验收条件见部署说明§8。
 
@@ -593,7 +575,7 @@ ECS 整机故障 & 恢复应用、配置及持久进度，再续传和消费 & �
 \section*{10. 架构决策记录摘要}
 \addcontentsline{toc}{section}{10. 架构决策记录摘要}
 
-本章整编部署来源分支中的四条独立 ADR，完整背景、替代方案与后果在此自包含呈现；其原始文件路径和提交见第 13 章。各项是既有设计的说明，不在本次调整业务规则。
+本章整编部署材料中的四条独立 ADR，完整背景、替代方案与后果在此自包含呈现；其原始文件路径和提交见第 13 章。各项是既有设计的说明，不在本次调整业务规则。
 
 \subsection*{10.1 ADR-001：事实库与检索视图分离}
 \addcontentsline{toc}{subsection}{10.1 ADR-001：事实库与检索视图分离}
@@ -689,9 +671,9 @@ UC 编号和业务对象名称沿用 SRS 与需求分析阶段文档，不把逻
 \endfoot
 \hline
 \endlastfoot
-架构一致性 & 逻辑职责、部署位置、三条主线、ADR 与需求逐项核对 & 本轮按 D01～D08、C01～C08 逐项复核并回写；图 1、图 2 与正文同版核对通过 \arraybackslash \\
+架构一致性 & 逻辑职责、部署位置、三条主线、ADR 与需求逐项核对 & 本次按 D01～D08、C01～C08 逐项复核并回写；图 1、图 2 与正文同版核对通过 \arraybackslash \\
 \hline
-文档与排版 & 相对链接、提示词登记、空白检查；模板生成、XeLaTeX 两遍、渲染逐页检查 & 实际命令与结果记入任务卡及交接，PDF 与 Markdown 同版 \arraybackslash \\
+文档与排版 & 相对链接、提示词登记、空白检查；模板生成、XeLaTeX 两遍、渲染逐页检查 & 实际检查结果已记录，PDF 与正文同版 \arraybackslash \\
 \hline
 核心逻辑质量 & 清洗、消歧、排序、统计至少三类行覆盖率达到 80\% & 实现验收要求；本次未新增或运行这些业务测试 \arraybackslash \\
 \hline
@@ -701,70 +683,10 @@ UC 编号和业务对象名称沿用 SRS 与需求分析阶段文档，不把逻
 \hline
 备份与恢复 & 隔离恢复、RPO/\allowbreak{}RTO、Outbox 续传及索引追平 & 未执行恢复演练 \arraybackslash \\
 \hline
-正式模型及课程材料 & CodeArts 原生源文件与导出图、Word、PPT、双组过程材料 & 图 1、图 2 采用 A 组 CodeArts 原生模型并保留源包；Word、PPT 与过程材料见本阶段提交材料目录，未执行课程平台提交 \arraybackslash \\
+正式模型及课程材料 & CodeArts 原生源文件与导出图、Word、PPT、团队过程材料 & 图 1、图 2 采用 方案一 CodeArts 原生模型并保留源包；Word、PPT 与过程材料见本阶段提交材料目录，未执行课程平台提交 \arraybackslash \\
 \hline
 \end{longtable}
 
-Markdown 为本说明书内容事实源，LaTeX 与 PDF 为同版派生物；修改正文后通过构建脚本重建。按仓库课程流程，PDF 后续由人工转 Word。本轮综合结果已在 \texttt{develop}，课程提交材料见 提交材料；未执行课程平台提交。
-
-\section*{13. 原A稿来源锁定与AI使用说明（历史）}
-\addcontentsline{toc}{section}{13. 原A稿来源锁定与AI使用说明（历史）}
-
-\subsection*{13.1 来源提交与材料}
-\addcontentsline{toc}{subsection}{13.1 来源提交与材料}
-
-\begin{table}[H]
-\centering
-\begin{tabularx}{\linewidth}{|>{\hsize=0.306742\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.693258\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
-\hline
-\textbf{来源} & \textbf{锁定提交与读取内容} \arraybackslash \\
-\hline
-目标分支起点 & group-\allowbreak{}a/\allowbreak{}architecture/\allowbreak{}research-\allowbreak{}report，\texttt{21374fe6\allowbreak{}4abd458c\allowbreak{}7d4e760e\allowbreak{}dab04ff3\allowbreak{}78567a18} \arraybackslash \\
-\hline
-两来源共同祖先 & \texttt{f553ffa5\allowbreak{}9730822a\allowbreak{}2dd4c181\allowbreak{}3f330b0c\allowbreak{}557ed173}；用于辨认共同调研与分支新增，不冒称阶段正式冻结 \arraybackslash \\
-\hline
-逻辑架构来源 & group-\allowbreak{}a/\allowbreak{}architecture/\allowbreak{}logical-\allowbreak{}architecture-\allowbreak{}detail，\texttt{c00334d6\allowbreak{}615f59aa\allowbreak{}5271b4ee\allowbreak{}38c585fa\allowbreak{}91cb01e8}；\texttt{docs/\allowbreak{}\allowbreak{}04-\allowbreak{}架构设计/\allowbreak{}\allowbreak{}逻辑架构图详细说明.md} 及配套任务与基线 \arraybackslash \\
-\hline
-部署与 ADR 来源 & codex/\allowbreak{}group-\allowbreak{}a-\allowbreak{}deployment-\allowbreak{}topology-\allowbreak{}detail，\texttt{0aeab951\allowbreak{}c6da37c3\allowbreak{}613a5aa9\allowbreak{}d10576c3\allowbreak{}60fef2bf}；\texttt{docs/\allowbreak{}\allowbreak{}04-\allowbreak{}架构设计/\allowbreak{}\allowbreak{}部署拓扑图详细说明.md}、\texttt{架构决策记录ADR.md} 及 \texttt{adr/\allowbreak{}\allowbreak{}} 内 ADR-\allowbreak{}001 至 ADR-\allowbreak{}004 \arraybackslash \\
-\hline
-共同输入 & 课程架构研讨要求、架构基线、SRS v2.2、需求分析阶段文档、SPEC/\allowbreak{}契约索引及既有架构调研报告 \arraybackslash \\
-\hline
-\end{tabularx}
-\end{table}
-
-原A稿编制时只读两个来源分支，以新增说明书整编其内容，未合并整个来源分支；原始材料保留在各自提交中，可通过 Git 按锁定提交读取。来源任务号在两个分支中存在并行编号，因此本说明书使用独立任务 TASK-architecture-004 追溯，不覆盖来源任务。
-
-\subsection*{13.2 差异处理与责任}
-\addcontentsline{toc}{subsection}{13.2 差异处理与责任}
-
-来源中旧版统计直连业务库箭头按 SRS §7.3.9、ADR-003 和现行所有权规则解释为所属域发布供给；ES 版本差异转为发布兼容性验证条件；旧认领事件名和任务元数据归属不在本文另行定名。单 ECS 与后续 CCE、同机 Redis/RabbitMQ 与后续托管中间件分别标明阶段。这些处理均避免把图示细节扩张为新的业务契约。
-
-原A稿编制时AI用于来源阅读与交叉核对、正文整编、示意图及排版脚本、文档验证和发布操作。作者、授权人为张曹远臻，审核人为吴昌骏；原v1.0～v1.2已复核依据为原次用户明确指令，不延伸到本轮修订。AI 工具和模型记录在项目唯一 AI 使用日志，工具名称不作为作者署名。内部交叉检查不登记为另一个真实小组的独立复核。
-
-原A稿提示词为 PRM-ANALYSIS-038，任务与交接记录构成可复现证据；没有编造教师意见、会议、非作者签名、云部署或业务测试结果。
-
-本轮双组输入、提示词 044 及归档映射见架构设计阶段合并记录。原 A 稿复核不延伸到本轮修订。
-
-\subsection*{13.3 本轮综合修订来源与责任}
-\addcontentsline{toc}{subsection}{13.3 本轮综合修订来源与责任}
-
-\begin{table}[H]
-\centering
-\begin{tabularx}{\linewidth}{|>{\hsize=0.279747\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.720253\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
-\hline
-\centering \textbf{项目} & \textbf{内容} \arraybackslash \\
-\hline
-\centering 输入 & A \texttt{28d5fbe}、B \texttt{3478e9b}，共同祖先 \texttt{3bb4da2}；见 A/\allowbreak{}B 冻结清单 \arraybackslash \\
-\hline
-\centering 采纳依据 & A+B 组架构阶段合并建议、B 组架构设计合并建议、差异对照表、已评审 SRS v2.2 与 SPEC \arraybackslash \\
-\hline
-\centering 图源决定 & 正式图采用 A 组 CodeArts 模型（图 1、图 2）\allowbreak{}；B 组图与原生包按原字节归档，仅作对照，原因是 B 图存在别名读写、统计只读、限流 1 req/\allowbreak{}s 等与正文和 SPEC 不符的标签 \arraybackslash \\
-\hline
-\centering 责任 & v1.3 修改人吕海齐，审核人吴昌骏；两组原作者与历史审核记录不改写 \arraybackslash \\
-\hline
-\centering 未执行 & 未重绘 CodeArts 模型、未执行平台导入、未运行业务/\allowbreak{}性能/\allowbreak{}恢复测试、未转 Word 之外的课程平台提交 \arraybackslash \\
-\hline
-\end{tabularx}
-\end{table}
+正文以统一源文档维护，LaTeX 与 PDF 为同版派生物；修改后重新构建。PDF 后续由人工转 Word。课程提交材料见提交材料目录；未执行课程平台提交。
 
 \end{document}

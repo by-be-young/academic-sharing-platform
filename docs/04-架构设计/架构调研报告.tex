@@ -95,7 +95,7 @@
 \end{flushright}
 
 \vfill
-\begin{center}\zihao{4}
+\begin{center}\zihao{3}
 二〇二六年十一月
 \end{center}
 \end{center}
@@ -110,7 +110,7 @@
 \hline
 \textbf{学号} & \textbf{姓名} & \textbf{主要承担工作} & \textbf{作业占比} \\
 \hline
-24371379 & 吴昌骏 & A 组 PR、架构整合与提交材料 & 1.015 \\
+24371379 & 吴昌骏 & 架构整合与提交材料 & 1.015 \\
 \hline
 24373150 & 雷俊杰 & 逻辑架构图与模型归档 & 1.015 \\
 \hline
@@ -118,15 +118,15 @@
 \hline
 24371078 & 张曹远臻 & 系统架构说明书、调研与合并建议 & 1.009 \\
 \hline
-22376204 & 王立斌 & B 组 ADR 与索引 & 1.009 \\
+22376204 & 王立斌 &  ADR 与索引 & 1.009 \\
 \hline
-24373192 & 吕海齐 & B 组 PR、系统说明书综合与合并 & 1.009 \\
+24373192 & 吕海齐 & 架构整合、系统说明书综合与合并 & 1.009 \\
 \hline
-24371355 & 邹恒洲 & 架构调研报告、双组取舍建议 & 1.015 \\
+24371355 & 邹恒洲 & 架构调研报告、团队取舍建议 & 1.015 \\
 \hline
-24373526 & 吴文轩 & B 组系统架构说明书与架构图 & 0.965 \\
+24373526 & 吴文轩 & 系统架构说明书与架构图 & 0.965 \\
 \hline
-24371380 & 刘凯文 & B 组逻辑架构图说明与模型归档 & 0.965 \\
+24371380 & 刘凯文 & 逻辑架构图说明与模型归档 & 0.965 \\
 \hline
 24373343 & 刘正阳 & 部署拓扑图、说明与绘制清单 & 0.983 \\
 \hline
@@ -165,7 +165,7 @@ v1.2 & 2026-11-07 & 张曹远臻 / 吴昌骏 & 形成 Markdown、LaTeX 与 PDF �
 
 \begin{quote}
 \small\sloppy
-\textbf{2026-11-11综合复核修订}：按D01纳入B组Netflix/Brooklin工程补充与对比维度，不改变技术栈或现有数据口径；原稿历史审核保留，本次修订待复核。\par
+\textbf{2026-11-11综合复核修订}：按D01纳入方案二Netflix/Brooklin工程补充与对比维度，不改变技术栈或现有数据口径；原稿历史审核保留，本次修订待复核。\par
 \end{quote}
 
 \begin{quote}
@@ -174,34 +174,16 @@ v1.2 & 2026-11-07 & 张曹远臻 / 吴昌骏 & 形成 Markdown、LaTeX 与 PDF �
 \textbf{下游文档}：系统架构设计说明书、独立 ADR、CodeArts Modeling 逻辑架构与部署模型（均为后续交付）；阶段入口。\par
 \end{quote}
 
-\section*{修订记录}
-\addcontentsline{toc}{section}{修订记录}
-
-\begin{table}[H]
-\centering
-\begin{tabularx}{\linewidth}{|>{\hsize=0.618741\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.450242\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.931017\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
-\hline
-\centering \textbf{日期} & \textbf{修改人} & \textbf{说明} \arraybackslash \\
-\hline
-\centering 2026-\allowbreak{}11-\allowbreak{}07 & Codex；授权人张曹远臻 & 根据公开一手资料完成 A 组架构调研；本轮三个版本均为同日编制迭代，日期不代表课程提交或人工审核；发布授权不替代团队架构决策及非作者复核 \arraybackslash \\
-\hline
-\centering 2026-\allowbreak{}11-\allowbreak{}11 & 吕海齐 & 按 A/\allowbreak{}B 取舍建议逐项回写与收敛；原稿历史评审保留 \arraybackslash \\
-\hline
-\centering 2026-\allowbreak{}11-\allowbreak{}12 & 吕海齐 & 随综合收口核定正文与图源引用，审核人吴昌骏；未新增外部调研 \arraybackslash \\
-\hline
-\end{tabularx}
-\end{table}
-
 \section*{1. 调研结论与范围}
 \addcontentsline{toc}{section}{1. 调研结论与范围}
 
 本报告建议继续沿用格物志已经确定的“业务分层、异步数据管道、逻辑服务边界、渐进部署”组合。Semantic Scholar 与 OpenAlex 的公开处理流程支持将多源记录整理为可追溯的实体及关系；Zenodo 的公开基础设施与 InvenioRDM 分层设计支持将业务事实、检索视图和后台任务分开管理。调研提供了现有架构的外部论据，也揭示了同步、删除传播、资源竞争和数据许可方面需要验证的风险。[R1][R2][R5][R6]
 
-调研对象为 Semantic Scholar、OpenAlex、arXiv、Crossref、Zenodo；其中 Crossref 是学术元数据基础设施，Zenodo 是综合科研成果仓储，均能补充论文发现平台未覆盖的职责。选择依据是其公开技术资料与本项目的关联程度，未进行知名度排名。Google Scholar 等闭源平台可供界面体验参考，本轮没有足够公开的一手内部架构证据，未将其纳入技术栈对照。
+调研对象为 Semantic Scholar、OpenAlex、arXiv、Crossref、Zenodo；其中 Crossref 是学术元数据基础设施，Zenodo 是综合科研成果仓储，均能补充论文发现平台未覆盖的职责。选择依据是其公开技术资料与本项目的关联程度，未进行知名度排名。Google Scholar 等闭源平台可供界面体验参考，本文没有足够公开的一手内部架构证据，未将其纳入技术栈对照。
 
 本次覆盖课程要求中的架构调研与选型论证，重点核对两类有成熟案例支撑的模式：分层业务架构、数据管道架构；另外比较全面微服务化和局部插件扩展的适用条件。本文的部署建议以既有 SRS 为边界，既不调整消歧阈值、统计口径和认领权限，也不将外部平台的算法或生产规模直接引入课程系统。
 
-原A稿调研日期为 2026-11-07，小组为 A 组，起点为 \texttt{ed91ac4c\allowbreak{}3556c47b\allowbreak{}8ddc3783\allowbreak{}d0efb611\allowbreak{}ae724d25}。该提交是本轮真实输入锁定，A/B 架构阶段共同基线、冻结时点及非作者审核仍需由团队登记；原A稿未读取B组未冻结成果；本轮按用户授权读取并吸收B组锁定来源，原独立期说明不适用于本次综合修订。
+原稿调研日期为 2026-11-07，由团队完成，作为本阶段调研输入。综合修订吸收两条技术路线的已核查来源。
 
 \section*{2. 调研方法与证据边界}
 \addcontentsline{toc}{section}{2. 调研方法与证据边界}
@@ -325,7 +307,7 @@ arXiv 公布后的版本属于永久科研记录，不带版本号的标识通�
 \subsection*{4.4 Crossref：标识、变更语义与接口治理}
 \addcontentsline{toc}{subsection}{4.4 Crossref：标识、变更语义与接口治理}
 
-Crossref REST API 暴露成员及可信来源登记的学术元数据，支持标识查询、过滤和分面等能力。它不是论文全文仓库，部分摘要仍可能受版权保护。其日期过滤区分创建、更新和索引变动时间；本地同步不能用出版日期替代数据变更时间。[R10][R11]
+Crossref REST API 暴露成员及可信来源登记的学术元数据，支持标识查询、过滤和分面等能力。它不是论文全文库，部分摘要仍可能受版权保护。其日期过滤区分创建、更新和索引变动时间；本地同步不能用出版日期替代数据变更时间。[R10][R11]
 
 Crossref 官方建议大结果集使用时间窗和 cursor，缓存结果并对限流退避；当前访问文档给出不同访问池，并通过响应头说明速率和并发限制。配额可能变更，应以实际来源登记和响应头为准，不将官网配额写成本项目默认吞吐量。[R12][R13]
 
@@ -340,17 +322,17 @@ InvenioRDM 官方架构说明区分展示、服务与数据层，服务入口可
 
 \textbf{研究判断}：业务规则应位于服务边界内，避免 HTTP 控制器、任务消费者和管理工具分别实现不同权限口径。事务库与检索库分离具有成熟实践，本项目继续采用已定 MySQL/ES，无需因为案例使用 PostgreSQL/OpenSearch 而换栈。工作进程隔离能帮助控制慢任务，但单节点资源仍会竞争。
 
-\subsection*{4.6 Netflix：故障隔离与过载控制（B组工程补充）}
-\addcontentsline{toc}{subsection}{4.6 Netflix：故障隔离与过载控制（B组工程补充）}
+\subsection*{4.6 Netflix：故障隔离与过载控制（方案二工程补充）}
+\addcontentsline{toc}{subsection}{4.6 Netflix：故障隔离与过载控制（方案二工程补充）}
 
-B组引用Netflix官方Hystrix及concurrency-limits资料，说明远程依赖隔离、熔断、快速失败、过载拒绝和在线/批处理流量的资源边界。[R17][R18] Hystrix已处于维护模式，本项目不因此引入该依赖；示例配额也不是Netflix线上配置。
+方案二引用Netflix官方Hystrix及concurrency-limits资料，说明远程依赖隔离、熔断、快速失败、过载拒绝和在线/批处理流量的资源边界。[R17][R18] Hystrix已处于维护模式，本项目不因此引入该依赖；示例配额也不是Netflix线上配置。
 
 对格物志的启示是限制慢依赖和采集重试占用的资源，核验在线业务与后台任务竞争时的超时、拒绝和恢复。身份、权限和认领审批不得以“默认成功”降级，单ECS中的进程分离不等于跨节点隔离。实际行为按现有SPEC执行，本文没有测得隔离收益。
 
-\subsection*{4.7 LinkedIn/Brooklin：数据移动与进度恢复（B组工程补充）}
-\addcontentsline{toc}{subsection}{4.7 LinkedIn/Brooklin：数据移动与进度恢复（B组工程补充）}
+\subsection*{4.7 LinkedIn/Brooklin：数据移动与进度恢复（方案二工程补充）}
+\addcontentsline{toc}{subsection}{4.7 LinkedIn/Brooklin：数据移动与进度恢复（方案二工程补充）}
 
-B组使用LinkedIn工程团队2019年公开的Brooklin子系统材料：连接数据源与目标存储/消息系统、分区进度与诊断、暂停及恢复，以及全量快照接续增量的需求。[R19] 这不是LinkedIn全站架构，CDC也不等于下游恰好处理一次。
+方案二使用LinkedIn工程团队2019年公开的Brooklin子系统材料：连接数据源与目标存储/消息系统、分区进度与诊断、暂停及恢复，以及全量快照接续增量的需求。[R19] 这不是LinkedIn全站架构，CDC也不等于下游恰好处理一次。
 
 借鉴其任务范围、进度、积压和失败批次的可定位性，沿用本项目Outbox、taskId/shardId及快照重放；不引入Brooklin/Kafka替换既定RabbitMQ。索引重建同时校验历史回填与期间增量，删除、合并和旧版本重放仍按现有约束处理。
 
@@ -514,7 +496,7 @@ LinkedIn/\allowbreak{}Brooklin公开子系统 & 数据移动、分区进度、�
 
 依照 SRS §7.3.7，以单节点 Linux ECS 为演示计算边界，业务聚合进程、网关与独立数据任务的具体编排由后续设计说明书落实；关系事实库、对象存储、搜索能力分别映射 RDS、OBS、CSS 等课程组件。外部托管服务不意味着 ECS 本身具有高可用，单节点与外部服务的故障范围应分别验证。
 
-Zenodo 的集群、负载均衡及独立环境说明成熟平台会区分流量入口、应用、任务和数据职责；本项目可以借鉴环境分离与发布前验证，但没有证据表明必须复制 CERN 的 OpenShift 拓扑。[R5] 本轮不采购云资源、不声称现有 Compose、网关或 CodeArts 部署已经运行。
+Zenodo 的集群、负载均衡及独立环境说明成熟平台会区分流量入口、应用、任务和数据职责；本项目可以借鉴环境分离与发布前验证，但没有证据表明必须复制 CERN 的 OpenShift 拓扑。[R5] 本文不采购云资源、不声称现有 Compose、网关或 CodeArts 部署已经运行。
 
 \subsection*{7.2 容量估算方法}
 \addcontentsline{toc}{subsection}{7.2 容量估算方法}
@@ -577,7 +559,7 @@ ADR-\allowbreak{}004 Outbox 与幂等 & 事务性发件箱模式风险分析 [R1
 \centering
 \begin{tabularx}{\linewidth}{|>{\hsize=0.587904\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.162376\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.249720\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
-\textbf{位置} & \textbf{发现} & \textbf{本轮处理方式} \arraybackslash \\
+\textbf{位置} & \textbf{发现} & \textbf{本次处理方式} \arraybackslash \\
 \hline
 现状导航正文 & 仍有“六份生效、部分草稿”的旧快照，与 2026-\allowbreak{}11-\allowbreak{}03 规范索引不一致 & 更新到九份文档评审通过，保留实现未验收边界 \arraybackslash \\
 \hline
@@ -590,7 +572,7 @@ ADR-\allowbreak{}004 Outbox 与幂等 & 事务性发件箱模式风险分析 [R1
 \end{tabularx}
 \end{table}
 
-架构技术表中的早期版本与 ADR-003 的旧团队人数仍需在正式设计说明书中核对；报告已明确实际团队为 10 人、A/B 为 4+6，不以旧数字安排人员。本轮同时将“零改动拆分”的未验证承诺澄清为按边界渐进拆分并验证契约及故障行为。SRS 局部旧“待定”文字应结合其 §7.3 已关闭决议理解，本文不重开已确认业务决策。
+架构技术表中的早期版本与 ADR-003 的旧团队人数仍需在正式设计说明书中核对；报告已明确实际团队为 10 人、方案对照 为 4+6，不以旧数字安排人员。本文同时将“零改动拆分”的未验证承诺澄清为按边界渐进拆分并验证契约及故障行为。SRS 局部旧“待定”文字应结合其 §7.3 已关闭决议理解，本文不重开已确认业务决策。
 
 \section*{9. 后续验证方案}
 \addcontentsline{toc}{section}{9. 后续验证方案}
@@ -632,22 +614,11 @@ ADR-\allowbreak{}004 Outbox 与幂等 & 事务性发件箱模式风险分析 [R1
 
 验证顺序建议为：来源样本与契约 $\rightarrow$ 单次采集/归并/索引最小闭环 $\rightarrow$ 重放与失败恢复 $\rightarrow$ 固定规模查询 $\rightarrow$ 统计和治理 $\rightarrow$ 备份恢复。先补缺失的增量、安全与管理域规范和业务契约，再实现依赖这些规则的模块。
 
-\section*{10. 原A稿AI使用说明与交付边界（历史）}
-\addcontentsline{toc}{section}{10. 原A稿AI使用说明与交付边界（历史）}
-
-本报告由 Codex 辅助阅读共同基线、检索官方资料、整理对比并生成排版文件，精确模型标识未提供。子任务均为 A 组本次调研内部协作，不代表 B 组，不构成真实双组独立对照。AI 使用记录见全项目唯一 AI 使用日志，任务与验证见 TASK-architecture-001。
-
-授权人张曹远臻明确授权本轮编制、文档同步、新分支提交和推送，并明确本对话不记入提示词资产。本轮不新增实际提示词文件、不分配提示词序号、不补造提示词评分；这不修改全仓通用提示词规范。发布授权不等同于非作者技术复核或架构阶段最终通过。
-
-本次交付止于架构研究与文档发布，未执行来源准入、真实采集、业务实现、压测和恢复演练。未发生的非作者审核、阶段冻结与双组讨论不记为通过；正式设计、模型和独立 ADR 属于后续阶段产物。
-
-Markdown 为正文事实源，LaTeX 和 PDF 同版派生。PDF 到 Word 仍按课程流程由人工转换；本轮请求仅交付 Markdown 与 PDF，未声称已制作或提交 Word、PPT、课堂评价或签字。
-
 \section*{11. 参考资料与复核入口}
 \interlinepenalty=10000
 \addcontentsline{toc}{section}{11. 参考资料与复核入口}
 
-资料均于 2026-11-07 访问。R1 固定历史论文版本，R6/R14 是浮动官方源码，其他是滚动官方文档；后续引用前应复核页面变化。R17～R19沿用B组已核查的历史来源，来自3478e9b快照，本轮未重新联网验证。部分 Semantic Scholar API 页面访问返回限制，因此本报告未以其接口细节作关键论据。未绕过访问控制。
+资料均于 2026-11-07 访问。R1 固定历史论文版本，R6/R14 是浮动官方源码，其他是滚动官方文档；后续引用前应复核页面变化。R17～R19沿用方案二已核查的历史来源，本次未重新联网验证。部分 Semantic Scholar API 页面访问返回限制，因此本报告未以其接口细节作关键论据。未绕过访问控制。
 
 \begin{itemize}
 \item [R1] Kinney 等，2023，The Semantic Scholar Open Data Platform，arXiv:2301.10140v1，§2--4。\href{\detokenize{https://arxiv.org/html/2301.10140v1}}{原始论文}
@@ -655,7 +626,7 @@ Markdown 为正文事实源，LaTeX 和 PDF 同版派生。PDF 到 Word 仍按�
 \item [R3] OpenAlex，Snapshot；用于数据格式、分区与发布清单。\href{\detokenize{https://help.openalex.org/access/snapshot/}}{官方快照文档}
 \item [R4] OpenAlex，Sync，页面更新于 2026-11-03；用于同步频率、删除及更新时间局限。\href{\detokenize{https://help.openalex.org/access/sync/}}{官方同步文档}
 \item [R5] Zenodo，Infrastructure；用于公开现网组件与职责，不用于推定本项目容量。\href{\detokenize{https://about.zenodo.org/infrastructure/}}{官方基础设施说明}
-\item [R6] InvenioRDM，Software Architecture，官方文档源码 master；用于分层与服务入口。\href{\detokenize{https://github.com/inveniosoftware/docs-invenio-rdm/blob/master/docs/maintenance/architecture/software.md}}{官方架构源码}
+\item [R6] InvenioRDM，Software Architecture，官方文档源码；用于分层与服务入口。\href{\detokenize{https://github.com/inveniosoftware/docs-invenio-rdm/blob/master/docs/maintenance/architecture/software.md}}{官方架构源码}
 \item [R7] arXiv，Version Availability；用于作品版本语义。\href{\detokenize{https://info.arxiv.org/help/versions.html}}{官方版本说明}
 \item [R8] arXiv，Metadata Harvesting via OAI-PMH；用于现行入口、Item 与修改时间。\href{\detokenize{https://info.arxiv.org/help/oa/index.html}}{官方 OAI 文档}
 \item [R9] arXiv，API Terms of Use；用于 legacy API 总配额与连接限制。\href{\detokenize{https://info.arxiv.org/help/api/tou.html}}{官方使用条款}

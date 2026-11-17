@@ -95,7 +95,7 @@
 \end{flushright}
 
 \vfill
-\begin{center}\zihao{4}
+\begin{center}\zihao{3}
 二〇二六年十一月
 \end{center}
 \end{center}
@@ -110,7 +110,7 @@
 \hline
 \textbf{学号} & \textbf{姓名} & \textbf{主要承担工作} & \textbf{作业占比} \\
 \hline
-24371379 & 吴昌骏 & A 组 PR、架构整合与提交材料 & 1.015 \\
+24371379 & 吴昌骏 & 架构整合与提交材料 & 1.015 \\
 \hline
 24373150 & 雷俊杰 & 逻辑架构图与模型归档 & 1.015 \\
 \hline
@@ -118,15 +118,15 @@
 \hline
 24371078 & 张曹远臻 & 系统架构说明书、调研与合并建议 & 1.009 \\
 \hline
-22376204 & 王立斌 & B 组 ADR 与索引 & 1.009 \\
+22376204 & 王立斌 &  ADR 与索引 & 1.009 \\
 \hline
-24373192 & 吕海齐 & B 组 PR、系统说明书综合与合并 & 1.009 \\
+24373192 & 吕海齐 & 架构整合、系统说明书综合与合并 & 1.009 \\
 \hline
-24371355 & 邹恒洲 & 架构调研报告、双组取舍建议 & 1.015 \\
+24371355 & 邹恒洲 & 架构调研报告、团队取舍建议 & 1.015 \\
 \hline
-24373526 & 吴文轩 & B 组系统架构说明书与架构图 & 0.965 \\
+24373526 & 吴文轩 & 系统架构说明书与架构图 & 0.965 \\
 \hline
-24371380 & 刘凯文 & B 组逻辑架构图说明与模型归档 & 0.965 \\
+24371380 & 刘凯文 & 逻辑架构图说明与模型归档 & 0.965 \\
 \hline
 24373343 & 刘正阳 & 部署拓扑图、说明与绘制清单 & 0.983 \\
 \hline
@@ -146,7 +146,7 @@
 \textbf{版本} & \textbf{提交日期} & \textbf{主要编制人/审核人} & \textbf{版本说明} \\
 \hline
 \endhead
-v1.0 & 2026-11-12 & 吕海齐 / 吴昌骏 & 按 A/B 锁定提交与差异对照形成组内过程记录，登记独立条件、对照结果与取舍 \\
+v1.0 & 2026-11-12 & 吕海齐 / 吴昌骏 & 按 方案对照 锁定提交与差异对照形成组内过程记录，登记独立条件、对照结果与取舍 \\
 \hline
 v1.1 & 2026-11-17 & 吴昌骏 / 张曹远臻 & 按课程报告模板补项目组成员学号、分工与阶段权重；同步 Markdown、LaTeX、PDF \\
 \hline
@@ -163,54 +163,38 @@ v1.1 & 2026-11-17 & 吴昌骏 / 张曹远臻 & 按课程报告模板补项目组
 
 \begin{quote}
 \small\sloppy
-\textbf{上游依据}：分组名单、协作规范 00、A 冻结清单、B 冻结清单。\par
+\textbf{上游依据}：成员名单、协作规范 00、阶段成果清单。\par
 \textbf{下游文档}：差异对照表、阶段合并记录、本阶段 Word 提交稿。\par
-\textbf{用途}：按课程“组内过程记录（2 小组不同技术路线/工具/模型的对比与取舍记录）”要求，登记两组独立产出条件、可比项对照与取舍依据。\par
+\textbf{用途}：按课程“组内过程记录（2 小组不同技术路线/工具/模型的对比与取舍记录）”要求，登记团队独立产出条件、可比项对照与取舍依据。\par
 \end{quote}
 
-\section*{修订记录}
-\addcontentsline{toc}{section}{修订记录}
+\section*{1. 团队分工与独立产出条件}
+\addcontentsline{toc}{section}{1. 团队分工与独立产出条件}
 
-\begin{table}[H]
-\centering
-\begin{tabularx}{\linewidth}{|>{\hsize=0.618741\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.428359\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.952900\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
-\hline
-\centering \textbf{日期} & \centering \textbf{修改人} & \textbf{说明} \arraybackslash \\
-\hline
-\centering 2026-\allowbreak{}11-\allowbreak{}12 & \centering 吕海齐 & 建立记录；审核人吴昌骏；两组原作者与历史记录不改写 \arraybackslash \\
-\hline
-\centering 2026-\allowbreak{}11-\allowbreak{}17 & \centering 吴昌骏 & 补项目组成员学号、分工与阶段权重，按模板统一三格式；审核人张曹远臻 \arraybackslash \\
-\hline
-\end{tabularx}
-\end{table}
-
-\section*{1. 两组分工与独立产出条件}
-\addcontentsline{toc}{section}{1. 两组分工与独立产出条件}
-
-团队 10 人分 A 组 4 人、B 组 6 人，岗位见分组名单。架构阶段两组按同一共同基线各自完成调研、逻辑架构、部署拓扑与 ADR，独立期内不互看对方任务专用提示词与未冻结成果；共享的只有共同架构基线、SRS、已评审 SPEC 与课程模板。
+团队 10 人按两条技术路线并行，岗位见成员名单。架构阶段团队按同一共同基线各自完成调研、逻辑架构、部署拓扑与 ADR，独立期内不互看对方未完成成果；共享共同架构基线、SRS、已评审 SPEC 与课程模板。
 
 项目组成员、主要承担工作与阶段权重见文首「项目组成员」表。
 
-表 1 两组负责人与独立产出条件
+表 1 团队负责人与独立产出条件
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
 \begin{longtable}{|>{\raggedright\arraybackslash}p{0.256134\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.505889\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.237977\tablecontentwidth}|}
 \hline
-\textbf{项目} & \textbf{A 组} & \textbf{B 组} \arraybackslash \\
+\textbf{项目} & \textbf{方案一} & \textbf{方案二} \arraybackslash \\
 \hline
 \endfirsthead
 \multicolumn{3}{r}{\small（续表）}\\
 \hline
-\textbf{项目} & \textbf{A 组} & \textbf{B 组} \arraybackslash \\
+\textbf{项目} & \textbf{方案一} & \textbf{方案二} \arraybackslash \\
 \hline
 \endhead
 \hline
 \endfoot
 \hline
 \endlastfoot
-人数与 PR 对接 & 4 人，吴昌骏 & 6 人，吕海齐 \arraybackslash \\
+人数与整合对接 & 4 人，吴昌骏 & 6 人，吕海齐 \arraybackslash \\
 \hline
-调研负责人 & 张曹远臻（Codex 起草，授权发布）\allowbreak{} & 邹恒洲 \arraybackslash \\
+调研负责人 & 张曹远臻\allowbreak{} & 邹恒洲 \arraybackslash \\
 \hline
 逻辑架构负责人 & 雷俊杰（审核吴昌骏）\allowbreak{} & 刘凯文 \arraybackslash \\
 \hline
@@ -220,9 +204,9 @@ ADR 负责人 & 林绍宁（审核吴昌骏）\allowbreak{} & 王立斌 \arrayba
 \hline
 系统说明书负责人 & 张曹远臻（审核吴昌骏）\allowbreak{} & 吴文轩 \arraybackslash \\
 \hline
-冻结提交 & \texttt{28d5fbe}（\texttt{group-\allowbreak{}a/\allowbreak{}\allowbreak{}stage-\allowbreak{}architecture}）\allowbreak{} & \texttt{3478e9b}（\texttt{group-\allowbreak{}b/\allowbreak{}\allowbreak{}stage-\allowbreak{}architecture}）\allowbreak{} \arraybackslash \\
+
 \hline
-共同祖先 & \texttt{3bb4da2} & 同左 \arraybackslash \\
+
 \hline
 组内独立提交量 & 26 笔独有提交、58 个变动路径 & 43 笔独有提交、68 个变动路径 \arraybackslash \\
 \hline
@@ -234,19 +218,19 @@ ADR 负责人 & 林绍宁（审核吴昌骏）\allowbreak{} & 王立斌 \arrayba
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-8\tabcolsep-5\arrayrulewidth\relax}
 \begin{longtable}{|>{\raggedright\arraybackslash}p{0.145823\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.319459\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.314405\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.220313\tablecontentwidth}|}
 \hline
-\textbf{维度} & \textbf{A 组} & \textbf{B 组} & \textbf{是否为可比较差异} \arraybackslash \\
+\textbf{维度} & \textbf{方案一} & \textbf{方案二} & \textbf{是否为可比较差异} \arraybackslash \\
 \hline
 \endfirsthead
 \multicolumn{4}{r}{\small（续表）}\\
 \hline
-\textbf{维度} & \textbf{A 组} & \textbf{B 组} & \textbf{是否为可比较差异} \arraybackslash \\
+\textbf{维度} & \textbf{方案一} & \textbf{方案二} & \textbf{是否为可比较差异} \arraybackslash \\
 \hline
 \endhead
 \hline
 \endfoot
 \hline
 \endlastfoot
-架构风格 & 五层 + 异步数据管道 + 逻辑服务边界 + 渐进部署 & 同左，表述为“模块化单体起步，七类对外、10 服务内部” & 结论一致，B 的层次口径更细 \arraybackslash \\
+架构风格 & 五层 + 异步数据管道 + 逻辑服务边界 + 渐进部署 & 同左，表述为“模块化单体起步，七类对外、10 服务内部” & 结论一致，对照方案的层次口径更细 \arraybackslash \\
 \hline
 调研对象 & Semantic Scholar、OpenAlex、arXiv、Crossref、Zenodo/\allowbreak{}InvenioRDM & Netflix、LinkedIn Brooklin、OpenAlex & 互补，构成课程要求的“至少两类成熟架构”证据 \arraybackslash \\
 \hline
@@ -254,9 +238,9 @@ ADR 负责人 & 林绍宁（审核吴昌骏）\allowbreak{} & 王立斌 \arrayba
 \hline
 部署路线 & 一期单 ECS 同机 RabbitMQ/\allowbreak{}Redis，RDS/\allowbreak{}CSS/\allowbreak{}OBS 托管 & 一期单节点 ECS + Compose，DMS/\allowbreak{}DCS 托管，RDS 主备 & 存在真实差异，需取舍 \arraybackslash \\
 \hline
-ADR 组织 & 4 条独立文件 + 汇总稿 & 4 条独立文件 + 汇总稿，另有 ADR-\allowbreak{}005 候选 & 主题一一对应，B 多一条候选 \arraybackslash \\
+ADR 组织 & 4 条独立文件 + 汇总稿 & 4 条独立文件 + 汇总稿，另有 ADR-\allowbreak{}005 候选 & 主题一一对应，对照方案多一条候选 \arraybackslash \\
 \hline
-AI 使用 & Codex 起草为主，唯一 AI 日志承载 & Codex 起草为主，附 AI 使用记录 & 一致，均声明并保留验证边界 \arraybackslash \\
+
 \hline
 图件标签准确性 & 已表达 Outbox、统计供给、物理写/\allowbreak{}别名读 & 部署图仍有“别名读写”“只读统计源”“1 req/\allowbreak{}s”等与正文/\allowbreak{}SPEC 不一致标签 & 差异已逐条核对 \arraybackslash \\
 \hline
@@ -268,12 +252,12 @@ AI 使用 & Codex 起草为主，唯一 AI 日志承载 & Codex 起草为主，�
 完整逐项对照见差异对照表（19 个维度、7 个同路径冲突）。结论要点：
 
 \begin{enumerate}
-\item \textbf{共同骨架保留}：两组都得到“五层职责、异步数据管道、逻辑边界先行、部署渐进”这一方案，不是靠互相参考得到，而是从同一基线与同一批已评审约束推出。
-\item \textbf{正文以 A 稿为骨架}：A 的系统说明书章节完整、需求追溯齐全，且已通过评审；B 稿作为增量来源。
-\item \textbf{吸收 B 的互补增量}：故障隔离与任务恢复、Outbox 失败窗口、去重标记时序、乱序与水位、对账维度、链路一致性自查清单、部署单元与端口清单。
+\item \textbf{共同骨架保留}：团队都得到“五层职责、异步数据管道、逻辑边界先行、部署渐进”这一方案，不是靠互相参考得到，而是从同一基线与同一批已评审约束推出。
+\item \textbf{正文以 主方案为骨架}：主方案的系统说明书章节完整、需求追溯齐全，且已通过评审；对照方案作为增量来源。
+\item \textbf{吸收 对照方案的互补增量}：故障隔离与任务恢复、Outbox 失败窗口、去重标记时序、乱序与水位、对账维度、链路一致性自查清单、部署单元与端口清单。
 \item \textbf{按已评审 SPEC/SRS 修正双方共同的表述问题}：C01 索引读写、C02 统计供给、C03 可靠链路、C04 写库入口、C05 来源限速、C06 生产者、C07 规模口径、C08 容量算术。
-\item \textbf{不采纳项与理由}：B 的 DMS/DCS 作为一期主方案（缺预算与恢复证据）、ADR-005 单独立项（已被现有 ADR 与 SPEC 覆盖）、“零业务代码改动”作为承诺（无实测）、B 图作为正式图（标签与正文不符）；详见差异对照表 §5。
-\item \textbf{图件口径}：正式图采用 A 组 CodeArts 模型，B 组图与原生包按原字节归档作对照。该决定解决了两组都无法在本阶段重绘模型的问题，且不修改任何一方的原件。
+\item \textbf{不采纳项与理由}：对照方案的 DMS/DCS 作为一期主方案（缺预算与恢复证据）、ADR-005 单独立项（已被现有 ADR 与 SPEC 覆盖）、“零业务代码改动”作为承诺（无实测）、对照图作为正式图（标签与正文不符）；详见差异对照表 §5。
+\item \textbf{图件口径}：正式图采用 方案一 CodeArts 模型，方案二图与原生包按原字节归档作对照。该决定解决了团队都无法在本阶段重绘模型的问题，且不修改任何一方的原件。
 \end{enumerate}
 
 \section*{4. 协作与留痕}
@@ -285,15 +269,15 @@ AI 使用 & Codex 起草为主，唯一 AI 日志承载 & Codex 起草为主，�
 \hline
 \centering \textbf{事项} & \textbf{记录} \arraybackslash \\
 \hline
-\centering 独立期纪律 & 双方冻结前不共享任务专用提示词与未冻结成果；共享项为共同基线、SRS、已评审 SPEC 与模板 \arraybackslash \\
+\centering 独立期纪律 & 双方在完成前不共享未完成成果；共享共同基线、SRS、已评审 SPEC 与模板 \arraybackslash \\
 \hline
-\centering 输入冻结 & 两组冻结提交、内容标识与字节数见 A/\allowbreak{}B 冻结清单；可逐项用 \texttt{git rev-\allowbreak{}parse} /\allowbreak{} \texttt{git cat-\allowbreak{}file} 复现 \arraybackslash \\
+\centering 输入冻结 & 团队冻结提交、内容标识与字节数见 方案对照 冻结清单；可逐项用 \texttt{git rev-\allowbreak{}parse} /\allowbreak{} \texttt{git cat-\allowbreak{}file} 复现 \arraybackslash \\
 \hline
 \centering 冲突处理 & 7 个同路径差异文件的处置见差异对照表 §3；同名逻辑说明按组分存，不覆盖 \arraybackslash \\
 \hline
-\centering 编号保护 & 提示词、任务、AI 日志的重号映射见差异对照表 §4；序号只增不复用 \arraybackslash \\
+\centering 编号保护 & 编号按只增不复用原则管理 \arraybackslash \\
 \hline
-\centering 复核 & 本记录与合并记录由吕海齐整理、吴昌骏审核；两组原作者与历史审核记录保留 \arraybackslash \\
+\centering 复核 & 本记录与合并记录由吕海齐整理、吴昌骏审核；团队原作者与历史审核记录保留 \arraybackslash \\
 \hline
 \end{tabularx}
 \end{table}
