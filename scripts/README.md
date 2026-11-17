@@ -31,6 +31,14 @@ check-docs.mjs 根据自身位置定位根目录，读取当前工作区 Git 跟
 GitHub 工作流 docs.yml 调用同样命令；当前课程 CodeArts 流水线需维护者接入，
 平台保护和 Required Check 也需有权限的人确认，仓库文件不代表它们已启用。
 
+### 接口设计契约检查
+
+仓库根执行`python scripts/check-api-drafts.py`检查本地引用、Schema、示例/默认值；
+执行`python scripts/check-api-decisions.py`验证用户2026-11-14采纳规则的正反边界，包括ID、
+材料字节、HTTP/业务码、局部失败、快照缺失/零数据、图上限及动作必填幂等键。
+两脚本只读本地契约，复用PyYAML/jsonschema，不请求网络或运行业务；不代替完整OpenAPI验证、
+客户端生成或真实业务/权限/状态机验收。编制人雷俊杰（Codex辅助），接口决定与结果见TASK-api-001。
+
 ### 提交文档排版
 
 当前流程见[课程资料](../docs/00-课程要求/README.md#模板与历史材料)与根 [AGENTS.md](../AGENTS.md) §8：
@@ -138,3 +146,17 @@ Node 版本要求 ≥ 20，见根目录 `.nvmrc`；版本不符时 `.npmrc` 的 
 `build-ab-architecture-merge-advice.py` 独立复用公共课程转换器并使用双组成员表，将 [A+B 建议](../docs/04-架构设计/A+B组架构阶段合并建议.md)派生为同名 LaTeX。新稿直接嵌入 A/B 各两张正式原图，B纵向逻辑图保留竖向页，其他图单页横向排版；来源外链在PDF中可点击。旧单组脚本保留并发远端实现，不自动改写旧单组PDF。
 
 仓库根执行 `python scripts/build-ab-architecture-merge-advice.py`，随后在 `docs/04-架构设计` 对 `A+B组架构阶段合并建议.tex` 执行两遍 `xelatex -interaction=nonstopmode -halt-on-error`。仅复用Python标准库及已有XeLaTeX；实际结果见TASK-architecture-006交接。
+
+## B组接口草案构建与有限静态检查
+
+- `node scripts/build-api-bundle.mjs`：从五份服务JSON和共享Schema构建聚合文件；仅此命令写聚合产物。
+- `node scripts/build-api-bundle.mjs --check`：只读检查聚合结果是否与源一致。
+- `node scripts/check-api-draft.mjs --self-test`：检查内部引用、路径参数、operationId、保护接口声明及示例；包含5个负例和1个正例。
+
+示例校验支持本稿使用的type、enum、const、required、additionalProperties、anyOf、allOf、if/then、minimum/maximum、minLength/minItems、items和properties；日期/URI仅作基本格式检查。它不是完整OpenAPI/JSON Schema标准验证器，不替代Swagger导入或运行时跨字段、权限及状态机测试。脚本从自身位置解析仓库路径，不需要新增依赖。
+
+接口草案检查器接续覆盖maxLength、pattern和maxItems，并加入共同规则7项拒绝边界、2项接受边界；这仍是有限验证，不代替完整OpenAPI标准校验。
+
+详情接续支持OpenAPI具名examples校验和date日历有效性检查；增加5项拒绝边界与2项接受边界，覆盖日期精度/闰日、成果类型错配及私有来源字段泄漏。
+
+存储对接增加进度3项负例/2项正例：未知总量不得变成0，totalKnown与total一致，未知百分比不补0；已知空任务可以表示total=0。

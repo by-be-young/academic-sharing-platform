@@ -8,7 +8,7 @@
 | --- | --- |
 | 任务 ID / 阶段 ID | TASK-architecture-b-003 / 架构设计 |
 | 小组 / 类型 | B 组 / 独立对照（部署架构拓扑图） |
-| 责任人 / 复核人 | 刘正阳 / `TODO:待指派` |
+| 责任人 / 复核人 | 刘正阳 / 吴昌骏 |
 | 状态 / 日期 | 待评审 / 2026-11-08 |
 | 分支 / 共同基线提交 | `group-b/architecture/deployment-topology`（本地新建，继承自 `group-b/analysis/b-class-diagram` d195817）/ d1958177152f4454e832d589eceede0337e288bc |
 | 目标与非目标 | 目标：产出拓扑图文字稿、图元与连线清单、CodeArts Modeling 绘制注意事项与自检清单。非目标：不绘制拓扑图、不导出 PNG/工程包、不改业务代码/SPEC/契约、不定采购参数 |

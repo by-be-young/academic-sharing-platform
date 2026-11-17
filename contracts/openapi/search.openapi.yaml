@@ -1,0 +1,416 @@
+openapi: 3.1.0
+info:
+  title: SCHOLARIS 检索接口（设计草案）
+  version: 0.2.0-draft
+  description: 2026-11-14本会话用户采用D-01～D-06、暂缓D-07；接口负责人确认、整稿及非作者复核TODO:待进行；未实现、未发布。 业务依据见接口说明书与相关SPEC；本版本只同步已采纳的具体条目，不补全D-07。
+x-review-status: 2026-11-14本会话用户采用D-01～D-06、暂缓D-07；接口负责人确认、整稿及非作者复核TODO:待进行；未实现、未发布。
+paths:
+  /api/v1/search/outputs:
+    get:
+      operationId: searchOutputs
+      summary: 成果检索与分面
+      description:
+        空查询40001；size超100截断，非法sort回退relevance并记录；三种模式relevance/citations/recency，不兼容旧字段加方向写法。分面基于全部过滤结果，不按认领默认过滤/降权。ES失败50301。深分页PIT+search_after及窗口/时限见common的x-pagination-policy。
+      security: []
+      responses:
+        '200':
+          description: 处理成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/OutputSearch'
+                  traceId:
+                    type: string
+                required:
+                - code
+                - message
+                - data
+                - traceId
+              examples:
+                empty:
+                  summary: 合法查询无命中
+                  value:
+                    code: 0
+                    message: ok
+                    traceId: trace-example-search
+                    data:
+                      items: []
+                      total: 0
+                      page: 1
+                      size: 20
+                      nextCursor:
+                      effectiveSort: relevance
+                      facets:
+                        type: []
+                        field: []
+                        year: []
+                        institutionId: []
+                matched:
+                  summary: 命中含未认领作者，保留年份精度与缺失引用数
+                  value:
+                    code: 0
+                    message: ok
+                    traceId: trace-example-search
+                    data:
+                      items:
+                      - id: output-example-1
+                        type: paper
+                        title: 示例：学术成果数据治理研究
+                        authors:
+                        - id: scholar-example-1
+                          name: 示例学者
+                          institutionNames:
+                          - 示例机构
+                          claimState: unclaimed
+                        relatedDate:
+                          value: '2025'
+                          precision: year
+                        citationCount:
+                      total: 1
+                      page: 1
+                      size: 20
+                      nextCursor:
+                      effectiveSort: relevance
+                      facets:
+                        type:
+                        - value: paper
+                          count: 1
+                        field: []
+                        year:
+                        - value: '2025'
+                          count: 1
+                        institutionId: []
+          headers:
+            X-Trace-Id:
+              description: 与响应体traceId一致。
+              schema:
+                type: string
+        '400':
+          $ref: ./common.openapi.yaml#/components/responses/Error400
+        '429':
+          $ref: ./common.openapi.yaml#/components/responses/Error429
+        '500':
+          $ref: ./common.openapi.yaml#/components/responses/Error500
+        '503':
+          $ref: ./common.openapi.yaml#/components/responses/Error503
+      parameters:
+      - name: q
+        in: query
+        required: false
+        description: 关键词；关键词和过滤条件至少有一项。
+        schema:
+          type: string
+      - name: type
+        in: query
+        required: false
+        description: 成果类型。
+        schema:
+          $ref: ./common.openapi.yaml#/components/schemas/OutputType
+      - name: field
+        in: query
+        required: false
+        description: 学术领域代码。
+        schema:
+          type: string
+      - name: institutionId
+        in: query
+        required: false
+        description: 成果署名机构。
+        schema: &id001
+          $ref: ./common.openapi.yaml#/components/schemas/Id
+      - name: yearFrom
+        in: query
+        required: false
+        description: 起始自然年（含）。
+        schema:
+          type: integer
+      - name: yearTo
+        in: query
+        required: false
+        description: 结束自然年（含）；小于yearFrom返回400。
+        schema:
+          type: integer
+      - name: sort
+        in: query
+        required: false
+        description: relevance（默认）、citations、recency；其他值回退relevance并记录；不接受citations,desc为兼容别名。
+        schema:
+          type: string
+          default: relevance
+      - name: page
+        in: query
+        required: false
+        description: 页码从1开始；显式page与cursor互斥，生效page*size不得超过10000，否则400并要求游标。
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: size
+        in: query
+        required: false
+        description: 默认20，上限100，超限截断并返回生效size；小于1或非整数400。
+        schema:
+          type: integer
+          minimum: 1
+          default: 20
+      - name: cursor
+        in: query
+        required: false
+        description: 不透明可校验游标；绑定查询/排序/可见范围/PIT。与显式page互斥，不传page不视为冲突；时限及失效原因见common的x-pagination-policy。
+        schema:
+          type: string
+          minLength: 1
+  /api/v1/search/scholars:
+    get:
+      operationId: searchScholars
+      summary: 学者检索
+      description: 仅返回允许公开的档案，不按认领状态默认过滤；普通列表默认20、上限100超限截断。本操作当前只有页码入口，不提供游标。
+      security: []
+      responses:
+        '200':
+          description: 处理成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/ScholarSearch'
+                  traceId:
+                    type: string
+                required:
+                - code
+                - message
+                - data
+                - traceId
+          headers:
+            X-Trace-Id:
+              description: 与响应体traceId一致。
+              schema:
+                type: string
+        '400':
+          $ref: ./common.openapi.yaml#/components/responses/Error400
+        '429':
+          $ref: ./common.openapi.yaml#/components/responses/Error429
+        '500':
+          $ref: ./common.openapi.yaml#/components/responses/Error500
+        '503':
+          $ref: ./common.openapi.yaml#/components/responses/Error503
+      parameters:
+      - name: q
+        in: query
+        required: true
+        description: 姓名关键词。
+        schema:
+          type: string
+      - name: page
+        in: query
+        required: false
+        description: 页码从1开始。
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: size
+        in: query
+        required: false
+        description: 默认20，上限100，超限截断并返回生效size；小于1或非整数400。
+        schema:
+          type: integer
+          minimum: 1
+          default: 20
+  /api/v1/search/suggest:
+    get:
+      operationId: suggestSearch
+      summary: 搜索联想
+      description: ''
+      security: []
+      responses:
+        '200':
+          description: 处理成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Suggestion'
+                  traceId:
+                    type: string
+                required:
+                - code
+                - message
+                - data
+                - traceId
+          headers:
+            X-Trace-Id:
+              description: 与响应体traceId一致。
+              schema:
+                type: string
+        '400':
+          $ref: ./common.openapi.yaml#/components/responses/Error400
+        '429':
+          $ref: ./common.openapi.yaml#/components/responses/Error429
+        '500':
+          $ref: ./common.openapi.yaml#/components/responses/Error500
+        '503':
+          $ref: ./common.openapi.yaml#/components/responses/Error503
+      parameters:
+      - name: prefix
+        in: query
+        required: true
+        description: 前缀或拼音。
+        schema:
+          type: string
+      - name: limit
+        in: query
+        required: false
+        description: 默认10，超过20截断。
+        schema:
+          type: integer
+          minimum: 1
+          default: 10
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT由网关验签及路由授权，服务校验对象及撤销状态；权限码与会话策略见common的x-auth-policy。SEC-001及完整认证契约属暂缓D-07。
+  schemas:
+    FacetBucket:
+      type: object
+      properties:
+        value:
+          type: string
+        count:
+          type: integer
+          minimum: 0
+      required:
+      - value
+      - count
+    OutputSearch:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: ./common.openapi.yaml#/components/schemas/OutputSummary
+        total:
+          type: integer
+          minimum: 0
+        page:
+          anyOf:
+          - type: integer
+            minimum: 1
+          - type: 'null'
+        size:
+          type: integer
+          minimum: 1
+          maximum: 100
+        nextCursor:
+          anyOf:
+          - type: string
+          - type: 'null'
+        effectiveSort:
+          type: string
+          enum:
+          - relevance
+          - citations
+          - recency
+        facets:
+          type: object
+          properties:
+            type:
+              type: array
+              items:
+                $ref: '#/components/schemas/FacetBucket'
+            field:
+              type: array
+              items:
+                $ref: '#/components/schemas/FacetBucket'
+            year:
+              type: array
+              items:
+                $ref: '#/components/schemas/FacetBucket'
+            institutionId:
+              type: array
+              items:
+                $ref: '#/components/schemas/FacetBucket'
+          required:
+          - type
+          - field
+          - year
+          - institutionId
+      required:
+      - items
+      - total
+      - page
+      - size
+      - nextCursor
+      - effectiveSort
+      - facets
+    ScholarSearch:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: ./common.openapi.yaml#/components/schemas/ScholarCard
+        total:
+          type: integer
+          minimum: 0
+        page:
+          anyOf:
+          - type: integer
+            minimum: 1
+          - type: 'null'
+        size:
+          type: integer
+          minimum: 1
+          maximum: 100
+        nextCursor:
+          anyOf:
+          - type: string
+          - type: 'null'
+      required:
+      - items
+      - total
+      - page
+      - size
+      - nextCursor
+    Suggestion:
+      type: object
+      properties:
+        text:
+          type: string
+        entityType:
+          type: string
+          enum:
+          - output
+          - scholar
+        entityId: *id001
+      required:
+      - text
+      - entityType
+      - entityId

@@ -1,0 +1,156 @@
+{
+  "index_patterns": [
+    "asp_outputs_v*"
+  ],
+  "version": 1,
+  "template": {
+    "mappings": {
+      "dynamic": "strict",
+      "properties": {
+        "output_id": {
+          "type": "keyword"
+        },
+        "type": {
+          "type": "keyword"
+        },
+        "title": {
+          "type": "text",
+          "analyzer": "ik_max_word",
+          "search_analyzer": "ik_smart"
+        },
+        "abstract": {
+          "type": "text",
+          "analyzer": "ik_max_word",
+          "search_analyzer": "ik_smart"
+        },
+        "keywords": {
+          "type": "text",
+          "analyzer": "ik_max_word",
+          "search_analyzer": "ik_smart"
+        },
+        "venue": {
+          "type": "text",
+          "analyzer": "ik_max_word",
+          "search_analyzer": "ik_smart",
+          "fields": {
+            "exact": {
+              "type": "keyword"
+            }
+          }
+        },
+        "publish_year": {
+          "type": "integer"
+        },
+        "publish_month": {
+          "type": "short"
+        },
+        "publish_date": {
+          "type": "date",
+          "format": "strict_date"
+        },
+        "date_precision": {
+          "type": "keyword"
+        },
+        "citation_count": {
+          "type": "long"
+        },
+        "fact_version": {
+          "type": "long"
+        },
+        "authors": {
+          "type": "nested",
+          "properties": {
+            "scholar_id": {
+              "type": "keyword"
+            },
+            "name": {
+              "type": "text",
+              "analyzer": "ik_max_word",
+              "search_analyzer": "ik_smart",
+              "fields": {
+                "exact": {
+                  "type": "keyword"
+                }
+              }
+            },
+            "author_order": {
+              "type": "long"
+            },
+            "role": {
+              "type": "keyword"
+            },
+            "claim_status": {
+              "type": "keyword"
+            },
+            "institution_ids": {
+              "type": "keyword"
+            }
+          }
+        },
+        "institutions": {
+          "properties": {
+            "id": {
+              "type": "keyword"
+            },
+            "name": {
+              "type": "text",
+              "analyzer": "ik_max_word",
+              "search_analyzer": "ik_smart",
+              "fields": {
+                "exact": {
+                  "type": "keyword"
+                }
+              }
+            }
+          }
+        },
+        "fields": {
+          "properties": {
+            "code": {
+              "type": "keyword"
+            }
+          }
+        },
+        "primary_field_code": {
+          "type": "keyword"
+        },
+        "taxonomy_version": {
+          "type": "keyword"
+        },
+        "unclassified": {
+          "type": "boolean"
+        },
+        "sources": {
+          "type": "nested",
+          "properties": {
+            "source_id": {
+              "type": "keyword"
+            },
+            "external_id": {
+              "type": "keyword"
+            },
+            "url": {
+              "type": "keyword",
+              "index": false,
+              "doc_values": false
+            },
+            "license": {
+              "type": "keyword"
+            },
+            "attribution": {
+              "type": "keyword",
+              "index": false,
+              "doc_values": false
+            },
+            "collected_at": {
+              "type": "date"
+            }
+          }
+        },
+        "is_simulated": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}
