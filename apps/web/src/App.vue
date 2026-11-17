@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { RouterView, useRoute } from 'vue-router'
+import { RouterView } from 'vue-router'
 
 import AppFooter from '@/components/AppFooter.vue'
 import AppHeader from '@/components/AppHeader.vue'
@@ -14,11 +13,11 @@ import PreviewBoundary from '@/components/PreviewBoundary.vue'
 
     <ScrollProgress />
 
-    <AppHeader v-if="!immersive" />
+    <AppHeader />
 
     <main id="main-content" tabindex="-1">
         <PreviewBoundary><RouterView /></PreviewBoundary>
     </main>
 
-    <AppFooter v-if="!immersive" />
+    <AppFooter />
 </template>
