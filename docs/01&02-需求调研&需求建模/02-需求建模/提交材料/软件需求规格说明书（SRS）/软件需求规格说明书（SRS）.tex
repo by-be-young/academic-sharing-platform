@@ -568,7 +568,7 @@ TBD & 历史决策编号；§7.1 登记全部关闭状态，§7.3 维护本次�
 数据源名称仅表示候选来源，不等于准入批准；OpenAlex/DBLP、项目、专利与获奖的具体使用条款、字段许可和可访问性须逐源核验（TBD-01）。采集任务的停止范围及部分成功语义见 SPEC-COLL-002 §2.2 A/D/E（TBD-07 已关闭）。
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-10\tabcolsep-6\arrayrulewidth\relax}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.231764\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.263826\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.148991\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.169918\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.185501\tablecontentwidth}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.231764\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.272942\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.148991\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.168506\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.177797\tablecontentwidth}|}
 \hline
 \textbf{需求 ID} & \textbf{需求陈述} & \centering \textbf{属性} & \textbf{来源} & \textbf{验证条件} \arraybackslash \\
 \hline
@@ -582,7 +582,7 @@ TBD & 历史决策编号；§7.1 登记全部关闭状态，§7.3 维护本次�
 \endfoot
 \hline
 \endlastfoot
-SRS-\allowbreak{}COL-\allowbreak{}001 & 系统应在数据源登记中检查 \texttt{robots\_\allowbreak{}allowed}、\texttt{license}、\texttt{rate\_\allowbreak{}limit}；任一缺失时拒绝启动采集。 & \centering 约束 & SRC-\allowbreak{}06 §8；SRC-\allowbreak{}05 §8.1 & T：\allowbreak{}分别缺少三项登记信息的任务均被拒绝并指出缺项。 \arraybackslash \\
+SRS-\allowbreak{}COL-\allowbreak{}001 & 系统应通过 \texttt{listSourceRegistrations} 提供已登记源的只读列表，通过 \texttt{validateSourceRegistration} 按 §7.3.1 校验登记和准入。登记须满足 \texttt{robots\_\allowbreak{}allowed}、\texttt{license}、\texttt{rate\_\allowbreak{}limit} 及逐源批准条件；不提供任意源增删改。 & \centering 约束 & SRC-\allowbreak{}06 §8；SRC-\allowbreak{}05 §8.1；T-\allowbreak{}00 & T：\allowbreak{}有权者可列出登记源并获得逐项校验结果，校验前后登记不变；分别缺少三项中的任一项、robots 禁采、许可不符、限速不合规或未获批准时，指出原因并拒绝启动；通过校验且获批准的源可进入任务流程。 \arraybackslash \\
 \hline
 SRS-\allowbreak{}COL-\allowbreak{}002 & 系统应限制单域名请求速率不超过 1 req/\allowbreak{}s、并发不超过 2，并遵守更严格的 Crawl-\allowbreak{}delay。 & \centering 约束 & SRC-\allowbreak{}06 §8 & T：\allowbreak{}并行任务共享同域限流，在请求时间戳与在途请求记录中验证上限；更长延迟配置生效。 \arraybackslash \\
 \hline
@@ -1137,7 +1137,7 @@ pending\_\allowbreak{}conditions & 超过 7 天仍未满足 & expired & 通知�
 每项业务验收执行前，应固定需求/SPEC/契约版本、数据集与来源许可、算法/统计口径、环境配置和预期结果。人工标签集需包含明确同一、明确不同及难以判定的边界样本；样本标注不能由被测算法自行充当真值。
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-8\tabcolsep-5\arrayrulewidth\relax}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.166509\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.289008\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.278371\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.266112\tablecontentwidth}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.165861\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.287567\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.284233\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.262340\tablecontentwidth}|}
 \hline
 \textbf{验证包} & \textbf{需求覆盖} & \textbf{输入与方法} & \textbf{判定依据与证据} \arraybackslash \\
 \hline
@@ -1153,7 +1153,7 @@ pending\_\allowbreak{}conditions & 超过 7 天仍未满足 & expired & 通知�
 \endlastfoot
 VP-\allowbreak{}01 接口与权限 & SRS-\allowbreak{}IF-\allowbreak{}001～006；SRS-\allowbreak{}SEC-\allowbreak{}001、002 & 契约检查；四项认证操作、刷新轮换、退出撤销、三类角色的正常与越权请求 & 接口报告、角色/\allowbreak{}对象矩阵、权限授予及撤销前后对照、错误场景记录 \arraybackslash \\
 \hline
-VP-\allowbreak{}02 采集与重放 & SRS-\allowbreak{}COL-\allowbreak{}001～007 & 获准源或可控源模拟；拒绝/\allowbreak{}限流/\allowbreak{}中断/\allowbreak{}重复分片 & 状态轨迹、请求时间戳、分片计数、输入输出关联 \arraybackslash \\
+VP-\allowbreak{}02 采集与重放 & SRS-\allowbreak{}COL-\allowbreak{}001～007 & 获准源或可控源模拟；只读登记、逐项校验、准入拒绝、限流、中断、重复分片 & 状态轨迹、请求时间戳、分片计数、输入输出关联 \arraybackslash \\
 \hline
 VP-\allowbreak{}03 数据治理 & SRS-\allowbreak{}ETL-\allowbreak{}001～007；SRS-\allowbreak{}ADM-\allowbreak{}001、002 & 四类成果、脏字段、重复、同名、边界及错误合并样本 & 标注结果对照、治理/\allowbreak{}审计记录、错误样例与统计 \arraybackslash \\
 \hline
