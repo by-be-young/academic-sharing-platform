@@ -569,8 +569,10 @@ TBD & 历史决策编号；§7.1 登记全部关闭状态，§7.3 维护本次�
 
 数据源名称仅表示候选来源，不等于准入批准；OpenAlex/DBLP、项目、专利与获奖的具体使用条款、字段许可和可访问性须逐源核验（TBD-01）。采集任务的停止范围及部分成功语义见 SPEC-COLL-002 §2.2 A/D/E（TBD-07 已关闭）。
 
+SRS-COL-001 的只读列表和准入校验分别由 \texttt{listSourceRegistrations}、\texttt{validateSourceRegistration} 提供。
+
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-10\tabcolsep-6\arrayrulewidth\relax}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.231764\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.272942\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.148991\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.168506\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.177797\tablecontentwidth}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.231764\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.261792\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.148991\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.169545\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.187907\tablecontentwidth}|}
 \hline
 \textbf{需求 ID} & \textbf{需求陈述} & \centering \textbf{属性} & \textbf{来源} & \textbf{验证条件} \arraybackslash \\
 \hline
@@ -584,7 +586,7 @@ TBD & 历史决策编号；§7.1 登记全部关闭状态，§7.3 维护本次�
 \endfoot
 \hline
 \endlastfoot
-SRS-\allowbreak{}COL-\allowbreak{}001 & 系统应通过 \texttt{listSourceRegistrations} 提供已登记源的只读列表，通过 \texttt{validateSourceRegistration} 按 §7.3.1 校验登记和准入。登记须满足 \texttt{robots\_\allowbreak{}allowed}、\texttt{license}、\texttt{rate\_\allowbreak{}limit} 及逐源批准条件；不提供任意源增删改。 & \centering 约束 & SRC-\allowbreak{}06 §8；SRC-\allowbreak{}05 §8.1；T-\allowbreak{}00 & T：\allowbreak{}有权者可列出登记源并获得逐项校验结果，校验前后登记不变；分别缺少三项中的任一项、robots 禁采、许可不符、限速不合规或未获批准时，指出原因并拒绝启动；通过校验且获批准的源可进入任务流程。 \arraybackslash \\
+SRS-\allowbreak{}COL-\allowbreak{}001 & 系统应提供已登记源的只读列表，并按 §7.3.1 校验登记和准入。登记须满足 \texttt{robots\_\allowbreak{}allowed}、\texttt{license}、\texttt{rate\_\allowbreak{}limit} 及逐源批准条件；不提供任意源增删改。 & \centering 约束 & SRC-\allowbreak{}06 §8；SRC-\allowbreak{}05 §8.1；T-\allowbreak{}00 & T：\allowbreak{}有权者可列出登记源并获得逐项校验结果，校验前后登记不变；分别缺少三项中的任一项、robots 禁采、许可不符、限速不合规或未获批准时，指出原因并拒绝启动；通过校验且获批准的源可进入任务流程。 \arraybackslash \\
 \hline
 SRS-\allowbreak{}COL-\allowbreak{}002 & 系统应限制单域名请求速率不超过 1 req/\allowbreak{}s、并发不超过 2，并遵守更严格的 Crawl-\allowbreak{}delay。 & \centering 约束 & SRC-\allowbreak{}06 §8 & T：\allowbreak{}并行任务共享同域限流，在请求时间戳与在途请求记录中验证上限；更长延迟配置生效。 \arraybackslash \\
 \hline
@@ -929,7 +931,7 @@ SRS-\allowbreak{}DEL-\allowbreak{}007 & 系统设计应至少明确采集、ETL�
 至少一项创新是必做。2026-10-24 组长决定纳入全部创新项（SRS-OPT-001～009），共同满足 SRS-INN-001；各项须说明在基础统计与基础门户能力之外的新增价值与独立验收场景。基础专家关系网络、排名、热点仍属 §3.6。
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-10\tabcolsep-6\arrayrulewidth\relax}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.212121\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.227273\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.136364\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.227273\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.196970\tablecontentwidth}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.231764\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.151784\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.149117\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.249285\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.218050\tablecontentwidth}|}
 \hline
 \textbf{需求 ID} & \textbf{需求陈述} & \textbf{属性} & \textbf{来源} & \textbf{验证条件} \arraybackslash \\
 \hline
@@ -959,7 +961,7 @@ SRS-\allowbreak{}OPT-\allowbreak{}006 & 系统应展示学术成果的来源信�
 \hline
 SRS-\allowbreak{}OPT-\allowbreak{}007 & 系统应按时间轴展示学者的论文、专利、项目与获奖，并支持按成果类型筛选。 & 已纳入（一期）\allowbreak{} & 2026-\allowbreak{}10-\allowbreak{}24 组长确认；SRC-\allowbreak{}01 一\textperiodcentered{}（四）\allowbreak{}；SRS-\allowbreak{}PORT-\allowbreak{}001 & T：\allowbreak{}四类成果在时间轴上的位置与日期一致；仅有年份时定位规则明确；筛选后只显示所选类型。 \arraybackslash \\
 \hline
-SRS-\allowbreak{}OPT-\allowbreak{}008 & 系统应通过 \texttt{getPortalCompleteness} 向有维护资格的学者返回缺失字段、未关联成果及缺来源追溯项，供门户维护使用。 & 已纳入（一期）\allowbreak{} & 2026-\allowbreak{}10-\allowbreak{}24 组长确认；SRC-\allowbreak{}01 一\textperiodcentered{}（四）\allowbreak{}；SRS-\allowbreak{}PORT-\allowbreak{}006；T-\allowbreak{}00 & T：\allowbreak{}有权者可查看缺项并进入维护入口；补齐后对应项减少，无缺项时返回空列表；他人或撤权账号无法读取提示；页面和响应均不提供评分或排名。 \arraybackslash \\
+SRS-\allowbreak{}OPT-\allowbreak{}008 & 系统应通过门户完善度操作向有维护资格的学者返回缺失字段、未关联成果及缺来源追溯项，供门户维护使用。 & 已纳入（一期）\allowbreak{} & 2026-\allowbreak{}10-\allowbreak{}24 组长确认；SRC-\allowbreak{}01 一\textperiodcentered{}（四）\allowbreak{}；SRS-\allowbreak{}PORT-\allowbreak{}006；T-\allowbreak{}00 & T：\allowbreak{}有权者可查看缺项并进入维护入口；补齐后对应项减少，无缺项时返回空列表；他人或撤权账号无法读取提示；页面和响应均不提供评分或排名。 \arraybackslash \\
 \hline
 SRS-\allowbreak{}OPT-\allowbreak{}009 & 系统应在数据治理动作执行前提供影响预览（受影响成果数、学者数、检索结果变化）\allowbreak{}，预览本身不改变数据。 & 已纳入（一期）\allowbreak{} & 2026-\allowbreak{}10-\allowbreak{}24 组长确认；SRC-\allowbreak{}01 一\textperiodcentered{}（四）\allowbreak{}；SRS-\allowbreak{}ETL-\allowbreak{}005、SRS-\allowbreak{}ADM-\allowbreak{}001 & T：\allowbreak{}预览前后数据不变；预览统计与执行后结果一致；无权限用户不可见。 \arraybackslash \\
 \hline
@@ -1462,10 +1464,10 @@ TBD-01～TBD-13 均已关闭。2026-10-31 用户在本会话明确选择残留�
 
 \subsubsection*{7.3.8 TBD-12 九项创新的独立验收}
 
-九项创新均按下表的现行确定规则独立验收。方法、参数与评价条件的变更须留痕。
+九项创新均按下表的现行确定规则独立验收。方法、参数与评价条件的变更须留痕。SRS-OPT-008 的门户完善度操作为 \texttt{getPortalCompleteness}。
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.177761\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.411909\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.410331\tablecontentwidth}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.181064\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.370576\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.448360\tablecontentwidth}|}
 \hline
 \textbf{创新项} & \textbf{确认行为与方法} & \textbf{独立验收条件} \arraybackslash \\
 \hline
@@ -1493,7 +1495,7 @@ OPT-\allowbreak{}006 来源完整度 & 来源数、准入标记、字段完整�
 \hline
 OPT-\allowbreak{}007 时间线 & 按有精度的日期展示；仅年份按年分组，同年按实际日期精度、成果类型、成果标识稳定排列；未知日期单列 & 四类成果、仅年份、未知时间与同年同分夹具均稳定，不臆造月日 \arraybackslash \\
 \hline
-OPT-\allowbreak{}008 完善提示 & \texttt{getPortalCompleteness} 返回缺字段、未关联成果、缺追溯项，仅向有权维护者提供 & 补齐后对应项减少，无缺项返回空列表；未经授权或撤权后访问拒绝；页面与响应不提供评分或排名 \arraybackslash \\
+OPT-\allowbreak{}008 完善提示 & 门户完善度操作返回缺字段、未关联成果、缺追溯项，仅向有权维护者提供 & 补齐后对应项减少，无缺项返回空列表；未经授权或撤权后访问拒绝；页面与响应不提供评分或排名 \arraybackslash \\
 \hline
 OPT-\allowbreak{}009 治理预览 & 同版本数据上只读预览与执行结果核对，数据变更后预览作废须重算 & 预览前后事实不变；同版本执行计数与预览差异 0；过期预览与越权执行拒绝 \arraybackslash \\
 \hline
