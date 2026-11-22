@@ -742,7 +742,7 @@ SRS-\allowbreak{}STAT-\allowbreak{}005 & 系统应在统计数据未生成或刷
 \addcontentsline{toc}{subsection}{3.7 认证、权限与管理需求}
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-10\tabcolsep-6\arrayrulewidth\relax}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.231764\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.277335\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.148991\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.170108\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.171801\tablecontentwidth}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.231764\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.268720\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.148991\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.168338\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.182186\tablecontentwidth}|}
 \hline
 \textbf{需求 ID} & \textbf{需求陈述} & \centering \textbf{属性} & \textbf{来源} & \textbf{验证条件} \arraybackslash \\
 \hline
@@ -760,9 +760,9 @@ SRS-\allowbreak{}SEC-\allowbreak{}001 & auth 服务应提供 \texttt{login}、\t
 \hline
 SRS-\allowbreak{}SEC-\allowbreak{}002 & 系统应按最小权限授予或撤销四类权限：\allowbreak{}采集管理 \texttt{collection:\allowbreak{}manage}、认领审核 \texttt{claim:\allowbreak{}review}、数据治理 \texttt{data:\allowbreak{}govern}、权限配置 \texttt{permission:\allowbreak{}configure}。仅权限配置人员可授予或撤销管理权限；门户、成果、认领材料及管理操作须检查对象范围。申请人不得审核本人申请或申诉。 & \centering 草案 & SRC-\allowbreak{}05 ADR-\allowbreak{}006；SRC-\allowbreak{}02 §2.4；T-\allowbreak{}00 & T：\allowbreak{}逐类验证授权前拒绝、授予后仅获准操作可用、撤销后持原令牌也立即拒绝；无权限配置权者无法授予或撤销；替换对象标识无法越权，自审一律拒绝；权限变更可查审计。 \arraybackslash \\
 \hline
-SRS-\allowbreak{}ADM-\allowbreak{}001 & 管理员应能查看和处理数据治理队列，定位重复、学者关联及分类问题。 & \centering 必做 & SRC-\allowbreak{}01 二\textperiodcentered{}（一）\allowbreak{}2；SRC-\allowbreak{}05 §3.4 & D/\allowbreak{}T：\allowbreak{}可检索待处理项、查看依据并记录处理结果；无权限用户无法执行。 \arraybackslash \\
+SRS-\allowbreak{}ADM-\allowbreak{}001 & 获得数据治理权限的管理员应能查询治理队列，查看重复、学者关联及分类问题的依据，只读预览影响，确认执行并获取受影响对象及结果清单。 & \centering 必做 & SRC-\allowbreak{}01 二\textperiodcentered{}（一）\allowbreak{}2；SRC-\allowbreak{}05 §3.4；T-\allowbreak{}00 & D/\allowbreak{}T：\allowbreak{}队列可定位待处理项和依据；预览前后事实一致；同版本执行的影响对象和计数与预览一致；过期预览和越权操作被拒绝；执行结果可按审计和影响清单追溯。 \arraybackslash \\
 \hline
-SRS-\allowbreak{}ADM-\allowbreak{}002 & 系统应记录采集管理、认领审核、成果治理等管理操作的审计轨迹。 & \centering 草案 & SRC-\allowbreak{}01 二\textperiodcentered{}（五）\allowbreak{}1；SRC-\allowbreak{}05 §6.2 & I/\allowbreak{}T：\allowbreak{}从操作可查询操作人、对象、时间与结果；审计内容不包含密钥，保存期限见 TBD-\allowbreak{}11。 \arraybackslash \\
+SRS-\allowbreak{}ADM-\allowbreak{}002 & 系统应审计采集管理、认领及申诉审核、门户和成果维护、数据治理及权限变更。审计须记录 \texttt{traceId}、操作与时间、操作人、对象类型及标识、结果及详情、变更前后值，保留 180 天。 & \centering 草案 & SRC-\allowbreak{}01 二\textperiodcentered{}（五）\allowbreak{}1；SRC-\allowbreak{}05 §6.2；T-\allowbreak{}00 & I/\allowbreak{}T：\allowbreak{}以 \texttt{traceId} 关联请求与审计，逐项核对操作人、对象、结果及脱敏前后值；新增或移除可记录一侧无值；审计不含密钥、令牌和未授权材料；验证 180 天保留边界及到期清理。 \arraybackslash \\
 \hline
 \end{longtable}
 
@@ -972,7 +972,7 @@ SRS-\allowbreak{}OPT-\allowbreak{}009 & 系统应在数据治理动作执行前�
 \addcontentsline{toc}{subsection}{4.1 用例清单}
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-10\tabcolsep-6\arrayrulewidth\relax}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.162033\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.168752\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.215309\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.188513\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.265392\tablecontentwidth}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.161922\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.168583\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.215760\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.188488\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.265246\tablecontentwidth}|}
 \hline
 \textbf{用例} & \textbf{参与者与前置条件} & \textbf{主成功路径与后置条件} & \textbf{异常/\allowbreak{}边界} & \textbf{需求追溯} \arraybackslash \\
 \hline
@@ -998,7 +998,7 @@ UC-\allowbreak{}05 维护门户与成果 & 已通过认领并有对象权限的�
 \hline
 UC-\allowbreak{}06 查看统计 & 访问者；统计结果已生成且允许公开 & 选范围 $\rightarrow$ 查看汇总/\allowbreak{}排名/\allowbreak{}关系网络/\allowbreak{}热点 $\rightarrow$ 理解口径和时点 & 无数据、未刷新、同分、缺失机构、无关系节点 & SRS-\allowbreak{}STAT-\allowbreak{}001～005 \arraybackslash \\
 \hline
-UC-\allowbreak{}07 数据治理 & 授权管理员；存在问题记录 & 查看原始依据 $\rightarrow$ 按规则决定归并/\allowbreak{}纠正 $\rightarrow$ 留痕 $\rightarrow$ 核对受影响记录 & 证据不足、并发治理、错误合并纠正、跨服务越界 & SRS-\allowbreak{}ETL-\allowbreak{}004、005；SRS-\allowbreak{}ADM-\allowbreak{}001、002 \arraybackslash \\
+UC-\allowbreak{}07 数据治理 & 授权管理员；存在问题记录 & 在治理队列查看依据 $\rightarrow$ 预览影响 $\rightarrow$ 确认执行 $\rightarrow$ 核对影响清单、实际结果及审计 & 证据不足、过期预览、并发治理、错误合并纠正、越权 & SRS-\allowbreak{}ETL-\allowbreak{}004、005；SRS-\allowbreak{}ADM-\allowbreak{}001、002 \arraybackslash \\
 \hline
 UC-\allowbreak{}08 交互分析关系网络 & 访问者；统计快照已生成 & 选择机构/\allowbreak{}领域与分析指标 $\rightarrow$ 查看合作路径或中心度 $\rightarrow$ 理解口径与时点 & 无路径、孤立节点、快照未生成 & SRS-\allowbreak{}OPT-\allowbreak{}001；SRS-\allowbreak{}STAT-\allowbreak{}003 \arraybackslash \\
 \hline
