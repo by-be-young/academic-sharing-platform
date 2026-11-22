@@ -741,13 +741,22 @@ SRS-\allowbreak{}STAT-\allowbreak{}005 & 系统应在统计数据未生成或刷
 \subsection*{3.7 认证、权限与管理需求}
 \addcontentsline{toc}{subsection}{3.7 认证、权限与管理需求}
 
-\begin{table}[H]
-\centering
-\begin{tabularx}{\linewidth}{|>{\hsize=1.158820\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.027209\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.744956\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.928631\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.140383\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-10\tabcolsep-6\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.231764\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.272742\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.148991\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.171081\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.175421\tablecontentwidth}|}
 \hline
 \textbf{需求 ID} & \textbf{需求陈述} & \centering \textbf{属性} & \textbf{来源} & \textbf{验证条件} \arraybackslash \\
 \hline
-SRS-\allowbreak{}SEC-\allowbreak{}001 & 系统应提供认证能力，受保护操作必须验证用户身份和该操作的授权。 & \centering 必做 & SRC-\allowbreak{}01 二\textperiodcentered{}（四）\allowbreak{}3；SRC-\allowbreak{}05 ADR-\allowbreak{}006 & T：\allowbreak{}未登录、凭据无效、已失效及权限不足分别被拒绝；合法身份可执行授权操作。 \arraybackslash \\
+\endfirsthead
+\multicolumn{5}{r}{\small（续表）}\\
+\hline
+\textbf{需求 ID} & \textbf{需求陈述} & \centering \textbf{属性} & \textbf{来源} & \textbf{验证条件} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+SRS-\allowbreak{}SEC-\allowbreak{}001 & auth 服务应提供 \texttt{login}、\texttt{refreshToken}、\texttt{logout}、\texttt{getCurrentUser}。账号由管理员初始化，不开放注册。登录签发 JWT 访问令牌并建立刷新会话；刷新轮换令牌；退出撤销当前会话；当前身份由受保护的接口返回。网关校验访问令牌，清除外部身份头并注入可信身份。 & \centering 必做 & SRC-\allowbreak{}01 二\textperiodcentered{}（四）\allowbreak{}3；SRC-\allowbreak{}05 ADR-\allowbreak{}006；T-\allowbreak{}00 & T：\allowbreak{}有效凭据能登录并查询当前身份，无效凭据和失效令牌被拒绝；有效会话可刷新，重用旧刷新令牌被拒绝；退出后该会话原有访问令牌与刷新令牌立即失效；外部身份头无法冒充他人。 \arraybackslash \\
 \hline
 SRS-\allowbreak{}SEC-\allowbreak{}002 & 系统应对门户、成果、认领材料和管理功能实施对象级访问控制。 & \centering 草案 & SRC-\allowbreak{}05 ADR-\allowbreak{}006；SRC-\allowbreak{}02 §2.4 & T：\allowbreak{}以其他账号/\allowbreak{}对象标识发起请求不能访问受限内容；权限四类逻辑拆分及自审回避按 §7.3.2 执行（TBD-\allowbreak{}03 已关闭）\allowbreak{}。 \arraybackslash \\
 \hline
@@ -755,8 +764,7 @@ SRS-\allowbreak{}ADM-\allowbreak{}001 & 管理员应能查看和处理数据治�
 \hline
 SRS-\allowbreak{}ADM-\allowbreak{}002 & 系统应记录采集管理、认领审核、成果治理等管理操作的审计轨迹。 & \centering 草案 & SRC-\allowbreak{}01 二\textperiodcentered{}（五）\allowbreak{}1；SRC-\allowbreak{}05 §6.2 & I/\allowbreak{}T：\allowbreak{}从操作可查询操作人、对象、时间与结果；审计内容不包含密钥，保存期限见 TBD-\allowbreak{}11。 \arraybackslash \\
 \hline
-\end{tabularx}
-\end{table}
+\end{longtable}
 
 \subsection*{3.8 数据需求}
 \addcontentsline{toc}{subsection}{3.8 数据需求}
@@ -1129,7 +1137,7 @@ pending\_\allowbreak{}conditions & 超过 7 天仍未满足 & expired & 通知�
 每项业务验收执行前，应固定需求/SPEC/契约版本、数据集与来源许可、算法/统计口径、环境配置和预期结果。人工标签集需包含明确同一、明确不同及难以判定的边界样本；样本标注不能由被测算法自行充当真值。
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-8\tabcolsep-5\arrayrulewidth\relax}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.168056\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.292444\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.274279\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.265221\tablecontentwidth}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.167122\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.290370\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.282298\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.260209\tablecontentwidth}|}
 \hline
 \textbf{验证包} & \textbf{需求覆盖} & \textbf{输入与方法} & \textbf{判定依据与证据} \arraybackslash \\
 \hline
@@ -1143,7 +1151,7 @@ pending\_\allowbreak{}conditions & 超过 7 天仍未满足 & expired & 通知�
 \endfoot
 \hline
 \endlastfoot
-VP-\allowbreak{}01 接口与权限 & SRS-\allowbreak{}IF-\allowbreak{}001～006；SRS-\allowbreak{}SEC-\allowbreak{}001、002 & 契约检查；三类角色的正常与越权请求 & 接口报告、角色/\allowbreak{}对象矩阵、错误场景记录 \arraybackslash \\
+VP-\allowbreak{}01 接口与权限 & SRS-\allowbreak{}IF-\allowbreak{}001～006；SRS-\allowbreak{}SEC-\allowbreak{}001、002 & 契约检查；四项认证操作、刷新轮换、退出撤销、三类角色的正常与越权请求 & 接口报告、角色/\allowbreak{}对象矩阵、错误场景记录 \arraybackslash \\
 \hline
 VP-\allowbreak{}02 采集与重放 & SRS-\allowbreak{}COL-\allowbreak{}001～007 & 获准源或可控源模拟；拒绝/\allowbreak{}限流/\allowbreak{}中断/\allowbreak{}重复分片 & 状态轨迹、请求时间戳、分片计数、输入输出关联 \arraybackslash \\
 \hline
