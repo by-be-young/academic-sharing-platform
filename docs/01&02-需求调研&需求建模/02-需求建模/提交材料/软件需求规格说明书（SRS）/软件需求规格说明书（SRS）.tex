@@ -676,7 +676,7 @@ SRS-\allowbreak{}SRCH-\allowbreak{}007 & 系统应在加载、无结果、参数
 登录账号、学者档案和门户管理资格应分别建模。验证材料与审核标准见 SPEC-PORT-001 §2.2 I；申请冲突与自审回避见其 §2.2 E；资格撤销、共同成果编辑与可见性范围见其 §2.2 M～O（TBD-03 已关闭，新增岗位权限与人工防冒领边界见 §7.3.2）。以下用例不替代身份审核制度。
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-10\tabcolsep-6\arrayrulewidth\relax}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.248319\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.173039\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.148991\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.155033\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.274618\tablecontentwidth}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.248319\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.173428\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.148991\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.154513\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.274749\tablecontentwidth}|}
 \hline
 \textbf{需求 ID} & \textbf{需求陈述} & \centering \textbf{属性} & \textbf{来源} & \textbf{验证条件} \arraybackslash \\
 \hline
@@ -700,7 +700,7 @@ SRS-\allowbreak{}PORT-\allowbreak{}004 & 管理员应能核验认领身份并作
 \hline
 SRS-\allowbreak{}PORT-\allowbreak{}005 & 只有认领审核通过后，系统才应授予相应门户及授权成果的管理资格。 & \centering 必做 & SRC-\allowbreak{}01 一\textperiodcentered{}（一）\allowbreak{}（2）\allowbreak{} & T：\allowbreak{}待审核、被驳回账号修改失败；通过后仅能执行获准范围内操作；篡改对象标识不能越权。 \arraybackslash \\
 \hline
-SRS-\allowbreak{}PORT-\allowbreak{}006 & 获得资格的学者应能维护本人门户信息与学术成果，并获得保存结果反馈。 & \centering 必做 & SRC-\allowbreak{}01 一\textperiodcentered{}（一）\allowbreak{}（2）\allowbreak{} & D/\allowbreak{}T：\allowbreak{}维护结果可再次查询且有变更记录；新增、修改、解除关联与撤权后的维护边界按 SPEC-\allowbreak{}PORT-\allowbreak{}001 §2.2 M～O 验证。 \arraybackslash \\
+SRS-\allowbreak{}PORT-\allowbreak{}006 & 获得资格的学者应能维护本人门户信息，按对象类别设置可见性，对有权维护的成果执行新增、修改和解除关联。系统应反馈保存结果，并将变更写入审计。 & \centering 必做 & SRC-\allowbreak{}01 一\textperiodcentered{}（一）\allowbreak{}（2）\allowbreak{}；T-\allowbreak{}00 & D/\allowbreak{}T：\allowbreak{}分别核对门户信息、类别可见性及成果新增/\allowbreak{}修改/\allowbreak{}解除关联的保存结果与审计；解除关联保留成果本体；撤权后写入失败，共同成果并发修改按对象版本拒绝冲突，边界见 SPEC-\allowbreak{}PORT-\allowbreak{}001 §2.2 M～O。 \arraybackslash \\
 \hline
 SRS-\allowbreak{}PORT-\allowbreak{}007 & 系统应向申请人展示驳回理由并提供按规则重新提交的入口，同时保留历史审核记录。 & \centering 草案 & SRC-\allowbreak{}05 §9.4 & T：\allowbreak{}驳回后可看到理由；重新提交可追到历史记录；驳回后按 SPEC-\allowbreak{}PORT-\allowbreak{}001 §2.2 F 新建申请。 \arraybackslash \\
 \hline
@@ -972,7 +972,7 @@ SRS-\allowbreak{}OPT-\allowbreak{}009 & 系统应在数据治理动作执行前�
 \addcontentsline{toc}{subsection}{4.1 用例清单}
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-10\tabcolsep-6\arrayrulewidth\relax}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.161947\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.169036\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.212956\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.191200\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.264860\tablecontentwidth}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.161721\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.168686\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.213519\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.190462\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.265612\tablecontentwidth}|}
 \hline
 \textbf{用例} & \textbf{参与者与前置条件} & \textbf{主成功路径与后置条件} & \textbf{异常/\allowbreak{}边界} & \textbf{需求追溯} \arraybackslash \\
 \hline
@@ -994,7 +994,7 @@ UC-\allowbreak{}03 申请认领 & 已认证用户；存在目标学者档案 & �
 \hline
 UC-\allowbreak{}04 审核认领 & 授权管理员；待处理申请存在 & 核验材料 $\rightarrow$ 通过/\allowbreak{}驳回并记录依据 $\rightarrow$ 申请人获知结果；通过时绑定授权 & 材料不足、已处理申请再次审核、并发审核、申请人自审强制拒绝 & SRS-\allowbreak{}PORT-\allowbreak{}004、005、007；SRS-\allowbreak{}ADM-\allowbreak{}002 \arraybackslash \\
 \hline
-UC-\allowbreak{}05 维护门户与成果 & 已通过认领并有对象权限的学者 & 查看可维护内容 $\rightarrow$ 校验修改 $\rightarrow$ 保存 $\rightarrow$ 查看结果；记录变更并更新派生视图 & 无权限、共同成果冲突、并发修改、同步失败 & SRS-\allowbreak{}PORT-\allowbreak{}006；SRS-\allowbreak{}DAT-\allowbreak{}006；SRS-\allowbreak{}SEC-\allowbreak{}002 \arraybackslash \\
+UC-\allowbreak{}05 维护门户与成果 & 已通过认领并有对象权限的学者 & 维护门户信息或类别可见性，新增、修改或解除关联成果 $\rightarrow$ 保存并查询结果 $\rightarrow$ 核对审计与派生视图 & 无权限、撤权、共同成果版本冲突、同步失败 & SRS-\allowbreak{}PORT-\allowbreak{}006；SRS-\allowbreak{}DAT-\allowbreak{}006；SRS-\allowbreak{}SEC-\allowbreak{}002；SRS-\allowbreak{}ADM-\allowbreak{}002 \arraybackslash \\
 \hline
 UC-\allowbreak{}06 查看统计 & 访问者；统计结果已生成且允许公开 & 选范围 $\rightarrow$ 查看汇总/\allowbreak{}排名/\allowbreak{}关系网络/\allowbreak{}热点 $\rightarrow$ 理解口径和时点 & 无数据、未刷新、同分、缺失机构、无关系节点 & SRS-\allowbreak{}STAT-\allowbreak{}001～005 \arraybackslash \\
 \hline
