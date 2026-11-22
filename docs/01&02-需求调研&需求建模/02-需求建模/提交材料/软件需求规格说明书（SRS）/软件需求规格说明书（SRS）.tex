@@ -318,7 +318,7 @@ v2.3 & 2026-11-03 & 林绍宁 / 吴昌骏 & 按用户确认完成文档待办处
 来源简码用于各需求表。引用版本表示本次读取版本，不表示已获人工批准。
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.142786\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.549758\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.307456\tablecontentwidth}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.142786\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.555713\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.301501\tablecontentwidth}|}
 \hline
 \centering \textbf{简码} & \textbf{文档与定位} & \textbf{本次用途及状态} \arraybackslash \\
 \hline
@@ -353,6 +353,8 @@ v2.3 & 2026-11-03 & 林绍宁 / 吴昌骏 & 按用户确认完成文档待办处
 \centering SRC-\allowbreak{}10 & 文档规范、Agent 规范、任务交接规范 & 文档组织、真实评审与证据要求 \arraybackslash \\
 \hline
 \centering SRC-\allowbreak{}11 & §1.2 所列 ISO/\allowbreak{}IEEE 官方页面 & 标准名称、适用范围和版本关系 \arraybackslash \\
+\hline
+\centering T-\allowbreak{}00 & 代码编写过渡阶段分工安排 & 补齐现有需求验收，细化分工及追溯 \arraybackslash \\
 \hline
 \end{longtable}
 
@@ -1225,7 +1227,7 @@ VP-\allowbreak{}09 交付与创新 & SRS-\allowbreak{}DEL-\allowbreak{}001～007
 §3 每条需求的来源列提供需求 $\rightarrow$ 来源的反向追溯；本表提供来源 $\rightarrow$ 需求 $\rightarrow$ 验证的正向入口。
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-8\tabcolsep-5\arrayrulewidth\relax}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.224224\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.318145\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.176335\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.281296\tablecontentwidth}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.215181\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.316994\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.177793\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.290031\tablecontentwidth}|}
 \hline
 \textbf{来源条款或需要} & \textbf{对应需求} & \textbf{用例 /\allowbreak{} 验证包} & \textbf{后续规范归属} \arraybackslash \\
 \hline
@@ -1245,15 +1247,15 @@ SRC-\allowbreak{}01 一\textperiodcentered{}（一）\allowbreak{}（2）\allowb
 \hline
 SRC-\allowbreak{}01 一\textperiodcentered{}（一）\allowbreak{}（3）\allowbreak{}检索与查看 & SRS-\allowbreak{}SRCH-\allowbreak{}002～007；SRS-\allowbreak{}IF-\allowbreak{}001～003 & UC-\allowbreak{}01 /\allowbreak{} VP-\allowbreak{}01、04 & SPEC-\allowbreak{}SRCH-\allowbreak{}001/\allowbreak{}002 \arraybackslash \\
 \hline
-SRC-\allowbreak{}01 一\textperiodcentered{}（一）\allowbreak{}（4）\allowbreak{}统计与分析 & SRS-\allowbreak{}STAT-\allowbreak{}001～005 & UC-\allowbreak{}06、08、09 /\allowbreak{} VP-\allowbreak{}06 & SPEC-\allowbreak{}STAT-\allowbreak{}001（草稿）\allowbreak{} \arraybackslash \\
+SRC-\allowbreak{}01 一\textperiodcentered{}（一）\allowbreak{}（4）\allowbreak{}统计与分析 & SRS-\allowbreak{}STAT-\allowbreak{}001～005 & UC-\allowbreak{}06、08、09 /\allowbreak{} VP-\allowbreak{}06 & SPEC-\allowbreak{}STAT-\allowbreak{}001 \arraybackslash \\
 \hline
 SRC-\allowbreak{}01 一\textperiodcentered{}（一）\allowbreak{}（5）\allowbreak{}后期增值服务 & §1.3 排除范围 & 范围评审 & 不生成本期实现项 \arraybackslash \\
 \hline
 SRC-\allowbreak{}01 一\textperiodcentered{}（三）\allowbreak{}3～5、二\textperiodcentered{}（四）\allowbreak{}、二\textperiodcentered{}（五）\allowbreak{}3 & SRS-\allowbreak{}IF-\allowbreak{}002～006；SRS-\allowbreak{}NFR-\allowbreak{}008、009；SRS-\allowbreak{}DEL-\allowbreak{}004、006、007 & VP-\allowbreak{}01、02、08、09 & 接口、部署、安全与架构文档 \arraybackslash \\
 \hline
-SRC-\allowbreak{}01 二\textperiodcentered{}（一）\allowbreak{}2、二\textperiodcentered{}（二）\allowbreak{}2～4 & SRS-\allowbreak{}COL-\allowbreak{}003、007；SRS-\allowbreak{}PORT-\allowbreak{}002～005；SRS-\allowbreak{}ADM-\allowbreak{}001、002；§4 状态 & UC-\allowbreak{}02～04、07 /\allowbreak{} VP-\allowbreak{}02、03、05 & 采集、认领、管理规范 \arraybackslash \\
+SRC-\allowbreak{}01 二\textperiodcentered{}（一）\allowbreak{}2、二\textperiodcentered{}（二）\allowbreak{}2～4 & SRS-\allowbreak{}COL-\allowbreak{}003、007；SRS-\allowbreak{}PORT-\allowbreak{}002～005；SRS-\allowbreak{}ADM-\allowbreak{}001、002；§4 状态 & UC-\allowbreak{}02～04、07 /\allowbreak{} VP-\allowbreak{}02、03、05 & SPEC-\allowbreak{}COLL-\allowbreak{}001/\allowbreak{}002、SPEC-\allowbreak{}PORT-\allowbreak{}001、SPEC-\allowbreak{}ADM-\allowbreak{}001 \arraybackslash \\
 \hline
-SRC-\allowbreak{}01 一\textperiodcentered{}（四）\allowbreak{}、四\textperiodcentered{}（二）\allowbreak{}2 & SRS-\allowbreak{}INN-\allowbreak{}001；SRS-\allowbreak{}OPT-\allowbreak{}001～009（2026-\allowbreak{}10-\allowbreak{}24 全部纳入）\allowbreak{} & UC-\allowbreak{}08～UC-\allowbreak{}16 /\allowbreak{} VP-\allowbreak{}09 & 创新项规范与接口契约待编写 \arraybackslash \\
+SRC-\allowbreak{}01 一\textperiodcentered{}（四）\allowbreak{}、四\textperiodcentered{}（二）\allowbreak{}2 & SRS-\allowbreak{}INN-\allowbreak{}001；SRS-\allowbreak{}OPT-\allowbreak{}001～009（2026-\allowbreak{}10-\allowbreak{}24 全部纳入）\allowbreak{} & UC-\allowbreak{}08～UC-\allowbreak{}16 /\allowbreak{} VP-\allowbreak{}09 & SPEC-\allowbreak{}INN-\allowbreak{}001；创新接口由 T-\allowbreak{}01 补齐 \arraybackslash \\
 \hline
 SRC-\allowbreak{}01 三、四\textperiodcentered{}（二）\allowbreak{} & SRS-\allowbreak{}NFR-\allowbreak{}001；SRS-\allowbreak{}DEL-\allowbreak{}001～006 & VP-\allowbreak{}08、09 & SPEC 索引、测试/\allowbreak{}过程/\allowbreak{}部署材料 \arraybackslash \\
 \hline
@@ -1263,43 +1265,49 @@ SRC-\allowbreak{}05 §2.2、§6～§10、ADR-\allowbreak{}004 & SRS-\allowbreak{
 \hline
 SRC-\allowbreak{}06 §4、§8 & SRS-\allowbreak{}IF-\allowbreak{}002；SRS-\allowbreak{}COL-\allowbreak{}001、002、006；SRS-\allowbreak{}DAT-\allowbreak{}002～005；SRS-\allowbreak{}NFR-\allowbreak{}006、008、009 & VP-\allowbreak{}01、02、07、08 & 架构约束与采集合规准入 \arraybackslash \\
 \hline
+T-\allowbreak{}00 过渡阶段需求收口 & SRS-\allowbreak{}COL-\allowbreak{}001；SRS-\allowbreak{}PORT-\allowbreak{}006、007；SRS-\allowbreak{}SEC-\allowbreak{}001、002；SRS-\allowbreak{}ADM-\allowbreak{}001、002；SRS-\allowbreak{}OPT-\allowbreak{}008 & UC-\allowbreak{}02、04、05、07、15 /\allowbreak{} VP-\allowbreak{}01、02、03、05、09 & SPEC-\allowbreak{}COLL-\allowbreak{}001、SPEC-\allowbreak{}PORT-\allowbreak{}001、SPEC-\allowbreak{}SEC-\allowbreak{}001、SPEC-\allowbreak{}ADM-\allowbreak{}001、SPEC-\allowbreak{}INN-\allowbreak{}001 \arraybackslash \\
+\hline
 \end{longtable}
 
 \subsection*{6.2 需求到实现的后续映射}
 \addcontentsline{toc}{subsection}{6.2 需求到实现的后续映射}
 
-下列条目来自 SPEC 索引。表中已生效的 SPEC 只定位职责，不重复其规则；未生效条目仍为规划。代码与测试基本未实现，不能作已完成证据。
+下表按 SPEC 索引及 契约目录定位需求归属。分域 OpenAPI 已有设计稿，新增操作及事件契约由 T-01 补齐，T-03 建立逐条追溯矩阵。文档版本与采用情况见索引，业务实现和运行验收以 §5 的证据登记。
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-8\tabcolsep-5\arrayrulewidth\relax}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.244910\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.223152\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.272051\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.259887\tablecontentwidth}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.243900\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.196625\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.262202\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.297272\tablecontentwidth}|}
 \hline
-\textbf{后续 SPEC} & \textbf{SPEC 状态} & \textbf{主要需求} & \textbf{配套业务契约或缺口} \arraybackslash \\
+\textbf{规范或实现归属} & \textbf{当前基础} & \textbf{主要需求} & \textbf{配套契约与验证入口} \arraybackslash \\
 \hline
 \endfirsthead
 \multicolumn{4}{r}{\small（续表）}\\
 \hline
-\textbf{后续 SPEC} & \textbf{SPEC 状态} & \textbf{主要需求} & \textbf{配套业务契约或缺口} \arraybackslash \\
+\textbf{规范或实现归属} & \textbf{当前基础} & \textbf{主要需求} & \textbf{配套契约与验证入口} \arraybackslash \\
 \hline
 \endhead
 \hline
 \endfoot
 \hline
 \endlastfoot
-SPEC-\allowbreak{}COLL-\allowbreak{}001 /\allowbreak{} 002 & 均 v0.2；v0.1 已生效，本轮需求引用同步待独立评审 & SRS-\allowbreak{}COL-\allowbreak{}001～007；SRS-\allowbreak{}IF-\allowbreak{}004、005 & 管理 OpenAPI、采集任务事件待编写 \arraybackslash \\
+SPEC-\allowbreak{}COLL-\allowbreak{}001 /\allowbreak{} 002 & COLL-\allowbreak{}001 v0.3 已评审；COLL-\allowbreak{}002 v0.4 已同步采用的接口决议 & SRS-\allowbreak{}COL-\allowbreak{}001～007；SRS-\allowbreak{}IF-\allowbreak{}004、005 & admin OpenAPI 补登记列表与准入校验，采集事件由 T-\allowbreak{}01 衔接；VP-\allowbreak{}02 \arraybackslash \\
 \hline
-SPEC-\allowbreak{}ETL-\allowbreak{}001 /\allowbreak{} 002 /\allowbreak{} 003 & ETL-\allowbreak{}001、002 v0.1 生效；ETL-\allowbreak{}003 待编写 & SRS-\allowbreak{}ETL-\allowbreak{}001～007；SRS-\allowbreak{}DAT-\allowbreak{}001～006 & 输入/\allowbreak{}快照 Schema、成果变更事件待编写 \arraybackslash \\
+SPEC-\allowbreak{}ETL-\allowbreak{}001 /\allowbreak{} 002 /\allowbreak{} 003 & ETL-\allowbreak{}001/\allowbreak{}002 v0.4、ETL-\allowbreak{}003 v0.1 已评审 & SRS-\allowbreak{}ETL-\allowbreak{}001～007；SRS-\allowbreak{}DAT-\allowbreak{}001～006 & 输入与快照 Schema、成果变更事件；VP-\allowbreak{}03、07 \arraybackslash \\
 \hline
-SPEC-\allowbreak{}SRCH-\allowbreak{}001 /\allowbreak{} 002 & SRCH-\allowbreak{}001 草稿 v0.3 未生效；SRCH-\allowbreak{}002 v0.3，v0.1 已生效，后续条款待独立评审 & SRS-\allowbreak{}SRCH-\allowbreak{}001～007；SRS-\allowbreak{}NFR-\allowbreak{}002、003、006 & 检索 OpenAPI 待编写；索引映射与别名切换见 SRCH-\allowbreak{}001 草稿 \arraybackslash \\
+SPEC-\allowbreak{}SRCH-\allowbreak{}001 /\allowbreak{} 002 & SRCH-\allowbreak{}001 v0.5 已评审；SRCH-\allowbreak{}002 v0.6 已同步采用的接口决议 & SRS-\allowbreak{}SRCH-\allowbreak{}001～007；SRS-\allowbreak{}NFR-\allowbreak{}002、003、006 & search、output OpenAPI 与 ES 索引规范；VP-\allowbreak{}04、07、08 \arraybackslash \\
 \hline
-SPEC-\allowbreak{}PORT-\allowbreak{}001 & v0.4；v0.1 已生效，后续新增条款及本轮需求引用同步待独立评审 & SRS-\allowbreak{}PORT-\allowbreak{}001～007；SRS-\allowbreak{}OPT-\allowbreak{}005 & 门户/\allowbreak{}成果 OpenAPI、认领事件待编写；门户展示字段与成果维护流程细节仍待追加 \arraybackslash \\
+SPEC-\allowbreak{}PORT-\allowbreak{}001 & v0.7 已同步采用的接口决议 & SRS-\allowbreak{}PORT-\allowbreak{}001～007；SRS-\allowbreak{}OPT-\allowbreak{}005、008 & scholar、output OpenAPI 补门户维护与一次申诉操作，认领事件由 T-\allowbreak{}01 衔接；VP-\allowbreak{}04、05、09 \arraybackslash \\
 \hline
-SPEC-\allowbreak{}STAT-\allowbreak{}001 & 草稿 v0.5 待评审（未生效）\allowbreak{} & SRS-\allowbreak{}STAT-\allowbreak{}001～005；SRS-\allowbreak{}OPT-\allowbreak{}001、002 & 统计 OpenAPI 待编写；机构排名与计数口径见该草稿 §2.2 R1～R4 \arraybackslash \\
+SPEC-\allowbreak{}STAT-\allowbreak{}001 & v0.8 已同步采用的接口决议 & SRS-\allowbreak{}STAT-\allowbreak{}001～005；SRS-\allowbreak{}OPT-\allowbreak{}001、002；SRS-\allowbreak{}DAT-\allowbreak{}005 & stats OpenAPI 与统计数据供给契约；VP-\allowbreak{}06、07、09 \arraybackslash \\
 \hline
-SPEC-\allowbreak{}INN-\allowbreak{}001 & 草稿 v0.2 待评审（未生效）\allowbreak{} & SRS-\allowbreak{}INN-\allowbreak{}001；SRS-\allowbreak{}OPT-\allowbreak{}001～009 & 创新接口契约待编写；推荐/\allowbreak{}预测首版方法、参数与评价条件已在 §7.3.8 确认，SPEC 细化仍待独立评审 \arraybackslash \\
+SPEC-\allowbreak{}INN-\allowbreak{}001 & v0.4 已评审 & SRS-\allowbreak{}INN-\allowbreak{}001；SRS-\allowbreak{}OPT-\allowbreak{}001～009 & 按 §7.3.8 逐项验收，创新操作分属 scholar、output、stats 和 admin OpenAPI；VP-\allowbreak{}09 \arraybackslash \\
 \hline
-SPEC-\allowbreak{}SEC-\allowbreak{}001 & 待编写 & SRS-\allowbreak{}SEC-\allowbreak{}001、002；SRS-\allowbreak{}NFR-\allowbreak{}008、009 & 认证 OpenAPI、权限和材料访问规则待编写 \arraybackslash \\
+SPEC-\allowbreak{}SEC-\allowbreak{}001 & 规划，认证及权限规则待细化 & SRS-\allowbreak{}SEC-\allowbreak{}001、002；SRS-\allowbreak{}NFR-\allowbreak{}008、009 & auth 服务实现 \texttt{login}、\texttt{refreshToken}、\texttt{logout}、\texttt{getCurrentUser}；网关校验 JWT 并注入可信身份，业务服务执行对象级授权；VP-\allowbreak{}01、08 \arraybackslash \\
 \hline
-管理域规范，编号待分配 & 待分配 & SRS-\allowbreak{}ADM-\allowbreak{}001、002 & 现有索引有 admin 域但没有对应规范编号，需补齐 \arraybackslash \\
+SPEC-\allowbreak{}ADM-\allowbreak{}001 & T-\allowbreak{}03 新增 & SRS-\allowbreak{}ADM-\allowbreak{}001、002；SRS-\allowbreak{}SEC-\allowbreak{}002；SRS-\allowbreak{}COL-\allowbreak{}001；SRS-\allowbreak{}OPT-\allowbreak{}009 & admin OpenAPI 补治理队列、预览与执行、审计查询、授权与撤销、源登记校验；VP-\allowbreak{}01、02、03、09 \arraybackslash \\
+\hline
+网关与跨模块契约 & OpenAPI 分域设计稿及 ping 契约 & SRS-\allowbreak{}IF-\allowbreak{}001～006 & 分域和聚合 OpenAPI、客户端生成及异步事件；VP-\allowbreak{}01、02、07 \arraybackslash \\
+\hline
+质量、运行与工程交付 & 课程要求与 §5、§7.3 的验收约定 & SRS-\allowbreak{}NFR-\allowbreak{}001～011；SRS-\allowbreak{}DEL-\allowbreak{}001～007 & 性能、质量、恢复、浏览器、覆盖率、端到端链路、CodeArts 和课程证据；VP-\allowbreak{}07、08、09 \arraybackslash \\
 \hline
 \end{longtable}
 
