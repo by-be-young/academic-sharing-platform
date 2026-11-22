@@ -676,7 +676,7 @@ SRS-\allowbreak{}SRCH-\allowbreak{}007 & 系统应在加载、无结果、参数
 登录账号、学者档案和门户管理资格应分别建模。验证材料与审核标准见 SPEC-PORT-001 §2.2 I；申请冲突与自审回避见其 §2.2 E；资格撤销、共同成果编辑与可见性范围见其 §2.2 M～O（TBD-03 已关闭，新增岗位权限与人工防冒领边界见 §7.3.2）。以下用例不替代身份审核制度。
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-10\tabcolsep-6\arrayrulewidth\relax}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.248319\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.173428\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.148991\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.154513\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.274749\tablecontentwidth}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.248319\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.174964\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.148991\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.153910\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.273817\tablecontentwidth}|}
 \hline
 \textbf{需求 ID} & \textbf{需求陈述} & \centering \textbf{属性} & \textbf{来源} & \textbf{验证条件} \arraybackslash \\
 \hline
@@ -702,7 +702,7 @@ SRS-\allowbreak{}PORT-\allowbreak{}005 & 只有认领审核通过后，系统才
 \hline
 SRS-\allowbreak{}PORT-\allowbreak{}006 & 获得资格的学者应能维护本人门户信息，按对象类别设置可见性，对有权维护的成果执行新增、修改和解除关联。系统应反馈保存结果，并将变更写入审计。 & \centering 必做 & SRC-\allowbreak{}01 一\textperiodcentered{}（一）\allowbreak{}（2）\allowbreak{}；T-\allowbreak{}00 & D/\allowbreak{}T：\allowbreak{}分别核对门户信息、类别可见性及成果新增/\allowbreak{}修改/\allowbreak{}解除关联的保存结果与审计；解除关联保留成果本体；撤权后写入失败，共同成果并发修改按对象版本拒绝冲突，边界见 SPEC-\allowbreak{}PORT-\allowbreak{}001 §2.2 M～O。 \arraybackslash \\
 \hline
-SRS-\allowbreak{}PORT-\allowbreak{}007 & 系统应向申请人展示驳回理由并提供按规则重新提交的入口，同时保留历史审核记录。 & \centering 草案 & SRC-\allowbreak{}05 §9.4 & T：\allowbreak{}驳回后可看到理由；重新提交可追到历史记录；驳回后按 SPEC-\allowbreak{}PORT-\allowbreak{}001 §2.2 F 新建申请。 \arraybackslash \\
+SRS-\allowbreak{}PORT-\allowbreak{}007 & 系统应展示驳回理由，允许申请人就该驳回提交一次申诉及相关材料，由有权且须回避自审的审核人作出决定。申请人可查看本人申诉结果，原申请、申诉材料及两次审核历史应保持关联。重新申请仍须新建申请并关联原申请。 & \centering 草案 & SRC-\allowbreak{}05 §9.4；T-\allowbreak{}00 & T：\allowbreak{}驳回后本人可提交材料并查看申诉进度与结果；有权审核人可记录结果及依据；第二次申诉、非本人提交、无权查阅或审核以及自审均被拒绝；原驳回记录与申诉决定均可追溯。 \arraybackslash \\
 \hline
 \end{longtable}
 
@@ -972,7 +972,7 @@ SRS-\allowbreak{}OPT-\allowbreak{}009 & 系统应在数据治理动作执行前�
 \addcontentsline{toc}{subsection}{4.1 用例清单}
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-10\tabcolsep-6\arrayrulewidth\relax}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.161721\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.168686\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.213519\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.190462\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.265612\tablecontentwidth}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.162033\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.168752\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.215309\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.188513\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.265392\tablecontentwidth}|}
 \hline
 \textbf{用例} & \textbf{参与者与前置条件} & \textbf{主成功路径与后置条件} & \textbf{异常/\allowbreak{}边界} & \textbf{需求追溯} \arraybackslash \\
 \hline
@@ -992,7 +992,7 @@ UC-\allowbreak{}02 采集与更新 & 授权管理员；数据源准入通过 & �
 \hline
 UC-\allowbreak{}03 申请认领 & 已认证用户；存在目标学者档案 & 选择门户 $\rightarrow$ 按规则证明身份 $\rightarrow$ 提交 $\rightarrow$ 查看状态；生成待审核申请而非直接授权 & 材料缺失、同一门户竞争申请、重复提交、他人材料访问 & SRS-\allowbreak{}PORT-\allowbreak{}002、003、005；SRS-\allowbreak{}SEC-\allowbreak{}001、002 \arraybackslash \\
 \hline
-UC-\allowbreak{}04 审核认领 & 授权管理员；待处理申请存在 & 核验材料 $\rightarrow$ 通过/\allowbreak{}驳回并记录依据 $\rightarrow$ 申请人获知结果；通过时绑定授权 & 材料不足、已处理申请再次审核、并发审核、申请人自审强制拒绝 & SRS-\allowbreak{}PORT-\allowbreak{}004、005、007；SRS-\allowbreak{}ADM-\allowbreak{}002 \arraybackslash \\
+UC-\allowbreak{}04 审核认领与申诉 & 授权审核人；存在待审申请或申诉 & 核验材料 $\rightarrow$ 记录通过或驳回及依据 $\rightarrow$ 申请人获知结果；申请人可就驳回提交一次申诉，审核人另行登记决定 & 材料不足、重复申诉、并发审核、申请人自审 & SRS-\allowbreak{}PORT-\allowbreak{}004、005、007；SRS-\allowbreak{}ADM-\allowbreak{}002 \arraybackslash \\
 \hline
 UC-\allowbreak{}05 维护门户与成果 & 已通过认领并有对象权限的学者 & 维护门户信息或类别可见性，新增、修改或解除关联成果 $\rightarrow$ 保存并查询结果 $\rightarrow$ 核对审计与派生视图 & 无权限、撤权、共同成果版本冲突、同步失败 & SRS-\allowbreak{}PORT-\allowbreak{}006；SRS-\allowbreak{}DAT-\allowbreak{}006；SRS-\allowbreak{}SEC-\allowbreak{}002；SRS-\allowbreak{}ADM-\allowbreak{}002 \arraybackslash \\
 \hline
@@ -1055,7 +1055,7 @@ UC-\allowbreak{}16 预览治理影响并执行 & 授权管理员；存在待治�
 \textbf{表 4-1 认领状态草案}：状态名是业务语义，不是 API 枚举。\texttt{pending\_\allowbreak{}conditions} 与 \texttt{expired} 由第一次评审裁定补入（原 TBD-03 已关闭）。
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-8\tabcolsep-5\arrayrulewidth\relax}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.210633\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.242413\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.210633\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.336321\tablecontentwidth}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.210633\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.239779\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.210633\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.338955\tablecontentwidth}|}
 \hline
 \textbf{当前状态} & \textbf{触发条件} & \textbf{目标状态} & \textbf{约束} \arraybackslash \\
 \hline
@@ -1083,11 +1083,11 @@ pending\_\allowbreak{}conditions & 超过 7 天仍未满足 & expired & 通知�
 \hline
 待审核 & 授权审核人作出通过决定 & 已通过 & 记录依据后授予相应管理资格 \arraybackslash \\
 \hline
-待审核 & 授权审核人作出驳回决定 & 已驳回 & 记录理由；驳回后走「新建申请」路径 \arraybackslash \\
+待审核 & 授权审核人作出驳回决定 & 已驳回 & 记录理由；可提交一次申诉或按规则新建申请 \arraybackslash \\
 \hline
 \end{longtable}
 
-主路径为 未提交 $\rightarrow$ 已提交 $\rightarrow$ 验证中 $\rightarrow$ 待审核 $\rightarrow$ 已通过/已驳回。驳回后\textbf{新建申请}并携带 \texttt{previous\_\allowbreak{}application\_\allowbreak{}id} 关联原申请，不复用原申请；同一身份重复申请\textbf{合并到已有申请}，竞争申请\textbf{先到先审、后到挂起}；系统强制校验「申请人 $\neq$ 审核人」，不允许自审。裁决依据见 SPEC-PORT-001 §2.2 A/E/F。\textbf{表 4-2 采集状态草案}：六种状态来自任务书，主路径参照架构 §8.2。
+主路径为 未提交 $\rightarrow$ 已提交 $\rightarrow$ 验证中 $\rightarrow$ 待审核 $\rightarrow$ 已通过/已驳回。驳回后按 SRS-PORT-007 保留独立的申诉与审核历史；重新申请时新建申请并关联原申请。按 SPEC-PORT-001 §2.2 A/E/F 保留认领状态、同一身份重复申请合并及竞争申请先到先审、后到挂起的规则。申请人不得审核本人申请或申诉。申诉操作与状态由 T-01、T-03 衔接。\textbf{表 4-2 采集状态草案}：六种状态来自任务书，主路径参照架构 §8.2。
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-8\tabcolsep-5\arrayrulewidth\relax}
 \begin{longtable}{|>{\raggedright\arraybackslash}p{0.199995\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.270378\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.199995\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.329632\tablecontentwidth}|}
@@ -1137,7 +1137,7 @@ pending\_\allowbreak{}conditions & 超过 7 天仍未满足 & expired & 通知�
 每项业务验收执行前，应固定需求/SPEC/契约版本、数据集与来源许可、算法/统计口径、环境配置和预期结果。人工标签集需包含明确同一、明确不同及难以判定的边界样本；样本标注不能由被测算法自行充当真值。
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-8\tabcolsep-5\arrayrulewidth\relax}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.165861\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.287567\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.284233\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.262340\tablecontentwidth}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.165495\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.286754\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.287537\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.260214\tablecontentwidth}|}
 \hline
 \textbf{验证包} & \textbf{需求覆盖} & \textbf{输入与方法} & \textbf{判定依据与证据} \arraybackslash \\
 \hline
@@ -1159,7 +1159,7 @@ VP-\allowbreak{}03 数据治理 & SRS-\allowbreak{}ETL-\allowbreak{}001～007；
 \hline
 VP-\allowbreak{}04 检索与展示 & SRS-\allowbreak{}SRCH-\allowbreak{}001～007；SRS-\allowbreak{}PORT-\allowbreak{}001 & 固定数据的查询、筛选、分页、空集、异常场景 & 预期结果集、排序/\allowbreak{}计数核对、界面演示 \arraybackslash \\
 \hline
-VP-\allowbreak{}05 认领与维护 & SRS-\allowbreak{}PORT-\allowbreak{}002～007 & 通过、驳回、重复、竞争申请、跨用户与并发修改 & 审核轨迹、授权前后对照、实际保存结果 \arraybackslash \\
+VP-\allowbreak{}05 认领与维护 & SRS-\allowbreak{}PORT-\allowbreak{}002～007 & 通过、驳回、一次申诉、重复及竞争申请、跨用户、撤权、并发修改 & 审核轨迹、授权前后对照、实际保存结果 \arraybackslash \\
 \hline
 VP-\allowbreak{}06 统计 & SRS-\allowbreak{}STAT-\allowbreak{}001～005 & 可手算的小数据集；多机构、同分、孤立节点、缺快照 & 口径版本、手算值、计算结果、时点说明 \arraybackslash \\
 \hline
