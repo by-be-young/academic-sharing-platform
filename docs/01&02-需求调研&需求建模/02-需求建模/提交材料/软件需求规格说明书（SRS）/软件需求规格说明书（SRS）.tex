@@ -1169,7 +1169,7 @@ VP-\allowbreak{}09 交付与创新 & SRS-\allowbreak{}DEL-\allowbreak{}001～007
 \addcontentsline{toc}{subsection}{5.2 性能与质量的测量约定}
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.142786\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.245484\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.611730\tablecontentwidth}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.142786\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.410644\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.446569\tablecontentwidth}|}
 \hline
 \textbf{指标} & \textbf{本稿保留的目标} & \textbf{执行前必须固定的信息} \arraybackslash \\
 \hline
@@ -1185,21 +1185,21 @@ VP-\allowbreak{}09 交付与创新 & SRS-\allowbreak{}DEL-\allowbreak{}001～007
 \endlastfoot
 成果规模 & $\geq$ 100 万条（去重前事实库口径）\allowbreak{}，课程必做 & 有效记录/\allowbreak{}去重/\allowbreak{}逻辑删除口径，四类占比不自行设定最低数；类型均需功能样本 \arraybackslash \\
 \hline
-检索响应 & P95 < 500 ms，架构草案 & 计时起止、网络是否计入、并发与请求混合、样本量、预热、硬件、缓存状态 \arraybackslash \\
+检索响应 & P95 < 500 ms，已确认目标 & §7.3.3 的硬件、并发、计时边界、查询集及冷热缓存条件 \arraybackslash \\
 \hline
-分面聚合 & < 800 ms，架构草案 & 最大值还是分位值、与检索是否共用计时，以及上述环境条件 \arraybackslash \\
+分面聚合 & P95 < 800 ms，已确认目标 & 按 §7.3.3 测量分面请求，单列错误及超时 \arraybackslash \\
 \hline
-重复率 & < 2\%，架构草案 & 重复记录还是重复簇作分子、分母、跨源范围、人工判定与抽样置信要求 \arraybackslash \\
+重复率 & < 2\%，已确认目标 & 按 §7.3.4 分层抽样，固定抽样种子、人工真值及分母 \arraybackslash \\
 \hline
-关键字段完整率 & > 95\%，架构草案 & 按记录还是按单元格计算、各类型关键字段、合理缺失与非适用值的处理 \arraybackslash \\
+关键字段完整率 & > 95\%，已确认目标 & 按 §7.3.4 核对适用必收字段，不适用字段排除出分母 \arraybackslash \\
 \hline
-去重/\allowbreak{}消歧质量 & 尚无已确认阈值 & 真值样本、精确率/\allowbreak{}召回率、误合并与漏合并代价；独立记录人工处理比例 \arraybackslash \\
+去重/\allowbreak{}消歧质量 & 按 SPEC-\allowbreak{}ETL-\allowbreak{}002、SPEC-\allowbreak{}SRCH-\allowbreak{}002 的已确定规则执行去重、消歧及检索侧校验 & 固定真值样本，报告精确率、召回率及误合并、漏合并案例，单列人工处理比例 \arraybackslash \\
 \hline
-同步/\allowbreak{}恢复 & 尚无已确认时间上限 & 最大允许同步延迟、RPO、RTO、保留期限与故障模型 \arraybackslash \\
+同步/\allowbreak{}恢复 & 正常索引可见 $\leq$ 5 分钟，统计时点滞后 $\leq$ 24 小时；RPO $\leq$ 24 小时、RTO $\leq$ 4 小时，保留 7 个日备份、4 个周备份 & 按 §7.3.5 和 §7.3.7 核对同步边界、重放演练及隔离恢复记录 \arraybackslash \\
 \hline
 \end{longtable}
 
-任何缺少测量上下文的数字不能被写成验收通过。TBD 关闭后先补 SPEC 和测试计划，再执行上述验证。
+验收报告应记录测量上下文、样本及实测结果。测试计划按 §5.1 和已确认的 §7.3 条件编制。
 
 \subsection*{5.3 一期交付判定}
 \addcontentsline{toc}{subsection}{5.3 一期交付判定}
