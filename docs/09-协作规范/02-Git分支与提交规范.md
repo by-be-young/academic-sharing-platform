@@ -93,7 +93,7 @@ git push backup <已在 GitHub 合并的分支>
 | 项 | 统一做法 |
 | --- | --- |
 | 编辑器 | 编辑代码与文档沿用 VS Code；提交/推送不要求打开编辑器 |
-| 提交/推送 | 可使用 Git CLI 或 VS Code 内置 Git，提交前先看 `git status` 与 `git diff`；Agent 仍须获得用户授权并遵守分支与 PR 评审规则 |
+| 提交/推送 | 可使用 Git CLI 或 VS Code 内置 Git，提交前先看 `git status` 与 `git diff`；Agent 仍须获得授权并遵守分支与 PR 评审规则 |
 | 禁止 | 直接在 GitHub 网页编辑并提交（绕过本地检查与评审，易产生冲突） |
 
 ## 2. 阶段启动与独立期

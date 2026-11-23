@@ -30,6 +30,7 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # 项目组成员与分组信息：各提交文档共用封面，人员信息以已确认名单为准，不代填未知项。
 GROUP_NO = "第 17 组"
+# 课程提交文档封面“小组名称”按模板原样固定为“点击输入文字”，不得替换。
 GROUP_NAME = "点击输入文字"
 TEACHER = "谭火彬"
 MEMBERS = [

@@ -53,7 +53,7 @@ Markdown → LaTeX → PDF → 人工转 Word。使用仓库课程报告模板�
 内容以 Markdown 为准，`.tex` 为生成物，不手改。
 
 `build-logical-architecture.py` 复用上述转换器，为 [逻辑架构图详细说明](../docs/04-架构设计/逻辑架构图详细说明.md)
-生成同版 LaTeX；沿用课程模板的 A 组成员条目，岗位不当作本次贡献，作业占比记为未单独核算。作者、授权人、复核人均为张曹远臻，所有版本已复核，依据 2026-11-09 用户确认登记。
+生成同版 LaTeX；沿用课程模板的 A 组成员条目，岗位不当作本次贡献，作业占比记为未单独核算。作者、授权人、复核人均为张曹远臻，所有版本已复核，依据 2026-11-09 确认登记。
 在仓库根执行 `python scripts/build-logical-architecture.py`，再按[架构入口](../docs/04-架构设计/README.md)编译两遍并检查 PDF。
 
 `build-architecture-merge-advice.py` 复用逻辑架构说明生成器的课程模板函数，将[A 组逻辑架构分支合并建议](../docs/04-架构设计/A组逻辑架构分支合并建议.md)派生为同名 LaTeX。在仓库根执行 `python scripts/build-architecture-merge-advice.py`，随后在 `docs/04-架构设计` 对同名 `.tex` 用 XeLaTeX 编译两遍；中间文件不提交。
@@ -105,7 +105,7 @@ python scripts/package-analysis-submission.py --validate-only
 python scripts/package-analysis-submission.py
 ```
 
-默认输出 `dist/第十七组-格物志-需求分析成果.zip`，包含课程八项材料；`dist/` 不纳入版本库，源文档与独立产物保留。此脚本仅校验文件和容器，不能代替 Word/PPT 视觉检查、CodeArts 平台验收或真实人工审核。本次自动 Word 生成和 CodeArts 检查跳过由用户明确授权，例外范围记在需求分析交付清单，不修改全项目通用流程。
+默认输出 `dist/第十七组-格物志-需求分析成果.zip`，包含课程八项材料；`dist/` 不纳入版本库，源文档与独立产物保留。此脚本仅校验文件和容器，不能代替 Word/PPT 视觉检查、CodeArts 平台验收或真实人工审核。本次自动 Word 生成和 CodeArts 检查跳过经明确授权，例外范围记在需求分析交付清单，不修改全项目通用流程。
 
 ### 前端
 

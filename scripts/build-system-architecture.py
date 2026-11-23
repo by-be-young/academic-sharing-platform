@@ -54,8 +54,8 @@ def build_tex() -> None:
         member_part, count=1,
     )
     member_part += (
-        r"\noindent 原A稿作者张曹远臻，审核人吴昌骏；本轮综合修订待人工评审。" + "\n\n"
-        + r"\noindent 成员表沿用原A稿岗位；B组来源和本轮修改见正文，不核算个人贡献。" + "\n\n"
+        r"\noindent 原A稿作者张曹远臻，审核人吴昌骏；综合修订见版本记录。" + "\n\n"
+        + r"\noindent 成员表沿用原A稿岗位；B组来源与综合修订见正文，不核算个人贡献。" + "\n\n"
     )
     tex = tex[:member_start] + member_part + tex[history_start:]
     history_start = tex.index("% ========== 版本变更历史 ==========")
