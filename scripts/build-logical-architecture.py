@@ -48,7 +48,7 @@ def build_document(source: Path, title: str) -> None:
     )
     member_part = member_part.replace(
         r"\end{table}",
-        r"\end{table}" + "\n" + r"\noindent 本表沿用A组既有岗位，贡献占比未单独核算。本稿作者、授权人、复核人均为张曹远臻，所有版本均已复核，依据2026年11月9日用户确认登记。AI仅辅助编写与校核，B组未参与本次编制。",
+        r"\end{table}" + "\n" + r"\noindent 本表沿用A组既有岗位，贡献占比未单独核算。本稿作者、授权人、复核人均为张曹远臻。AI仅辅助编写与校核。",
     )
     tex = tex[:member_start] + member_part + tex[history_start:]
     # 三行版本史按课程要求使用短表 tabularx；长正文表仍由转换器自动跨页。

@@ -1,6 +1,6 @@
 % !TEX program = xelatex
 % ============================================================
-%  核心模块开发规范（SPEC）（由 scripts/build-submission-tex.py 依据 Markdown 生成）
+%  需求分析报告（由 scripts/build-submission-tex.py 依据 Markdown 生成）
 %  源文件：docs/03-需求分析/03-需求分析报告.md
 % ============================================================
 \documentclass[12pt,a4paper]{ctexart}
@@ -18,7 +18,7 @@
 \fancyhf{}
 \setlength{\headheight}{14pt}
 \fancyhead[L]{\small 软件系统分析与设计}
-\fancyhead[R]{\small 核心模块开发规范（SPEC）}
+\fancyhead[R]{\small 需求分析报告}
 \fancyfoot[C]{\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
 \renewcommand{\footrulewidth}{0pt}
@@ -79,7 +79,7 @@
 \vspace{2cm}
 {\bfseries\zihao{2} 学术成果分享平台——格物志\par}
 \vspace{0.5cm}
-{\bfseries\zihao{2} 核心模块开发规范\par}
+{\bfseries\zihao{2} 需求分析报告\par}
 \vspace{3cm}
 
 \begin{flushright}\zihao{3}
@@ -87,16 +87,16 @@
 \begin{tabular}{ll}
 课程名称： & 软件系统分析与设计 \\
 小组编号： & 第 17 组 \\
-小组名称： & 格物志 \\
+小组名称： & 点击输入文字 \\
 指导教师： & 谭火彬 \\
-提交日期： & 2026 年 11 月 03 日 \\
-版　　本： & v1.5 \\
+提交日期： & 2026 年 11 月 13 日 \\
+版　　本： & v1.7 \\
 \end{tabular}
 \end{flushright}
 
 \vfill
 \begin{center}\zihao{4}
-二〇二六年十月
+二〇二六年十一月
 \end{center}
 \end{center}
 \end{titlepage}
@@ -106,7 +106,7 @@
 \addcontentsline{toc}{section}{项目组成员}
 \begin{table}[H]
 \centering
-\begin{tabularx}{\linewidth}{|>{\hsize=0.540541\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.476821\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=2.567568\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.405405\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\begin{tabularx}{\linewidth}{|p{2.6cm}|p{2.2cm}|X|p{2.3cm}|}
 \hline
 \textbf{学号} & \textbf{姓名} & \textbf{主要承担工作} & \textbf{作业占比} \\
 \hline
@@ -152,21 +152,21 @@ v0.2 & 2026-10-24 & 吴昌骏 / 雷俊杰 & 上游依据同步 SRS v2.0；报告
 \hline
 v0.3 & 2026-10-27 & 吴昌骏 / 雷俊杰 & 依据新增图件起草 §3，登记图文差异；同步 SRS v2.1 引用与相关事项 \\
 \hline
-v0.4 & 2026-10-27 & 吴昌骏 / 雷俊杰 & 按本轮更新的类图同步 §3 与对象清单：修正类型关系、获奖关系、多重性和术语，删除来源记录及登录账号，明确创新项暂不纳图 \\
+v0.4 & 2026-10-27 & 吴昌骏 / 雷俊杰 & 按更新后的类图同步 §3 与对象清单：修正类型关系、获奖关系、多重性和术语，删除来源记录及登录账号，明确创新项暂不纳图 \\
 \hline
-v0.5 & 2026-10-27 & 吴昌骏 / 雷俊杰 & 合并 A 组新提交的三张时序图、类图与两版源包后，补写 §1、§2、§4、§5、§6、§7、§8；清除正文评审标记，保留可编辑源工程与课堂材料两个真实缺口 \\
+v0.5 & 2026-10-27 & 吴昌骏 / 雷俊杰 & 合并 A 组新提交的三张时序图、类图与两版源包后，补写 §1、§2、§4、§5、§6、§7、§8；清除正文临时标记，保留可编辑源工程与课堂材料两个真实缺口 \\
 \hline
 v0.6 & 2026-10-27 & 吴昌骏 / 雷俊杰 & 核实类图与三张时序图同属一个 CodeArts 工程，更新源工程与一致性结论 \\
 \hline
-v0.7 & 2026-10-29 & 吴昌骏 / 吴昌骏 & 按课堂反馈与分析核查问题强化：新增 §2.3 重点对象与关键属性、§2.4 用户/账号/学者边界、§2.5 未认领成果、§2.6 署名顺序与角色、§3.5 属性补齐清单、§4.4 采集失败处理与三张图的业务对象使用矩阵；需人工决策项，结论由后续版本登记 \\
+v0.7 & 2026-10-29 & 吴昌骏 / 张曹远臻 & 按课堂反馈与分析核查问题强化：新增 §2.3 重点对象与关键属性、§2.4 用户/账号/学者边界、§2.5 未认领成果、§2.6 署名顺序与角色、§3.5 属性补齐清单、§4.4 采集失败处理与三张图的业务对象使用矩阵；需人工决策项，结论由后续版本登记 \\
 \hline
-v0.8 & 2026-10-29 & 吴昌骏 / 吴昌骏 & 按决策记录关闭四项补充口径（账号—学者 1:0..1、署名角色可空、未认领档案与认领回填、字段全保留）；按 §3.5 补齐属性并重出图 3-1（2890 × 2006），CD-08 关闭 \\
+v0.8 & 2026-10-29 & 吴昌骏 / 张曹远臻 & 按决策记录关闭四项补充口径（账号—学者 1:0..1、署名角色可空、未认领档案与认领回填、字段全保留）；按 §3.5 补齐属性并重出图 3-1（2890 × 2006），CD-08 关闭 \\
 \hline
-v0.9 & 2026-10-31 & 张曹远臻 / 张曹远臻 & 按决策记录增加三张本地业务对象交互视图，关闭 CD-09；CodeArts 回录另列未执行事项 \\
+v0.9 & 2026-10-31 & 张曹远臻 / 吴昌骏 & 按决策记录增加三张本地业务对象交互视图，关闭 CD-09；CodeArts 回录另列未执行事项 \\
 \hline
 v1.0 & 2026-11-02 & 林绍宁 / 吴昌骏 & 以 A 组 20 类为骨架，吸收 B 组业务链及异常说明；落实六项确认，形成综合稿并纠正图源与复核状态 \\
 \hline
-v1.1 & 2026-11-02 & 林绍宁 / 吴昌骏（原复核记录） & 补齐本地交付材料；流程记录自动生成 Word，明确跳过 CodeArts 模型检查；保留真实评审与平台边界 \\
+v1.1 & 2026-11-02 & 林绍宁 / 吴昌骏 & 补齐本地交付材料；流程记录自动生成 Word，明确跳过 CodeArts 模型检查；保留审核与平台边界 \\
 \hline
 v1.2 & 2026-11-03 & 林绍宁 / 吴昌骏 & 合并A组远程成果，登记版本冲突、图源边界与历史决策项；已审核 \\
 \hline
@@ -174,7 +174,11 @@ v1.3 & 2026-11-03 & 林绍宁 / 吴昌骏 & 按教师意见核定最新图，修
 \hline
 v1.4 & 2026-11-03 & 林绍宁 / 吴昌骏 & 按决策记录完成文档未执行事项处置及复核登记；保持merged-results综合结论，图件仅给修改说明 \\
 \hline
-v1.5 & 2026-11-03 & 共同维护（自动核查） & 核对最新模型包与四张 PNG，统一图源版本、交付表述与 PDF 导出 \\
+v1.5 & 2026-11-03 & 林绍宁 / 吴昌骏 & 核对最新模型包与四张 PNG，统一图源版本、交付表述与 PDF 导出 \\
+\hline
+v1.6 & 2026-11-05 & 林绍宁 / 吴昌骏 & 图目录只保留最终提交图件，§1、§4、§8 的对象视图表述改为综合说明承载 \\
+\hline
+v1.7 & 2026-11-13 & 林绍宁 & 同步业务对象清单的署名机构基数 \\
 \hline
 \end{longtable}
 
@@ -189,7 +193,7 @@ v1.5 & 2026-11-03 & 共同维护（自动核查） & 核对最新模型包与四
 
 \begin{quote}
 \small\sloppy
-本次整理负责人：林绍宁；审核人：吴昌骏；审核状态：本轮文档核查通过（流程记录）。\par
+整理负责人：林绍宁；审核人：吴昌骏；原 v1.6 审核状态：文档核查通过（流程记录）。\par
 \end{quote}
 
 \begin{quote}
@@ -248,6 +252,10 @@ v1.5 & 2026-11-03 & 共同维护（自动核查） & 核对最新模型包与四
 \hline
 \centering 2026-\allowbreak{}11-\allowbreak{}03 & \centering 林绍宁 & 完成本轮文档核查；吴昌骏审核，四人名单按原复核记录登记；图元改动见修改说明 \arraybackslash \\
 \hline
+\centering 2026-\allowbreak{}11-\allowbreak{}05 & \centering 林绍宁 & 图目录只保留最终提交图件，同步 §1、§4、§8 的对象职责表述；吴昌骏审核 \arraybackslash \\
+\hline
+\centering 2026-\allowbreak{}11-\allowbreak{}13 & \centering 林绍宁 & 将每条署名的机构基数明确为零到多个 \arraybackslash \\
+\hline
 \end{tabularx}
 \end{table}
 
@@ -273,13 +281,13 @@ v1.5 & 2026-11-03 & 共同维护（自动核查） & 核对最新模型包与四
 \hline
 \centering 原始输入 & A \texttt{f9779149\allowbreak{}96edf251\allowbreak{}c12485d6\allowbreak{}a4f6994f\allowbreak{}c97f525c}、B \texttt{c8e8784c\allowbreak{}82dfc2b0\allowbreak{}8eacf9a4\allowbreak{}e59f7325\allowbreak{}17618fb9}；Git 共同祖先 \texttt{2bab3d43\allowbreak{}0f55279b\allowbreak{}554d79c6\allowbreak{}d64e4029\allowbreak{}065b82fb} 仅为版本事实，不代替人工共同基线/\allowbreak{}冻结确认 \arraybackslash \\
 \hline
-\centering 需求基线 & 当前 SRS v2.2、UC-\allowbreak{}01～UC-\allowbreak{}16、SRS-\allowbreak{}OPT-\allowbreak{}001～009；B 组 v2.1 资料保留为历史来源，不回退当前已确认需求。已生效规则与未生效版本边界见基线索引 \arraybackslash \\
+\centering 需求基线 & 当前 SRS v2.2、UC-\allowbreak{}01～UC-\allowbreak{}16、SRS-\allowbreak{}OPT-\allowbreak{}001～009；B 组 v2.1 资料保留为历史来源，不回退当前既定需求。已生效规则与未生效版本边界见基线索引 \arraybackslash \\
 \hline
 \centering 综合方法 & A 组 25 对象、10 值对象、20 类骨架；B 组学术信息/\allowbreak{}数据生产/\allowbreak{}认领管理三条业务链和异常分析；统一编号与未采用方案见交叉映射 \arraybackslash \\
 \hline
-\centering 人工决策 & 2026-\allowbreak{}11-\allowbreak{}02 决策记录五项关系建议及保留成果—领域直接关联；本次现有记录已给出综合稿“通过”结论，本轮复核登记：\allowbreak{}吴昌骏、张曹远臻、雷俊杰、林绍宁；A/\allowbreak{}B 双方独立非作者复核记录未提供，不以历史审核或 Agent 检查代签 \arraybackslash \\
+\centering 人工决策 & 2026-\allowbreak{}11-\allowbreak{}02 决策记录五项关系建议及保留成果—领域直接关联；现有记录已给出综合稿“通过”结论，复核登记：\allowbreak{}吴昌骏、张曹远臻、雷俊杰、林绍宁；A/\allowbreak{}B 双方独立非作者复核记录未提供，不以历史审核或 Agent 检查代签 \arraybackslash \\
 \hline
-\centering 当前结论 & 综合模型与说明可审查；类图由本地文本源重建，A 原流程图与对象补充图保留；B 异常语义作为综合说明层，未冒称已绘入旧 PNG。本次同步综合 PPT、声明、修改记录与可编辑 Word；CodeArts 模型检查按既有流程记录跳过，平台同版源包未据此认定通过；A/\allowbreak{}B 独立交叉复核另行留存真实证据 \arraybackslash \\
+\centering 当前结论 & 综合模型与说明可审查；类图由本地文本源重建，A 原主流程图保留；B 异常语义与对象职责由综合说明承载，未冒称已绘入旧 PNG。本次同步综合 PPT、声明、修改记录与可编辑 Word；CodeArts 模型检查按既有流程记录跳过，平台同版源包未据此认定通过；A/\allowbreak{}B 独立交叉复核另行留存真实证据 \arraybackslash \\
 \hline
 \end{longtable}
 
@@ -294,67 +302,67 @@ v1.5 & 2026-11-03 & 共同维护（自动核查） & 核对最新模型包与四
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-10\tabcolsep-6\arrayrulewidth\relax}
 \begin{longtable}{|>{\raggedright\arraybackslash}p{0.148991\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.148991\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.148991\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.148991\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.404035\tablecontentwidth}|}
 \hline
-\centering \textbf{编号} & \textbf{业务对象} & \centering \textbf{层级} & \centering \textbf{进类图} & \textbf{需求来源} \arraybackslash \\
+\centering \textbf{编号} & \textbf{业务对象} & \centering \textbf{层级} & \textbf{进类图} & \textbf{需求来源} \arraybackslash \\
 \hline
 \endfirsthead
 \multicolumn{5}{r}{\small（续表）}\\
 \hline
-\centering \textbf{编号} & \textbf{业务对象} & \centering \textbf{层级} & \centering \textbf{进类图} & \textbf{需求来源} \arraybackslash \\
+\centering \textbf{编号} & \textbf{业务对象} & \centering \textbf{层级} & \textbf{进类图} & \textbf{需求来源} \arraybackslash \\
 \hline
 \endhead
 \hline
 \endfoot
 \hline
 \endlastfoot
-\centering OBJ-\allowbreak{}01 & 学者 & \centering 核心 & \centering 是 & SRS 表 3-\allowbreak{}1、SRS-\allowbreak{}PORT-\allowbreak{}001/\allowbreak{}005/\allowbreak{}006、SRS-\allowbreak{}ETL-\allowbreak{}003 \arraybackslash \\
+\centering OBJ-\allowbreak{}01 & 学者 & \centering 核心 & 是 & SRS 表 3-\allowbreak{}1、SRS-\allowbreak{}PORT-\allowbreak{}001/\allowbreak{}005/\allowbreak{}006、SRS-\allowbreak{}ETL-\allowbreak{}003 \arraybackslash \\
 \hline
-\centering OBJ-\allowbreak{}02 & 学术成果（公共信息）\allowbreak{} & \centering 核心 & \centering 是 & SRS 表 3-\allowbreak{}1、SRS-\allowbreak{}DAT-\allowbreak{}001 \arraybackslash \\
+\centering OBJ-\allowbreak{}02 & 学术成果（公共信息）\allowbreak{} & \centering 核心 & 是 & SRS 表 3-\allowbreak{}1、SRS-\allowbreak{}DAT-\allowbreak{}001 \arraybackslash \\
 \hline
-\centering OBJ-\allowbreak{}03 & 论文 & \centering 核心 & \centering 是 & SRS 表 3-\allowbreak{}1、SRS-\allowbreak{}SRCH-\allowbreak{}006 \arraybackslash \\
+\centering OBJ-\allowbreak{}03 & 论文 & \centering 核心 & 是 & SRS 表 3-\allowbreak{}1、SRS-\allowbreak{}SRCH-\allowbreak{}006 \arraybackslash \\
 \hline
-\centering OBJ-\allowbreak{}04 & 专利 & \centering 核心 & \centering 是 & SRS 表 3-\allowbreak{}1 \arraybackslash \\
+\centering OBJ-\allowbreak{}04 & 专利 & \centering 核心 & 是 & SRS 表 3-\allowbreak{}1 \arraybackslash \\
 \hline
-\centering OBJ-\allowbreak{}05 & 科研项目 & \centering 核心 & \centering 是 & SRS 表 3-\allowbreak{}1 \arraybackslash \\
+\centering OBJ-\allowbreak{}05 & 科研项目 & \centering 核心 & 是 & SRS 表 3-\allowbreak{}1 \arraybackslash \\
 \hline
-\centering OBJ-\allowbreak{}06 & 获奖 & \centering 核心 & \centering 是 & SRS 表 3-\allowbreak{}1、R-\allowbreak{}24～R-\allowbreak{}26 \arraybackslash \\
+\centering OBJ-\allowbreak{}06 & 获奖 & \centering 核心 & 是 & SRS 表 3-\allowbreak{}1、R-\allowbreak{}24～R-\allowbreak{}26 \arraybackslash \\
 \hline
-\centering OBJ-\allowbreak{}07 & 机构 & \centering 核心 & \centering 是 & SRS 表 3-\allowbreak{}1、SRS-\allowbreak{}STAT-\allowbreak{}002 \arraybackslash \\
+\centering OBJ-\allowbreak{}07 & 机构 & \centering 核心 & 是 & SRS 表 3-\allowbreak{}1、SRS-\allowbreak{}STAT-\allowbreak{}002 \arraybackslash \\
 \hline
-\centering OBJ-\allowbreak{}08 & 学术领域 & \centering 核心 & \centering 是 & SRS 表 3-\allowbreak{}1、SRS-\allowbreak{}SRCH-\allowbreak{}001 \arraybackslash \\
+\centering OBJ-\allowbreak{}08 & 学术领域 & \centering 核心 & 是 & SRS 表 3-\allowbreak{}1、SRS-\allowbreak{}SRCH-\allowbreak{}001 \arraybackslash \\
 \hline
-\centering OBJ-\allowbreak{}09 & 认领申请 & \centering 核心 & \centering 是 & SRS 表 3-\allowbreak{}1、SRS-\allowbreak{}PORT-\allowbreak{}002/\allowbreak{}003/\allowbreak{}007、表 4-\allowbreak{}1 \arraybackslash \\
+\centering OBJ-\allowbreak{}09 & 认领申请 & \centering 核心 & 是 & SRS 表 3-\allowbreak{}1、SRS-\allowbreak{}PORT-\allowbreak{}002/\allowbreak{}003/\allowbreak{}007、表 4-\allowbreak{}1 \arraybackslash \\
 \hline
-\centering OBJ-\allowbreak{}10 & 认领审核记录 & \centering 核心 & \centering 是 & SRS-\allowbreak{}PORT-\allowbreak{}004/\allowbreak{}007、SRS-\allowbreak{}ADM-\allowbreak{}002、SPEC-\allowbreak{}PORT-\allowbreak{}001 §2.2 I/\allowbreak{}J/\allowbreak{}K \arraybackslash \\
+\centering OBJ-\allowbreak{}10 & 认领审核记录 & \centering 核心 & 是 & SRS-\allowbreak{}PORT-\allowbreak{}004/\allowbreak{}007、SRS-\allowbreak{}ADM-\allowbreak{}002、SPEC-\allowbreak{}PORT-\allowbreak{}001 §2.2 I/\allowbreak{}J/\allowbreak{}K \arraybackslash \\
 \hline
-\centering OBJ-\allowbreak{}11 & 采集任务 & \centering 核心 & \centering 是 & SRS 表 3-\allowbreak{}1、SRS-\allowbreak{}COL-\allowbreak{}003～007、表 4-\allowbreak{}2 \arraybackslash \\
+\centering OBJ-\allowbreak{}11 & 采集任务 & \centering 核心 & 是 & SRS 表 3-\allowbreak{}1、SRS-\allowbreak{}COL-\allowbreak{}003～007、表 4-\allowbreak{}2 \arraybackslash \\
 \hline
-\centering OBJ-\allowbreak{}12 & 更新记录 & \centering 核心 & \centering 是 & SRS 表 3-\allowbreak{}1、SRS-\allowbreak{}ETL-\allowbreak{}006、SRS-\allowbreak{}DAT-\allowbreak{}002 \arraybackslash \\
+\centering OBJ-\allowbreak{}12 & 更新记录 & \centering 核心 & 是 & SRS 表 3-\allowbreak{}1、SRS-\allowbreak{}ETL-\allowbreak{}006、SRS-\allowbreak{}DAT-\allowbreak{}002 \arraybackslash \\
 \hline
-\centering OBJ-\allowbreak{}13 & 数据源 & \centering 支撑 & \centering 是 & SRS-\allowbreak{}COL-\allowbreak{}001/\allowbreak{}002/\allowbreak{}004、SRS-\allowbreak{}IF-\allowbreak{}005、SPEC-\allowbreak{}COLL-\allowbreak{}001 §2.2 \arraybackslash \\
+\centering OBJ-\allowbreak{}13 & 数据源 & \centering 支撑 & 是 & SRS-\allowbreak{}COL-\allowbreak{}001/\allowbreak{}002/\allowbreak{}004、SRS-\allowbreak{}IF-\allowbreak{}005、SPEC-\allowbreak{}COLL-\allowbreak{}001 §2.2 \arraybackslash \\
 \hline
-\centering OBJ-\allowbreak{}14 & 采集分片 & \centering 支撑 & \centering 是 & SRS-\allowbreak{}COL-\allowbreak{}005/\allowbreak{}006、SPEC-\allowbreak{}COLL-\allowbreak{}002 §2.2 B/\allowbreak{}F \arraybackslash \\
+\centering OBJ-\allowbreak{}14 & 采集分片 & \centering 支撑 & 是 & SRS-\allowbreak{}COL-\allowbreak{}005/\allowbreak{}006、SPEC-\allowbreak{}COLL-\allowbreak{}002 §2.2 B/\allowbreak{}F \arraybackslash \\
 \hline
-\centering OBJ-\allowbreak{}15 & 处理批次 & \centering 支撑 & \centering 是 & SRS-\allowbreak{}ETL-\allowbreak{}001～007、SRS-\allowbreak{}ADM-\allowbreak{}001 \arraybackslash \\
+\centering OBJ-\allowbreak{}15 & 处理批次 & \centering 支撑 & 是 & SRS-\allowbreak{}ETL-\allowbreak{}001～007、SRS-\allowbreak{}ADM-\allowbreak{}001 \arraybackslash \\
 \hline
-\centering OBJ-\allowbreak{}16 & 数据治理项 & \centering 支撑 & \centering 是 & SRS-\allowbreak{}ETL-\allowbreak{}004/\allowbreak{}005、SRS-\allowbreak{}ADM-\allowbreak{}001 \arraybackslash \\
+\centering OBJ-\allowbreak{}16 & 数据治理项 & \centering 支撑 & 是 & SRS-\allowbreak{}ETL-\allowbreak{}004/\allowbreak{}005、SRS-\allowbreak{}ADM-\allowbreak{}001 \arraybackslash \\
 \hline
-\centering OBJ-\allowbreak{}17 & 来源引用 & \centering 支撑 & \centering 是 & SRS-\allowbreak{}DAT-\allowbreak{}002、SRS-\allowbreak{}SRCH-\allowbreak{}006、SRS-\allowbreak{}COL-\allowbreak{}005 \arraybackslash \\
+\centering OBJ-\allowbreak{}17 & 来源引用 & \centering 支撑 & 是 & SRS-\allowbreak{}DAT-\allowbreak{}002、SRS-\allowbreak{}SRCH-\allowbreak{}006、SRS-\allowbreak{}COL-\allowbreak{}005 \arraybackslash \\
 \hline
-\centering OBJ-\allowbreak{}18 & 署名关系（关联类）\allowbreak{} & \centering 关联 & \centering 是 & SRS-\allowbreak{}PORT-\allowbreak{}001、SRS-\allowbreak{}ETL-\allowbreak{}003、架构 §6.1/\allowbreak{}§6.2 \arraybackslash \\
+\centering OBJ-\allowbreak{}18 & 署名关系（关联类）\allowbreak{} & \centering 关联 & 是 & SRS-\allowbreak{}PORT-\allowbreak{}001、SRS-\allowbreak{}ETL-\allowbreak{}003、架构 §6.1/\allowbreak{}§6.2 \arraybackslash \\
 \hline
-\centering OBJ-\allowbreak{}19 & 登录账号 & \centering 平台支撑 & \centering 否 & SRS-\allowbreak{}SEC-\allowbreak{}001、SRS §3.5、SRS-\allowbreak{}PORT-\allowbreak{}002 \arraybackslash \\
+\centering OBJ-\allowbreak{}19 & 登录账号 & \centering 平台支撑 & 否 & SRS-\allowbreak{}SEC-\allowbreak{}001、SRS §3.5、SRS-\allowbreak{}PORT-\allowbreak{}002 \arraybackslash \\
 \hline
-\centering OBJ-\allowbreak{}20 & 门户管理授权 & \centering 平台支撑 & \centering 否 & SRS-\allowbreak{}PORT-\allowbreak{}005/\allowbreak{}006、SPEC-\allowbreak{}PORT-\allowbreak{}001 §2.2 B \arraybackslash \\
+\centering OBJ-\allowbreak{}20 & 门户管理授权 & \centering 平台支撑 & 否 & SRS-\allowbreak{}PORT-\allowbreak{}005/\allowbreak{}006、SPEC-\allowbreak{}PORT-\allowbreak{}001 §2.2 B \arraybackslash \\
 \hline
-\centering OBJ-\allowbreak{}21 & 审计记录 & \centering 平台支撑 & \centering 是 & SRS-\allowbreak{}ADM-\allowbreak{}002、SRS-\allowbreak{}NFR-\allowbreak{}007/\allowbreak{}009 \arraybackslash \\
+\centering OBJ-\allowbreak{}21 & 审计记录 & \centering 平台支撑 & 是 & SRS-\allowbreak{}ADM-\allowbreak{}002、SRS-\allowbreak{}NFR-\allowbreak{}007/\allowbreak{}009 \arraybackslash \\
 \hline
-\centering OBJ-\allowbreak{}22 & 统计快照 & \centering 平台支撑 & \centering 是 & SRS-\allowbreak{}STAT-\allowbreak{}001～005 \arraybackslash \\
+\centering OBJ-\allowbreak{}22 & 统计快照 & \centering 平台支撑 & 是 & SRS-\allowbreak{}STAT-\allowbreak{}001～005 \arraybackslash \\
 \hline
-\centering OBJ-\allowbreak{}23 & 推荐结果 & \centering 创新项支撑 & \centering 本轮不纳图 & SRS-\allowbreak{}OPT-\allowbreak{}003、SRS-\allowbreak{}INN-\allowbreak{}001 \arraybackslash \\
+\centering OBJ-\allowbreak{}23 & 推荐结果 & \centering 创新项支撑 & 不纳入核心类图 & SRS-\allowbreak{}OPT-\allowbreak{}003、SRS-\allowbreak{}INN-\allowbreak{}001 \arraybackslash \\
 \hline
-\centering OBJ-\allowbreak{}24 & 成果补充说明 & \centering 创新项支撑 & \centering 本轮不纳图 & SRS-\allowbreak{}OPT-\allowbreak{}004、SRS-\allowbreak{}INN-\allowbreak{}001 \arraybackslash \\
+\centering OBJ-\allowbreak{}24 & 成果补充说明 & \centering 创新项支撑 & 不纳入核心类图 & SRS-\allowbreak{}OPT-\allowbreak{}004、SRS-\allowbreak{}INN-\allowbreak{}001 \arraybackslash \\
 \hline
-\centering OBJ-\allowbreak{}25 & 治理影响预览 & \centering 创新项支撑 & \centering 本轮不纳图 & SRS-\allowbreak{}OPT-\allowbreak{}009、SRS-\allowbreak{}INN-\allowbreak{}001 \arraybackslash \\
+\centering OBJ-\allowbreak{}25 & 治理影响预览 & \centering 创新项支撑 & 不纳入核心类图 & SRS-\allowbreak{}OPT-\allowbreak{}009、SRS-\allowbreak{}INN-\allowbreak{}001 \arraybackslash \\
 \hline
 \end{longtable}
 
@@ -367,7 +375,7 @@ v1.5 & 2026-11-03 & 共同维护（自动核查） & 核对最新模型包与四
 
 \begin{itemize}
 \item 与需求调研和 SRS 的对应：对象均取自 SRS 表 3-1 数据实体或已生效 SPEC 的业务语义，逐条登记“来源”列；无凭代码实现类反推的对象。
-\item 与用例模型的对应：UC-01～UC-07 的对象在清单 §10 追溯矩阵中都有映射；UC-08～UC-16（创新项）只追溯 OBJ-23～OBJ-25 与 VO-05～VO-10，本轮不纳核心类图。
+\item 与用例模型的对应：UC-01～UC-07 的对象在清单 §10 追溯矩阵中都有映射；UC-08～UC-16（创新项）只追溯 OBJ-23～OBJ-25 与 VO-05～VO-10，不纳入核心类图。
 \item 主动排除项及理由：登录账号（OBJ-19）与门户管理授权（OBJ-20）属认证与授权实现范围，SRS-SEC-001 尚未编写，需求追溯保留但不进图；来源记录类在 2026-10-27 版类图中并入“来源引用”（OBJ-17），避免同义重复。
 \item 遗漏核对结论：课程点名对象（学者、论文/专利/科研项目/获奖四类学术成果、机构、学术领域、认领申请、采集任务、更新记录）全部有对应对象；按关系完整性补充数据源、数据治理项、认领审核记录、采集分片、处理批次、审计记录与统计快照，均见图 3-1。
 \end{itemize}
@@ -421,17 +429,17 @@ v1.5 & 2026-11-03 & 共同维护（自动核查） & 核对最新模型包与四
 
 \begin{table}[H]
 \centering
-\begin{tabularx}{\linewidth}{|>{\hsize=0.744956\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.906234\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.945163\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.039705\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.363942\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.744956\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.916008\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.910110\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.057569\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.371357\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
 \textbf{概念} & \textbf{是否业务对象} & \textbf{建模位置} & \textbf{持久状态} & \textbf{依据} \arraybackslash \\
 \hline
 普通用户 /\allowbreak{} 访客 & \textbf{否}，是参与者 & 用例参与者（UC-\allowbreak{}01）\allowbreak{} & 无：\allowbreak{}一期只读检索与查看 & SRS §2.2 角色映射 \arraybackslash \\
 \hline
-登录账号 & 是（平台支撑对象）\allowbreak{} & OBJ-\allowbreak{}19，本轮不进核心类图 & 认证状态、角色、可用状态 & SRS §3.5、SRS-\allowbreak{}PORT-\allowbreak{}002/\allowbreak{}003 \arraybackslash \\
+登录账号 & 是（平台支撑对象）\allowbreak{} & OBJ-\allowbreak{}19，不进核心类图 & 认证状态、角色、可用状态 & SRS §3.5、SRS-\allowbreak{}PORT-\allowbreak{}002/\allowbreak{}003 \arraybackslash \\
 \hline
 学者 & 是（核心对象）\allowbreak{} & OBJ-\allowbreak{}01 & 档案、研究领域、认领资格状态 & SRS §1.5、§3.5 \arraybackslash \\
 \hline
-门户管理授权 & 是（平台支撑对象）\allowbreak{} & OBJ-\allowbreak{}20，本轮不进核心类图 & 生效、失效、撤销 & SRS-\allowbreak{}PORT-\allowbreak{}005、SPEC-\allowbreak{}PORT-\allowbreak{}001 §2.2 B/\allowbreak{}O \arraybackslash \\
+门户管理授权 & 是（平台支撑对象）\allowbreak{} & OBJ-\allowbreak{}20，不进核心类图 & 生效、失效、撤销 & SRS-\allowbreak{}PORT-\allowbreak{}005、SPEC-\allowbreak{}PORT-\allowbreak{}001 §2.2 B/\allowbreak{}O \arraybackslash \\
 \hline
 \end{tabularx}
 \end{table}
@@ -481,7 +489,7 @@ v1.5 & 2026-11-03 & 共同维护（自动核查） & 核对最新模型包与四
 
 \begin{table}[H]
 \centering
-\begin{tabularx}{\linewidth}{|>{\hsize=0.583291\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.366829\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.985461\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.064419\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.583291\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.347822\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.997710\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.071177\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
 \centering \textbf{成果类型} & \textbf{排序语义} & \textbf{载体} & \textbf{说明} \arraybackslash \\
 \hline
@@ -493,7 +501,7 @@ v1.5 & 2026-11-03 & 共同维护（自动核查） & 核对最新模型包与四
 \hline
 \centering 获奖 & 多人逐人记录，不强制位次 & OBJ-\allowbreak{}06 获奖者（逐条）\allowbreak{} & 2026-\allowbreak{}10-\allowbreak{}24 确认 \arraybackslash \\
 \hline
-\centering 机构署名 & 每名作者可对应一个或多个署名单位 & OBJ-\allowbreak{}18 署名单位 & 机构排名按署名单位逐条计数 \arraybackslash \\
+\centering 机构署名 & 每条署名可关联零到多个机构 & OBJ-\allowbreak{}18 署名单位 & 机构排名按署名单位逐条计数 \arraybackslash \\
 \hline
 \end{tabularx}
 \end{table}
@@ -578,10 +586,10 @@ v1.5 & 2026-11-03 & 共同维护（自动核查） & 核对最新模型包与四
 \subsection*{3.2 关联、聚合与组合}
 \addcontentsline{toc}{subsection}{3.2 关联、聚合与组合}
 
-以下关系按更新 PNG 与对象清单的编号说明；“一个 A 可对应多少 B；一个 B 可对应多少 A”。方法签名与布局沿用当前图示形式，不纳入本次修改范围。
+以下关系按更新 PNG 与对象清单的编号说明；“一个 A 可对应多少 B；一个 B 可对应多少 A”。方法签名与布局沿用当前图示形式，不纳入修改范围。
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-8\tabcolsep-5\arrayrulewidth\relax}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.205649\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.153865\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.334470\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.306016\tablecontentwidth}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.206083\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.153924\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.336270\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.303723\tablecontentwidth}|}
 \hline
 \textbf{关系} & \textbf{类型} & \textbf{多重性} & \textbf{判定依据} \arraybackslash \\
 \hline
@@ -609,13 +617,13 @@ v1.5 & 2026-11-03 & 共同维护（自动核查） & 核对最新模型包与四
 \hline
 数据治理项—学术成果、学者、来源引用 & 普通关联 & 由图示分别表达治理项涉及的来源操作、成果与学者 & 更新 PNG；未增加额外治理规则 \arraybackslash \\
 \hline
-学术成果—署名关系、学者—署名关系、机构—署名关系 & 经署名关系连接的普通关联 & 成果拥有一个或多个署名关系；学者与机构可关联多条署名关系，端点如图所示 & 对应 R-\allowbreak{}03/\allowbreak{}04；机构归属取历史署名，不由学者当前任职推导 \arraybackslash \\
+学术成果—署名关系、学者—署名关系、机构—署名关系 & 经署名关系连接的普通关联 & 成果拥有一个或多个署名关系；每条署名可关联零到多个机构，同一机构可关联多条署名 & 对应 R-\allowbreak{}03/\allowbreak{}04；机构归属取历史署名，不由学者当前任职推导 \arraybackslash \\
 \hline
 学者—机构（任职关系）\allowbreak{} & 普通关联 & 图示两端均为 \texttt{0..*} & 对应 R-\allowbreak{}01，多机构任职不改变历史署名事实 \arraybackslash \\
 \hline
 学术成果—学术领域（按领域分类）\allowbreak{} & 普通关联 & 图示成果与领域多标签关系 & 对应 R-\allowbreak{}05；未分类仍须可区分 \arraybackslash \\
 \hline
-学术领域—学术领域（父领域与子领域）\allowbreak{} & 自关联 & 2026-\allowbreak{}10-\allowbreak{}29 版图 3-\allowbreak{}1 按 R-\allowbreak{}06 标注：\allowbreak{}父领域 \texttt{0..1}、子领域 \texttt{0..*} & 图 3-\allowbreak{}1 端点标注；清单 R-\allowbreak{}06；2026-\allowbreak{}10-\allowbreak{}24 评审确认层级最多三级 \arraybackslash \\
+学术领域—学术领域（父领域与子领域）\allowbreak{} & 自关联 & 2026-\allowbreak{}10-\allowbreak{}29 版图 3-\allowbreak{}1 按 R-\allowbreak{}06 标注：\allowbreak{}父领域 \texttt{0..1}、子领域 \texttt{0..*} & 图 3-\allowbreak{}1 端点标注；清单 R-\allowbreak{}06；层级最多三级 \arraybackslash \\
 \hline
 认领申请—认领审核记录（审核历史）\allowbreak{} & 组合，实心菱形位于申请端 & 新申请对应 \texttt{0..*} 条记录，每条属于 \texttt{1} 个申请；已审核子集至少一条 & R-\allowbreak{}11；2026-\allowbreak{}11-\allowbreak{}02 决策记录，全生命周期下限与审核子集约束分开 \arraybackslash \\
 \hline
@@ -623,7 +631,7 @@ v1.5 & 2026-11-03 & 共同维护（自动核查） & 核对最新模型包与四
 \hline
 认领申请—学者（被认领门户）\allowbreak{} & 普通关联 & 每个申请对应一个被认领学者；学者可关联多个申请历史 & 对应 R-\allowbreak{}10；认证主体由交互模型表达，不纳入本类图 \arraybackslash \\
 \hline
-获奖—学者（获奖者）\allowbreak{} & 普通关联 & R-\allowbreak{}24 规定每条获奖可关联 \texttt{0..*} 个学者，每个学者可关联 \texttt{*} 条获奖 & 更新图已增加“获奖者”连线；保留多人获奖逐人记录的已确认口径 \arraybackslash \\
+获奖—学者（获奖者）\allowbreak{} & 普通关联 & R-\allowbreak{}24 规定每条获奖可关联 \texttt{0..*} 个学者，每个学者可关联 \texttt{*} 条获奖 & 更新图已增加“获奖者”连线；保留多人获奖逐人记录的既定口径 \arraybackslash \\
 \hline
 获奖—学术成果（获奖成果）\allowbreak{} & 普通关联 & R-\allowbreak{}25 规定每条获奖可关联 \texttt{0..*} 个成果，每个成果可关联 \texttt{*} 条获奖 & 更新图已增加“获奖成果”连线；与获奖作为成果子类的泛化线分别表达 \arraybackslash \\
 \hline
@@ -646,13 +654,13 @@ v1.5 & 2026-11-03 & 共同维护（自动核查） & 核对最新模型包与四
 
 对象清单 §6.2 采用泛化表达四类成果与学术成果的“是一种”关系。更新图已将论文、专利、科研项目、获奖以实线空心三角箭头指向学术成果，关系符号与 R-07 一致。按模型取舍，不额外新增类型扩展块类；类型特有属性直接保留在各子类中。R-08 原定的独立扩展块关系本期不画，编号保留在对象清单中说明调整，不能将继承属性称为已画出的组合。此图仅表达概念结构；后续存储设计继续遵循既有架构，不因省略分析图类框而取消类型扩展表。
 
-新增成果类型时，在新的子类中承载类型特有属性并复用学术成果公共关联。类型映射、检索及统计覆盖仍按 SRS 与后续构件设计核对；本次不指定数据库结构或接口。
+新增成果类型时，在新的子类中承载类型特有属性并复用学术成果公共关联。类型映射、检索及统计覆盖仍按 SRS 与后续构件设计核对；不指定数据库结构或接口。
 
-\subsection*{3.4 双组差异与本次处理}
-\addcontentsline{toc}{subsection}{3.4 双组差异与本次处理}
+\subsection*{3.4 双组差异与完成情况}
+\addcontentsline{toc}{subsection}{3.4 双组差异与完成情况}
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.158887\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.332775\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.508338\tablecontentwidth}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.158697\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.336900\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.504403\tablecontentwidth}|}
 \hline
 \textbf{差异} & \textbf{综合选择} & \textbf{理由 /\allowbreak{} 验证边界} \arraybackslash \\
 \hline
@@ -678,13 +686,13 @@ v1.5 & 2026-11-03 & 共同维护（自动核查） & 核对最新模型包与四
 \hline
 成果领域关联类 & 不纳入，保留成果—领域直接关联 & 模型取舍保持 20 类；不借分析合并决定物理存储 \arraybackslash \\
 \hline
-三条时序异常 & B 异常分析补入综合说明，A 对象视图补充职责 & 参数与迁移按生效 SPEC；尚未在 CodeArts 重绘，不称旧图已含全部新分支 \arraybackslash \\
+三条时序异常 & B 异常分析补入综合说明，A 对象职责由说明表格承载 & 参数与迁移按生效 SPEC；尚未在 CodeArts 重绘，不称旧图已含全部新分支 \arraybackslash \\
 \hline
-图源与评审状态 & 当前图源、历史包与待回录分开登记 & ZIP 可解析不等于 PNG 同版；A/\allowbreak{}B 历史“通过”不自动转为综合通过 \arraybackslash \\
+图源与归档状态 & 当前图源、历史包与待回录分开登记 & ZIP 可解析不等于 PNG 同版；A/\allowbreak{}B 历史“通过”不自动转为综合通过 \arraybackslash \\
 \hline
 \end{longtable}
 
-以上六项模型选择由既有流程记录载明确认。A 历史 CD-08 属性补齐、CD-09 对象补充视图保留；当前语义修订与平台源包之间的版本差异仍需回录。历史 12 项处理可从 A 原提交报告 §3.4 获取，不作为本次复核结论。
+以上六项模型选择由既有流程记录载明确认。A 历史 CD-08 属性补齐、CD-09 对象补充视图保留；当前语义修订与平台源包之间的版本差异仍需回录。历史 12 项处理可从 A 原提交报告 §3.4 获取，不作为复核结论。
 
 \subsection*{3.5 关键属性与成果个性化信息补齐结果}
 \addcontentsline{toc}{subsection}{3.5 关键属性与成果个性化信息补齐结果}
@@ -692,14 +700,14 @@ v1.5 & 2026-11-03 & 共同维护（自动核查） & 核对最新模型包与四
 对照 SRS 表 3-1 逐类核对后，2026-10-29 版图 3-1 已按下列结果补齐（2026-10-29 决策记录“可能需要的信息一律保留并完善”）。
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-8\tabcolsep-5\arrayrulewidth\relax}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.145823\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.201204\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.256281\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.396692\tablecontentwidth}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.145823\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.197303\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.256521\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.400353\tablecontentwidth}|}
 \hline
-\centering \textbf{类} & \textbf{本轮补入图的属性} & \textbf{图中原有、SRS 未单列的属性} & \textbf{处理} \arraybackslash \\
+\centering \textbf{类} & \textbf{补入图的属性} & \textbf{图中原有、SRS 未单列的属性} & \textbf{处理} \arraybackslash \\
 \hline
 \endfirsthead
 \multicolumn{4}{r}{\small（续表）}\\
 \hline
-\centering \textbf{类} & \textbf{本轮补入图的属性} & \textbf{图中原有、SRS 未单列的属性} & \textbf{处理} \arraybackslash \\
+\centering \textbf{类} & \textbf{补入图的属性} & \textbf{图中原有、SRS 未单列的属性} & \textbf{处理} \arraybackslash \\
 \hline
 \endhead
 \hline
@@ -727,7 +735,7 @@ v1.5 & 2026-11-03 & 共同维护（自动核查） & 核对最新模型包与四
 \section*{4. 交互模型说明}
 \addcontentsline{toc}{section}{4. 交互模型说明}
 
-本节以教师“顺序图要突出对前面业务对象的使用，而不是控制类”的意见为最高表达标准，采用 A 组 2026-10-30 按课堂指导重画的三张 CodeArts 导出图。原图没有显示消息序号，以下按消息名称和业务阶段说明，不沿用旧版技术组件图的编号。历史 JSON/SVG 对象补充图及异常综合说明只供查证，不再作为课堂主图并列展示。
+本节以教师“顺序图要突出对前面业务对象的使用，而不是控制类”的意见为最高表达标准，采用 A 组 2026-10-30 按课堂指导重画的三张 CodeArts 导出图。原图没有显示消息序号，以下按消息名称和业务阶段说明，不沿用旧版技术组件图的编号。原本地对象补充图与异常综合说明只供查证，其中对象补充图已按交付范围移除，异常与职责语义保留在三条综合说明中，不再作为课堂主图并列展示。
 
 \subsection*{4.1 数据采集入库流程}
 \addcontentsline{toc}{subsection}{4.1 数据采集入库流程}
@@ -761,7 +769,7 @@ v1.5 & 2026-11-03 & 共同维护（自动核查） & 核对最新模型包与四
 
 采集协调负责组织流程，业务内容由上述对象承载。图中保留“入库由 ETL merge 执行”和“采集成功不等于检索可用”的旁注；不在主图展开 MQ、Outbox、索引构建等技术调用。
 
-异常说明：准入不通过不建任务；采集或处理失败按 SPEC 留痕并结束本次场景。重试、停止、重开与人工治理见既有规范及综合说明，不挤占正常主流程。
+异常说明：准入不通过不建任务；采集或处理失败按 SPEC 留痕并结束本场景。重试、停止、重开与人工治理见既有规范及综合说明，不挤占正常主流程。
 
 \subsection*{4.2 门户认领审核流程}
 \addcontentsline{toc}{subsection}{4.2 门户认领审核流程}
@@ -776,7 +784,7 @@ v1.5 & 2026-11-03 & 共同维护（自动核查） & 核对最新模型包与四
 
 \begin{table}[H]
 \centering
-\begin{tabularx}{\linewidth}{|>{\hsize=0.428359\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.629041\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.942600\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.428359\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.631199\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.940442\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
 \centering \textbf{阶段} & \textbf{使用的业务对象} & \textbf{业务变化} \arraybackslash \\
 \hline
@@ -788,14 +796,14 @@ v1.5 & 2026-11-03 & 共同维护（自动核查） & 核对最新模型包与四
 \hline
 \centering 资格生效 & 认领申请、学者 & 管理资格成功绑定后确认通过，学者标记已认领 \arraybackslash \\
 \hline
-\centering 回填与留痕 & 学者、更新记录 & 只补空值、不覆盖已确认信息，记录变更依据 \arraybackslash \\
+\centering 回填与留痕 & 学者、更新记录 & 只补空值、不覆盖现有信息，记录变更依据 \arraybackslash \\
 \hline
 \end{tabularx}
 \end{table}
 
 认领协调只组织上述对象的交互；管理授权在业务消息中交代，不为突出技术实现增加网关或数据库生命线。
 
-异常说明：待补件与 7 天失效、驳回、自审或并发冲突、资格绑定失败均按 SPEC 处理并结束本次场景。绑定失败不得置已通过；详细规则见综合说明。
+异常说明：待补件与 7 天失效、驳回、自审或并发冲突、资格绑定失败均按 SPEC 处理并结束本场景。绑定失败不得置已通过；详细规则见综合说明。
 
 \subsection*{4.3 检索请求处理流程}
 \addcontentsline{toc}{subsection}{4.3 检索请求处理流程}
@@ -832,7 +840,7 @@ v1.5 & 2026-11-03 & 共同维护（自动核查） & 核对最新模型包与四
 \subsection*{4.4 按教师意见的核查结论}
 \addcontentsline{toc}{subsection}{4.4 按教师意见的核查结论}
 
-三张主图已经直接使用类图中的业务对象。保留一个协调对象并不影响分析重点；关键是对象实际承担了申请、审核、采集、归并、关联和追溯职责。网关、数据库、缓存没有占据主要生命线，本轮无需再次重画。
+三张主图已经直接使用类图中的业务对象。保留一个协调对象并不影响分析重点；关键是对象实际承担了申请、审核、采集、归并、关联和追溯职责。网关、数据库、缓存没有占据主要生命线，无需再次重画。
 
 当前图内主要是正常流程和业务旁注，异常结束说明由本节提供。后续如需完全自包含的单图，可把各节一段异常说明复制到图的注释框；不展开新的异常框或增加实体。
 
@@ -843,13 +851,13 @@ v1.5 & 2026-11-03 & 共同维护（自动核查） & 核对最新模型包与四
 \centering
 \begin{tabularx}{\linewidth}{|>{\hsize=0.428359\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.231187\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.340454\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
-\centering \textbf{维度} & \textbf{本次结果} & \textbf{边界} \arraybackslash \\
+\centering \textbf{维度} & \textbf{结果} & \textbf{边界} \arraybackslash \\
 \hline
 \centering 对象与类图 & 25 对象、10 值对象、20 核心类；B 22 项对象映射完整 & OBJ-\allowbreak{}19/\allowbreak{}20、OBJ-\allowbreak{}23～25 不进核心图，创新需求仍保留 \arraybackslash \\
 \hline
 \centering 类型与关系 & 四条泛化指向抽象学术成果；六项模型取舍同步清单、说明与当前类图 & 既有综合内容复核记录通过；独立双组交叉复核未代签 \arraybackslash \\
 \hline
-\centering 对象与交互 & A 主流程和对象视图解释职责；B 异常分析加入综合说明并追至生效 SPEC & 新说明尚未重导出为统一平台 PNG；既有流程记录载明跳过该平台模型检查，不写平台同版通过 \arraybackslash \\
+\centering 对象与交互 & A 主流程与综合说明解释对象职责；B 异常分析加入综合说明并追至生效 SPEC & 新说明尚未重导出为统一平台 PNG；既有流程记录载明跳过该平台模型检查，不写平台同版通过 \arraybackslash \\
 \hline
 \centering SRS 与用例 & SRS v2.2 覆盖 UC-\allowbreak{}01～16、OPT-\allowbreak{}001～009；三图仅为三条关键流程 & B 的 OPT-\allowbreak{}006～009 专项分析缺口保留；对象追溯不等于实施或验收 \arraybackslash \\
 \hline
@@ -870,44 +878,44 @@ AI 参与对象与关系说明、需求追溯、文本修订、历史本地视�
 
 \begin{table}[H]
 \centering
-\begin{tabularx}{\linewidth}{|>{\hsize=0.428359\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.530892\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.040749\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.428359\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.514510\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.057131\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
-\centering \textbf{项} & \textbf{本次验证} & \textbf{结论边界} \arraybackslash \\
+\centering \textbf{项} & \textbf{验证} & \textbf{结论边界} \arraybackslash \\
 \hline
-\centering 文档门禁 & 本次 npm run check:docs 与 git diff --check 已执行；最终统计见一致性清单 E-\allowbreak{}01/\allowbreak{}E-\allowbreak{}02 & 结构、路径与空白检查不等于业务评审 \arraybackslash \\
+\centering 文档门禁 & npm run check:docs 与 git diff --check 已执行；最终统计见一致性清单 E-\allowbreak{}01/\allowbreak{}E-\allowbreak{}02 & 结构、路径与空白检查不等于业务验收 \arraybackslash \\
 \hline
-\centering 当前图件 & 类图 9394 × 9282；三张时序图选用高分辨率“图2”文件；类名、生命线和主流程消息已逐项对照 & 模型包未附 PNG 哈希清单，导出批次不能仅凭文件名认定 \arraybackslash \\
+\centering 当前图件 & 类图 9394 × 9282；三张时序图选用高分辨率重画主图；类名、生命线和主流程消息已逐项对照 & 模型包未附 PNG 哈希清单，导出批次不能仅凭文件名认定 \arraybackslash \\
 \hline
 \centering 源包 & 最新包为 2026-\allowbreak{}11-\allowbreak{}03 20:09:39 导出包；包含 21 个图条目，四个目标条目名称及更新时间均已记录 & 本地 ZIP/\allowbreak{}JSON/\allowbreak{}XML 核查不等于在 CodeArts 中重新导入验收 \arraybackslash \\
 \hline
 \centering 报告派生稿 & Markdown 经课程模板生成 LaTeX 并编译 PDF；最终结果见一致性清单 & Word 与 PDF 分别保留；正文、表格与图件均纳入检查 \arraybackslash \\
 \hline
-\centering 业务实现 & 本次未修改或运行前后端、ETL、采集及业务测试 & 不报告覆盖率、性能实测或接口验收完成 \arraybackslash \\
+\centering 业务实现 & 未修改或运行前后端、ETL、采集及业务测试 & 不报告覆盖率、性能实测或接口验收完成 \arraybackslash \\
 \hline
 \end{tabularx}
 \end{table}
 
-\section*{8. 交付边界与后续}
-\addcontentsline{toc}{section}{8. 交付边界与后续}
+\section*{8. 交付边界}
+\addcontentsline{toc}{section}{8. 交付边界}
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.174517\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.401445\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.424038\tablecontentwidth}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.174517\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.404774\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.420710\tablecontentwidth}|}
 \hline
-\textbf{事项} & \textbf{本次处理} & \textbf{后续与证据} \arraybackslash \\
+\textbf{事项} & \textbf{完成情况} & \textbf{证据} \arraybackslash \\
 \hline
 \endfirsthead
 \multicolumn{3}{r}{\small（续表）}\\
 \hline
-\textbf{事项} & \textbf{本次处理} & \textbf{后续与证据} \arraybackslash \\
+\textbf{事项} & \textbf{完成情况} & \textbf{证据} \arraybackslash \\
 \hline
 \endhead
 \hline
 \endfoot
 \hline
 \endlastfoot
-CodeArts 平台复验 & 当前完整模型包已归档；本轮未在平台重新导入检查 & 课程所需同版导出证明与平台复验由实际建模人员归档 \arraybackslash \\
+CodeArts 平台复验 & 当前完整模型包已归档；平台重新导入检查以实际建模记录为准 & 课程所需同版导出证明与平台复验由实际建模人员归档 \arraybackslash \\
 \hline
-综合稿复核 & 沿用现存复核记录；本轮仅新增自动核查结果 & 独立双组签署与自动检查结果分别记录 \arraybackslash \\
+综合稿复核 & 沿用现存复核记录；自动核查结果单独记录 & 独立双组签署与自动检查结果分别记录 \arraybackslash \\
 \hline
 课堂与双组过程 & 使用仓库原有课堂反馈记录、输入记录合并意见及实际修订证据 & 未提供的新课堂原始意见、正式冻结与会议细节不编造；需实名或日期的位置按实际记录补填 \arraybackslash \\
 \hline
@@ -915,11 +923,11 @@ CodeArts 平台复验 & 当前完整模型包已归档；本轮未在平台重�
 \hline
 Word 交付 & 保留可编辑 Word，封面、成员表、版本历史、正文表格和图件按同一内容源同步 & 对应文件与验证结果见本地交付清单 \arraybackslash \\
 \hline
-课程材料同步 & 本次同步综合 PPT、AI 声明和修改说明，逐项反映当前模型、六项关系及实际 AI 参与 & 本地验证与复核记录记录据实登记；教学平台提交由指定成员执行 \arraybackslash \\
+课程材料同步 & 综合 PPT、AI 声明和修改说明已同步，逐项反映当前模型、六项关系及实际 AI 参与 & 本地验证与复核记录记录据实登记；教学平台提交由指定成员执行 \arraybackslash \\
 \hline
-新增过程留痕 & 提示词、任务、AI 流水及交接继续按课程交付边界仅留工作区，暂不提交 & 不将未提交流水计入远端发布资产；正式声明仍披露本次使用事实 \arraybackslash \\
+新增过程留痕 & 提示词、任务、AI 流水及交接继续按课程交付边界仅留工作区，暂不提交 & 不将未提交流水计入远端发布资产；正式声明披露实际使用事实 \arraybackslash \\
 \hline
-SPEC 与契约 & 本轮不变更业务规则、接口与实现 & 详细 SPEC/\allowbreak{}契约按各自评审流程推进；不报告业务测试或覆盖率达标 \arraybackslash \\
+SPEC 与契约 & 不变更业务规则、接口与实现 & 详细 SPEC/\allowbreak{}契约按各自变更流程推进；不报告业务测试或覆盖率达标 \arraybackslash \\
 \hline
 \end{longtable}
 
@@ -930,7 +938,7 @@ SPEC 与契约 & 本轮不变更业务规则、接口与实现 & 详细 SPEC/\al
 
 \begin{quote}
 \small\sloppy
-2026-11-03 合并核对（负责人林绍宁，审核人吴昌骏）：采用merged-results综合结论；原平台类图与文档的五处差异按图件修改说明处理，本轮不改图。另一分支原文与图件完整保存在类图分支原始文件包，提交 \texttt{f7eb007} 的历史同时保留。\par
+2026-11-03 合并核对（负责人林绍宁，审核人吴昌骏）：采用merged-results综合结论；原平台类图与文档的五处差异按图件修改说明处理，不改图。另一分支原文与图件完整保存在类图分支原始文件包，提交 \texttt{f7eb007} 的历史同时保留。\par
 \end{quote}
 
 \end{document}

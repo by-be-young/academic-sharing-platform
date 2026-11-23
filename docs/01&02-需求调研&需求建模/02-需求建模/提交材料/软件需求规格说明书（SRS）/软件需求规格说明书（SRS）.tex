@@ -1,6 +1,6 @@
 % !TEX program = xelatex
 % ============================================================
-%  软件需求规格说明书（由 scripts/build-submission-tex.py 依据 Markdown 生成）
+%  软件需求规格说明书（SRS）（由 scripts/build-submission-tex.py 依据 Markdown 生成）
 %  源文件：docs/01&02-需求调研&需求建模/02-需求建模/提交材料/软件需求规格说明书（SRS）/软件需求规格说明书-SRS.md
 % ============================================================
 \documentclass[12pt,a4paper]{ctexart}
@@ -18,7 +18,7 @@
 \fancyhf{}
 \setlength{\headheight}{14pt}
 \fancyhead[L]{\small 软件系统分析与设计}
-\fancyhead[R]{\small 软件需求规格说明书}
+\fancyhead[R]{\small 软件需求规格说明书（SRS）}
 \fancyfoot[C]{\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
 \renewcommand{\footrulewidth}{0pt}
@@ -79,7 +79,7 @@
 \vspace{2cm}
 {\bfseries\zihao{2} 学术成果分享平台——格物志\par}
 \vspace{0.5cm}
-{\bfseries\zihao{2} 软件需求规格说明书\par}
+{\bfseries\zihao{2} 软件需求规格说明书（SRS）\par}
 \vspace{3cm}
 
 \begin{flushright}\zihao{3}
@@ -87,7 +87,7 @@
 \begin{tabular}{ll}
 课程名称： & 软件系统分析与设计 \\
 小组编号： & 第 17 组 \\
-小组名称： & 格物志 \\
+小组名称： & 点击输入文字 \\
 指导教师： & 谭火彬 \\
 提交日期： & 2026 年 11 月 23 日 \\
 版　　本： & v2.4 \\
@@ -181,6 +181,42 @@ v2.4 & 2026-11-23 & 吴昌骏 / 张曹远臻 & 统一最终交付口径，补全
 \textbf{依据}：ISO/IEC/IEEE 29148:2018、课程任务书、需求调研与架构材料；来源索引见 §1.4。\par
 \textbf{下游文档}：核心模块 SPEC、用例与分析模型、业务接口契约、构件设计、测试计划与验收报告。\par
 \end{quote}
+
+\section*{修订记录}
+\addcontentsline{toc}{section}{修订记录}
+
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.206247\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.142786\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.650967\tablecontentwidth}|}
+\hline
+\centering \textbf{日期} & \centering \textbf{修改人} & \textbf{说明} \arraybackslash \\
+\hline
+\endfirsthead
+\multicolumn{3}{r}{\small（续表）}\\
+\hline
+\centering \textbf{日期} & \centering \textbf{修改人} & \textbf{说明} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+\centering 2026-\allowbreak{}10-\allowbreak{}12 & \centering 雷俊杰 & 建立共同 SRS 初版，覆盖目标需求、验证与追溯 \arraybackslash \\
+\hline
+\centering 2026-\allowbreak{}10-\allowbreak{}20 & \centering 雷俊杰 & 完成 SRS、SPEC 与建模图一致性自查 \arraybackslash \\
+\hline
+\centering 2026-\allowbreak{}10-\allowbreak{}21 & \centering 吴昌骏 & 统一版本口径为 v1.3，登记需求分析阶段基线入口 \arraybackslash \\
+\hline
+\centering 2026-\allowbreak{}10-\allowbreak{}24 & \centering 吴昌骏 & 补充获奖关联、成果署名关系与机构排名统计范围，纳入 SRS-\allowbreak{}OPT-\allowbreak{}006～009；版本升至 v2.0 \arraybackslash \\
+\hline
+\centering 2026-\allowbreak{}10-\allowbreak{}24 & \centering 吴昌骏 & 创新项 SRS-\allowbreak{}OPT-\allowbreak{}001～009 全部纳入，新增 UC-\allowbreak{}08～UC-\allowbreak{}16；版本升至 v2.1 \arraybackslash \\
+\hline
+\centering 2026-\allowbreak{}10-\allowbreak{}31 & \centering 张曹远臻 & 补齐权限、性能与质量、调度、部署及创新验收口径；版本升至 v2.2 \arraybackslash \\
+\hline
+\centering 2026-\allowbreak{}11-\allowbreak{}03 & \centering 林绍宁 & 统一文档基线与图件说明；版本升至 v2.3 \arraybackslash \\
+\hline
+\centering 2026-\allowbreak{}11-\allowbreak{}23 & \centering 吴昌骏 & 统一最终交付口径，补全用例与规范映射；版本升至 v2.4 \arraybackslash \\
+\hline
+\end{longtable}
 
 \section*{1 引言}
 \addcontentsline{toc}{section}{1 引言}

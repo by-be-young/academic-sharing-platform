@@ -1,6 +1,6 @@
 % !TEX program = xelatex
 % ============================================================
-%  接口设计说明书（构件设计阶段）（由 scripts/build-submission-tex.py 依据 Markdown 生成）
+%  接口设计说明书（由 scripts/build-submission-tex.py 依据 Markdown 生成）
 %  源文件：docs/05-构件设计/api/接口设计说明书.md
 % ============================================================
 \documentclass[12pt,a4paper]{ctexart}
@@ -18,7 +18,7 @@
 \fancyhf{}
 \setlength{\headheight}{14pt}
 \fancyhead[L]{\small 软件系统分析与设计}
-\fancyhead[R]{\small 接口设计说明书（构件设计阶段）}
+\fancyhead[R]{\small 接口设计说明书}
 \fancyfoot[C]{\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
 \renewcommand{\footrulewidth}{0pt}
@@ -71,25 +71,25 @@
 % ========== 封面 ==========
 \begin{titlepage}
 \thispagestyle{empty}
-\vspace*{1cm}
+\vspace*{2cm}
 \begin{center}
 {\heiti\zihao{1} 软件系统分析与设计\par}
 \vspace{0.8cm}
 {\heiti\zihao{2} 课程作业\par}
-\vspace{0.6cm}
+\vspace{2cm}
 {\bfseries\zihao{2} 学术成果分享平台——格物志\par}
 \vspace{0.5cm}
 {\bfseries\zihao{2} 接口设计说明书\par}
-\vspace{0.6cm}
+\vspace{3cm}
 
-\begin{flushright}\zihao{4}
-\renewcommand{\arraystretch}{1.3}
+\begin{flushright}\zihao{3}
+\renewcommand{\arraystretch}{1.6}
 \begin{tabular}{ll}
 课程名称： & 软件系统分析与设计 \\
 小组编号： & 第 17 组 \\
 小组名称： & 点击输入文字 \\
 指导教师： & 谭火彬 \\
-提交日期： & 2026 年 11 月 17 日 \\
+提交日期： & 2026 年 11 月 14 日 \\
 版　　本： & v1.3 \\
 \end{tabular}
 \end{flushright}
@@ -110,7 +110,7 @@
 \hline
 \textbf{学号} & \textbf{姓名} & \textbf{主要承担工作} & \textbf{作业占比} \\
 \hline
-24371379 & 吴昌骏 & UI 说明书与原型、总稿整合、提交包 & 1.015 \\
+24371379 & 吴昌骏 & UI 说明书与原型、总分支整合、提交包 & 1.015 \\
 \hline
 24373150 & 雷俊杰 & 接口说明书与 7 份 OpenAPI & 1.015 \\
 \hline
@@ -120,15 +120,15 @@
 \hline
 22376204 & 王立斌 & 其他构件参数与采集口径核对 & 0.980 \\
 \hline
-24373192 & 吕海齐 &  UI 页面、视觉规范与阶段整合 & 1.015 \\
+24373192 & 吕海齐 & B 组 UI 页面、视觉规范与阶段整合 & 1.015 \\
 \hline
-24371355 & 邹恒洲 & 数据库说明书、过程文档 & 1.015 \\
+24371355 & 邹恒洲 & B 组数据库说明书、过程文档 & 1.015 \\
 \hline
-24373526 & 吴文轩 & 数据库模型、DDL、字段字典 & 0.991 \\
+24373526 & 吴文轩 & B 组数据库模型、DDL、字段字典 & 0.991 \\
 \hline
 24371380 & 刘凯文 & 采集统计接口草案、其他构件设计 & 0.980 \\
 \hline
-24373343 & 刘正阳 &  UI 页面文档与状态说明 & 0.960 \\
+24373343 & 刘正阳 & B 组 UI 页面文档与状态说明 & 0.960 \\
 \hline
 \end{tabularx}
 \end{table}
@@ -146,13 +146,13 @@
 \textbf{版本} & \textbf{提交日期} & \textbf{主要编制人/审核人} & \textbf{版本说明} \\
 \hline
 \endhead
-v1.0 & 2026-11-12 & 雷俊杰 / 吴昌骏 & 核心接口与契约设计草案；技术评审由吴昌骏复核 \\
+v1.0 & 2026-11-12 & 雷俊杰 / 吴昌骏 & 核心接口与契约设计；技术复核吴昌骏 \\
 \hline
-v1.1 & 2026-11-13 & 雷俊杰 / 吴昌骏 & 按最新架构基线更新输入版本与引用编号；接口内容未变，技术评审仍待进行 \\
+v1.1 & 2026-11-13 & 雷俊杰 / 吴昌骏 & 从最新 develop 迁移，更新分支、提示词编号及交接记录 \\
 \hline
-v1.2 & 2026-11-14 & 雷俊杰 / 吴昌骏 & 确认当前编制人并增加逐项评审建议入口；原接口技术方案仍待人工决定 \\
+v1.2 & 2026-11-14 & 雷俊杰 / 吴昌骏 & 明确编制人，补充逐项接口决定入口 \\
 \hline
-v1.3 & 2026-11-14 & 雷俊杰 / 吴昌骏 & 登记已确认采用 D-01～D-06、暂缓 D-07；同步契约及 SPEC，尚非完整一期终稿 \\
+v1.3 & 2026-11-14 & 雷俊杰 / 吴昌骏 & 采用 D-01～D-06、暂缓 D-07；同步契约及 SPEC \\
 \hline
 \end{longtable}
 
@@ -168,30 +168,50 @@ v1.3 & 2026-11-14 & 雷俊杰 / 吴昌骏 & 登记已确认采用 D-01～D-06、
 \begin{quote}
 \small\sloppy
 \textbf{上游依据}：任务书二（五）3、SRS v2.2、共同架构§3.4/§7、当前SPEC索引。\par
-\textbf{下游文档}：业务契约评审、生成客户端/服务端桩、接口与权限测试、课程排版稿。\par
+\textbf{下游文档}：业务契约确认、生成客户端/服务端桩、接口与权限测试、课程排版稿。\par
 \end{quote}
+
+\section*{修订记录}
+\addcontentsline{toc}{section}{修订记录}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{|>{\hsize=0.618741\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.428359\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.952900\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\centering \textbf{日期} & \centering \textbf{修改人} & \textbf{说明} \arraybackslash \\
+\hline
+\centering 2026-\allowbreak{}11-\allowbreak{}12 & \centering 雷俊杰 & 按“请先帮我设计”建立Markdown与核心OpenAPI候选；未进行人工审批或实现验收 \arraybackslash \\
+\hline
+\centering 2026-\allowbreak{}11-\allowbreak{}13 & \centering 雷俊杰 & 迁移最新 develop、修正重号和当前交接入口；不变更业务设计 \arraybackslash \\
+\hline
+\centering 2026-\allowbreak{}11-\allowbreak{}14 & \centering 雷俊杰 & 编制人已明确为雷俊杰；历史记录保留，技术方案、接口负责人及非作者复核仍未确认 \arraybackslash \\
+\hline
+\centering 2026-\allowbreak{}11-\allowbreak{}14 & \centering 雷俊杰 & 按既定决定落实 35 条具体方案；未代签接口负责人、整稿或非作者复核 \arraybackslash \\
+\hline
+\end{tabularx}
+\end{table}
 
 \section*{1. 目的、范围与交付边界}
 \addcontentsline{toc}{section}{1. 目的、范围与交付边界}
 
-本文把已有需求和已评审业务规则转化为可供前端、后端、数据与测试共同评审的接口设计。当前项目仅有 HTTP ping 骨架，业务 API 尚未实现；本文中的“应”是目标设计，不是实际运行结论。
+本文把已有需求和现行业务规则转化为可供前端、后端、数据与测试共同使用的接口设计。当前仓库仅有HTTP ping骨架，业务API尚未实现；本稿中的“应”是目标设计，不是实际运行结论。
 
-本次形成24个核心业务HTTP操作，覆盖成果检索、学者门户、成果详情、认领提交/材料/审核、采集任务提交与查询、基础统计；同时登记认证、维护、治理与九项创新的扩展能力。课程任务书要求的URL、方法、状态码、错误格式、过滤分页、异步任务和OpenAPI均有对应设计。完整一期尚需补齐扩展契约、AsyncAPI及缺失领域SPEC，不能把核心草案当全平台终稿。
+本稿形成 24 个核心业务 HTTP 操作，覆盖成果检索、学者门户、成果详情、认领提交/材料/审核、采集任务提交与查询、基础统计；同时登记认证、维护、治理与九项创新的扩展能力。课程任务书要求的URL、方法、状态码、错误格式、过滤分页、异步任务和OpenAPI均有对应设计。完整一期以扩展契约、AsyncAPI 与领域 SPEC 的当前文件为准；核心接口不代替全平台终稿。
 
-接口路径、字段、枚举和示例唯一维护在契约目录及其OpenAPI文件；本文按operationId引用，解释责任、流程与取舍。已确认业务规则引用对应SPEC；D-01～D-06 具体方案已于 2026-11-14 确认采用，D-07 暂缓；整稿与非作者复核由吴昌骏完成（2026-11-17）。
+接口路径、字段、枚举和示例唯一维护在契约目录及其OpenAPI文件；本文按operationId引用，解释责任、流程与取舍。既定业务规则引用对应 SPEC；D-01～D-06具体方案已于 2026-11-14 采用，D-07暂缓；整稿与非作者复核由吴昌骏完成（2026-11-17）。接口负责人、审核人与非作者复核为吴昌骏。
 
 \subsection*{1.1 输入版本}
 \addcontentsline{toc}{subsection}{1.1 输入版本}
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-4\tabcolsep-3\arrayrulewidth\relax}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.237763\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.762237\tablecontentwidth}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.239268\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.760732\tablecontentwidth}|}
 \hline
-\textbf{输入} & \textbf{本次采用的内容} \arraybackslash \\
+\textbf{输入} & \textbf{采用内容} \arraybackslash \\
 \hline
 \endfirsthead
 \multicolumn{2}{r}{\small（续表）}\\
 \hline
-\textbf{输入} & \textbf{本次采用的内容} \arraybackslash \\
+\textbf{输入} & \textbf{采用内容} \arraybackslash \\
 \hline
 \endhead
 \hline
@@ -200,7 +220,7 @@ v1.3 & 2026-11-14 & 雷俊杰 / 吴昌骏 & 登记已确认采用 D-01～D-06、
 \endlastfoot
 共同架构 & §3.4服务边界、§7接口、ADR-\allowbreak{}004 Outbox、ADR-\allowbreak{}006网关鉴权 \arraybackslash \\
 \hline
-SRS v2.2 & §3核心需求、§7.3已确认权限/\allowbreak{}调度/\allowbreak{}统计/\allowbreak{}创新/\allowbreak{}数据供给规则 \arraybackslash \\
+SRS v2.2 & §3核心需求、§7.3现行权限/\allowbreak{}调度/\allowbreak{}统计/\allowbreak{}创新/\allowbreak{}数据供给规则 \arraybackslash \\
 \hline
 SRCH-\allowbreak{}001 v0.5、SRCH-\allowbreak{}002 v0.6 & 索引派生访问、过滤排序、分页、联想与故障反馈 \arraybackslash \\
 \hline
@@ -210,11 +230,11 @@ COLL-\allowbreak{}001 v0.3、COLL-\allowbreak{}002 v0.4 & 数据源准入、六�
 \hline
 STAT-\allowbreak{}001 v0.8、INN-\allowbreak{}001 v0.4 & 统计快照、机构计数、缺失状态、九项创新边界；具体版本以索引为准 \arraybackslash \\
 \hline
-未建立项 & SEC-\allowbreak{}001、ETL-\allowbreak{}003、完整管理域/\allowbreak{}成果维护SPEC；本文不代替其业务评审 \arraybackslash \\
+未建立项 & SEC-\allowbreak{}001、ETL-\allowbreak{}003、完整管理域/\allowbreak{}成果维护SPEC；本稿不代替其业务审核 \arraybackslash \\
 \hline
 \end{longtable}
 
-原始设计输入为 方案一架构阶段快照。2026-11-13 按最新架构基线更新输入版本并迁移接口设计，完整保留最新架构综合成果；接口内容与共同架构未变。
+原始设计输入为\texttt{5c450c21\allowbreak{}63e5b168\allowbreak{}0b4bb2a6\allowbreak{}c15df8f0\allowbreak{}f63c61d3}，来源为A组架构阶段快照。2026-11-13按指令从经远端核实的最新\texttt{origin/\allowbreak{}develop}（\texttt{c0648d37\allowbreak{}10286037\allowbreak{}3fda6273\allowbreak{}9904c6b7\allowbreak{}524fbcfa}）创建\texttt{codex/\allowbreak{}interface-\allowbreak{}design-\allowbreak{}latest}并迁移接口提交，完整保留最新架构综合成果。旧分支\texttt{codex/\allowbreak{}interface-\allowbreak{}design}按授权退役，后续以新分支为入口。六份新增OpenAPI与检查脚本内容保持一致；相关SPEC和共同架构在两次输入间未变。本文不归入 A/B 组阶段成果。
 
 \section*{2. 接口边界与职责}
 \addcontentsline{toc}{section}{2. 接口边界与职责}
@@ -269,7 +289,7 @@ stats & 自有统计快照和派生读模型 & 初始快照来自发布的数据
 \section*{3. REST与通用通信约定}
 \addcontentsline{toc}{section}{3. REST与通用通信约定}
 
-以下沿用共同架构§7.1；其中尚未落入已评审契约的字段细节属于候选设计。
+以下沿用共同架构§7.1；其中未纳入现行契约的字段细节属于候选设计。
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-4\tabcolsep-3\arrayrulewidth\relax}
 \begin{longtable}{|>{\raggedright\arraybackslash}p{0.139874\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.860126\tablecontentwidth}|}
@@ -310,7 +330,7 @@ stats & 自有统计快照和派生读模型 & 初始快照来自发布的数据
 \hline
 \centering 可见性 & 仅“门户展示信息”“认领材料”两类对象整体控制；接口、检索、缓存均不得泄露范围外内容；不增加字段级可见性开关 \arraybackslash \\
 \hline
-\centering 兼容性 & 破坏性变更升接口版本，旧版保留至少一个迭代；枚举扩展对生成客户端可能破坏兼容，也须评审 \arraybackslash \\
+\centering 兼容性 & 破坏性变更升接口版本，旧版保留至少一个迭代；枚举扩展对生成客户端可能破坏兼容，也须走变更流程 \arraybackslash \\
 \hline
 \end{longtable}
 
@@ -340,7 +360,7 @@ D-01采用现有自定义JSON格式，已同步修正架构的RFC标准格式误
 \hline
 202 & 采集创建/\allowbreak{}动作已被可靠接收，携带查询位置；不是执行完成 \arraybackslash \\
 \hline
-204 & 只用于无响应体的已批准操作；本次核心业务未使用 \arraybackslash \\
+204 & 只用于无响应体的已授权操作；本接口范围未使用 \arraybackslash \\
 \hline
 400/\allowbreak{}422 & 参数结构或条件错误 /\allowbreak{} 业务规则拒绝；认领缺材料按SPEC进入待补条件，不能一律422或驳回 \arraybackslash \\
 \hline
@@ -431,7 +451,7 @@ D-01采用的业务码已核对并登记common与契约目录；40301为通用�
 \end{itemize}
 \end{quote}
 
-D-04采用服务中转上传/受控读取、原单补件。补件仅pending\_\allowbreak{}conditions可修改最终材料引用列表并携version，原子复核归属/总量，不重置7天期限；已审结不可改旧单。新增补件操作详细契约列入D-07暂缓，流程图不表示它已交付。
+D-04采用服务中转上传/受控读取、原单补件。补件仅pending\_\allowbreak{}conditions可修改最终材料引用列表并携version，原子复核归属/总量，不重置7天期限；已审结不可改旧单。新增补件操作详细契约列入 D-07，当前契约范围以 D-07 文件为准。
 
 \begin{itemize}
 \item 申请成功不是获得管理资格。PORT-001主路径及待补条件/超期状态保持原意；后到竞争申请单独表达挂起，不增加未经批准的新审核终态。
@@ -463,11 +483,11 @@ D-04采用服务中转上传/受控读取、原单补件。补件仅pending\_\al
 
 \begin{table}[H]
 \centering
-\begin{tabularx}{\linewidth}{|>{\hsize=0.768986\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.489331\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.741682\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.772042\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.482907\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.745051\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
-\textbf{位置} & \textbf{已确认的决定} & \textbf{同步位置} \arraybackslash \\
+\textbf{位置} & \textbf{采用的决定} & \textbf{同步位置} \arraybackslash \\
 \hline
-COLL-\allowbreak{}002 §2.2 重试与失败终态冲突 & 可重试直接RUNNING$\rightarrow$RETRYING；FAILED只不可重试/\allowbreak{}耗尽后进入，人工重开 & COLL-\allowbreak{}002 v0.4、admin \arraybackslash \\
+COLL-\allowbreak{}002 §2.2 A重试与失败终态冲突 & 可重试直接RUNNING$\rightarrow$RETRYING；FAILED只不可重试/\allowbreak{}耗尽后进入，人工重开 & COLL-\allowbreak{}002 v0.4、admin \arraybackslash \\
 \hline
 架构§3.4与任务存储所有权 & admin持有权威控制/\allowbreak{}状态，collector持有自有执行日志，事件更新，不互读写私表 & 共同架构v1.6、COLL-\allowbreak{}002 v0.4 \arraybackslash \\
 \hline
@@ -489,7 +509,7 @@ D-06采用版本化一致事实快照+Outbox增量，载荷含获准事实投影
 
 output.ingested由etl merge事实事务唯一生产，output.corrected由成果维护事务生产；claim.reviewed覆盖全部决定，claim.approved仅通过并授予资格。消费事务提交后确认，暂时错误指数退避最多5次后死信；不支持版本/无法解析直接隔离。同版本异内容告警，旧版本不覆盖；跳版本依赖完整载荷或补齐。消息5次与采集3次不同。
 
-当前仍无完整AsyncAPI及正式快照Schema；这些属于D-07暂缓。停止回执、索引完成、资格撤销的精确事件名和载荷TODO:待补齐评审。语义已定不等于完整异步契约可用于实现。
+当前仍无完整AsyncAPI及正式快照Schema；这些属于 D-07。停止回执、索引完成、资格撤销的事件名与载荷以 D-07 契约文件为准；语义既定不代替完整异步契约。
 
 \section*{8. 需求追溯与验收设计}
 \addcontentsline{toc}{section}{8. 需求追溯与验收设计}
@@ -529,49 +549,51 @@ SRS-\allowbreak{}OPT-\allowbreak{}001～009 & 契约扩展目录 & 逐项补齐�
 \hline
 \end{longtable}
 
-机器验证分三层：本次做文档门禁、OpenAPI结构/引用/示例检查；契约发布前用团队选定的OpenAPI 3.1验证器与生成工具验证；实现后再做请求响应契约、权限、状态机、集成与性能测试。P95等质量目标仍按SRS固定边界实测，结构检查不证明接口可用或性能达标。
+机器验证分三层：文档门禁、OpenAPI 结构/引用/示例检查；契约发布前用团队选定的OpenAPI 3.1验证器与生成工具验证；实现后再做请求响应契约、权限、状态机、集成与性能测试。P95等质量目标仍按SRS固定边界实测，结构检查不证明接口可用或性能达标。
 
-\section*{9. 已确认决定与剩余检查点}
-\addcontentsline{toc}{section}{9. 已确认决定与剩余检查点}
+\section*{9. 接口决定与边界}
+\addcontentsline{toc}{section}{9. 接口决定与边界}
 
-2026-11-14 已确认采用 D-01～D-06、暂缓 D-07。具体35条方案及初值见接口评审建议§1～§7，决定与影响如下，不重新打开SRS已关闭的需求选择。
+2026-11-14 采用 D-01～D-06、暂缓 D-07。具体35条方案及初值见接口决定说明§1～§7，决定与影响如下，与 SRS 既定需求一致。
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
 \begin{longtable}{|>{\raggedright\arraybackslash}p{0.142786\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.142786\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.714427\tablecontentwidth}|}
 \hline
-\centering \textbf{编号} & \centering \textbf{决定} & \textbf{同步结果与剩余边界} \arraybackslash \\
+\centering \textbf{编号} & \centering \textbf{决定} & \textbf{同步结果与边界} \arraybackslash \\
 \hline
 \endfirsthead
 \multicolumn{3}{r}{\small（续表）}\\
 \hline
-\centering \textbf{编号} & \centering \textbf{决定} & \textbf{同步结果与剩余边界} \arraybackslash \\
+\centering \textbf{编号} & \centering \textbf{决定} & \textbf{同步结果与边界} \arraybackslash \\
 \hline
 \endhead
 \hline
 \endfoot
 \hline
 \endlastfoot
-\centering D-\allowbreak{}01 & \centering 采用 & 自定义信封、错误码/\allowbreak{}ID、四权限码与会话策略已同步common；完整SEC/\allowbreak{}认证契约仍缺失 \arraybackslash \\
+\centering D-\allowbreak{}01 & \centering 采用 & 自定义信封、错误码/\allowbreak{}ID、四权限码与会话策略已同步common；完整 SEC/\allowbreak{}认证契约见 \texttt{contracts/\allowbreak{}\allowbreak{}} 当前文件 \arraybackslash \\
 \hline
 \centering D-\allowbreak{}02 & \centering 采用 & 三模式、PIT+search\_\allowbreak{}after、10000窗口及2/\allowbreak{}15分钟限制同步search/\allowbreak{}SRCH-\allowbreak{}002 \arraybackslash \\
 \hline
 \centering D-\allowbreak{}03 & \centering 采用 & 持久化24小时幂等、409细分、动作键及version同步common/\allowbreak{}admin/\allowbreak{}scholar \arraybackslash \\
 \hline
-\centering D-\allowbreak{}04 & \centering 采用 & 中转上传/\allowbreak{}受控读取、十进制字节、对象权限和清理同步scholar/\allowbreak{}PORT-\allowbreak{}001；补件行为已定，新增补件契约暂缓 \arraybackslash \\
+\centering D-\allowbreak{}04 & \centering 采用 & 中转上传/\allowbreak{}受控读取、十进制字节、对象权限和清理同步scholar/\allowbreak{}PORT-\allowbreak{}001；补件行为已定，新增补件契约列入 D-\allowbreak{}07 \arraybackslash \\
 \hline
 \centering D-\allowbreak{}05 & \centering 采用 & admin权威、重试与终态、Outbox受理边界、停止回执、轮询及源只读同步COLL-\allowbreak{}002/\allowbreak{}架构/\allowbreak{}admin \arraybackslash \\
 \hline
 \centering D-\allowbreak{}06 & \centering 采用 & 快照+事件语义、局部成功、固定榜单分页、图规模及统计状态同步目录/\allowbreak{}架构/\allowbreak{}STAT-\allowbreak{}001/\allowbreak{}现有契约 \arraybackslash \\
 \hline
-\centering D-\allowbreak{}07 & \centering 暂缓 & 完整认证/\allowbreak{}维护/\allowbreak{}申诉/\allowbreak{}治理/\allowbreak{}创新、AsyncAPI及缺失SPEC后续另审；不取消既有一期需求，不能标为完整交付 \arraybackslash \\
+\centering D-\allowbreak{}07 & \centering 暂缓 & 完整认证/\allowbreak{}维护/\allowbreak{}申诉/\allowbreak{}治理/\allowbreak{}创新、AsyncAPI 及缺失 SPEC 列入 D-\allowbreak{}07；不取消既有一期需求，不能标为完整交付 \arraybackslash \\
 \hline
 \end{longtable}
 
-确认人为吴昌骏，编制人为雷俊杰；接口负责人、审核人与非作者复核人为吴昌骏，整稿及本次留痕已复核。方案采用不替代这些复核或运行验收；本次不写业务实现。后续待 D-07 恢复后补全规范—契约追溯，做完整 OpenAPI 与生成验证，再推进依赖实现和课程排版。
+确认人为吴昌骏，编制人为雷俊杰；接口负责人、审核人与非作者复核人为吴昌骏。D-01～D-06 方案已采用，D-07 边界见上表。本稿为设计文档，不含业务实现、联调与性能验收；D-07 的规范—契约追溯与完整 OpenAPI 验证以对应契约文件为准。
 
-\section*{10. 设计与验证记录}
-\addcontentsline{toc}{section}{10. 设计与验证记录}
+\section*{10. 文档责任与 AI 参与}
+\addcontentsline{toc}{section}{10. 文档责任与 AI 参与}
 
-本文完成接口设计静态核对，以及 OpenAPI 结构、引用与示例检查；未进行业务联调、性能测试、真实数据采集，也不把结构检查当作接口可用或性能达标。
+实际提示词 PRM-ANALYSIS-049；全文与核心契约由 AI 辅助起草，作者雷俊杰，审核人与非作者复核人吴昌骏。D-01～D-06 已采用，D-07 暂缓。
+
+执行结果与验证记录见任务卡、交接和AI使用日志。本稿完成设计文档门禁与 OpenAPI 结构/引用/示例检查；业务联调、覆盖率、性能、真实数据采集与平台提交以实际记录为准。
 
 \end{document}

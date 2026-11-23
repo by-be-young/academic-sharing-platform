@@ -48,6 +48,7 @@
   keepspaces=true,breaklines=true,aboveskip=0.6em,belowskip=0.6em}
 
 \usepackage{graphicx}
+\usepackage{grffile}
 \usepackage{caption}
 \captionsetup{font={small},labelfont={bf}}
 \usepackage{tocloft}
@@ -78,7 +79,7 @@
 \vspace{2cm}
 {\bfseries\zihao{2} 学术成果分享平台——格物志\par}
 \vspace{0.5cm}
-{\bfseries\zihao{2} 核心模块开发规范\par}
+{\bfseries\zihao{2} 核心模块开发规范（SPEC）\par}
 \vspace{3cm}
 
 \begin{flushright}\zihao{3}
@@ -105,29 +106,29 @@
 \addcontentsline{toc}{section}{项目组成员}
 \begin{table}[H]
 \centering
-\begin{tabularx}{\linewidth}{|>{\hsize=0.540541\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.476821\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=2.567568\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.405405\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\begin{tabularx}{\linewidth}{|p{2.6cm}|p{2.2cm}|X|p{2.3cm}|}
 \hline
 \textbf{学号} & \textbf{姓名} & \textbf{主要承担工作} & \textbf{作业占比} \\
 \hline
-24371379 & 吴昌骏 & 主导任务进行、创建 SPEC 及项目框架、审核文档 & 1.01 \\
+24371379 & 吴昌骏 & 组长：任务卡与基线、冻结清单、综合稿整合、对外提交；业务对象清单主笔、报告统稿 & 1.012 \\
 \hline
-24373150 & 雷俊杰 & 输出需求建模部分 PPT、完善需求调研结果 & 1.01 \\
+24373150 & 雷俊杰 & 类图：核心业务类图（源文件与导出图）、修改说明表 & 1.012 \\
 \hline
-24373146 & 林绍宁 & 完善 SPEC、制作 UML 图、审核文档 & 1.01 \\
+24373146 & 林绍宁 & 时序图：数据采集入库、检索请求处理两张时序图 & 1.012 \\
 \hline
-24371078 & 张曹远臻 & 完善项目框架、输出 SRS、输出 Word 文档 & 1.01 \\
+24371078 & 张曹远臻 & 时序图与汇报：门户认领审核时序图、PPT、AI 使用声明 & 1.01 \\
 \hline
-22376204 & 王立斌 & 制作调查问卷、开展调查 & 1.00 \\
+22376204 & 王立斌 & 时序图：门户认领审核、检索请求处理两条流程 & 1.001 \\
 \hline
-24373192 & 吕海齐 & 主导需求调研、输出需求调研 PPT & 1.01 \\
+24373192 & 吕海齐 & 组长：统筹、报告统稿、对外提交、互评组织 & 1.001 \\
 \hline
-24371355 & 邹恒洲 & 进行访谈、输出访谈记录 & 1.00 \\
+24371355 & 邹恒洲 & 汇报与合规：PPT、AI 使用声明、修改说明表 & 1.012 \\
 \hline
-24373526 & 吴文轩 & 输出调研方案 & 1.00 \\
+24373526 & 吴文轩 & 时序图：数据采集入库流程 & 0.985 \\
 \hline
-24371380 & 刘凯文 & 完善调研报告和调研材料 & 0.98 \\
+24371380 & 刘凯文 & 业务对象：业务对象清单与追溯表 & 0.97 \\
 \hline
-24373343 & 刘正阳 & 汇总调研结果、完善调研方案 & 0.97 \\
+24373343 & 刘正阳 & 类图：核心业务类图（源文件与导出图） & 0.985 \\
 \hline
 \end{tabularx}
 \end{table}
@@ -135,12 +136,16 @@
 % ========== 版本变更历史 ==========
 \section*{版本变更历史}
 \addcontentsline{toc}{section}{版本变更历史}
-\begin{table}[H]
-\centering
-\begin{tabularx}{\textwidth}{|c|c|X|X|}
+\begin{longtable}{|p{0.08\linewidth}|p{0.15\linewidth}|p{0.23\linewidth}|p{0.43\linewidth}|}
 \hline
 \textbf{版本} & \textbf{提交日期} & \textbf{主要编制人/审核人} & \textbf{版本说明} \\
 \hline
+\endfirsthead
+\multicolumn{4}{r}{（续表）}\\
+\hline
+\textbf{版本} & \textbf{提交日期} & \textbf{主要编制人/审核人} & \textbf{版本说明} \\
+\hline
+\endhead
 v1.0 & 2026-10-13 & 吴昌骏 / 张曹远臻 & 需求建模阶段提交稿 \\
 \hline
 v1.1 & 2026-10-17 & 吴文轩 / 刘正阳 & 根据老师建议修改文档内容 \\
@@ -149,8 +154,7 @@ v1.2 & 2026-10-18 & 刘凯文 / 吴昌骏 & 优化文档格式与内容 \\
 \hline
 v1.3 & 2026-10-20 & 张曹远臻 / 雷俊杰 & 统一百万级成果口径与格式，按最新 SPEC 汇编重新转换排版 \\
 \hline
-\end{tabularx}
-\end{table}
+\end{longtable}
 
 \newpage
 % ========== 目录 ==========
@@ -167,35 +171,58 @@ v1.3 & 2026-10-20 & 张曹远臻 / 雷俊杰 & 统一百万级成果口径与格
 \textbf{维护规则}：规范正文以 \texttt{specs/\allowbreak{}} 下各 SPEC 文件为唯一事实源；如需修改规则，请修改对应源 SPEC 后重新汇编。\par
 \end{quote}
 
+\section*{修订记录}
+\addcontentsline{toc}{section}{修订记录}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{|>{\hsize=0.618741\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.428359\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.952900\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\centering \textbf{日期} & \centering \textbf{修改人} & \textbf{说明} \arraybackslash \\
+\hline
+\centering 2026-\allowbreak{}10-\allowbreak{}13 & \centering 张曹远臻 & 建立 SPEC 汇编稿 \arraybackslash \\
+\hline
+\centering 2026-\allowbreak{}10-\allowbreak{}20 & \centering 张曹远臻 & 根据修订后的各个SPEC，重新汇编整理 \arraybackslash \\
+\hline
+\end{tabularx}
+\end{table}
+
 \section*{1 概述}
 \addcontentsline{toc}{section}{1 概述}
 
-本规范遵循任务书“规范驱动开发（SDD）”要求，统一说明核心模块的功能范围、接口与规则、约束、验收标准及评审记录。当前汇编包含 6 份已生效 v0.1 SPEC；对应业务代码、契约与测试仍按索引中的真实状态执行，不因规范汇编而视为已实现。
+本规范遵循任务书“规范驱动开发（SDD）”要求，统一说明核心模块的功能范围、接口与规则、约束、验收标准与生效状态。当前汇编包含 6 份已生效 SPEC；对应业务代码、契约与测试仍按索引中的真实状态执行，不因规范汇编而视为已实现。
 
 \subsection*{1.1 规范清单}
 \addcontentsline{toc}{subsection}{1.1 规范清单}
 
-\begin{table}[H]
-\centering
-\small
-\begin{tabularx}{\linewidth}{|>{\hsize=1.315068\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.739726\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.986301\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.739726\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.739726\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.479452\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-12\tabcolsep-7\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.217391\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.130435\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.173913\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.130435\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.130435\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.217391\tablecontentwidth}|}
 \hline
-\textbf{编号} & \textbf{名称} & \centering \textbf{所属域} & \centering \textbf{版本} & \centering \textbf{状态} & \textbf{对应代码（规划）} \arraybackslash \\
+\textbf{编号} & \textbf{名称} & \centering \textbf{所属域} & \centering \textbf{版本} & \centering \textbf{状态} & \textbf{对应代码（规划）\allowbreak{}} \arraybackslash \\
 \hline
-SPEC-\allowbreak{}ETL-\allowbreak{}001 & 数据清洗与字段归一规则 & \centering etl & \centering v0.1 & \centering 已生效 & \texttt{data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}clean} \arraybackslash \\
+\endfirsthead
+\multicolumn{6}{r}{\small（续表）}\\
 \hline
-SPEC-\allowbreak{}ETL-\allowbreak{}002 & 去重与学者消歧算法 & \centering etl & \centering v0.1 & \centering 已生效 & \texttt{data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}dedup、disambig} \arraybackslash \\
+\textbf{编号} & \textbf{名称} & \centering \textbf{所属域} & \centering \textbf{版本} & \centering \textbf{状态} & \textbf{对应代码（规划）\allowbreak{}} \arraybackslash \\
 \hline
-SPEC-\allowbreak{}COLL-\allowbreak{}001 & 数据源接入与合规准入 & \centering collector & \centering v0.1 & \centering 已生效 & \texttt{data-\allowbreak{}plane/\allowbreak{}collector/\allowbreak{}sources} \arraybackslash \\
+\endhead
 \hline
-SPEC-\allowbreak{}COLL-\allowbreak{}002 & 采集任务状态机与限速重试 & \centering collector & \centering v0.1 & \centering 已生效 & \texttt{data-\allowbreak{}plane/\allowbreak{}collector/\allowbreak{}scheduler} \arraybackslash \\
+\endfoot
 \hline
-SPEC-\allowbreak{}SRCH-\allowbreak{}002 & 检索排序与分面规则 & \centering search & \centering v0.1 & \centering 已生效 & \texttt{services/\allowbreak{}search-\allowbreak{}service} \arraybackslash \\
+\endlastfoot
+SPEC-\allowbreak{}ETL-\allowbreak{}001 & 数据清洗与字段归一规则 & \centering etl & \centering v0.1 & \centering 已生效 & \texttt{data-\allowbreak{}plane/\allowbreak{}\allowbreak{}etl/\allowbreak{}\allowbreak{}clean} \arraybackslash \\
 \hline
-SPEC-\allowbreak{}PORT-\allowbreak{}001 & 门户认领与审核流程 & \centering portal & \centering v0.1 & \centering 已生效 & \texttt{services/\allowbreak{}scholar-\allowbreak{}service} \arraybackslash \\
+SPEC-\allowbreak{}ETL-\allowbreak{}002 & 去重与学者消歧算法 & \centering etl & \centering v0.1 & \centering 已生效 & \texttt{data-\allowbreak{}plane/\allowbreak{}\allowbreak{}etl/\allowbreak{}\allowbreak{}dedup、disambig} \arraybackslash \\
 \hline
-\end{tabularx}
-\end{table}
+SPEC-\allowbreak{}COLL-\allowbreak{}001 & 数据源接入与合规准入 & \centering collector & \centering v0.1 & \centering 已生效 & \texttt{data-\allowbreak{}plane/\allowbreak{}\allowbreak{}collector/\allowbreak{}\allowbreak{}sources} \arraybackslash \\
+\hline
+SPEC-\allowbreak{}COLL-\allowbreak{}002 & 采集任务状态机与限速重试 & \centering collector & \centering v0.1 & \centering 已生效 & \texttt{data-\allowbreak{}plane/\allowbreak{}\allowbreak{}collector/\allowbreak{}\allowbreak{}scheduler} \arraybackslash \\
+\hline
+SPEC-\allowbreak{}SRCH-\allowbreak{}002 & 检索排序与分面规则 & \centering search & \centering v0.1 & \centering 已生效 & \texttt{services/\allowbreak{}\allowbreak{}search-\allowbreak{}service} \arraybackslash \\
+\hline
+SPEC-\allowbreak{}PORT-\allowbreak{}001 & 门户认领与审核流程 & \centering portal & \centering v0.1 & \centering 已生效 & \texttt{services/\allowbreak{}\allowbreak{}scholar-\allowbreak{}service} \arraybackslash \\
+\hline
+\end{longtable}
 
 \par\vspace{0.2em}\noindent\rule{\linewidth}{0.4pt}\par\vspace{0.2em}
 
@@ -204,17 +231,26 @@ SPEC-\allowbreak{}PORT-\allowbreak{}001 & 门户认领与审核流程 & \centeri
 
 \begin{quote}
 \small\sloppy
-\textbf{版本} v0.1　|　\textbf{日期} 2026-10-13　|　\textbf{负责人} 林绍宁　|　\textbf{评审状态} 已通过\par
+\textbf{版本} v0.1　|　\textbf{日期} 2026-10-13　|　\textbf{负责人} 林绍宁　|　\textbf{状态} 生效\par
 \textbf{上游依据}：任务书「三\textperiodcentered{}（一）规范驱动开发」；架构设计 §8.1/§8.3；数据源调研记录表；合规评估报告；领域分类方案\par
-\textbf{下游文档}：specs/README.md 规范清单；SPEC-ETL-002（去重与消歧，待建立）、SPEC-SRCH-001（索引映射，待建立）\par
+\textbf{下游文档}：specs/README.md 规范清单；SPEC-ETL-002（去重与消歧）、SPEC-SRCH-001（索引映射）\par
 \end{quote}
 
-\begin{table}[H]
-\centering
-\begin{tabularx}{\linewidth}{|>{\hsize=0.279747\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.720253\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-4\tabcolsep-3\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.139874\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.860126\tablecontentwidth}|}
 \hline
 \centering \textbf{项} & \textbf{内容} \arraybackslash \\
 \hline
+\endfirsthead
+\multicolumn{2}{r}{\small（续表）}\\
+\hline
+\centering \textbf{项} & \textbf{内容} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
 \centering 规范编号 & SPEC-\allowbreak{}ETL-\allowbreak{}001 \arraybackslash \\
 \hline
 \centering 版本 & v0.1 \arraybackslash \\
@@ -225,14 +261,13 @@ SPEC-\allowbreak{}PORT-\allowbreak{}001 & 门户认领与审核流程 & \centeri
 \hline
 \centering 创建日期 & 2026-\allowbreak{}10-\allowbreak{}13 \arraybackslash \\
 \hline
-\centering 上游依据 & 任务书三\textperiodcentered{}（一）；架构设计 §8.1/§8.3 \arraybackslash \\
+\centering 上游依据 & 任务书三\textperiodcentered{}（一）\allowbreak{}；架构设计 §8.1/\allowbreak{}§8.3 \arraybackslash \\
 \hline
-\centering 对应代码 & \texttt{data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}clean/\allowbreak{}**}（规划） \arraybackslash \\
+\centering 对应代码 & \texttt{data-\allowbreak{}plane/\allowbreak{}\allowbreak{}etl/\allowbreak{}\allowbreak{}clean/\allowbreak{}\allowbreak{}**}（规划）\allowbreak{} \arraybackslash \\
 \hline
-\centering 对应测试 & \texttt{tests/\allowbreak{}unit/\allowbreak{}etl/\allowbreak{}test\_\allowbreak{}clean.py}（规划） \arraybackslash \\
+\centering 对应测试 & \texttt{tests/\allowbreak{}\allowbreak{}unit/\allowbreak{}\allowbreak{}etl/\allowbreak{}\allowbreak{}test\_\allowbreak{}clean.py}（规划）\allowbreak{} \arraybackslash \\
 \hline
-\end{tabularx}
-\end{table}
+\end{longtable}
 
 \par\vspace{0.2em}\noindent\rule{\linewidth}{0.4pt}\par\vspace{0.2em}
 
@@ -247,7 +282,7 @@ SPEC-\allowbreak{}PORT-\allowbreak{}001 & 门户认领与审核流程 & \centeri
 
 \begin{itemize}
 \item \textbf{包含}：日期、人名、机构、标题、DOI/专利号、学术领域、成果类型、编码与字符、隐私字段的归一与过滤，以及来源可追溯字段的保留。
-\item \textbf{不包含}：成果/学者去重与消歧（SPEC-ETL-002）；ES 索引映射与分词（SPEC-SRCH-001，待建立）；采集调度与限速（SPEC-COLL-*，待建立）；增量更新调度（SPEC-ETL-003，待建立）；写入 MySQL 事实库（由 \texttt{data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}merge} 单点完成，架构 §5.4）。
+\item \textbf{不包含}：成果/学者去重与消歧（SPEC-ETL-002）；ES 索引映射与分词（SPEC-SRCH-001）；采集调度与限速（SPEC-COLL-*）；增量更新调度（SPEC-ETL-003）；写入 MySQL 事实库（由 \texttt{data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}merge} 单点完成，架构 §5.4）。
 \end{itemize}
 
 \subsubsection*{1.3 输入 / 输出}
@@ -258,9 +293,9 @@ SPEC-\allowbreak{}PORT-\allowbreak{}001 & 门户认领与审核流程 & \centeri
 \hline
 \centering \textbf{项} & \textbf{内容} & \textbf{形式} \arraybackslash \\
 \hline
-\centering 输入 & 采集层按数据源写入 OBS 的原始快照记录（论文/专利/项目/获奖） & JSON / JSONL，字段按数据源原始 Schema \arraybackslash \\
+\centering 输入 & 采集层按数据源写入 OBS 的原始快照记录（论文/\allowbreak{}专利/\allowbreak{}项目/\allowbreak{}获奖）\allowbreak{} & JSON /\allowbreak{} JSONL，字段按数据源原始 Schema \arraybackslash \\
 \hline
-\centering 输出 & 归一化后的标准化成果记录（含 \texttt{*\_\allowbreak{}norm} 归一列、来源追溯字段、类型判别列） & 结构化记录，字段对齐 \texttt{contracts/\allowbreak{}schemas}（待建立） \arraybackslash \\
+\centering 输出 & 归一化后的标准化成果记录（含 \texttt{*\_\allowbreak{}norm} 归一列、来源追溯字段、类型判别列）\allowbreak{} & 结构化记录，字段对齐 \texttt{contracts/\allowbreak{}\allowbreak{}schemas}（待建立）\allowbreak{} \arraybackslash \\
 \hline
 \end{tabularx}
 \end{table}
@@ -282,7 +317,7 @@ SPEC-\allowbreak{}PORT-\allowbreak{}001 & 门户认领与审核流程 & \centeri
 \subsubsection*{2.2 算法与规则}
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-8\tabcolsep-5\arrayrulewidth\relax}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.145823\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.147501\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.532876\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.173799\tablecontentwidth}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.145823\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.147510\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.534407\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.172260\tablecontentwidth}|}
 \hline
 \centering \textbf{\#} & \textbf{规则} & \textbf{处理} & \textbf{依据} \arraybackslash \\
 \hline
@@ -296,23 +331,23 @@ SPEC-\allowbreak{}PORT-\allowbreak{}001 & 门户认领与审核流程 & \centeri
 \endfoot
 \hline
 \endlastfoot
-\centering R1 & 日期归一 & 统一 ISO-\allowbreak{}8601（\texttt{YYYY-\allowbreak{}MM-\allowbreak{}DD}）；无法解析时依次回退数据源自带字段，仍缺失置 \texttt{UNKNOWN} 并记录能力标记；\textbf{不臆造年份/日期} & 架构 §8.3 \arraybackslash \\
+\centering R1 & 日期归一 & 统一 ISO-\allowbreak{}8601（\texttt{YYYY-\allowbreak{}MM-\allowbreak{}DD}）\allowbreak{}；无法解析时依次回退数据源自带字段，仍缺失置 \texttt{UNKNOWN} 并记录能力标记；\textbf{不臆造年份/\allowbreak{}日期} & 架构 §8.3 \arraybackslash \\
 \hline
-\centering R2 & 人名归一 & 去首尾及多余空格、去标点；保留 \texttt{original\_\allowbreak{}name} 原文并生成 \texttt{name\_\allowbreak{}norm}（小写、去空格标点）；外文名统一 \texttt{Last,\allowbreak{} First}。\textbf{外文缩写一期只保留原文、由人工补全，不做自动展开} & 架构 §8.3；第一次评审 \arraybackslash \\
+\centering R2 & 人名归一 & 去首尾及多余空格、去标点；保留 \texttt{original\_\allowbreak{}name} 原文并生成 \texttt{name\_\allowbreak{}norm}（小写、去空格标点）\allowbreak{}；外文名统一 \texttt{Last,\allowbreak{} First}。\textbf{外文缩写一期只保留原文、由人工补全，不做自动展开} & 架构 §8.3；现行规则 \arraybackslash \\
 \hline
-\centering R3 & 机构归一 & 先查别名表 \texttt{sch\_\allowbreak{}institution\_\allowbreak{}alias}，再做后缀裁剪（Univ./University/研究所 等），仍多义时取人工白名单；保留 \texttt{raw\_\allowbreak{}affiliation} 原文。\textbf{别名表一期只收录常用、无歧义别名，可人工维护，不追求大而全} & 架构 §8.3；第一次评审 \arraybackslash \\
+\centering R3 & 机构归一 & 先查别名表 \texttt{sch\_\allowbreak{}institution\_\allowbreak{}alias}，再做后缀裁剪（Univ./\allowbreak{}University/\allowbreak{}研究所 等）\allowbreak{}，仍多义时取人工白名单；保留 \texttt{raw\_\allowbreak{}affiliation} 原文。\textbf{别名表一期只收录常用、无歧义别名，可人工维护，不追求大而全} & 架构 §8.3；现行规则 \arraybackslash \\
 \hline
-\centering R4 & 标题归一 & 生成 \texttt{title\_\allowbreak{}norm} = 转小写 + 去 HTML/控制符 + 全角转半角 + 去首尾标点与空白，仅用于去重比较，不改变展示用 \texttt{title} & 架构 §8.3 \arraybackslash \\
+\centering R4 & 标题归一 & 生成 \texttt{title\_\allowbreak{}norm} = 转小写 + 去 HTML/\allowbreak{}控制符 + 全角转半角 + 去首尾标点与空白，仅用于去重比较，不改变展示用 \texttt{title} & 架构 §8.3 \arraybackslash \\
 \hline
-\centering R5 & DOI / 专利号归一 & DOI 转小写、剥离 \texttt{https:\allowbreak{}/\allowbreak{}/\allowbreak{}doi.org/\allowbreak{}} 等 URL 前缀后规范为 \texttt{10.xxxx/\allowbreak{}xxxxx}；专利号去分隔符与空格统一为公开号形式；非法格式置空并标记 & 架构 §8.3、数据源调研记录表 §7 \arraybackslash \\
+\centering R5 & DOI /\allowbreak{} 专利号归一 & DOI 转小写、剥离 \texttt{https:\allowbreak{}/\allowbreak{}\allowbreak{}/\allowbreak{}\allowbreak{}doi.org/\allowbreak{}\allowbreak{}} 等 URL 前缀后规范为 \texttt{10.xxxx/\allowbreak{}\allowbreak{}xxxxx}；专利号去分隔符与空格统一为公开号形式；非法格式置空并标记 & 架构 §8.3、数据源调研记录表 §7 \arraybackslash \\
 \hline
-\centering R6 & 领域映射 & 以领域分类方案 的领域树与数据源标签映射表为准：先精确查表，未命中回退关键词匹配；仍无法映射进 \texttt{UNCLASSIFIED} 人工池，\textbf{不静默丢弃} & 领域分类方案 §5、架构 §8.3 \arraybackslash \\
+\centering R6 & 领域映射 & 以领域分类方案 的领域树与数据源标签映射表为准：\allowbreak{}先精确查表，未命中回退关键词匹配；仍无法映射进 \texttt{UNCLASSIFIED} 人工池，\textbf{不静默丢弃} & 领域分类方案 §5、架构 §8.3 \arraybackslash \\
 \hline
-\centering R7 & 成果类型归一 & 映射到类型判别列 \texttt{paper /\allowbreak{} patent /\allowbreak{} project /\allowbreak{} award}；未知类型进 \texttt{UNKNOWN} 并计数 & 架构 §6.1 \arraybackslash \\
+\centering R7 & 成果类型归一 & 映射到类型判别列 \texttt{paper /\allowbreak{}\allowbreak{} patent /\allowbreak{}\allowbreak{} project /\allowbreak{}\allowbreak{} award}；未知类型进 \texttt{UNKNOWN} 并计数 & 架构 §6.1 \arraybackslash \\
 \hline
-\centering R8 & 编码 / 字符清洗 & 强制 UTF-\allowbreak{}8；剔除控制字符；\textbf{数据库列宽从宽设定，截断逻辑置于应用层}（便于灵活调整），按当前列宽上限截断并记录 & 架构 §8.3；第一次评审 \arraybackslash \\
+\centering R8 & 编码 /\allowbreak{} 字符清洗 & 强制 UTF-\allowbreak{}8；剔除控制字符；\textbf{数据库列宽从宽设定，截断逻辑置于应用层}（便于灵活调整）\allowbreak{}，按当前列宽上限截断并记录 & 架构 §8.3；现行规则 \arraybackslash \\
 \hline
-\centering R9 & 隐私过滤 & 命中邮箱/电话/证件号等隐私字段正则的字段\textbf{直接丢弃}并计数，不写入下游 & 架构 §8.1 红线 4、合规评估报告 §4 \arraybackslash \\
+\centering R9 & 隐私过滤 & 命中邮箱/\allowbreak{}电话/\allowbreak{}证件号等隐私字段正则的字段\textbf{直接丢弃}并计数，不写入下游 & 架构 §8.1 红线 4、合规评估报告 §4 \arraybackslash \\
 \hline
 \centering R10 & 来源可追溯 & 强制保留 \texttt{source\_\allowbreak{}code}、\texttt{source\_\allowbreak{}url}、\texttt{fetched\_\allowbreak{}at}，缺失则记录告警 & 架构 §8.1 红线 5 \arraybackslash \\
 \hline
@@ -320,26 +355,34 @@ SPEC-\allowbreak{}PORT-\allowbreak{}001 & 门户认领与审核流程 & \centeri
 
 \subsubsection*{2.3 边界条件与异常}
 
-\begin{table}[H]
-\centering
-\begin{tabularx}{\linewidth}{|>{\hsize=0.728713\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.271287\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-4\tabcolsep-3\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.364356\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.635644\tablecontentwidth}|}
 \hline
 \textbf{场景} & \textbf{期望行为} \arraybackslash \\
 \hline
-输入为空 / 空批次 & 跳过并计入 \texttt{skipped}，不抛异常 \arraybackslash \\
+\endfirsthead
+\multicolumn{2}{r}{\small（续表）}\\
 \hline
-输入非法（缺必要标识或无法解析关键字段） & 记数据质量（DQ）日志并丢弃，计数上报，不中断整批 \arraybackslash \\
+\textbf{场景} & \textbf{期望行为} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+输入为空 /\allowbreak{} 空批次 & 跳过并计入 \texttt{skipped}，不抛异常 \arraybackslash \\
+\hline
+输入非法（缺必要标识或无法解析关键字段）\allowbreak{} & 记数据质量（DQ）\allowbreak{}日志并丢弃，计数上报，不中断整批 \arraybackslash \\
 \hline
 隐私字段命中 & 该字段丢弃并计数，其余字段正常输出 \arraybackslash \\
 \hline
 单字段超长 & 截断并记录，\textbf{不丢弃}整条记录 \arraybackslash \\
 \hline
-映射表/别名表/词典加载失败 & 任务 fail-\allowbreak{}fast 失败，不静默降级放行 \arraybackslash \\
+映射表/\allowbreak{}别名表/\allowbreak{}词典加载失败 & 任务 fail-\allowbreak{}fast 失败，不静默降级放行 \arraybackslash \\
 \hline
 领域无法命中 & 入 \texttt{UNCLASSIFIED} 人工池，不丢弃 \arraybackslash \\
 \hline
-\end{tabularx}
-\end{table}
+\end{longtable}
 
 \subsubsection*{2.4 约束}
 
@@ -351,19 +394,19 @@ SPEC-\allowbreak{}PORT-\allowbreak{}001 & 门户认领与审核流程 & \centeri
 \item \textbf{可维护性约定}：机构别名表保持小规模、可人工维护（仅常用、无歧义条目）；外文姓名缩写不做自动展开；数据库列宽从宽设定、截断在应用层完成，三者均便于一期灵活调整。
 \end{itemize}
 
-\subsubsection*{2.5 待确认项}
+\subsubsection*{2.5 补充约定}
 
-第一次评审已确认三项取舍（见 §2.2 R2/R3/R8、§2.4）：字段列宽从宽设定、截断在应用层；机构别名表一期保持小规模、可人工维护；外文缩写一期只保留原文、人工补全。以下为仍需落地的具体值：
+三项取舍为（见 §2.2 R2/R3/R8、§2.4）：字段列宽从宽设定、截断在应用层；机构别名表一期保持小规模、可人工维护；外文缩写一期只保留原文、人工补全。以下为仍需落地的具体值：
 
 \begin{table}[H]
 \centering
-\begin{tabularx}{\linewidth}{|>{\hsize=0.483679\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=2.087962\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.428359\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.484895\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=2.086746\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.428359\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
-\textbf{项} & \textbf{待确认内容} & \centering \textbf{责任人} \arraybackslash \\
+\textbf{项} & \textbf{补充内容} & \centering \textbf{责任人} \arraybackslash \\
 \hline
-字段列宽具体值 & 各字段从宽设定的具体长度数值（策略已定，仅数值待定） & \centering 数据库设计 \arraybackslash \\
+字段列宽具体值 & 各字段从宽设定的具体长度数值（策略已定，仅数值待定）\allowbreak{} & \centering 数据库设计 \arraybackslash \\
 \hline
-首批可维护清单 & 别名表/白名单的首批条目内容，按「常用、无歧义」持续维护 & \centering 数据治理 \arraybackslash \\
+首批可维护清单 & 别名表/\allowbreak{}白名单的首批条目内容，按「常用、无歧义」持续维护 & \centering 数据治理 \arraybackslash \\
 \hline
 \end{tabularx}
 \end{table}
@@ -379,13 +422,13 @@ SPEC-\allowbreak{}PORT-\allowbreak{}001 & 门户认领与审核流程 & \centeri
 \hline
 \centering \textbf{编号} & \textbf{验收项} & \textbf{度量方式} & \textbf{阈值} \arraybackslash \\
 \hline
-\centering AC-\allowbreak{}1 & 日期/DOI/标题/人名按 R1/R2/R4/R5 正确归一 & 单元测试 & 用例全通过 \arraybackslash \\
+\centering AC-\allowbreak{}1 & 日期/\allowbreak{}DOI/\allowbreak{}标题/\allowbreak{}人名按 R1/\allowbreak{}R2/\allowbreak{}R4/\allowbreak{}R5 正确归一 & 单元测试 & 用例全通过 \arraybackslash \\
 \hline
 \centering AC-\allowbreak{}2 & 隐私字段 100\% 丢弃 & 单元测试 + 抽样 & 0 处泄漏 \arraybackslash \\
 \hline
 \centering AC-\allowbreak{}3 & 领域未命中进入 \texttt{UNCLASSIFIED} 且不丢弃 & 单元测试 & 命中率 100\% \arraybackslash \\
 \hline
-\centering AC-\allowbreak{}4 & 来源追溯字段（\texttt{source\_\allowbreak{}code}/\texttt{source\_\allowbreak{}url}/\texttt{fetched\_\allowbreak{}at}）保留 & 单元测试 & 保留率 100\% \arraybackslash \\
+\centering AC-\allowbreak{}4 & 来源追溯字段（\texttt{source\_\allowbreak{}code}/\allowbreak{}\texttt{source\_\allowbreak{}url}/\allowbreak{}\texttt{fetched\_\allowbreak{}at}）\allowbreak{}保留 & 单元测试 & 保留率 100\% \arraybackslash \\
 \hline
 \centering AC-\allowbreak{}5 & 清洗核心逻辑行覆盖率 & pytest-\allowbreak{}cov & $\geq$ 80\% \arraybackslash \\
 \hline
@@ -413,11 +456,11 @@ SPEC-\allowbreak{}PORT-\allowbreak{}001 & 门户认领与审核流程 & \centeri
 \hline
 \centering 精确性 & 输入输出定义见 §1.3，逐条规则见 §2.2，边界见 §2.3 \arraybackslash \\
 \hline
-\centering 预判依赖 & 实现前必须先读：本 SPEC、架构 §8.1/§8.3、领域分类方案、合规评估报告、\texttt{contracts/\allowbreak{}schemas} 相关 Schema（建立后） \arraybackslash \\
+\centering 预判依赖 & 实现前必须先读：\allowbreak{}本 SPEC、架构 §8.1/\allowbreak{}§8.3、领域分类方案、合规评估报告、\texttt{contracts/\allowbreak{}\allowbreak{}schemas} 相关 Schema（建立后）\allowbreak{} \arraybackslash \\
 \hline
-\centering 人工检查点 & 字段截断上限、机构别名表、外文姓名规则已由第一次评审确认（见 §2.2/§2.4）；字段列宽具体值与首批清单条目按 §2.5 由数据库设计/数据治理落地 \arraybackslash \\
+\centering 人工检查点 & 字段截断上限、机构别名表、外文姓名规则已由现行规则确认（见 §2.2/\allowbreak{}§2.4）\allowbreak{}；字段列宽具体值与首批清单条目按 §2.5 由数据库设计/\allowbreak{}数据治理落地 \arraybackslash \\
 \hline
-\centering 强类型 & Python 使用 type hints + Pydantic v2 模型；输入输出字段与 \texttt{contracts/\allowbreak{}schemas} 类型一一对应，边界处校验 \arraybackslash \\
+\centering 强类型 & Python 使用 type hints + Pydantic v2 模型；输入输出字段与 \texttt{contracts/\allowbreak{}\allowbreak{}schemas} 类型一一对应，边界处校验 \arraybackslash \\
 \hline
 \end{tabularx}
 \end{table}
@@ -429,29 +472,11 @@ SPEC-\allowbreak{}PORT-\allowbreak{}001 & 门户认领与审核流程 & \centeri
 
 \begin{table}[H]
 \centering
-\begin{tabularx}{\linewidth}{|>{\hsize=0.583291\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.842532\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.730862\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.843316\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.583291\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.842532\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.724051\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.850127\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
 \centering \textbf{版本} & \centering \textbf{日期} & \textbf{修改人} & \textbf{说明} \arraybackslash \\
 \hline
-\centering v0.1 & \centering 2026-\allowbreak{}10-\allowbreak{}13 & AI 起草，按第一次评审修订 & 初稿依据架构 §8.3 与需求调研材料建立清洗规则；按评审确认列宽从宽+应用层截断、别名表小规模可维护、外文缩写不自动展开；终审通过 \arraybackslash \\
-\hline
-\end{tabularx}
-\end{table}
-
-\par\vspace{0.2em}\noindent\rule{\linewidth}{0.4pt}\par\vspace{0.2em}
-
-\subsection*{6. 评审记录}
-\addcontentsline{toc}{subsection}{SPEC-ETL-001 \textperiodcentered{} 6. 评审记录}
-
-\begin{table}[H]
-\centering
-\begin{tabularx}{\linewidth}{|>{\hsize=0.842532\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.583291\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.990886\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.583291\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
-\hline
-\centering \textbf{日期} & \centering \textbf{评审人} & \textbf{主要意见} & \centering \textbf{结论} \arraybackslash \\
-\hline
-\centering 2026-\allowbreak{}10-\allowbreak{}13 & \centering 吴昌骏 & 数据库列宽从宽设定、截断逻辑放应用层以便灵活调整；别名表一期保持小规模、可人工维护，不追求大而全；外文缩写一期只保留原文加人工补全，不做自动展开 & \centering 修改后通过 \arraybackslash \\
-\hline
-\centering 2026-\allowbreak{}10-\allowbreak{}13 & \centering 吴昌骏 & 确认按第一次评审意见修订；标记为已生效 & \centering 通过 \arraybackslash \\
+\centering v0.1 & \centering 2026-\allowbreak{}10-\allowbreak{}13 & AI 起草，按现行规则修订 & 初稿依据架构 §8.3 与需求调研材料建立清洗规则；按确认列宽从宽+应用层截断、别名表小规模可维护、外文缩写不自动展开； \arraybackslash \\
 \hline
 \end{tabularx}
 \end{table}
@@ -463,17 +488,26 @@ SPEC-\allowbreak{}PORT-\allowbreak{}001 & 门户认领与审核流程 & \centeri
 
 \begin{quote}
 \small\sloppy
-\textbf{版本} v0.1　|　\textbf{日期} 2026-10-13　|　\textbf{负责人} 林绍宁　|　\textbf{评审状态} 已通过\par
+\textbf{版本} v0.1　|　\textbf{日期} 2026-10-13　|　\textbf{负责人} 林绍宁　|　\textbf{状态} 生效\par
 \textbf{上游依据}：任务书「三\textperiodcentered{}（一）规范驱动开发」「二\textperiodcentered{}（二）需求建模」；架构设计 §8.4/§6.1；数据源调研记录表 §7；同类平台分析报告 §4.3\par
-\textbf{下游文档}：specs/README.md 规范清单；SPEC-ETL-003（增量更新，待建立）、SPEC-ADMIN-001（消歧工作台，待建立）\par
+\textbf{下游文档}：specs/README.md 规范清单；SPEC-ETL-003（增量更新）、SPEC-ADMIN-001（消歧工作台）\par
 \end{quote}
 
-\begin{table}[H]
-\centering
-\begin{tabularx}{\linewidth}{|>{\hsize=0.279747\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.720253\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-4\tabcolsep-3\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.139874\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.860126\tablecontentwidth}|}
 \hline
 \centering \textbf{项} & \textbf{内容} \arraybackslash \\
 \hline
+\endfirsthead
+\multicolumn{2}{r}{\small（续表）}\\
+\hline
+\centering \textbf{项} & \textbf{内容} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
 \centering 规范编号 & SPEC-\allowbreak{}ETL-\allowbreak{}002 \arraybackslash \\
 \hline
 \centering 版本 & v0.1 \arraybackslash \\
@@ -484,14 +518,13 @@ SPEC-\allowbreak{}PORT-\allowbreak{}001 & 门户认领与审核流程 & \centeri
 \hline
 \centering 创建日期 & 2026-\allowbreak{}10-\allowbreak{}13 \arraybackslash \\
 \hline
-\centering 上游依据 & 任务书三\textperiodcentered{}（一）；架构设计 §8.4/§6.1 \arraybackslash \\
+\centering 上游依据 & 任务书三\textperiodcentered{}（一）\allowbreak{}；架构设计 §8.4/\allowbreak{}§6.1 \arraybackslash \\
 \hline
-\centering 对应代码 & \texttt{data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}dedup/\allowbreak{}**}、\texttt{data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}disambig/\allowbreak{}**}（规划） \arraybackslash \\
+\centering 对应代码 & \texttt{data-\allowbreak{}plane/\allowbreak{}\allowbreak{}etl/\allowbreak{}\allowbreak{}dedup/\allowbreak{}\allowbreak{}**}、\texttt{data-\allowbreak{}plane/\allowbreak{}\allowbreak{}etl/\allowbreak{}\allowbreak{}disambig/\allowbreak{}\allowbreak{}**}（规划）\allowbreak{} \arraybackslash \\
 \hline
-\centering 对应测试 & \texttt{tests/\allowbreak{}unit/\allowbreak{}etl/\allowbreak{}test\_\allowbreak{}dedup.py}（规划） \arraybackslash \\
+\centering 对应测试 & \texttt{tests/\allowbreak{}\allowbreak{}unit/\allowbreak{}\allowbreak{}etl/\allowbreak{}\allowbreak{}test\_\allowbreak{}dedup.py}（规划）\allowbreak{} \arraybackslash \\
 \hline
-\end{tabularx}
-\end{table}
+\end{longtable}
 
 \par\vspace{0.2em}\noindent\rule{\linewidth}{0.4pt}\par\vspace{0.2em}
 
@@ -506,7 +539,7 @@ SPEC-\allowbreak{}PORT-\allowbreak{}001 & 门户认领与审核流程 & \centeri
 
 \begin{itemize}
 \item \textbf{包含}：成果两级去重（精确 + 模糊）、学者消歧打分与合并、人工审核队列生成、合并留痕与回滚。
-\item \textbf{不包含}：字段清洗与归一（SPEC-ETL-001）；写 MySQL 事实库（\texttt{data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}merge}，规划）；ES 索引更新（SPEC-SRCH-001，待建立）；消歧工作台 UI（SPEC-ADMIN-001，待建立）。
+\item \textbf{不包含}：字段清洗与归一（SPEC-ETL-001）；写 MySQL 事实库（\texttt{data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}merge}，规划）；ES 索引更新（SPEC-SRCH-001）；消歧工作台 UI（SPEC-ADMIN-001）。
 \end{itemize}
 
 \subsubsection*{1.3 输入 / 输出}
@@ -517,7 +550,7 @@ SPEC-\allowbreak{}PORT-\allowbreak{}001 & 门户认领与审核流程 & \centeri
 \hline
 \centering \textbf{项} & \textbf{内容} & \textbf{形式} \arraybackslash \\
 \hline
-\centering 输入 & SPEC-\allowbreak{}ETL-\allowbreak{}001 清洗后的标准化成果记录（含 \texttt{*\_\allowbreak{}norm} 归一列、标识字段、作者与机构信息） & 结构化记录（批量） \arraybackslash \\
+\centering 输入 & SPEC-\allowbreak{}ETL-\allowbreak{}001 清洗后的标准化成果记录（含 \texttt{*\_\allowbreak{}norm} 归一列、标识字段、作者与机构信息）\allowbreak{} & 结构化记录（批量）\allowbreak{} \arraybackslash \\
 \hline
 \centering 输出 & 去重后的唯一成果记录；消歧后的学者实体；待人工审核候选对；合并审计记录 & 结构化记录 + \texttt{sys\_\allowbreak{}audit\_\allowbreak{}log} 条目 \arraybackslash \\
 \hline
@@ -567,13 +600,13 @@ SPEC-\allowbreak{}PORT-\allowbreak{}001 & 门户认领与审核流程 & \centeri
 \hline
 ORCID 一致 & \centering 硬约束 & 一致即判同一人；两条不同 ORCID 时不自动合并 \arraybackslash \\
 \hline
-姓名归一相似度 & \centering 0.35 & 含拼音辅助（拼音仅作辅助特征，不单独决定合并） \arraybackslash \\
+姓名归一相似度 & \centering 0.35 & 含拼音辅助（拼音仅作辅助特征，不单独决定合并）\allowbreak{} \arraybackslash \\
 \hline
-机构一致/上下级 & \centering 0.25 & 机构树包含关系 \arraybackslash \\
+机构一致/\allowbreak{}上下级 & \centering 0.25 & 机构树包含关系 \arraybackslash \\
 \hline
-合作者重叠度（Jaccard） & \centering 0.25 & 合著网络邻域 \arraybackslash \\
+合作者重叠度（Jaccard）\allowbreak{} & \centering 0.25 & 合著网络邻域 \arraybackslash \\
 \hline
-研究领域重叠 & \centering 0.15 & 领域代码集合 Jaccard（一期不使用向量库） \arraybackslash \\
+研究领域重叠 & \centering 0.15 & 领域代码集合 Jaccard（一期不使用向量库）\allowbreak{} \arraybackslash \\
 \hline
 \end{tabularx}
 \end{table}
@@ -595,31 +628,39 @@ ORCID 一致 & \centering 硬约束 & 一致即判同一人；两条不同 ORCID
 
 \begin{quote}
 \small\sloppy
-说明：A/B/C 中的阈值（\texttt{0.92}）与权重/打分阈值（\texttt{0.85}、\texttt{0.60}）取自架构 §8.4 建议值，作为\textbf{初值草案}；第一次评审决定\textbf{暂时保持不变}，改为可配置并接受人工调整（见 §2.2 E）。\par
+说明：A/B/C 中的阈值（\texttt{0.92}）与权重/打分阈值（\texttt{0.85}、\texttt{0.60}）取自架构 §8.4 建议值，作为\textbf{初值草案}；现行规则\textbf{暂时保持不变}，改为可配置并接受人工调整（见 §2.2 E）。\par
 \end{quote}
 
 \subsubsection*{2.3 边界条件与异常}
 
-\begin{table}[H]
-\centering
-\begin{tabularx}{\linewidth}{|>{\hsize=0.928655\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.071345\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-4\tabcolsep-3\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.464328\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.535672\tablecontentwidth}|}
 \hline
 \textbf{场景} & \textbf{期望行为} \arraybackslash \\
 \hline
-无 DOI/专利号且标题缺失 & 不参与自动去重，直接进人工队列 \arraybackslash \\
+\endfirsthead
+\multicolumn{2}{r}{\small（续表）}\\
 \hline
-ORCID 冲突（两条不同 ORCID 但特征高分） & 不自动合并，进人工队列 \arraybackslash \\
+\textbf{场景} & \textbf{期望行为} \arraybackslash \\
 \hline
-某特征缺失（如无 \texttt{orcid}、无机构） & 按剩余特征归一化权重并记录，不作硬失败 \arraybackslash \\
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+无 DOI/\allowbreak{}专利号且标题缺失 & 不参与自动去重，直接进人工队列 \arraybackslash \\
+\hline
+ORCID 冲突（两条不同 ORCID 但特征高分）\allowbreak{} & 不自动合并，进人工队列 \arraybackslash \\
+\hline
+某特征缺失（如无 \texttt{orcid}、无机构）\allowbreak{} & 按剩余特征归一化权重并记录，不作硬失败 \arraybackslash \\
 \hline
 配置或相似度依赖加载失败 & 任务 fail-\allowbreak{}fast 失败，不用默认值静默兜底 \arraybackslash \\
 \hline
 中间分数段候选对 & 一律进人工队列并给后台提示，不自动合并 \arraybackslash \\
 \hline
-合并冲突（成果已归属其他学者） & 不自动处理，进人工队列 \arraybackslash \\
+合并冲突（成果已归属其他学者）\allowbreak{} & 不自动处理，进人工队列 \arraybackslash \\
 \hline
-\end{tabularx}
-\end{table}
+\end{longtable}
 
 \subsubsection*{2.4 约束}
 
@@ -631,21 +672,21 @@ ORCID 冲突（两条不同 ORCID 但特征高分） & 不自动合并，进人�
 \item \textbf{依赖约束}：只依赖 \texttt{data-\allowbreak{}plane/\allowbreak{}commons} 与 \texttt{contracts}；不直接写业务库；字符串相似度采用 \textbf{Jaro-Winkler}；拼音库仅作辅助特征，不单独决定合并；\textbf{一期不使用向量库}。
 \end{itemize}
 
-\subsubsection*{2.5 待确认项}
+\subsubsection*{2.5 补充约定}
 
-第一次评审已定：相似度库选 \textbf{Jaro-Winkler}；拼音仅辅助、不单独决定合并；\textbf{一期不使用向量库}；阈值不硬编码、暂时保持不变并允许管理员调整。终审补充：分歧告警阈值 \texttt{$\theta$\_\allowbreak{}diverge} 初值定为 \textbf{20\%}（可配置）。以下仍需落地：
+现行规则：相似度库选 \textbf{Jaro-Winkler}；拼音仅辅助、不单独决定合并；\textbf{一期不使用向量库}；阈值不硬编码、暂时保持不变并允许管理员调整。补充约定：分歧告警阈值 \texttt{$\theta$\_\allowbreak{}diverge} 初值定为 \textbf{20\%}（可配置）。以下仍需落地：
 
 \begin{table}[H]
 \centering
-\begin{tabularx}{\linewidth}{|>{\hsize=0.525485\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.900467\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.574048\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.527408\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.895659\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.576933\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
-\textbf{项} & \textbf{待确认内容} & \textbf{责任人} \arraybackslash \\
+\textbf{项} & \textbf{补充内容} & \textbf{责任人} \arraybackslash \\
 \hline
-分歧告警统计窗口 & \texttt{$\theta$\_\allowbreak{}diverge} 初值已定 20\%；统计窗口（建议按周）待定 & 需求负责人 \arraybackslash \\
+分歧告警统计窗口 & \texttt{$\theta$\_\allowbreak{}diverge} 初值已定 20\%；统计窗口（建议按周）\allowbreak{}待定 & 需求负责人 \arraybackslash \\
 \hline
-人工队列时效 & 中间分数段候选对的处理时限 & 需求负责人/数据治理 \arraybackslash \\
+人工队列时效 & 中间分数段候选对的处理时限 & 需求负责人/\allowbreak{}数据治理 \arraybackslash \\
 \hline
-权重初值复核 & 0.35/0.25/0.25/0.15 各特征权重的首批人工校准 & 需求负责人 \arraybackslash \\
+权重初值复核 & 0.35/\allowbreak{}0.25/\allowbreak{}0.25/\allowbreak{}0.15 各特征权重的首批人工校准 & 需求负责人 \arraybackslash \\
 \hline
 \end{tabularx}
 \end{table}
@@ -655,12 +696,21 @@ ORCID 冲突（两条不同 ORCID 但特征高分） & 不自动合并，进人�
 \subsection*{3. 做到什么程度（验收标准）}
 \addcontentsline{toc}{subsection}{SPEC-ETL-002 \textperiodcentered{} 3. 做到什么程度（验收标准）}
 
-\begin{table}[H]
-\centering
-\begin{tabularx}{\linewidth}{|>{\hsize=0.583291\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.763937\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.842532\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.810241\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-8\tabcolsep-5\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.145823\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.440984\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.210633\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.202560\tablecontentwidth}|}
 \hline
 \centering \textbf{编号} & \textbf{验收项} & \textbf{度量方式} & \textbf{阈值} \arraybackslash \\
 \hline
+\endfirsthead
+\multicolumn{4}{r}{\small（续表）}\\
+\hline
+\centering \textbf{编号} & \textbf{验收项} & \textbf{度量方式} & \textbf{阈值} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
 \centering AC-\allowbreak{}1 & 精确去重按主键优先级命中且幂等 & 单元测试 & 重复执行结果一致 \arraybackslash \\
 \hline
 \centering AC-\allowbreak{}2 & 模糊去重按相似度阈值判定，边界进人工队列 & 单元测试 & 用例全通过 \arraybackslash \\
@@ -673,12 +723,11 @@ ORCID 冲突（两条不同 ORCID 但特征高分） & 不自动合并，进人�
 \hline
 \centering AC-\allowbreak{}6 & 去重与消歧核心逻辑行覆盖率 & pytest-\allowbreak{}cov & $\geq$ 80\% \arraybackslash \\
 \hline
-\centering AC-\allowbreak{}7 & 阈值/权重/告警阈值取自配置，不硬编码 & 单元测试 & 改配置即生效、无需改代码 \arraybackslash \\
+\centering AC-\allowbreak{}7 & 阈值/\allowbreak{}权重/\allowbreak{}告警阈值取自配置，不硬编码 & 单元测试 & 改配置即生效、无需改代码 \arraybackslash \\
 \hline
 \centering AC-\allowbreak{}8 & 分歧率超 \texttt{$\theta$\_\allowbreak{}diverge} 时触发告警并给出建议阈值 & 单元测试 & 告警触发且含建议值 \arraybackslash \\
 \hline
-\end{tabularx}
-\end{table}
+\end{longtable}
 
 \subsubsection*{测试要求}
 
@@ -699,11 +748,11 @@ ORCID 冲突（两条不同 ORCID 但特征高分） & 不自动合并，进人�
 \hline
 \centering \textbf{要素} & \textbf{说明} \arraybackslash \\
 \hline
-\centering 精确性 & 输入输出见 §1.3，去重键与阈值见 §2.2 A/B，消歧权重见 §2.2 C，边界见 §2.3 \arraybackslash \\
+\centering 精确性 & 输入输出见 §1.3，去重键与阈值见 §2.2 A/\allowbreak{}B，消歧权重见 §2.2 C，边界见 §2.3 \arraybackslash \\
 \hline
-\centering 预判依赖 & 实现前必须先读：本 SPEC、架构 §8.4/§6.1、数据源调研记录表 §7（唯一标识与消歧键）、SPEC-\allowbreak{}ETL-\allowbreak{}001 \arraybackslash \\
+\centering 预判依赖 & 实现前必须先读：\allowbreak{}本 SPEC、架构 §8.4/\allowbreak{}§6.1、数据源调研记录表 §7（唯一标识与消歧键）\allowbreak{}、SPEC-\allowbreak{}ETL-\allowbreak{}001 \arraybackslash \\
 \hline
-\centering 人工检查点 & 阈值与权重初值已由第一次评审定为草案（可配置、暂不变更）；分歧告警阈值 \texttt{$\theta$\_\allowbreak{}diverge} 初值 20\%（可配置），统计窗口待定（§2.5）；阈值调整仅由管理员在后台确认，AI 不自动改阈值 \arraybackslash \\
+\centering 人工检查点 & 阈值与权重初值已由现行规则定为草案（可配置、暂不变更）\allowbreak{}；分歧告警阈值 \texttt{$\theta$\_\allowbreak{}diverge} 初值 20\%（可配置）\allowbreak{}，统计窗口待定（§2.5）\allowbreak{}；阈值调整仅由管理员在后台确认，AI 不自动改阈值 \arraybackslash \\
 \hline
 \centering 强类型 & Python type hints + Pydantic v2；候选对、打分明细、合并记录均为强类型模型 \arraybackslash \\
 \hline
@@ -717,29 +766,11 @@ ORCID 冲突（两条不同 ORCID 但特征高分） & 不自动合并，进人�
 
 \begin{table}[H]
 \centering
-\begin{tabularx}{\linewidth}{|>{\hsize=0.583291\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.842532\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.688399\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.885779\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.583291\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.842532\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.683345\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.890832\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
 \centering \textbf{版本} & \centering \textbf{日期} & \textbf{修改人} & \textbf{说明} \arraybackslash \\
 \hline
-\centering v0.1 & \centering 2026-\allowbreak{}10-\allowbreak{}13 & AI 起草，按第一次评审修订 & 初稿依据架构 §8.4 建立两级去重与消歧规则；按评审加入阈值可配置、人工反馈闭环与 Jaro-\allowbreak{}Winkler/拼音/无向量库取舍，\texttt{$\theta$\_\allowbreak{}diverge} 初值 20\%；终审通过 \arraybackslash \\
-\hline
-\end{tabularx}
-\end{table}
-
-\par\vspace{0.2em}\noindent\rule{\linewidth}{0.4pt}\par\vspace{0.2em}
-
-\subsection*{6. 评审记录}
-\addcontentsline{toc}{subsection}{SPEC-ETL-002 \textperiodcentered{} 6. 评审记录}
-
-\begin{table}[H]
-\centering
-\begin{tabularx}{\linewidth}{|>{\hsize=0.842532\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.583291\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.990886\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.583291\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
-\hline
-\centering \textbf{日期} & \centering \textbf{评审人} & \textbf{主要意见} & \centering \textbf{结论} \arraybackslash \\
-\hline
-\centering 2026-\allowbreak{}10-\allowbreak{}13 & \centering 吴昌骏 & 阈值不硬编码、可由人工调整；中间分数段给管理员后台提示并可在界面内人工判定是否重复；给出「人工与阈值判定出入过大则告警并建议改阈值」的算法；相似库选 Jaro-\allowbreak{}Winkler；拼音仅辅助、不单独决定合并；一期不使用向量库 & \centering 修改后通过 \arraybackslash \\
-\hline
-\centering 2026-\allowbreak{}10-\allowbreak{}13 & \centering 吴昌骏 & 确认按第一次评审意见修订；\texttt{$\theta$\_\allowbreak{}diverge} 初值定为 20\%（可配置），标记为已生效 & \centering 通过 \arraybackslash \\
+\centering v0.1 & \centering 2026-\allowbreak{}10-\allowbreak{}13 & AI 起草，按现行规则修订 & 初稿依据架构 §8.4 建立两级去重与消歧规则；并纳入阈值可配置、人工反馈闭环与 Jaro-\allowbreak{}Winkler/\allowbreak{}拼音/\allowbreak{}无向量库取舍，\texttt{$\theta$\_\allowbreak{}diverge} 初值 20\%； \arraybackslash \\
 \hline
 \end{tabularx}
 \end{table}
@@ -751,17 +782,26 @@ ORCID 冲突（两条不同 ORCID 但特征高分） & 不自动合并，进人�
 
 \begin{quote}
 \small\sloppy
-\textbf{版本} v0.1　|　\textbf{日期} 2026-10-13　|　\textbf{负责人} 林绍宁　|　\textbf{评审状态} 已通过\par
+\textbf{版本} v0.1　|　\textbf{日期} 2026-10-13　|　\textbf{负责人} 林绍宁　|　\textbf{状态} 生效\par
 \textbf{上游依据}：任务书 一\textperiodcentered{}（一）2、三\textperiodcentered{}（一）；架构设计 §8.1；合规评估报告；数据源调研记录表 §7；SRS SRS-COL-001/002/006、TBD-01\par
 \textbf{下游文档}：specs/README.md 规范清单；SPEC-COLL-002（任务状态机，同目录）、SPEC-ETL-001（清洗）；\texttt{contracts/\allowbreak{}openapi/\allowbreak{}admin.openapi.yaml}（待建立）\par
 \end{quote}
 
-\begin{table}[H]
-\centering
-\begin{tabularx}{\linewidth}{|>{\hsize=0.279747\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.720253\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-4\tabcolsep-3\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.139874\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.860126\tablecontentwidth}|}
 \hline
 \centering \textbf{项} & \textbf{内容} \arraybackslash \\
 \hline
+\endfirsthead
+\multicolumn{2}{r}{\small（续表）}\\
+\hline
+\centering \textbf{项} & \textbf{内容} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
 \centering 规范编号 & SPEC-\allowbreak{}COLL-\allowbreak{}001 \arraybackslash \\
 \hline
 \centering 版本 & v0.1 \arraybackslash \\
@@ -772,14 +812,13 @@ ORCID 冲突（两条不同 ORCID 但特征高分） & 不自动合并，进人�
 \hline
 \centering 创建日期 & 2026-\allowbreak{}10-\allowbreak{}13 \arraybackslash \\
 \hline
-\centering 上游依据 & 任务书 一\textperiodcentered{}（一）2、三\textperiodcentered{}（一）；架构 §8.1；SRS SRS-\allowbreak{}COL-\allowbreak{}001/002/006 \arraybackslash \\
+\centering 上游依据 & 任务书 一\textperiodcentered{}（一）\allowbreak{}2、三\textperiodcentered{}（一）\allowbreak{}；架构 §8.1；SRS SRS-\allowbreak{}COL-\allowbreak{}001/\allowbreak{}002/\allowbreak{}006 \arraybackslash \\
 \hline
-\centering 对应代码 & \texttt{data-\allowbreak{}plane/\allowbreak{}collector/\allowbreak{}sources/\allowbreak{}**}（规划） \arraybackslash \\
+\centering 对应代码 & \texttt{data-\allowbreak{}plane/\allowbreak{}\allowbreak{}collector/\allowbreak{}\allowbreak{}sources/\allowbreak{}\allowbreak{}**}（规划）\allowbreak{} \arraybackslash \\
 \hline
-\centering 对应测试 & \texttt{tests/\allowbreak{}unit/\allowbreak{}collector/\allowbreak{}test\_\allowbreak{}source\_\allowbreak{}registry.py}（规划） \arraybackslash \\
+\centering 对应测试 & \texttt{tests/\allowbreak{}\allowbreak{}unit/\allowbreak{}\allowbreak{}collector/\allowbreak{}\allowbreak{}test\_\allowbreak{}source\_\allowbreak{}registry.py}（规划）\allowbreak{} \arraybackslash \\
 \hline
-\end{tabularx}
-\end{table}
+\end{longtable}
 
 \par\vspace{0.2em}\noindent\rule{\linewidth}{0.4pt}\par\vspace{0.2em}
 
@@ -805,9 +844,9 @@ ORCID 冲突（两条不同 ORCID 但特征高分） & 不自动合并，进人�
 \hline
 \centering \textbf{项} & \textbf{内容} & \textbf{形式} \arraybackslash \\
 \hline
-\centering 输入 & 数据源注册表条目：\textbf{最小必要字段}（见 §2.2 R5）+ \textbf{JSON 扩展字段}；四源表及逐源结论 & 注册表文件（YAML/JSON，版本化入库） \arraybackslash \\
+\centering 输入 & 数据源注册表条目：\allowbreak{}\textbf{最小必要字段}（见 §2.2 R5）\allowbreak{}+ \textbf{JSON 扩展字段}；四源表及逐源结论 & 注册表文件（YAML/\allowbreak{}JSON，版本化入库）\allowbreak{} \arraybackslash \\
 \hline
-\centering 输出 & 逐源结论（通过 / 拒绝 + 依据 + 错误码）；通过后的\textbf{生效采集参数}（含生效请求间隔）；绑定的备用模拟数据引用 & 结构化结果对象 + 校验日志 \arraybackslash \\
+\centering 输出 & 逐源结论（通过 /\allowbreak{} 拒绝 + 依据 + 错误码）\allowbreak{}；通过后的\textbf{生效采集参数}（含生效请求间隔）\allowbreak{}；绑定的备用模拟数据引用 & 结构化结果对象 + 校验日志 \arraybackslash \\
 \hline
 \end{tabularx}
 \end{table}
@@ -819,7 +858,7 @@ ORCID 冲突（两条不同 ORCID 但特征高分） & 不自动合并，进人�
 
 \subsubsection*{2.1 接口契约}
 
-\textbf{定义顺序（第一次评审决定）：先定错误码表（契约），再定 Schema（可调整）。} 错误码属于契约，一经评审不得随意变更；Schema 可随实现调整。
+\textbf{定义顺序（现行规则）：先定错误码表（契约），再定 Schema（可调整）。} 错误码属于契约，一变更须走契约变更流程；Schema 可随实现调整。
 
 \textbf{A. 管理端错误码表（契约，先定）}
 
@@ -835,7 +874,7 @@ ORCID 冲突（两条不同 ORCID 但特征高分） & 不自动合并，进人�
 \hline
 \centering 40401 & 注册表不存在 & \centering 404 & 指定的数据源注册条目不存在 \arraybackslash \\
 \hline
-\centering 40901 & 并发冲突 & \centering 409 & 乐观锁/版本冲突或重复提交 \arraybackslash \\
+\centering 40901 & 并发冲突 & \centering 409 & 乐观锁/\allowbreak{}版本冲突或重复提交 \arraybackslash \\
 \hline
 \centering 50201 & 数据源不可达 & \centering 502 & 访问或探测数据源失败 \arraybackslash \\
 \hline
@@ -848,7 +887,7 @@ ORCID 冲突（两条不同 ORCID 但特征高分） & 不自动合并，进人�
 
 \begin{itemize}
 \item \textbf{最小必要字段}：\texttt{source\_\allowbreak{}id}、\texttt{source\_\allowbreak{}name}、\texttt{source\_\allowbreak{}type}、\texttt{access\_\allowbreak{}method}、\texttt{permission\_\allowbreak{}status}、\texttt{mock\_\allowbreak{}data\_\allowbreak{}ref}、\texttt{status}（\texttt{active} / \texttt{inactive} / \texttt{degraded}）。
-\item \textbf{扩展字段}：以 JSON 列承载，\textbf{一期不展开}，保留后续扩展（如 \texttt{robots\_\allowbreak{}allowed}、\texttt{license}、\texttt{rate\_\allowbreak{}limit}、\texttt{crawl\_\allowbreak{}delay} 明细）。
+\item \textbf{扩展字段}：以 JSON 列承载，\textbf{一期不展开}，预留扩展（如 \texttt{robots\_\allowbreak{}allowed}、\texttt{license}、\texttt{rate\_\allowbreak{}limit}、\texttt{crawl\_\allowbreak{}delay} 明细）。
 \item 注册表 Schema 与 \texttt{contracts/\allowbreak{}openapi/\allowbreak{}admin.openapi.yaml}（\textbf{待建立}）保持一致；二者冲突时以错误码表为准并报告。
 \end{itemize}
 
@@ -862,7 +901,7 @@ ORCID 冲突（两条不同 ORCID 但特征高分） & 不自动合并，进人�
 \subsubsection*{2.2 算法与规则}
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-8\tabcolsep-5\arrayrulewidth\relax}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.145823\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.149239\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.456468\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.248470\tablecontentwidth}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.145823\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.149290\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.459942\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.244945\tablecontentwidth}|}
 \hline
 \centering \textbf{\#} & \textbf{规则} & \textbf{处理} & \textbf{依据} \arraybackslash \\
 \hline
@@ -876,23 +915,23 @@ ORCID 冲突（两条不同 ORCID 但特征高分） & 不自动合并，进人�
 \endfoot
 \hline
 \endlastfoot
-\centering R1 & 一期范围 & 只做「四源表 + 逐源结论 + 备用模拟数据绑定」，\textbf{不做全面合规评估} & 第一次评审 \arraybackslash \\
+\centering R1 & 一期范围 & 只做「四源表 + 逐源结论 + 备用模拟数据绑定」，\textbf{不做全面合规评估} & 现行规则 \arraybackslash \\
 \hline
-\centering R2 & 必填登记 & \texttt{robots\_\allowbreak{}allowed}、\texttt{license}、\texttt{rate\_\allowbreak{}limit} 任一缺失 $\rightarrow$ \textbf{拒绝启动}并指出缺项（错误码 40001） & 架构 §8.1 红线 2；SRS-\allowbreak{}COL-\allowbreak{}001 \arraybackslash \\
+\centering R2 & 必填登记 & \texttt{robots\_\allowbreak{}allowed}、\texttt{license}、\texttt{rate\_\allowbreak{}limit} 任一缺失 $\rightarrow$ \textbf{拒绝启动}并指出缺项（错误码 40001）\allowbreak{} & 架构 §8.1 红线 2；SRS-\allowbreak{}COL-\allowbreak{}001 \arraybackslash \\
 \hline
-\centering R3 & 黑名单红线 & 收费数据库（如知网）、任何需登录/绕过验证码的站点 $\rightarrow$ 直接拒绝（40001） & 架构 §8.1 红线 1；合规评估报告 §4 \arraybackslash \\
+\centering R3 & 黑名单红线 & 收费数据库（如知网）\allowbreak{}、任何需登录/\allowbreak{}绕过验证码的站点 $\rightarrow$ 直接拒绝（40001）\allowbreak{} & 架构 §8.1 红线 1；合规评估报告 §4 \arraybackslash \\
 \hline
-\centering R4 & 限速生效值 & 并发 $\leq$ 2；请求间隔取「\texttt{Crawl-\allowbreak{}delay} 值、缺失时\textbf{默认 10 秒}、\textbf{硬下限 2 秒}」与架构「$\leq$ 1 req/s」中的\textbf{最严者}（实际下限 2 秒）；套用默认值时\textbf{强制记录「来源：默认值」} & 第一次评审；架构 §8.1 红线 3 \arraybackslash \\
+\centering R4 & 限速生效值 & 并发 $\leq$ 2；请求间隔取「\texttt{Crawl-\allowbreak{}delay} 值、缺失时\textbf{默认 10 秒}、\textbf{硬下限 2 秒}」与架构「$\leq$ 1 req/\allowbreak{}s」中的\textbf{最严者}（实际下限 2 秒）\allowbreak{}；套用默认值时\textbf{强制记录「来源：\allowbreak{}默认值」} & 现行规则；架构 §8.1 红线 3 \arraybackslash \\
 \hline
-\centering R5 & 最小必要字段 & 注册条目须含 \texttt{source\_\allowbreak{}id}、\texttt{source\_\allowbreak{}name}、\texttt{source\_\allowbreak{}type}、\texttt{access\_\allowbreak{}method}、\texttt{permission\_\allowbreak{}status}、\texttt{mock\_\allowbreak{}data\_\allowbreak{}ref}、\texttt{status}（active/inactive/degraded） & 第一次评审 \arraybackslash \\
+\centering R5 & 最小必要字段 & 注册条目须含 \texttt{source\_\allowbreak{}id}、\texttt{source\_\allowbreak{}name}、\texttt{source\_\allowbreak{}type}、\texttt{access\_\allowbreak{}method}、\texttt{permission\_\allowbreak{}status}、\texttt{mock\_\allowbreak{}data\_\allowbreak{}ref}、\texttt{status}（active/\allowbreak{}inactive/\allowbreak{}degraded）\allowbreak{} & 现行规则 \arraybackslash \\
 \hline
-\centering R6 & 扩展字段 & 其余字段以 JSON 列承载，一期不展开 & 第一次评审 \arraybackslash \\
+\centering R6 & 扩展字段 & 其余字段以 JSON 列承载，一期不展开 & 现行规则 \arraybackslash \\
 \hline
-\centering R7 & 备用模拟数据绑定 & 每源绑定 \texttt{mock\_\allowbreak{}data\_\allowbreak{}ref}；模拟数据须\textbf{肉眼可见 + 机器可辨 + 不可误入正式数据} & 第一次评审 \arraybackslash \\
+\centering R7 & 备用模拟数据绑定 & 每源绑定 \texttt{mock\_\allowbreak{}data\_\allowbreak{}ref}；模拟数据须\textbf{肉眼可见 + 机器可辨 + 不可误入正式数据} & 现行规则 \arraybackslash \\
 \hline
-\centering R8 & 来源可追溯 & 注册条目保留 \texttt{source\_\allowbreak{}id}、来源站点与许可/署名要求 & 架构 §8.1 红线 5；SRS-\allowbreak{}COL-\allowbreak{}006 \arraybackslash \\
+\centering R8 & 来源可追溯 & 注册条目保留 \texttt{source\_\allowbreak{}id}、来源站点与许可/\allowbreak{}署名要求 & 架构 §8.1 红线 5；SRS-\allowbreak{}COL-\allowbreak{}006 \arraybackslash \\
 \hline
-\centering R9 & 许可与署名 & 逐源登记许可（如 CC0、ODC-\allowbreak{}BY），标注署名要求供展示层标注 & 合规评估报告 §3；数据源调研记录表 §7 \arraybackslash \\
+\centering R9 & 许可与署名 & 逐源登记许可（如 CC0、ODC-\allowbreak{}BY）\allowbreak{}，标注署名要求供展示层标注 & 合规评估报告 §3；数据源调研记录表 §7 \arraybackslash \\
 \hline
 \centering R10 & 注册表版本化 & 注册表变更纳入版本管理与留痕，与采集任务记录关联 & 根 AGENTS §7 \arraybackslash \\
 \hline
@@ -917,17 +956,17 @@ ORCID 冲突（两条不同 ORCID 但特征高分） & 不自动合并，进人�
 \endlastfoot
 三类登记缺任一项 & 拒绝启动，返回 40001 与缺项清单 \arraybackslash \\
 \hline
-命中黑名单（收费库/需登录/验证码） & 拒绝启动，返回 40001 并标明红线类型 \arraybackslash \\
+命中黑名单（收费库/\allowbreak{}需登录/\allowbreak{}验证码）\allowbreak{} & 拒绝启动，返回 40001 并标明红线类型 \arraybackslash \\
 \hline
-请求间隔配置低于 2 秒 & 强制抬升到 2 秒并记录（不得低于硬下限） \arraybackslash \\
+请求间隔配置低于 2 秒 & 强制抬升到 2 秒并记录（不得低于硬下限）\allowbreak{} \arraybackslash \\
 \hline
-请求间隔缺失 & 采用默认 10 秒，并在记录中标注「来源：默认值」 \arraybackslash \\
+请求间隔缺失 & 采用默认 10 秒，并在记录中标注「来源：\allowbreak{}默认值」 \arraybackslash \\
 \hline
-模拟数据被用于正式数据链路 & \textbf{拒绝并告警}（模拟数据不得误入正式数据） \arraybackslash \\
+模拟数据被用于正式数据链路 & \textbf{拒绝并告警}（模拟数据不得误入正式数据）\allowbreak{} \arraybackslash \\
 \hline
 数据源不可达 & 返回 50201，并提示可切换已绑定的模拟数据 \arraybackslash \\
 \hline
-注册表文件缺失/格式非法 & fail-\allowbreak{}fast 失败，返回 40401 或 40001，不降级放行 \arraybackslash \\
+注册表文件缺失/\allowbreak{}格式非法 & fail-\allowbreak{}fast 失败，返回 40401 或 40001，不降级放行 \arraybackslash \\
 \hline
 并发修改注册表 & 返回 40901，不静默覆盖 \arraybackslash \\
 \hline
@@ -947,21 +986,21 @@ ORCID 冲突（两条不同 ORCID 但特征高分） & 不自动合并，进人�
 \item \textbf{依赖约束}：只依赖 \texttt{data-\allowbreak{}plane/\allowbreak{}commons} 与 \texttt{contracts}；\texttt{sources} 为纯配置与校验模块，不做网络抓取。
 \end{itemize}
 
-\subsubsection*{2.5 待确认项}
+\subsubsection*{2.5 补充约定}
 
-\textbf{本期已定}（第一次评审）：一期范围（四源表 + 逐源结论 + 备用模拟数据绑定）；\textbf{先定错误码表、后定 Schema}；最小必要字段 + JSON 扩展字段；限速默认 10 秒 / 硬下限 2 秒并强制记录来源；模拟数据三项要求。
+\textbf{本期已定}（现行规则）：一期范围（四源表 + 逐源结论 + 备用模拟数据绑定）；\textbf{先定错误码表、后定 Schema}；最小必要字段 + JSON 扩展字段；限速默认 10 秒 / 硬下限 2 秒并强制记录来源；模拟数据三项要求。
 
-\textbf{残留待确认}：
+\textbf{补充约定}：
 
 \begin{table}[H]
 \centering
-\begin{tabularx}{\linewidth}{|>{\hsize=0.441157\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=2.002505\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.556338\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.441757\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.995906\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.562337\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
-\textbf{项} & \textbf{待确认内容} & \textbf{责任人} \arraybackslash \\
+\textbf{项} & \textbf{补充内容} & \textbf{责任人} \arraybackslash \\
 \hline
-四源表具体内容 & 四类数据源（论文/专利/项目/获奖）的许可、可采字段与 \texttt{mock\_\allowbreak{}data\_\allowbreak{}ref} 具体条目（TBD-\allowbreak{}01 残留） & 数据负责人/合规责任人 \arraybackslash \\
+四源表具体内容 & 四类数据源（论文/\allowbreak{}专利/\allowbreak{}项目/\allowbreak{}获奖）\allowbreak{}的许可、可采字段与 \texttt{mock\_\allowbreak{}data\_\allowbreak{}ref} 具体条目（TBD-\allowbreak{}01 残留）\allowbreak{} & 数据负责人/\allowbreak{}合规责任人 \arraybackslash \\
 \hline
-扩展字段明细 & JSON 扩展字段的字段清单（一期不展开，后续按需增加） & 接口负责人 \arraybackslash \\
+扩展字段明细 & JSON 扩展字段的字段清单（一期不展开，按需增加）\allowbreak{} & 接口负责人 \arraybackslash \\
 \hline
 \end{tabularx}
 \end{table}
@@ -971,28 +1010,36 @@ ORCID 冲突（两条不同 ORCID 但特征高分） & 不自动合并，进人�
 \subsection*{3. 做到什么程度（验收标准）}
 \addcontentsline{toc}{subsection}{SPEC-COLL-001 \textperiodcentered{} 3. 做到什么程度（验收标准）}
 
-\begin{table}[H]
-\centering
-\begin{tabularx}{\linewidth}{|>{\hsize=0.583291\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.928249\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.842532\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.645928\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-8\tabcolsep-5\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.145823\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.482062\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.210633\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.161482\tablecontentwidth}|}
 \hline
 \centering \textbf{编号} & \textbf{验收项} & \centering \textbf{度量方式} & \textbf{阈值} \arraybackslash \\
 \hline
-\centering AC-\allowbreak{}1 & 缺少 \texttt{robots\_\allowbreak{}allowed}/\texttt{license}/\texttt{rate\_\allowbreak{}limit} 任一登记的任务被拒绝并返回 40001 与缺项 & \centering 单元测试 & 3/3 缺项场景均拒绝 \arraybackslash \\
+\endfirsthead
+\multicolumn{4}{r}{\small（续表）}\\
 \hline
-\centering AC-\allowbreak{}2 & 黑名单数据源（收费库、需登录/验证码）被拒绝（40001） & \centering 单元测试 & 用例全通过 \arraybackslash \\
+\centering \textbf{编号} & \textbf{验收项} & \centering \textbf{度量方式} & \textbf{阈值} \arraybackslash \\
 \hline
-\centering AC-\allowbreak{}3 & 请求间隔缺失时取默认 10 秒并记录「来源：默认值」；任何配置不低于 2 秒 & \centering 单元测试 & 用例全通过 \arraybackslash \\
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+\centering AC-\allowbreak{}1 & 缺少 \texttt{robots\_\allowbreak{}allowed}/\allowbreak{}\texttt{license}/\allowbreak{}\texttt{rate\_\allowbreak{}limit} 任一登记的任务被拒绝并返回 40001 与缺项 & \centering 单元测试 & 3/\allowbreak{}3 缺项场景均拒绝 \arraybackslash \\
+\hline
+\centering AC-\allowbreak{}2 & 黑名单数据源（收费库、需登录/\allowbreak{}验证码）\allowbreak{}被拒绝（40001）\allowbreak{} & \centering 单元测试 & 用例全通过 \arraybackslash \\
+\hline
+\centering AC-\allowbreak{}3 & 请求间隔缺失时取默认 10 秒并记录「来源：\allowbreak{}默认值」；任何配置不低于 2 秒 & \centering 单元测试 & 用例全通过 \arraybackslash \\
 \hline
 \centering AC-\allowbreak{}4 & 注册条目含全部最小必要字段，扩展字段以 JSON 承载 & \centering 单元测试 & 字段完整率 100\% \arraybackslash \\
 \hline
-\centering AC-\allowbreak{}5 & 模拟数据三项要求（肉眼可见 / 机器可辨 / 不可误入正式数据）均被校验 & \centering 单元测试 & 三项用例全通过 \arraybackslash \\
+\centering AC-\allowbreak{}5 & 模拟数据三项要求（肉眼可见 /\allowbreak{} 机器可辨 /\allowbreak{} 不可误入正式数据）\allowbreak{}均被校验 & \centering 单元测试 & 三项用例全通过 \arraybackslash \\
 \hline
-\centering AC-\allowbreak{}6 & 五个错误码场景分别返回 40001/40301/40401/40901/50201 & \centering 单元测试 & 5/5 场景通过 \arraybackslash \\
+\centering AC-\allowbreak{}6 & 五个错误码场景分别返回 40001/\allowbreak{}40301/\allowbreak{}40401/\allowbreak{}40901/\allowbreak{}50201 & \centering 单元测试 & 5/\allowbreak{}5 场景通过 \arraybackslash \\
 \hline
 \centering AC-\allowbreak{}7 & 注册表加载与准入校验核心逻辑行覆盖率 & \centering pytest-\allowbreak{}cov & $\geq$ 80\% \arraybackslash \\
 \hline
-\end{tabularx}
-\end{table}
+\end{longtable}
 
 \subsubsection*{测试要求}
 
@@ -1015,9 +1062,9 @@ ORCID 冲突（两条不同 ORCID 但特征高分） & 不自动合并，进人�
 \hline
 \centering 精确性 & 输入输出见 §1.3，逐条规则见 §2.2，边界见 §2.3 \arraybackslash \\
 \hline
-\centering 预判依赖 & 实现前必须先读：本 SPEC、架构 §8.1、合规评估报告、数据源调研记录表、根 AGENTS §8、相关 \texttt{contracts/\allowbreak{}}（建立后） \arraybackslash \\
+\centering 预判依赖 & 实现前必须先读：\allowbreak{}本 SPEC、架构 §8.1、合规评估报告、数据源调研记录表、根 AGENTS §8、相关 \texttt{contracts/\allowbreak{}\allowbreak{}}（建立后）\allowbreak{} \arraybackslash \\
 \hline
-\centering 人工检查点 & 一期范围、错误码表、最小必要字段、限速默认与下限、模拟数据要求已由第一次评审确认（见 §2.1/§2.2；结论为已生效）；四源表与扩展字段明细按 §2.5 残留项落地 \arraybackslash \\
+\centering 人工检查点 & 一期范围、错误码表、最小必要字段、限速默认与下限、模拟数据要求已由现行规则确认（见 §2.1/\allowbreak{}§2.2；结论为已生效）\allowbreak{}；四源表与扩展字段明细按 §2.5 残留项落地 \arraybackslash \\
 \hline
 \centering 强类型 & Python type hints + Pydantic v2 定义注册表与校验结果模型；拒绝原因用枚举而非字符串散落 \arraybackslash \\
 \hline
@@ -1031,27 +1078,11 @@ ORCID 冲突（两条不同 ORCID 但特征高分） & 不自动合并，进人�
 
 \begin{table}[H]
 \centering
-\begin{tabularx}{\linewidth}{|>{\hsize=0.583291\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.842532\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.659846\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.914331\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.583291\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.842532\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.653403\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.920774\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
 \centering \textbf{版本} & \centering \textbf{日期} & \textbf{修改人} & \textbf{说明} \arraybackslash \\
 \hline
-\centering v0.1 & \centering 2026-\allowbreak{}10-\allowbreak{}13 & AI 起草，按第一次评审修订 & 初稿依据架构 §8.1、合规评估报告与 SRS-\allowbreak{}COL-\allowbreak{}001/002/006 建立准入规则；按评审限定一期范围、确立「先错误码后 Schema」、最小必要字段 + JSON 扩展、限速默认 10 秒 / 下限 2 秒、模拟数据三项要求；终审通过 \arraybackslash \\
-\hline
-\end{tabularx}
-\end{table}
-
-\par\vspace{0.2em}\noindent\rule{\linewidth}{0.4pt}\par\vspace{0.2em}
-
-\subsection*{6. 评审记录}
-\addcontentsline{toc}{subsection}{SPEC-COLL-001 \textperiodcentered{} 6. 评审记录}
-
-\begin{table}[H]
-\centering
-\begin{tabularx}{\linewidth}{|>{\hsize=0.842532\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.583291\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.990886\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.583291\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
-\hline
-\centering \textbf{日期} & \centering \textbf{评审人} & \textbf{主要意见} & \centering \textbf{结论} \arraybackslash \\
-\hline
-\centering 2026-\allowbreak{}10-\allowbreak{}13 & \centering 吴昌骏 & 一期只做「四源表 + 逐源结论 + 备用模拟数据绑定」，不做全面评估；先定错误码表（契约），再定 Schema（可调整）；注册表用最小必要字段 + JSON 扩展；管理端错误码覆盖字段校验失败/注册表不存在/数据源不可达/权限不足/并发冲突；限速缺失默认 10 秒并强制记录「来源：默认值」，爬虫永不低于 2 秒；模拟数据须肉眼可见 + 机器可辨 + 不可误入正式数据 & \centering 通过 \arraybackslash \\
+\centering v0.1 & \centering 2026-\allowbreak{}10-\allowbreak{}13 & AI 起草，按现行规则修订 & 初稿依据架构 §8.1、合规评估报告与 SRS-\allowbreak{}COL-\allowbreak{}001/\allowbreak{}002/\allowbreak{}006 建立准入规则；并限定一期范围、确立「先错误码后 Schema」、最小必要字段 + JSON 扩展、限速默认 10 秒 /\allowbreak{} 下限 2 秒、模拟数据三项要求； \arraybackslash \\
 \hline
 \end{tabularx}
 \end{table}
@@ -1063,17 +1094,26 @@ ORCID 冲突（两条不同 ORCID 但特征高分） & 不自动合并，进人�
 
 \begin{quote}
 \small\sloppy
-\textbf{版本} v0.1　|　\textbf{日期} 2026-10-13　|　\textbf{负责人} 林绍宁　|　\textbf{评审状态} 已通过\par
+\textbf{版本} v0.1　|　\textbf{日期} 2026-10-13　|　\textbf{负责人} 林绍宁　|　\textbf{状态} 生效\par
 \textbf{上游依据}：任务书 二\textperiodcentered{}（二）3（采集任务状态机）；架构设计 §7.3/§8.2/§6.2；合规评估报告；SRS SRS-COL-002～007、UC-02、表 4-2、TBD-07/08\par
-\textbf{下游文档}：specs/README.md 规范清单；SPEC-COLL-001（合规准入）、SPEC-ETL-003（增量更新，待编写）；\texttt{contracts/\allowbreak{}events/\allowbreak{}collection.task.asyncapi.yaml}（待建立）\par
+\textbf{下游文档}：specs/README.md 规范清单；SPEC-COLL-001（合规准入）、SPEC-ETL-003（增量更新，见 specs/ 索引）；\texttt{contracts/\allowbreak{}events/\allowbreak{}collection.task.asyncapi.yaml}（待建立）\par
 \end{quote}
 
-\begin{table}[H]
-\centering
-\begin{tabularx}{\linewidth}{|>{\hsize=0.279747\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.720253\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-4\tabcolsep-3\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.139874\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.860126\tablecontentwidth}|}
 \hline
 \centering \textbf{项} & \textbf{内容} \arraybackslash \\
 \hline
+\endfirsthead
+\multicolumn{2}{r}{\small（续表）}\\
+\hline
+\centering \textbf{项} & \textbf{内容} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
 \centering 规范编号 & SPEC-\allowbreak{}COLL-\allowbreak{}002 \arraybackslash \\
 \hline
 \centering 版本 & v0.1 \arraybackslash \\
@@ -1084,14 +1124,13 @@ ORCID 冲突（两条不同 ORCID 但特征高分） & 不自动合并，进人�
 \hline
 \centering 创建日期 & 2026-\allowbreak{}10-\allowbreak{}13 \arraybackslash \\
 \hline
-\centering 上游依据 & 任务书 二\textperiodcentered{}（二）3；架构 §7.3/§8.2；SRS SRS-\allowbreak{}COL-\allowbreak{}002～007 \arraybackslash \\
+\centering 上游依据 & 任务书 二\textperiodcentered{}（二）\allowbreak{}3；架构 §7.3/\allowbreak{}§8.2；SRS SRS-\allowbreak{}COL-\allowbreak{}002～007 \arraybackslash \\
 \hline
-\centering 对应代码 & \texttt{data-\allowbreak{}plane/\allowbreak{}collector/\allowbreak{}scheduler/\allowbreak{}**}（规划） \arraybackslash \\
+\centering 对应代码 & \texttt{data-\allowbreak{}plane/\allowbreak{}\allowbreak{}collector/\allowbreak{}\allowbreak{}scheduler/\allowbreak{}\allowbreak{}**}（规划）\allowbreak{} \arraybackslash \\
 \hline
-\centering 对应测试 & \texttt{tests/\allowbreak{}unit/\allowbreak{}collector/\allowbreak{}test\_\allowbreak{}state\_\allowbreak{}machine.py}（规划） \arraybackslash \\
+\centering 对应测试 & \texttt{tests/\allowbreak{}\allowbreak{}unit/\allowbreak{}\allowbreak{}collector/\allowbreak{}\allowbreak{}test\_\allowbreak{}state\_\allowbreak{}machine.py}（规划）\allowbreak{} \arraybackslash \\
 \hline
-\end{tabularx}
-\end{table}
+\end{longtable}
 
 \par\vspace{0.2em}\noindent\rule{\linewidth}{0.4pt}\par\vspace{0.2em}
 
@@ -1106,20 +1145,20 @@ ORCID 冲突（两条不同 ORCID 但特征高分） & 不自动合并，进人�
 
 \begin{itemize}
 \item \textbf{包含}：任务状态与迁移规则；分片幂等键 \texttt{taskId + shardId}；限速与指数退避重试；断点续传游标；任务停止；进度与失败明细；任务事件发布。
-\item \textbf{不包含}：数据源准入校验（SPEC-COLL-001）；字段清洗、去重消歧（SPEC-ETL-001/002）；增量策略（SPEC-ETL-003，待编写）；快照内容的解析；ES 索引与统计刷新（属下游，另见架构 §8.5）。
+\item \textbf{不包含}：数据源准入校验（SPEC-COLL-001）；字段清洗、去重消歧（SPEC-ETL-001/002）；增量策略（SPEC-ETL-003，见 specs/ 索引）；快照内容的解析；ES 索引与统计刷新（属下游，另见架构 §8.5）。
 \end{itemize}
 
 \subsubsection*{1.3 输入 / 输出}
 
 \begin{table}[H]
 \centering
-\begin{tabularx}{\linewidth}{|>{\hsize=0.428359\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=2.027481\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.544160\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.428359\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=2.022916\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.548725\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
 \centering \textbf{项} & \textbf{内容} & \textbf{形式} \arraybackslash \\
 \hline
-\centering 输入 & 任务创建请求（管理端）或 \texttt{collection.task.requested} 事件；已准入数据源配置 & 请求/事件 + 配置 \arraybackslash \\
+\centering 输入 & 任务创建请求（管理端）\allowbreak{}或 \texttt{collection.task.requested} 事件；已准入数据源配置 & 请求/\allowbreak{}事件 + 配置 \arraybackslash \\
 \hline
-\centering 输出 & 任务状态与进度、分片日志、原始快照引用（OBS）、任务事件 & 状态记录 + 事件 \arraybackslash \\
+\centering 输出 & 任务状态与进度、分片日志、原始快照引用（OBS）\allowbreak{}、任务事件 & 状态记录 + 事件 \arraybackslash \\
 \hline
 \end{tabularx}
 \end{table}
@@ -1160,27 +1199,27 @@ ORCID 冲突（两条不同 ORCID 但特征高分） & 不自动合并，进人�
 \endlastfoot
 待执行 PENDING & 调度器领取且准入通过 & 运行中 RUNNING & 同一分片不并发重复执行 \arraybackslash \\
 \hline
-待执行 PENDING & 接受停止（未进入终态） & 已停止 STOPPED & 可停止 \arraybackslash \\
+待执行 PENDING & 接受停止（未进入终态）\allowbreak{} & 已停止 STOPPED & 可停止 \arraybackslash \\
 \hline
 运行中 RUNNING & 满足采集完成条件 & 成功 SUCCESS & \textbf{采集成功 $\neq$ 下游可用}；成功为终态，\textbf{不可再改停止} \arraybackslash \\
 \hline
 运行中 RUNNING & 达到失败判定条件 & 失败 FAILED & 可定位分片、原因与进度 \arraybackslash \\
 \hline
-运行中 RUNNING & 接受并完成停止（未进入终态） & 已停止 STOPPED & 可停止 \arraybackslash \\
+运行中 RUNNING & 接受并完成停止（未进入终态）\allowbreak{} & 已停止 STOPPED & 可停止 \arraybackslash \\
 \hline
 失败 FAILED & 满足允许重试条件且未达上限 & 重试 RETRYING & 保留原分片幂等依据 \arraybackslash \\
 \hline
-失败 FAILED & 人工重开（reopen） & 待执行 PENDING & \textbf{重开不属「停止」}；失败为终态但可重开 \arraybackslash \\
+失败 FAILED & 人工重开（reopen）\allowbreak{} & 待执行 PENDING & \textbf{重开不属「停止」}；失败为终态但可重开 \arraybackslash \\
 \hline
 重试 RETRYING & 重新调度 & 运行中 RUNNING & 断点与重复数据处理正确 \arraybackslash \\
 \hline
 重试 RETRYING & 达到重试上限仍失败 & 失败 FAILED & 记录本次原因与次数 \arraybackslash \\
 \hline
-重试 RETRYING & 接受停止（未进入终态） & 已停止 STOPPED & 可停止 \arraybackslash \\
+重试 RETRYING & 接受停止（未进入终态）\allowbreak{} & 已停止 STOPPED & 可停止 \arraybackslash \\
 \hline
 \end{longtable}
 
-\textbf{停止适用范围（第一次评审决定）：可停止 = 未进入终态。} 待执行、重试中可停止；成功终态不可改停止；失败终态可重开（reopen），重开不计为「停止」。非法迁移一律拒绝并记录（架构 §7.3 与 §8.2 的差异由此裁定，TBD-07 关闭）。
+\textbf{停止适用范围（现行规则）：可停止 = 未进入终态。} 待执行、重试中可停止；成功终态不可改停止；失败终态可重开（reopen），重开不计为「停止」。非法迁移一律拒绝并记录（架构 §7.3 与 §8.2 的差异由此裁定，TBD-07 关闭）。
 
 \textbf{B. 分片幂等}：以 \texttt{taskId + shardId} 唯一标识分片；重复执行或重复交付不得增加事实库中的有效成果（SRS-COL-006）。
 
@@ -1201,7 +1240,7 @@ ORCID 冲突（两条不同 ORCID 但特征高分） & 不自动合并，进人�
 \subsubsection*{2.3 边界条件与异常}
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-4\tabcolsep-3\arrayrulewidth\relax}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.347367\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.652633\tablecontentwidth}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.345837\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.654163\tablecontentwidth}|}
 \hline
 \textbf{场景} & \textbf{期望行为} \arraybackslash \\
 \hline
@@ -1215,25 +1254,25 @@ ORCID 冲突（两条不同 ORCID 但特征高分） & 不自动合并，进人�
 \endfoot
 \hline
 \endlastfoot
-任务未经准入校验 & 拒绝启动（由 SPEC-\allowbreak{}COLL-\allowbreak{}001 判定） \arraybackslash \\
+任务未经准入校验 & 拒绝启动（由 SPEC-\allowbreak{}COLL-\allowbreak{}001 判定）\allowbreak{} \arraybackslash \\
 \hline
 同一分片被重复调度 & 幂等处理，不产生重复成果 \arraybackslash \\
 \hline
-达到重试上限（3 次）仍失败 & 进入失败终态，记录原因与次数；可人工重开 \arraybackslash \\
+达到重试上限（3 次）\allowbreak{}仍失败 & 进入失败终态，记录原因与次数；可人工重开 \arraybackslash \\
 \hline
-停止请求针对终态（成功/已停止） & 拒绝（终态不可改停止）；失败终态走「重开」而非「停止」 \arraybackslash \\
+停止请求针对终态（成功/\allowbreak{}已停止）\allowbreak{} & 拒绝（终态不可改停止）\allowbreak{}；失败终态走「重开」而非「停止」 \arraybackslash \\
 \hline
 停止时存在在途分片 & 记录停止时点、已处理去向与未处理分片，不静默丢弃 \arraybackslash \\
 \hline
-部分成功（成功 > 0 且失败 > 0） & 记为 \texttt{partial\_\allowbreak{}success}，不是完全成功 \arraybackslash \\
+部分成功（成功 > 0 且失败 > 0）\allowbreak{} & 记为 \texttt{partial\_\allowbreak{}success}，不是完全成功 \arraybackslash \\
 \hline
-下游（索引）未完成 & 采集可成功，但下游不得对外声明可用，须等索引完成信号 \arraybackslash \\
+下游（索引）\allowbreak{}未完成 & 采集可成功，但下游不得对外声明可用，须等索引完成信号 \arraybackslash \\
 \hline
 消息中间件不可用 & 任务 fail-\allowbreak{}fast 失败，不静默丢任务 \arraybackslash \\
 \hline
 快照写入 OBS 失败 & 分片标记失败并可重试，不标记成功 \arraybackslash \\
 \hline
-下游 ETL/索引失败 & 不改写采集任务状态；由下游状态单独表达 \arraybackslash \\
+下游 ETL/\allowbreak{}索引失败 & 不改写采集任务状态；由下游状态单独表达 \arraybackslash \\
 \hline
 \end{longtable}
 
@@ -1247,19 +1286,19 @@ ORCID 冲突（两条不同 ORCID 但特征高分） & 不自动合并，进人�
 \item \textbf{依赖约束}：只依赖 \texttt{data-\allowbreak{}plane/\allowbreak{}commons} 与 \texttt{contracts}；不通过 HTTP 互调数据面模块（架构 §3.4），以 OBS 快照 + 任务表为缓冲。
 \end{itemize}
 
-\subsubsection*{2.5 待确认项}
+\subsubsection*{2.5 补充约定}
 
-\textbf{本期已定}（第一次评审）：停止适用（\textbf{可停止 = 未进入终态}；失败终态可重开、不算停止）；重试上限 \textbf{3 次（可配置）}；部分成功 = 成功 > 0 且失败 > 0，记为 \texttt{partial\_\allowbreak{}success}；采集成功 $\neq$ 下游可用，下游等\textbf{索引完成信号}；调度频率按源定（高频 1 天 / 低频 7 天）；任务超时默认 \textbf{30 分钟}；补偿 = 下次调度前 \textbf{1 小时}；进度上报一期实现、粗粒度、\textbf{30 秒或 10\% 变化}上报。
+\textbf{本期已定}（现行规则）：停止适用（\textbf{可停止 = 未进入终态}；失败终态可重开、不算停止）；重试上限 \textbf{3 次（可配置）}；部分成功 = 成功 > 0 且失败 > 0，记为 \texttt{partial\_\allowbreak{}success}；采集成功 $\neq$ 下游可用，下游等\textbf{索引完成信号}；调度频率按源定（高频 1 天 / 低频 7 天）；任务超时默认 \textbf{30 分钟}；补偿 = 下次调度前 \textbf{1 小时}；进度上报一期实现、粗粒度、\textbf{30 秒或 10\% 变化}上报。
 
-\textbf{残留待确认}：
+\textbf{补充约定}：
 
 \begin{table}[H]
 \centering
-\begin{tabularx}{\linewidth}{|>{\hsize=0.472902\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=2.009652\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.517446\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.474090\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=2.006088\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.519822\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
-\textbf{项} & \textbf{待确认内容} & \textbf{责任人} \arraybackslash \\
+\textbf{项} & \textbf{补充内容} & \textbf{责任人} \arraybackslash \\
 \hline
-高频/低频源划分 & 哪些数据源归高频（1 天）、哪些归低频（7 天） & 数据/采集负责人 \arraybackslash \\
+高频/\allowbreak{}低频源划分 & 哪些数据源归高频（1 天）\allowbreak{}、哪些归低频（7 天）\allowbreak{} & 数据/\allowbreak{}采集负责人 \arraybackslash \\
 \hline
 可配置项存放 & 重试上限、超时、调度频率的配置入口与调优流程 & 采集负责人 \arraybackslash \\
 \hline
@@ -1288,19 +1327,19 @@ ORCID 冲突（两条不同 ORCID 但特征高分） & 不自动合并，进人�
 \endlastfoot
 \centering AC-\allowbreak{}1 & 状态迁移均有场景覆盖，非法迁移被拒绝；终态不可改停止 & 单元测试 & 用例全通过 \arraybackslash \\
 \hline
-\centering AC-\allowbreak{}2 & 同分片重复执行/重复交付不产生重复成果 & 单元测试 & 幂等通过 \arraybackslash \\
+\centering AC-\allowbreak{}2 & 同分片重复执行/\allowbreak{}重复交付不产生重复成果 & 单元测试 & 幂等通过 \arraybackslash \\
 \hline
-\centering AC-\allowbreak{}3 & 退避按指数+抖动执行，达上限（3 次，可配置）进入失败终态 & 单元测试 & 用例全通过 \arraybackslash \\
+\centering AC-\allowbreak{}3 & 退避按指数+抖动执行，达上限（3 次，可配置）\allowbreak{}进入失败终态 & 单元测试 & 用例全通过 \arraybackslash \\
 \hline
 \centering AC-\allowbreak{}4 & 同域多任务共享限流，间隔不低于 2 秒、并发不超过 2 & 单元测试 + 集成测试 & 上限不被突破 \arraybackslash \\
 \hline
 \centering AC-\allowbreak{}5 & 中断后可断点续传，游标可定位原始输入 & 单元测试 & 用例全通过 \arraybackslash \\
 \hline
-\centering AC-\allowbreak{}6 & 停止操作留痕（时点、已处理去向、未处理分片）；失败可重开并留痕 & 单元测试 & 记录完整 \arraybackslash \\
+\centering AC-\allowbreak{}6 & 停止操作留痕（时点、已处理去向、未处理分片）\allowbreak{}；失败可重开并留痕 & 单元测试 & 记录完整 \arraybackslash \\
 \hline
 \centering AC-\allowbreak{}7 & 成功 > 0 且失败 > 0 记为 \texttt{partial\_\allowbreak{}success}；下游须等索引完成信号 & 单元测试 & 用例全通过 \arraybackslash \\
 \hline
-\centering AC-\allowbreak{}8 & 进度粗粒度上报（已处理/总数/状态），30 秒或 10\% 变化触发 & 单元测试 & 触发条件正确 \arraybackslash \\
+\centering AC-\allowbreak{}8 & 进度粗粒度上报（已处理/\allowbreak{}总数/\allowbreak{}状态）\allowbreak{}，30 秒或 10\% 变化触发 & 单元测试 & 触发条件正确 \arraybackslash \\
 \hline
 \centering AC-\allowbreak{}9 & 重试上限、超时、调度频率取自配置，不硬编码 & 单元测试 & 改配置即生效 \arraybackslash \\
 \hline
@@ -1329,9 +1368,9 @@ ORCID 冲突（两条不同 ORCID 但特征高分） & 不自动合并，进人�
 \hline
 \centering 精确性 & 状态表见 §2.2 A，幂等键见 §2.2 B，退避与上限见 §2.2 D，部分成功见 §2.2 E，调度见 §2.2 G，边界见 §2.3 \arraybackslash \\
 \hline
-\centering 预判依赖 & 实现前必须先读：本 SPEC、架构 §7.3/§8.2/§6.2、SPEC-\allowbreak{}COLL-\allowbreak{}001、SRS 表 4-\allowbreak{}2、相关 \texttt{contracts/\allowbreak{}}（建立后） \arraybackslash \\
+\centering 预判依赖 & 实现前必须先读：\allowbreak{}本 SPEC、架构 §7.3/\allowbreak{}§8.2/\allowbreak{}§6.2、SPEC-\allowbreak{}COLL-\allowbreak{}001、SRS 表 4-\allowbreak{}2、相关 \texttt{contracts/\allowbreak{}\allowbreak{}}（建立后）\allowbreak{} \arraybackslash \\
 \hline
-\centering 人工检查点 & 停止适用、重试上限、部分成功、调度频率与超时已由第一次评审确认（见 §2.2、§2.5；结论为已生效）；高频/低频源划分与配置入口按 §2.5 残留项落地 \arraybackslash \\
+\centering 人工检查点 & 停止适用、重试上限、部分成功、调度频率与超时已由现行规则确认（见 §2.2、§2.5；结论为已生效）\allowbreak{}；高频/\allowbreak{}低频源划分与配置入口按 §2.5 残留项落地 \arraybackslash \\
 \hline
 \centering 强类型 & Python type hints + 枚举定义状态与迁移；拒绝非法迁移用显式异常而非静默忽略 \arraybackslash \\
 \hline
@@ -1345,27 +1384,11 @@ ORCID 冲突（两条不同 ORCID 但特征高分） & 不自动合并，进人�
 
 \begin{table}[H]
 \centering
-\begin{tabularx}{\linewidth}{|>{\hsize=0.583291\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.842532\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.682741\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.891436\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.583291\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.842532\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.674371\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.899806\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
 \centering \textbf{版本} & \centering \textbf{日期} & \textbf{修改人} & \textbf{说明} \arraybackslash \\
 \hline
-\centering v0.1 & \centering 2026-\allowbreak{}10-\allowbreak{}13 & AI 起草，按第一次评审修订 & 初稿依据架构 §7.3/§8.2 与 SRS 表 4-\allowbreak{}2 建立六态状态机与重试规则；按评审裁定「可停止 = 未进入终态」、重试上限 3 次、部分成功语义、下游索引完成信号、调度频率与超时、粗粒度进度上报；终审通过 \arraybackslash \\
-\hline
-\end{tabularx}
-\end{table}
-
-\par\vspace{0.2em}\noindent\rule{\linewidth}{0.4pt}\par\vspace{0.2em}
-
-\subsection*{6. 评审记录}
-\addcontentsline{toc}{subsection}{SPEC-COLL-002 \textperiodcentered{} 6. 评审记录}
-
-\begin{table}[H]
-\centering
-\begin{tabularx}{\linewidth}{|>{\hsize=0.842532\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.583291\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.990886\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.583291\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
-\hline
-\centering \textbf{日期} & \centering \textbf{评审人} & \textbf{主要意见} & \centering \textbf{结论} \arraybackslash \\
-\hline
-\centering 2026-\allowbreak{}10-\allowbreak{}13 & \centering 吴昌骏 & 停止适用范围：可停止 = 未进入终态；待执行/重试中可停，成功终态不可改停止，失败终态可重开（不算停止）。重试上限 3 次（可配置）；部分成功 = 成功>0 且失败>0 记为 partial\_\allowbreak{}success；采集成功 $\neq$ 下游可用，下游等索引完成信号。调度频率按源定（高频 1 天/低频 7 天），超时默认 30 分钟，补偿 = 下次调度前 1 小时。进度上报一期实现、粗粒度（已处理/总数/状态）、30 秒或 10\% 变化上报，不做实时流 & \centering 通过 \arraybackslash \\
+\centering v0.1 & \centering 2026-\allowbreak{}10-\allowbreak{}13 & AI 起草，按现行规则修订 & 初稿依据架构 §7.3/\allowbreak{}§8.2 与 SRS 表 4-\allowbreak{}2 建立六态状态机与重试规则；并确定「可停止 = 未进入终态」、重试上限 3 次、部分成功语义、下游索引完成信号、调度频率与超时、粗粒度进度上报； \arraybackslash \\
 \hline
 \end{tabularx}
 \end{table}
@@ -1377,17 +1400,26 @@ ORCID 冲突（两条不同 ORCID 但特征高分） & 不自动合并，进人�
 
 \begin{quote}
 \small\sloppy
-\textbf{版本} v0.1　|　\textbf{日期} 2026-10-13　|　\textbf{负责人} 林绍宁　|　\textbf{评审状态} 已通过\par
+\textbf{版本} v0.1　|　\textbf{日期} 2026-10-13　|　\textbf{负责人} 林绍宁　|　\textbf{状态} 生效\par
 \textbf{上游依据}：任务书「三\textperiodcentered{}（一）规范驱动开发」「二\textperiodcentered{}（二）需求建模」；架构设计 §6.3/§6.4/§7.2；同类平台分析报告 §4.1；数据源调研记录表 §6\par
-\textbf{下游文档}：specs/README.md 规范清单；SPEC-SRCH-001（索引映射与分词，待建立）、\texttt{contracts/\allowbreak{}openapi/\allowbreak{}search.openapi.yaml}（待建立）\par
+\textbf{下游文档}：specs/README.md 规范清单；SPEC-SRCH-001（索引映射与分词）、\texttt{contracts/\allowbreak{}openapi/\allowbreak{}search.openapi.yaml}（待建立）\par
 \end{quote}
 
-\begin{table}[H]
-\centering
-\begin{tabularx}{\linewidth}{|>{\hsize=0.875668\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.124332\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-4\tabcolsep-3\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.139874\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.860126\tablecontentwidth}|}
 \hline
 \centering \textbf{项} & \textbf{内容} \arraybackslash \\
 \hline
+\endfirsthead
+\multicolumn{2}{r}{\small（续表）}\\
+\hline
+\centering \textbf{项} & \textbf{内容} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
 \centering 规范编号 & SPEC-\allowbreak{}SRCH-\allowbreak{}002 \arraybackslash \\
 \hline
 \centering 版本 & v0.1 \arraybackslash \\
@@ -1398,14 +1430,13 @@ ORCID 冲突（两条不同 ORCID 但特征高分） & 不自动合并，进人�
 \hline
 \centering 创建日期 & 2026-\allowbreak{}10-\allowbreak{}13 \arraybackslash \\
 \hline
-\centering 上游依据 & 任务书三\textperiodcentered{}（一）；架构设计 §6.3/§7.2 \arraybackslash \\
+\centering 上游依据 & 任务书三\textperiodcentered{}（一）\allowbreak{}；架构设计 §6.3/\allowbreak{}§7.2 \arraybackslash \\
 \hline
-\centering 对应代码 & \texttt{services/\allowbreak{}search-\allowbreak{}service/\allowbreak{}**}（规划） \arraybackslash \\
+\centering 对应代码 & \texttt{services/\allowbreak{}\allowbreak{}search-\allowbreak{}service/\allowbreak{}\allowbreak{}**}（规划）\allowbreak{} \arraybackslash \\
 \hline
-\centering 对应测试 & \texttt{tests/\allowbreak{}unit/\allowbreak{}search/\allowbreak{}test\_\allowbreak{}rank.py}（规划） \arraybackslash \\
+\centering 对应测试 & \texttt{tests/\allowbreak{}\allowbreak{}unit/\allowbreak{}\allowbreak{}search/\allowbreak{}\allowbreak{}test\_\allowbreak{}rank.py}（规划）\allowbreak{} \arraybackslash \\
 \hline
-\end{tabularx}
-\end{table}
+\end{longtable}
 
 \par\vspace{0.2em}\noindent\rule{\linewidth}{0.4pt}\par\vspace{0.2em}
 
@@ -1420,7 +1451,7 @@ ORCID 冲突（两条不同 ORCID 但特征高分） & 不自动合并，进人�
 
 \begin{itemize}
 \item \textbf{包含}：三种排序模式（相关性/引用量/发表时间）的打分规则、分面聚合与筛选、分页与深分页、搜索联想。
-\item \textbf{不包含}：ES 索引字段映射与中文分词策略（SPEC-SRCH-001，待建立）；接口契约定义（\texttt{contracts/\allowbreak{}openapi/\allowbreak{}search.openapi.yaml}，待建立）；检索行为日志采集与个性化推荐（SPEC-STAT-*，待建立）。
+\item \textbf{不包含}：ES 索引字段映射与中文分词策略（SPEC-SRCH-001）；接口契约定义（\texttt{contracts/\allowbreak{}openapi/\allowbreak{}search.openapi.yaml}）；检索行为日志采集与个性化推荐（SPEC-STAT-*）。
 \end{itemize}
 
 \subsubsection*{1.3 输入 / 输出}
@@ -1431,7 +1462,7 @@ ORCID 冲突（两条不同 ORCID 但特征高分） & 不自动合并，进人�
 \hline
 \centering \textbf{项} & \textbf{内容} & \textbf{形式} \arraybackslash \\
 \hline
-\centering 输入 & 查询（关键词、过滤条件、排序模式、分页）+ ES 索引别名 \texttt{asp\_\allowbreak{}outputs} & HTTP 请求参数 / ES Query \arraybackslash \\
+\centering 输入 & 查询（关键词、过滤条件、排序模式、分页）\allowbreak{}+ ES 索引别名 \texttt{asp\_\allowbreak{}outputs} & HTTP 请求参数 /\allowbreak{} ES Query \arraybackslash \\
 \hline
 \centering 输出 & 命中列表 + 分面计数 + 总命中数 + 分页游标 & 统一响应体 \texttt{\{code,\allowbreak{}message,\allowbreak{}data,\allowbreak{}traceId\}} \arraybackslash \\
 \hline
@@ -1461,7 +1492,7 @@ ORCID 冲突（两条不同 ORCID 但特征高分） & 不自动合并，进人�
 
 \textbf{B. 相关性打分（function\_\allowbreak{}score）}
 
-通过 ES \texttt{function\_\allowbreak{}score} 组合三项信号（架构 §6.3），第一次评审确认初值：
+通过 ES \texttt{function\_\allowbreak{}score} 组合三项信号（架构 §6.3），现行规则确认初值：
 
 \begin{lstlisting}
 final = 0.6 * norm(_score)
@@ -1492,28 +1523,36 @@ final = 0.6 * norm(_score)
 
 \subsubsection*{2.3 边界条件与异常}
 
-\begin{table}[H]
-\centering
-\begin{tabularx}{\linewidth}{|>{\hsize=0.530199\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.469801\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-4\tabcolsep-3\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.265099\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.734901\tablecontentwidth}|}
 \hline
 \textbf{场景} & \textbf{期望行为} \arraybackslash \\
 \hline
-空查询（无关键词、无过滤） & 返回 400（\texttt{code=\allowbreak{}40001}），提示需至少一个检索条件 \arraybackslash \\
+\endfirsthead
+\multicolumn{2}{r}{\small（续表）}\\
 \hline
-非法排序字段/方向 & 回退默认排序（\texttt{relevance}）并记录，不报 500 \arraybackslash \\
+\textbf{场景} & \textbf{期望行为} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+空查询（无关键词、无过滤）\allowbreak{} & 返回 400（\texttt{code=\allowbreak{}40001}）\allowbreak{}，提示需至少一个检索条件 \arraybackslash \\
+\hline
+非法排序字段/\allowbreak{}方向 & 回退默认排序（\texttt{relevance}）\allowbreak{}并记录，不报 500 \arraybackslash \\
 \hline
 未传排序参数 & 默认 \texttt{relevance} \arraybackslash \\
 \hline
-\texttt{size} 超过上限 & 截断为上限（100）并记录 \arraybackslash \\
+\texttt{size} 超过上限 & 截断为上限（100）\allowbreak{}并记录 \arraybackslash \\
 \hline
 分面无命中 & 分面计数返回 0，不报错 \arraybackslash \\
 \hline
-ES 不可用 & 返回 503（\texttt{code} 服务端错误），\textbf{不返回空结果冒充成功} \arraybackslash \\
+ES 不可用 & 返回 503（\texttt{code} 服务端错误）\allowbreak{}，\textbf{不返回空结果冒充成功} \arraybackslash \\
 \hline
 结果集为空 & 返回空列表 + \texttt{total=\allowbreak{}0} \arraybackslash \\
 \hline
-\end{tabularx}
-\end{table}
+\end{longtable}
 
 \subsubsection*{2.4 约束}
 
@@ -1526,7 +1565,7 @@ ES 不可用 & 返回 503（\texttt{code} 服务端错误），\textbf{不返回
 
 \subsubsection*{2.5 配置与调优（一期）}
 
-\textbf{配置入口}：一期使用\textbf{应用配置文件}（如 \texttt{application.yml} 或等价配置）+ \textbf{启动加载} + \textbf{\texttt{version} 字段}；\textbf{不做后台配置界面}，但配置项按键值结构组织、按「可迁移到管理后台」设计，后续接入后台时无需改动打分逻辑。
+\textbf{配置入口}：一期使用\textbf{应用配置文件}（如 \texttt{application.yml} 或等价配置）+ \textbf{启动加载} + \textbf{\texttt{version} 字段}；\textbf{不做后台配置界面}，但配置项按键值结构组织、按「可迁移到管理后台」设计，接入后台时无需改动打分逻辑。
 
 \textbf{调优流程（五步）}：\texttt{提理由 $\rightarrow$ 改配置 $\rightarrow$ 跑评测 $\rightarrow$ 记日志 $\rightarrow$ 重启}。每次调整须说明理由、改配置（含 \texttt{version} 递增）、跑排序评测、把结果记入日志，再重启生效。
 
@@ -1538,52 +1577,60 @@ ES 不可用 & 返回 503（\texttt{code} 服务端错误），\textbf{不返回
 \hline
 \textbf{防线} & \textbf{内容} \arraybackslash \\
 \hline
-静态检查 & 引入静态检查（禁止魔法数/常量散落），拦截硬编码权重 \arraybackslash \\
+静态检查 & 引入静态检查（禁止魔法数/\allowbreak{}常量散落）\allowbreak{}，拦截硬编码权重 \arraybackslash \\
 \hline
 配置生效测试 & 自动化测试验证「改配置 $\rightarrow$ 排序结果按预期变化」 \arraybackslash \\
 \hline
-审查勾选项 & PR 审查清单增加「权重/$\tau$ 来自配置」勾选项 \arraybackslash \\
+审查勾选项 & PR 审查清单增加「权重/\allowbreak{}$\tau$ 来自配置」勾选项 \arraybackslash \\
 \hline
 \end{tabularx}
 \end{table}
 
 \textbf{验收标准}：\textbf{改配置不改代码，排序结果按预期变化。}
 
-\subsubsection*{2.6 待确认项}
+\subsubsection*{2.6 补充约定}
 
-本期无阻塞待确认项。配置入口、五步调优流程与三道防线已由第二次评审（终审）确认；后续如引入后台配置，按 §2.5「可迁移设计」扩展，届时另行评审。
+本节无补充约定。配置入口、五步调优流程与三道防线按现行规则执行；引入后台配置时，按 §2.5 的可迁移设计扩展。
 
 \par\vspace{0.2em}\noindent\rule{\linewidth}{0.4pt}\par\vspace{0.2em}
 
 \subsection*{3. 做到什么程度（验收标准）}
 \addcontentsline{toc}{subsection}{SPEC-SRCH-002 \textperiodcentered{} 3. 做到什么程度（验收标准）}
 
-\begin{table}[H]
-\centering
-\begin{tabularx}{\linewidth}{|>{\hsize=0.583291\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.960649\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.758407\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.697653\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-8\tabcolsep-5\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.145823\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.490162\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.189602\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.174413\tablecontentwidth}|}
 \hline
 \centering \textbf{编号} & \textbf{验收项} & \textbf{度量方式} & \textbf{阈值} \arraybackslash \\
 \hline
-\centering AC-\allowbreak{}1 & 三种排序模式均可用且结果稳定（同分不跨页重复/漏项） & 单元测试 + 集成测试 & 用例全通过 \arraybackslash \\
+\endfirsthead
+\multicolumn{4}{r}{\small（续表）}\\
+\hline
+\centering \textbf{编号} & \textbf{验收项} & \textbf{度量方式} & \textbf{阈值} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+\centering AC-\allowbreak{}1 & 三种排序模式均可用且结果稳定（同分不跨页重复/\allowbreak{}漏项）\allowbreak{} & 单元测试 + 集成测试 & 用例全通过 \arraybackslash \\
 \hline
 \centering AC-\allowbreak{}2 & 分面计数与筛选后结果集一致 & 集成测试 & 100\% 一致 \arraybackslash \\
 \hline
-\centering AC-\allowbreak{}3 & 检索 P95 / 分面耗时达标（100 万条数据） & 性能测试（k6） & P95 < 500 ms / 分面 < 800 ms \arraybackslash \\
+\centering AC-\allowbreak{}3 & 检索 P95 /\allowbreak{} 分面耗时达标（100 万条数据）\allowbreak{} & 性能测试（k6）\allowbreak{} & P95 < 500 ms /\allowbreak{} 分面 < 800 ms \arraybackslash \\
 \hline
 \centering AC-\allowbreak{}4 & \texttt{size} 越上限被截断、非法排序回退默认 & 单元测试 & 用例全通过 \arraybackslash \\
 \hline
-\centering AC-\allowbreak{}5 & 排序打分核心逻辑行覆盖率 & pytest / JUnit + 覆盖率工具 & $\geq$ 80\% \arraybackslash \\
+\centering AC-\allowbreak{}5 & 排序打分核心逻辑行覆盖率 & pytest /\allowbreak{} JUnit + 覆盖率工具 & $\geq$ 80\% \arraybackslash \\
 \hline
-\centering AC-\allowbreak{}6 & 无排序参数默认 \texttt{relevance}；空查询返回 400（\texttt{code=\allowbreak{}40001}）；suggest 默认 10、超 20 截断 & 单元测试 & 用例全通过 \arraybackslash \\
+\centering AC-\allowbreak{}6 & 无排序参数默认 \texttt{relevance}；空查询返回 400（\texttt{code=\allowbreak{}40001}）\allowbreak{}；suggest 默认 10、超 20 截断 & 单元测试 & 用例全通过 \arraybackslash \\
 \hline
-\centering AC-\allowbreak{}7 & 权重与 $\tau$ 来自应用配置文件（含 \texttt{version}），改配置不改代码即改变排序结果 & 配置生效测试 & 排序结果按预期变化 \arraybackslash \\
+\centering AC-\allowbreak{}7 & 权重与 $\tau$ 来自应用配置文件（含 \texttt{version}）\allowbreak{}，改配置不改代码即改变排序结果 & 配置生效测试 & 排序结果按预期变化 \arraybackslash \\
 \hline
-\centering AC-\allowbreak{}8 & 不硬编码由三道防线（静态检查 + 配置生效测试 + 审查勾选项）共同保障 & 静态检查 + PR 审查 & 三道防线全部通过 \arraybackslash \\
+\centering AC-\allowbreak{}8 & 不硬编码由三道防线（静态检查 + 配置生效测试 + 审查勾选项）\allowbreak{}共同保障 & 静态检查 + PR 审查 & 三道防线全部通过 \arraybackslash \\
 \hline
 \centering AC-\allowbreak{}9 & 调优按「提理由$\rightarrow$改配置$\rightarrow$跑评测$\rightarrow$记日志$\rightarrow$重启」五步并留痕 & 审查勾选项 + 日志 & 每步均有记录 \arraybackslash \\
 \hline
-\end{tabularx}
-\end{table}
+\end{longtable}
 
 \subsubsection*{测试要求}
 
@@ -1606,11 +1653,11 @@ ES 不可用 & 返回 503（\texttt{code} 服务端错误），\textbf{不返回
 \hline
 \centering 精确性 & 输入输出见 §1.3，排序公式见 §2.2 B，分面字段见 §2.2 C，边界见 §2.3 \arraybackslash \\
 \hline
-\centering 预判依赖 & 实现前必须先读：本 SPEC、架构 §6.3/§6.4/§7、SPEC-\allowbreak{}SRCH-\allowbreak{}001（待建立）、\texttt{contracts/\allowbreak{}openapi/\allowbreak{}search.openapi.yaml}（待建立）、同类平台分析报告 §4.1 \arraybackslash \\
+\centering 预判依赖 & 实现前必须先读：\allowbreak{}本 SPEC、架构 §6.3/\allowbreak{}§6.4/\allowbreak{}§7、SPEC-\allowbreak{}SRCH-\allowbreak{}001（待建立）\allowbreak{}、\texttt{contracts/\allowbreak{}\allowbreak{}openapi/\allowbreak{}\allowbreak{}search.openapi.yaml}（待建立）\allowbreak{}、同类平台分析报告 §4.1 \arraybackslash \\
 \hline
-\centering 人工检查点 & 配置入口、五步调优流程与三道防线已由终审确认（见 §2.5）；调优变更按五步留痕；权重/$\tau$ 一律来自配置、不写死 \arraybackslash \\
+\centering 人工检查点 & 配置入口、五步调优流程与三道防线已由终审确认（见 §2.5）\allowbreak{}；调优变更按五步留痕；权重/\allowbreak{}$\tau$ 一律来自配置、不写死 \arraybackslash \\
 \hline
-\centering 强类型 & Java 侧排序参数用枚举、请求/响应 DTO 与 OpenAPI 一致；不允许字符串魔法值散落 \arraybackslash \\
+\centering 强类型 & Java 侧排序参数用枚举、请求/\allowbreak{}响应 DTO 与 OpenAPI 一致；不允许字符串魔法值散落 \arraybackslash \\
 \hline
 \end{tabularx}
 \end{table}
@@ -1622,29 +1669,11 @@ ES 不可用 & 返回 503（\texttt{code} 服务端错误），\textbf{不返回
 
 \begin{table}[H]
 \centering
-\begin{tabularx}{\linewidth}{|>{\hsize=0.583291\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.842532\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.705362\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.868815\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.583291\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.842532\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.670691\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.903486\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
 \centering \textbf{版本} & \centering \textbf{日期} & \textbf{修改人} & \textbf{说明} \arraybackslash \\
 \hline
-\centering v0.1 & \centering 2026-\allowbreak{}10-\allowbreak{}13 & AI 起草，按第一、二次评审修订 & 初稿依据架构 §6.3/§7.2 与同类平台分析建立排序与分面规则；评审确认权重/$\tau$、默认排序、空查询 400、suggest 上限，及「配置文件 + 启动加载 + version」配置入口、五步调优流程与三道防线；终审通过 \arraybackslash \\
-\hline
-\end{tabularx}
-\end{table}
-
-\par\vspace{0.2em}\noindent\rule{\linewidth}{0.4pt}\par\vspace{0.2em}
-
-\subsection*{6. 评审记录}
-\addcontentsline{toc}{subsection}{SPEC-SRCH-002 \textperiodcentered{} 6. 评审记录}
-
-\begin{table}[H]
-\centering
-\begin{tabularx}{\linewidth}{|>{\hsize=0.842532\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.583291\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.990886\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.583291\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
-\hline
-\centering \textbf{日期} & \centering \textbf{评审人} & \textbf{主要意见} & \centering \textbf{结论} \arraybackslash \\
-\hline
-\centering 2026-\allowbreak{}10-\allowbreak{}13 & \centering 吴昌骏 & \texttt{w1=\allowbreak{}0.6}、\texttt{w2=\allowbreak{}0.3}、\texttt{w3=\allowbreak{}0.1}，\texttt{$\tau$=\allowbreak{}180 天}，标注「草案」、不硬编码、后期可人为修改；无排序参数默认 \texttt{relevance}；空查询返回 400（\texttt{code=\allowbreak{}40001}）；suggest 默认 10、硬上限 20、独立轻量实现 & \centering 修改后通过 \arraybackslash \\
-\hline
-\centering 2026-\allowbreak{}10-\allowbreak{}13 & \centering 吴昌骏 & 配置入口一期用「应用配置文件 + 启动加载 + \texttt{version} 字段」，不做后台但按可迁移设计；调优走「提理由$\rightarrow$改配置$\rightarrow$跑评测$\rightarrow$记日志$\rightarrow$重启」五步；不硬编码靠「静态检查 + 配置生效测试 + 审查勾选项」三道防线；验收标准为「改配置不改代码，排序结果按预期变化」 & \centering 通过 \arraybackslash \\
+\centering v0.1 & \centering 2026-\allowbreak{}10-\allowbreak{}13 & AI 起草，按现行规则修订 & 初稿依据架构 §6.3/\allowbreak{}§7.2 与同类平台分析建立排序与分面规则；确认权重/\allowbreak{}$\tau$、默认排序、空查询 400、suggest 上限，及「配置文件 + 启动加载 + version」配置入口、五步调优流程与三道防线； \arraybackslash \\
 \hline
 \end{tabularx}
 \end{table}
@@ -1656,18 +1685,27 @@ ES 不可用 & 返回 503（\texttt{code} 服务端错误），\textbf{不返回
 
 \begin{quote}
 \small\sloppy
-\textbf{版本} v0.1　|　\textbf{日期} 2026-10-13　|　\textbf{负责人} 林绍宁　|　\textbf{评审状态} 已通过\par
+\textbf{版本} v0.1　|　\textbf{日期} 2026-10-13　|　\textbf{负责人} 林绍宁　|　\textbf{状态} 生效\par
 \textbf{上游依据}：任务书 一\textperiodcentered{}（一）2、二\textperiodcentered{}（二）2；架构设计 §3.4/§6.1/§6.2/§7.2/§7.4；SRS SRS-PORT-002～005、007、UC-03/UC-04、表 4-1、图 4-1、TBD-03/04；同类平台分析报告 §4.3\par
-\textbf{下游文档}：specs/README.md 规范清单；SPEC-SEC-001（认证鉴权，待编写）；\texttt{contracts/\allowbreak{}openapi/\allowbreak{}scholar.openapi.yaml}、\texttt{contracts/\allowbreak{}events/\allowbreak{}claim.asyncapi.yaml}（待建立）\par
-\textbf{本稿范围说明}：本版\textbf{先写状态机与审核流程}；门户展示内容与成果维护/纠错规则待后续追加。\par
+\textbf{下游文档}：specs/README.md 规范清单；SPEC-SEC-001（认证鉴权，见 specs/ 索引）；\texttt{contracts/\allowbreak{}openapi/\allowbreak{}scholar.openapi.yaml}、\texttt{contracts/\allowbreak{}events/\allowbreak{}claim.asyncapi.yaml}（待建立）\par
+\textbf{本稿范围说明}：本版\textbf{先写状态机与审核流程}；门户展示内容与成果维护/纠错规则本期范围外。\par
 \end{quote}
 
-\begin{table}[H]
-\centering
-\begin{tabularx}{\linewidth}{|>{\hsize=0.279747\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.720253\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-4\tabcolsep-3\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.139874\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.860126\tablecontentwidth}|}
 \hline
 \centering \textbf{项} & \textbf{内容} \arraybackslash \\
 \hline
+\endfirsthead
+\multicolumn{2}{r}{\small（续表）}\\
+\hline
+\centering \textbf{项} & \textbf{内容} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
 \centering 规范编号 & SPEC-\allowbreak{}PORT-\allowbreak{}001 \arraybackslash \\
 \hline
 \centering 版本 & v0.1 \arraybackslash \\
@@ -1678,14 +1716,13 @@ ES 不可用 & 返回 503（\texttt{code} 服务端错误），\textbf{不返回
 \hline
 \centering 创建日期 & 2026-\allowbreak{}10-\allowbreak{}13 \arraybackslash \\
 \hline
-\centering 上游依据 & 任务书 一\textperiodcentered{}（一）2、二\textperiodcentered{}（二）2；架构 §3.4/§6.1/§7；SRS SRS-\allowbreak{}PORT-\allowbreak{}002～005、007 \arraybackslash \\
+\centering 上游依据 & 任务书 一\textperiodcentered{}（一）\allowbreak{}2、二\textperiodcentered{}（二）\allowbreak{}2；架构 §3.4/\allowbreak{}§6.1/\allowbreak{}§7；SRS SRS-\allowbreak{}PORT-\allowbreak{}002～005、007 \arraybackslash \\
 \hline
-\centering 对应代码 & \texttt{services/\allowbreak{}scholar-\allowbreak{}service/\allowbreak{}**}（规划） \arraybackslash \\
+\centering 对应代码 & \texttt{services/\allowbreak{}\allowbreak{}scholar-\allowbreak{}service/\allowbreak{}\allowbreak{}**}（规划）\allowbreak{} \arraybackslash \\
 \hline
-\centering 对应测试 & \texttt{tests/\allowbreak{}unit/\allowbreak{}scholar/\allowbreak{}test\_\allowbreak{}claim.py}（规划） \arraybackslash \\
+\centering 对应测试 & \texttt{tests/\allowbreak{}\allowbreak{}unit/\allowbreak{}\allowbreak{}scholar/\allowbreak{}\allowbreak{}test\_\allowbreak{}claim.py}（规划）\allowbreak{} \arraybackslash \\
 \hline
-\end{tabularx}
-\end{table}
+\end{longtable}
 
 \par\vspace{0.2em}\noindent\rule{\linewidth}{0.4pt}\par\vspace{0.2em}
 
@@ -1700,20 +1737,20 @@ ES 不可用 & 返回 503（\texttt{code} 服务端错误），\textbf{不返回
 
 \begin{itemize}
 \item \textbf{包含（本次）}：认领申请状态机（未提交 $\rightarrow$ 已提交 $\rightarrow$ 验证中 $\rightarrow$ 待审核 $\rightarrow$ 已通过 / 已驳回）；提交与前置校验；审核通过/驳回及依据留痕；资格授予时机；驳回理由与重新提交入口；重复/竞争申请的处置原则；申请与审核事件。
-\item \textbf{不包含（后续追加）}：门户展示内容与成果维护/纠错（SRS-PORT-001、006）；认证与 JWT 实现（SPEC-SEC-001，待编写）；身份材料的具体格式与存储（TBD-03）；防冒领校验的具体算法与阈值（TBD-03）；消歧工作台（SPEC-ADMIN-001，待编写）。
+\item \textbf{不包含（本期范围外）}：门户展示内容与成果维护/纠错（SRS-PORT-001、006）；认证与 JWT 实现（SPEC-SEC-001，见 specs/ 索引）；身份材料的具体格式与存储（TBD-03）；防冒领校验的具体算法与阈值（TBD-03）；消歧工作台（SPEC-ADMIN-001，见 specs/ 索引）。
 \end{itemize}
 
 \subsubsection*{1.3 输入 / 输出}
 
 \begin{table}[H]
 \centering
-\begin{tabularx}{\linewidth}{|>{\hsize=0.428359\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.567142\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.004499\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.428359\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.621002\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.950639\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
 \centering \textbf{项} & \textbf{内容} & \textbf{形式} \arraybackslash \\
 \hline
-\centering 输入 & 已认证用户提交的认领申请（目标学者门户标识 + 身份依据材料引用）；管理员审核决定 & HTTP 请求（含 \texttt{Idempotency-\allowbreak{}Key}）+ 材料引用 \arraybackslash \\
+\centering 输入 & 已认证用户提交的认领申请（目标学者门户标识 + 身份依据材料引用）\allowbreak{}；管理员审核决定 & HTTP 请求（含 \texttt{Idempotency-\allowbreak{}Key}）\allowbreak{}+ 材料引用 \arraybackslash \\
 \hline
-\centering 输出 & 申请标识与当前状态；审核决定与依据；通过后授予的门户管理资格；申请/审核事件 & 统一响应 + 事件 + 审计记录 \arraybackslash \\
+\centering 输出 & 申请标识与当前状态；审核决定与依据；通过后授予的门户管理资格；申请/\allowbreak{}审核事件 & 统一响应 + 事件 + 审计记录 \arraybackslash \\
 \hline
 \end{tabularx}
 \end{table}
@@ -1737,15 +1774,24 @@ ES 不可用 & 返回 503（\texttt{code} 服务端错误），\textbf{不返回
 
 \textbf{A. 认领状态机}（状态名是业务语义，不直接等同 API 枚举；依据 SRS 表 4-1）
 
-\begin{table}[H]
-\centering
-\begin{tabularx}{\linewidth}{|>{\hsize=0.842532\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.926239\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.842532\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.388698\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-8\tabcolsep-5\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.210633\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.232343\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.210633\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.346392\tablecontentwidth}|}
 \hline
 \textbf{当前状态} & \textbf{触发条件} & \textbf{目标状态} & \textbf{约束} \arraybackslash \\
 \hline
+\endfirsthead
+\multicolumn{4}{r}{\small（续表）}\\
+\hline
+\textbf{当前状态} & \textbf{触发条件} & \textbf{目标状态} & \textbf{约束} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
 未提交 & 提交且基本校验通过 & 已提交 & 保存申请标识；\textbf{不得绑定管理权} \arraybackslash \\
 \hline
-已提交 & 启动身份验证 & 验证中 & 使用已确认验证规则 \arraybackslash \\
+已提交 & 启动身份验证 & 验证中 & 使用既定验证规则 \arraybackslash \\
 \hline
 验证中 & 材料达到人工审核前置条件 & 待审核 & 进入人工审核队列 \arraybackslash \\
 \hline
@@ -1757,20 +1803,19 @@ pending\_\allowbreak{}conditions & 超过 7 天仍未满足 & expired & 通知�
 \hline
 待审核 & 授权审核人作出通过决定 & 已通过 & 记录依据后授予相应管理资格 \arraybackslash \\
 \hline
-待审核 & 授权审核人作出驳回决定 & 已驳回 & 记录理由（驳回后走「新建申请」路径，见 §2.2 F） \arraybackslash \\
+待审核 & 授权审核人作出驳回决定 & 已驳回 & 记录理由（驳回后走「新建申请」路径，见 §2.2 F）\allowbreak{} \arraybackslash \\
 \hline
-\end{tabularx}
-\end{table}
+\end{longtable}
 
-未提交$\rightarrow$已提交$\rightarrow$验证中$\rightarrow$待审核$\rightarrow$已通过/已驳回为主路径；\texttt{pending\_\allowbreak{}conditions}、\texttt{expired} 为第一次评审新增（SRS §4.3 未定义迁移由此裁定）。
+未提交$\rightarrow$已提交$\rightarrow$验证中$\rightarrow$待审核$\rightarrow$已通过/已驳回为主路径；\texttt{pending\_\allowbreak{}conditions}、\texttt{expired} 为规则新增（SRS §4.3 未定义迁移由此裁定）。
 
 \textbf{B. 资格授予时机}：只有「已通过」才授予门户及授权成果的管理资格；待审核、已驳回、\texttt{pending\_\allowbreak{}conditions} 不得修改门户（SRS-PORT-005）。篡改对象标识不能越权。
 
-\textbf{C. 前置校验}：提交时校验输入是否满足已确认规则，不满足则返回校验结果并\textbf{保留输入}，不提前授予权限（SRS-PORT-002、图 4-1）。
+\textbf{C. 前置校验}：提交时校验输入是否满足既定规则，不满足则返回校验结果并\textbf{保留输入}，不提前授予权限（SRS-PORT-002、图 4-1）。
 
 \textbf{D. 防冒领}：材料与目标门户的匹配校验按 §2.2 I 的材料规则执行；\textbf{不做自动通过}，一律经人工审核。
 
-\textbf{E. 申请冲突与自审}（第一次评审决定）：
+\textbf{E. 申请冲突与自审}（现行规则）：
 
 \begin{itemize}
 \item \textbf{同一身份重复申请} $\rightarrow$ \textbf{合并到已有申请}，不新建；
@@ -1778,13 +1823,13 @@ pending\_\allowbreak{}conditions & 超过 7 天仍未满足 & expired & 通知�
 \item \textbf{自审必须回避}：系统\textbf{强制校验「申请人 $\neq$ 审核人」}，不满足则拒绝审核动作。
 \end{itemize}
 
-\textbf{F. 重新申请方式}（第一次评审决定）：驳回后\textbf{新建申请}，携带 \texttt{previous\_\allowbreak{}application\_\allowbreak{}id} 关联原申请；审核人\textbf{能看到历史驳回理由}；\textbf{不复用原申请}，避免状态污染。
+\textbf{F. 重新申请方式}（现行规则）：驳回后\textbf{新建申请}，携带 \texttt{previous\_\allowbreak{}application\_\allowbreak{}id} 关联原申请；审核人\textbf{能看到历史驳回理由}；\textbf{不复用原申请}，避免状态污染。
 
-\textbf{G. 验证不通过路径}（第一次评审决定）：未达前置条件 $\rightarrow$ 状态置为 \texttt{pending\_\allowbreak{}conditions}（\textbf{非驳回}）；\textbf{不占审核队列}；条件满足后\textbf{自动回 \texttt{verifying}}；超过 7 天仍未满足 $\rightarrow$ 转 \texttt{expired} 并通知申请人。
+\textbf{G. 验证不通过路径}（现行规则）：未达前置条件 $\rightarrow$ 状态置为 \texttt{pending\_\allowbreak{}conditions}（\textbf{非驳回}）；\textbf{不占审核队列}；条件满足后\textbf{自动回 \texttt{verifying}}；超过 7 天仍未满足 $\rightarrow$ 转 \texttt{expired} 并通知申请人。
 
 \textbf{H. 撤销}：撤销需走申诉通道；\textbf{一期只支持「撤销后重新申请」}，不实现其他撤销/申诉形态。
 
-\textbf{I. 材料规格与审核标准}（第一次评审决定）：
+\textbf{I. 材料规格与审核标准}（现行规则）：
 
 \begin{itemize}
 \item 材料格式限 \textbf{PDF / JPG / PNG}；\textbf{单件 $\leq$ 5MB}；\textbf{总量 $\leq$ 20MB}；
@@ -1801,7 +1846,7 @@ pending\_\allowbreak{}conditions & 超过 7 天仍未满足 & expired & 通知�
 \subsubsection*{2.3 边界条件与异常}
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-4\tabcolsep-3\arrayrulewidth\relax}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.359639\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.640361\tablecontentwidth}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.391357\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.608643\tablecontentwidth}|}
 \hline
 \textbf{场景} & \textbf{期望行为} \arraybackslash \\
 \hline
@@ -1815,13 +1860,13 @@ pending\_\allowbreak{}conditions & 超过 7 天仍未满足 & expired & 通知�
 \endfoot
 \hline
 \endlastfoot
-未登录 / 凭据无效 & 401，不创建申请 \arraybackslash \\
+未登录 /\allowbreak{} 凭据无效 & 401，不创建申请 \arraybackslash \\
 \hline
 无审核权限访问审核接口 & 403 \arraybackslash \\
 \hline
-材料缺失或不合前置条件 & 置 \texttt{pending\_\allowbreak{}conditions}（非驳回），返回校验结果，不授予任何管理权 \arraybackslash \\
+材料缺失或不合前置条件 & 置 \texttt{pending\_\allowbreak{}conditions}（非驳回）\allowbreak{}，返回校验结果，不授予任何管理权 \arraybackslash \\
 \hline
-材料格式非 PDF/JPG/PNG 或超单件 5MB / 总量 20MB & 拒绝并提示具体超限项 \arraybackslash \\
+材料格式非 PDF/\allowbreak{}JPG/\allowbreak{}PNG 或超单件 5MB /\allowbreak{} 总量 20MB & 拒绝并提示具体超限项 \arraybackslash \\
 \hline
 同一身份重复提交 & 合并到已有申请并返回该申请标识 \arraybackslash \\
 \hline
@@ -1829,17 +1874,17 @@ pending\_\allowbreak{}conditions & 超过 7 天仍未满足 & expired & 通知�
 \hline
 同一 \texttt{Idempotency-\allowbreak{}Key} 重复提交 & 幂等返回同一申请标识 \arraybackslash \\
 \hline
-对已处理申请再次审核 & 拒绝（409 冲突），保留原决定 \arraybackslash \\
+对已处理申请再次审核 & 拒绝（409 冲突）\allowbreak{}，保留原决定 \arraybackslash \\
 \hline
-并发审核同一申请 & 以乐观锁/\texttt{version} 拒绝后到者，避免双重授予 \arraybackslash \\
+并发审核同一申请 & 以乐观锁/\allowbreak{}\texttt{version} 拒绝后到者，避免双重授予 \arraybackslash \\
 \hline
-篡改对象标识越权 & 拒绝（403），不泄露他人材料 \arraybackslash \\
+篡改对象标识越权 & 拒绝（403）\allowbreak{}，不泄露他人材料 \arraybackslash \\
 \hline
-审核人即申请人 & \textbf{强制拒绝}（申请人 $\neq$ 审核人系统硬校验） \arraybackslash \\
+审核人即申请人 & \textbf{强制拒绝}（申请人 $\neq$ 审核人系统硬校验）\allowbreak{} \arraybackslash \\
 \hline
 \texttt{pending\_\allowbreak{}conditions} 超过 7 天 & 转 \texttt{expired} 并通知申请人 \arraybackslash \\
 \hline
-审核通过但资格绑定失败 & 不得标记为已通过；保留可重试状态并记录（不静默成功） \arraybackslash \\
+审核通过但资格绑定失败 & 不得标记为已通过；保留可重试状态并记录（不静默成功）\allowbreak{} \arraybackslash \\
 \hline
 \end{longtable}
 
@@ -1853,19 +1898,19 @@ pending\_\allowbreak{}conditions & 超过 7 天仍未满足 & expired & 通知�
 \item \textbf{材料约束}：格式限 PDF/JPG/PNG，单件 $\leq$ 5MB，总量 $\leq$ 20MB。
 \end{itemize}
 
-\subsubsection*{2.5 待确认项}
+\subsubsection*{2.5 补充约定}
 
-\textbf{本期已定}（第一次评审）：材料格式/大小（PDF/JPG/PNG，单件 $\leq$ 5MB，总量 $\leq$ 20MB）；审核标准为勾选项清单（清晰/有效/一致）；材料保留至审核结束 + 90 天、隐私加密存储与脱敏展示；同一身份重复申请\textbf{合并到已有申请}；竞争申请\textbf{先到先审、后到挂起}；\textbf{自审强制回避（申请人 $\neq$ 审核人）}；撤销走申诉通道、一期只支持「撤销后重新申请」；驳回后\textbf{新建申请} + \texttt{previous\_\allowbreak{}application\_\allowbreak{}id}、不复用原申请；验证不通过置 \texttt{pending\_\allowbreak{}conditions}（非驳回）、不占审核队列、条件满足自动回 \texttt{verifying}、超 7 天转 \texttt{expired} 并通知。
+\textbf{本期已定}（现行规则）：材料格式/大小（PDF/JPG/PNG，单件 $\leq$ 5MB，总量 $\leq$ 20MB）；审核标准为勾选项清单（清晰/有效/一致）；材料保留至审核结束 + 90 天、隐私加密存储与脱敏展示；同一身份重复申请\textbf{合并到已有申请}；竞争申请\textbf{先到先审、后到挂起}；\textbf{自审强制回避（申请人 $\neq$ 审核人）}；撤销走申诉通道、一期只支持「撤销后重新申请」；驳回后\textbf{新建申请} + \texttt{previous\_\allowbreak{}application\_\allowbreak{}id}、不复用原申请；验证不通过置 \texttt{pending\_\allowbreak{}conditions}（非驳回）、不占审核队列、条件满足自动回 \texttt{verifying}、超 7 天转 \texttt{expired} 并通知。
 
-\textbf{残留待确认}：
+\textbf{补充约定}：
 
 \begin{table}[H]
 \centering
-\begin{tabularx}{\linewidth}{|>{\hsize=0.428359\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=2.017800\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.553841\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.428359\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=2.011365\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.560276\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
-\textbf{项} & \textbf{待确认内容} & \textbf{责任人} \arraybackslash \\
+\textbf{项} & \textbf{补充内容} & \textbf{责任人} \arraybackslash \\
 \hline
-申诉通道一期形态 & 申诉通道的具体形态（一期仅支持撤销后重新申请） & 业务/权限负责人 \arraybackslash \\
+申诉通道一期形态 & 申诉通道的具体形态（一期仅支持撤销后重新申请）\allowbreak{} & 业务/\allowbreak{}权限负责人 \arraybackslash \\
 \hline
 \end{tabularx}
 \end{table}
@@ -1876,7 +1921,7 @@ pending\_\allowbreak{}conditions & 超过 7 天仍未满足 & expired & 通知�
 \addcontentsline{toc}{subsection}{SPEC-PORT-001 \textperiodcentered{} 3. 做到什么程度（验收标准）}
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-8\tabcolsep-5\arrayrulewidth\relax}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.145823\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.553166\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.151586\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.149425\tablecontentwidth}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.145823\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.552377\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.152072\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.149729\tablecontentwidth}|}
 \hline
 \centering \textbf{编号} & \textbf{验收项} & \textbf{度量方式} & \textbf{阈值} \arraybackslash \\
 \hline
@@ -1892,21 +1937,21 @@ pending\_\allowbreak{}conditions & 超过 7 天仍未满足 & expired & 通知�
 \endlastfoot
 \centering AC-\allowbreak{}1 & 状态迁移均有场景覆盖，非法迁移被拒绝 & 单元测试 & 用例全通过 \arraybackslash \\
 \hline
-\centering AC-\allowbreak{}2 & 仅「已通过」授予管理资格；待审核/已驳回/\texttt{pending\_\allowbreak{}conditions} 不能修改门户 & 单元测试 + 集成测试 & 越权 100\% 被拒 \arraybackslash \\
+\centering AC-\allowbreak{}2 & 仅「已通过」授予管理资格；待审核/\allowbreak{}已驳回/\allowbreak{}\texttt{pending\_\allowbreak{}conditions} 不能修改门户 & 单元测试 + 集成测试 & 越权 100\% 被拒 \arraybackslash \\
 \hline
-\centering AC-\allowbreak{}3 & 通过/驳回均记录审核人、时间、依据（勾选项清单） & 单元测试 & 记录完整 \arraybackslash \\
+\centering AC-\allowbreak{}3 & 通过/\allowbreak{}驳回均记录审核人、时间、依据（勾选项清单）\allowbreak{} & 单元测试 & 记录完整 \arraybackslash \\
 \hline
-\centering AC-\allowbreak{}4 & 驳回可查看理由并新建申请（带 \texttt{previous\_\allowbreak{}application\_\allowbreak{}id}），历史记录保留 & 单元测试 & 用例全通过 \arraybackslash \\
+\centering AC-\allowbreak{}4 & 驳回可查看理由并新建申请（带 \texttt{previous\_\allowbreak{}application\_\allowbreak{}id}）\allowbreak{}，历史记录保留 & 单元测试 & 用例全通过 \arraybackslash \\
 \hline
-\centering AC-\allowbreak{}5 & 提交按 \texttt{Idempotency-\allowbreak{}Key} 幂等；同一身份重复申请合并到已有申请 & 单元测试 & 幂等/合并通过 \arraybackslash \\
+\centering AC-\allowbreak{}5 & 提交按 \texttt{Idempotency-\allowbreak{}Key} 幂等；同一身份重复申请合并到已有申请 & 单元测试 & 幂等/\allowbreak{}合并通过 \arraybackslash \\
 \hline
-\centering AC-\allowbreak{}6 & 并发审核不双重授予；自审被强制拒绝（申请人 $\neq$ 审核人） & 单元测试 & 用例全通过 \arraybackslash \\
+\centering AC-\allowbreak{}6 & 并发审核不双重授予；自审被强制拒绝（申请人 $\neq$ 审核人）\allowbreak{} & 单元测试 & 用例全通过 \arraybackslash \\
 \hline
 \centering AC-\allowbreak{}7 & 竞争申请先到先审、后到挂起 & 单元测试 & 用例全通过 \arraybackslash \\
 \hline
 \centering AC-\allowbreak{}8 & \texttt{pending\_\allowbreak{}conditions} 不占审核队列、条件满足自动回 \texttt{verifying}、超 7 天转 \texttt{expired} 并通知 & 单元测试 & 用例全通过 \arraybackslash \\
 \hline
-\centering AC-\allowbreak{}9 & 材料校验（PDF/JPG/PNG、单件 $\leq$ 5MB、总量 $\leq$ 20MB）；隐私字段加密存储、脱敏展示 & 单元测试 & 用例全通过 \arraybackslash \\
+\centering AC-\allowbreak{}9 & 材料校验（PDF/\allowbreak{}JPG/\allowbreak{}PNG、单件 $\leq$ 5MB、总量 $\leq$ 20MB）\allowbreak{}；隐私字段加密存储、脱敏展示 & 单元测试 & 用例全通过 \arraybackslash \\
 \hline
 \centering AC-\allowbreak{}10 & 认领状态机与审核流程核心逻辑行覆盖率 & JUnit 5 + JaCoCo & $\geq$ 80\% \arraybackslash \\
 \hline
@@ -1931,13 +1976,13 @@ pending\_\allowbreak{}conditions & 超过 7 天仍未满足 & expired & 通知�
 \hline
 \centering \textbf{要素} & \textbf{说明} \arraybackslash \\
 \hline
-\centering 精确性 & 状态机见 §2.2 A，资格授予见 §2.2 B，申请冲突/自审见 §2.2 E，重新申请见 §2.2 F，验证路径见 §2.2 G，材料规格见 §2.2 I，边界见 §2.3 \arraybackslash \\
+\centering 精确性 & 状态机见 §2.2 A，资格授予见 §2.2 B，申请冲突/\allowbreak{}自审见 §2.2 E，重新申请见 §2.2 F，验证路径见 §2.2 G，材料规格见 §2.2 I，边界见 §2.3 \arraybackslash \\
 \hline
-\centering 预判依赖 & 实现前必须先读：本 SPEC、架构 §3.4/§6.1/§6.2/§7.2/§7.4、SRS §3.5/§4.2/§4.3、同类平台分析报告 §4.3、相关 \texttt{contracts/\allowbreak{}}（建立后） \arraybackslash \\
+\centering 预判依赖 & 实现前必须先读：\allowbreak{}本 SPEC、架构 §3.4/\allowbreak{}§6.1/\allowbreak{}§6.2/\allowbreak{}§7.2/\allowbreak{}§7.4、SRS §3.5/\allowbreak{}§4.2/\allowbreak{}§4.3、同类平台分析报告 §4.3、相关 \texttt{contracts/\allowbreak{}\allowbreak{}}（建立后）\allowbreak{} \arraybackslash \\
 \hline
-\centering 人工检查点 & 材料/审核标准、申请冲突与自审、重新申请、验证不通过路径已由第一次评审确认（见 §2.2、§2.5；结论为已生效）；\texttt{pending\_\allowbreak{}conditions} 超期时限统一为 7 天；申诉通道形态按 §2.5 残留项落地 \arraybackslash \\
+\centering 人工检查点 & 材料/\allowbreak{}审核标准、申请冲突与自审、重新申请、验证不通过路径已由现行规则确认（见 §2.2、§2.5；结论为已生效）\allowbreak{}；\texttt{pending\_\allowbreak{}conditions} 超期时限统一为 7 天；申诉通道形态按 §2.5 残留项落地 \arraybackslash \\
 \hline
-\centering 强类型 & Java 枚举定义状态与动作；请求/响应 DTO 与 OpenAPI 一致；状态迁移集中在领域服务，禁止散落判断 \arraybackslash \\
+\centering 强类型 & Java 枚举定义状态与动作；请求/\allowbreak{}响应 DTO 与 OpenAPI 一致；状态迁移集中在领域服务，禁止散落判断 \arraybackslash \\
 \hline
 \end{tabularx}
 \end{table}
@@ -1949,27 +1994,33 @@ pending\_\allowbreak{}conditions & 超过 7 天仍未满足 & expired & 通知�
 
 \begin{table}[H]
 \centering
-\begin{tabularx}{\linewidth}{|>{\hsize=0.583291\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.842532\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.669088\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.905089\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.583291\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.842532\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.662241\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.911937\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
 \centering \textbf{版本} & \centering \textbf{日期} & \textbf{修改人} & \textbf{说明} \arraybackslash \\
 \hline
-\centering v0.1 & \centering 2026-\allowbreak{}10-\allowbreak{}13 & AI 起草，按第一次评审修订 & 初稿依据架构 §6.1/§7.2/§7.4 与 SRS 表 4-\allowbreak{}1/图 4-\allowbreak{}1 建立认领状态机与审核流程；按评审补充 \texttt{pending\_\allowbreak{}conditions}/\texttt{expired}、材料规格与审核勾选项、冲突/自审规则、新建申请关联与验证路径；终审通过 \arraybackslash \\
+\centering v0.1 & \centering 2026-\allowbreak{}10-\allowbreak{}13 & AI 起草，按现行规则修订 & 初稿依据架构 §6.1/\allowbreak{}§7.2/\allowbreak{}§7.4 与 SRS 表 4-\allowbreak{}1/\allowbreak{}图 4-\allowbreak{}1 建立认领状态机与审核流程；并补充 \texttt{pending\_\allowbreak{}conditions}/\allowbreak{}\texttt{expired}、材料规格与审核勾选项、冲突/\allowbreak{}自审规则、新建申请关联与验证路径； \arraybackslash \\
 \hline
 \end{tabularx}
 \end{table}
 
 \par\vspace{0.2em}\noindent\rule{\linewidth}{0.4pt}\par\vspace{0.2em}
 
-\subsection*{6. 评审记录}
-\addcontentsline{toc}{subsection}{SPEC-PORT-001 \textperiodcentered{} 6. 评审记录}
+\subsection*{7. 版本变更历史}
+\addcontentsline{toc}{subsection}{SPEC-PORT-001 \textperiodcentered{} 7. 版本变更历史}
 
 \begin{table}[H]
 \centering
-\begin{tabularx}{\linewidth}{|>{\hsize=0.842532\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.583291\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.990886\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.583291\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.583291\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.842532\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.031728\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.542449\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
-\centering \textbf{日期} & \centering \textbf{评审人} & \textbf{主要意见} & \centering \textbf{结论} \arraybackslash \\
+\centering \textbf{版本} & \centering \textbf{提交日期} & \textbf{主要编制人/\allowbreak{}审核人} & \textbf{版本说明} \arraybackslash \\
 \hline
-\centering 2026-\allowbreak{}10-\allowbreak{}13 & \centering 吴昌骏 & 材料限 PDF/JPG/PNG、单件 $\leq$5MB、总量 $\leq$20MB；审核标准为勾选项清单（清晰/有效/一致）；材料保留至审核结束 + 90 天，隐私字段加密存储、脱敏展示。同一身份重复申请合并到已有；竞争申请先到先审、后到挂起；自审强制回避（申请人 $\neq$ 审核人）；撤销走申诉通道，一期只支持撤销后重新申请。驳回后新建申请 + previous\_\allowbreak{}application\_\allowbreak{}id、不复用原申请。验证不通过置 pending\_\allowbreak{}conditions（非驳回），不占审核队列，条件满足自动回 verifying，超 7 天转 expired 并通知 & \centering 通过 \arraybackslash \\
+\centering v1.0 & \centering 2026-\allowbreak{}10-\allowbreak{}13 & 吴昌骏 /\allowbreak{} 张曹远臻 & 需求建模阶段提交稿 \arraybackslash \\
+\hline
+\centering v1.1 & \centering 2026-\allowbreak{}10-\allowbreak{}17 & 吴文轩 /\allowbreak{} 刘正阳 & 根据老师建议修改文档内容 \arraybackslash \\
+\hline
+\centering v1.2 & \centering 2026-\allowbreak{}10-\allowbreak{}18 & 刘凯文 /\allowbreak{} 吴昌骏 & 优化文档格式与内容 \arraybackslash \\
+\hline
+\centering v1.3 & \centering 2026-\allowbreak{}10-\allowbreak{}20 & 张曹远臻 /\allowbreak{} 雷俊杰 & 统一百万级成果口径与格式，按最新 SPEC 汇编重新转换排版 \arraybackslash \\
 \hline
 \end{tabularx}
 \end{table}

@@ -20,7 +20,7 @@ def main() -> None:
         ("24371379", "吴昌骏", "A组前端与PR协调（既有岗位）", "未单独核算"),
         ("24373150", "雷俊杰", "A组采集（既有岗位）", "未单独核算"),
         ("24373146", "林绍宁", "A组测试（既有岗位）", "未单独核算"),
-        ("24371078", "张曹远臻", "A组后端；本轮编制与分支发布授权人", "未单独核算"),
+        ("24371078", "张曹远臻", "A组后端；文档编制与发布授权人", "未单独核算"),
     ]
     base_inline = renderer.inline
 
@@ -57,11 +57,11 @@ def main() -> None:
     )
     member_part = member_part.replace(
         r"\end{table}",
-        r"\end{table}" + "\n" + r"\noindent 本表保留A组既有岗位，非本次实际贡献证明；原A稿独立调研记录保留；本轮综合修订吸收B组案例，状态见正文。",
+        r"\end{table}" + "\n" + r"\noindent 本表保留A组既有岗位，贡献占比未单独核算；原A稿调研与综合修订来源见正文。",
     )
     tex = tex[:member_start] + member_part + tex[history_start:]
     # 参考条目保持段落完整，防止链接末字被拆到下一页。
-    reference_heading = r"\section*{11. 参考资料与复核入口}"
+    reference_heading = r"\section*{11. 参考资料}"
     tex = tex.replace(reference_heading, reference_heading + "\n" + r"\interlinepenalty=10000")
     output = SOURCE.with_suffix(".tex")
     with open(output, "w", encoding="utf-8", newline="\n") as handle:
