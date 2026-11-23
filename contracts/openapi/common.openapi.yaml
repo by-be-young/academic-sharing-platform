@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   title: SCHOLARIS API共享模型（设计草案）
   version: 0.2.0-draft
-  description: 2026-11-14本会话用户采用D-01～D-06、暂缓D-07；接口负责人确认、整稿及非作者复核TODO:待进行；未实现、未发布。 业务依据见接口说明书与相关SPEC；本版本只同步已采纳的具体条目，不补全D-07。
+  description: 2026-11-14 采用 D-01～D-06、暂缓 D-07；接口负责人确认、整稿及非作者复核TODO:待进行；未实现、未发布。 业务依据见接口说明书与相关SPEC；本版本只同步已采纳的具体条目，不补全D-07。
 paths: {}
 components:
   schemas:
@@ -454,7 +454,7 @@ components:
           schema:
             type: string
             pattern: ^[0-9]+$
-x-review-status: 2026-11-14本会话用户采用D-01～D-06、暂缓D-07；接口负责人确认、整稿及非作者复核TODO:待进行；未实现、未发布。
+x-review-status: 2026-11-14 采用 D-01～D-06、暂缓 D-07；接口负责人确认、整稿及非作者复核TODO:待进行；未实现、未发布。
 x-auth-policy:
   decision: D-01
   permissions:
@@ -470,7 +470,7 @@ x-idempotency-policy:
   decision: D-03
   completedRetentionSeconds: 86400
   description:
-    按用户主体+业务操作+键持久化唯一约束；摘要覆盖规范化请求全部业务字段、附件引用及空值。受理记录与业务同事务；校验/鉴权失败不占键，未提交5xx/503允许原键重试。完成后24小时内同载荷重放首次HTTP状态/响应；不同载荷40902；处理中40906并携Retry-After。处理中记录不按完成TTL清理；到期仍遵守业务唯一性。异步当前状态另查询。审核/任务动作体version条件更新，冲突重新读取，不自动覆盖；未使用If-Match。
+    按主体+业务操作+键持久化唯一约束；摘要覆盖规范化请求全部业务字段、附件引用及空值。受理记录与业务同事务；校验/鉴权失败不占键，未提交5xx/503允许原键重试。完成后24小时内同载荷重放首次HTTP状态/响应；不同载荷40902；处理中40906并携Retry-After。处理中记录不按完成TTL清理；到期仍遵守业务唯一性。异步当前状态另查询。审核/任务动作体version条件更新，冲突重新读取，不自动覆盖；未使用If-Match。
 x-pagination-policy:
   decision: D-02
   defaultSize: 20
