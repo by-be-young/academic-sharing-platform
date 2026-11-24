@@ -308,7 +308,7 @@ v2.4 & 2026-11-22 & 张曹远臻 / 吴昌骏 & 按 T-00 更新版本与评审状
 来源简码用于各需求表。引用版本表示所依据的文档版本，批准状态以评审记录为准。
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.142786\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.573556\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.283658\tablecontentwidth}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.142786\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.579669\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.277545\tablecontentwidth}|}
 \hline
 \centering \textbf{简码} & \textbf{文档与定位} & \textbf{用途与版本} \arraybackslash \\
 \hline
@@ -324,7 +324,7 @@ v2.4 & 2026-11-22 & 张曹远臻 / 吴昌骏 & 按 T-00 更新版本与评审状
 \endlastfoot
 \centering SRC-\allowbreak{}01 & 课程任务书提取文本，一\textperiodcentered{}（一）\allowbreak{}～（四）\allowbreak{}、二\textperiodcentered{}（一）\allowbreak{}～（五）\allowbreak{}、三、四 & 产品范围、课程交付与验收；原件位于同目录，文本保留页标记 \arraybackslash \\
 \hline
-\centering SRC-\allowbreak{}02 & 需求调研报告，v1.0，§1～§6 & 73 份问卷的需求建议与三类用户核心诉求（§2.8 由访谈补充）\allowbreak{} \arraybackslash \\
+\centering SRC-\allowbreak{}02 & 需求调研报告，v1.0，§1～§6 & 73 份问卷的需求建议与三类用户核心诉求 \arraybackslash \\
 \hline
 \centering SRC-\allowbreak{}03 & 问卷统计结果，v1.0，§3～§8 & 题号、比例及局限；反映问卷填写用户的观点 \arraybackslash \\
 \hline
@@ -1338,42 +1338,6 @@ TBD-01～TBD-13 的需求结论如下，作为需求基线的确定口径。
 \centering TBD-\allowbreak{}12 & 九项创新保留；方法、指标、边界与独立验收固定 & INN、OPT-\allowbreak{}001～009 & 需求/\allowbreak{}课程验收 & SPEC-\allowbreak{}INN-\allowbreak{}001；§7.3.8；对应契约 \arraybackslash \\
 \hline
 \centering TBD-\allowbreak{}13 & 统计只读自有派生视图或经发布的数据契约提供的数据 & DAT、STAT & 架构/\allowbreak{}数据接口 & §7.3.9；事件幂等与依赖边界用例 \arraybackslash \\
-\hline
-\end{longtable}
-
-\subsection*{7.2 源文档差异与统一口径}
-\addcontentsline{toc}{subsection}{7.2 源文档差异与统一口径}
-
-\setlength{\tablecontentwidth}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.181391\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.388294\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.430315\tablecontentwidth}|}
-\hline
-\textbf{差异} & \textbf{具体来源} & \textbf{本稿口径} \arraybackslash \\
-\hline
-\endfirsthead
-\multicolumn{3}{r}{\small（续表）}\\
-\hline
-\textbf{差异} & \textbf{具体来源} & \textbf{本稿口径} \arraybackslash \\
-\hline
-\endhead
-\hline
-\endfoot
-\hline
-\endlastfoot
-统计、关系网络的优先级不一致 & 调研报告 §3：\allowbreak{}统计 P2、合作网络 P3；任务书一\textperiodcentered{}（一）\allowbreak{}（4）\allowbreak{}要求相关能力 & 范围按课程任务书执行；调研建议用于安排体验改进 \arraybackslash \\
-\hline
-算法参数与边界表达 & 架构 §8.4 写 $\geq$ 0.85 自动合并、0.6--0.85 人工审核，上边界表达重叠；SPEC-\allowbreak{}ETL-\allowbreak{}002、SPEC-\allowbreak{}SRCH-\allowbreak{}002 & 区间边界与人工队列处置按 SPEC-\allowbreak{}ETL-\allowbreak{}002 §2.3 执行，数值调整须留痕；架构示例作为设计初值 \arraybackslash \\
-\hline
-停止语义不一致 & 架构 §7.3 任意状态可停止；§8.2 仅画运行中停止 & 按 SPEC-\allowbreak{}COLL-\allowbreak{}002 §2.2 A：\allowbreak{}可停止范围为未进入终态；成功保持终态；失败经「重开」恢复 \arraybackslash \\
-\hline
-统计读取与服务隔离边界不清 & 架构 §3.4 列统计 MySQL 只读及分析服务读取；根 AGENTS §4 要求跨服务只经契约读写 & 按 §7.3.9：\allowbreak{}统计/\allowbreak{}分析只读自有派生视图或经发布契约提供的数据 \arraybackslash \\
-\hline
-问卷题目、数值、题干差异 & SRC-\allowbreak{}03 §8.2 记录旧方案与 73 份样本的差异；§6.4、§8.3 记录第 11、18 题平均分按人数分布复算（与原标注相差 0.01）\allowbreak{}及第 19 题首位人数差异 & 本稿统一采用 73 份样本口径；第 11、18 题采用人数分布复算值；第 19 题首位人数按 73 人合计统计；词云只作定性佐证 \arraybackslash \\
-\hline
-性能与数据质量缺少测量条件 & 架构 §2.2 给出目标，未定义并发/\allowbreak{}端到端范围及质量分母 & 测量环境、分位值、抽样与质量分母按 §7.3.3、§7.3.4；验收以实际测试报告为准 \arraybackslash \\
-\hline
-采集隐私过滤与认领材料是不同用途 & 架构 §8.1 要求采集字段限于公开信息；认领流程需要身份依据 & 采集范围限于公开字段，邮箱、电话等隐私字段按排除清单处理；身份证与邮箱按自主提交处理；自主提交材料的最小范围与保存规则按 SPEC-\allowbreak{}PORT-\allowbreak{}001 §2.2 I，可见性按 §2.2 M 只覆盖两类对象 \arraybackslash \\
-\hline
-来源追溯与可信认证分列 & 调研报告 §3 建议引用量、同行评议、机构认证标识 & 来源追溯纳入基础；认证标识和研究贡献只在有明确依据时作为候选展示 \arraybackslash \\
 \hline
 \end{longtable}
 

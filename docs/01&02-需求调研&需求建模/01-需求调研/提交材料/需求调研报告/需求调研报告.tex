@@ -1,17 +1,18 @@
 % !TEX program = xelatex
+% ============================================================
+%  需求调研报告（由 scripts/build-submission-tex.py 依据 Markdown 生成）
+%  源文件：docs/01&02-需求调研&需求建模/01-需求调研/提交材料/需求调研报告/需求调研报告.md
+% ============================================================
 \documentclass[12pt,a4paper]{ctexart}
 
-% ========== 页面与边距 ==========
 \usepackage[top=2.5cm,bottom=2.5cm,left=2.8cm,right=2.8cm]{geometry}
 
-% ========== 行距与段落 ==========
 \usepackage{setspace}
 \onehalfspacing
 \setlength{\parskip}{0.3em}
 \setlength{\parindent}{2em}
-\setlength{\emergencystretch}{2em}
+\setlength{\emergencystretch}{2em}\exhyphenpenalty=10000
 
-% ========== 页眉页脚 ==========
 \usepackage{fancyhdr}
 \pagestyle{fancy}
 \fancyhf{}
@@ -22,44 +23,52 @@
 \renewcommand{\headrulewidth}{0.4pt}
 \renewcommand{\footrulewidth}{0pt}
 
-% ========== 标题样式 ==========
 \usepackage{titlesec}
-\titleformat{\section}{\centering\bfseries\Large\heiti}{第\,\chinese{section}\,章}{0.5em}{}
-\titleformat{\subsection}{\bfseries\large\heiti}{\thesubsection}{0.5em}{}
-\titleformat{\subsubsection}{\bfseries\normalsize\heiti}{\thesubsubsection}{0.5em}{}
+% 标题编号沿用 Markdown 原文，故不显示 LaTeX 自动编号
+\setcounter{secnumdepth}{-1}
+\titleformat{\section}{\centering\bfseries\Large\heiti}{}{0em}{}
+\titleformat{\subsection}{\bfseries\large\heiti}{}{0em}{}
+\titleformat{\subsubsection}{\bfseries\normalsize\heiti}{}{0em}{}
 \titlespacing{\section}{0pt}{1.5ex plus 1ex minus .2ex}{1.5ex plus .2ex}
 \titlespacing{\subsection}{0pt}{1.2ex plus 1ex minus .2ex}{1ex plus .2ex}
 
-% ========== 表格 ==========
-\usepackage{booktabs}
 \usepackage{etoolbox}
 \usepackage{array}
 \usepackage{longtable}
-\usepackage{tabularx}
 \usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{listings}
+\setlist{nosep,leftmargin=2em}
 \renewcommand{\arraystretch}{1.3}
 \setlength{\tabcolsep}{4pt}
+\AtBeginEnvironment{table}{\normalsize}
+\lstset{basicstyle=\ttfamily\small,frame=none,columns=fullflexible,
+  keepspaces=true,breaklines=true,aboveskip=0.6em,belowskip=0.6em}
 
-% ========== 图表与目录 ==========
 \usepackage{graphicx}
+\usepackage{grffile}
 \usepackage{caption}
 \captionsetup{font={small},labelfont={bf}}
 \usepackage{tocloft}
 \renewcommand{\cftsecfont}{\bfseries}
 \renewcommand{\cftsecpagefont}{\bfseries}
 \setlength{\cftparskip}{2pt}
+\setcounter{tocdepth}{2}
 
-% ========== 超链接 ==========
 \usepackage[hidelinks]{hyperref}
 
-% ========== 其他 ==========
-\usepackage{float}
-\usepackage{enumitem}
-\setlist{nosep,leftmargin=2em}
-\usepackage{amssymb}
+% 表格内容宽度不含列间留白与边框，避免固定列宽越过页边距
+\newlength{\tablecontentwidth}
+
+\AtBeginEnvironment{tabularx}{\xeCJKsetup{PunctStyle=plain}}
+\AtBeginEnvironment{longtable}{\xeCJKsetup{PunctStyle=plain}}
+
+\begin{document}
+\sloppy
 
 % ========== 封面 ==========
-\newcommand{\cover}{%
 \begin{titlepage}
 \thispagestyle{empty}
 \vspace*{2cm}
@@ -67,10 +76,10 @@
 {\heiti\zihao{1} 软件系统分析与设计\par}
 \vspace{0.8cm}
 {\heiti\zihao{2} 课程作业\par}
-\vspace{2.5cm}
+\vspace{2cm}
 {\bfseries\zihao{2} 学术成果分享平台——格物志\par}
 \vspace{0.5cm}
-{\bfseries\zihao{2} 需 求 调 研 报 告\par}
+{\bfseries\zihao{2} 需求调研报告\par}
 \vspace{3cm}
 
 \begin{flushright}\zihao{3}
@@ -80,7 +89,7 @@
 小组编号： & 第 17 组 \\
 小组名称： & 点击输入文字 \\
 指导教师： & 谭火彬 \\
-提交日期： & 2026 年 10 月 18 日 \\
+提交日期： & 2026 年 10 月 20 日 \\
 版　　本： & v1.3 \\
 \end{tabular}
 \end{flushright}
@@ -91,1187 +100,503 @@
 \end{center}
 \end{center}
 \end{titlepage}
-}
 
-% ========== 文档开始 ==========
-
-% 表格内容宽度不含列间留白与边框，避免固定厘米列宽越过页边距。
-\newlength{\tablecontentwidth}
-
-\AtBeginEnvironment{tabularx}{\xeCJKsetup{PunctStyle=plain}}
-\AtBeginEnvironment{longtable}{\xeCJKsetup{PunctStyle=plain}}
-
-\begin{document}
-
-% 封面
-\cover
-\pagenumbering{roman}
-
-% ---------- 成员信息 ----------
+% ========== 项目组成员 ==========
 \section*{项目组成员}
 \addcontentsline{toc}{section}{项目组成员}
-\renewcommand{\arraystretch}{1.3}
 \begin{table}[H]
 \centering
-\begin{tabularx}{\textwidth}{|c|c|X|c|}
+\begin{tabularx}{\linewidth}{|p{2.6cm}|p{2.2cm}|X|p{2.3cm}|}
 \hline
-\textbf{学号} & \textbf{姓名} & \textbf{主要承担工作} & \textbf{作业占比}  \\
+\textbf{学号} & \textbf{姓名} & \textbf{主要承担工作} & \textbf{作业占比} \\
 \hline
-24371379 & 吴昌骏 & 主导任务进行、创建 SPEC 及项目框架、审核文档 & 1.01  \\
+24371379 & 吴昌骏 & 组长：任务卡与基线、冻结清单、综合稿整合、对外提交；业务对象清单主笔、报告统稿 & 1.012 \\
 \hline
-24373150 & 雷俊杰 & 输出需求建模部分 PPT、完善需求调研结果 & 1.01  \\
+24373150 & 雷俊杰 & 类图：核心业务类图（源文件与导出图）、修改说明表 & 1.012 \\
 \hline
-24373146 & 林绍宁 & 完善 SPEC、制作 UML 图、审核文档 & 1.01  \\
+24373146 & 林绍宁 & 时序图：数据采集入库、检索请求处理两张时序图 & 1.012 \\
 \hline
-24371078 & 张曹远臻 & 完善项目框架、输出 SRS、输出 Word 文档 & 1.01  \\
+24371078 & 张曹远臻 & 时序图与汇报：门户认领审核时序图、PPT、AI 使用声明 & 1.01 \\
 \hline
-22376204 & 王立斌 & 制作调查问卷、开展调查 & 1.00  \\
+22376204 & 王立斌 & 时序图：门户认领审核、检索请求处理两条流程 & 1.001 \\
 \hline
-24373192 & 吕海齐 & 主导需求调研、输出需求调研 PPT & 1.01  \\
+24373192 & 吕海齐 & 组长：统筹、报告统稿、对外提交、互评组织 & 1.001 \\
 \hline
-24371355 & 邹恒洲 & 进行访谈、输出访谈记录 & 1.00  \\
+24371355 & 邹恒洲 & 汇报与合规：PPT、AI 使用声明、修改说明表 & 1.012 \\
 \hline
-24373526 & 吴文轩 & 输出调研方案 & 1.00  \\
+24373526 & 吴文轩 & 时序图：数据采集入库流程 & 0.985 \\
 \hline
-24371380 & 刘凯文 & 完善调研报告和调研材料 & 0.98  \\
+24371380 & 刘凯文 & 业务对象：业务对象清单与追溯表 & 0.97 \\
 \hline
-24373343 & 刘正阳 & 汇总调研结果、完善调研方案 & 0.97  \\
+24373343 & 刘正阳 & 类图：核心业务类图（源文件与导出图） & 0.985 \\
 \hline
 \end{tabularx}
 \end{table}
 
-% ---------- 版本历史 ----------
+% ========== 版本变更历史 ==========
 \section*{版本变更历史}
 \addcontentsline{toc}{section}{版本变更历史}
-\begin{table}[H]
-\centering
-\begin{tabularx}{\textwidth}{|c|c|X|X|}
+\begin{longtable}{|p{0.08\linewidth}|p{0.15\linewidth}|p{0.26\linewidth}|p{0.40\linewidth}|}
 \hline
-\textbf{版本} & \textbf{提交日期} & \textbf{主要编制人/审核人} & \textbf{版本说明}  \\
+\textbf{版本} & \textbf{提交日期} & \textbf{主要编制人/审核人} & \textbf{版本说明} \\
 \hline
-v1.0 & 2026-10-13 & 吴昌骏 / 张曹远臻 & 需求调研阶段提交稿  \\
+\endfirsthead
+\multicolumn{4}{r}{（续表）}\\
 \hline
-v1.1 & 2026-10-17 & 吴文轩 / 刘正阳 & 根据老师建议修改文档内容  \\
+\textbf{版本} & \textbf{提交日期} & \textbf{主要编制人/审核人} & \textbf{版本说明} \\
 \hline
-v1.2 & 2026-10-18 & 刘凯文 / 吴昌骏 & 优化文档格式与内容  \\
+\endhead
+v1.0 & 2026-10-13 & 吴昌骏 / 张曹远臻 & 需求调研阶段提交稿 \\
 \hline
-v1.3 & 2026-10-20 & 张曹远臻 / 雷俊杰 & 修正第19题两项统计结果及比例、加权得分  \\
+v1.1 & 2026-10-17 & 吴文轩 / 刘正阳 & 根据老师建议修改文档内容 \\
 \hline
-\end{tabularx}
-\end{table}
-
-% ---------- 修订记录 ----------
-\section*{修订记录}
-\addcontentsline{toc}{section}{修订记录}
-\begin{table}[H]
-\centering
-\begin{tabularx}{\textwidth}{|c|c|X|}
+v1.2 & 2026-10-18 & 刘凯文 / 吴昌骏 & 优化文档格式与内容 \\
 \hline
-\textbf{日期} & \textbf{修改人} & \textbf{说明}  \\
+v1.3 & 2026-10-20 & 张曹远臻 / 雷俊杰 & 修正第19题两项统计结果及比例、加权得分 \\
 \hline
-2026-10-20 & 王立斌 & 建立文档  \\
-\hline
-\end{tabularx}
-\end{table}
+\end{longtable}
 
 \newpage
-% ---------- 目录 ----------
-\newpage
-\pagenumbering{arabic}
+% ========== 目录 ==========
 \tableofcontents
 \newpage
 
 % ============================================================
-% 第 1 章 调研概况
+%  正文（由 Markdown 生成，勿手改；改 Markdown 后重新运行脚本）
 % ============================================================
-\section{调研概况}
 
-\subsection{调研目标与范围}
-本报告旨在明确平台三类用户（普通用户、科研人员、平台管理员）的核心诉求与功能边界，输出需求优先级，为需求建模与 SRS 编写提供依据。
+﻿\# 《学术成果分享平台》需求调研报告
 
-报告汇总问卷调查与用户访谈两条主线的结论；数据源调研、同类平台分析、领域分类方案与合规评估的明细见各专项附录。
+\begin{quote}
+\small\sloppy
+\textbf{上游依据}：问卷统计结果（73 份有效样本）；用户访谈记录（5 人，覆盖三类用户）；《学术成果分享平台》需求调研方案\par
+\textbf{下游文档}：需求规格说明书 SRS、需求建模成果（用例图/活动图/状态图）\par
+\end{quote}
 
-\subsection{调研对象}
+\section*{修订记录}
+\addcontentsline{toc}{section}{修订记录}
+
 \begin{table}[H]
 \centering
-\begin{tabularx}{\textwidth}{|l|X|X|}
+\begin{tabularx}{\linewidth}{|>{\hsize=1.126921\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.936539\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.936539\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
-\textbf{对象类型} & \textbf{具体对象} & \textbf{调研目的}  \\
+\centering \textbf{日期} & \centering \textbf{修改人} & \centering \textbf{说明} \arraybackslash \\
 \hline
-普通用户 & 高校学生、科研爱好者 & 检索、查看、浏览体验诉求  \\
-\hline
-科研人员 & 高校教师、科研院所研究人员、企业研发人员 & 门户认领、成果管理、合作需求  \\
-\hline
-平台管理员 & 平台运营方、数据治理人员 & 采集任务管理、认领审核、数据治理诉求  \\
-\hline
-数据源 & OpenAlex、DBLP、国家自然科学基金、专利公开库、奖项公开信息 & 可获取性、字段完整性、更新频率、合规性  \\
-\hline
-同类平台 & 百度学术、谷歌学术、ResearchGate、ORCID 等 & 功能、交互、分类体系、优劣势  \\
+\centering 2026-\allowbreak{}10-\allowbreak{}20 & \centering 王立斌 & \centering 建立文档 \arraybackslash \\
 \hline
 \end{tabularx}
 \end{table}
 
-\subsection{调研方法}
+\section*{1. 调研概况}
+\addcontentsline{toc}{section}{1. 调研概况}
+
+\subsection*{1.1 调研目标与范围}
+\addcontentsline{toc}{subsection}{1.1 调研目标与范围}
+
+明确平台\textbf{三类用户}（普通用户、科研人员、平台管理员）的核心诉求与功能边界，输出需求优先级，为需求建模与 SRS 编写提供依据。
+
+本报告汇总\textbf{问卷调查}与\textbf{用户访谈}两条主线的结论；数据源调研、同类平台分析、领域分类方案与合规评估的明细见需求调研方案及各自专项报告（数据源调研记录表、同类平台分析报告、领域分类方案、合规评估报告）。
+
+\subsection*{1.2 调研对象}
+\addcontentsline{toc}{subsection}{1.2 调研对象}
+
 \begin{table}[H]
 \centering
-\begin{tabularx}{\textwidth}{|l|X|X|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.428359\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.494669\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.076972\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
-\textbf{方法} & \textbf{说明} & \textbf{实际执行}  \\
+\centering \textbf{对象类型} & \textbf{具体对象} & \textbf{调研目的} \arraybackslash \\
 \hline
-问卷调查 & 线上问卷 20 题，覆盖单选/多选/量表/排序/填空 & 有效问卷 73 份，逐题统计见附录 A  \\
+\centering 普通用户 & 高校学生、科研爱好者 & 检索、查看、浏览体验诉求 \arraybackslash \\
 \hline
-用户访谈 & 半结构化访谈，编辑式转录 & 共 5 人，覆盖三类用户，见附录 F  \\
+\centering 科研人员 & 高校教师、科研院所研究人员、企业研发人员 & 门户认领、成果管理、合作需求 \arraybackslash \\
 \hline
-数据源调研 & 逐个访问开放数据源，记录字段与授权协议 & 见附录 B  \\
+\centering 平台管理员 & 平台运营方、数据治理人员 & 采集任务管理、认领审核、数据治理诉求 \arraybackslash \\
 \hline
-同类平台分析 & 对比功能矩阵、交互流程、分类体系 & 见附录 D  \\
+\centering 数据源 & OpenAlex、DBLP、国家自然科学基金、专利公开库、学会/\allowbreak{}省部级/\allowbreak{}国家级奖项公开信息 & 可获取性、字段完整性、更新频率、合规性 \arraybackslash \\
 \hline
-合规评估 & 查阅版权声明、robots.txt、服务条款 & 见附录 E  \\
-\hline
-背景资料研读 & 阅读任务书、学术成果管理相关文献 & 支撑领域分类与同类平台对比  \\
+\centering 同类平台 & 百度学术、谷歌学术、微软学术、ResearchGate、ORCID 等 & 功能、交互、分类体系、优劣势 \arraybackslash \\
 \hline
 \end{tabularx}
 \end{table}
 
-\subsection{调研时间安排}
-\begin{table}[H]
-\centering
-\begin{tabularx}{\textwidth}{|c|X|X|}
-\hline
-\textbf{周次} & \textbf{主要任务} & \textbf{产出}  \\
-\hline
-第 2 周 & 组建团队、制定调研方案、设计访谈提纲与问卷 & 调研方案、访谈提纲、问卷  \\
-\hline
-第 2 周 & 数据源调研（论文、专利、项目、获奖） & 数据源调研记录表  \\
-\hline
-第 3 周 & 同类平台分析、领域分类调研 & 同类平台分析报告、领域分类方案  \\
-\hline
-第 3 周 & 用户访谈与问卷发放、合规评估 & 访谈记录、问卷统计结果、合规报告  \\
-\hline
-第 4 周 & 汇总分析、撰写调研报告、准备评审 & 需求调研报告、汇报 PPT  \\
-\hline
-\end{tabularx}
-\end{table}
+\subsection*{1.3 调研方法}
+\addcontentsline{toc}{subsection}{1.3 调研方法}
 
-用户访谈实际于第 5 周（2026 年 10 月上旬）线上完成，晚于第 3 周的计划安排；问卷有效样本 73 份。时间差异不影响调研结论。
-
-\subsection{样本构成}
-\textbf{问卷样本（73 份）：}
-
-\begin{itemize}
-\item \textbf{身份}：本科生 64 人（87.67\%）；硕士、博士、高校教师/科研院所研究人员各 3 人（各 4.11\%）；企业研发人员 0 人。
-\item \textbf{机构}：高等院校 70 人（95.89\%）；企业研发部门 3 人（4.11\%）。
-\item \textbf{研究方向}：以软件工程、人工智能、计算机科学与技术等为主要方向，另含信息工程、电子、金融科技、心理学、海洋等。
-\end{itemize}
-
-\textbf{访谈样本（5 人）：}普通用户 1 人（硕士生，软件工程方向）；科研人员 3 人（高校教师、企业研发人员、在读博士生）；平台管理员 1 人（运营/数据治理方向）。
-
-\noindent\textbf{样本特征}：问卷反映的是以本科生为主的潜在用户视角，科研人员与管理员的诉求由访谈补足，两条证据线互为印证而非相互替代。
-
-% ============================================================
-% 第 2 章 主要发现
-% ============================================================
-\section{主要发现}
-
-\subsection{使用习惯与渠道}
-检索频率分化明显：高频使用者 25 人（34.25\%），低频人群（很少/几乎不用）19 人（26.03\%），中间层以每月数次为主（35.62\%）。
-
-渠道高度分散：学术平台 78.08\%、学术社交平台 47.95\%、学校官网 43.84\%、内容平台 43.84\%、课题组主页 26.03\%、导师同学推荐 30.14\%、学术会议 13.70\%。
-
-成果持有量很低：明确拥有论文、专利、项目或获奖中任一项的合计 22 人（30.14\%）；其余 51 人（69.86\%）为有学科竞赛/实践成果、暂无成果或暂无计划。
-
-\subsection{核心痛点}
-\begin{table}[H]
-\centering
-\begin{tabularx}{\textwidth}{|c|X|c|}
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-8\tabcolsep-5\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.145823\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.361447\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.145823\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.346908\tablecontentwidth}|}
 \hline
-\textbf{排名} & \textbf{痛点} & \textbf{比例}  \\
-\hline
-1 & 搜索结果过多，筛选困难 & 69.86\%  \\
-\hline
-2 & 很难快速理解成果内容 & 56.16\%  \\
-\hline
-3 & 难以判断成果的权威性与真实性 & 52.05\%  \\
-\hline
-4 & 不知道哪些成果值得关注 & 47.95\%  \\
-\hline
-5 & 成果分散在多个平台 & 43.84\%  \\
-\hline
-6 & 很难找到代码、数据集或 Demo & 43.84\%  \\
-\hline
-\end{tabularx}
-\end{table}
-
-三大痛点分别指向检索过滤、成果结构化展示、来源与可信标识——这正是平台可相对同类产品建立差异化的地方。
-
-\subsection{需求偏好}
-\begin{table}[H]
-\centering
-\begin{tabularx}{\textwidth}{|l|X|c|}
-\hline
-\textbf{维度} & \textbf{首选} & \textbf{比例}  \\
-\hline
-最关注信息 & 核心研究问题 / 核心贡献与创新点 / 标题与摘要 & 82.19\% / 73.97\% / 69.86\%  \\
-\hline
-希望的发现方式 & 按研究方向浏览 / 关键词搜索 & 82.19\% / 73.97\%  \\
-\hline
-希望的筛选条件 & 研究方向或学科领域 / 发布时间 / 成果类型 & 82.19\% / 52.05\% / 52.05\%  \\
-\hline
-主要使用场景 & 查找论文或科研资料 / 了解某个研究方向 & 82.19\% / 69.86\%  \\
-\hline
-\end{tabularx}
-\end{table}
-
-值得注意的是\textbf{「按研究方向浏览」高于「关键词搜索」}，且「论文全文」在关注信息中仅 13.70\%，说明用户要的是「按领域组织 + 结构化摘要」，而非全文检索库。
-
-\subsection{发布与认领意愿}
-认领意愿：非常愿意 21.92\% + 比较愿意 52.05\% = 73.97\% 愿意，无人明确不愿意，其余 26.03\% 中立。
-
-主要顾虑：上传流程复杂 69.86\%、担心未公开成果泄露 69.86\%、需要填写信息过多 56.16\%、担心知识产权或版权 52.05\%、不希望公开部分个人信息 43.84\%。
-
-希望展示的内容：学术论文 86.30\%、专利 56.16\%、科研项目/获奖/个人科研经历各 43.84\%、数据集 39.73\%。
-
-\noindent\textbf{结论}：意愿充足而阻碍在流程与信任。平台需提供精简字段的发布流程、字段级公开/隐藏控制、明确的版权说明与权限设置。
-
-\subsection{互动偏好}
-提问 60.27\% 与私信 60.27\% 并列第一，关注研究人员/团队 56.16\%、收藏 52.05\% 次之。提问与收藏不涉及强隐私，适合一期实现；私信需配套隐私保护与内容审核机制。
-
-\subsection{功能优先级}
-\begin{table}[H]
-\centering
-\begin{tabularx}{\linewidth}{|>{\hsize=0.660377\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.226415\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.603774\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.754717\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.754717\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
-\hline
-\textbf{序号} & \textbf{功能} & \textbf{第 17 题} & \textbf{第 19 题得分} & \textbf{第 18 题均分}  \\
-\hline
-1 & 学术成果检索 & 69.86\% & 5.53 & 2.74  \\
-\hline
-2 & 按研究方向浏览 & 65.75\% & — & —  \\
-\hline
-3 & 成果发布与管理 & 47.95\% & 3.82 & 2.66  \\
-\hline
-4 & 论文/代码/数据集统一关联 & 43.84\% & — & —  \\
-\hline
-5 & 按作者/团队浏览 & 39.73\% & — & —  \\
-\hline
-6 & 个人学术门户与认领 & 34.25\% & 3.27 & 2.58  \\
-\hline
-7 & 统计分析与热点展示 & 17.81\% & 3.33 & 2.62  \\
-\hline
-8 & 智能化推荐与 AI 问答 & 17.81\% / 30.14\% & 2.73 & 2.70  \\
-\hline
-9 & 科研合作与关系网络 & 13.70\% & 2.32 & 2.60  \\
-\hline
-\end{tabularx}
-\end{table}
-
-第 18 题六项平均分集中在 2.58～2.74，每项均有过半人评为重要；取舍需结合第 17 题、访谈与课程范围。
-
-\subsection{开放建议}
-第 20 题词云包含「暂无」「暂无建议」「想不出」以及摘要、关键词、AI 辅助理解、检索和成果关联等词条。词云没有精确词频，不能由字号推断作答人数或多数比例；现有词条为辅助理解文章与改进检索及成果关联提供定性佐证，不直接形成具体功能需求。
-
-\subsection{三类用户核心诉求}
-问卷样本以本科生为主，科研人员与平台管理员的诉求由访谈补足。
-
-\subsubsection*{普通用户（P-01，硕士生，软件工程方向）}
-痛点：\textit{「搜出来的东西一大堆，根本不知道先看哪篇。而且光看摘要吧，看不出这篇到底解决了什么问题、贡献在哪。」}
-
-核心诉求：看成果前先知道\textbf{「解决了什么问题、创新点在哪」，并标注是否开源}——\textit{「有代码我直接去跑一下，比啃全文快多了」}。发现方式偏好「逛」，并希望看完一篇能推荐相关成果。
-
-\subsubsection*{科研人员（R-01 高校教师 / R-02 企业研发 / R-03 在读博士生）}
-成果分散、同步成本高：\textit{「Google Scholar 一个，ResearchGate 一个，学校主页还要交一份，基金系统里又是另一套，光同步这些就够累的，还老是漏。」}
-
-认领的前提是消歧与防冒领：要求用 ORCID、机构邮箱、单位证明交叉验证。认领体验要少填写，认领后四类成果归到一个页面，可按课题/实验室分组，并支持字段级公开或隐藏。
-
-统计是硬需求：引用趋势、合作关系、机构排名，写结题报告、评职称都用得上。数据质量上要求抓错可纠错、更新频率「论文专利一周一更就行」。
-
-企业研发人员（R-02）额外强调保密边界：\textit{「没公开的技术细节绝对不能露出去」}，平台只放已公开、已授权的专利与项目。
-
-\subsubsection*{平台管理员（M-01，运营/数据治理方向）}
-采集难点：限流、反爬、各家字段不一致，且好多官方库 robots.txt 直接禁爬。思路是优先用开放 API，剩下用模拟数据或人工整理。
-
-任务管理要求能配置、能调度、能监控，支持增量更新，失败能重试、能告警。数据治理靠唯一键去重消歧（论文 DOI、专利公开号、项目批准号、获奖组合键），作者与机构优先复用数据源自带标识（ORCID、ROR）。
-
-合规底线三条：只采元数据不采全文、标注数据来源、个人信息脱敏；收费数据库绝对不能碰。
-
-\subsubsection*{三类用户诉求对照}
-\begin{table}[H]
-\centering
-\begin{tabularx}{\textwidth}{|l|X|X|X|}
-\hline
-\textbf{维度} & \textbf{普通用户} & \textbf{科研人员} & \textbf{平台管理员}  \\
-\hline
-最关心什么 & 快速判断成果「值不值得看」 & 成果归得拢、并证明「是我的」 & 采集不中断、改动可追溯  \\
-\hline
-对检索的诉求 & 按方向浏览 + 相似推荐 & 研究问题与创新点「一眼可见」 & 索引与统计口径准确  \\
-\hline
-对认领/发布的诉求 & 暂不急 & 一键认领、字段级公开控制 & 多因子验证防冒领  \\
-\hline
-合规约束 & — & 不抓在投/未公开成果 & 只采元数据、脱敏、不碰收费库  \\
-\hline
-\end{tabularx}
-\end{table}
-
-由此明确的需求边界：(1) 不做全文检索库；(2) 在投与未公开成果、企业商业机密不采集、不外显；(3) 认领只在审核通过后授予资格；(4) 高价值成果认领须人工复核并保留申诉通道；(5) 私信与合作网络一期不做，后置为 P3。
-
-% ============================================================
-% 第 3 章 需求优先级建议
-% ============================================================
-\section{需求优先级建议}
-
-\setlength{\tablecontentwidth}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.099291\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.297872\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.602837\tablecontentwidth}|}
-\hline
-\textbf{优先级} & \textbf{需求} & \textbf{问卷依据} \\
+\textbf{方法} & \textbf{说明} & \textbf{适用对象} & \textbf{实际执行} \arraybackslash \\
 \hline
 \endfirsthead
+\multicolumn{4}{r}{\small（续表）}\\
 \hline
-\multicolumn{3}{|c|}{（续表）} \\
-\hline
-\textbf{优先级} & \textbf{需求} & \textbf{问卷依据} \\
+\textbf{方法} & \textbf{说明} & \textbf{适用对象} & \textbf{实际执行} \arraybackslash \\
 \hline
 \endhead
 \hline
 \endfoot
+\hline
 \endlastfoot
-
-P0 & 学术成果检索与筛选（领域+时间+类型） & 第 17 题 69.86\%；第 19 题 5.53（73.97\% 列第 1 位） \\
+问卷调查 & 线上问卷《学术成果分享平台用户需求调查》，20 题，覆盖单选/\allowbreak{}多选/\allowbreak{}量表/\allowbreak{}矩阵量表/\allowbreak{}排序/\allowbreak{}填空 & 普通用户、科研人员 & 有效问卷 \textbf{73 份}，逐题统计见问卷统计结果 \arraybackslash \\
 \hline
-P0 & 按研究方向浏览 & 第 9 题 82.19\%；第 17 题 65.75\% \\
+用户访谈 & 按提纲进行半结构化访谈，采用编辑式转录（保留原话、姓名以编号代替）\allowbreak{} & 三类用户 & 共 \textbf{5 人}：\allowbreak{}普通用户 1（硕士生）\allowbreak{}、科研人员 3（高校教师/\allowbreak{}企业研发人员/\allowbreak{}在读博士生）\allowbreak{}、平台管理员 1；第 5 周线上完成，见用户访谈记录 \arraybackslash \\
 \hline
-P0 & 成果详情页突出研究问题、创新点与摘要 & 第 7 题 82.19\% / 73.97\% / 69.86\% \\
+数据源调研 & 逐个访问开放数据源，记录字段、接口、授权协议、更新机制 & 数据源 & 见数据源调研记录表 \arraybackslash \\
 \hline
-P0 & 来源与可信标识（出处、引用量、同行评议、机构认证） & 第 8 题 52.05\% 权威性难判断 \\
+同类平台分析 & 对比功能矩阵、交互流程、分类体系、检索排序 & 同类平台 & 见同类平台分析报告 \arraybackslash \\
 \hline
-P1 & 成果发布与管理（简化流程、字段级公开控制） & 第 17 题 47.95\%；第 14 题流程与泄露顾虑各 69.86\% \\
+合规评估 & 查阅版权声明、robots.\allowbreak{}txt、服务条款 & 数据源 & 见合规评估报告 \arraybackslash \\
 \hline
-P1 & 论文、代码、数据集统一关联 & 第 17 题 43.84\%；第 8 题 43.84\% \\
-\hline
-P1 & 个人学术门户与成果认领 & 第 15 题 73.97\% 愿意；第 19 题 3.27 \\
-\hline
-P2 & 统计分析与领域热点 & 第 19 题 3.33 \\
-\hline
-P2 & 收藏、关注、向作者提问 & 第 16 题 52.05\% / 56.16\% / 60.27\% \\
-\hline
-P2 & 智能化推荐与 AI 辅助理解 & 第 18 题 2.70；第 17 题 AI 相关各 30.14\% \\
-\hline
-P3 & 私信交流、科研合作与关系网络可视化 & 第 16 题 60.27\%（需隐私与审核）；第 19 题 2.32 \\
+背景资料研读 & 阅读任务书、学术成果管理相关文献与行业报告 & 全体 & 支撑领域分类与同类平台对比 \arraybackslash \\
 \hline
 \end{longtable}
 
-口径说明：第 18 题六项平均分集中在 2.58～2.74，第 19 题两行首位人数按 73 份样本合计统计；本表优先级结合第 17 题、第 18 题、第 19 题与访谈证据确定。
-
-% ============================================================
-% 第 4 章 调研局限
-% ============================================================
-\section{调研局限}
+\subsection*{1.4 调研时间安排}
+\addcontentsline{toc}{subsection}{1.4 调研时间安排}
 
 \begin{table}[H]
 \centering
-\begin{tabularx}{\textwidth}{|l|X|X|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.428359\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.453950\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.117691\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
-\textbf{局限} & \textbf{说明} & \textbf{对结论的影响}  \\
+\centering \textbf{周次} & \textbf{主要任务} & \textbf{产出} \arraybackslash \\
 \hline
-样本规模小且偏斜 & 73 份，本科生占 87.67\%，高校占 95.89\% & 问卷结论代表学生潜在用户；科研人员与管理员视角由访谈补足  \\
+\centering 第 2 周 & 组建团队、制定调研方案、设计访谈提纲与问卷 & 调研方案、访谈提纲、问卷 \arraybackslash \\
 \hline
-实际成果经验少 & 选择正式成果者 22 人（30.14\%） & 发布、认领、门户类结论基于意愿而非实际使用经验  \\
+\centering 第 2 周 & 数据源调研（论文、专利、项目、获奖）\allowbreak{} & 数据源调研记录表 \arraybackslash \\
 \hline
-填空题存在随意作答 & 第 3、20 题原始答卷中存在非学术词条与无语义片段 & 已过滤无效填写后再出词云；填空结果仅作方向性参考  \\
+\centering 第 3 周 & 同类平台分析、领域分类调研 & 同类平台分析报告、领域分类方案 \arraybackslash \\
 \hline
-平均分与排序口径 & 第 11、18 题采用人数分布复算值（3.40、2.65），与原标注相差 0.01；第 19 题各行合计 73 & 平均分采用人数分布复算值；第 19 题人数、比例及得分按统一口径计算 \\
+\centering 第 3 周 & 用户访谈与问卷发放、合规评估 & 用户访谈记录、问卷统计结果、合规评估报告 \arraybackslash \\
 \hline
-题型口径不可横向比较 & 多选比例之和大于 100\%，排序题为加权得分 & 跨题型比较需谨慎  \\
-\hline
-访谈样本有限 & 访谈 5 人，线上单次访谈 & 补充了问卷覆盖不足的诉求，但属定性佐证  \\
+\centering 第 4 周 & 汇总分析、撰写调研报告、准备阶段汇报 & 需求调研报告、汇报 PPT \arraybackslash \\
 \hline
 \end{tabularx}
 \end{table}
 
-% ============================================================
-% 第 5 章 结论与建议
-% ============================================================
-\section{结论与建议}
+\subsection*{1.5 样本构成}
+\addcontentsline{toc}{subsection}{1.5 样本构成}
 
-\textbf{检索与浏览是绝对第一优先级}：领域筛选、按方向浏览、关键词搜索三者构成平台核心，应先于发布与社交功能实现。
+\textbf{问卷样本}（73 份）：
 
-\textbf{成果详情页要「轻」而「可信」}：突出研究问题、创新点、摘要与研究方向，同时展示数据来源、引用量与认证标识，直接回应筛选难、理解难、判真伪难三大痛点。
-
-\textbf{发布流程要「简」、权限要「细」}：以字段级公开控制与版权声明降低流程复杂（69.86\%）与泄露顾虑（69.86\%）。
-
-\textbf{互动一期宜保守}：先做收藏、关注与向作者提问；私信与合作网络后置。
-
-\textbf{AI 功能定位为辅助理解与检索增强}，而非独立的问答产品。
-
-\textbf{数据治理有需求依据}：43.84\% 的用户反映成果分散在多个平台，支持多源采集与统一关联的设计。
-
-三类用户诉求均已闭环：普通用户要「快速判断值不值得看」，科研人员要「成果归得拢、并证明是我的」，平台管理员要「采集不中断、改动可追溯」，分别落为检索浏览、门户认领与审核、采集任务与数据治理三块功能域。
-
-
-% ============================================================
-% 第 6 章 引用
-% ============================================================
-\section{引用}
+定量结果采用 \texttt{3167efb} 合入的 73 份统计表，各题比例统一以 73 为分母；第 3、20 题采用当前已过滤无效填写的词云，仅作定性参考，不据字号推算人数。数值差异与待确认事项见问卷统计结果 §8.3。
 
 \begin{table}[H]
 \centering
-\begin{tabularx}{\textwidth}{|X|X|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.279747\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.720253\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
-\textbf{材料} & \textbf{位置}  \\
+\centering \textbf{维度} & \textbf{分布} \arraybackslash \\
 \hline
-逐题统计结果 & 附录 A 问卷统计结果  \\
+\centering 身份 & 本科生 64 人（87.67\%）\allowbreak{}；硕士、博士、高校教师/\allowbreak{}科研院所研究人员各 3 人（各 4.11\%）\allowbreak{}；企业研发人员 0 人 \arraybackslash \\
 \hline
-问卷题目清单、调研背景与方法 & 附录 F 需求调研方案  \\
+\centering 机构 & 高等院校 70 人（95.89\%）\allowbreak{}；企业研发部门 3 人（4.11\%）\allowbreak{} \arraybackslash \\
 \hline
-访谈提纲与访谈记录 & 附录 F 用户访谈记录  \\
-\hline
-需求建模成果与图源 & 用例图、活动图、状态图（F-05）  \\
-\hline
-词云图 & 附录 A 第 2.3、7.1 节  \\
+\centering 研究方向 & 第 3 题过滤后的词云以软件工程、人工智能、计算机科学与技术等为主要方向，另含信息工程、电子、金融科技、心理学、海洋等；无精确词频，不作人数占比统计 \arraybackslash \\
 \hline
 \end{tabularx}
 \end{table}
 
-% ============================================================
-% 附录
-% ============================================================
-\newpage
-\appendix
-\titleformat{\section}{\centering\bfseries\Large\heiti}{附录\,\Alph{section}}{0.5em}{}
+\textbf{访谈样本}（5 人）：普通用户 1 人（硕士生，软件工程方向）；科研人员 3 人（高校教师、企业研发人员、在读博士生）；平台管理员 1 人（运营/数据治理方向）。访谈记录编号为 P-01、R-01、R-02、R-03、M-01。
 
-% ---------- 附录 A ----------
-\section{问卷统计结果}
+\textbf{样本特征}：问卷反映的是\textbf{以本科生为主的潜在用户视角}，科研人员与管理员的诉求由访谈补足，两条证据线互为印证而非相互替代。
 
-\subsection{统计口径}
+\section*{2. 主要发现}
+\addcontentsline{toc}{section}{2. 主要发现}
+
+\subsection*{2.1 使用习惯与渠道}
+\addcontentsline{toc}{subsection}{2.1 使用习惯与渠道}
+
 \begin{itemize}
-\item 样本量：有效问卷 73 份；第 1～20 题有效填写人次均为 73。
-\item 题型分布：单选 5 题、多选 10 题、量表 1 题、矩阵量表 1 题、排序 1 题、填空 2 题。
-\item 比例口径：单选、多选、量表题的比例 = 选择该项人数 ÷ 73；多选题各项比例之和大于 100\%。
-\item 排序计分：第 19 题按 6～1 赋权后除以 73。
+\item 检索频率分化明显：高频使用者 25 人（34.25\%），低频人群（很少/几乎不用）19 人（26.03\%），中间层以每月数次为主（35.62\%）。
+\item 渠道高度分散：学术平台 78.08\%、学术社交平台 47.95\%、学校官网 43.84\%、内容平台 43.84\%、课题组主页 26.03\%、导师同学推荐 30.14\%、学术会议 13.70\%。
+\item 成果持有量很低：明确拥有论文、专利、项目或获奖中任一项的合计 22 人（30.14\%）；其余 51 人（69.86\%）为有学科竞赛/实践成果、暂无成果或暂无计划。
 \end{itemize}
 
-\subsection{样本基本情况}
-\begin{table}[H]
-\centering
-\textbf{第 1 题 您的身份是？（单选）}\par\medskip
-\begin{tabularx}{0.7\textwidth}{|X|c|c|}
-\hline
-\textbf{选项} & \textbf{人数} & \textbf{比例}  \\
-\hline
-本科生 & 64 & 87.67\%  \\
-\hline
-硕士研究生 & 3 & 4.11\%  \\
-\hline
-博士研究生 & 3 & 4.11\%  \\
-\hline
-高校教师/科研院所研究人员 & 3 & 4.11\%  \\
-\hline
-企业研发人员 & 0 & 0\%  \\
-\hline
-\end{tabularx}
-\end{table}
-
-\begin{table}[H]
-\centering
-\textbf{第 2 题 您所在的机构类型是？（单选）}\par\medskip
-\begin{tabularx}{0.7\textwidth}{|X|c|c|}
-\hline
-\textbf{选项} & \textbf{人数} & \textbf{比例}  \\
-\hline
-高等院校 & 70 & 95.89\%  \\
-\hline
-科研院所 & 0 & 0\%  \\
-\hline
-企业研发部门 & 3 & 4.11\%  \\
-\hline
-政府/事业单位 & 0 & 0\%  \\
-\hline
-\end{tabularx}
-\end{table}
-
-\subsection{使用习惯与信息获取}
-\begin{table}[H]
-\centering
-\textbf{第 4 题 您平均多久检索一次学术成果？（单选）}\par\medskip
-\begin{tabularx}{\linewidth}{|>{\hsize=1.090909\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.954545\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.954545\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
-\hline
-\textbf{选项} & \textbf{人数} & \textbf{比例}  \\
-\hline
-每天多次 & 6 & 8.22\%  \\
-\hline
-每周数次 & 19 & 26.03\%  \\
-\hline
-每周 1 次左右 & 3 & 4.11\%  \\
-\hline
-每月数次 & 26 & 35.62\%  \\
-\hline
-很少/几乎不用 & 19 & 26.03\%  \\
-\hline
-\end{tabularx}
-\end{table}
-
-\begin{table}[H]
-\centering
-\textbf{第 5 题 您目前是否拥有可分享的学术成果？（单选）}\par\medskip
-\begin{tabularx}{\linewidth}{|>{\hsize=1.250000\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.875000\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.875000\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
-\hline
-\textbf{选项} & \textbf{人数} & \textbf{比例}  \\
-\hline
-有学术论文 & 6 & 8.22\%  \\
-\hline
-有专利 & 3 & 4.11\%  \\
-\hline
-有科研项目 & 10 & 13.70\%  \\
-\hline
-有获奖成果 & 3 & 4.11\%  \\
-\hline
-有学科竞赛/实践成果 & 19 & 26.03\%  \\
-\hline
-暂没有，但未来可能有 & 19 & 26.03\%  \\
-\hline
-没有且暂无计划 & 13 & 17.81\%  \\
-\hline
-\end{tabularx}
-\end{table}
-
-\begin{table}[H]
-\centering
-\textbf{第 6 题 您通常通过哪些渠道获取学术成果信息？（多选）}\par\medskip
-\begin{tabularx}{\linewidth}{|>{\hsize=1.764706\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.617647\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.617647\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
-\hline
-\textbf{选项} & \textbf{人数} & \textbf{比例}  \\
-\hline
-Google Scholar、知网、arXiv、DBLP 等学术平台 & 57 & 78.08\%  \\
-\hline
-学校/学院官网 & 32 & 43.84\%  \\
-\hline
-实验室/课题组主页 & 19 & 26.03\%  \\
-\hline
-GitHub、ResearchGate 等学术社交平台 & 35 & 47.95\%  \\
-\hline
-微信公众号、知乎、B 站等内容平台 & 32 & 43.84\%  \\
-\hline
-导师或同学推荐 & 22 & 30.14\%  \\
-\hline
-学术会议/学术讲座 & 10 & 13.70\%  \\
-\hline
-\end{tabularx}
-\end{table}
-
-\begin{table}[H]
-\centering
-\textbf{第 7 题 查看学术成果时通常最关注哪些信息？（多选）}\par\medskip
-\begin{tabularx}{\linewidth}{|>{\hsize=1.320000\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.840000\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.840000\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
-\hline
-\textbf{选项} & \textbf{人数} & \textbf{比例}  \\
-\hline
-标题与摘要 & 51 & 69.86\%  \\
-\hline
-核心研究问题 & 60 & 82.19\%  \\
-\hline
-核心贡献/创新点 & 54 & 73.97\%  \\
-\hline
-作者及所属机构 & 29 & 39.73\%  \\
-\hline
-研究方向 & 35 & 47.95\%  \\
-\hline
-论文全文 & 10 & 13.70\%  \\
-\hline
-代码/数据集/Demo & 19 & 26.03\%  \\
-\hline
-成果应用情况 & 16 & 21.92\%  \\
-\hline
-\end{tabularx}
-\end{table}
-
-\begin{table}[H]
-\centering
-\textbf{第 8 题 获取学术成果信息时经常遇到哪些问题？（多选）}\par\medskip
-\begin{tabularx}{\linewidth}{|>{\hsize=1.600000\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.700000\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.700000\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
-\hline
-\textbf{选项} & \textbf{人数} & \textbf{比例}  \\
-\hline
-成果分散在多个平台 & 32 & 43.84\%  \\
-\hline
-搜索结果过多，筛选困难 & 51 & 69.86\%  \\
-\hline
-很难快速理解成果内容 & 41 & 56.16\%  \\
-\hline
-很难找到代码、数据集或 Demo & 32 & 43.84\%  \\
-\hline
-很难发现相似或相关成果 & 19 & 26.03\%  \\
-\hline
-很难了解作者或团队的研究方向 & 13 & 17.81\%  \\
-\hline
-不知道哪些成果值得关注 & 35 & 47.95\%  \\
-\hline
-难以判断成果的权威性与真实性 & 38 & 52.05\%  \\
-\hline
-\end{tabularx}
-\end{table}
-
-\begin{table}[H]
-\centering
-\textbf{第 9 题 更希望通过哪些方式发现感兴趣的学术成果？（多选）}\par\medskip
-\begin{tabularx}{\linewidth}{|>{\hsize=1.444444\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.777778\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.777778\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
-\hline
-\textbf{选项} & \textbf{人数} & \textbf{比例}  \\
-\hline
-关键词搜索 & 54 & 73.97\%  \\
-\hline
-按研究方向浏览 & 60 & 82.19\%  \\
-\hline
-按作者/实验室浏览 & 29 & 39.73\%  \\
-\hline
-浏览热门成果 & 22 & 30.14\%  \\
-\hline
-浏览最新成果 & 19 & 26.03\%  \\
-\hline
-个性化推荐 & 16 & 21.92\%  \\
-\hline
-相似成果推荐 & 29 & 39.73\%  \\
-\hline
-通过合作网络/关系图谱发现 & 16 & 21.92\%  \\
-\hline
-浏览领域热点与趋势 & 10 & 13.70\%  \\
-\hline
-AI 对话式搜索 & 19 & 26.03\%  \\
-\hline
-\end{tabularx}
-\end{table}
-
-\begin{table}[H]
-\centering
-\textbf{第 10 题 希望检索支持哪些筛选条件？（多选）}\par\medskip
-\begin{tabularx}{\linewidth}{|>{\hsize=1.645161\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.677419\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.677419\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
-\hline
-\textbf{选项} & \textbf{人数} & \textbf{比例}  \\
-\hline
-研究方向/学科领域 & 60 & 82.19\%  \\
-\hline
-发布时间 & 38 & 52.05\%  \\
-\hline
-成果类型（论文/专利/项目/获奖） & 38 & 52.05\%  \\
-\hline
-作者/机构 & 25 & 34.25\%  \\
-\hline
-热度/引用量 & 29 & 39.73\%  \\
-\hline
-是否提供论文全文 & 32 & 43.84\%  \\
-\hline
-是否提供代码/数据集 & 35 & 47.95\%  \\
-\hline
-成果来源数据库 & 22 & 30.14\%  \\
-\hline
-\end{tabularx}
-\end{table}
-
-\subsection{满意度与使用场景}
-\begin{table}[H]
-\centering
-\textbf{第 11 题 对当前获取学术成果的整体便捷程度评价（量表，1～5 分）}\par\medskip
-\begin{tabularx}{\linewidth}{|>{\hsize=1.173913\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.913043\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.913043\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
-\hline
-\textbf{选项} & \textbf{人数} & \textbf{比例}  \\
-\hline
-很不满意（1 分） & 3 & 4.11\%  \\
-\hline
-不满意（2 分） & 3 & 4.11\%  \\
-\hline
-一般（3 分） & 35 & 47.95\%  \\
-\hline
-满意（4 分） & 26 & 35.62\%  \\
-\hline
-很满意（5 分） & 6 & 8.22\%  \\
-\hline
-\end{tabularx}
-\end{table}
-
-\begin{table}[H]
-\centering
-\textbf{第 12 题 最可能在什么情况下使用该平台？（多选）}\par\medskip
-\begin{tabularx}{\linewidth}{|>{\hsize=1.500000\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.750000\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.750000\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
-\hline
-\textbf{选项} & \textbf{人数} & \textbf{比例}  \\
-\hline
-查找论文或科研资料 & 60 & 82.19\%  \\
-\hline
-了解某个研究方向 & 51 & 69.86\%  \\
-\hline
-寻找导师/实验室 & 13 & 17.81\%  \\
-\hline
-了解老师或同学的科研成果 & 35 & 47.95\%  \\
-\hline
-查找代码、数据集或 Demo & 22 & 30.14\%  \\
-\hline
-展示自己的科研成果 & 16 & 21.92\%  \\
-\hline
-建立个人学术主页 & 10 & 13.70\%  \\
-\hline
-寻找科研合作伙伴 & 10 & 13.70\%  \\
-\hline
-为保研/求职了解科研信息 & 19 & 26.03\%  \\
-\hline
-\end{tabularx}
-\end{table}
-
-\subsection{展示与发布意愿}
-\begin{table}[H]
-\centering
-\textbf{第 13 题 希望在平台上展示哪些内容？（多选）}\par\medskip
-\begin{tabularx}{\linewidth}{|>{\hsize=1.320000\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.840000\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.840000\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
-\hline
-\textbf{选项} & \textbf{人数} & \textbf{比例}  \\
-\hline
-学术论文 & 63 & 86.30\%  \\
-\hline
-专利 & 41 & 56.16\%  \\
-\hline
-数据集 & 29 & 39.73\%  \\
-\hline
-科研项目 & 32 & 43.84\%  \\
-\hline
-学科竞赛/实践成果 & 22 & 30.14\%  \\
-\hline
-获奖成果 & 32 & 43.84\%  \\
-\hline
-学术报告/海报 & 10 & 13.70\%  \\
-\hline
-个人科研经历与研究方向 & 32 & 43.84\%  \\
-\hline
-\end{tabularx}
-\end{table}
-
-\begin{table}[H]
-\centering
-\textbf{第 14 题 哪些因素可能降低发布成果的意愿？（多选）}\par\medskip
-\begin{tabularx}{\linewidth}{|>{\hsize=1.384615\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.807692\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.807692\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
-\hline
-\textbf{选项} & \textbf{人数} & \textbf{比例}  \\
-\hline
-上传流程复杂 & 51 & 69.86\%  \\
-\hline
-需要填写的信息过多 & 41 & 56.16\%  \\
-\hline
-担心未公开成果泄露 & 51 & 69.86\%  \\
-\hline
-担心知识产权或版权问题 & 38 & 52.05\%  \\
-\hline
-不希望公开部分个人信息 & 32 & 43.84\%  \\
-\hline
-不知道如何介绍自己的成果 & 22 & 30.14\%  \\
-\hline
-担心发布后缺少关注 & 19 & 26.03\%  \\
-\hline
-暂无明显顾虑 & 6 & 8.22\%  \\
-\hline
-\end{tabularx}
-\end{table}
-
-\begin{table}[H]
-\centering
-\textbf{第 15 题 是否愿意认领并管理自己的成果？（单选）}\par\medskip
-\begin{tabularx}{\linewidth}{|>{\hsize=1.000000\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.000000\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.000000\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
-\hline
-\textbf{选项} & \textbf{人数} & \textbf{比例}  \\
-\hline
-非常愿意 & 16 & 21.92\%  \\
-\hline
-比较愿意 & 38 & 52.05\%  \\
-\hline
-一般 & 19 & 26.03\%  \\
-\hline
-不太愿意 & 0 & 0\%  \\
-\hline
-不愿意 & 0 & 0\%  \\
-\hline
-\end{tabularx}
-\end{table}
-
-\subsection{互动与功能优先级}
-\begin{table}[H]
-\centering
-\textbf{第 16 题 希望在平台上进行哪些互动？（多选）}\par\medskip
-\begin{tabularx}{\linewidth}{|>{\hsize=1.384615\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.807692\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.807692\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
-\hline
-\textbf{选项} & \textbf{人数} & \textbf{比例}  \\
-\hline
-收藏成果 & 38 & 52.05\%  \\
-\hline
-点赞/评论成果 & 29 & 39.73\%  \\
-\hline
-分享成果 & 35 & 47.95\%  \\
-\hline
-关注研究人员或团队 & 41 & 56.16\%  \\
-\hline
-向作者提问 & 44 & 60.27\%  \\
-\hline
-私信交流 & 44 & 60.27\%  \\
-\hline
-寻找科研合作伙伴 & 32 & 43.84\%  \\
-\hline
-申请加入课题组/项目合作 & 29 & 39.73\%  \\
-\hline
-\end{tabularx}
-\end{table}
-
-\begin{table}[H]
-\centering
-\textbf{第 17 题 一期优先实现的 5 项功能（多选）}\par\medskip
-\begin{tabularx}{\linewidth}{|>{\hsize=1.600000\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.700000\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.700000\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
-\hline
-\textbf{选项} & \textbf{人数} & \textbf{比例}  \\
-\hline
-学术成果搜索 & 51 & 69.86\%  \\
-\hline
-按研究方向浏览成果 & 48 & 65.75\%  \\
-\hline
-按作者/团队浏览成果 & 29 & 39.73\%  \\
-\hline
-个人或团队学术主页 & 25 & 34.25\%  \\
-\hline
-成果发布与管理 & 35 & 47.95\%  \\
-\hline
-论文、代码、数据集等资源统一关联 & 32 & 43.84\%  \\
-\hline
-收藏/关注/评论 & 19 & 26.03\%  \\
-\hline
-个性化或相似成果推荐 & 13 & 17.81\%  \\
-\hline
-AI 成果摘要与辅助理解 & 22 & 30.14\%  \\
-\hline
-AI 问答式学术搜索 & 22 & 30.14\%  \\
-\hline
-学术交流/私信 & 22 & 30.14\%  \\
-\hline
-科研合作需求发布 & 10 & 13.70\%  \\
-\hline
-专家合作网络可视化 & 6 & 8.22\%  \\
-\hline
-领域热点与统计排行 & 13 & 17.81\%  \\
-\hline
-\end{tabularx}
-\end{table}
-
-\begin{table}[H]
-\centering
-\textbf{第 18 题 平台各项功能重要性评价（矩阵量表，1～3 分）}\par\medskip
-\begin{tabularx}{\linewidth}{|>{\hsize=1.132075\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.943396\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.132075\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.132075\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.660377\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
-\hline
-\textbf{功能} & \textbf{不重要} & \textbf{一般} & \textbf{重要} & \textbf{平均分}  \\
-\hline
-学术成果检索与筛选 & 0 (0\%) & 19 (26.03\%) & 54 (73.97\%) & 2.74  \\
-\hline
-个人学术门户与成果认领 & 3 (4.11\%) & 25 (34.25\%) & 45 (61.64\%) & 2.58  \\
-\hline
-成果展示与发布管理 & 0 (0\%) & 25 (34.25\%) & 48 (65.75\%) & 2.66  \\
-\hline
-统计分析与热点展示 & 3 (4.11\%) & 22 (30.14\%) & 48 (65.75\%) & 2.62  \\
-\hline
-智能化推荐与 AI 问答 & 0 (0\%) & 22 (30.14\%) & 51 (69.86\%) & 2.70  \\
-\hline
-科研合作与互动交流 & 0 (0\%) & 29 (39.73\%) & 44 (60.27\%) & 2.60  \\
-\hline
-\end{tabularx}
-\end{table}
-
-\begin{table}[H]
-\centering
-\textbf{第 19 题 按功能重要程度排序（排序题）}\par\medskip
-\begin{tabularx}{\linewidth}{|>{\hsize=0.900000\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.700000\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.200000\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.200000\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
-\hline
-\textbf{功能} & \textbf{综合得分} & \textbf{第 1 位} & \textbf{第 2 位}  \\
-\hline
-学术成果检索 & 5.53 & 54 (73.97\%) & 13 (17.81\%)  \\
-\hline
-成果发布与管理 & 3.82 & 7 (9.59\%) & 16 (21.92\%)  \\
-\hline
-统计分析与热点 & 3.33 & 2 (2.74\%) & 16 (21.92\%)  \\
-\hline
-个人学术门户与认领 & 3.27 & 3 (4.11\%) & 13 (17.81\%)  \\
-\hline
-智能化推荐 & 2.73 & 3 (4.11\%) & 9 (12.33\%)  \\
-\hline
-科研合作互动 & 2.32 & 4 (5.48\%) & 6 (8.22\%)  \\
-\hline
-\end{tabularx}
-\end{table}
-
-学术成果检索以 5.53 分、73.97\% 的第 1 位选择率断层领先，是唯一形成共识的功能。
-
-\subsection{数据质量与已知差异}
-样本高度偏斜（本科生 87.67\%、高校 95.89\%）；有效成果经验偏少；填空题含无效填写已过滤；多选题比例之和大于 100\%，不同题型数字不可横向比较。第 11、18 题采用人数分布复算值（与原标注相差 0.01），第 19 题各行合计均为 73，比例与得分按统一口径计算；原始答卷以现有归档为准。
-
-% ---------- 附录 B ----------
-\section{数据源调研记录表}
-
-\subsection{调研说明}
-本附录记录论文、专利、科研项目、获奖四类学术成果公开数据源的实地调研结果，为爬虫采集、检索筛选与关联推荐设计提供依据。
-
-\subsection{论文数据源}
-\begin{table}[H]
-\centering
-\begin{tabularx}{\textwidth}{|l|X|l|l|}
-\hline
-\textbf{数据源} & \textbf{数据内容} & \textbf{获取方式} & \textbf{授权}  \\
-\hline
-OpenAlex & 论文、作者、机构、主题 & 开放 REST API + 快照 & CC0  \\
-\hline
-DBLP & 计算机领域论文元数据 & 官方 API + XML 转储 & ODC-BY 1.0  \\
-\hline
-\end{tabularx}
-\end{table}
-
-OpenAlex 核心字段包括：标识（id、doi）、题名、发表时间、被引次数、摘要（倒排索引）、作者列表、分类（topics/\allowbreak concepts/\allowbreak keywords）、开放获取状态、成果类型。DBLP 核心字段包括：唯一键、题名、作者（含 ORCID）、发表年月、期刊/会议、电子版链接、记录类型。
-
-\subsection{专利数据源}
-\begin{table}[H]
-\centering
-\begin{tabularx}{\textwidth}{|l|X|l|}
-\hline
-\textbf{数据源} & \textbf{数据内容} & \textbf{获取方式}  \\
-\hline
-国家知识产权局专利检索系统 & 中国专利基本信息、法律状态、同族、IPC & 网页检索（JS 反爬）  \\
-\hline
-Google Patents（备选） & 全球专利、同族、引用关系 & 网页检索  \\
-\hline
-\end{tabularx}
-\end{table}
-
-专利核心字段：申请号、公开号、发明名称、申请日/公开日、申请人/发明人、IPC/\allowbreak CPC 分类号、摘要、法律状态。
-
-\subsection{科研项目数据源}
-国家自然科学基金大数据知识管理服务平台提供资助项目基本信息与成果目录，需登录（访客可查近 5 年结题），robots.txt 全禁爬取。核心字段：项目批准号、项目名称、负责人、依托单位、申请代码、项目类别、资助年限与经费、摘要、成果目录。
-
-\subsection{获奖数据源}
-国家科学技术奖与中国电子学会科学技术奖通过公开公告发布获奖名单。核心字段：编号、项目名称、主要完成人/单位、奖种、奖励等级、授奖年度。
-
-\subsection{字段能力汇总}
-\begin{table}[H]
-\centering
-\begin{tabularx}{\textwidth}{|l|X|l|}
-\hline
-\textbf{能力} & \textbf{可用字段} & \textbf{平台落点}  \\
-\hline
-分类 & topics/\allowbreak IPC/申请代码/奖种 & 映射到领域分类树  \\
-\hline
-筛选 & 时间、类型、领域、是否 OA、引用量、法律状态、等级 & 检索页筛选面 + 分面聚合  \\
-\hline
-模糊搜索 & 标题、摘要、关键词 & 全文/标题检索  \\
-\hline
-关联推荐 & related\_works、引用共引、同族、合著关系 & 相似成果、学者关联、合作网络  \\
-\hline
-\end{tabularx}
-\end{table}
-
-\subsection{对爬虫采集的启示}
-论文用 DOI/\allowbreak OpenAlex id/\allowbreak DBLP key 去重；专利用公开号；项目用批准号；获奖用「年度+奖种+项目名」组合键。作者优先复用 ORCID，机构优先复用 ROR。增量更新按各数据源更新频率安排。只采元数据与公开字段，不采全文。
-
-% ---------- 附录 C ----------
-\section{领域分类方案}
-
-\subsection{调研目标}
-形成平台学术领域分类方案，支撑成果分类管理、检索过滤、领域热点统计与相似成果推荐。分类体系需覆盖问卷高频方向、与数据源领域标签可映射、支持逐级扩展。
-
-\subsection{领域分类树（草案）}
-平台采用三级领域树：一级领域对应用户可感知的大类，二级领域对应学科/技术方向，三级领域为可选细分方向。
+\subsection*{2.2 核心痛点}
+\addcontentsline{toc}{subsection}{2.2 核心痛点}
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.159091\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.250000\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.590909\tablecontentwidth}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.142786\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.714427\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.142786\tablecontentwidth}|}
 \hline
-\textbf{一级领域} & \textbf{二级领域} & \textbf{三级领域（可选）}  \\
+\centering \textbf{排名} & \textbf{痛点} & \centering \textbf{比例} \arraybackslash \\
 \hline
 \endfirsthead
+\multicolumn{3}{r}{\small（续表）}\\
 \hline
-\multicolumn{3}{|c|}{（续表）} \\
-\hline
-\textbf{一级领域} & \textbf{二级领域} & \textbf{三级领域（可选）}  \\
+\centering \textbf{排名} & \textbf{痛点} & \centering \textbf{比例} \arraybackslash \\
 \hline
 \endhead
 \hline
 \endfoot
+\hline
 \endlastfoot
-\multirow{4}{*}{计算机科学} & 人工智能 & 机器学习、NLP、计算机视觉、具身智能/机器人  \\*
-\cline{2-3}
- & 软件工程 & 软件测试、程序分析、形式化方法、编译  \\*
-\cline{2-3}
- & 计算机系统 & 操作系统、体系结构、网络、信息安全  \\*
-\cline{2-3}
- & 数据与数据库 & 大数据、数据挖掘、数据库  \\
+\centering 1 & 搜索结果过多，筛选困难 & \centering 69.86\% \arraybackslash \\
 \hline
-\multirow{2}{*}{电子信息} & 电子科学与技术 & 电路、集成电路、电磁场  \\*
-\cline{2-3}
- & 信息与通信工程 & 通信、信号处理、物联网  \\
+\centering 2 & 很难快速理解成果内容 & \centering 56.16\% \arraybackslash \\
 \hline
-数学与统计 & 数学、统计学 & 基础数学、应用数学、概率统计  \\
+\centering 3 & 难以判断成果的权威性与真实性 & \centering 52.05\% \arraybackslash \\
 \hline
-物理 & 物理学 & 理论物理、凝聚态、光学  \\
+\centering 4 & 不知道哪些成果值得关注 & \centering 47.95\% \arraybackslash \\
 \hline
-化学 & 化学 & 合成化学、材料化学、能源化学  \\
+\centering 5 & 成果分散在多个平台 & \centering 43.84\% \arraybackslash \\
 \hline
-生物与医学 & 生物学、医学 & 生命科学、临床医学、肿瘤学  \\
-\hline
-工程与材料 & 材料、机械、能源、土木 & 新材料、智能制造  \\
-\hline
-地球与海洋 & 地球科学、海洋科学 & 海洋、深地深海  \\
-\hline
-经济与管理 & 管理科学、金融科技 & 金融、工商管理、智慧管理  \\
-\hline
-心理与认知 & 心理学 & 认知科学、发展与教育心理  \\
-\hline
-其他 & 交叉学科 & 按实际研究方向归类  \\
+\centering 6 & 很难找到代码、数据集或 Demo & \centering 43.84\% \arraybackslash \\
 \hline
 \end{longtable}
 
-\subsection{与数据源标签的映射}
-OpenAlex topics 的 domain/\allowbreak field 映射到一/二级领域；DBLP 按期刊/会议归属映射；专利 IPC 部/大类映射；NSFC 申请代码按学部映射；获奖按奖种与学科分类映射。
+\textbf{三大痛点分别指向检索过滤、成果结构化展示、来源与引用信息}——这正是平台可相对同类产品建立差异化的地方。
 
-% ---------- 附录 D ----------
-\section{同类平台分析报告}
+\subsection*{2.3 需求偏好}
+\addcontentsline{toc}{subsection}{2.3 需求偏好}
 
-\subsection{功能矩阵}
 \begin{table}[H]
 \centering
-\begin{tabularx}{\textwidth}{|l|X|X|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.646622\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.540461\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.812917\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
-\textbf{平台} & \textbf{定位} & \textbf{核心功能与可借鉴点}  \\
+\textbf{维度} & \textbf{首选} & \textbf{比例} \arraybackslash \\
 \hline
-百度学术 & 免费学术搜索引擎 & 三种排序（相关/被引/时间）+ 多维筛选；相似/参考/引证三维推荐；学者主页  \\
+查看成果时最关注的信息 & 核心研究问题 /\allowbreak{} 核心贡献与创新点 /\allowbreak{} 标题与摘要 & 82.19\% /\allowbreak{} 73.97\% /\allowbreak{} 69.86\% \arraybackslash \\
 \hline
-谷歌学术 & 全球学术搜索引擎 & 被引链前向/后向引证；相关文章；作者引用指标（h-index）  \\
+希望的发现方式 & 按研究方向浏览 /\allowbreak{} 关键词搜索 & 82.19\% /\allowbreak{} 73.97\% \arraybackslash \\
 \hline
-ResearchGate & 科研社交网络 & 学者主页；提问/私信/关注互动；合作推荐  \\
+希望的筛选条件 & 研究方向或学科领域 /\allowbreak{} 发布时间 /\allowbreak{} 成果类型 & 82.19\% /\allowbreak{} 52.05\% /\allowbreak{} 52.05\% \arraybackslash \\
 \hline
-ORCID & 研究者唯一标识符 & 全球唯一标识；成果自动关联/认领；来源与可信标识；字段级隐私控制  \\
+主要使用场景 & 查找论文或科研资料 /\allowbreak{} 了解某个研究方向 & 82.19\% /\allowbreak{} 69.86\% \arraybackslash \\
 \hline
 \end{tabularx}
 \end{table}
 
-\subsection{可借鉴结论}
+值得注意的是 \textbf{「按研究方向浏览」高于「关键词搜索」}，且「论文全文」在关注信息中仅 13.70\%，说明用户要的是「按领域组织 + 结构化摘要」，而非全文检索库。
+
+\subsection*{2.4 发布与认领意愿}
+\addcontentsline{toc}{subsection}{2.4 发布与认领意愿}
+
 \begin{itemize}
-\item \textbf{检索排序}：采用「相关性 / 被引频次 / 发表时间」三种排序，配合领域、类型、时间、作者机构、是否 OA 等多维筛选。
-\item \textbf{关联推荐}：采用「相似成果 + 参考文献 + 引证文献」三维推荐。
-\item \textbf{门户认领与消歧}：借鉴 ORCID 的唯一标识 + 成果自动关联 + 来源标记。
-\item \textbf{可信标识}：展示数据来源、引用量、是否同行评议/机构认证。
-\item \textbf{隐私与权限}：字段级公开/隐藏控制。
-\item \textbf{轻量互动}：关注、收藏、向作者提问、私信，一期先做低隐私项。
+\item 认领意愿：非常愿意 21.92\% + 比较愿意 52.05\% = \textbf{73.97\% 愿意}，无人明确不愿意，其余 26.03\% 中立。
+\item 主要顾虑：上传流程复杂 69.86\%、担心未公开成果泄露 69.86\%、需要填写信息过多 56.16\%、担心知识产权或版权 52.05\%、不希望公开部分个人信息 43.84\%。
+\item 希望展示的内容：学术论文 86.30\%、专利 56.16\%、科研项目/获奖/个人科研经历 各 43.84\%、数据集 39.73\%。
 \end{itemize}
 
-% ---------- 附录 E ----------
-\section{合规评估报告}
+\textbf{结论}：意愿充足而阻碍在流程与信任。平台需提供\textbf{精简字段的发布流程、字段级公开/隐藏控制、明确的版权说明与权限设置}。
 
-\subsection{评估维度}
-评估四类数据源网络爬取的版权与合规要求，包括：是否收费、robots.txt、服务条款、个人隐私、版权、数据来源标注。
+\subsection*{2.5 互动偏好}
+\addcontentsline{toc}{subsection}{2.5 互动偏好}
 
-\subsection{逐数据源合规结论}
-\begin{table}[H]
-\centering
-\begin{tabularx}{\textwidth}{|l|l|X|}
-\hline
-\textbf{数据源} & \textbf{授权} & \textbf{合规采集方式与红线}  \\
-\hline
-OpenAlex & CC0 & 开放 API + 快照；只取元数据；遵守限流（约 10 req/\allowbreak s）  \\
-\hline
-DBLP & ODC-BY 1.0 & 官方 API + XML 转储（非网页爬取）；需署名；仅元数据  \\
-\hline
-国知局专利系统 & 公开信息 & 人工导出/公开公告数据；不绕反爬/登录；不存全文  \\
-\hline
-NSFC 项目查询 & 公开信息 & 人工查询；robots 全禁；只取公开字段  \\
-\hline
-科技奖/电子学会奖 & 公开信息 & 公开公告；需标注来源  \\
-\hline
-知网等收费库 & 收费 & \textbf{不得爬取（任务书红线）}  \\
-\hline
-\end{tabularx}
-\end{table}
+提问 60.27\% 与私信 60.27\% 并列第一，关注研究人员/团队 56.16\%、收藏 52.05\% 次之。提问与收藏不涉及强隐私，作为常规功能实现；私信需配套隐私保护与内容审核机制。
 
-\subsection{爬虫伦理红线}
+\subsection*{2.6 功能优先级}
+\addcontentsline{toc}{subsection}{2.6 功能优先级}
+
+第 17 题（限定 5 项的多选）与第 19 题（排序）均将检索列在首位，第 18 题矩阵评分集中在较窄区间。第 19 题两行首位人数按 73 份样本合计统计，综合得分按统一口径计算；排序结果为功能优先级提供依据。
+
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-10\tabcolsep-6\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.148991\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.404035\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.148991\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.148991\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.148991\tablecontentwidth}|}
+\hline
+\centering \textbf{序号} & \textbf{功能} & \textbf{第 17 题} & \textbf{第 19 题综合得分} & \textbf{第 18 题平均分} \arraybackslash \\
+\hline
+\endfirsthead
+\multicolumn{5}{r}{\small（续表）}\\
+\hline
+\centering \textbf{序号} & \textbf{功能} & \textbf{第 17 题} & \textbf{第 19 题综合得分} & \textbf{第 18 题平均分} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+\centering 1 & 学术成果检索 & 69.86\% & 5.53 & 2.74 \arraybackslash \\
+\hline
+\centering 2 & 按研究方向浏览 & 65.75\% & — & — \arraybackslash \\
+\hline
+\centering 3 & 成果发布与管理 & 47.95\% & 3.82 & 2.66 \arraybackslash \\
+\hline
+\centering 4 & 论文/\allowbreak{}代码/\allowbreak{}数据集统一关联 & 43.84\% & — & — \arraybackslash \\
+\hline
+\centering 5 & 按作者/\allowbreak{}团队浏览 & 39.73\% & — & — \arraybackslash \\
+\hline
+\centering 6 & 个人学术门户与认领 & 34.25\% & 3.27 & 2.58 \arraybackslash \\
+\hline
+\centering 7 & 统计分析与热点展示 & 17.81\% & 3.33 & 2.62 \arraybackslash \\
+\hline
+\centering 8 & 智能化推荐与 AI 问答 & 17.81\% /\allowbreak{} 30.14\% & 2.73 & 2.70 \arraybackslash \\
+\hline
+\centering 9 & 科研合作与关系网络 & 13.70\% & 2.32 & 2.60 \arraybackslash \\
+\hline
+\end{longtable}
+
+\subsection*{2.7 开放建议}
+\addcontentsline{toc}{subsection}{2.7 开放建议}
+
+第 20 题采用 73 份问卷对应的最新过滤版词云，包含「暂无」「暂无建议」「想不出」以及摘要、关键词、AI 辅助理解、检索和成果关联等词条。词云没有精确词频，不能由字号推断作答人数或多数比例；现有词条为\textbf{辅助理解文章}与\textbf{改进检索及成果关联}提供定性佐证，不直接形成具体功能需求。
+
+\subsection*{2.8 三类用户核心诉求}
+\addcontentsline{toc}{subsection}{2.8 三类用户核心诉求}
+
+问卷样本以本科生为主，\textbf{科研人员与平台管理员}的诉求由访谈补足（用户访谈记录 §2；问题清单见其 §1）。下面按三类用户归纳核心诉求，引用为受访者原话。
+
+\textbf{普通用户（P-01，硕士生，软件工程方向）}
+
 \begin{itemize}
-\item 不采集收费数据库；
-\item 不绕过访问控制（验证码、登录、反爬）；
-\item 不采集个人隐私敏感信息；
-\item 每个数据源登记 robots\_allowed / license / rate\_limit 后方可采集；
-\item 单域名 \(\le 1\) req/\allowbreak s、并发 \(\le 2\)；
-\item 只采元数据与公开字段，不采集/传播全文；
-\item 入库保留数据来源标识，展示层标注来源。
+\item 痛点：「搜出来的东西一大堆，根本不知道先看哪篇。而且光看摘要吧，看不出这篇到底解决了什么问题、贡献在哪。」
+\item 核心诉求：看成果前先知道\textbf{「解决了什么问题、创新点在哪」}，并标注\textbf{是否开源}——「有代码我直接去跑一下，比啃全文快多了」。
+\item 发现方式偏好「逛」：「我喜欢按研究方向去逛，先看一个方向里大家都在发啥，比我想关键词还靠谱」，并希望看完一篇能推荐相关成果。
+\item 互动上收藏、关注作者、留言提问都想用；个人主页暂不着急。
+\item 边界：明确表示\textbf{全文可以先不放}，需要时再跳转。
 \end{itemize}
 
-\subsection{数据来源口径}
-数据来源按优先级确定：真实数据 + 课程组提供的模拟数据为主；仍不足时再由团队自行编写模拟数据（须标注为模拟）。具体为：论文走 OpenAlex/\allowbreak DBLP 官方 API 与 XML 转储；专利、项目、获奖优先使用课程组给定模拟数据，真实数据仅取公开公告与可合法获取的公开字段并人工整理为样例；自建模拟数据仅作兜底。三种来源均保留来源标识并在展示层如实标注，既满足验收规模，又不触碰专利/项目库禁爬红线。
+\textbf{科研人员（R-01 高校教师 / R-02 企业研发 / R-03 在读博士生）}
 
-需要登录才能查看的条款（如 kd.nsfc.cn 的用户须知）由成员用本人账号自行登录核对；本节红线已由小组讨论确认。
+\begin{itemize}
+\item 成果分散、同步成本高：「Google Scholar 一个，ResearchGate 一个，学校主页还要交一份，基金系统里又是另一套，光同步这些就够累的，还老是漏。」
+\item 认领的前提是\textbf{消歧与防冒领}：「别把别人的成果挂到我名下，也别把我的挂到别人名下。同名的人太多了，中文拼音尤其容易混」$\rightarrow$ 要求用 \textbf{ORCID、机构邮箱、单位证明交叉验证}。
+\item 认领体验要\textbf{少填写}：「最好是一键认领，平台自动帮我生成个大概，我再改改就行」；认领后四类成果归到一个页面，可\textbf{按课题/实验室分组}，并支持\textbf{字段级公开或隐藏}（「联系方式我就不太想公开」）。
+\item 统计是硬需求：「引用趋势、跟谁合作过、机构排名，这些写结题报告、评职称都用得上」。
+\item 数据质量：抓错了要能纠错；更新频率「论文专利一周一更就行」；「还没公开的东西被提前抓出来，尤其是还在投的稿子」不可接受。
+\item 企业研发人员（R-02）额外强调\textbf{保密边界}：「没公开的技术细节绝对不能露出去」，平台只放\textbf{已公开、已授权}的专利与项目；专利字段要全（申请号、公开号、IPC、法律状态、同族），且\textbf{法律状态不得显示已过期}。
+\end{itemize}
 
-% ---------- 附录 F ----------
-\section{用户访谈记录与需求调研方案}
+\textbf{平台管理员（M-01，运营/数据治理方向）}
 
-\subsection{访谈提纲}
-访谈按三类用户设计半结构化提纲：科研人员覆盖成果管理现状、门户认领、成果管理、统计分析、数据质量、版权隐私、互动合作；平台管理员覆盖采集挑战、任务管理、数据治理、认领审核、后台能力、审计权限、合规红线；普通用户覆盖使用习惯、检索体验、详情期望、功能期待、参与意愿。
+\begin{itemize}
+\item 采集难点：「限流、反爬、还有各家的字段都不一致，而且好多官方库 robots.txt 是直接禁爬的」$\rightarrow$ 思路是「优先用开放 API，像 OpenAlex、DBLP 这种，剩下的用模拟数据或者人工整理」。
+\item 任务管理要「能配置、能调度、能监控，支持增量更新，失败了能重试、能告警」——「哪个源挂了，我得第一时间知道」。
+\item 数据治理：去重消歧用\textbf{唯一键}（论文 DOI/OpenAlex id、专利公开号、项目批准号、获奖年度+奖种+项目名）；作者与机构优先复用数据源自带标识（ORCID、ROR）。
+\item 防冒领「就靠多因子交叉验证，邮箱域名、ORCID、单位证明都得核」；高价值成果人工复核，有争议要有申诉通道。
+\item 后台要数据看板、纠错工单、成果下架删除，且\textbf{操作全部留痕}——「谁在什么时候改了什么，一查就知道」；权限要分级，改数据要审批。
+\item 合规底线三条：\textbf{只采元数据不采全文、标注数据来源、个人信息脱敏}；「收费数据库绝对不能碰」。
+\end{itemize}
 
-\subsection{访谈记录摘要}
-\textbf{P-01（普通用户，硕士生）}：最烦结果太多没法定优先级，希望一眼看到「解决了什么问题、创新点在哪」，并标注是否开源；喜欢按方向「逛」而非搜索。
+\textbf{三类用户诉求对照}
 
-\textbf{R-01（高校教师，AI 方向）}：成果分散在多个平台同步成本高；认领前提是消歧防冒领；要求一键认领、字段级公开控制；引用趋势、合作网络、机构排名是硬需求。
-
-\textbf{R-02（企业研发，电子信息）}：强调保密边界，只能放已公开已授权专利；专利字段要全（申请号、公开号、IPC、法律状态、同族）；希望按技术方向找人。
-
-\textbf{R-03（在读博士，计算机）}：个人门户像名片，希望自动更新；怕填写多，要一键认领；相似成果推荐比合作网络更实用。
-
-\textbf{M-01（平台管理员）}：优先用开放 API；采集任务要可配置、可调度、可监控、可告警；唯一键去重消歧；多因子验证防冒领；操作全留痕、权限分级；合规底线三条（元数据、来源标注、脱敏）。
-
-\subsection{访谈结论与需求映射}
 \begin{table}[H]
 \centering
-\begin{tabularx}{\textwidth}{|l|X|c|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.655762\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.836940\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.332159\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.175139\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
-\textbf{维度} & \textbf{关键诉求} & \textbf{对应优先级}  \\
+\textbf{维度} & \textbf{普通用户} & \textbf{科研人员} & \textbf{平台管理员} \arraybackslash \\
 \hline
-门户认领 & 消歧准确、防冒领、一键认领 & P1  \\
+最关心什么 & 快速判断成果「值不值得看」 & 成果归得拢、并证明「是我的」 & 采集不中断、改动可追溯 \arraybackslash \\
 \hline
-成果管理 & 四类成果关联、字段级公开控制、分组 & P1  \\
+对检索的诉求 & 按研究方向浏览 + 相似推荐 & 研究问题与创新点「一眼可见」 & 索引与统计口径准确 \arraybackslash \\
 \hline
-数据质量 & 唯一键去重、纠错入口、增量更新、告警 & P1  \\
+对认领/\allowbreak{}发布的诉求 & 暂不急 & 一键认领、字段级公开控制 & 多因子验证防冒领 \arraybackslash \\
 \hline
-检索展示 & 研究问题/创新点一眼可见、按方向浏览 & P0  \\
-\hline
-统计 & 引用趋势、合作网络、机构排名 & P1/\allowbreak P2  \\
-\hline
-合规隐私 & 只采元数据、来源标注、脱敏、在投成果保护 & P0 约束  \\
-\hline
-互动 & 站内提问、收藏、关注 & P2；私信与合作后置 P3  \\
+合规约束 & — & 不抓在投/\allowbreak{}未公开成果 & 只采元数据、脱敏、不碰收费库 \arraybackslash \\
 \hline
 \end{tabularx}
 \end{table}
 
-\subsection{调研方案要点}
-调研采用「问卷调查 + 用户访谈 + 数据源调研 + 同类平台分析 + 合规评估」组合方法，历时约 4 周，由 7 名成员分工承担，最终产出需求调研方案、数据源调研记录表、领域分类方案、同类平台分析报告、用户访谈记录、问卷统计报告、合规评估报告、需求调研报告与汇报 PPT 共 9 项交付物。
+\section*{3. 需求优先级建议}
+\addcontentsline{toc}{section}{3. 需求优先级建议}
 
-主要风险与应对：数据源不可用则准备备选与模拟数据；版权合规风险则只使用公开数据源；问卷样本偏斜则结合访谈与同类平台分析交叉验证；领域映射复杂则先做一/二级再细化。
+本表按问卷证据排列体验改进顺序；课程任务书规定的必做范围按任务书执行，统计分析与科研合作网络可视化均纳入交付范围。
 
-% ---------- 附录 G ----------
-\section{网页参考资料}
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.142786\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.320353\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.536860\tablecontentwidth}|}
+\hline
+\centering \textbf{优先级} & \textbf{需求} & \textbf{问卷依据} \arraybackslash \\
+\hline
+\endfirsthead
+\multicolumn{3}{r}{\small（续表）}\\
+\hline
+\centering \textbf{优先级} & \textbf{需求} & \textbf{问卷依据} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+\centering P0 & 学术成果检索与筛选（领域 + 时间 + 类型）\allowbreak{} & 第 17 题 69.86\%；第 19 题 5.53（73.97\% 列第 1 位）\allowbreak{}；第 10 题 82.19\% \arraybackslash \\
+\hline
+\centering P0 & 按研究方向浏览 & 第 9 题 82.19\%；第 17 题 65.75\% \arraybackslash \\
+\hline
+\centering P0 & 成果详情页突出研究问题、创新点与摘要 & 第 7 题 82.19\% /\allowbreak{} 73.97\% /\allowbreak{} 69.86\% \arraybackslash \\
+\hline
+\centering P0 & 来源与引用量标识（出处、引用量）\allowbreak{} & 第 8 题 52.05\% 权威性难判断、47.95\% 不知哪些值得关注 \arraybackslash \\
+\hline
+\centering P1 & 同行评议与机构认证标识（有明确依据时展示）\allowbreak{} & 第 8 题 52.05\% 权威性难判断、47.95\% 不知哪些值得关注 \arraybackslash \\
+\hline
+\centering P1 & 成果发布与管理（简化流程、字段级公开控制）\allowbreak{} & 第 17 题 47.95\%；第 19 题 3.82；第 14 题 流程复杂与泄露顾虑各 69.86\% \arraybackslash \\
+\hline
+\centering P1 & 论文、代码、数据集统一关联 & 第 17 题 43.84\%；第 10 题 47.95\%；第 8 题 43.84\% \arraybackslash \\
+\hline
+\centering P1 & 个人学术门户与成果认领 & 第 15 题 73.97\% 愿意；第 18 题 2.58；第 19 题 3.27 \arraybackslash \\
+\hline
+\centering P2 & 统计分析与领域热点 & 第 19 题 3.33；第 9 题 13.70\% \arraybackslash \\
+\hline
+\centering P2 & 收藏、关注、向作者提问 & 第 16 题 52.05\% /\allowbreak{} 56.16\% /\allowbreak{} 60.27\% \arraybackslash \\
+\hline
+\centering P2 & 智能化推荐与 AI 辅助理解 & 第 18 题 2.70；第 19 题 2.73；第 17 题「AI 成果摘要与辅助理解」「AI 问答式学术搜索」各 30.14\% \arraybackslash \\
+\hline
+\centering 必做 & 科研合作与关系网络可视化 & 第 17 题 13.70\% /\allowbreak{} 8.22\%；第 19 题 2.32 \arraybackslash \\
+\hline
+\centering P3 & 私信交流 & 第 16 题 60.27\%（需隐私与审核）\allowbreak{} \arraybackslash \\
+\hline
+\end{longtable}
+
+\section*{4. 调研局限}
+\addcontentsline{toc}{section}{4. 调研局限}
+
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.178274\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.386405\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.435321\tablecontentwidth}|}
+\hline
+\textbf{局限} & \textbf{说明} & \textbf{对结论的影响} \arraybackslash \\
+\hline
+\endfirsthead
+\multicolumn{3}{r}{\small（续表）}\\
+\hline
+\textbf{局限} & \textbf{说明} & \textbf{对结论的影响} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+样本规模小且偏斜 & 73 份，本科生占 87.67\%，高等院校占 95.89\% & 问卷结论代表学生潜在用户；科研人员与管理员视角由访谈补足（§2.8）\allowbreak{} \arraybackslash \\
+\hline
+实际成果经验少 & 选择正式成果者 22 人（30.14\%）\allowbreak{} & 发布、认领、门户类结论基于意愿而非实际使用经验 \arraybackslash \\
+\hline
+填空题存在随意作答 & 第 3、20 题原始答卷中存在非学术领域词条与无语义片段 & 已过滤无效填写后再出词云；填空结果仍只能作方向性参考，不能作为精确统计 \arraybackslash \\
+\hline
+平均分与排序口径 & 第 11、18 题采用人数分布复算值（3.40、2.65）\allowbreak{}，与原标注相差 0.01；第 19 题各行合计 73 人 & 平均分采用人数分布复算值；第 19 题人数、比例及得分按统一口径计算，优先级结合多题证据确定 \arraybackslash \\
+\hline
+题型口径不可横向比较 & 多选题比例之和大于 100\%，排序题为加权得分 & 跨题型比较需谨慎 \arraybackslash \\
+\hline
+访谈样本有限 & 访谈 5 人（科研人员 3、普通用户 1、平台管理员 1）\allowbreak{}，线上单次访谈 & 补充了问卷覆盖不足的科研人员与管理员诉求，但属定性佐证，不能替代统计推断 \arraybackslash \\
+\hline
+\end{longtable}
+
+\section*{5. 结论与建议}
+\addcontentsline{toc}{section}{5. 结论与建议}
+
+\begin{enumerate}
+\item \textbf{检索与浏览是绝对第一优先级}：领域筛选、按方向浏览、关键词搜索三者构成平台核心，应先于发布与社交功能实现。
+\item \textbf{成果详情页要「轻」而「可信」}：突出研究问题、创新点、摘要与研究方向，同时展示数据来源与引用量；同行评议与机构认证按有明确依据的候选展示，直接回应筛选难、理解难、判真伪难三大痛点。
+\item \textbf{发布流程要「简」、权限要「细」}：以字段级公开控制与版权声明降低流程复杂（69.86\%）与泄露顾虑（69.86\%）。
+\item \textbf{互动功能按任务书范围交付}：收藏、关注与向作者提问先行；私信后置，科研合作与关系网络按任务书纳入交付范围。
+\item \textbf{AI 功能定位为辅助理解与检索增强}，而非独立的问答产品。
+\item \textbf{数据治理有需求依据}：43.84\% 的用户反映成果分散在多个平台，支持多源采集与统一关联的设计。
+\item \textbf{三类用户诉求均已闭环}：普通用户要的是「快速判断值不值得看」，科研人员要的是「成果归得拢、并证明是我的」，平台管理员要的是「采集不中断、改动可追溯」，分别落为检索浏览、门户认领与审核、采集任务与数据治理三块功能域，对应关系见 §2.8 与用户访谈记录 §3。
+\end{enumerate}
+
+\section*{6. 引用}
+\addcontentsline{toc}{section}{6. 引用}
 
 \begin{table}[H]
 \centering
-\begin{tabularx}{\textwidth}{|c|X|l|}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.534098\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.465902\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
-\textbf{编号} & \textbf{资料名称} & \textbf{网址}  \\
+\textbf{材料} & \textbf{位置} \arraybackslash \\
 \hline
-F-13 & OpenAlex & https://openalex.org/  \\
+逐题统计结果 & 问卷统计结果 \arraybackslash \\
 \hline
-F-14 & DBLP & https://dblp.uni-trier.de/  \\
+问卷题目清单、调研背景与方法 & 《学术成果分享平台》需求调研方案 \arraybackslash \\
 \hline
-F-15 & 国家知识产权局专利检索及分析系统 & https://pss-system.cponline.cnipa.gov.cn/  \\
+访谈提纲与访谈记录 & 用户访谈记录 \arraybackslash \\
 \hline
-F-16 & Google Patents & https://patents.google.com/  \\
+需求建模成果与图源 & 需求建模 \arraybackslash \\
 \hline
-F-17 & 国家自然科学基金大数据知识管理服务门户 & https://kd.nsfc.cn  \\
-\hline
-F-18 & 中国电子学会 & https://www.cie.org.cn/  \\
+第 3、20 题词云图 & 词云-03、词云-20 \arraybackslash \\
 \hline
 \end{tabularx}
 \end{table}
-
-\vspace{2cm}
-\begin{center}
-\itshape —— 报告完 ——
-\end{center}
 
 \end{document}
