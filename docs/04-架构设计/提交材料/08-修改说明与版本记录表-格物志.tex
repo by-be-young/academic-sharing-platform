@@ -1,0 +1,345 @@
+% !TEX program = xelatex
+% ============================================================
+%  修改说明与版本记录表（架构设计阶段）（由 scripts/build-submission-tex.py 依据 Markdown 生成）
+%  源文件：docs/04-架构设计/提交材料/08-修改说明与版本记录表.md
+% ============================================================
+\documentclass[12pt,a4paper]{ctexart}
+
+\usepackage[top=2.5cm,bottom=2.5cm,left=2.8cm,right=2.8cm]{geometry}
+
+\usepackage{setspace}
+\onehalfspacing
+\setlength{\parskip}{0.3em}
+\setlength{\parindent}{2em}
+\setlength{\emergencystretch}{2em}\exhyphenpenalty=10000
+
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{14pt}
+\fancyhead[L]{\small 软件系统分析与设计}
+\fancyhead[R]{\small 修改说明与版本记录表（架构设计阶段）}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\usepackage{titlesec}
+% 标题编号沿用 Markdown 原文，故不显示 LaTeX 自动编号
+\setcounter{secnumdepth}{-1}
+\titleformat{\section}{\centering\bfseries\Large\heiti}{}{0em}{}
+\titleformat{\subsection}{\bfseries\large\heiti}{}{0em}{}
+\titleformat{\subsubsection}{\bfseries\normalsize\heiti}{}{0em}{}
+\titlespacing{\section}{0pt}{1.5ex plus 1ex minus .2ex}{1.5ex plus .2ex}
+\titlespacing{\subsection}{0pt}{1.2ex plus 1ex minus .2ex}{1ex plus .2ex}
+
+\usepackage{etoolbox}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{listings}
+\setlist{nosep,leftmargin=2em}
+\renewcommand{\arraystretch}{1.3}
+\setlength{\tabcolsep}{4pt}
+\AtBeginEnvironment{table}{\normalsize}
+\lstset{basicstyle=\ttfamily\small,frame=none,columns=fullflexible,
+  keepspaces=true,breaklines=true,aboveskip=0.6em,belowskip=0.6em}
+
+\usepackage{graphicx}
+\usepackage{grffile}
+\usepackage{caption}
+\captionsetup{font={small},labelfont={bf}}
+\usepackage{tocloft}
+\renewcommand{\cftsecfont}{\bfseries}
+\renewcommand{\cftsecpagefont}{\bfseries}
+\setlength{\cftparskip}{2pt}
+\setcounter{tocdepth}{2}
+
+\usepackage[hidelinks]{hyperref}
+
+% 表格内容宽度不含列间留白与边框，避免固定列宽越过页边距
+\newlength{\tablecontentwidth}
+
+\AtBeginEnvironment{tabularx}{\xeCJKsetup{PunctStyle=plain}}
+\AtBeginEnvironment{longtable}{\xeCJKsetup{PunctStyle=plain}}
+
+\begin{document}
+\sloppy
+
+% ========== 封面 ==========
+\begin{titlepage}
+\thispagestyle{empty}
+\vspace*{2cm}
+\begin{center}
+{\heiti\zihao{1} 软件系统分析与设计\par}
+\vspace{0.8cm}
+{\heiti\zihao{2} 课程作业\par}
+\vspace{2cm}
+{\bfseries\zihao{2} 学术成果分享平台——格物志\par}
+\vspace{0.5cm}
+{\bfseries\zihao{2} 修改说明与版本记录表\par}
+\vspace{3cm}
+
+\begin{flushright}\zihao{3}
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{ll}
+课程名称： & 软件系统分析与设计 \\
+小组编号： & 第 17 组 \\
+小组名称： & 点击输入文字 \\
+指导教师： & 谭火彬 \\
+提交日期： & 2026 年 11 月 24 日 \\
+版　　本： & v1.1 \\
+\end{tabular}
+\end{flushright}
+
+\vfill
+\begin{center}\zihao{4}
+二〇二六年十一月
+\end{center}
+\end{center}
+\end{titlepage}
+
+% ========== 项目组成员 ==========
+\section*{项目组成员}
+\addcontentsline{toc}{section}{项目组成员}
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{|p{2.6cm}|p{2.2cm}|X|p{2.3cm}|}
+\hline
+\textbf{学号} & \textbf{姓名} & \textbf{主要承担工作} & \textbf{作业占比} \\
+\hline
+24371379 & 吴昌骏 & 组长：任务卡与基线、冻结清单、综合稿整合、对外提交；业务对象清单主笔、报告统稿 & 1.012 \\
+\hline
+24373150 & 雷俊杰 & 类图：核心业务类图（源文件与导出图）、修改说明表 & 1.012 \\
+\hline
+24373146 & 林绍宁 & 时序图：数据采集入库、检索请求处理两张时序图 & 1.012 \\
+\hline
+24371078 & 张曹远臻 & 时序图与汇报：门户认领审核时序图、PPT、AI 使用声明 & 1.01 \\
+\hline
+22376204 & 王立斌 & 时序图：门户认领审核、检索请求处理两条流程 & 1.001 \\
+\hline
+24373192 & 吕海齐 & 组长：统筹、报告统稿、对外提交、互评组织 & 1.001 \\
+\hline
+24371355 & 邹恒洲 & 汇报与合规：PPT、AI 使用声明、修改说明表 & 1.012 \\
+\hline
+24373526 & 吴文轩 & 时序图：数据采集入库流程 & 0.985 \\
+\hline
+24371380 & 刘凯文 & 业务对象：业务对象清单与追溯表 & 0.97 \\
+\hline
+24373343 & 刘正阳 & 类图：核心业务类图（源文件与导出图） & 0.985 \\
+\hline
+\end{tabularx}
+\end{table}
+
+% 成员表较长，版本变更历史另起一页，避免续表落单
+\newpage
+% ========== 版本变更历史 ==========
+\section*{版本变更历史}
+\addcontentsline{toc}{section}{版本变更历史}
+\begin{longtable}{|p{0.08\linewidth}|p{0.15\linewidth}|p{0.26\linewidth}|p{0.40\linewidth}|}
+\hline
+\textbf{版本} & \textbf{提交日期} & \textbf{主要编制人/审核人} & \textbf{版本说明} \\
+\hline
+\endfirsthead
+\multicolumn{4}{r}{（续表）}\\
+\hline
+\textbf{版本} & \textbf{提交日期} & \textbf{主要编制人/审核人} & \textbf{版本说明} \\
+\hline
+\endhead
+v1.0 & 2026-11-12 & 吕海齐 / 吴昌骏 & 建立架构设计阶段修改说明与版本记录表，登记本轮双组综合修订与提交物索引；表 C.1 待研讨课后填写 \\
+\hline
+v1.1 & 2026-11-24 & 吴昌骏 / 吕海齐 & 表 C.1 登记为教师与小组互评未提供建议；统一汇报 PPT 状态，提交物索引改为 PDF 口径 \\
+\hline
+\end{longtable}
+
+\newpage
+% ========== 目录 ==========
+\tableofcontents
+\newpage
+
+% ============================================================
+%  正文（由 Markdown 生成，勿手改；改 Markdown 后重新运行脚本）
+% ============================================================
+
+\begin{quote}
+\small\sloppy
+\textbf{上游依据}：架构设计研讨要求 表 3、§三及附录 C；阶段合并记录；差异对照表。\par
+\textbf{下游文档}：本阶段 PDF 提交稿与提交材料自查清单。\par
+\end{quote}
+
+\section*{修订记录}
+\addcontentsline{toc}{section}{修订记录}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{|>{\hsize=0.618741\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.428359\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.952900\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\centering \textbf{日期} & \centering \textbf{修改人} & \textbf{说明} \arraybackslash \\
+\hline
+\centering 2026-\allowbreak{}11-\allowbreak{}12 & \centering 吕海齐 & 建立本阶段记录；审核人吴昌骏 \arraybackslash \\
+\hline
+\centering 2026-\allowbreak{}11-\allowbreak{}24 & \centering 吴昌骏 & 按课堂实际情况登记表 C.1；汇报 PPT 已生成并统一各文档口径；审核人吕海齐 \arraybackslash \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section*{表 C.1 修改说明与版本记录表（附录C 格式，研讨课后填写）}
+\addcontentsline{toc}{section}{表 C.1 修改说明与版本记录表（附录C 格式，研讨课后填写）}
+
+课堂展示（2026-11-18）后的教师点评与小组互评未提供具体修改建议，据实登记如下。
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{|>{\hsize=1.000000\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.000000\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.000000\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.000000\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.000000\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.000000\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.000000\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\centering \textbf{序号} & \centering \textbf{修改项} & \textbf{反馈来源（教师/\allowbreak{}互评）\allowbreak{}} & \centering \textbf{修改内容} & \centering \textbf{修改人} & \centering \textbf{修改日期} & \centering \textbf{验证方式} \arraybackslash \\
+\hline
+\centering 1 & \centering 未提供建议 & 教师/\allowbreak{}小组互评 & \centering — & \centering — & \centering — & \centering — \arraybackslash \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section*{表 C.2 架构设计阶段修订记录（课前，团队自查）}
+\addcontentsline{toc}{section}{表 C.2 架构设计阶段修订记录（课前，团队自查）}
+
+本节记录本轮双组综合修订，来源为团队自查与已评审 SPEC/SRS，\textbf{不代表教师或他组意见}。
+
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-14\tabcolsep-8\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.111111\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.111111\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.185185\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.172840\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.111111\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.160494\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.148148\tablecontentwidth}|}
+\hline
+\centering \textbf{序号} & \textbf{修改项} & \textbf{反馈来源} & \textbf{修改内容} & \centering \textbf{修改人} & \centering \textbf{修改日期} & \textbf{验证方式} \arraybackslash \\
+\hline
+\endfirsthead
+\multicolumn{7}{r}{\small（续表）}\\
+\hline
+\centering \textbf{序号} & \textbf{修改项} & \textbf{反馈来源} & \textbf{修改内容} & \centering \textbf{修改人} & \centering \textbf{修改日期} & \textbf{验证方式} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+\centering 1 & 阶段输入锁定 & 团队自查（协作规范 00）\allowbreak{} & 锁定 A \texttt{28d5fbe}、B \texttt{3478e9b}、共同祖先 \texttt{3bb4da2}；建立 A/\allowbreak{}B 冻结清单与内容标识 & \centering 吕海齐 & \centering 2026-\allowbreak{}11-\allowbreak{}12 & \texttt{git rev-\allowbreak{}parse}/\allowbreak{}\texttt{git cat-\allowbreak{}file} 逐项复现；A/\allowbreak{}B 冻结清单 \arraybackslash \\
+\hline
+\centering 2 & 同路径冲突处理 & 团队自查（\texttt{git merge-\allowbreak{}tree} 静态核查）\allowbreak{} & 7 个同路径文件按组别保留：\allowbreak{}逻辑说明分存、ADR 只留 A 编号、提示词与日志重号映射 & \centering 吕海齐 & \centering 2026-\allowbreak{}11-\allowbreak{}12 & 差异对照表 §3、§4；文档门禁 0 问题 \arraybackslash \\
+\hline
+\centering 3 & 系统说明书综合 & 团队自查（D01～D08）\allowbreak{} & 以 A 稿为骨架吸收 B 的故障隔离、任务恢复、Outbox 失败窗口、对账与故障矩阵；新增 §3.4 逻辑职责到部署单元映射、§13.3 本轮来源与责任 & \centering 吕海齐 & \centering 2026-\allowbreak{}11-\allowbreak{}12 & 说明书 v1.3；两遍 XeLaTeX 与逐页渲染 \arraybackslash \\
+\hline
+\centering 4 & C01 索引读写 & 团队自查（SPEC-\allowbreak{}SRCH-\allowbreak{}001）\allowbreak{} & 统一为写版本化物理索引、查询走读别名；B 图“别名读写”标签不进入正式图 & \centering 吕海齐 & \centering 2026-\allowbreak{}11-\allowbreak{}12 & 说明书 §6.3、ADR-\allowbreak{}001/\allowbreak{}004 \arraybackslash \\
+\hline
+\centering 5 & C02 统计供给 & 团队自查（SRS §7.3.9、STAT-\allowbreak{}001 R5）\allowbreak{} & 明确数据所有方发布快照/\allowbreak{}增量与统计自有视图，只读账号不授予跨域读表权限 & \centering 吕海齐 & \centering 2026-\allowbreak{}11-\allowbreak{}12 & 说明书 §3.4、§6.4；ADR-\allowbreak{}003 \arraybackslash \\
+\hline
+\centering 6 & C03 可靠链路 & 团队自查（ADR-\allowbreak{}004）\allowbreak{} & 补齐事实$\rightarrow$Outbox$\rightarrow$MQ$\rightarrow$消费$\rightarrow$检索可见的分段观测，不指认任一组选择直接双写 & \centering 吕海齐 & \centering 2026-\allowbreak{}11-\allowbreak{}12 & 说明书 §5、§6.2；ADR-\allowbreak{}004 \arraybackslash \\
+\hline
+\centering 7 & C04 写库入口 & 团队自查（根 AGENTS §4、SRS-\allowbreak{}DAT-\allowbreak{}005）\allowbreak{} & “唯一写入口”限定为数据面业务事实经 merge，领域服务保留各自事务写入 & \centering 吕海齐 & \centering 2026-\allowbreak{}11-\allowbreak{}12 & 说明书 §3.4、§6；ADR-\allowbreak{}001/\allowbreak{}002 \arraybackslash \\
+\hline
+\centering 8 & C05 来源限速 & 团队自查（SPEC-\allowbreak{}COLL-\allowbreak{}001 R4）\allowbreak{} & 缺失默认 10 秒并记录来源、硬下限 2 秒、并发 $\leq$ 2，与 Crawl-\allowbreak{}delay 取最严值 & \centering 吕海齐 & \centering 2026-\allowbreak{}11-\allowbreak{}12 & 说明书 §8；部署说明 §8.2 \arraybackslash \\
+\hline
+\centering 9 & C06 生产者口径 & 团队自查（B 最新部署图）\allowbreak{} & 统一业务任务受理方为生产者，网关只负责入口鉴权与路由；B 旧 F09 仅作归档 & \centering 吕海齐 & \centering 2026-\allowbreak{}11-\allowbreak{}12 & 说明书 §4、§8；合并记录 §D09 \arraybackslash \\
+\hline
+\centering 10 & C07 规模口径 & 团队自查（SRS、教师补充要求）\allowbreak{} & 区分“至少百万去重前事实”与“固定百万可检索成果 + 100 并发”两套分母 & \centering 吕海齐 & \centering 2026-\allowbreak{}11-\allowbreak{}12 & 调研报告 §3.2；说明书 §2.1 \arraybackslash \\
+\hline
+\centering 11 & C08 容量算术 & 团队自查（条件复算）\allowbreak{} & 同假设按十进制更正为 21.6～86.4 GB/\allowbreak{}日，限定运行时长、压缩与有效增量待测 & \centering 吕海齐 & \centering 2026-\allowbreak{}11-\allowbreak{}12 & 部署说明 §8.2 \arraybackslash \\
+\hline
+\centering 12 & 图件口径 & 团队自查（图标签与 SPEC 冲突）\allowbreak{} & 正式图定为 A 组 CodeArts 模型（图 1 逻辑、图 2 部署）\allowbreak{}，B 组图与原生包归档对照 & \centering 吕海齐 & \centering 2026-\allowbreak{}11-\allowbreak{}12 & 说明书 §3.1、§7.1；A/\allowbreak{}B 冻结清单 \arraybackslash \\
+\hline
+\centering 13 & 调研报告补充 & 团队自查（D01）\allowbreak{} & 补 Netflix 容错与 Brooklin 数据流启示、OpenAlex 合并引用、故障隔离与背压维度 & \centering 吕海齐 & \centering 2026-\allowbreak{}11-\allowbreak{}12 & 调研报告 §4、§5.2；同版 PDF \arraybackslash \\
+\hline
+\centering 14 & 统一 ADR & 团队自查（D05～D08）\allowbreak{} & 四条 ADR 按主题吸收 B 的失败窗口、去重落点、乱序水位、对账与故障矩阵；B 原稿归档 & \centering 吕海齐 & \centering 2026-\allowbreak{}11-\allowbreak{}12 & \texttt{adr/\allowbreak{}\allowbreak{}} 四份 + 汇总稿 \arraybackslash \\
+\hline
+\centering 15 & 过程记录补齐 & 团队自查（协作规范 00 §证据清单）\allowbreak{} & 新增 A/\allowbreak{}B 冻结清单、差异对照表、阶段合并记录与组内过程记录 & \centering 吕海齐 & \centering 2026-\allowbreak{}11-\allowbreak{}12 & 各文件相互引用且可解析；文档门禁 0 问题 \arraybackslash \\
+\hline
+\centering 16 & 提交材料生成 & 团队自查（研讨要求 表 3）\allowbreak{} & 生成调研报告、系统说明书、ADR、组内过程记录、修改说明、AI 使用声明的 Word 稿与本自查清单 & \centering 吕海齐 & \centering 2026-\allowbreak{}11-\allowbreak{}12 & 逐份回读正文与表格；自查清单逐项核对 \arraybackslash \\
+\hline
+\end{longtable}
+
+\section*{表 C.3 受影响文档版本快照}
+\addcontentsline{toc}{section}{表 C.3 受影响文档版本快照}
+
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-8\tabcolsep-5\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.202046\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.145823\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.145823\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.506309\tablecontentwidth}|}
+\hline
+\textbf{文档} & \textbf{当前版本} & \centering \textbf{状态} & \textbf{位置} \arraybackslash \\
+\hline
+\endfirsthead
+\multicolumn{4}{r}{\small（续表）}\\
+\hline
+\textbf{文档} & \textbf{当前版本} & \centering \textbf{状态} & \textbf{位置} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+软件架构调研分析报告 & v1.2 + 本轮补充 & \centering 已复核 & 架构调研报告.\allowbreak{}md \arraybackslash \\
+\hline
+系统架构设计说明书 & v1.3 & \centering 已复核 & 系统架构设计说明书.\allowbreak{}md \arraybackslash \\
+\hline
+逻辑架构图详细说明 & v1.2 & \centering 已复核 & 逻辑架构图详细说明.\allowbreak{}md \arraybackslash \\
+\hline
+部署拓扑图详细说明 & v1.3 + 本轮 §8.2 & \centering 已复核 & 部署拓扑图详细说明.\allowbreak{}md \arraybackslash \\
+\hline
+架构决策记录 ADR & v1.1 + 本轮回写 & \centering 已复核 & adr/\allowbreak{}README.\allowbreak{}md \arraybackslash \\
+\hline
+双组差异对照表 & v1.0 & \centering 已复核 & 差异对照表 \arraybackslash \\
+\hline
+阶段合并记录 & 现行 & \centering 已复核 & 合并记录 \arraybackslash \\
+\hline
+组内过程记录 & v1.0 & \centering 已复核 & 本目录 \arraybackslash \\
+\hline
+AI 使用声明 & v1.0（阶段）\allowbreak{} & \centering 已复核 & 本目录 \arraybackslash \\
+\hline
+\end{longtable}
+
+\section*{表 C.4 提交物索引}
+\addcontentsline{toc}{section}{表 C.4 提交物索引}
+
+按课程命名规范“序号-文件名-团队名”，团队名为“格物志”。
+
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.142786\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.443833\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.413381\tablecontentwidth}|}
+\hline
+\centering \textbf{序号} & \textbf{文件} & \textbf{来源} \arraybackslash \\
+\hline
+\endfirsthead
+\multicolumn{3}{r}{\small（续表）}\\
+\hline
+\centering \textbf{序号} & \textbf{文件} & \textbf{来源} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+\centering 01 & 01-软件架构调研分析报告-格物志.\allowbreak{}pdf & 由 \texttt{架构调研报告.\allowbreak{}md} 经 LaTeX 生成 \arraybackslash \\
+\hline
+\centering 02 & 02-系统架构设计说明书-格物志.\allowbreak{}pdf & 由 \texttt{系统架构设计说明书.\allowbreak{}md} 经 LaTeX 生成 \arraybackslash \\
+\hline
+\centering 03 & 03-逻辑架构图-格物志.\allowbreak{}png + 03-逻辑架构图源工程-格物志.\allowbreak{}zip & \texttt{model-\allowbreak{}source/\allowbreak{}\allowbreak{}} 正式模型与原生包 \arraybackslash \\
+\hline
+\centering 04 & 04-部署架构拓扑图-格物志.\allowbreak{}png + 04-部署架构拓扑图源工程-格物志.\allowbreak{}zip & \texttt{figures/\allowbreak{}\allowbreak{}} 与 \texttt{sources/\allowbreak{}\allowbreak{}} 正式模型与原生包 \arraybackslash \\
+\hline
+\centering 05 & 05-架构决策记录ADR-格物志.\allowbreak{}pdf & 由 \texttt{架构决策记录ADR.\allowbreak{}md} 生成 \arraybackslash \\
+\hline
+\centering 06 & 06-架构设计汇报-格物志.\allowbreak{}pptx & 由本阶段文档与两张正式图生成，21 页 \arraybackslash \\
+\hline
+\centering 07 & 07-组内过程记录-格物志.\allowbreak{}pdf & 由 \texttt{07-\allowbreak{}组内过程记录.\allowbreak{}md} 经 LaTeX 生成 \arraybackslash \\
+\hline
+\centering 08 & 08-修改说明与版本记录表-格物志.\allowbreak{}pdf & 由本文件经 LaTeX 生成 \arraybackslash \\
+\hline
+\centering 09 & 09-\allowbreak{}AI使用声明-格物志.\allowbreak{}pdf & 由 \texttt{09-\allowbreak{}AI使用声明.\allowbreak{}md} 经 LaTeX 生成 \arraybackslash \\
+\hline
+\end{longtable}
+
+\section*{填写与提交边界}
+\addcontentsline{toc}{section}{填写与提交边界}
+
+\begin{itemize}
+\item 表 C.1 由团队记录员在课堂展示后据实登记；本次教师与小组互评未提供修改建议。
+\item PDF 稿由 Markdown 事实源经 LaTeX 生成；正文修改应先改 Markdown 再重新生成，避免两套内容。
+\item 汇报 PPT 已生成 \texttt{06-\allowbreak{}架构设计汇报-\allowbreak{}格物志.pptx}（21 页），与课堂展示版本一致。
+\end{itemize}
+
+\end{document}
