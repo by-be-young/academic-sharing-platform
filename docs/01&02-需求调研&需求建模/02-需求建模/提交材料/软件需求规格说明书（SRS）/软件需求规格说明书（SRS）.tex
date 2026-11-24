@@ -89,7 +89,7 @@
 小组编号： & 第 17 组 \\
 小组名称： & 点击输入文字 \\
 指导教师： & 谭火彬 \\
-提交日期： & 2026 年 11 月 23 日 \\
+提交日期： & 2026 年 11 月 22 日 \\
 版　　本： & v2.4 \\
 \end{tabular}
 \end{flushright}
@@ -136,7 +136,7 @@
 % ========== 版本变更历史 ==========
 \section*{版本变更历史}
 \addcontentsline{toc}{section}{版本变更历史}
-\begin{longtable}{|p{0.08\linewidth}|p{0.15\linewidth}|p{0.23\linewidth}|p{0.43\linewidth}|}
+\begin{longtable}{|p{0.08\linewidth}|p{0.15\linewidth}|p{0.26\linewidth}|p{0.40\linewidth}|}
 \hline
 \textbf{版本} & \textbf{提交日期} & \textbf{主要编制人/审核人} & \textbf{版本说明} \\
 \hline
@@ -162,7 +162,7 @@ v2.2 & 2026-10-31 & 张曹远臻 / 张曹远臻 & 权限、性能/质量、调�
 \hline
 v2.3 & 2026-11-03 & 林绍宁 / 吴昌骏 & 文档基线与图件说明统一 \\
 \hline
-v2.4 & 2026-11-23 & 吴昌骏 / 张曹远臻 & 统一最终交付口径，补全用例与规范映射 \\
+v2.4 & 2026-11-22 & 张曹远臻 / 张曹远臻 & 按 T-00 更新版本与评审状态，统一性能、质量和恢复口径，补齐认证、权限、采集准入、门户维护、申诉、治理与审计及创新验收，更新需求追溯映射 \\
 \hline
 \end{longtable}
 
@@ -214,7 +214,7 @@ v2.4 & 2026-11-23 & 吴昌骏 / 张曹远臻 & 统一最终交付口径，补全
 \hline
 \centering 2026-\allowbreak{}11-\allowbreak{}03 & \centering 林绍宁 & 统一文档基线与图件说明；版本升至 v2.3 \arraybackslash \\
 \hline
-\centering 2026-\allowbreak{}11-\allowbreak{}23 & \centering 吴昌骏 & 统一最终交付口径，补全用例与规范映射；版本升至 v2.4 \arraybackslash \\
+\centering 2026-\allowbreak{}11-\allowbreak{}22 & \centering 张曹远臻 & 完成 T-\allowbreak{}00 需求验收与追溯映射修订；版本升至 v2.4 \arraybackslash \\
 \hline
 \end{longtable}
 
@@ -655,7 +655,7 @@ SRS-\allowbreak{}SRCH-\allowbreak{}002 & 系统应支持用关键词检索学术
 \hline
 SRS-\allowbreak{}SRCH-\allowbreak{}003 & 系统应支持领域、成果类型、发布时间的组合过滤，并显示当前过滤条件。 & \centering 必做 & SRC-\allowbreak{}02 §3；SRC-\allowbreak{}05 §6.3、§9.4 & T：\allowbreak{}满足组合条件的样本均符合分类边界；变更筛选回到首批结果，空集有可理解反馈。 \arraybackslash \\
 \hline
-SRS-\allowbreak{}SRCH-\allowbreak{}004 & 系统应按明确的排序及分页规则返回结果，并使过滤、结果总量与分面计数采用一致口径。 & \centering 必做 & SRC-\allowbreak{}05 §6.3、§9.4 & T：\allowbreak{}固定数据快照下重复同一查询结果稳定；分页无因实现错误导致的重复/\allowbreak{}遗漏；边界与最大页数见 SPEC-\allowbreak{}SRCH-\allowbreak{}002 §2.2 D 与 \texttt{contracts/\allowbreak{}\allowbreak{}openapi/\allowbreak{}\allowbreak{}search.openapi.yaml}。 \arraybackslash \\
+SRS-\allowbreak{}SRCH-\allowbreak{}004 & 系统应按明确的排序及分页规则返回结果，并使过滤、结果总量与分面计数采用一致口径。 & \centering 必做 & SRC-\allowbreak{}05 §6.3、§9.4 & T：\allowbreak{}固定数据快照下重复同一查询结果稳定；分页无因实现错误导致的重复/\allowbreak{}遗漏；边界与最大页数见 SPEC-\allowbreak{}SRCH-\allowbreak{}002 §2.2 D 与 \texttt{contracts/\allowbreak{}\allowbreak{}openapi/\allowbreak{}\allowbreak{}search.\allowbreak{}openapi.\allowbreak{}yaml}。 \arraybackslash \\
 \hline
 SRS-\allowbreak{}SRCH-\allowbreak{}005 & 系统应支持检索科研人员，并从结果进入相应学者门户。 & \centering 必做 & SRC-\allowbreak{}01 一\textperiodcentered{}（一）\allowbreak{}（3）\allowbreak{} & D/\allowbreak{}T：\allowbreak{}已知姓名返回匹配档案；同名学者分别展示可用于区分的公开信息。 \arraybackslash \\
 \hline
@@ -1226,29 +1226,29 @@ VP-\allowbreak{}09 交付与创新 & SRS-\allowbreak{}DEL-\allowbreak{}001～007
 \endfoot
 \hline
 \endlastfoot
-SRC-\allowbreak{}01 一\textperiodcentered{}（一）\allowbreak{}（1）\allowbreak{}采集、清洗、更新 & SRS-\allowbreak{}COL-\allowbreak{}001～007；SRS-\allowbreak{}ETL-\allowbreak{}001～007；SRS-\allowbreak{}DAT-\allowbreak{}001～006 & UC-\allowbreak{}02、07 /\allowbreak{} VP-\allowbreak{}02、03、07 & SPEC-\allowbreak{}COLL-\allowbreak{}001/\allowbreak{}002；SPEC-\allowbreak{}ETL-\allowbreak{}001/\allowbreak{}002/\allowbreak{}003；\texttt{admin.openapi.yaml} \arraybackslash \\
+SRC-\allowbreak{}01 一\textperiodcentered{}（一）\allowbreak{}（1）\allowbreak{}采集、清洗、更新 & SRS-\allowbreak{}COL-\allowbreak{}001～007；SRS-\allowbreak{}ETL-\allowbreak{}001～007；SRS-\allowbreak{}DAT-\allowbreak{}001～006 & UC-\allowbreak{}02、07 /\allowbreak{} VP-\allowbreak{}02、03、07 & SPEC-\allowbreak{}COLL-\allowbreak{}001/\allowbreak{}002；SPEC-\allowbreak{}ETL-\allowbreak{}001/\allowbreak{}002/\allowbreak{}003；\texttt{admin.\allowbreak{}openapi.\allowbreak{}yaml} \arraybackslash \\
 \hline
-SRC-\allowbreak{}01 一\textperiodcentered{}（一）\allowbreak{}（2）\allowbreak{}分类、门户、认领、管理 & SRS-\allowbreak{}SRCH-\allowbreak{}001；SRS-\allowbreak{}PORT-\allowbreak{}001～007；SRS-\allowbreak{}SEC-\allowbreak{}001、002 & UC-\allowbreak{}01、03～05 /\allowbreak{} VP-\allowbreak{}01、04、05 & SPEC-\allowbreak{}PORT-\allowbreak{}001；\texttt{scholar.openapi.yaml}；\texttt{output.openapi.yaml} \arraybackslash \\
+SRC-\allowbreak{}01 一\textperiodcentered{}（一）\allowbreak{}（2）\allowbreak{}分类、门户、认领、管理 & SRS-\allowbreak{}SRCH-\allowbreak{}001；SRS-\allowbreak{}PORT-\allowbreak{}001～007；SRS-\allowbreak{}SEC-\allowbreak{}001、002 & UC-\allowbreak{}01、03～05 /\allowbreak{} VP-\allowbreak{}01、04、05 & SPEC-\allowbreak{}PORT-\allowbreak{}001；\texttt{scholar.\allowbreak{}openapi.\allowbreak{}yaml}；\texttt{output.\allowbreak{}openapi.\allowbreak{}yaml} \arraybackslash \\
 \hline
-SRC-\allowbreak{}01 一\textperiodcentered{}（一）\allowbreak{}（3）\allowbreak{}检索与查看 & SRS-\allowbreak{}SRCH-\allowbreak{}002～007；SRS-\allowbreak{}IF-\allowbreak{}001～003 & UC-\allowbreak{}01 /\allowbreak{} VP-\allowbreak{}01、04 & SPEC-\allowbreak{}SRCH-\allowbreak{}001/\allowbreak{}002；\texttt{search.openapi.yaml} \arraybackslash \\
+SRC-\allowbreak{}01 一\textperiodcentered{}（一）\allowbreak{}（3）\allowbreak{}检索与查看 & SRS-\allowbreak{}SRCH-\allowbreak{}002～007；SRS-\allowbreak{}IF-\allowbreak{}001～003 & UC-\allowbreak{}01 /\allowbreak{} VP-\allowbreak{}01、04 & SPEC-\allowbreak{}SRCH-\allowbreak{}001/\allowbreak{}002；\texttt{search.\allowbreak{}openapi.\allowbreak{}yaml} \arraybackslash \\
 \hline
-SRC-\allowbreak{}01 一\textperiodcentered{}（一）\allowbreak{}（4）\allowbreak{}统计与分析 & SRS-\allowbreak{}STAT-\allowbreak{}001～005 & UC-\allowbreak{}06、08、09 /\allowbreak{} VP-\allowbreak{}06 & SPEC-\allowbreak{}STAT-\allowbreak{}001；\texttt{stats.openapi.yaml} \arraybackslash \\
+SRC-\allowbreak{}01 一\textperiodcentered{}（一）\allowbreak{}（4）\allowbreak{}统计与分析 & SRS-\allowbreak{}STAT-\allowbreak{}001～005 & UC-\allowbreak{}06、08、09 /\allowbreak{} VP-\allowbreak{}06 & SPEC-\allowbreak{}STAT-\allowbreak{}001；\texttt{stats.\allowbreak{}openapi.\allowbreak{}yaml} \arraybackslash \\
 \hline
 SRC-\allowbreak{}01 一\textperiodcentered{}（一）\allowbreak{}（5）\allowbreak{}后期增值服务 & §1.3 排除范围 & 范围排除 & — \arraybackslash \\
 \hline
 SRC-\allowbreak{}01 一\textperiodcentered{}（三）\allowbreak{}3～5、二\textperiodcentered{}（四）\allowbreak{}、二\textperiodcentered{}（五）\allowbreak{}3 & SRS-\allowbreak{}IF-\allowbreak{}002～006；SRS-\allowbreak{}NFR-\allowbreak{}008、009；SRS-\allowbreak{}DEL-\allowbreak{}004、006、007 & VP-\allowbreak{}01、02、08、09 & \texttt{contracts/\allowbreak{}\allowbreak{}openapi/\allowbreak{}\allowbreak{}}；架构与部署文档 \arraybackslash \\
 \hline
-SRC-\allowbreak{}01 二\textperiodcentered{}（一）\allowbreak{}2、二\textperiodcentered{}（二）\allowbreak{}2～4 & SRS-\allowbreak{}COL-\allowbreak{}003、007；SRS-\allowbreak{}PORT-\allowbreak{}002～005；SRS-\allowbreak{}ADM-\allowbreak{}001、002；§4 状态 & UC-\allowbreak{}02～04、07 /\allowbreak{} VP-\allowbreak{}02、03、05 & SPEC-\allowbreak{}COLL-\allowbreak{}002；SPEC-\allowbreak{}PORT-\allowbreak{}001；\texttt{admin.openapi.yaml} \arraybackslash \\
+SRC-\allowbreak{}01 二\textperiodcentered{}（一）\allowbreak{}2、二\textperiodcentered{}（二）\allowbreak{}2～4 & SRS-\allowbreak{}COL-\allowbreak{}003、007；SRS-\allowbreak{}PORT-\allowbreak{}002～005；SRS-\allowbreak{}ADM-\allowbreak{}001、002；§4 状态 & UC-\allowbreak{}02～04、07 /\allowbreak{} VP-\allowbreak{}02、03、05 & SPEC-\allowbreak{}COLL-\allowbreak{}002；SPEC-\allowbreak{}PORT-\allowbreak{}001；\texttt{admin.\allowbreak{}openapi.\allowbreak{}yaml} \arraybackslash \\
 \hline
-SRC-\allowbreak{}01 一\textperiodcentered{}（四）\allowbreak{}、四\textperiodcentered{}（二）\allowbreak{}2 & SRS-\allowbreak{}INN-\allowbreak{}001；SRS-\allowbreak{}OPT-\allowbreak{}001～009 & UC-\allowbreak{}08～UC-\allowbreak{}16 /\allowbreak{} VP-\allowbreak{}09 & SPEC-\allowbreak{}INN-\allowbreak{}001；\texttt{stats.openapi.yaml}；\texttt{output.openapi.yaml}；\texttt{scholar.openapi.yaml} \arraybackslash \\
+SRC-\allowbreak{}01 一\textperiodcentered{}（四）\allowbreak{}、四\textperiodcentered{}（二）\allowbreak{}2 & SRS-\allowbreak{}INN-\allowbreak{}001；SRS-\allowbreak{}OPT-\allowbreak{}001～009 & UC-\allowbreak{}08～UC-\allowbreak{}16 /\allowbreak{} VP-\allowbreak{}09 & SPEC-\allowbreak{}INN-\allowbreak{}001；\texttt{stats.\allowbreak{}openapi.\allowbreak{}yaml}；\texttt{output.\allowbreak{}openapi.\allowbreak{}yaml}；\texttt{scholar.\allowbreak{}openapi.\allowbreak{}yaml} \arraybackslash \\
 \hline
 SRC-\allowbreak{}01 三、四\textperiodcentered{}（二）\allowbreak{} & SRS-\allowbreak{}NFR-\allowbreak{}001；SRS-\allowbreak{}DEL-\allowbreak{}001～006 & VP-\allowbreak{}08、09 & SPEC 索引；测试、部署与过程材料 \arraybackslash \\
 \hline
-SRC-\allowbreak{}02 §2～§3；SRC-\allowbreak{}03 第 7～10、14～19 题 & SRS-\allowbreak{}SRCH-\allowbreak{}003；SRS-\allowbreak{}OPT-\allowbreak{}004、005 & UC-\allowbreak{}01、05、11、12 /\allowbreak{} VP-\allowbreak{}04、05、09 & SPEC-\allowbreak{}SRCH-\allowbreak{}002；SPEC-\allowbreak{}PORT-\allowbreak{}001 §2.2 M；\texttt{output.openapi.yaml} \arraybackslash \\
+SRC-\allowbreak{}02 §2～§3；SRC-\allowbreak{}03 第 7～10、14～19 题 & SRS-\allowbreak{}SRCH-\allowbreak{}003；SRS-\allowbreak{}OPT-\allowbreak{}004、005 & UC-\allowbreak{}01、05、11、12 /\allowbreak{} VP-\allowbreak{}04、05、09 & SPEC-\allowbreak{}SRCH-\allowbreak{}002；SPEC-\allowbreak{}PORT-\allowbreak{}001 §2.2 M；\texttt{output.\allowbreak{}openapi.\allowbreak{}yaml} \arraybackslash \\
 \hline
 SRC-\allowbreak{}05 §2.2、§6～§10、ADR-\allowbreak{}004 & SRS-\allowbreak{}NFR-\allowbreak{}002～007、010、011；SRS-\allowbreak{}DAT-\allowbreak{}006 & VP-\allowbreak{}07、08 & SPEC-\allowbreak{}COLL-\allowbreak{}002；SPEC-\allowbreak{}ETL-\allowbreak{}003；SPEC-\allowbreak{}STAT-\allowbreak{}001；测试与部署材料 \arraybackslash \\
 \hline
-SRC-\allowbreak{}06 §4、§8 & SRS-\allowbreak{}IF-\allowbreak{}002；SRS-\allowbreak{}COL-\allowbreak{}001、002、006；SRS-\allowbreak{}DAT-\allowbreak{}002～005；SRS-\allowbreak{}NFR-\allowbreak{}006、008、009 & VP-\allowbreak{}01、02、07、08 & 架构约束；SPEC-\allowbreak{}COLL-\allowbreak{}001；\texttt{admin.openapi.yaml} \arraybackslash \\
+SRC-\allowbreak{}06 §4、§8 & SRS-\allowbreak{}IF-\allowbreak{}002；SRS-\allowbreak{}COL-\allowbreak{}001、002、006；SRS-\allowbreak{}DAT-\allowbreak{}002～005；SRS-\allowbreak{}NFR-\allowbreak{}006、008、009 & VP-\allowbreak{}01、02、07、08 & 架构约束；SPEC-\allowbreak{}COLL-\allowbreak{}001；\texttt{admin.\allowbreak{}openapi.\allowbreak{}yaml} \arraybackslash \\
 \hline
 \end{longtable}
 
@@ -1272,21 +1272,21 @@ SRC-\allowbreak{}06 §4、§8 & SRS-\allowbreak{}IF-\allowbreak{}002；SRS-\allo
 \endfoot
 \hline
 \endlastfoot
-SPEC-\allowbreak{}COLL-\allowbreak{}001 /\allowbreak{} 002；\texttt{admin.openapi.yaml} & SRS-\allowbreak{}COL-\allowbreak{}001～007；SRS-\allowbreak{}IF-\allowbreak{}004、005 \arraybackslash \\
+SPEC-\allowbreak{}COLL-\allowbreak{}001 /\allowbreak{} 002；\texttt{admin.\allowbreak{}openapi.\allowbreak{}yaml} & SRS-\allowbreak{}COL-\allowbreak{}001～007；SRS-\allowbreak{}IF-\allowbreak{}004、005 \arraybackslash \\
 \hline
-SPEC-\allowbreak{}ETL-\allowbreak{}001 /\allowbreak{} 002 /\allowbreak{} 003；\texttt{output.openapi.yaml}；\texttt{common.openapi.yaml} & SRS-\allowbreak{}ETL-\allowbreak{}001～007；SRS-\allowbreak{}DAT-\allowbreak{}001～006 \arraybackslash \\
+SPEC-\allowbreak{}ETL-\allowbreak{}001 /\allowbreak{} 002 /\allowbreak{} 003；\texttt{output.\allowbreak{}openapi.\allowbreak{}yaml}；\texttt{common.\allowbreak{}openapi.\allowbreak{}yaml} & SRS-\allowbreak{}ETL-\allowbreak{}001～007；SRS-\allowbreak{}DAT-\allowbreak{}001～006 \arraybackslash \\
 \hline
-SPEC-\allowbreak{}SRCH-\allowbreak{}001 /\allowbreak{} 002；\texttt{search.openapi.yaml} & SRS-\allowbreak{}SRCH-\allowbreak{}001～007；SRS-\allowbreak{}NFR-\allowbreak{}002、003、006 \arraybackslash \\
+SPEC-\allowbreak{}SRCH-\allowbreak{}001 /\allowbreak{} 002；\texttt{search.\allowbreak{}openapi.\allowbreak{}yaml} & SRS-\allowbreak{}SRCH-\allowbreak{}001～007；SRS-\allowbreak{}NFR-\allowbreak{}002、003、006 \arraybackslash \\
 \hline
-SPEC-\allowbreak{}PORT-\allowbreak{}001；\texttt{scholar.openapi.yaml}；\texttt{output.openapi.yaml} & SRS-\allowbreak{}PORT-\allowbreak{}001～007；SRS-\allowbreak{}OPT-\allowbreak{}005 \arraybackslash \\
+SPEC-\allowbreak{}PORT-\allowbreak{}001；\texttt{scholar.\allowbreak{}openapi.\allowbreak{}yaml}；\texttt{output.\allowbreak{}openapi.\allowbreak{}yaml} & SRS-\allowbreak{}PORT-\allowbreak{}001～007；SRS-\allowbreak{}OPT-\allowbreak{}005 \arraybackslash \\
 \hline
-SPEC-\allowbreak{}STAT-\allowbreak{}001；\texttt{stats.openapi.yaml} & SRS-\allowbreak{}STAT-\allowbreak{}001～005；SRS-\allowbreak{}OPT-\allowbreak{}001、002、003、006、007 \arraybackslash \\
+SPEC-\allowbreak{}STAT-\allowbreak{}001；\texttt{stats.\allowbreak{}openapi.\allowbreak{}yaml} & SRS-\allowbreak{}STAT-\allowbreak{}001～005；SRS-\allowbreak{}OPT-\allowbreak{}001、002、003、006、007 \arraybackslash \\
 \hline
-SPEC-\allowbreak{}INN-\allowbreak{}001；\texttt{stats.openapi.yaml}；\texttt{output.openapi.yaml}；\texttt{scholar.openapi.yaml} & SRS-\allowbreak{}INN-\allowbreak{}001；SRS-\allowbreak{}OPT-\allowbreak{}001～009 \arraybackslash \\
+SPEC-\allowbreak{}INN-\allowbreak{}001；\texttt{stats.\allowbreak{}openapi.\allowbreak{}yaml}；\texttt{output.\allowbreak{}openapi.\allowbreak{}yaml}；\texttt{scholar.\allowbreak{}openapi.\allowbreak{}yaml} & SRS-\allowbreak{}INN-\allowbreak{}001；SRS-\allowbreak{}OPT-\allowbreak{}001～009 \arraybackslash \\
 \hline
-SPEC-\allowbreak{}PORT-\allowbreak{}001 §2.2 E/\allowbreak{}I；\texttt{admin.openapi.yaml} & SRS-\allowbreak{}SEC-\allowbreak{}001、002；SRS-\allowbreak{}NFR-\allowbreak{}008、009 \arraybackslash \\
+SPEC-\allowbreak{}PORT-\allowbreak{}001 §2.2 E/\allowbreak{}I；\texttt{admin.\allowbreak{}openapi.\allowbreak{}yaml} & SRS-\allowbreak{}SEC-\allowbreak{}001、002；SRS-\allowbreak{}NFR-\allowbreak{}008、009 \arraybackslash \\
 \hline
-\texttt{admin.openapi.yaml}；SRS-\allowbreak{}ADM-\allowbreak{}001、002 & SRS-\allowbreak{}ADM-\allowbreak{}001、002 \arraybackslash \\
+\texttt{admin.\allowbreak{}openapi.\allowbreak{}yaml}；SRS-\allowbreak{}ADM-\allowbreak{}001、002 & SRS-\allowbreak{}ADM-\allowbreak{}001、002 \arraybackslash \\
 \hline
 \end{longtable}
 

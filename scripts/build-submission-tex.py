@@ -184,6 +184,8 @@ def render_table(rows):
         content = re.sub(r"(?<=[A-Za-z0-9])-(?=[A-Za-z0-9])", r"-\\allowbreak{}", content)
         content = content.replace("）", "）\\allowbreak{}")
         content = content.replace("/", r"/\allowbreak{}").replace("：", r"：\allowbreak{}")
+        # 文件路径中的英文句点给出断行机会；版本号（v2.4）与时序编号（2.2）不在句点处断行。
+        content = re.sub(r"\.(?=[A-Za-z])", r".\\allowbreak{}", content)
         if bold:
             content = r"\textbf{" + content + "}"
         prefix = r"\centering " if centered[col] else ""
@@ -598,7 +600,7 @@ PREAMBLE = r"""% !TEX program = xelatex
 % ========== 版本变更历史 ==========
 \section*{版本变更历史}
 \addcontentsline{toc}{section}{版本变更历史}
-\begin{longtable}{|p{0.08\linewidth}|p{0.15\linewidth}|p{0.23\linewidth}|p{0.43\linewidth}|}
+\begin{longtable}{|p{0.08\linewidth}|p{0.15\linewidth}|p{0.26\linewidth}|p{0.40\linewidth}|}
 \hline
 \textbf{版本} & \textbf{提交日期} & \textbf{主要编制人/审核人} & \textbf{版本说明} \\
 \hline
