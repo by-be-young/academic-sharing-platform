@@ -1,0 +1,1178 @@
+asyncapi: 3.0.0
+info:
+  title: SCHOLARIS 领域事件
+  version: 1.0.0
+  description: 通过消息代理交换版本化业务事件。审核人 TODO。
+defaultContentType: application/json
+channels:
+  collection.shard.reported:
+    address: collection.shard.reported
+    messages:
+      CollectionShardReported:
+        $ref: '#/components/messages/CollectionShardReported'
+    x-producer: collector
+    x-consumers:
+    - admin
+    x-idempotency-key:
+    - eventId
+    x-business-key:
+    - taskId
+    - shardId
+  collection.task.requested:
+    address: collection.task.requested
+    messages:
+      CollectionTaskRequested:
+        $ref: '#/components/messages/CollectionTaskRequested'
+    x-producer: admin
+    x-consumers:
+    - collector
+    x-idempotency-key:
+    - eventId
+    x-business-key:
+    - taskId
+    - attempt
+  collection.task.started:
+    address: collection.task.started
+    messages:
+      CollectionTaskStarted:
+        $ref: '#/components/messages/CollectionTaskStarted'
+    x-producer: collector
+    x-consumers:
+    - admin
+    x-idempotency-key:
+    - eventId
+    x-business-key:
+    - taskId
+    - attempt
+    - taskVersion
+  collection.task.progress:
+    address: collection.task.progress
+    messages:
+      CollectionTaskProgress:
+        $ref: '#/components/messages/CollectionTaskProgress'
+    x-producer: collector
+    x-consumers:
+    - admin
+    x-idempotency-key:
+    - eventId
+    x-business-key:
+    - taskId
+    - attempt
+    - taskVersion
+  collection.task.finished:
+    address: collection.task.finished
+    messages:
+      CollectionTaskFinished:
+        $ref: '#/components/messages/CollectionTaskFinished'
+    x-producer: collector
+    x-consumers:
+    - admin
+    x-idempotency-key:
+    - eventId
+    x-business-key:
+    - taskId
+    - attempt
+    - taskVersion
+  collection.task.failed:
+    address: collection.task.failed
+    messages:
+      CollectionTaskFailed:
+        $ref: '#/components/messages/CollectionTaskFailed'
+    x-producer: collector
+    x-consumers:
+    - admin
+    x-idempotency-key:
+    - eventId
+    x-business-key:
+    - taskId
+    - attempt
+    - taskVersion
+  collection.task.stop:
+    address: collection.task.stop
+    messages:
+      CollectionTaskStop:
+        $ref: '#/components/messages/CollectionTaskStop'
+    x-producer: admin
+    x-consumers:
+    - collector
+    x-idempotency-key:
+    - eventId
+    x-business-key:
+    - taskId
+    - attempt
+    - operationId
+  collection.task.stop.ack:
+    address: collection.task.stop.ack
+    messages:
+      CollectionTaskStopAck:
+        $ref: '#/components/messages/CollectionTaskStopAck'
+    x-producer: collector
+    x-consumers:
+    - admin
+    x-idempotency-key:
+    - eventId
+    x-business-key:
+    - taskId
+    - attempt
+    - operationId
+  output.ingested:
+    address: output.ingested
+    messages:
+      OutputIngested:
+        $ref: '#/components/messages/OutputIngested'
+    x-producer: etl-merge
+    x-consumers:
+    - search
+    - stats
+    - scholar
+    x-idempotency-key:
+    - eventId
+    x-business-key:
+    - outputId
+    - outputVersion
+  output.corrected:
+    address: output.corrected
+    messages:
+      OutputCorrected:
+        $ref: '#/components/messages/OutputCorrected'
+    x-producer: output
+    x-consumers:
+    - search
+    - stats
+    - scholar
+    x-idempotency-key:
+    - eventId
+    x-business-key:
+    - outputId
+    - outputVersion
+  claim.submitted:
+    address: claim.submitted
+    messages:
+      ClaimSubmitted:
+        $ref: '#/components/messages/ClaimSubmitted'
+    x-producer: scholar
+    x-consumers:
+    - admin
+    x-idempotency-key:
+    - eventId
+    x-business-key:
+    - claimId
+    - claimVersion
+  claim.reviewed:
+    address: claim.reviewed
+    messages:
+      ClaimReviewed:
+        $ref: '#/components/messages/ClaimReviewed'
+    x-producer: scholar
+    x-consumers:
+    - admin
+    x-idempotency-key:
+    - eventId
+    x-business-key:
+    - claimId
+    - claimVersion
+  claim.approved:
+    address: claim.approved
+    messages:
+      ClaimApproved:
+        $ref: '#/components/messages/ClaimApproved'
+    x-producer: scholar
+    x-consumers:
+    - output
+    - search
+    x-idempotency-key:
+    - eventId
+    x-business-key:
+    - grantId
+    - claimVersion
+  claim.revoked:
+    address: claim.revoked
+    messages:
+      ClaimRevoked:
+        $ref: '#/components/messages/ClaimRevoked'
+    x-producer: scholar
+    x-consumers:
+    - output
+    - search
+    x-idempotency-key:
+    - eventId
+    x-business-key:
+    - grantId
+    - claimVersion
+  index.completed:
+    address: index.completed
+    messages:
+      IndexCompleted:
+        $ref: '#/components/messages/IndexCompleted'
+    x-producer: search
+    x-consumers:
+    - admin
+    - stats
+    x-idempotency-key:
+    - eventId
+    x-business-key:
+    - outputId
+    - outputVersion
+    - indexVersion
+  governance.applied:
+    address: governance.applied
+    messages:
+      GovernanceApplied:
+        $ref: '#/components/messages/GovernanceApplied'
+    x-producer: admin
+    x-consumers:
+    - output
+    - search
+    - stats
+    - scholar
+    x-idempotency-key:
+    - eventId
+    x-business-key:
+    - governanceId
+    - governanceVersion
+operations:
+  sendCollectionShardReportedCollector:
+    action: send
+    channel:
+      $ref: '#/channels/collection.shard.reported'
+    messages:
+    - $ref: '#/channels/collection.shard.reported/messages/CollectionShardReported'
+    x-service: collector
+  receiveCollectionShardReportedAdmin:
+    action: receive
+    channel:
+      $ref: '#/channels/collection.shard.reported'
+    messages:
+    - $ref: '#/channels/collection.shard.reported/messages/CollectionShardReported'
+    x-service: admin
+  sendCollectionTaskRequestedAdmin:
+    action: send
+    channel:
+      $ref: '#/channels/collection.task.requested'
+    messages:
+    - $ref: '#/channels/collection.task.requested/messages/CollectionTaskRequested'
+    x-service: admin
+  receiveCollectionTaskRequestedCollector:
+    action: receive
+    channel:
+      $ref: '#/channels/collection.task.requested'
+    messages:
+    - $ref: '#/channels/collection.task.requested/messages/CollectionTaskRequested'
+    x-service: collector
+  sendCollectionTaskStartedCollector:
+    action: send
+    channel:
+      $ref: '#/channels/collection.task.started'
+    messages:
+    - $ref: '#/channels/collection.task.started/messages/CollectionTaskStarted'
+    x-service: collector
+  receiveCollectionTaskStartedAdmin:
+    action: receive
+    channel:
+      $ref: '#/channels/collection.task.started'
+    messages:
+    - $ref: '#/channels/collection.task.started/messages/CollectionTaskStarted'
+    x-service: admin
+  sendCollectionTaskProgressCollector:
+    action: send
+    channel:
+      $ref: '#/channels/collection.task.progress'
+    messages:
+    - $ref: '#/channels/collection.task.progress/messages/CollectionTaskProgress'
+    x-service: collector
+  receiveCollectionTaskProgressAdmin:
+    action: receive
+    channel:
+      $ref: '#/channels/collection.task.progress'
+    messages:
+    - $ref: '#/channels/collection.task.progress/messages/CollectionTaskProgress'
+    x-service: admin
+  sendCollectionTaskFinishedCollector:
+    action: send
+    channel:
+      $ref: '#/channels/collection.task.finished'
+    messages:
+    - $ref: '#/channels/collection.task.finished/messages/CollectionTaskFinished'
+    x-service: collector
+  receiveCollectionTaskFinishedAdmin:
+    action: receive
+    channel:
+      $ref: '#/channels/collection.task.finished'
+    messages:
+    - $ref: '#/channels/collection.task.finished/messages/CollectionTaskFinished'
+    x-service: admin
+  sendCollectionTaskFailedCollector:
+    action: send
+    channel:
+      $ref: '#/channels/collection.task.failed'
+    messages:
+    - $ref: '#/channels/collection.task.failed/messages/CollectionTaskFailed'
+    x-service: collector
+  receiveCollectionTaskFailedAdmin:
+    action: receive
+    channel:
+      $ref: '#/channels/collection.task.failed'
+    messages:
+    - $ref: '#/channels/collection.task.failed/messages/CollectionTaskFailed'
+    x-service: admin
+  sendCollectionTaskStopAdmin:
+    action: send
+    channel:
+      $ref: '#/channels/collection.task.stop'
+    messages:
+    - $ref: '#/channels/collection.task.stop/messages/CollectionTaskStop'
+    x-service: admin
+  receiveCollectionTaskStopCollector:
+    action: receive
+    channel:
+      $ref: '#/channels/collection.task.stop'
+    messages:
+    - $ref: '#/channels/collection.task.stop/messages/CollectionTaskStop'
+    x-service: collector
+  sendCollectionTaskStopAckCollector:
+    action: send
+    channel:
+      $ref: '#/channels/collection.task.stop.ack'
+    messages:
+    - $ref: '#/channels/collection.task.stop.ack/messages/CollectionTaskStopAck'
+    x-service: collector
+  receiveCollectionTaskStopAckAdmin:
+    action: receive
+    channel:
+      $ref: '#/channels/collection.task.stop.ack'
+    messages:
+    - $ref: '#/channels/collection.task.stop.ack/messages/CollectionTaskStopAck'
+    x-service: admin
+  sendOutputIngestedEtlMerge:
+    action: send
+    channel:
+      $ref: '#/channels/output.ingested'
+    messages:
+    - $ref: '#/channels/output.ingested/messages/OutputIngested'
+    x-service: etl-merge
+  receiveOutputIngestedSearch:
+    action: receive
+    channel:
+      $ref: '#/channels/output.ingested'
+    messages:
+    - $ref: '#/channels/output.ingested/messages/OutputIngested'
+    x-service: search
+  receiveOutputIngestedStats:
+    action: receive
+    channel:
+      $ref: '#/channels/output.ingested'
+    messages:
+    - $ref: '#/channels/output.ingested/messages/OutputIngested'
+    x-service: stats
+  receiveOutputIngestedScholar:
+    action: receive
+    channel:
+      $ref: '#/channels/output.ingested'
+    messages:
+    - $ref: '#/channels/output.ingested/messages/OutputIngested'
+    x-service: scholar
+  sendOutputCorrectedOutput:
+    action: send
+    channel:
+      $ref: '#/channels/output.corrected'
+    messages:
+    - $ref: '#/channels/output.corrected/messages/OutputCorrected'
+    x-service: output
+  receiveOutputCorrectedSearch:
+    action: receive
+    channel:
+      $ref: '#/channels/output.corrected'
+    messages:
+    - $ref: '#/channels/output.corrected/messages/OutputCorrected'
+    x-service: search
+  receiveOutputCorrectedStats:
+    action: receive
+    channel:
+      $ref: '#/channels/output.corrected'
+    messages:
+    - $ref: '#/channels/output.corrected/messages/OutputCorrected'
+    x-service: stats
+  receiveOutputCorrectedScholar:
+    action: receive
+    channel:
+      $ref: '#/channels/output.corrected'
+    messages:
+    - $ref: '#/channels/output.corrected/messages/OutputCorrected'
+    x-service: scholar
+  sendClaimSubmittedScholar:
+    action: send
+    channel:
+      $ref: '#/channels/claim.submitted'
+    messages:
+    - $ref: '#/channels/claim.submitted/messages/ClaimSubmitted'
+    x-service: scholar
+  receiveClaimSubmittedAdmin:
+    action: receive
+    channel:
+      $ref: '#/channels/claim.submitted'
+    messages:
+    - $ref: '#/channels/claim.submitted/messages/ClaimSubmitted'
+    x-service: admin
+  sendClaimReviewedScholar:
+    action: send
+    channel:
+      $ref: '#/channels/claim.reviewed'
+    messages:
+    - $ref: '#/channels/claim.reviewed/messages/ClaimReviewed'
+    x-service: scholar
+  receiveClaimReviewedAdmin:
+    action: receive
+    channel:
+      $ref: '#/channels/claim.reviewed'
+    messages:
+    - $ref: '#/channels/claim.reviewed/messages/ClaimReviewed'
+    x-service: admin
+  sendClaimApprovedScholar:
+    action: send
+    channel:
+      $ref: '#/channels/claim.approved'
+    messages:
+    - $ref: '#/channels/claim.approved/messages/ClaimApproved'
+    x-service: scholar
+  receiveClaimApprovedOutput:
+    action: receive
+    channel:
+      $ref: '#/channels/claim.approved'
+    messages:
+    - $ref: '#/channels/claim.approved/messages/ClaimApproved'
+    x-service: output
+  receiveClaimApprovedSearch:
+    action: receive
+    channel:
+      $ref: '#/channels/claim.approved'
+    messages:
+    - $ref: '#/channels/claim.approved/messages/ClaimApproved'
+    x-service: search
+  sendClaimRevokedScholar:
+    action: send
+    channel:
+      $ref: '#/channels/claim.revoked'
+    messages:
+    - $ref: '#/channels/claim.revoked/messages/ClaimRevoked'
+    x-service: scholar
+  receiveClaimRevokedOutput:
+    action: receive
+    channel:
+      $ref: '#/channels/claim.revoked'
+    messages:
+    - $ref: '#/channels/claim.revoked/messages/ClaimRevoked'
+    x-service: output
+  receiveClaimRevokedSearch:
+    action: receive
+    channel:
+      $ref: '#/channels/claim.revoked'
+    messages:
+    - $ref: '#/channels/claim.revoked/messages/ClaimRevoked'
+    x-service: search
+  sendIndexCompletedSearch:
+    action: send
+    channel:
+      $ref: '#/channels/index.completed'
+    messages:
+    - $ref: '#/channels/index.completed/messages/IndexCompleted'
+    x-service: search
+  receiveIndexCompletedAdmin:
+    action: receive
+    channel:
+      $ref: '#/channels/index.completed'
+    messages:
+    - $ref: '#/channels/index.completed/messages/IndexCompleted'
+    x-service: admin
+  receiveIndexCompletedStats:
+    action: receive
+    channel:
+      $ref: '#/channels/index.completed'
+    messages:
+    - $ref: '#/channels/index.completed/messages/IndexCompleted'
+    x-service: stats
+  sendGovernanceAppliedAdmin:
+    action: send
+    channel:
+      $ref: '#/channels/governance.applied'
+    messages:
+    - $ref: '#/channels/governance.applied/messages/GovernanceApplied'
+    x-service: admin
+  receiveGovernanceAppliedOutput:
+    action: receive
+    channel:
+      $ref: '#/channels/governance.applied'
+    messages:
+    - $ref: '#/channels/governance.applied/messages/GovernanceApplied'
+    x-service: output
+  receiveGovernanceAppliedSearch:
+    action: receive
+    channel:
+      $ref: '#/channels/governance.applied'
+    messages:
+    - $ref: '#/channels/governance.applied/messages/GovernanceApplied'
+    x-service: search
+  receiveGovernanceAppliedStats:
+    action: receive
+    channel:
+      $ref: '#/channels/governance.applied'
+    messages:
+    - $ref: '#/channels/governance.applied/messages/GovernanceApplied'
+    x-service: stats
+  receiveGovernanceAppliedScholar:
+    action: receive
+    channel:
+      $ref: '#/channels/governance.applied'
+    messages:
+    - $ref: '#/channels/governance.applied/messages/GovernanceApplied'
+    x-service: scholar
+components:
+  messages:
+    CollectionShardReported:
+      name: CollectionShardReported
+      title: 分片执行回执
+      description: 先校验 attempt，按 taskId 与 shardId 更新执行记录。相同事件不重复计数。
+      correlationId:
+        location: $message.payload#/traceId
+      payload:
+        allOf:
+        - $ref: '#/components/schemas/EventEnvelope'
+        - properties:
+            eventType:
+              const: collection.shard.reported
+            producer:
+              const: collector
+            payload:
+              $ref: '#/components/schemas/CollectionShardReportedPayload'
+    CollectionTaskRequested:
+      name: CollectionTaskRequested
+      title: 采集任务受理
+      description: 任务和发件箱在同一事务持久化，执行器固定使用登记配置版本。
+      correlationId:
+        location: $message.payload#/traceId
+      payload:
+        allOf:
+        - $ref: '#/components/schemas/EventEnvelope'
+        - properties:
+            eventType:
+              const: collection.task.requested
+            producer:
+              const: admin
+            payload:
+              $ref: '#/components/schemas/CollectionTaskRequestedPayload'
+    CollectionTaskStarted:
+      name: CollectionTaskStarted
+      title: 采集任务开始
+      description: 管理服务核对当前尝试，再推进状态。
+      correlationId:
+        location: $message.payload#/traceId
+      payload:
+        allOf:
+        - $ref: '#/components/schemas/EventEnvelope'
+        - properties:
+            eventType:
+              const: collection.task.started
+            producer:
+              const: collector
+            payload:
+              $ref: '#/components/schemas/CollectionTaskStartedPayload'
+    CollectionTaskProgress:
+      name: CollectionTaskProgress
+      title: 采集任务进度
+      description: 按更新时间归并同一尝试的进度，旧回执不覆盖新状态。
+      correlationId:
+        location: $message.payload#/traceId
+      payload:
+        allOf:
+        - $ref: '#/components/schemas/EventEnvelope'
+        - properties:
+            eventType:
+              const: collection.task.progress
+            producer:
+              const: collector
+            payload:
+              $ref: '#/components/schemas/CollectionTaskProgressPayload'
+    CollectionTaskFinished:
+      name: CollectionTaskFinished
+      title: 采集任务完成
+      description: 采集执行成功与索引和统计可用分别登记。
+      correlationId:
+        location: $message.payload#/traceId
+      payload:
+        allOf:
+        - $ref: '#/components/schemas/EventEnvelope'
+        - properties:
+            eventType:
+              const: collection.task.finished
+            producer:
+              const: collector
+            payload:
+              $ref: '#/components/schemas/CollectionTaskFinishedPayload'
+    CollectionTaskFailed:
+      name: CollectionTaskFailed
+      title: 采集任务失败
+      description: 记录本次失败原因，重试与人工重开按采集状态机处理。
+      correlationId:
+        location: $message.payload#/traceId
+      payload:
+        allOf:
+        - $ref: '#/components/schemas/EventEnvelope'
+        - properties:
+            eventType:
+              const: collection.task.failed
+            producer:
+              const: collector
+            payload:
+              $ref: '#/components/schemas/CollectionTaskFailedPayload'
+    CollectionTaskStop:
+      name: CollectionTaskStop
+      title: 采集停止指令
+      description: 使用相同操作标识重投控制指令，执行器幂等处理。
+      correlationId:
+        location: $message.payload#/traceId
+      payload:
+        allOf:
+        - $ref: '#/components/schemas/EventEnvelope'
+        - properties:
+            eventType:
+              const: collection.task.stop
+            producer:
+              const: admin
+            payload:
+              $ref: '#/components/schemas/CollectionTaskStopPayload'
+    CollectionTaskStopAck:
+      name: CollectionTaskStopAck
+      title: 采集停止确认
+      description: 收到当前停止操作回执后才写入已停止状态。
+      correlationId:
+        location: $message.payload#/traceId
+      payload:
+        allOf:
+        - $ref: '#/components/schemas/EventEnvelope'
+        - properties:
+            eventType:
+              const: collection.task.stop.ack
+            producer:
+              const: collector
+            payload:
+              $ref: '#/components/schemas/CollectionTaskStopAckPayload'
+    OutputIngested:
+      name: OutputIngested
+      title: 成果事实入库
+      description: 事实与发件箱同事务提交，消费端按契约获取该版本公开投影。
+      correlationId:
+        location: $message.payload#/traceId
+      payload:
+        allOf:
+        - $ref: '#/components/schemas/EventEnvelope'
+        - properties:
+            eventType:
+              const: output.ingested
+            producer:
+              const: etl-merge
+            payload:
+              $ref: '#/components/schemas/OutputIngestedPayload'
+    OutputCorrected:
+      name: OutputCorrected
+      title: 成果事实纠正
+      description: 成果维护事务在事实版本变更后发布。
+      correlationId:
+        location: $message.payload#/traceId
+      payload:
+        allOf:
+        - $ref: '#/components/schemas/EventEnvelope'
+        - properties:
+            eventType:
+              const: output.corrected
+            producer:
+              const: output
+            payload:
+              $ref: '#/components/schemas/OutputCorrectedPayload'
+    ClaimSubmitted:
+      name: ClaimSubmitted
+      title: 认领申请已登记
+      description: 发布申请索引信息，认领材料通过受控接口读取。
+      correlationId:
+        location: $message.payload#/traceId
+      payload:
+        allOf:
+        - $ref: '#/components/schemas/EventEnvelope'
+        - properties:
+            eventType:
+              const: claim.submitted
+            producer:
+              const: scholar
+            payload:
+              $ref: '#/components/schemas/ClaimSubmittedPayload'
+    ClaimReviewed:
+      name: ClaimReviewed
+      title: 认领审核结果
+      description: 记录所有审核决定，消息不含证明材料、个人联系方式或审核私密内容。
+      correlationId:
+        location: $message.payload#/traceId
+      payload:
+        allOf:
+        - $ref: '#/components/schemas/EventEnvelope'
+        - properties:
+            eventType:
+              const: claim.reviewed
+            producer:
+              const: scholar
+            payload:
+              $ref: '#/components/schemas/ClaimReviewedPayload'
+    ClaimApproved:
+      name: ClaimApproved
+      title: 门户资格已授予
+      description: 仅在资格和审核记录原子提交后发布。
+      correlationId:
+        location: $message.payload#/traceId
+      payload:
+        allOf:
+        - $ref: '#/components/schemas/EventEnvelope'
+        - properties:
+            eventType:
+              const: claim.approved
+            producer:
+              const: scholar
+            payload:
+              $ref: '#/components/schemas/ClaimApprovedPayload'
+    ClaimRevoked:
+      name: ClaimRevoked
+      title: 门户资格已撤销
+      description: 撤销后同步维护权限及关联缓存。
+      correlationId:
+        location: $message.payload#/traceId
+      payload:
+        allOf:
+        - $ref: '#/components/schemas/EventEnvelope'
+        - properties:
+            eventType:
+              const: claim.revoked
+            producer:
+              const: scholar
+            payload:
+              $ref: '#/components/schemas/ClaimRevokedPayload'
+    IndexCompleted:
+      name: IndexCompleted
+      title: 索引投影完成
+      description: 报告对应成果版本的索引处理完成，查询该版本索引后推进下游状态。
+      correlationId:
+        location: $message.payload#/traceId
+      payload:
+        allOf:
+        - $ref: '#/components/schemas/EventEnvelope'
+        - properties:
+            eventType:
+              const: index.completed
+            producer:
+              const: search
+            payload:
+              $ref: '#/components/schemas/IndexCompletedPayload'
+    GovernanceApplied:
+      name: GovernanceApplied
+      title: 治理动作已执行
+      description: 治理提交后按授权发布受影响对象标识和审计索引。
+      correlationId:
+        location: $message.payload#/traceId
+      payload:
+        allOf:
+        - $ref: '#/components/schemas/EventEnvelope'
+        - properties:
+            eventType:
+              const: governance.applied
+            producer:
+              const: admin
+            payload:
+              $ref: '#/components/schemas/GovernanceAppliedPayload'
+  schemas:
+    Id:
+      type: string
+      pattern: ^[A-Za-z0-9_-]+$
+      maxLength: 64
+    Version:
+      type: integer
+      minimum: 1
+    EventEnvelope:
+      type: object
+      required:
+      - eventId
+      - eventType
+      - occurredAt
+      - producer
+      - traceId
+      - version
+      - payload
+      properties:
+        eventId:
+          $ref: '#/components/schemas/Id'
+        eventType:
+          type: string
+          minLength: 1
+        occurredAt:
+          type: string
+          format: date-time
+        producer:
+          type: string
+          minLength: 1
+        traceId:
+          $ref: '#/components/schemas/Id'
+        version:
+          const: 1
+        payload:
+          type: object
+      additionalProperties: false
+    CollectionShardReportedPayload:
+      type: object
+      required:
+      - taskId
+      - attempt
+      - shardId
+      - reportedAt
+      - status
+      - fetched
+      - failed
+      - checkpoint
+      properties:
+        taskId:
+          $ref: '#/components/schemas/Id'
+        attempt:
+          $ref: '#/components/schemas/Version'
+        shardId:
+          $ref: '#/components/schemas/Id'
+        reportedAt:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum:
+          - SUCCESS
+          - FAILED
+          - STOPPED
+        fetched:
+          type: integer
+          minimum: 0
+        failed:
+          type: integer
+          minimum: 0
+        checkpoint:
+          type:
+          - string
+          - 'null'
+      additionalProperties: false
+    CollectionTaskRequestedPayload:
+      type: object
+      required:
+      - taskId
+      - attempt
+      - taskVersion
+      - sourceId
+      - sourceConfigVersion
+      properties:
+        taskId:
+          $ref: '#/components/schemas/Id'
+        attempt:
+          $ref: '#/components/schemas/Version'
+        taskVersion:
+          $ref: '#/components/schemas/Version'
+        sourceId:
+          $ref: '#/components/schemas/Id'
+        sourceConfigVersion:
+          type: string
+          minLength: 1
+      additionalProperties: false
+    CollectionTaskStartedPayload:
+      type: object
+      required:
+      - taskId
+      - attempt
+      - taskVersion
+      - startedAt
+      properties:
+        taskId:
+          $ref: '#/components/schemas/Id'
+        attempt:
+          $ref: '#/components/schemas/Version'
+        taskVersion:
+          $ref: '#/components/schemas/Version'
+        startedAt:
+          type: string
+          format: date-time
+      additionalProperties: false
+    CollectionTaskProgressPayload:
+      type: object
+      required:
+      - taskId
+      - attempt
+      - taskVersion
+      - fetched
+      - failed
+      - progressUpdatedAt
+      properties:
+        taskId:
+          $ref: '#/components/schemas/Id'
+        attempt:
+          $ref: '#/components/schemas/Version'
+        taskVersion:
+          $ref: '#/components/schemas/Version'
+        fetched:
+          type: integer
+          minimum: 0
+        failed:
+          type: integer
+          minimum: 0
+        progressUpdatedAt:
+          type: string
+          format: date-time
+      additionalProperties: false
+    CollectionTaskFinishedPayload:
+      type: object
+      required:
+      - taskId
+      - attempt
+      - taskVersion
+      - resultStatus
+      - fetched
+      - failed
+      properties:
+        taskId:
+          $ref: '#/components/schemas/Id'
+        attempt:
+          $ref: '#/components/schemas/Version'
+        taskVersion:
+          $ref: '#/components/schemas/Version'
+        resultStatus:
+          type:
+          - string
+          - 'null'
+          enum:
+          - complete
+          - partial_success
+          - null
+        fetched:
+          type: integer
+          minimum: 0
+        failed:
+          type: integer
+          minimum: 0
+      additionalProperties: false
+    CollectionTaskFailedPayload:
+      type: object
+      required:
+      - taskId
+      - attempt
+      - taskVersion
+      - reasonCode
+      - retryable
+      properties:
+        taskId:
+          $ref: '#/components/schemas/Id'
+        attempt:
+          $ref: '#/components/schemas/Version'
+        taskVersion:
+          $ref: '#/components/schemas/Version'
+        reasonCode:
+          type: string
+          minLength: 1
+        retryable:
+          type: boolean
+      additionalProperties: false
+    CollectionTaskStopPayload:
+      type: object
+      required:
+      - taskId
+      - attempt
+      - taskVersion
+      - operationId
+      properties:
+        taskId:
+          $ref: '#/components/schemas/Id'
+        attempt:
+          $ref: '#/components/schemas/Version'
+        taskVersion:
+          $ref: '#/components/schemas/Version'
+        operationId:
+          $ref: '#/components/schemas/Id'
+      additionalProperties: false
+    CollectionTaskStopAckPayload:
+      type: object
+      required:
+      - taskId
+      - attempt
+      - taskVersion
+      - operationId
+      - stoppedAt
+      properties:
+        taskId:
+          $ref: '#/components/schemas/Id'
+        attempt:
+          $ref: '#/components/schemas/Version'
+        taskVersion:
+          $ref: '#/components/schemas/Version'
+        operationId:
+          $ref: '#/components/schemas/Id'
+        stoppedAt:
+          type: string
+          format: date-time
+      additionalProperties: false
+    OutputIngestedPayload:
+      type: object
+      required:
+      - outputId
+      - outputVersion
+      - sourceIds
+      - change
+      properties:
+        outputId:
+          $ref: '#/components/schemas/Id'
+        outputVersion:
+          $ref: '#/components/schemas/Version'
+        sourceIds:
+          type: array
+          items:
+            $ref: '#/components/schemas/Id'
+        change:
+          type: string
+          enum:
+          - created
+          - updated
+          - removed
+      additionalProperties: false
+    OutputCorrectedPayload:
+      type: object
+      required:
+      - outputId
+      - outputVersion
+      - correctionId
+      - change
+      properties:
+        outputId:
+          $ref: '#/components/schemas/Id'
+        outputVersion:
+          $ref: '#/components/schemas/Version'
+        correctionId:
+          $ref: '#/components/schemas/Id'
+        change:
+          type: string
+          enum:
+          - updated
+          - removed
+      additionalProperties: false
+    ClaimSubmittedPayload:
+      type: object
+      required:
+      - claimId
+      - scholarId
+      - claimVersion
+      properties:
+        claimId:
+          $ref: '#/components/schemas/Id'
+        scholarId:
+          $ref: '#/components/schemas/Id'
+        claimVersion:
+          $ref: '#/components/schemas/Version'
+      additionalProperties: false
+    ClaimReviewedPayload:
+      type: object
+      required:
+      - claimId
+      - scholarId
+      - claimVersion
+      - decision
+      - reviewId
+      properties:
+        claimId:
+          $ref: '#/components/schemas/Id'
+        scholarId:
+          $ref: '#/components/schemas/Id'
+        claimVersion:
+          $ref: '#/components/schemas/Version'
+        decision:
+          type: string
+          enum:
+          - approve
+          - reject
+        reviewId:
+          $ref: '#/components/schemas/Id'
+      additionalProperties: false
+    ClaimApprovedPayload:
+      type: object
+      required:
+      - claimId
+      - scholarId
+      - claimVersion
+      - grantId
+      properties:
+        claimId:
+          $ref: '#/components/schemas/Id'
+        scholarId:
+          $ref: '#/components/schemas/Id'
+        claimVersion:
+          $ref: '#/components/schemas/Version'
+        grantId:
+          $ref: '#/components/schemas/Id'
+      additionalProperties: false
+    ClaimRevokedPayload:
+      type: object
+      required:
+      - claimId
+      - scholarId
+      - claimVersion
+      - grantId
+      properties:
+        claimId:
+          $ref: '#/components/schemas/Id'
+        scholarId:
+          $ref: '#/components/schemas/Id'
+        claimVersion:
+          $ref: '#/components/schemas/Version'
+        grantId:
+          $ref: '#/components/schemas/Id'
+      additionalProperties: false
+    IndexCompletedPayload:
+      type: object
+      required:
+      - outputId
+      - outputVersion
+      - indexedAt
+      - indexVersion
+      properties:
+        outputId:
+          $ref: '#/components/schemas/Id'
+        outputVersion:
+          $ref: '#/components/schemas/Version'
+        indexedAt:
+          type: string
+          format: date-time
+        indexVersion:
+          type: string
+          minLength: 1
+      additionalProperties: false
+    GovernanceAppliedPayload:
+      type: object
+      required:
+      - governanceId
+      - governanceVersion
+      - auditId
+      - affectedOutputIds
+      - affectedScholarIds
+      properties:
+        governanceId:
+          $ref: '#/components/schemas/Id'
+        governanceVersion:
+          $ref: '#/components/schemas/Version'
+        auditId:
+          $ref: '#/components/schemas/Id'
+        affectedOutputIds:
+          type: array
+          items:
+            $ref: '#/components/schemas/Id'
+        affectedScholarIds:
+          type: array
+          items:
+            $ref: '#/components/schemas/Id'
+      additionalProperties: false
+x-delivery-policy:
+  deduplication:
+  - consumer
+  - eventId
+  retry: 可恢复投递失败按指数退避重试，至多 5 次后进入死信。无法解析或不支持的版本直接隔离。
+  acknowledge: 消费事务提交后确认。消费方持久化消费结果并检查对象版本；旧版本不可覆盖现值。

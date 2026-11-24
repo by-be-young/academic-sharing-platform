@@ -1,16 +1,17 @@
 openapi: 3.1.0
 info:
-  title: SCHOLARIS 检索接口（设计草案）
-  version: 0.2.0-draft
-  description: 2026-11-14 采用 D-01～D-06、暂缓 D-07；接口负责人确认、整稿及非作者复核TODO:待进行；未实现、未发布。 业务依据见接口说明书与相关SPEC；本版本只同步已采纳的具体条目，不补全D-07。
-x-review-status: 2026-11-14 采用 D-01～D-06、暂缓 D-07；接口负责人确认、整稿及非作者复核TODO:待进行；未实现、未发布。
+  title: SCHOLARIS 检索接口
+  version: 1.0.0
+  description: SCHOLARIS 接口契约，版本 1.0.0。审核人 TODO。
+x-review-status:
+  reviewer: TODO
 paths:
   /api/v1/search/outputs:
     get:
       operationId: searchOutputs
       summary: 成果检索与分面
-      description:
-        空查询40001；size超100截断，非法sort回退relevance并记录；三种模式relevance/citations/recency，不兼容旧字段加方向写法。分面基于全部过滤结果，不按认领默认过滤/降权。ES失败50301。深分页PIT+search_after及窗口/时限见common的x-pagination-policy。
+      description: 空查询40001；size超100截断，非法sort回退relevance并记录；三种模式relevance/citations/recency，不兼容旧字段加方向写法。分面基于全部过滤结果，不按认领默认过滤/降权。ES失败50301。深分页PIT+search_after及窗口/时限见common的x-pagination-policy。
+        同一过滤字段按 OR 匹配，跨字段按 AND 组合。
       security: []
       responses:
         '200':
@@ -46,7 +47,7 @@ paths:
                       total: 0
                       page: 1
                       size: 20
-                      nextCursor:
+                      nextCursor: null
                       effectiveSort: relevance
                       facets:
                         type: []
@@ -73,11 +74,11 @@ paths:
                         relatedDate:
                           value: '2025'
                           precision: year
-                        citationCount:
+                        citationCount: null
                       total: 1
                       page: 1
                       size: 20
-                      nextCursor:
+                      nextCursor: null
                       effectiveSort: relevance
                       facets:
                         type:
@@ -111,21 +112,39 @@ paths:
       - name: type
         in: query
         required: false
-        description: 成果类型。
+        description: 同一字段内多个值按 OR 匹配，不同字段之间按 AND 组合。
         schema:
-          $ref: ./common.openapi.yaml#/components/schemas/OutputType
+          type: array
+          items:
+            $ref: ./common.openapi.yaml#/components/schemas/OutputType
+          minItems: 1
+          uniqueItems: true
+        style: form
+        explode: true
       - name: field
         in: query
         required: false
-        description: 学术领域代码。
+        description: 同一字段内多个值按 OR 匹配，不同字段之间按 AND 组合。
         schema:
-          type: string
+          type: array
+          items:
+            type: string
+          minItems: 1
+          uniqueItems: true
+        style: form
+        explode: true
       - name: institutionId
         in: query
         required: false
-        description: 成果署名机构。
-        schema: &id001
-          $ref: ./common.openapi.yaml#/components/schemas/Id
+        description: 同一字段内多个值按 OR 匹配，不同字段之间按 AND 组合。
+        schema:
+          type: array
+          items:
+            $ref: ./common.openapi.yaml#/components/schemas/Id
+          minItems: 1
+          uniqueItems: true
+        style: form
+        explode: true
       - name: yearFrom
         in: query
         required: false
@@ -168,11 +187,41 @@ paths:
         schema:
           type: string
           minLength: 1
+      - name: facets
+        in: query
+        required: false
+        description: 要求返回的分面，以筛选后结果为基准。
+        schema:
+          type: array
+          items:
+            type: string
+            enum:
+            - type
+            - field
+            - institutionId
+            - year
+          minItems: 1
+          uniqueItems: true
+        style: form
+        explode: true
+      x-request-example:
+        method: GET
+        path: /api/v1/search/outputs
+        query:
+          q: 学术成果
+          type:
+          - paper
+          - patent
+          yearFrom: 2020
+          yearTo: 2026
+          facets:
+          - type
+          - year
   /api/v1/search/scholars:
     get:
       operationId: searchScholars
       summary: 学者检索
-      description: 仅返回允许公开的档案，不按认领状态默认过滤；普通列表默认20、上限100超限截断。本操作当前只有页码入口，不提供游标。
+      description: 仅返回允许公开的档案，不按认领状态默认过滤；普通列表默认20、上限100超限截断。本操作当前只有页码入口，不提供游标。 同一过滤字段按 OR 匹配，跨字段按 AND 组合。
       security: []
       responses:
         '200':
@@ -232,6 +281,60 @@ paths:
           type: integer
           minimum: 1
           default: 20
+      - name: institutionId
+        in: query
+        required: false
+        description: 同一字段内多个值按 OR 匹配，不同字段之间按 AND 组合。
+        schema:
+          type: array
+          items:
+            $ref: ./common.openapi.yaml#/components/schemas/Id
+          minItems: 1
+          uniqueItems: true
+        style: form
+        explode: true
+      - name: field
+        in: query
+        required: false
+        description: 同一字段内多个值按 OR 匹配，不同字段之间按 AND 组合。
+        schema:
+          type: array
+          items:
+            type: string
+            minLength: 1
+          minItems: 1
+          uniqueItems: true
+        style: form
+        explode: true
+      - name: sort
+        in: query
+        required: false
+        description: 排序方式。
+        schema:
+          type: string
+          enum:
+          - relevance
+          - name
+      - name: facets
+        in: query
+        required: false
+        description: 要求返回的分面，以筛选后结果为基准。
+        schema:
+          type: array
+          items:
+            type: string
+            enum:
+            - field
+            - institutionId
+          minItems: 1
+          uniqueItems: true
+        style: form
+        explode: true
+      x-request-example:
+        method: GET
+        path: /api/v1/search/scholars
+        query:
+          q: 学术成果
   /api/v1/search/suggest:
     get:
       operationId: suggestSearch
@@ -290,13 +393,18 @@ paths:
           type: integer
           minimum: 1
           default: 10
+      x-request-example:
+        method: GET
+        path: /api/v1/search/suggest
+        query:
+          prefix: example
 components:
   securitySchemes:
     bearerAuth:
       type: http
       scheme: bearer
       bearerFormat: JWT
-      description: JWT由网关验签及路由授权，服务校验对象及撤销状态；权限码与会话策略见common的x-auth-policy。SEC-001及完整认证契约属暂缓D-07。
+      description: JWT 由网关验签并注入可信身份。业务服务校验对象权限及撤销状态。
   schemas:
     FacetBucket:
       type: object
@@ -393,12 +501,42 @@ components:
           anyOf:
           - type: string
           - type: 'null'
+        facets:
+          type: array
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+                enum:
+                - field
+                - institutionId
+              buckets:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    key:
+                      type: string
+                      minLength: 1
+                    count:
+                      type: integer
+                      minimum: 0
+                  required:
+                  - key
+                  - count
+                  additionalProperties: false
+            required:
+            - name
+            - buckets
+            additionalProperties: false
       required:
       - items
       - total
       - page
       - size
       - nextCursor
+      - facets
     Suggestion:
       type: object
       properties:
@@ -409,7 +547,8 @@ components:
           enum:
           - output
           - scholar
-        entityId: *id001
+        entityId:
+          $ref: ./common.openapi.yaml#/components/schemas/Id
       required:
       - text
       - entityType

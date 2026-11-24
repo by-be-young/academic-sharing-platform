@@ -1,0 +1,1350 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "SCHOLARIS 认证接口",
+    "version": "1.0.0",
+    "description": "审核人 TODO。"
+  },
+  "paths": {
+    "/api/v1/auth/login": {
+      "post": {
+        "operationId": "login",
+        "summary": "登录",
+        "description": "校验由管理员初始化的账号，返回访问令牌并设置刷新 Cookie。",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "处理成功",
+            "headers": {
+              "X-Trace-Id": {
+                "description": "与响应体 traceId 一致。",
+                "schema": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "Set-Cookie": {
+                "description": "刷新 Cookie 使用 HttpOnly、Secure 和同站策略；退出时令 Cookie 立即过期。",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Cache-Control": {
+                "description": "会话响应禁止缓存。",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "const": 0
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "traceId": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/AuthSession"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "traceId",
+                    "data"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "code": 0,
+                  "message": "ok",
+                  "traceId": "trace-example",
+                  "data": {
+                    "accessToken": "example-access-token",
+                    "expiresIn": 900,
+                    "csrfToken": "example-csrf-value",
+                    "identity": {
+                      "accountId": "account-1",
+                      "username": "scholar-example",
+                      "permissions": [],
+                      "scholarId": "scholar-1"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              },
+              "example": {
+                "username": "scholar-example",
+                "password": "example-only"
+              }
+            }
+          }
+        },
+        "x-request-example": {
+          "method": "POST",
+          "path": "/api/v1/auth/login",
+          "body": {
+            "username": "scholar-example",
+            "password": "example-only"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/refresh": {
+      "post": {
+        "operationId": "refreshToken",
+        "summary": "刷新会话",
+        "description": "校验可信 Origin、CSRF 值及刷新会话，轮换刷新 Cookie；检测到旧令牌重用时撤销会话。",
+        "security": [
+          {
+            "refreshCookie": [],
+            "csrfHeader": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "处理成功",
+            "headers": {
+              "X-Trace-Id": {
+                "description": "与响应体 traceId 一致。",
+                "schema": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "Set-Cookie": {
+                "description": "刷新 Cookie 使用 HttpOnly、Secure 和同站策略；退出时令 Cookie 立即过期。",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Cache-Control": {
+                "description": "会话响应禁止缓存。",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "const": 0
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "traceId": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/AuthSession"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "traceId",
+                    "data"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "code": 0,
+                  "message": "ok",
+                  "traceId": "trace-example",
+                  "data": {
+                    "accessToken": "example-access-token",
+                    "expiresIn": 900,
+                    "csrfToken": "example-csrf-value",
+                    "identity": {
+                      "accountId": "account-1",
+                      "username": "scholar-example",
+                      "permissions": [],
+                      "scholarId": "scholar-1"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-request-example": {
+          "method": "POST",
+          "path": "/api/v1/auth/refresh",
+          "headers": {
+            "Origin": "https://example.org",
+            "X-CSRF-Token": "example-csrf-value",
+            "Cookie": "refresh_token=example-only"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "operationId": "logout",
+        "summary": "退出登录",
+        "description": "校验可信 Origin 与 CSRF 值，撤销服务端会话与相关访问权限并清除 Cookie。",
+        "security": [
+          {
+            "refreshCookie": [],
+            "csrfHeader": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "处理成功",
+            "headers": {
+              "X-Trace-Id": {
+                "description": "与响应体 traceId 一致。",
+                "schema": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "Set-Cookie": {
+                "description": "刷新 Cookie 使用 HttpOnly、Secure 和同站策略；退出时令 Cookie 立即过期。",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Cache-Control": {
+                "description": "会话响应禁止缓存。",
+                "schema": {
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "const": 0
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "traceId": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "revoked": {
+                          "const": true
+                        }
+                      },
+                      "required": [
+                        "revoked"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "traceId",
+                    "data"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "code": 0,
+                  "message": "ok",
+                  "traceId": "trace-example",
+                  "data": {
+                    "revoked": true
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-request-example": {
+          "method": "POST",
+          "path": "/api/v1/auth/logout",
+          "headers": {
+            "Origin": "https://example.org",
+            "X-CSRF-Token": "example-csrf-value",
+            "Cookie": "refresh_token=example-only"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/me": {
+      "get": {
+        "operationId": "getCurrentUser",
+        "summary": "查询当前身份",
+        "description": "查询可用会话的账号、逻辑权限和当前绑定学者。",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "处理成功",
+            "headers": {
+              "X-Trace-Id": {
+                "description": "与响应体 traceId 一致。",
+                "schema": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "const": 0
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "traceId": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/CurrentUser"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "message",
+                    "traceId",
+                    "data"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "code": 0,
+                  "message": "ok",
+                  "traceId": "trace-example",
+                  "data": {
+                    "accountId": "account-1",
+                    "username": "scholar-example",
+                    "permissions": [],
+                    "scholarId": "scholar-1"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "$ref": "#/components/responses/Error503"
+          }
+        },
+        "x-request-example": {
+          "method": "GET",
+          "path": "/api/v1/auth/me",
+          "headers": {
+            "Authorization": "Bearer example-access-token"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Id": {
+        "type": "string",
+        "description": "服务端生成的不透明1～64位ASCII字符串；允许字母、数字、下划线、短横线，客户端不解析结构。",
+        "minLength": 1,
+        "maxLength": 64,
+        "pattern": "^[A-Za-z0-9_-]+(?![\\s\\S])"
+      },
+      "OutputType": {
+        "type": "string",
+        "description": "学术成果的四种传输类型。",
+        "enum": [
+          "paper",
+          "patent",
+          "project",
+          "award"
+        ]
+      },
+      "RelatedDate": {
+        "description": "保留来源实际日期精度；未知值必须为null，不编造月日。",
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "value",
+              "precision"
+            ],
+            "properties": {
+              "value": {
+                "type": "string",
+                "pattern": "^\\d{4}$"
+              },
+              "precision": {
+                "type": "string",
+                "const": "year"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "value",
+              "precision"
+            ],
+            "properties": {
+              "value": {
+                "type": "string",
+                "pattern": "^\\d{4}-(0[1-9]|1[0-2])$"
+              },
+              "precision": {
+                "type": "string",
+                "const": "month"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "value",
+              "precision"
+            ],
+            "properties": {
+              "value": {
+                "type": "string",
+                "format": "date"
+              },
+              "precision": {
+                "type": "string",
+                "const": "day"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "value",
+              "precision"
+            ],
+            "properties": {
+              "value": {
+                "type": "null"
+              },
+              "precision": {
+                "type": "string",
+                "const": "unknown"
+              }
+            }
+          }
+        ]
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "description": "业务码与HTTP映射见components/responses和契约目录；失败不使用HTTP 200。"
+          },
+          "message": {
+            "type": "string"
+          },
+          "details": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "reason": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "field",
+                "reason"
+              ]
+            },
+            "description": "字段错误数组，field采用契约字段名；非字段错误用$request，无细分错误返回[]；reason仅含可公开原因。"
+          },
+          "traceId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "details",
+          "traceId"
+        ]
+      },
+      "ScholarCard": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "name": {
+            "type": "string"
+          },
+          "institutionNames": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "claimState": {
+            "type": "string",
+            "enum": [
+              "unclaimed",
+              "claimed"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "institutionNames",
+          "claimState"
+        ]
+      },
+      "OutputSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "type": {
+            "$ref": "#/components/schemas/OutputType"
+          },
+          "title": {
+            "type": "string"
+          },
+          "authors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScholarCard"
+            }
+          },
+          "relatedDate": {
+            "$ref": "#/components/schemas/RelatedDate"
+          },
+          "citationCount": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "title",
+          "authors",
+          "relatedDate",
+          "citationCount"
+        ]
+      },
+      "Scope": {
+        "type": "object",
+        "properties": {
+          "yearFrom": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "yearTo": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "field": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "institutionId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Id"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "yearFrom",
+          "yearTo",
+          "field",
+          "institutionId"
+        ]
+      },
+      "SnapshotMeta": {
+        "type": "object",
+        "properties": {
+          "snapshotId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "metricVersion": {
+            "type": "string"
+          },
+          "dataAsOf": {
+            "type": "string",
+            "description": "UTC ISO-8601时间，例如2026-11-12T02:00:00Z。",
+            "format": "date-time"
+          },
+          "generatedAt": {
+            "type": "string",
+            "description": "UTC ISO-8601时间，例如2026-11-12T02:00:00Z。",
+            "format": "date-time"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/Scope"
+          },
+          "isMock": {
+            "type": "boolean",
+            "description": "隔离模拟样本必须标识，不得进入正式统计。"
+          }
+        },
+        "required": [
+          "snapshotId",
+          "metricVersion",
+          "dataAsOf",
+          "generatedAt",
+          "scope",
+          "isMock"
+        ]
+      },
+      "CurrentUser": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "username": {
+            "type": "string",
+            "minLength": 1
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "collection:manage",
+                "claim:review",
+                "data:govern",
+                "permission:configure"
+              ]
+            },
+            "uniqueItems": true
+          },
+          "scholarId": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Id"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "accountId",
+          "username",
+          "permissions",
+          "scholarId"
+        ],
+        "additionalProperties": false
+      },
+      "AuthSession": {
+        "type": "object",
+        "properties": {
+          "accessToken": {
+            "type": "string",
+            "minLength": 1
+          },
+          "expiresIn": {
+            "const": 900
+          },
+          "csrfToken": {
+            "type": "string",
+            "minLength": 1
+          },
+          "identity": {
+            "$ref": "#/components/schemas/CurrentUser"
+          }
+        },
+        "required": [
+          "accessToken",
+          "expiresIn",
+          "csrfToken",
+          "identity"
+        ],
+        "additionalProperties": false
+      },
+      "LoginRequest": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string",
+            "minLength": 1
+          },
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "format": "password",
+            "writeOnly": true
+          }
+        },
+        "required": [
+          "username",
+          "password"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "responses": {
+      "Error400": {
+        "description": "参数错误",
+        "content": {
+          "application/json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Error"
+                },
+                {
+                  "properties": {
+                    "code": {
+                      "enum": [
+                        40001
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            "example": {
+              "code": 40001,
+              "message": "参数或请求条件不满足约定",
+              "details": [],
+              "traceId": "trace-example-error"
+            }
+          }
+        },
+        "headers": {
+          "X-Trace-Id": {
+            "schema": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "Error401": {
+        "description": "未认证或凭据无效",
+        "content": {
+          "application/json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Error"
+                },
+                {
+                  "properties": {
+                    "code": {
+                      "enum": [
+                        40101
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            "example": {
+              "code": 40101,
+              "message": "未认证或凭据无效",
+              "details": [],
+              "traceId": "trace-example-error"
+            }
+          }
+        },
+        "headers": {
+          "X-Trace-Id": {
+            "schema": {
+              "type": "string"
+            }
+          },
+          "WWW-Authenticate": {
+            "schema": {
+              "type": "string"
+            },
+            "description": "Bearer认证质询。"
+          }
+        }
+      },
+      "Error403": {
+        "description": "无逻辑权限、对象越权或自审",
+        "content": {
+          "application/json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Error"
+                },
+                {
+                  "properties": {
+                    "code": {
+                      "enum": [
+                        40301
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            "example": {
+              "code": 40301,
+              "message": "无对应逻辑或对象权限",
+              "details": [],
+              "traceId": "trace-example-error"
+            }
+          }
+        },
+        "headers": {
+          "X-Trace-Id": {
+            "schema": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "Error404": {
+        "description": "40401通用资源不存在；采集创建中仍具体表示数据源注册条目不存在。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Error"
+                },
+                {
+                  "properties": {
+                    "code": {
+                      "enum": [
+                        40401
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            "example": {
+              "code": 40401,
+              "message": "目标资源不存在",
+              "details": [],
+              "traceId": "trace-example-error"
+            }
+          }
+        },
+        "headers": {
+          "X-Trace-Id": {
+            "schema": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "Error409": {
+        "description": "40901通用/版本冲突；40902幂等载荷不同；40903审核已处理；40904非法迁移；40905已有其他有效门户资格；40906相同请求处理中。",
+        "content": {
+          "application/json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Error"
+                },
+                {
+                  "properties": {
+                    "code": {
+                      "enum": [
+                        40901,
+                        40902,
+                        40903,
+                        40904,
+                        40905,
+                        40906
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            "example": {
+              "code": 40901,
+              "message": "资源版本或通用业务冲突",
+              "details": [],
+              "traceId": "trace-example-error"
+            }
+          }
+        },
+        "headers": {
+          "X-Trace-Id": {
+            "schema": {
+              "type": "string"
+            }
+          },
+          "Retry-After": {
+            "description": "40906相同请求处理中时必给建议重试秒数；其他冲突无此要求。",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$"
+            }
+          }
+        }
+      },
+      "Error413": {
+        "description": "材料单件或总量超限",
+        "content": {
+          "application/json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Error"
+                },
+                {
+                  "properties": {
+                    "code": {
+                      "enum": [
+                        41301
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            "example": {
+              "code": 41301,
+              "message": "材料单件或关联总量超限",
+              "details": [],
+              "traceId": "trace-example-error"
+            }
+          }
+        },
+        "headers": {
+          "X-Trace-Id": {
+            "schema": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "Error415": {
+        "description": "不支持的材料媒体类型",
+        "content": {
+          "application/json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Error"
+                },
+                {
+                  "properties": {
+                    "code": {
+                      "enum": [
+                        41501
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            "example": {
+              "code": 41501,
+              "message": "实际媒体类型不支持",
+              "details": [],
+              "traceId": "trace-example-error"
+            }
+          }
+        },
+        "headers": {
+          "X-Trace-Id": {
+            "schema": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "Error422": {
+        "description": "业务校验未通过；认领材料缺失走pending_conditions",
+        "content": {
+          "application/json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Error"
+                },
+                {
+                  "properties": {
+                    "code": {
+                      "enum": [
+                        42201
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            "example": {
+              "code": 42201,
+              "message": "业务条件不满足或图规模超限",
+              "details": [],
+              "traceId": "trace-example-error"
+            }
+          }
+        },
+        "headers": {
+          "X-Trace-Id": {
+            "schema": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "Error429": {
+        "description": "请求被限流",
+        "content": {
+          "application/json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Error"
+                },
+                {
+                  "properties": {
+                    "code": {
+                      "enum": [
+                        42901
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            "example": {
+              "code": 42901,
+              "message": "请求被限流",
+              "details": [],
+              "traceId": "trace-example-error"
+            }
+          }
+        },
+        "headers": {
+          "X-Trace-Id": {
+            "schema": {
+              "type": "string"
+            }
+          },
+          "Retry-After": {
+            "description": "服务可给出建议重试间隔（秒）。",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$"
+            }
+          }
+        }
+      },
+      "Error500": {
+        "description": "服务内部失败",
+        "content": {
+          "application/json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Error"
+                },
+                {
+                  "properties": {
+                    "code": {
+                      "enum": [
+                        50001
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            "example": {
+              "code": 50001,
+              "message": "服务内部失败",
+              "details": [],
+              "traceId": "trace-example-error"
+            }
+          }
+        },
+        "headers": {
+          "X-Trace-Id": {
+            "schema": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "Error502": {
+        "description": "上游数据源不可达",
+        "content": {
+          "application/json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Error"
+                },
+                {
+                  "properties": {
+                    "code": {
+                      "enum": [
+                        50201
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            "example": {
+              "code": 50201,
+              "message": "数据源不可达",
+              "details": [],
+              "traceId": "trace-example-error"
+            }
+          }
+        },
+        "headers": {
+          "X-Trace-Id": {
+            "schema": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "Error503": {
+        "description": "检索、存储或消息依赖不可用",
+        "content": {
+          "application/json": {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Error"
+                },
+                {
+                  "properties": {
+                    "code": {
+                      "enum": [
+                        50301
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            "example": {
+              "code": 50301,
+              "message": "依赖不可用",
+              "details": [],
+              "traceId": "trace-example-error"
+            }
+          }
+        },
+        "headers": {
+          "X-Trace-Id": {
+            "schema": {
+              "type": "string"
+            }
+          },
+          "Retry-After": {
+            "description": "服务可给出建议重试间隔（秒）。",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]+$"
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "JWT 由网关验签并注入可信身份。业务服务校验对象权限及撤销状态。"
+      },
+      "refreshCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "refresh_token",
+        "description": "同站 HttpOnly、Secure 刷新 Cookie。"
+      },
+      "csrfHeader": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-CSRF-Token",
+        "description": "与会话绑定的 CSRF 值，同时检查 Origin。"
+      }
+    }
+  },
+  "x-review-status": {
+    "reviewer": "TODO"
+  },
+  "x-auth-policy": {
+    "decision": "D-01",
+    "permissions": {
+      "collection:manage": "采集管理",
+      "claim:review": "认领审核",
+      "data:govern": "数据治理",
+      "permission:configure": "权限配置"
+    },
+    "accessTokenSeconds": 900,
+    "refreshIdleSeconds": 604800,
+    "refreshAbsoluteSeconds": 2592000,
+    "description": "访问令牌存于页面内存；刷新采用同站 HttpOnly、Secure Cookie、轮换和重用检测。刷新与退出检查 Origin 及 CSRF。退出和撤权即时生效。网关去除外部身份头并注入可信身份，服务执行对象级授权。",
+    "operations": [
+      "login",
+      "refreshToken",
+      "logout",
+      "getCurrentUser"
+    ]
+  },
+  "x-idempotency-policy": {
+    "decision": "D-03",
+    "completedRetentionSeconds": 86400,
+    "description": "按主体+业务操作+键持久化唯一约束；摘要覆盖规范化请求全部业务字段、附件引用及空值。受理记录与业务同事务；校验/鉴权失败不占键，未提交5xx/503允许原键重试。完成后24小时内同载荷重放首次HTTP状态/响应；不同载荷40902；处理中40906并携Retry-After。处理中记录不按完成TTL清理；到期仍遵守业务唯一性。异步当前状态另查询。审核/任务动作体version条件更新，冲突重新读取，不自动覆盖；未使用If-Match。"
+  },
+  "x-pagination-policy": {
+    "decision": "D-02",
+    "defaultSize": 20,
+    "maxSize": 100,
+    "maxPageWindow": 10000,
+    "pitKeepAliveSeconds": 120,
+    "cursorMaxAgeSeconds": 900,
+    "description": "普通列表页码>=1、默认20、上限100超限截断并返回生效size；非法page/size返回400。成果深分页采用PIT+search_after，page与cursor互斥；有效page*size<=10000。游标服务端校验并绑定查询/排序/可见范围/快照；过滤排序改变须重查；PIT每次保活2分钟，应用游标从首次查询起最长15分钟。无效/到期/权限变化/旧索引移除400并给可区分原因要求重查；索引切换不静默迁移旧游标，旧索引清理兼容活动PIT。榜单另按固定快照。"
+  }
+}

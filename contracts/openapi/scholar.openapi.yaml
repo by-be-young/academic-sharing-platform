@@ -1,16 +1,16 @@
 openapi: 3.1.0
 info:
-  title: SCHOLARIS 学者门户与认领接口（设计草案）
-  version: 0.2.0-draft
-  description: 2026-11-14 采用 D-01～D-06、暂缓 D-07；接口负责人确认、整稿及非作者复核TODO:待进行；未实现、未发布。 业务依据见接口说明书与相关SPEC；本版本只同步已采纳的具体条目，不补全D-07。
-x-review-status: 2026-11-14 采用 D-01～D-06、暂缓 D-07；接口负责人确认、整稿及非作者复核TODO:待进行；未实现、未发布。
+  title: SCHOLARIS 学者门户与认领接口
+  version: 1.0.0
+  description: SCHOLARIS 接口契约，版本 1.0.0。审核人 TODO。
+x-review-status:
+  reviewer: TODO
 paths:
   /api/v1/scholars/{id}:
     get:
       operationId: getScholarPortal
       summary: 查询学者门户
-      description:
-        门户基础信息不存在404、不可用503。基础成功允许researchFields/outputCounts局部成功，panelStatus逐板块表达ready/stale/unavailable及实际dataAsOf；不可用值null，不能假装空列表/零；旧缓存遇可见性或撤权变化立即失效。聚合仅经发布契约或自有读模型。
+      description: 门户基础信息不存在404、不可用503。基础成功允许researchFields/outputCounts局部成功，panelStatus逐板块表达ready/stale/unavailable及实际dataAsOf；不可用值null，不能假装空列表/零；旧缓存遇可见性或撤权变化立即失效。聚合仅经发布契约或自有读模型。
       security: []
       responses:
         '200':
@@ -34,6 +34,33 @@ paths:
                 - message
                 - data
                 - traceId
+              example:
+                code: 0
+                message: ok
+                traceId: trace-example
+                data:
+                  scholar:
+                    id: scholar-1
+                    name: 示例学者
+                    institutionNames:
+                    - 示例机构
+                    claimState: claimed
+                    orcid: null
+                  researchFields:
+                  - 0812
+                  outputCounts:
+                    paper: 1
+                    patent: 0
+                    project: 0
+                    award: 0
+                  version: 1
+                  panelStatus:
+                    researchFields:
+                      state: ready
+                      dataAsOf: '2026-11-24T08:00:00Z'
+                    outputCounts:
+                      state: ready
+                      dataAsOf: '2026-11-24T08:00:00Z'
           headers:
             X-Trace-Id:
               description: 与响应体traceId一致。
@@ -54,6 +81,102 @@ paths:
         description: 目标资源标识；不假定UUID或数据库自增格式。
         schema:
           $ref: ./common.openapi.yaml#/components/schemas/Id
+      x-request-example:
+        method: GET
+        path: /api/v1/scholars/id-example
+    patch:
+      operationId: updateScholarPortal
+      summary: 更新门户资料
+      description: 检查门户管理资格和对象版本，持久化变更及审计。
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: 处理成功
+          headers:
+            X-Trace-Id:
+              description: 与响应体 traceId 一致。
+              schema:
+                type: string
+                minLength: 1
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  traceId:
+                    type: string
+                    minLength: 1
+                  data:
+                    $ref: '#/components/schemas/ChangeReceipt'
+                required:
+                - code
+                - message
+                - traceId
+                - data
+                additionalProperties: false
+              example:
+                code: 0
+                message: ok
+                traceId: trace-example
+                data:
+                  id: scholar-1
+                  version: 2
+        '400':
+          $ref: ./common.openapi.yaml#/components/responses/Error400
+        '401':
+          $ref: ./common.openapi.yaml#/components/responses/Error401
+        '403':
+          $ref: ./common.openapi.yaml#/components/responses/Error403
+        '404':
+          $ref: ./common.openapi.yaml#/components/responses/Error404
+        '409':
+          $ref: ./common.openapi.yaml#/components/responses/Error409
+        '422':
+          $ref: ./common.openapi.yaml#/components/responses/Error422
+        '429':
+          $ref: ./common.openapi.yaml#/components/responses/Error429
+        '500':
+          $ref: ./common.openapi.yaml#/components/responses/Error500
+        '503':
+          $ref: ./common.openapi.yaml#/components/responses/Error503
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: 目标资源标识。
+        schema:
+          $ref: ./common.openapi.yaml#/components/schemas/Id
+      - name: Idempotency-Key
+        in: header
+        required: true
+        description: 按主体、操作、键和规范化载荷持久化，遵循共享幂等策略。
+        schema:
+          type: string
+          minLength: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PortalUpdate'
+            example:
+              version: 1
+              name: 示例学者
+      x-request-example:
+        method: PATCH
+        path: /api/v1/scholars/id-example
+        headers:
+          Idempotency-Key: example
+          Authorization: Bearer example-access-token
+        body:
+          version: 1
+          name: 示例学者
   /api/v1/scholars/{id}/outputs:
     get:
       operationId: listScholarOutputs
@@ -126,11 +249,125 @@ paths:
           type: integer
           minimum: 1
           default: 20
+      x-request-example:
+        method: GET
+        path: /api/v1/scholars/id-example/outputs
+    post:
+      operationId: createOutput
+      summary: 新增成果
+      description: 检查门户管理资格和对象版本，持久化变更及审计。 成果类型与扩展字段须匹配。
+      security:
+      - bearerAuth: []
+      responses:
+        '201':
+          description: 处理成功
+          headers:
+            X-Trace-Id:
+              description: 与响应体 traceId 一致。
+              schema:
+                type: string
+                minLength: 1
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  traceId:
+                    type: string
+                    minLength: 1
+                  data:
+                    $ref: '#/components/schemas/ChangeReceipt'
+                required:
+                - code
+                - message
+                - traceId
+                - data
+                additionalProperties: false
+              example:
+                code: 0
+                message: ok
+                traceId: trace-example
+                data:
+                  id: output-1
+                  version: 2
+        '400':
+          $ref: ./common.openapi.yaml#/components/responses/Error400
+        '401':
+          $ref: ./common.openapi.yaml#/components/responses/Error401
+        '403':
+          $ref: ./common.openapi.yaml#/components/responses/Error403
+        '404':
+          $ref: ./common.openapi.yaml#/components/responses/Error404
+        '409':
+          $ref: ./common.openapi.yaml#/components/responses/Error409
+        '422':
+          $ref: ./common.openapi.yaml#/components/responses/Error422
+        '429':
+          $ref: ./common.openapi.yaml#/components/responses/Error429
+        '500':
+          $ref: ./common.openapi.yaml#/components/responses/Error500
+        '503':
+          $ref: ./common.openapi.yaml#/components/responses/Error503
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: 目标资源标识。
+        schema:
+          $ref: ./common.openapi.yaml#/components/schemas/Id
+      - name: Idempotency-Key
+        in: header
+        required: true
+        description: 按主体、操作、键和规范化载荷持久化，遵循共享幂等策略。
+        schema:
+          type: string
+          minLength: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ScholarOutputCreate'
+            example:
+              type: paper
+              title: 示例论文
+              relatedDate:
+                value: '2025'
+                precision: year
+              typeDetails:
+                type: paper
+                doi: null
+                venue: null
+              sourceReferences:
+              - https://example.org/papers/1
+      x-request-example:
+        method: POST
+        path: /api/v1/scholars/id-example/outputs
+        headers:
+          Idempotency-Key: example
+          Authorization: Bearer example-access-token
+        body:
+          type: paper
+          title: 示例论文
+          relatedDate:
+            value: '2025'
+            precision: year
+          typeDetails:
+            type: paper
+            doi: null
+            venue: null
+          sourceReferences:
+          - https://example.org/papers/1
   /api/v1/scholars/{id}/coauthors:
     get:
       operationId: listScholarCoauthors
       summary: 查询学者合作者
-      description: 仅从发布统计契约或自有读模型取得，不跨表读取。当前数组结构缺固定快照/分页封装，TODO:待D-07后续完整契约补齐，不据此生成正式客户端。
+      description: 从已发布的统计快照或自有读模型分页读取公开合作者，按合作成果数降序再按标识升序；翻页固定快照，响应继续使用合作者数组。
       security: []
       responses:
         '200':
@@ -156,11 +393,36 @@ paths:
                 - message
                 - data
                 - traceId
+              example:
+                code: 0
+                message: ok
+                data: []
+                traceId: trace-coauthors
           headers:
             X-Trace-Id:
               description: 与响应体traceId一致。
               schema:
                 type: string
+            X-Snapshot-Id:
+              description: 用于固定后续页查询。
+              schema:
+                $ref: ./common.openapi.yaml#/components/schemas/Id
+            X-Page:
+              description: 生效页码。
+              schema:
+                type: integer
+                minimum: 1
+            X-Page-Size:
+              description: 生效页大小。
+              schema:
+                type: integer
+                minimum: 1
+                maximum: 100
+            X-Total-Count:
+              description: 快照内可见合作者数。
+              schema:
+                type: integer
+                minimum: 0
         '403':
           $ref: ./common.openapi.yaml#/components/responses/Error403
         '404':
@@ -169,6 +431,8 @@ paths:
           $ref: ./common.openapi.yaml#/components/responses/Error500
         '503':
           $ref: ./common.openapi.yaml#/components/responses/Error503
+        '400':
+          $ref: ./common.openapi.yaml#/components/responses/Error400
       parameters:
       - name: id
         in: path
@@ -176,6 +440,32 @@ paths:
         description: 目标资源标识；不假定UUID或数据库自增格式。
         schema:
           $ref: ./common.openapi.yaml#/components/schemas/Id
+      - in: query
+        name: snapshotId
+        description: 首响应给出统计快照，后续页需携带同一标识。
+        schema:
+          $ref: ./common.openapi.yaml#/components/schemas/Id
+      - in: query
+        name: page
+        description: 页码从 1 开始。
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - in: query
+        name: size
+        description: 分页上限 100，超限截断，响应返回生效值。
+        schema:
+          type: integer
+          minimum: 1
+          default: 20
+      x-request-example:
+        method: GET
+        path: /api/v1/scholars/id-example/coauthors
+        query:
+          page: 2
+          size: 20
+          snapshotId: snapshot-1
   /api/v1/claims:
     post:
       operationId: submitClaim
@@ -215,10 +505,10 @@ paths:
                   status: submitted
                   queueState: normal
                   missingConditions: []
-                  reviewReason:
+                  reviewReason: null
                   version: 1
                   submittedAt: '2026-11-12T02:00:00Z'
-                  reviewedAt:
+                  reviewedAt: null
           headers:
             X-Trace-Id:
               description: 与响应体traceId一致。
@@ -291,7 +581,18 @@ paths:
               scholarId: scholar-example-1
               evidenceIds:
               - evidence-example-1
-              previousApplicationId:
+              previousApplicationId: null
+      x-request-example:
+        method: POST
+        path: /api/v1/claims
+        headers:
+          Idempotency-Key: example
+          Authorization: Bearer example-access-token
+        body:
+          scholarId: scholar-example-1
+          evidenceIds:
+          - evidence-example-1
+          previousApplicationId: null
   /api/v1/claims/mine:
     get:
       operationId: listMyClaims
@@ -349,6 +650,11 @@ paths:
           type: integer
           minimum: 1
           default: 20
+      x-request-example:
+        method: GET
+        path: /api/v1/claims/mine
+        headers:
+          Authorization: Bearer example-access-token
   /api/v1/claims/{id}:
     get:
       operationId: getMyClaim
@@ -398,6 +704,11 @@ paths:
         description: 目标资源标识；不假定UUID或数据库自增格式。
         schema:
           $ref: ./common.openapi.yaml#/components/schemas/Id
+      x-request-example:
+        method: GET
+        path: /api/v1/claims/id-example
+        headers:
+          Authorization: Bearer example-access-token
   /api/v1/admin/claims:
     get:
       operationId: listClaimsForReview
@@ -458,6 +769,11 @@ paths:
           minimum: 1
           default: 20
       x-required-permission: claim:review
+      x-request-example:
+        method: GET
+        path: /api/v1/admin/claims
+        headers:
+          Authorization: Bearer example-access-token
   /api/v1/admin/claims/{id}/review:
     post:
       operationId: reviewClaim
@@ -523,19 +839,29 @@ paths:
               $ref: '#/components/schemas/ClaimReview'
             example:
               decision: approve
-              checks:
-                clear: true
-                valid: true
-                consistent: true
               reason: 示例：三项人工材料核对完成
               version: 1
+              checkClear: true
+              checkValid: true
+              checkConsistent: true
       x-required-permission: claim:review
+      x-request-example:
+        method: POST
+        path: /api/v1/admin/claims/id-example/review
+        headers:
+          Authorization: Bearer example-access-token
+        body:
+          decision: approve
+          reason: 示例：三项人工材料核对完成
+          version: 1
+          checkClear: true
+          checkValid: true
+          checkConsistent: true
   /api/v1/claim-evidence:
     post:
       operationId: uploadClaimEvidence
       summary: 上传认领证明材料
-      description:
-        服务中转私有上传，仅返回材料引用，不产生申请/授权或公开OBS地址。校验实际PDF/JPG/PNG和字节：单件<=5000000，绑定申请时关联总量<=20000000，超限41301、实际格式不支持41501。网关另留multipart封装开销。未绑定仅上传者可读，24小时清理；绑定规则见ClaimRequest。
+      description: 服务中转私有上传，仅返回材料引用，不产生申请/授权或公开OBS地址。校验实际PDF/JPG/PNG和字节：单件<=5000000，绑定申请时关联总量<=20000000，超限41301、实际格式不支持41501。网关另留multipart封装开销。未绑定仅上传者可读，24小时清理；绑定规则见ClaimRequest。
       security:
       - bearerAuth: []
       responses:
@@ -596,6 +922,13 @@ paths:
                   format: binary
               required:
               - file
+      x-request-example:
+        method: POST
+        path: /api/v1/claim-evidence
+        headers:
+          Authorization: Bearer example-access-token
+        multipart:
+          file: evidence-example.pdf
   /api/v1/admin/claims/{id}:
     get:
       operationId: getClaimForReview
@@ -646,6 +979,11 @@ paths:
         schema:
           $ref: ./common.openapi.yaml#/components/schemas/Id
       x-required-permission: claim:review
+      x-request-example:
+        method: GET
+        path: /api/v1/admin/claims/id-example
+        headers:
+          Authorization: Bearer example-access-token
   /api/v1/claim-evidence/{id}:
     get:
       operationId: readClaimEvidence
@@ -696,40 +1034,1010 @@ paths:
           $ref: ./common.openapi.yaml#/components/responses/Error500
         '503':
           $ref: ./common.openapi.yaml#/components/responses/Error503
+      x-request-example:
+        method: GET
+        path: /api/v1/claim-evidence/id-example
+        headers:
+          Authorization: Bearer example-access-token
+  /api/v1/scholars/{id}/visibility:
+    put:
+      operationId: setPortalVisibility
+      summary: 设置门户可见性
+      description: 按门户展示信息、认领材料两类维护范围。材料始终只对申请人和授权审核人可见，变更后同步清除对应缓存。
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: 处理成功
+          headers:
+            X-Trace-Id:
+              description: 与响应体 traceId 一致。
+              schema:
+                type: string
+                minLength: 1
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  traceId:
+                    type: string
+                    minLength: 1
+                  data:
+                    $ref: '#/components/schemas/ChangeReceipt'
+                required:
+                - code
+                - message
+                - traceId
+                - data
+                additionalProperties: false
+              example:
+                code: 0
+                message: ok
+                traceId: trace-example
+                data:
+                  id: scholar-1
+                  version: 2
+        '400':
+          $ref: ./common.openapi.yaml#/components/responses/Error400
+        '401':
+          $ref: ./common.openapi.yaml#/components/responses/Error401
+        '403':
+          $ref: ./common.openapi.yaml#/components/responses/Error403
+        '404':
+          $ref: ./common.openapi.yaml#/components/responses/Error404
+        '409':
+          $ref: ./common.openapi.yaml#/components/responses/Error409
+        '429':
+          $ref: ./common.openapi.yaml#/components/responses/Error429
+        '500':
+          $ref: ./common.openapi.yaml#/components/responses/Error500
+        '503':
+          $ref: ./common.openapi.yaml#/components/responses/Error503
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: 目标资源标识。
+        schema:
+          $ref: ./common.openapi.yaml#/components/schemas/Id
+      - name: Idempotency-Key
+        in: header
+        required: true
+        description: 按主体、操作、键和规范化载荷持久化，遵循共享幂等策略。
+        schema:
+          type: string
+          minLength: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PortalVisibility'
+            example:
+              version: 1
+              portalInformation: public
+              claimEvidence: authorized_only
+      x-request-example:
+        method: PUT
+        path: /api/v1/scholars/id-example/visibility
+        headers:
+          Idempotency-Key: example
+          Authorization: Bearer example-access-token
+        body:
+          version: 1
+          portalInformation: public
+          claimEvidence: authorized_only
+  /api/v1/scholars/{id}/completeness:
+    get:
+      operationId: getPortalCompleteness
+      summary: 查看门户完善度
+      description: 向有维护权限的已认领学者列出缺失字段、未关联成果和缺少的来源追溯项。
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: 处理成功
+          headers:
+            X-Trace-Id:
+              description: 与响应体 traceId 一致。
+              schema:
+                type: string
+                minLength: 1
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  traceId:
+                    type: string
+                    minLength: 1
+                  data:
+                    $ref: '#/components/schemas/PortalCompleteness'
+                required:
+                - code
+                - message
+                - traceId
+                - data
+                additionalProperties: false
+              example:
+                code: 0
+                message: ok
+                traceId: trace-example
+                data:
+                  missingItems:
+                  - kind: missingField
+                    field: orcid
+                    targetId: scholar-1
+        '400':
+          $ref: ./common.openapi.yaml#/components/responses/Error400
+        '401':
+          $ref: ./common.openapi.yaml#/components/responses/Error401
+        '403':
+          $ref: ./common.openapi.yaml#/components/responses/Error403
+        '404':
+          $ref: ./common.openapi.yaml#/components/responses/Error404
+        '429':
+          $ref: ./common.openapi.yaml#/components/responses/Error429
+        '500':
+          $ref: ./common.openapi.yaml#/components/responses/Error500
+        '503':
+          $ref: ./common.openapi.yaml#/components/responses/Error503
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: 目标资源标识。
+        schema:
+          $ref: ./common.openapi.yaml#/components/schemas/Id
+      x-request-example:
+        method: GET
+        path: /api/v1/scholars/id-example/completeness
+        headers:
+          Authorization: Bearer example-access-token
+  /api/v1/scholars/{id}/timeline:
+    get:
+      operationId: getScholarTimeline
+      summary: 查询成果时间线
+      description: 按来源日期精度和稳定顺序展示四类成果；未知时间单列，支持成果类型筛选。
+      security: []
+      responses:
+        '200':
+          description: 处理成功
+          headers:
+            X-Trace-Id:
+              description: 与响应体 traceId 一致。
+              schema:
+                type: string
+                minLength: 1
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  traceId:
+                    type: string
+                    minLength: 1
+                  data:
+                    $ref: '#/components/schemas/TimelinePage'
+                required:
+                - code
+                - message
+                - traceId
+                - data
+                additionalProperties: false
+              example:
+                code: 0
+                message: ok
+                traceId: trace-example
+                data:
+                  items: []
+                  total: 0
+                  page: 1
+                  size: 20
+        '400':
+          $ref: ./common.openapi.yaml#/components/responses/Error400
+        '403':
+          $ref: ./common.openapi.yaml#/components/responses/Error403
+        '404':
+          $ref: ./common.openapi.yaml#/components/responses/Error404
+        '429':
+          $ref: ./common.openapi.yaml#/components/responses/Error429
+        '500':
+          $ref: ./common.openapi.yaml#/components/responses/Error500
+        '503':
+          $ref: ./common.openapi.yaml#/components/responses/Error503
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: 目标资源标识。
+        schema:
+          $ref: ./common.openapi.yaml#/components/schemas/Id
+      - name: type
+        in: query
+        required: false
+        description: 成果类型。
+        schema:
+          $ref: ./common.openapi.yaml#/components/schemas/OutputType
+      - name: page
+        in: query
+        required: false
+        description: 从第 1 页开始。
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: size
+        in: query
+        required: false
+        description: 单页默认 20，超过 100 时按 100 返回。
+        schema:
+          type: integer
+          minimum: 1
+          default: 20
+      x-request-example:
+        method: GET
+        path: /api/v1/scholars/id-example/timeline
+  /api/v1/scholars/{id}/outputs/{outputId}:
+    patch:
+      operationId: updateOutput
+      summary: 修改成果
+      description: 检查门户管理资格和对象版本，持久化变更及审计。 成果类型与扩展字段须匹配。
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: 处理成功
+          headers:
+            X-Trace-Id:
+              description: 与响应体 traceId 一致。
+              schema:
+                type: string
+                minLength: 1
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  traceId:
+                    type: string
+                    minLength: 1
+                  data:
+                    $ref: '#/components/schemas/ChangeReceipt'
+                required:
+                - code
+                - message
+                - traceId
+                - data
+                additionalProperties: false
+              example:
+                code: 0
+                message: ok
+                traceId: trace-example
+                data:
+                  id: output-1
+                  version: 2
+        '400':
+          $ref: ./common.openapi.yaml#/components/responses/Error400
+        '401':
+          $ref: ./common.openapi.yaml#/components/responses/Error401
+        '403':
+          $ref: ./common.openapi.yaml#/components/responses/Error403
+        '404':
+          $ref: ./common.openapi.yaml#/components/responses/Error404
+        '409':
+          $ref: ./common.openapi.yaml#/components/responses/Error409
+        '422':
+          $ref: ./common.openapi.yaml#/components/responses/Error422
+        '429':
+          $ref: ./common.openapi.yaml#/components/responses/Error429
+        '500':
+          $ref: ./common.openapi.yaml#/components/responses/Error500
+        '503':
+          $ref: ./common.openapi.yaml#/components/responses/Error503
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: 目标资源标识。
+        schema:
+          $ref: ./common.openapi.yaml#/components/schemas/Id
+      - name: outputId
+        in: path
+        required: true
+        description: 目标资源标识。
+        schema:
+          $ref: ./common.openapi.yaml#/components/schemas/Id
+      - name: Idempotency-Key
+        in: header
+        required: true
+        description: 按主体、操作、键和规范化载荷持久化，遵循共享幂等策略。
+        schema:
+          type: string
+          minLength: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ScholarOutputUpdate'
+            example:
+              version: 1
+              title: 修订后的标题
+      x-request-example:
+        method: PATCH
+        path: /api/v1/scholars/id-example/outputs/outputId-example
+        headers:
+          Idempotency-Key: example
+          Authorization: Bearer example-access-token
+        body:
+          version: 1
+          title: 修订后的标题
+    delete:
+      operationId: unlinkScholarOutput
+      summary: 解除门户成果关联
+      description: 检查门户管理资格和对象版本，持久化变更及审计。 解除关联仅移除指定门户关系，保留成果事实、其他维护权限和历史。
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: 处理成功
+          headers:
+            X-Trace-Id:
+              description: 与响应体 traceId 一致。
+              schema:
+                type: string
+                minLength: 1
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  traceId:
+                    type: string
+                    minLength: 1
+                  data:
+                    $ref: '#/components/schemas/ChangeReceipt'
+                required:
+                - code
+                - message
+                - traceId
+                - data
+                additionalProperties: false
+              example:
+                code: 0
+                message: ok
+                traceId: trace-example
+                data:
+                  id: output-1
+                  version: 2
+        '400':
+          $ref: ./common.openapi.yaml#/components/responses/Error400
+        '401':
+          $ref: ./common.openapi.yaml#/components/responses/Error401
+        '403':
+          $ref: ./common.openapi.yaml#/components/responses/Error403
+        '404':
+          $ref: ./common.openapi.yaml#/components/responses/Error404
+        '409':
+          $ref: ./common.openapi.yaml#/components/responses/Error409
+        '422':
+          $ref: ./common.openapi.yaml#/components/responses/Error422
+        '429':
+          $ref: ./common.openapi.yaml#/components/responses/Error429
+        '500':
+          $ref: ./common.openapi.yaml#/components/responses/Error500
+        '503':
+          $ref: ./common.openapi.yaml#/components/responses/Error503
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: 目标资源标识。
+        schema:
+          $ref: ./common.openapi.yaml#/components/schemas/Id
+      - name: outputId
+        in: path
+        required: true
+        description: 目标资源标识。
+        schema:
+          $ref: ./common.openapi.yaml#/components/schemas/Id
+      - name: version
+        in: query
+        required: true
+        description: 成果版本。
+        schema:
+          type: integer
+          minimum: 1
+      - name: Idempotency-Key
+        in: header
+        required: true
+        description: 按主体、操作、键和规范化载荷持久化，遵循共享幂等策略。
+        schema:
+          type: string
+          minLength: 1
+      x-request-example:
+        method: DELETE
+        path: /api/v1/scholars/id-example/outputs/outputId-example
+        query:
+          version: 1
+        headers:
+          Idempotency-Key: example
+          Authorization: Bearer example-access-token
+  /api/v1/claims/{id}/evidence:
+    post:
+      operationId: supplementClaimEvidence
+      summary: 补充认领材料
+      description: 申请人添加本人上传的未绑定材料，申请关联总量最多 20000000 字节；达到条件后进入验证。
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: 处理成功
+          headers:
+            X-Trace-Id:
+              description: 与响应体 traceId 一致。
+              schema:
+                type: string
+                minLength: 1
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  traceId:
+                    type: string
+                    minLength: 1
+                  data:
+                    $ref: '#/components/schemas/Claim'
+                required:
+                - code
+                - message
+                - traceId
+                - data
+                additionalProperties: false
+              example:
+                code: 0
+                message: ok
+                traceId: trace-example
+                data:
+                  id: claim-1
+                  scholarId: scholar-1
+                  status: verifying
+                  submittedAt: '2026-11-24T08:00:00Z'
+                  version: 2
+                  queueState: normal
+                  missingConditions: []
+                  reviewReason: null
+                  reviewedAt: null
+        '400':
+          $ref: ./common.openapi.yaml#/components/responses/Error400
+        '401':
+          $ref: ./common.openapi.yaml#/components/responses/Error401
+        '403':
+          $ref: ./common.openapi.yaml#/components/responses/Error403
+        '404':
+          $ref: ./common.openapi.yaml#/components/responses/Error404
+        '409':
+          $ref: ./common.openapi.yaml#/components/responses/Error409
+        '413':
+          $ref: ./common.openapi.yaml#/components/responses/Error413
+        '422':
+          $ref: ./common.openapi.yaml#/components/responses/Error422
+        '429':
+          $ref: ./common.openapi.yaml#/components/responses/Error429
+        '500':
+          $ref: ./common.openapi.yaml#/components/responses/Error500
+        '503':
+          $ref: ./common.openapi.yaml#/components/responses/Error503
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: 目标资源标识。
+        schema:
+          $ref: ./common.openapi.yaml#/components/schemas/Id
+      - name: Idempotency-Key
+        in: header
+        required: true
+        description: 按主体、操作、键和规范化载荷持久化，遵循共享幂等策略。
+        schema:
+          type: string
+          minLength: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClaimEvidenceSupplement'
+            example:
+              version: 1
+              evidenceIds:
+              - evidence-1
+      x-request-example:
+        method: POST
+        path: /api/v1/claims/id-example/evidence
+        headers:
+          Idempotency-Key: example
+          Authorization: Bearer example-access-token
+        body:
+          version: 1
+          evidenceIds:
+          - evidence-1
+  /api/v1/claims/{id}/appeals:
+    post:
+      operationId: requestClaimAppeal
+      summary: 提交认领申诉
+      description: 申请人对已驳回申请提交一次申诉，保留原申请、材料和审核历史。
+      security:
+      - bearerAuth: []
+      responses:
+        '201':
+          description: 处理成功
+          headers:
+            X-Trace-Id:
+              description: 与响应体 traceId 一致。
+              schema:
+                type: string
+                minLength: 1
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  traceId:
+                    type: string
+                    minLength: 1
+                  data:
+                    $ref: '#/components/schemas/ClaimAppeal'
+                required:
+                - code
+                - message
+                - traceId
+                - data
+                additionalProperties: false
+              example:
+                code: 0
+                message: ok
+                traceId: trace-example
+                data:
+                  id: appeal-1
+                  claimId: claim-1
+                  status: pending_review
+                  reason: 补充机构证明
+                  evidenceIds:
+                  - evidence-1
+                  version: 1
+                  submittedAt: '2026-11-24T08:00:00Z'
+                  reviewReason: null
+        '400':
+          $ref: ./common.openapi.yaml#/components/responses/Error400
+        '401':
+          $ref: ./common.openapi.yaml#/components/responses/Error401
+        '403':
+          $ref: ./common.openapi.yaml#/components/responses/Error403
+        '404':
+          $ref: ./common.openapi.yaml#/components/responses/Error404
+        '409':
+          $ref: ./common.openapi.yaml#/components/responses/Error409
+        '413':
+          $ref: ./common.openapi.yaml#/components/responses/Error413
+        '422':
+          $ref: ./common.openapi.yaml#/components/responses/Error422
+        '429':
+          $ref: ./common.openapi.yaml#/components/responses/Error429
+        '500':
+          $ref: ./common.openapi.yaml#/components/responses/Error500
+        '503':
+          $ref: ./common.openapi.yaml#/components/responses/Error503
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: 目标资源标识。
+        schema:
+          $ref: ./common.openapi.yaml#/components/schemas/Id
+      - name: Idempotency-Key
+        in: header
+        required: true
+        description: 按主体、操作、键和规范化载荷持久化，遵循共享幂等策略。
+        schema:
+          type: string
+          minLength: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClaimAppealRequest'
+            example:
+              version: 2
+              reason: 补充机构证明
+              evidenceIds:
+              - evidence-1
+      x-request-example:
+        method: POST
+        path: /api/v1/claims/id-example/appeals
+        headers:
+          Idempotency-Key: example
+          Authorization: Bearer example-access-token
+        body:
+          version: 2
+          reason: 补充机构证明
+          evidenceIds:
+          - evidence-1
+  /api/v1/claim-appeals/mine:
+    get:
+      operationId: listMyClaimAppeals
+      summary: 查询本人申诉
+      description: 分页返回当前申请人提交的申诉和审核结果。
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: 处理成功
+          headers:
+            X-Trace-Id:
+              description: 与响应体 traceId 一致。
+              schema:
+                type: string
+                minLength: 1
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  traceId:
+                    type: string
+                    minLength: 1
+                  data:
+                    $ref: '#/components/schemas/ClaimAppealPage'
+                required:
+                - code
+                - message
+                - traceId
+                - data
+                additionalProperties: false
+              example:
+                code: 0
+                message: ok
+                traceId: trace-example
+                data:
+                  items:
+                  - id: appeal-1
+                    claimId: claim-1
+                    status: pending_review
+                    reason: 补充机构证明
+                    evidenceIds:
+                    - evidence-1
+                    version: 1
+                    submittedAt: '2026-11-24T08:00:00Z'
+                    reviewReason: null
+                  total: 1
+                  page: 1
+                  size: 20
+        '400':
+          $ref: ./common.openapi.yaml#/components/responses/Error400
+        '401':
+          $ref: ./common.openapi.yaml#/components/responses/Error401
+        '403':
+          $ref: ./common.openapi.yaml#/components/responses/Error403
+        '429':
+          $ref: ./common.openapi.yaml#/components/responses/Error429
+        '500':
+          $ref: ./common.openapi.yaml#/components/responses/Error500
+        '503':
+          $ref: ./common.openapi.yaml#/components/responses/Error503
+      parameters:
+      - name: page
+        in: query
+        required: false
+        description: 从第 1 页开始。
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: size
+        in: query
+        required: false
+        description: 单页默认 20，超过 100 时按 100 返回。
+        schema:
+          type: integer
+          minimum: 1
+          default: 20
+      x-request-example:
+        method: GET
+        path: /api/v1/claim-appeals/mine
+        headers:
+          Authorization: Bearer example-access-token
+  /api/v1/admin/claim-appeals:
+    get:
+      operationId: listClaimAppealsForReview
+      summary: 查询认领申诉队列
+      description: 授权审核人按状态查询；材料读取遵守脱敏、对象授权与审计。
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: 处理成功
+          headers:
+            X-Trace-Id:
+              description: 与响应体 traceId 一致。
+              schema:
+                type: string
+                minLength: 1
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  traceId:
+                    type: string
+                    minLength: 1
+                  data:
+                    $ref: '#/components/schemas/ClaimAppealPage'
+                required:
+                - code
+                - message
+                - traceId
+                - data
+                additionalProperties: false
+              example:
+                code: 0
+                message: ok
+                traceId: trace-example
+                data:
+                  items:
+                  - id: appeal-1
+                    claimId: claim-1
+                    status: pending_review
+                    reason: 补充机构证明
+                    evidenceIds:
+                    - evidence-1
+                    version: 1
+                    submittedAt: '2026-11-24T08:00:00Z'
+                    reviewReason: null
+                  total: 1
+                  page: 1
+                  size: 20
+        '400':
+          $ref: ./common.openapi.yaml#/components/responses/Error400
+        '401':
+          $ref: ./common.openapi.yaml#/components/responses/Error401
+        '403':
+          $ref: ./common.openapi.yaml#/components/responses/Error403
+        '429':
+          $ref: ./common.openapi.yaml#/components/responses/Error429
+        '500':
+          $ref: ./common.openapi.yaml#/components/responses/Error500
+        '503':
+          $ref: ./common.openapi.yaml#/components/responses/Error503
+      parameters:
+      - name: status
+        in: query
+        required: false
+        description: 申诉状态。
+        schema:
+          type: string
+          enum:
+          - pending_review
+          - approved
+          - rejected
+      - name: page
+        in: query
+        required: false
+        description: 从第 1 页开始。
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: size
+        in: query
+        required: false
+        description: 单页默认 20，超过 100 时按 100 返回。
+        schema:
+          type: integer
+          minimum: 1
+          default: 20
+      x-required-permission: claim:review
+      x-request-example:
+        method: GET
+        path: /api/v1/admin/claim-appeals
+        headers:
+          Authorization: Bearer example-access-token
+  /api/v1/admin/claim-appeals/{id}/review:
+    post:
+      operationId: reviewClaimAppeal
+      summary: 审核认领申诉
+      description: 审核人回避自审，校验对象版本，记录审核清单和理由；通过时按认领资格规则原子处理授权。
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: 处理成功
+          headers:
+            X-Trace-Id:
+              description: 与响应体 traceId 一致。
+              schema:
+                type: string
+                minLength: 1
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  traceId:
+                    type: string
+                    minLength: 1
+                  data:
+                    $ref: '#/components/schemas/ClaimAppeal'
+                required:
+                - code
+                - message
+                - traceId
+                - data
+                additionalProperties: false
+              example:
+                code: 0
+                message: ok
+                traceId: trace-example
+                data:
+                  id: appeal-1
+                  claimId: claim-1
+                  status: approved
+                  reason: 补充机构证明
+                  evidenceIds:
+                  - evidence-1
+                  version: 2
+                  submittedAt: '2026-11-24T08:00:00Z'
+                  reviewReason: 材料核验通过
+        '400':
+          $ref: ./common.openapi.yaml#/components/responses/Error400
+        '401':
+          $ref: ./common.openapi.yaml#/components/responses/Error401
+        '403':
+          $ref: ./common.openapi.yaml#/components/responses/Error403
+        '404':
+          $ref: ./common.openapi.yaml#/components/responses/Error404
+        '409':
+          $ref: ./common.openapi.yaml#/components/responses/Error409
+        '422':
+          $ref: ./common.openapi.yaml#/components/responses/Error422
+        '429':
+          $ref: ./common.openapi.yaml#/components/responses/Error429
+        '500':
+          $ref: ./common.openapi.yaml#/components/responses/Error500
+        '503':
+          $ref: ./common.openapi.yaml#/components/responses/Error503
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: 目标资源标识。
+        schema:
+          $ref: ./common.openapi.yaml#/components/schemas/Id
+      - name: Idempotency-Key
+        in: header
+        required: true
+        description: 按主体、操作、键和规范化载荷持久化，遵循共享幂等策略。
+        schema:
+          type: string
+          minLength: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClaimReview'
+            example:
+              decision: approve
+              checkClear: true
+              checkValid: true
+              checkConsistent: true
+              reason: 材料核验通过
+              version: 1
+      x-required-permission: claim:review
+      x-request-example:
+        method: POST
+        path: /api/v1/admin/claim-appeals/id-example/review
+        headers:
+          Idempotency-Key: example
+          Authorization: Bearer example-access-token
+        body:
+          decision: approve
+          checkClear: true
+          checkValid: true
+          checkConsistent: true
+          reason: 材料核验通过
+          version: 1
 components:
   securitySchemes:
     bearerAuth:
       type: http
       scheme: bearer
       bearerFormat: JWT
-      description: JWT由网关验签及路由授权，服务校验对象及撤销状态；权限码与会话策略见common的x-auth-policy。SEC-001及完整认证契约属暂缓D-07。
+      description: JWT 由网关验签并注入可信身份。业务服务校验对象权限及撤销状态。
   schemas:
     ClaimRequest:
       type: object
       properties:
-        scholarId: &id001
+        scholarId:
           $ref: ./common.openapi.yaml#/components/schemas/Id
         evidenceIds:
           type: array
-          items: *id001
+          items:
+            $ref: ./common.openapi.yaml#/components/schemas/Id
           description: 仅绑定本人上传、未绑定其他申请的材料；最终列表总字节<=20000000并原子校验归属/总量。空材料按pending_conditions，不以422统一驳回。
         previousApplicationId:
           anyOf:
-          - *id001
+          - $ref: ./common.openapi.yaml#/components/schemas/Id
           - type: 'null'
       required:
       - scholarId
       - evidenceIds
       - previousApplicationId
-      description: previous_application_id业务语义的候选camelCase映射。evidenceIds允许空列表，缺失材料按SPEC进入pending_conditions；非法材料不接收。
+      description: previousApplicationId 关联历史申请。evidenceIds 为空时按 SPEC 进入待补条件，提交材料须符合格式和归属校验。
     Claim:
       type: object
       properties:
-        id: *id001
-        scholarId: *id001
+        id:
+          $ref: ./common.openapi.yaml#/components/schemas/Id
+        scholarId:
+          $ref: ./common.openapi.yaml#/components/schemas/Id
         status:
           type: string
-          description: 候选API映射；竞争申请另用queueState表达，未新增业务状态。
+          description: 申请生命周期状态，竞争申请的排队情况见 queueState。
           enum:
           - submitted
           - verifying
@@ -740,7 +2048,7 @@ components:
           - expired
         queueState:
           type: string
-          description: 竞争申请后到挂起的候选独立字段。
+          description: normal 表示正常队列，held 表示后到的竞争申请挂起。
           enum:
           - normal
           - held
@@ -755,13 +2063,15 @@ components:
         version:
           type: integer
           minimum: 1
-        submittedAt: &id002
+        submittedAt:
           type: string
           description: UTC ISO-8601时间，例如2026-11-12T02:00:00Z。
           format: date-time
         reviewedAt:
           anyOf:
-          - *id002
+          - type: string
+            description: UTC ISO-8601时间，例如2026-11-12T02:00:00Z。
+            format: date-time
           - type: 'null'
       required:
       - id
@@ -781,31 +2091,42 @@ components:
           enum:
           - approve
           - reject
-        checks:
-          type: object
-          properties:
-            clear:
-              type: boolean
-            valid:
-              type: boolean
-            consistent:
-              type: boolean
-          required:
-          - clear
-          - valid
-          - consistent
         reason:
           type: string
           minLength: 1
         version:
           type: integer
           minimum: 1
+        checkClear:
+          type: boolean
+        checkValid:
+          type: boolean
+        checkConsistent:
+          type: boolean
       required:
       - decision
-      - checks
+      - checkClear
+      - checkValid
+      - checkConsistent
       - reason
       - version
       description: 仅待审核且非自审；条件version冲突40901、已审结40903、账号已有其他有效资格40905；审核决定与资格绑定同事务，跨申请并发仍守账号资格唯一性。
+      additionalProperties: false
+      allOf:
+      - if:
+          properties:
+            decision:
+              const: approve
+          required:
+          - decision
+        then:
+          properties:
+            checkClear:
+              const: true
+            checkValid:
+              const: true
+            checkConsistent:
+              const: true
     ClaimPage:
       type: object
       properties:
@@ -832,18 +2153,16 @@ components:
       type: object
       properties:
         scholar:
-          $ref: ./common.openapi.yaml#/components/schemas/ScholarCard
+          $ref: '#/components/schemas/PortalScholar'
         researchFields:
           anyOf:
-          - &id003
-            type: array
+          - type: array
             items:
               type: string
           - type: 'null'
         outputCounts:
           anyOf:
-          - &id004
-            type: object
+          - type: object
             properties:
               paper:
                 type: integer
@@ -927,11 +2246,15 @@ components:
           required:
           - researchFields
           - outputCounts
+        version:
+          type: integer
+          minimum: 1
       required:
       - scholar
       - researchFields
       - outputCounts
       - panelStatus
+      - version
       description: 基础档案成功时逐板块报告局部结果；不可用对应null，stale保留旧值及旧时间。
       allOf:
       - if:
@@ -948,7 +2271,10 @@ components:
               type: 'null'
         else:
           properties:
-            researchFields: *id003
+            researchFields:
+              type: array
+              items:
+                type: string
       - if:
           properties:
             panelStatus:
@@ -963,7 +2289,27 @@ components:
               type: 'null'
         else:
           properties:
-            outputCounts: *id004
+            outputCounts:
+              type: object
+              properties:
+                paper:
+                  type: integer
+                  minimum: 0
+                patent:
+                  type: integer
+                  minimum: 0
+                project:
+                  type: integer
+                  minimum: 0
+                award:
+                  type: integer
+                  minimum: 0
+              required:
+              - paper
+              - patent
+              - project
+              - award
+      additionalProperties: false
     OutputPage:
       type: object
       properties:
@@ -996,7 +2342,8 @@ components:
     Evidence:
       type: object
       properties:
-        id: *id001
+        id:
+          $ref: ./common.openapi.yaml#/components/schemas/Id
         mediaType:
           type: string
           enum:
@@ -1030,3 +2377,338 @@ components:
             anyOf:
             - $ref: ./common.openapi.yaml#/components/schemas/Id
             - type: 'null'
+    PortalScholar:
+      type: object
+      properties:
+        id:
+          $ref: ./common.openapi.yaml#/components/schemas/Id
+        name:
+          type: string
+        institutionNames:
+          type: array
+          items:
+            type: string
+        claimState:
+          type: string
+          enum:
+          - unclaimed
+          - claimed
+        orcid:
+          anyOf:
+          - type: string
+            pattern: ^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$
+          - type: 'null'
+      required:
+      - id
+      - name
+      - institutionNames
+      - claimState
+      - orcid
+      additionalProperties: false
+    PortalUpdate:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        name:
+          type: string
+          minLength: 1
+        orcid:
+          anyOf:
+          - type: string
+            pattern: ^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$
+          - type: 'null'
+        researchFields:
+          type: array
+          items:
+            type: string
+            minLength: 1
+          uniqueItems: true
+      required:
+      - version
+      additionalProperties: false
+      minProperties: 2
+    PortalVisibility:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        portalInformation:
+          type: string
+          enum:
+          - public
+          - restricted
+        claimEvidence:
+          type: string
+          enum:
+          - authorized_only
+      required:
+      - version
+      - portalInformation
+      - claimEvidence
+      additionalProperties: false
+    ChangeReceipt:
+      type: object
+      properties:
+        id:
+          $ref: ./common.openapi.yaml#/components/schemas/Id
+        version:
+          type: integer
+          minimum: 1
+      required:
+      - id
+      - version
+      additionalProperties: false
+    PortalCompleteness:
+      type: object
+      properties:
+        missingItems:
+          type: array
+          items:
+            type: object
+            properties:
+              kind:
+                type: string
+                enum:
+                - missingField
+                - unlinkedOutput
+                - missingSource
+              field:
+                anyOf:
+                - type: string
+                  minLength: 1
+                - type: 'null'
+              targetId:
+                anyOf:
+                - $ref: ./common.openapi.yaml#/components/schemas/Id
+                - type: 'null'
+            required:
+            - kind
+            - field
+            - targetId
+            additionalProperties: false
+      required:
+      - missingItems
+      additionalProperties: false
+    TimelinePage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: ./common.openapi.yaml#/components/schemas/OutputSummary
+        total:
+          type: integer
+          minimum: 0
+        page:
+          type: integer
+          minimum: 1
+        size:
+          type: integer
+          minimum: 1
+          maximum: 100
+      required:
+      - items
+      - total
+      - page
+      - size
+      additionalProperties: false
+    ScholarOutputCreate:
+      type: object
+      properties:
+        type:
+          $ref: ./common.openapi.yaml#/components/schemas/OutputType
+        title:
+          type: string
+          minLength: 1
+        abstract:
+          anyOf:
+          - type: string
+          - type: 'null'
+        keywords:
+          type: array
+          items:
+            type: string
+            minLength: 1
+          uniqueItems: true
+        relatedDate:
+          $ref: ./common.openapi.yaml#/components/schemas/RelatedDate
+        typeDetails:
+          type: object
+        sourceReferences:
+          type: array
+          items:
+            type: string
+            format: uri
+          minItems: 1
+          uniqueItems: true
+      required:
+      - type
+      - title
+      - relatedDate
+      - typeDetails
+      - sourceReferences
+      additionalProperties: false
+      oneOf:
+      - properties:
+          type:
+            const: paper
+          typeDetails:
+            $ref: ./output.openapi.yaml#/components/schemas/PaperDetails
+      - properties:
+          type:
+            const: patent
+          typeDetails:
+            $ref: ./output.openapi.yaml#/components/schemas/PatentDetails
+      - properties:
+          type:
+            const: project
+          typeDetails:
+            $ref: ./output.openapi.yaml#/components/schemas/ProjectDetails
+      - properties:
+          type:
+            const: award
+          typeDetails:
+            $ref: ./output.openapi.yaml#/components/schemas/AwardDetails
+    ScholarOutputUpdate:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        title:
+          type: string
+          minLength: 1
+        relatedDate:
+          $ref: ./common.openapi.yaml#/components/schemas/RelatedDate
+        abstract:
+          anyOf:
+          - type: string
+          - type: 'null'
+        keywords:
+          type: array
+          items:
+            type: string
+            minLength: 1
+          uniqueItems: true
+        sourceReferences:
+          type: array
+          items:
+            type: string
+            format: uri
+          minItems: 1
+          uniqueItems: true
+        typeDetails:
+          oneOf:
+          - $ref: ./output.openapi.yaml#/components/schemas/PaperDetails
+          - $ref: ./output.openapi.yaml#/components/schemas/PatentDetails
+          - $ref: ./output.openapi.yaml#/components/schemas/ProjectDetails
+          - $ref: ./output.openapi.yaml#/components/schemas/AwardDetails
+          description: 更新类型专属字段；扩展字段类型须与现有成果一致。
+      required:
+      - version
+      additionalProperties: false
+      minProperties: 2
+    ClaimEvidenceSupplement:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        evidenceIds:
+          type: array
+          items:
+            $ref: ./common.openapi.yaml#/components/schemas/Id
+          minItems: 1
+          uniqueItems: true
+      required:
+      - version
+      - evidenceIds
+      additionalProperties: false
+    ClaimAppeal:
+      type: object
+      properties:
+        id:
+          $ref: ./common.openapi.yaml#/components/schemas/Id
+        claimId:
+          $ref: ./common.openapi.yaml#/components/schemas/Id
+        status:
+          type: string
+          enum:
+          - pending_review
+          - approved
+          - rejected
+        reason:
+          type: string
+          minLength: 1
+        evidenceIds:
+          type: array
+          items:
+            $ref: ./common.openapi.yaml#/components/schemas/Id
+          uniqueItems: true
+        version:
+          type: integer
+          minimum: 1
+        submittedAt:
+          type: string
+          format: date-time
+        reviewReason:
+          anyOf:
+          - type: string
+            minLength: 1
+          - type: 'null'
+      required:
+      - id
+      - claimId
+      - status
+      - reason
+      - evidenceIds
+      - version
+      - submittedAt
+      - reviewReason
+      additionalProperties: false
+    ClaimAppealRequest:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        reason:
+          type: string
+          minLength: 1
+        evidenceIds:
+          type: array
+          items:
+            $ref: ./common.openapi.yaml#/components/schemas/Id
+          minItems: 1
+          uniqueItems: true
+      required:
+      - version
+      - reason
+      - evidenceIds
+      additionalProperties: false
+    ClaimAppealPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ClaimAppeal'
+        total:
+          type: integer
+          minimum: 0
+        page:
+          type: integer
+          minimum: 1
+        size:
+          type: integer
+          minimum: 1
+          maximum: 100
+      required:
+      - items
+      - total
+      - page
+      - size
+      additionalProperties: false

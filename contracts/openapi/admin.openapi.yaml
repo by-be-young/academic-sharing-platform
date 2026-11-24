@@ -1,16 +1,16 @@
 openapi: 3.1.0
 info:
-  title: SCHOLARIS 采集任务管理接口（设计草案）
-  version: 0.2.0-draft
-  description: 2026-11-14 采用 D-01～D-06、暂缓 D-07；接口负责人确认、整稿及非作者复核TODO:待进行；未实现、未发布。 业务依据见接口说明书与相关SPEC；本版本只同步已采纳的具体条目，不补全D-07。
-x-review-status: 2026-11-14 采用 D-01～D-06、暂缓 D-07；接口负责人确认、整稿及非作者复核TODO:待进行；未实现、未发布。
+  title: SCHOLARIS 采集任务管理接口
+  version: 1.0.0
+  description: SCHOLARIS 接口契约，版本 1.0.0。审核人 TODO。
+x-review-status:
+  reviewer: TODO
 paths:
   /api/v1/admin/collection/tasks:
     post:
       operationId: createCollectionTask
       summary: 异步创建采集任务
-      description:
-        admin唯一持有对外权威状态及控制记录，collector持有自有执行/分片日志。先核准注册源及配置版本，已知MQ不可用在受理前返回50301、不产生可调度有效任务；任务+Outbox+幂等受理记录同事务持久化后返回202及Location/statusUrl，之后投递故障可靠重试。准入缺项40001、源不存在40401、不可达50201；不允许任意抓取URL或降低限速。
+      description: admin唯一持有对外权威状态及控制记录，collector持有自有执行/分片日志。先核准注册源及配置版本，已知MQ不可用在受理前返回50301、不产生可调度有效任务；任务+Outbox+幂等受理记录同事务持久化后返回202及Location/statusUrl，之后投递故障可靠重试。准入缺项40001、源不存在40401、不可达50201；不允许任意抓取URL或降低限速。
       security:
       - bearerAuth: []
       responses:
@@ -42,9 +42,9 @@ paths:
                 data:
                   id: task-example-1
                   status: PENDING
-                  resultStatus:
+                  resultStatus: null
                   processed: 0
-                  total:
+                  total: null
                   fetched: 0
                   failed: 0
                   progressUpdatedAt: '2026-11-12T02:00:00Z'
@@ -55,7 +55,7 @@ paths:
                   version: 1
                   statusUrl: /api/v1/admin/collection/tasks/task-example-1
                   attempt: 1
-                  operation:
+                  operation: null
           headers:
             X-Trace-Id:
               description: 与响应体traceId一致。
@@ -108,9 +108,20 @@ paths:
             example:
               sourceId: source-example-1
               mode: full
-              windowStart:
-              windowEnd:
+              windowStart: null
+              windowEnd: null
       x-required-permission: collection:manage
+      x-request-example:
+        method: POST
+        path: /api/v1/admin/collection/tasks
+        headers:
+          Idempotency-Key: example
+          Authorization: Bearer example-access-token
+        body:
+          sourceId: source-example-1
+          mode: full
+          windowStart: null
+          windowEnd: null
     get:
       operationId: listCollectionTasks
       summary: 分页查询采集任务
@@ -157,7 +168,7 @@ paths:
         in: query
         required: false
         description: 按六态过滤。
-        schema: &id001
+        schema:
           type: string
           enum:
           - PENDING
@@ -183,6 +194,11 @@ paths:
           minimum: 1
           default: 20
       x-required-permission: collection:manage
+      x-request-example:
+        method: GET
+        path: /api/v1/admin/collection/tasks
+        headers:
+          Authorization: Bearer example-access-token
   /api/v1/admin/collection/tasks/{id}:
     get:
       operationId: getCollectionTask
@@ -240,12 +256,16 @@ paths:
         schema:
           $ref: ./common.openapi.yaml#/components/schemas/Id
       x-required-permission: collection:manage
+      x-request-example:
+        method: GET
+        path: /api/v1/admin/collection/tasks/id-example
+        headers:
+          Authorization: Bearer example-access-token
   /api/v1/admin/collection/tasks/{id}/actions:
     post:
       operationId: actOnCollectionTask
       summary: 停止或人工重开采集任务
-      description:
-        stop仅PENDING/RUNNING/RETRYING；reopen仅FAILED到PENDING，动作体version条件更新。必填幂等键，绑定主体/动作/对象/版本；同键同载荷重放202、异载荷40902、处理中40906+Retry-After；换键非法迁移40904。可靠受理后202；停止在途用独立operation表达，worker确认才置STOPPED。重开递增attempt，拒绝旧尝试/乱序回执；分片键仍taskId+shardId。
+      description: stop仅PENDING/RUNNING/RETRYING；reopen仅FAILED到PENDING，动作体version条件更新。必填幂等键，绑定主体/动作/对象/版本；同键同载荷重放202、异载荷40902、处理中40906+Retry-After；换键非法迁移40904。可靠受理后202；停止在途用独立operation表达，worker确认才置STOPPED。重开递增attempt，拒绝旧尝试/乱序回执；分片键仍taskId+shardId。
       security:
       - bearerAuth: []
       responses:
@@ -326,20 +346,896 @@ paths:
               version: 1
               reason: 示例：人工停止
       x-required-permission: collection:manage
+      x-request-example:
+        method: POST
+        path: /api/v1/admin/collection/tasks/id-example/actions
+        headers:
+          Idempotency-Key: example
+          Authorization: Bearer example-access-token
+        body:
+          action: stop
+          version: 1
+          reason: 示例：人工停止
+  /api/v1/admin/governance:
+    get:
+      operationId: listGovernanceItems
+      summary: 查询治理队列
+      description: 按对象权限分页查询。
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: 处理成功
+          headers:
+            X-Trace-Id:
+              description: 与响应体 traceId 一致。
+              schema:
+                type: string
+                minLength: 1
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  traceId:
+                    type: string
+                    minLength: 1
+                  data:
+                    type: object
+                    properties:
+                      items:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/GovernanceItem'
+                      total:
+                        type: integer
+                        minimum: 0
+                      page:
+                        type: integer
+                        minimum: 1
+                      size:
+                        type: integer
+                        minimum: 1
+                        maximum: 100
+                    required:
+                    - items
+                    - total
+                    - page
+                    - size
+                    additionalProperties: false
+                required:
+                - code
+                - message
+                - traceId
+                - data
+                additionalProperties: false
+              example:
+                code: 0
+                message: ok
+                traceId: trace-example
+                data:
+                  items: []
+                  total: 0
+                  page: 1
+                  size: 20
+        '400':
+          $ref: ./common.openapi.yaml#/components/responses/Error400
+        '401':
+          $ref: ./common.openapi.yaml#/components/responses/Error401
+        '403':
+          $ref: ./common.openapi.yaml#/components/responses/Error403
+        '429':
+          $ref: ./common.openapi.yaml#/components/responses/Error429
+        '500':
+          $ref: ./common.openapi.yaml#/components/responses/Error500
+        '503':
+          $ref: ./common.openapi.yaml#/components/responses/Error503
+      parameters:
+      - name: status
+        in: query
+        required: false
+        description: 治理状态。
+        schema:
+          type: string
+          enum:
+          - pending
+          - applied
+          - rejected
+      - name: page
+        in: query
+        required: false
+        description: 从第 1 页开始。
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: size
+        in: query
+        required: false
+        description: 单页默认 20，超过 100 时按 100 返回。
+        schema:
+          type: integer
+          minimum: 1
+          default: 20
+      x-required-permission: data:govern
+      x-request-example:
+        method: GET
+        path: /api/v1/admin/governance
+        headers:
+          Authorization: Bearer example-access-token
+  /api/v1/admin/audit:
+    get:
+      operationId: listAuditEvents
+      summary: 查询审计事件
+      description: 按对象权限分页查询。 审计记录保留 180 天，对敏感字段脱敏。
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: 处理成功
+          headers:
+            X-Trace-Id:
+              description: 与响应体 traceId 一致。
+              schema:
+                type: string
+                minLength: 1
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  traceId:
+                    type: string
+                    minLength: 1
+                  data:
+                    type: object
+                    properties:
+                      items:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/AuditEvent'
+                      total:
+                        type: integer
+                        minimum: 0
+                      page:
+                        type: integer
+                        minimum: 1
+                      size:
+                        type: integer
+                        minimum: 1
+                        maximum: 100
+                    required:
+                    - items
+                    - total
+                    - page
+                    - size
+                    additionalProperties: false
+                required:
+                - code
+                - message
+                - traceId
+                - data
+                additionalProperties: false
+              example:
+                code: 0
+                message: ok
+                traceId: trace-example
+                data:
+                  items: []
+                  total: 0
+                  page: 1
+                  size: 20
+        '400':
+          $ref: ./common.openapi.yaml#/components/responses/Error400
+        '401':
+          $ref: ./common.openapi.yaml#/components/responses/Error401
+        '403':
+          $ref: ./common.openapi.yaml#/components/responses/Error403
+        '429':
+          $ref: ./common.openapi.yaml#/components/responses/Error429
+        '500':
+          $ref: ./common.openapi.yaml#/components/responses/Error500
+        '503':
+          $ref: ./common.openapi.yaml#/components/responses/Error503
+      parameters:
+      - name: traceId
+        in: query
+        required: false
+        description: 按追踪号精确查询。
+        schema:
+          type: string
+          minLength: 1
+      - name: actorId
+        in: query
+        required: false
+        description: 操作主体。
+        schema:
+          $ref: ./common.openapi.yaml#/components/schemas/Id
+      - name: objectType
+        in: query
+        required: false
+        description: 对象类型。
+        schema:
+          type: string
+          minLength: 1
+      - name: objectId
+        in: query
+        required: false
+        description: 对象标识。
+        schema:
+          $ref: ./common.openapi.yaml#/components/schemas/Id
+      - name: result
+        in: query
+        required: false
+        description: 处理结果。
+        schema:
+          type: string
+          minLength: 1
+      - name: from
+        in: query
+        required: false
+        description: 起始 UTC 时间。
+        schema:
+          type: string
+          format: date-time
+      - name: to
+        in: query
+        required: false
+        description: 结束 UTC 时间。
+        schema:
+          type: string
+          format: date-time
+      - name: page
+        in: query
+        required: false
+        description: 从第 1 页开始。
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: size
+        in: query
+        required: false
+        description: 单页默认 20，超过 100 时按 100 返回。
+        schema:
+          type: integer
+          minimum: 1
+          default: 20
+      x-required-permission: data:govern
+      x-request-example:
+        method: GET
+        path: /api/v1/admin/audit
+        headers:
+          Authorization: Bearer example-access-token
+  /api/v1/admin/collection/sources:
+    get:
+      operationId: listSourceRegistrations
+      summary: 查询数据源登记
+      description: 按对象权限分页查询。 通过版本化登记读取准入状态与配置。
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: 处理成功
+          headers:
+            X-Trace-Id:
+              description: 与响应体 traceId 一致。
+              schema:
+                type: string
+                minLength: 1
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  traceId:
+                    type: string
+                    minLength: 1
+                  data:
+                    type: object
+                    properties:
+                      items:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/SourceRegistration'
+                      total:
+                        type: integer
+                        minimum: 0
+                      page:
+                        type: integer
+                        minimum: 1
+                      size:
+                        type: integer
+                        minimum: 1
+                        maximum: 100
+                    required:
+                    - items
+                    - total
+                    - page
+                    - size
+                    additionalProperties: false
+                required:
+                - code
+                - message
+                - traceId
+                - data
+                additionalProperties: false
+              example:
+                code: 0
+                message: ok
+                traceId: trace-example
+                data:
+                  items:
+                  - id: source-1
+                    name: 示例公开源
+                    robotsAllowed: true
+                    license: 公开许可
+                    rateLimit: 1
+                    configVersion: cfg-1
+                    status: active
+                    permissionStatus: approved
+                  total: 1
+                  page: 1
+                  size: 20
+        '400':
+          $ref: ./common.openapi.yaml#/components/responses/Error400
+        '401':
+          $ref: ./common.openapi.yaml#/components/responses/Error401
+        '403':
+          $ref: ./common.openapi.yaml#/components/responses/Error403
+        '429':
+          $ref: ./common.openapi.yaml#/components/responses/Error429
+        '500':
+          $ref: ./common.openapi.yaml#/components/responses/Error500
+        '503':
+          $ref: ./common.openapi.yaml#/components/responses/Error503
+      parameters:
+      - name: page
+        in: query
+        required: false
+        description: 从第 1 页开始。
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: size
+        in: query
+        required: false
+        description: 单页默认 20，超过 100 时按 100 返回。
+        schema:
+          type: integer
+          minimum: 1
+          default: 20
+      x-required-permission: collection:manage
+      x-request-example:
+        method: GET
+        path: /api/v1/admin/collection/sources
+        headers:
+          Authorization: Bearer example-access-token
+  /api/v1/admin/collection/sources/{id}/validate:
+    post:
+      operationId: validateSourceRegistration
+      summary: 校验数据源准入
+      description: 对已登记源校验 robots 规则、许可、限速与配置版本；校验只读，无任务受理。
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: 处理成功
+          headers:
+            X-Trace-Id:
+              description: 与响应体 traceId 一致。
+              schema:
+                type: string
+                minLength: 1
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  traceId:
+                    type: string
+                    minLength: 1
+                  data:
+                    $ref: '#/components/schemas/SourceValidation'
+                required:
+                - code
+                - message
+                - traceId
+                - data
+                additionalProperties: false
+              example:
+                code: 0
+                message: ok
+                traceId: trace-example
+                data:
+                  sourceId: source-1
+                  configVersion: cfg-1
+                  eligible: true
+                  reasons: []
+        '400':
+          $ref: ./common.openapi.yaml#/components/responses/Error400
+        '401':
+          $ref: ./common.openapi.yaml#/components/responses/Error401
+        '403':
+          $ref: ./common.openapi.yaml#/components/responses/Error403
+        '404':
+          $ref: ./common.openapi.yaml#/components/responses/Error404
+        '409':
+          $ref: ./common.openapi.yaml#/components/responses/Error409
+        '429':
+          $ref: ./common.openapi.yaml#/components/responses/Error429
+        '500':
+          $ref: ./common.openapi.yaml#/components/responses/Error500
+        '502':
+          $ref: ./common.openapi.yaml#/components/responses/Error502
+        '503':
+          $ref: ./common.openapi.yaml#/components/responses/Error503
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: 目标资源标识。
+        schema:
+          $ref: ./common.openapi.yaml#/components/schemas/Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                configVersion:
+                  type: string
+                  minLength: 1
+              required:
+              - configVersion
+              additionalProperties: false
+            example:
+              configVersion: cfg-1
+      x-required-permission: collection:manage
+      x-request-example:
+        method: POST
+        path: /api/v1/admin/collection/sources/id-example/validate
+        headers:
+          Authorization: Bearer example-access-token
+        body:
+          configVersion: cfg-1
+  /api/v1/admin/accounts/{id}/permissions/grant:
+    post:
+      operationId: grantPermission
+      summary: 授予权限
+      description: 检查权限配置资格，记录变更及审计。撤销立即生效。
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: 处理成功
+          headers:
+            X-Trace-Id:
+              description: 与响应体 traceId 一致。
+              schema:
+                type: string
+                minLength: 1
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  traceId:
+                    type: string
+                    minLength: 1
+                  data:
+                    $ref: '#/components/schemas/PermissionReceipt'
+                required:
+                - code
+                - message
+                - traceId
+                - data
+                additionalProperties: false
+              example:
+                code: 0
+                message: ok
+                traceId: trace-example
+                data:
+                  accountId: account-1
+                  permission: data:govern
+                  granted: true
+        '400':
+          $ref: ./common.openapi.yaml#/components/responses/Error400
+        '401':
+          $ref: ./common.openapi.yaml#/components/responses/Error401
+        '403':
+          $ref: ./common.openapi.yaml#/components/responses/Error403
+        '404':
+          $ref: ./common.openapi.yaml#/components/responses/Error404
+        '409':
+          $ref: ./common.openapi.yaml#/components/responses/Error409
+        '429':
+          $ref: ./common.openapi.yaml#/components/responses/Error429
+        '500':
+          $ref: ./common.openapi.yaml#/components/responses/Error500
+        '503':
+          $ref: ./common.openapi.yaml#/components/responses/Error503
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: 目标资源标识。
+        schema:
+          $ref: ./common.openapi.yaml#/components/schemas/Id
+      - name: Idempotency-Key
+        in: header
+        required: true
+        description: 按主体、操作、键和规范化载荷持久化，遵循共享幂等策略。
+        schema:
+          type: string
+          minLength: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PermissionChange'
+            example:
+              permission: data:govern
+              reason: 职责调整
+      x-required-permission: permission:configure
+      x-request-example:
+        method: POST
+        path: /api/v1/admin/accounts/id-example/permissions/grant
+        headers:
+          Idempotency-Key: example
+          Authorization: Bearer example-access-token
+        body:
+          permission: data:govern
+          reason: 职责调整
+  /api/v1/admin/accounts/{id}/permissions/revoke:
+    post:
+      operationId: revokePermission
+      summary: 撤销权限
+      description: 检查权限配置资格，记录变更及审计。撤销立即生效。
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: 处理成功
+          headers:
+            X-Trace-Id:
+              description: 与响应体 traceId 一致。
+              schema:
+                type: string
+                minLength: 1
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  traceId:
+                    type: string
+                    minLength: 1
+                  data:
+                    $ref: '#/components/schemas/PermissionReceipt'
+                required:
+                - code
+                - message
+                - traceId
+                - data
+                additionalProperties: false
+              example:
+                code: 0
+                message: ok
+                traceId: trace-example
+                data:
+                  accountId: account-1
+                  permission: data:govern
+                  granted: false
+        '400':
+          $ref: ./common.openapi.yaml#/components/responses/Error400
+        '401':
+          $ref: ./common.openapi.yaml#/components/responses/Error401
+        '403':
+          $ref: ./common.openapi.yaml#/components/responses/Error403
+        '404':
+          $ref: ./common.openapi.yaml#/components/responses/Error404
+        '409':
+          $ref: ./common.openapi.yaml#/components/responses/Error409
+        '429':
+          $ref: ./common.openapi.yaml#/components/responses/Error429
+        '500':
+          $ref: ./common.openapi.yaml#/components/responses/Error500
+        '503':
+          $ref: ./common.openapi.yaml#/components/responses/Error503
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: 目标资源标识。
+        schema:
+          $ref: ./common.openapi.yaml#/components/schemas/Id
+      - name: Idempotency-Key
+        in: header
+        required: true
+        description: 按主体、操作、键和规范化载荷持久化，遵循共享幂等策略。
+        schema:
+          type: string
+          minLength: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PermissionChange'
+            example:
+              permission: data:govern
+              reason: 职责调整
+      x-required-permission: permission:configure
+      x-request-example:
+        method: POST
+        path: /api/v1/admin/accounts/id-example/permissions/revoke
+        headers:
+          Idempotency-Key: example
+          Authorization: Bearer example-access-token
+        body:
+          permission: data:govern
+          reason: 职责调整
+  /api/v1/admin/governance/{id}/preview:
+    post:
+      operationId: previewGovernance
+      summary: 预览治理影响
+      description: 计算变更影响清单；预览与对象版本和操作参数绑定，业务事实保持原状。
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: 处理成功
+          headers:
+            X-Trace-Id:
+              description: 与响应体 traceId 一致。
+              schema:
+                type: string
+                minLength: 1
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  traceId:
+                    type: string
+                    minLength: 1
+                  data:
+                    $ref: '#/components/schemas/GovernancePreview'
+                required:
+                - code
+                - message
+                - traceId
+                - data
+                additionalProperties: false
+              example:
+                code: 0
+                message: ok
+                traceId: trace-example
+                data:
+                  previewId: preview-1
+                  version: 1
+                  affectedOutputs: 1
+                  affectedScholars: 0
+                  affectedSearch: 1
+                  affectedIds:
+                  - output-1
+        '400':
+          $ref: ./common.openapi.yaml#/components/responses/Error400
+        '401':
+          $ref: ./common.openapi.yaml#/components/responses/Error401
+        '403':
+          $ref: ./common.openapi.yaml#/components/responses/Error403
+        '404':
+          $ref: ./common.openapi.yaml#/components/responses/Error404
+        '409':
+          $ref: ./common.openapi.yaml#/components/responses/Error409
+        '422':
+          $ref: ./common.openapi.yaml#/components/responses/Error422
+        '429':
+          $ref: ./common.openapi.yaml#/components/responses/Error429
+        '500':
+          $ref: ./common.openapi.yaml#/components/responses/Error500
+        '503':
+          $ref: ./common.openapi.yaml#/components/responses/Error503
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: 目标资源标识。
+        schema:
+          $ref: ./common.openapi.yaml#/components/schemas/Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GovernanceChange'
+            example:
+              version: 1
+              action: merge
+              reason: 重复记录
+              targetId: output-1
+      x-required-permission: data:govern
+      x-request-example:
+        method: POST
+        path: /api/v1/admin/governance/id-example/preview
+        headers:
+          Authorization: Bearer example-access-token
+        body:
+          version: 1
+          action: merge
+          reason: 重复记录
+          targetId: output-1
+  /api/v1/admin/governance/{id}/execute:
+    post:
+      operationId: executeGovernance
+      summary: 执行已预览治理
+      description: 校验预览、角色、对象版本和归并依据，提交治理及审计并保留恢复所需证据。
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: 处理成功
+          headers:
+            X-Trace-Id:
+              description: 与响应体 traceId 一致。
+              schema:
+                type: string
+                minLength: 1
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  traceId:
+                    type: string
+                    minLength: 1
+                  data:
+                    $ref: '#/components/schemas/GovernanceExecution'
+                required:
+                - code
+                - message
+                - traceId
+                - data
+                additionalProperties: false
+              example:
+                code: 0
+                message: ok
+                traceId: trace-example
+                data:
+                  id: item-1
+                  version: 2
+                  auditId: audit-1
+                  affectedIds:
+                  - output-1
+        '400':
+          $ref: ./common.openapi.yaml#/components/responses/Error400
+        '401':
+          $ref: ./common.openapi.yaml#/components/responses/Error401
+        '403':
+          $ref: ./common.openapi.yaml#/components/responses/Error403
+        '404':
+          $ref: ./common.openapi.yaml#/components/responses/Error404
+        '409':
+          $ref: ./common.openapi.yaml#/components/responses/Error409
+        '422':
+          $ref: ./common.openapi.yaml#/components/responses/Error422
+        '429':
+          $ref: ./common.openapi.yaml#/components/responses/Error429
+        '500':
+          $ref: ./common.openapi.yaml#/components/responses/Error500
+        '503':
+          $ref: ./common.openapi.yaml#/components/responses/Error503
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: 目标资源标识。
+        schema:
+          $ref: ./common.openapi.yaml#/components/schemas/Id
+      - name: Idempotency-Key
+        in: header
+        required: true
+        description: 按主体、操作、键和规范化载荷持久化，遵循共享幂等策略。
+        schema:
+          type: string
+          minLength: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                previewId:
+                  $ref: ./common.openapi.yaml#/components/schemas/Id
+                version:
+                  type: integer
+                  minimum: 1
+              required:
+              - previewId
+              - version
+              additionalProperties: false
+            example:
+              previewId: preview-1
+              version: 1
+      x-required-permission: data:govern
+      x-request-example:
+        method: POST
+        path: /api/v1/admin/governance/id-example/execute
+        headers:
+          Idempotency-Key: example
+          Authorization: Bearer example-access-token
+        body:
+          previewId: preview-1
+          version: 1
 components:
   securitySchemes:
     bearerAuth:
       type: http
       scheme: bearer
       bearerFormat: JWT
-      description: JWT由网关验签及路由授权，服务校验对象及撤销状态；权限码与会话策略见common的x-auth-policy。SEC-001及完整认证契约属暂缓D-07。
+      description: JWT 由网关验签并注入可信身份。业务服务校验对象权限及撤销状态。
   schemas:
     CollectionTask:
       type: object
       properties:
-        id: &id002
+        id:
           $ref: ./common.openapi.yaml#/components/schemas/Id
-        status: *id001
+        status:
+          type: string
+          enum:
+          - PENDING
+          - RUNNING
+          - SUCCESS
+          - FAILED
+          - RETRYING
+          - STOPPED
+          description: HTTP 使用大写六态，迁移表 col_task.status 使用对应小写值。
         resultStatus:
           anyOf:
           - type: string
@@ -347,6 +1243,7 @@ components:
             - complete
             - partial_success
           - type: 'null'
+          description: 迁移表 result_code 的 success 映射为 complete，partial_success 原样返回，未形成结果时为 null。
         processed:
           type: integer
           minimum: 0
@@ -362,7 +1259,7 @@ components:
         failed:
           type: integer
           minimum: 0
-        progressUpdatedAt: &id003
+        progressUpdatedAt:
           type: string
           description: UTC ISO-8601时间，例如2026-11-12T02:00:00Z。
           format: date-time
@@ -439,7 +1336,8 @@ components:
     CollectionTaskRequest:
       type: object
       properties:
-        sourceId: *id002
+        sourceId:
+          $ref: ./common.openapi.yaml#/components/schemas/Id
         mode:
           type: string
           enum:
@@ -447,11 +1345,15 @@ components:
           - incremental
         windowStart:
           anyOf:
-          - *id003
+          - type: string
+            description: UTC ISO-8601时间，例如2026-11-12T02:00:00Z。
+            format: date-time
           - type: 'null'
         windowEnd:
           anyOf:
-          - *id003
+          - type: string
+            description: UTC ISO-8601时间，例如2026-11-12T02:00:00Z。
+            format: date-time
           - type: 'null'
       required:
       - sourceId
@@ -498,3 +1400,262 @@ components:
       - total
       - page
       - size
+    AuditEvent:
+      type: object
+      properties:
+        id:
+          $ref: ./common.openapi.yaml#/components/schemas/Id
+        traceId:
+          type: string
+          minLength: 1
+        actorType:
+          type: string
+          minLength: 1
+        actorId:
+          anyOf:
+          - $ref: ./common.openapi.yaml#/components/schemas/Id
+          - type: 'null'
+        action:
+          type: string
+          minLength: 1
+        objectType:
+          type: string
+          minLength: 1
+        objectId:
+          $ref: ./common.openapi.yaml#/components/schemas/Id
+        detail:
+          anyOf:
+          - type: string
+            minLength: 1
+          - type: 'null'
+        beforeValue:
+          description: 脱敏后的对象快照或字段值，缺失一侧为 null。
+        afterValue:
+          description: 脱敏后的对象快照或字段值，缺失一侧为 null。
+        result:
+          type: string
+          minLength: 1
+        createdAt:
+          type: string
+          format: date-time
+      required:
+      - id
+      - traceId
+      - actorType
+      - actorId
+      - action
+      - objectType
+      - objectId
+      - detail
+      - beforeValue
+      - afterValue
+      - result
+      - createdAt
+      additionalProperties: false
+    GovernanceItem:
+      type: object
+      properties:
+        id:
+          $ref: ./common.openapi.yaml#/components/schemas/Id
+        kind:
+          type: string
+          minLength: 1
+        status:
+          type: string
+          enum:
+          - pending
+          - applied
+          - rejected
+        objectId:
+          $ref: ./common.openapi.yaml#/components/schemas/Id
+        version:
+          type: integer
+          minimum: 1
+      required:
+      - id
+      - kind
+      - status
+      - objectId
+      - version
+      additionalProperties: false
+    SourceRegistration:
+      type: object
+      properties:
+        id:
+          $ref: ./common.openapi.yaml#/components/schemas/Id
+        name:
+          type: string
+          minLength: 1
+        robotsAllowed:
+          type:
+          - boolean
+          - 'null'
+        license:
+          anyOf:
+          - type: string
+            minLength: 1
+          - type: 'null'
+        rateLimit:
+          anyOf:
+          - type: number
+            exclusiveMinimum: 0
+            maximum: 1
+          - type: 'null'
+        configVersion:
+          type: string
+          minLength: 1
+        status:
+          type: string
+          enum:
+          - active
+          - inactive
+          - degraded
+        permissionStatus:
+          type: string
+          enum:
+          - pending
+          - approved
+          - rejected
+      required:
+      - id
+      - name
+      - robotsAllowed
+      - license
+      - rateLimit
+      - configVersion
+      - status
+      - permissionStatus
+      additionalProperties: false
+      description: configVersion 对应数据源登记版本，rateLimit 以每秒请求数表示。
+    SourceValidation:
+      type: object
+      properties:
+        sourceId:
+          $ref: ./common.openapi.yaml#/components/schemas/Id
+        configVersion:
+          type: string
+          minLength: 1
+        eligible:
+          type: boolean
+        reasons:
+          type: array
+          items:
+            type: string
+            minLength: 1
+      required:
+      - sourceId
+      - configVersion
+      - eligible
+      - reasons
+      additionalProperties: false
+    PermissionChange:
+      type: object
+      properties:
+        permission:
+          type: string
+          enum:
+          - collection:manage
+          - claim:review
+          - data:govern
+          - permission:configure
+        reason:
+          type: string
+          minLength: 1
+      required:
+      - permission
+      - reason
+      additionalProperties: false
+    PermissionReceipt:
+      type: object
+      properties:
+        accountId:
+          $ref: ./common.openapi.yaml#/components/schemas/Id
+        permission:
+          type: string
+          enum:
+          - collection:manage
+          - claim:review
+          - data:govern
+          - permission:configure
+        granted:
+          type: boolean
+      required:
+      - accountId
+      - permission
+      - granted
+      additionalProperties: false
+    GovernanceChange:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        action:
+          type: string
+          enum:
+          - merge
+          - correct
+          - restore
+        reason:
+          type: string
+          minLength: 1
+        targetId:
+          anyOf:
+          - $ref: ./common.openapi.yaml#/components/schemas/Id
+          - type: 'null'
+      required:
+      - version
+      - action
+      - reason
+      additionalProperties: false
+    GovernancePreview:
+      type: object
+      properties:
+        previewId:
+          $ref: ./common.openapi.yaml#/components/schemas/Id
+        version:
+          type: integer
+          minimum: 1
+        affectedOutputs:
+          type: integer
+          minimum: 0
+        affectedScholars:
+          type: integer
+          minimum: 0
+        affectedSearch:
+          type: integer
+          minimum: 0
+        affectedIds:
+          type: array
+          items:
+            $ref: ./common.openapi.yaml#/components/schemas/Id
+          uniqueItems: true
+      required:
+      - previewId
+      - version
+      - affectedOutputs
+      - affectedScholars
+      - affectedSearch
+      - affectedIds
+      additionalProperties: false
+    GovernanceExecution:
+      type: object
+      properties:
+        id:
+          $ref: ./common.openapi.yaml#/components/schemas/Id
+        version:
+          type: integer
+          minimum: 1
+        auditId:
+          $ref: ./common.openapi.yaml#/components/schemas/Id
+        affectedIds:
+          type: array
+          items:
+            $ref: ./common.openapi.yaml#/components/schemas/Id
+          uniqueItems: true
+      required:
+      - id
+      - version
+      - auditId
+      - affectedIds
+      additionalProperties: false

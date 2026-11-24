@@ -1,4 +1,4 @@
-"""只读检查接口设计草案的本地引用、结构、JSON Schema和已有示例。
+"""只读检查分域、聚合及事件契约的本地引用、Schema 和示例。
 
 在仓库根执行 python scripts/check-api-drafts.py；需要 PyYAML、jsonschema。
 这不是完整的 OpenAPI 3.1 元模型验证或真实服务契约测试。
@@ -23,7 +23,7 @@ METHODS = {"get", "post", "put", "patch", "delete", "head", "options", "trace"}
 
 def main() -> None:
     documents: dict[Path, Any] = {}
-    counters = {"files": 0, "operations": 0, "businessOperations": 0,
+    counters = {"files": 0, "operations": 0, "businessOperations": 0, "requestExamples": 0,
                 "references": 0, "schemas": 0, "examplesAndDefaults": 0}
 
     def read(path: Path) -> Any:
@@ -90,7 +90,10 @@ def main() -> None:
                 inspect(item, source)
 
     operation_ids: set[str] = set()
-    for path in sorted((CONTRACTS / "openapi").glob("*.openapi.yaml")):
+    openapi = CONTRACTS / "openapi"
+    services = ("common", "core", "auth", "search", "scholar", "output", "admin", "stats")
+    for service in services:
+        path = openapi / f"{service}.openapi.yaml"
         doc = read(path)
         assert doc["openapi"] == "3.1.0", path.name
         assert doc["info"]["title"] and doc["info"]["version"], path.name
@@ -111,7 +114,7 @@ def main() -> None:
                 counters["operations"] += 1
                 if path.name not in {"core.openapi.yaml", "common.openapi.yaml"}:
                     counters["businessOperations"] += 1
-                    assert doc["info"]["version"].endswith("-draft"), path.name
+                    assert doc["info"]["version"] == "1.0.0" or doc["info"]["version"].endswith("-draft"), path.name
                 placeholders = set(re.findall(r"\{([^{}]+)\}", route))
                 params = operation.get("parameters", []) + methods.get("parameters", [])
                 path_params = {p["name"] for p in params if p.get("in") == "path" and p.get("required")}
@@ -119,7 +122,59 @@ def main() -> None:
                 for auth in operation.get("security", []):
                     assert set(auth) <= set(doc["components"]["securitySchemes"]), opid
                 assert any(str(code).startswith("2") for code in operation["responses"]), opid
+                request_example = operation["x-request-example"]
+                assert request_example["method"] == method.upper(), opid
+                assert re.fullmatch(re.sub(r"\\\{[^{}]+\\\}", "[^/]+", re.escape(route)),
+                                    request_example["path"]), opid
+                for parameter in params:
+                    location = parameter["in"]
+                    if location not in {"query", "header"}:
+                        continue
+                    examples = request_example.get("query" if location == "query" else "headers", {})
+                    name = parameter["name"]
+                    assert not parameter.get("required") or name in examples, (opid, name)
+                    if name in examples:
+                        Draft202012Validator(expand(parameter["schema"], path),
+                                             format_checker=FormatChecker()).validate(examples[name])
+                counters["requestExamples"] += 1
+    assert counters["businessOperations"] == 54 and counters["operations"] == 56, counters
+    assert not read(openapi / "common.openapi.yaml")["paths"], "共享契约只定义组件"
+
+    # 聚合与分域都要可独立解析，聚合的操作全集与分域保持一致。
+    bundle = read(openapi / "bundle.openapi.json")
+    aggregate_path = openapi / "scholaris.openapi.yaml"
+    aggregate = read(aggregate_path)
+    assert bundle == aggregate, "单文件 YAML 与 JSON 聚合不一致"
+    inspect(aggregate, aggregate_path)
+    aggregate_ids = {op["operationId"] for methods in aggregate["paths"].values()
+                     for method, op in methods.items() if method in METHODS}
+    assert aggregate_ids == operation_ids, "聚合操作与分域不一致"
+    auth_json_path = openapi / "auth.openapi.json"
+    auth_json = read(auth_json_path)
+    inspect(auth_json, auth_json_path)
+    assert {op["operationId"] for methods in auth_json["paths"].values() for op in methods.values()} == {
+        "login", "refreshToken", "logout", "getCurrentUser"
+    }, "认证 JSON 操作与认证分域不一致"
+
+    # 校验事件名、发布订阅角色、信封和条目所声明的业务幂等键。
+    event_path = CONTRACTS / "events" / "scholaris.asyncapi.yaml"
+    events = read(event_path)
+    assert events["asyncapi"] == "3.0.0" and len(events["channels"]) == 16
+    inspect(events, event_path)
+    for name, channel in events["channels"].items():
+        assert channel["address"] == name and channel["x-idempotency-key"] == ["eventId"]
+        operations = [op for op in events["operations"].values()
+                      if op["channel"]["$ref"] == f"#/channels/{name}"]
+        assert [op["x-service"] for op in operations if op["action"] == "send"] == [channel["x-producer"]]
+        assert {op["x-service"] for op in operations if op["action"] == "receive"} == set(channel["x-consumers"])
+        message, _ = resolve_reference(next(iter(channel["messages"].values()))["$ref"], event_path)
+        schema = expand(message["payload"], event_path)
+        Draft202012Validator.check_schema(schema)
+        fields = schema["allOf"][1]["properties"]
+        assert fields["eventType"]["const"] == name and fields["producer"]["const"] == channel["x-producer"]
+        assert set(channel["x-business-key"]) <= set(fields["payload"]["required"]), name
     print(json.dumps({"result": "passed", **counters,
+                      "aggregateSchemas": len(aggregate["components"]["schemas"]), "eventChannels": len(events["channels"]),
                       "scope": "structure, local refs, schemas, examples/defaults; excludes full OpenAPI validation and runtime"},
                      ensure_ascii=False))
 
