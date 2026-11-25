@@ -339,7 +339,7 @@ paths:
     get:
       operationId: suggestSearch
       summary: 搜索联想
-      description: ''
+      description: 按标题或学者姓名的前缀/拼音联想，最多返回 limit 条公开建议，不返回未公开对象。
       security: []
       responses:
         '200':

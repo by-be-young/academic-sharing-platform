@@ -260,7 +260,7 @@ paths:
     post:
       operationId: submitOutputCorrection
       summary: 提交成果纠错意见
-      description: 受理纠错意见并返回记录标识。成果变更经授权治理后更新事实和读模型。
+      description: 受理纠错意见并返回记录标识。成果变更经授权治理后更新事实和读模型。同一 Idempotency-Key 与相同载荷重放返回原记录，异载荷按 40902 拒绝。
       security:
       - bearerAuth: []
       responses:
@@ -303,6 +303,8 @@ paths:
           $ref: ./common.openapi.yaml#/components/responses/Error403
         '404':
           $ref: ./common.openapi.yaml#/components/responses/Error404
+        '409':
+          $ref: ./common.openapi.yaml#/components/responses/Error409
         '422':
           $ref: ./common.openapi.yaml#/components/responses/Error422
         '500':
@@ -314,6 +316,13 @@ paths:
         description: 目标资源标识；不假定UUID或数据库自增格式。
         schema:
           $ref: ./common.openapi.yaml#/components/schemas/Id
+      - name: Idempotency-Key
+        in: header
+        required: true
+        description: 按主体、操作、键和规范化载荷持久化，遵循共享幂等策略。
+        schema:
+          type: string
+          minLength: 1
       requestBody:
         required: true
         content:
@@ -327,6 +336,7 @@ paths:
         method: POST
         path: /api/v1/outputs/id-example/corrections
         headers:
+          Idempotency-Key: example
           Authorization: Bearer example-access-token
         body:
           description: example

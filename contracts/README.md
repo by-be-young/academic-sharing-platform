@@ -34,7 +34,15 @@ OpenAPI 1.0.0 契约包含 54 个业务操作和 2 个 HTTP 连通性探针。�
 - [AsyncAPI 领域事件](events/scholaris.asyncapi.yaml)。
 - 原 B 组分域 JSON 及共享 JSON Schema 用于追溯构件阶段方案。当前字段和示例维护在分域 YAML。
 
-## 2. 生成和检查
+## 2. 契约约定
+
+1. **单一事实源**：REST 接口与事件字段以本目录为权威定义，实现与契约不一致时以契约为准并回写契约。
+2. **生成而非手写**：前端 API 客户端由 `openapi/` 生成到 `apps/packages/api-client/`，禁止手写请求；聚合 `scholaris.openapi.yaml`、`bundle.openapi.json` 和 `auth.openapi.json` 由 `scripts/build-api-bundle.mjs` 生成。
+3. **变更流程**：修改契约 → 同步对应 SPEC → 生成聚合与客户端/服务端桩 → 实现 → 运行契约检查。
+4. **版本**：接口前缀 `/api/v1`；破坏性变更升版本并保留旧版本至少一个迭代周期。
+5. **事件信封**：统一为 `{ eventId, eventType, occurredAt, producer, traceId, version, payload }`，消费端按 `eventId` 幂等。
+
+## 3. 生成和检查
 
 在仓库根目录运行，Python 环境需安装 PyYAML 和 jsonschema。构建脚本默认调用 python，可通过 API_CONTRACT_PYTHON 指向当前环境的解释器。
 

@@ -61,12 +61,14 @@ channels:
     - taskVersion
   collection.task.finished:
     address: collection.task.finished
+    description: 管理服务登记执行结果，ETL 归并服务按快照推进事实与索引。
     messages:
       CollectionTaskFinished:
         $ref: '#/components/messages/CollectionTaskFinished'
     x-producer: collector
     x-consumers:
     - admin
+    - etl-merge
     x-idempotency-key:
     - eventId
     x-business-key:
@@ -132,12 +134,13 @@ channels:
     - outputVersion
   output.corrected:
     address: output.corrected
+    description: 成果维护服务发布字段修正；ETL 做索引增量，统计与门户按版本刷新读模型。
     messages:
       OutputCorrected:
         $ref: '#/components/messages/OutputCorrected'
     x-producer: output
     x-consumers:
-    - search
+    - etl-merge
     - stats
     - scholar
     x-idempotency-key:
@@ -201,10 +204,11 @@ channels:
     - claimVersion
   index.completed:
     address: index.completed
+    description: ETL 归并服务完成版本化物理索引后发布，管理与统计推进下游状态。
     messages:
       IndexCompleted:
         $ref: '#/components/messages/IndexCompleted'
-    x-producer: search
+    x-producer: etl-merge
     x-consumers:
     - admin
     - stats
@@ -301,6 +305,13 @@ operations:
     messages:
     - $ref: '#/channels/collection.task.finished/messages/CollectionTaskFinished'
     x-service: admin
+  receiveCollectionTaskFinishedEtlMerge:
+    action: receive
+    channel:
+      $ref: '#/channels/collection.task.finished'
+    messages:
+    - $ref: '#/channels/collection.task.finished/messages/CollectionTaskFinished'
+    x-service: etl-merge
   sendCollectionTaskFailedCollector:
     action: send
     channel:
@@ -378,13 +389,13 @@ operations:
     messages:
     - $ref: '#/channels/output.corrected/messages/OutputCorrected'
     x-service: output
-  receiveOutputCorrectedSearch:
+  receiveOutputCorrectedEtlMerge:
     action: receive
     channel:
       $ref: '#/channels/output.corrected'
     messages:
     - $ref: '#/channels/output.corrected/messages/OutputCorrected'
-    x-service: search
+    x-service: etl-merge
   receiveOutputCorrectedStats:
     action: receive
     channel:
@@ -469,13 +480,13 @@ operations:
     messages:
     - $ref: '#/channels/claim.revoked/messages/ClaimRevoked'
     x-service: search
-  sendIndexCompletedSearch:
+  sendIndexCompletedEtlMerge:
     action: send
     channel:
       $ref: '#/channels/index.completed'
     messages:
     - $ref: '#/channels/index.completed/messages/IndexCompleted'
-    x-service: search
+    x-service: etl-merge
   receiveIndexCompletedAdmin:
     action: receive
     channel:
@@ -764,7 +775,7 @@ components:
             eventType:
               const: index.completed
             producer:
-              const: search
+              const: etl-merge
             payload:
               $ref: '#/components/schemas/IndexCompletedPayload'
     GovernanceApplied:
@@ -865,7 +876,10 @@ components:
       - attempt
       - taskVersion
       - sourceId
+      - sourceCode
       - sourceConfigVersion
+      - params
+      - requestedBy
       properties:
         taskId:
           $ref: '#/components/schemas/Id'
@@ -875,9 +889,19 @@ components:
           $ref: '#/components/schemas/Version'
         sourceId:
           $ref: '#/components/schemas/Id'
+        sourceCode:
+          type: string
+          minLength: 1
+          description: 登记数据源编码。
         sourceConfigVersion:
           type: string
           minLength: 1
+        params:
+          type: object
+          description: 本次采集参数快照，字段由数据源配置定义。
+          additionalProperties: true
+        requestedBy:
+          $ref: '#/components/schemas/Id'
       additionalProperties: false
     CollectionTaskStartedPayload:
       type: object
@@ -932,6 +956,7 @@ components:
       - resultStatus
       - fetched
       - failed
+      - snapshotPaths
       properties:
         taskId:
           $ref: '#/components/schemas/Id'
@@ -953,6 +978,12 @@ components:
         failed:
           type: integer
           minimum: 0
+        snapshotPaths:
+          type: array
+          description: 采集快照路径列表，ETL 按路径读取原始记录。
+          items:
+            type: string
+            minLength: 1
       additionalProperties: false
     CollectionTaskFailedPayload:
       type: object
@@ -1018,6 +1049,8 @@ components:
       required:
       - outputId
       - outputVersion
+      - scholarIds
+      - type
       - sourceIds
       - change
       properties:
@@ -1025,6 +1058,19 @@ components:
           $ref: '#/components/schemas/Id'
         outputVersion:
           $ref: '#/components/schemas/Version'
+        scholarIds:
+          type: array
+          description: 该成果关联的学者标识。
+          items:
+            $ref: '#/components/schemas/Id'
+        type:
+          type: string
+          description: 成果类型。
+          enum:
+          - paper
+          - patent
+          - project
+          - award
         sourceIds:
           type: array
           items:
@@ -1042,6 +1088,7 @@ components:
       - outputId
       - outputVersion
       - correctionId
+      - changedFields
       - change
       properties:
         outputId:
@@ -1050,6 +1097,12 @@ components:
           $ref: '#/components/schemas/Version'
         correctionId:
           $ref: '#/components/schemas/Id'
+        changedFields:
+          type: array
+          description: 发生变更的公开字段名。
+          items:
+            type: string
+            minLength: 1
         change:
           type: string
           enum:
@@ -1062,6 +1115,7 @@ components:
       - claimId
       - scholarId
       - claimVersion
+      - evidenceType
       properties:
         claimId:
           $ref: '#/components/schemas/Id'
@@ -1069,6 +1123,14 @@ components:
           $ref: '#/components/schemas/Id'
         claimVersion:
           $ref: '#/components/schemas/Version'
+        evidenceType:
+          type: string
+          description: 申请认领的成果类型。
+          enum:
+          - paper
+          - patent
+          - project
+          - award
       additionalProperties: false
     ClaimReviewedPayload:
       type: object
@@ -1100,6 +1162,7 @@ components:
       - scholarId
       - claimVersion
       - grantId
+      - boundOutputIds
       properties:
         claimId:
           $ref: '#/components/schemas/Id'
@@ -1109,6 +1172,11 @@ components:
           $ref: '#/components/schemas/Version'
         grantId:
           $ref: '#/components/schemas/Id'
+        boundOutputIds:
+          type: array
+          description: 本次批准绑定的成果标识。
+          items:
+            $ref: '#/components/schemas/Id'
       additionalProperties: false
     ClaimRevokedPayload:
       type: object

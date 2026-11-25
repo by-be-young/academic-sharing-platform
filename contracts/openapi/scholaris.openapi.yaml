@@ -675,7 +675,7 @@ paths:
     get:
       operationId: suggestSearch
       summary: 搜索联想
-      description: ''
+      description: 按标题或学者姓名的前缀/拼音联想，最多返回 limit 条公开建议，不返回未公开对象。
       security: []
       responses:
         '200':
@@ -1589,7 +1589,8 @@ paths:
     post:
       operationId: uploadClaimEvidence
       summary: 上传认领证明材料
-      description: 服务中转私有上传，仅返回材料引用，不产生申请/授权或公开OBS地址。校验实际PDF/JPG/PNG和字节：单件<=5000000，绑定申请时关联总量<=20000000，超限41301、实际格式不支持41501。网关另留multipart封装开销。未绑定仅上传者可读，24小时清理；绑定规则见ClaimRequest。
+      description: 服务中转私有上传，仅返回材料引用，不产生申请/授权或公开OBS地址。校验实际PDF/JPG/PNG和字节：单件<=5000000，绑定申请时关联总量<=20000000，超限41301、实际格式不支持41501。网关另留multipart封装开销。未绑定仅上传者可读，24小时清理；绑定规则见ClaimRequest。相同
+        Idempotency-Key 与相同文件重放返回原引用，异内容按 40902 拒绝。
       security:
       - bearerAuth: []
       responses:
@@ -1628,6 +1629,8 @@ paths:
           $ref: '#/components/responses/Error400'
         '401':
           $ref: '#/components/responses/Error401'
+        '409':
+          $ref: '#/components/responses/Error409'
         '413':
           $ref: '#/components/responses/Error413'
         '415':
@@ -1638,6 +1641,14 @@ paths:
           $ref: '#/components/responses/Error500'
         '503':
           $ref: '#/components/responses/Error503'
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        description: 按主体、操作、键和规范化载荷持久化，遵循共享幂等策略。
+        schema:
+          type: string
+          minLength: 1
       requestBody:
         required: true
         content:
@@ -1654,6 +1665,7 @@ paths:
         method: POST
         path: /api/v1/claim-evidence
         headers:
+          Idempotency-Key: example
           Authorization: Bearer example-access-token
         multipart:
           file: evidence-example.pdf
@@ -2983,7 +2995,7 @@ paths:
     post:
       operationId: submitOutputCorrection
       summary: 提交成果纠错意见
-      description: 受理纠错意见并返回记录标识。成果变更经授权治理后更新事实和读模型。
+      description: 受理纠错意见并返回记录标识。成果变更经授权治理后更新事实和读模型。同一 Idempotency-Key 与相同载荷重放返回原记录，异载荷按 40902 拒绝。
       security:
       - bearerAuth: []
       responses:
@@ -3026,6 +3038,8 @@ paths:
           $ref: '#/components/responses/Error403'
         '404':
           $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
         '422':
           $ref: '#/components/responses/Error422'
         '500':
@@ -3037,6 +3051,13 @@ paths:
         description: 目标资源标识；不假定UUID或数据库自增格式。
         schema:
           $ref: '#/components/schemas/Id'
+      - name: Idempotency-Key
+        in: header
+        required: true
+        description: 按主体、操作、键和规范化载荷持久化，遵循共享幂等策略。
+        schema:
+          type: string
+          minLength: 1
       requestBody:
         required: true
         content:
@@ -3050,6 +3071,7 @@ paths:
         method: POST
         path: /api/v1/outputs/id-example/corrections
         headers:
+          Idempotency-Key: example
           Authorization: Bearer example-access-token
         body:
           description: example
