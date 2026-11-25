@@ -134,7 +134,7 @@ channels:
     - outputVersion
   output.corrected:
     address: output.corrected
-    description: 成果维护服务发布字段修正；ETL 做索引增量，统计与门户按版本刷新读模型。
+    description: 成果维护服务发布字段修正；ETL 做索引增量，统计按版本刷新读模型。
     messages:
       OutputCorrected:
         $ref: '#/components/messages/OutputCorrected'
@@ -142,7 +142,6 @@ channels:
     x-consumers:
     - etl-merge
     - stats
-    - scholar
     x-idempotency-key:
     - eventId
     x-business-key:
@@ -403,13 +402,6 @@ operations:
     messages:
     - $ref: '#/channels/output.corrected/messages/OutputCorrected'
     x-service: stats
-  receiveOutputCorrectedScholar:
-    action: receive
-    channel:
-      $ref: '#/channels/output.corrected'
-    messages:
-    - $ref: '#/channels/output.corrected/messages/OutputCorrected'
-    x-service: scholar
   sendClaimSubmittedScholar:
     action: send
     channel:
