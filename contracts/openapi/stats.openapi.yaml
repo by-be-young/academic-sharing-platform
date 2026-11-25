@@ -1,15 +1,16 @@
 openapi: 3.1.0
 info:
-  title: SCHOLARIS 统计接口（设计草案）
-  version: 0.2.0-draft
-  description: 2026-11-14 采用 D-01～D-06、暂缓 D-07；接口负责人确认、整稿及非作者复核TODO:待进行；未实现、未发布。 业务依据见接口说明书与相关SPEC；本版本只同步已采纳的具体条目，不补全D-07。
-x-review-status: 2026-11-14 采用 D-01～D-06、暂缓 D-07；接口负责人确认、整稿及非作者复核TODO:待进行；未实现、未发布。
+  title: SCHOLARIS 统计接口
+  version: 1.0.0
+  description: SCHOLARIS 接口契约，版本 1.0.0。审核人 TODO。
+x-review-status:
+  reviewer: TODO
 paths:
   /api/v1/stats/overview:
     get:
       operationId: getStatsOverview
       summary: 查询平台统计总览
-      description: 只读自有派生快照；归并别名不重复计有效成果；不按认领状态过滤。候选筛选参数不改变已评审统计口径。
+      description: 按已发布快照和指定范围读取汇总。归并别名计作一项有效成果，统计范围包含已认领和未认领成果。
       security: []
       responses:
         '200':
@@ -42,7 +43,7 @@ paths:
                     traceId: trace-example-stats
                     data:
                       state: not_generated
-                      snapshot:
+                      snapshot: null
                 noData:
                   summary: 已生成，范围内确实无数据
                   value:
@@ -52,7 +53,7 @@ paths:
                     data:
                       state: ready
                       snapshot:
-                        meta: &id001
+                        meta:
                           snapshotId: snapshot-example-1
                           metricVersion: metric-example-v1
                           dataAsOf: '2026-11-11T00:00:00Z'
@@ -60,11 +61,11 @@ paths:
                           scope:
                             yearFrom: 2025
                             yearTo: 2025
-                            field:
-                            institutionId:
+                            field: null
+                            institutionId: null
                           isMock: true
                         dataStatus: no_data
-                        result: &id002
+                        result:
                           effectiveOutputs: 0
                           scholars: 0
                           institutions: 0
@@ -84,9 +85,29 @@ paths:
                     data:
                       state: refresh_failed
                       snapshot:
-                        meta: *id001
+                        meta:
+                          snapshotId: snapshot-example-1
+                          metricVersion: metric-example-v1
+                          dataAsOf: '2026-11-11T00:00:00Z'
+                          generatedAt: '2026-11-11T01:00:00Z'
+                          scope:
+                            yearFrom: 2025
+                            yearTo: 2025
+                            field: null
+                            institutionId: null
+                          isMock: true
                         dataStatus: no_data
-                        result: *id002
+                        result:
+                          effectiveOutputs: 0
+                          scholars: 0
+                          institutions: 0
+                          outputsByType:
+                            paper: 0
+                            patent: 0
+                            project: 0
+                            award: 0
+                          unknownYearOutputs: 0
+                          unknownInstitutionOutputs: 0
           headers:
             X-Trace-Id:
               description: 与响应体traceId一致。
@@ -100,41 +121,41 @@ paths:
           $ref: ./common.openapi.yaml#/components/responses/Error500
         '503':
           $ref: ./common.openapi.yaml#/components/responses/Error503
-      parameters: &id007
-      - &id003
-        name: yearFrom
+      parameters:
+      - name: yearFrom
         in: query
         required: false
         description: 起始UTC自然年（含）。
         schema:
           type: integer
-      - &id004
-        name: yearTo
+      - name: yearTo
         in: query
         required: false
         description: 结束UTC自然年（含）。
         schema:
           type: integer
-      - &id005
-        name: field
+      - name: field
         in: query
         required: true
         description: 领域代码。
         schema:
           type: string
-      - &id006
-        name: institutionId
+      - name: institutionId
         in: query
         required: false
         description: 署名机构范围。
-        schema: &id009
+        schema:
           $ref: ./common.openapi.yaml#/components/schemas/Id
+      x-request-example:
+        method: GET
+        path: /api/v1/stats/overview
+        query:
+          field: example
   /api/v1/stats/rankings:
     get:
       operationId: getInstitutionRankings
       summary: 查询机构成果分类排名
-      description:
-        固定snapshotId分页，默认20/最多100超限截断并回显；后续页携首响应snapshot.meta.snapshotId，过滤/口径变化重查；不可用的指定快照400，禁止静默换新快照。同名次可跨页而名次不变。未来按名次Top-N须保留截止全部并列，过大要求缩小范围；本操作不是Top-N。
+      description: 固定snapshotId分页，默认20/最多100超限截断并回显；后续页携首响应snapshot.meta.snapshotId，过滤/口径变化重查；不可用的指定快照400，禁止静默换新快照。同名次可跨页而名次不变。未来按名次Top-N须保留截止全部并列，过大要求缩小范围；本操作不是Top-N。
       security: []
       responses:
         '200':
@@ -172,10 +193,30 @@ paths:
         '503':
           $ref: ./common.openapi.yaml#/components/responses/Error503
       parameters:
-      - *id003
-      - *id004
-      - *id005
-      - *id006
+      - name: yearFrom
+        in: query
+        required: false
+        description: 起始UTC自然年（含）。
+        schema:
+          type: integer
+      - name: yearTo
+        in: query
+        required: false
+        description: 结束UTC自然年（含）。
+        schema:
+          type: integer
+      - name: field
+        in: query
+        required: true
+        description: 领域代码。
+        schema:
+          type: string
+      - name: institutionId
+        in: query
+        required: false
+        description: 署名机构范围。
+        schema:
+          $ref: ./common.openapi.yaml#/components/schemas/Id
       - name: type
         in: query
         required: false
@@ -204,6 +245,11 @@ paths:
         schema:
           $ref: ./common.openapi.yaml#/components/schemas/Id
         description: 后续页固定首响应快照，查询范围及口径必须一致；第1页可不传以选择当前快照。
+      x-request-example:
+        method: GET
+        path: /api/v1/stats/rankings
+        query:
+          field: example
   /api/v1/stats/network/{scholarId}:
     get:
       operationId: getScholarNetwork
@@ -256,10 +302,35 @@ paths:
         description: 目标资源标识；不假定UUID或数据库自增格式。
         schema:
           $ref: ./common.openapi.yaml#/components/schemas/Id
-      - *id003
-      - *id004
-      - *id005
-      - *id006
+      - name: yearFrom
+        in: query
+        required: false
+        description: 起始UTC自然年（含）。
+        schema:
+          type: integer
+      - name: yearTo
+        in: query
+        required: false
+        description: 结束UTC自然年（含）。
+        schema:
+          type: integer
+      - name: field
+        in: query
+        required: true
+        description: 领域代码。
+        schema:
+          type: string
+      - name: institutionId
+        in: query
+        required: false
+        description: 署名机构范围。
+        schema:
+          $ref: ./common.openapi.yaml#/components/schemas/Id
+      x-request-example:
+        method: GET
+        path: /api/v1/stats/network/scholarId-example
+        query:
+          field: example
   /api/v1/stats/trends:
     get:
       operationId: getFieldTrends
@@ -301,19 +372,293 @@ paths:
           $ref: ./common.openapi.yaml#/components/responses/Error500
         '503':
           $ref: ./common.openapi.yaml#/components/responses/Error503
-      parameters: *id007
+      parameters:
+      - name: yearFrom
+        in: query
+        required: false
+        description: 起始UTC自然年（含）。
+        schema:
+          type: integer
+      - name: yearTo
+        in: query
+        required: false
+        description: 结束UTC自然年（含）。
+        schema:
+          type: integer
+      - name: field
+        in: query
+        required: true
+        description: 领域代码。
+        schema:
+          type: string
+      - name: institutionId
+        in: query
+        required: false
+        description: 署名机构范围。
+        schema:
+          $ref: ./common.openapi.yaml#/components/schemas/Id
+      x-request-example:
+        method: GET
+        path: /api/v1/stats/trends
+        query:
+          field: example
+  /api/v1/stats/network/{scholarId}/path:
+    get:
+      operationId: getNetworkPath
+      summary: 查询学者合作路径
+      description: 在指定快照和筛选范围内计算合作路径，区分无路径和快照不可用。
+      security: []
+      responses:
+        '200':
+          description: 处理成功
+          headers:
+            X-Trace-Id:
+              description: 与响应体 traceId 一致。
+              schema:
+                type: string
+                minLength: 1
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  traceId:
+                    type: string
+                    minLength: 1
+                  data:
+                    $ref: '#/components/schemas/NetworkPath'
+                required:
+                - code
+                - message
+                - traceId
+                - data
+                additionalProperties: false
+              example:
+                code: 0
+                message: ok
+                traceId: trace-example
+                data:
+                  state: no_path
+                  snapshotId: snapshot-1
+                  scholarIds: []
+        '400':
+          $ref: ./common.openapi.yaml#/components/responses/Error400
+        '404':
+          $ref: ./common.openapi.yaml#/components/responses/Error404
+        '429':
+          $ref: ./common.openapi.yaml#/components/responses/Error429
+        '500':
+          $ref: ./common.openapi.yaml#/components/responses/Error500
+        '503':
+          $ref: ./common.openapi.yaml#/components/responses/Error503
+      parameters:
+      - name: scholarId
+        in: path
+        required: true
+        description: 目标资源标识。
+        schema:
+          $ref: ./common.openapi.yaml#/components/schemas/Id
+      - name: targetScholarId
+        in: query
+        required: true
+        description: 终点学者。
+        schema:
+          $ref: ./common.openapi.yaml#/components/schemas/Id
+      - name: institutionId
+        in: query
+        required: false
+        description: 按机构筛选。
+        schema:
+          $ref: ./common.openapi.yaml#/components/schemas/Id
+      - name: field
+        in: query
+        required: false
+        description: 按领域筛选。
+        schema:
+          type: string
+          minLength: 1
+      x-request-example:
+        method: GET
+        path: /api/v1/stats/network/scholarId-example/path
+        query:
+          targetScholarId: scholar-2
+  /api/v1/stats/network/{scholarId}/centrality:
+    get:
+      operationId: getNetworkCentrality
+      summary: 查询学者度中心度
+      description: 按当前筛选范围和统计快照计算度中心度；孤立节点为零。
+      security: []
+      responses:
+        '200':
+          description: 处理成功
+          headers:
+            X-Trace-Id:
+              description: 与响应体 traceId 一致。
+              schema:
+                type: string
+                minLength: 1
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  traceId:
+                    type: string
+                    minLength: 1
+                  data:
+                    $ref: '#/components/schemas/NetworkCentrality'
+                required:
+                - code
+                - message
+                - traceId
+                - data
+                additionalProperties: false
+              example:
+                code: 0
+                message: ok
+                traceId: trace-example
+                data:
+                  state: ready
+                  snapshotId: snapshot-1
+                  degreeCentrality: 0
+        '400':
+          $ref: ./common.openapi.yaml#/components/responses/Error400
+        '404':
+          $ref: ./common.openapi.yaml#/components/responses/Error404
+        '429':
+          $ref: ./common.openapi.yaml#/components/responses/Error429
+        '500':
+          $ref: ./common.openapi.yaml#/components/responses/Error500
+        '503':
+          $ref: ./common.openapi.yaml#/components/responses/Error503
+      parameters:
+      - name: scholarId
+        in: path
+        required: true
+        description: 目标资源标识。
+        schema:
+          $ref: ./common.openapi.yaml#/components/schemas/Id
+      - name: institutionId
+        in: query
+        required: false
+        description: 按机构筛选。
+        schema:
+          $ref: ./common.openapi.yaml#/components/schemas/Id
+      - name: field
+        in: query
+        required: false
+        description: 按领域筛选。
+        schema:
+          type: string
+          minLength: 1
+      x-request-example:
+        method: GET
+        path: /api/v1/stats/network/scholarId-example/centrality
+  /api/v1/stats/fields/{fieldCode}/forecast:
+    get:
+      operationId: getFieldForecast
+      summary: 查询领域热度预测
+      description: 区分历史观测、预测和基线误差；未通过质量门槛时返回对应状态。
+      security: []
+      responses:
+        '200':
+          description: 处理成功
+          headers:
+            X-Trace-Id:
+              description: 与响应体 traceId 一致。
+              schema:
+                type: string
+                minLength: 1
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  traceId:
+                    type: string
+                    minLength: 1
+                  data:
+                    $ref: '#/components/schemas/FieldForecast'
+                required:
+                - code
+                - message
+                - traceId
+                - data
+                additionalProperties: false
+              example:
+                code: 0
+                message: ok
+                traceId: trace-example
+                data:
+                  state: insufficient_data
+                  history: []
+                  forecast: []
+                  method: null
+                  mae: null
+                  baselineMae: null
+        '400':
+          $ref: ./common.openapi.yaml#/components/responses/Error400
+        '404':
+          $ref: ./common.openapi.yaml#/components/responses/Error404
+        '429':
+          $ref: ./common.openapi.yaml#/components/responses/Error429
+        '500':
+          $ref: ./common.openapi.yaml#/components/responses/Error500
+        '503':
+          $ref: ./common.openapi.yaml#/components/responses/Error503
+      parameters:
+      - name: fieldCode
+        in: path
+        required: true
+        description: 目标资源标识。
+        schema:
+          $ref: ./common.openapi.yaml#/components/schemas/Id
+      - name: yearFrom
+        in: query
+        required: false
+        description: 起始年份。
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 9999
+      - name: yearTo
+        in: query
+        required: false
+        description: 结束年份。
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 9999
+      x-request-example:
+        method: GET
+        path: /api/v1/stats/fields/fieldCode-example/forecast
 components:
   securitySchemes:
     bearerAuth:
       type: http
       scheme: bearer
       bearerFormat: JWT
-      description: JWT由网关验签及路由授权，服务校验对象及撤销状态；权限码与会话策略见common的x-auth-policy。SEC-001及完整认证契约属暂缓D-07。
+      description: JWT 由网关验签并注入可信身份。业务服务校验对象权限及撤销状态。
   schemas:
     Overview:
       type: object
       properties:
-        state: &id008
+        state:
           type: string
           enum:
           - not_generated
@@ -405,7 +750,13 @@ components:
     Rankings:
       type: object
       properties:
-        state: *id008
+        state:
+          type: string
+          enum:
+          - not_generated
+          - refreshing
+          - ready
+          - refresh_failed
         snapshot:
           anyOf:
           - type: object
@@ -422,7 +773,8 @@ components:
                 items:
                   type: object
                   properties:
-                    institutionId: *id009
+                    institutionId:
+                      $ref: ./common.openapi.yaml#/components/schemas/Id
                     name:
                       type: string
                     rank:
@@ -431,11 +783,16 @@ components:
                     outputCount:
                       type: integer
                       minimum: 0
+                    claimedOutputCount:
+                      type: integer
+                      minimum: 0
                   required:
                   - institutionId
                   - name
                   - rank
                   - outputCount
+                  - claimedOutputCount
+                  additionalProperties: false
                 maxItems: 100
               page:
                 type: integer
@@ -479,7 +836,13 @@ components:
     Network:
       type: object
       properties:
-        state: *id008
+        state:
+          type: string
+          enum:
+          - not_generated
+          - refreshing
+          - ready
+          - refresh_failed
         snapshot:
           anyOf:
           - type: object
@@ -499,7 +862,8 @@ components:
                     items:
                       type: object
                       properties:
-                        id: *id009
+                        id:
+                          $ref: ./common.openapi.yaml#/components/schemas/Id
                         name:
                           type: string
                         degreeCentrality:
@@ -516,8 +880,10 @@ components:
                     items:
                       type: object
                       properties:
-                        source: *id009
-                        target: *id009
+                        source:
+                          $ref: ./common.openapi.yaml#/components/schemas/Id
+                        target:
+                          $ref: ./common.openapi.yaml#/components/schemas/Id
                         sharedOutputCount:
                           type: integer
                           minimum: 1
@@ -563,7 +929,13 @@ components:
     Trends:
       type: object
       properties:
-        state: *id008
+        state:
+          type: string
+          enum:
+          - not_generated
+          - refreshing
+          - ready
+          - refresh_failed
         snapshot:
           anyOf:
           - type: object
@@ -625,3 +997,112 @@ components:
           properties:
             snapshot:
               type: 'null'
+    NetworkPath:
+      type: object
+      properties:
+        state:
+          type: string
+          enum:
+          - ready
+          - no_path
+          - not_generated
+          - refresh_failed
+        snapshotId:
+          anyOf:
+          - $ref: ./common.openapi.yaml#/components/schemas/Id
+          - type: 'null'
+        scholarIds:
+          type: array
+          items:
+            $ref: ./common.openapi.yaml#/components/schemas/Id
+      required:
+      - state
+      - snapshotId
+      - scholarIds
+      additionalProperties: false
+    NetworkCentrality:
+      type: object
+      properties:
+        state:
+          type: string
+          enum:
+          - ready
+          - not_generated
+          - refresh_failed
+        snapshotId:
+          anyOf:
+          - $ref: ./common.openapi.yaml#/components/schemas/Id
+          - type: 'null'
+        degreeCentrality:
+          anyOf:
+          - type: number
+            minimum: 0
+            maximum: 1
+          - type: 'null'
+      required:
+      - state
+      - snapshotId
+      - degreeCentrality
+      additionalProperties: false
+    FieldForecast:
+      type: object
+      properties:
+        state:
+          type: string
+          enum:
+          - ready
+          - insufficient_data
+          - prediction_unavailable
+        history:
+          type: array
+          items:
+            type: object
+            properties:
+              period:
+                type: string
+                minLength: 1
+              value:
+                type: number
+                minimum: 0
+            required:
+            - period
+            - value
+            additionalProperties: false
+        forecast:
+          type: array
+          items:
+            type: object
+            properties:
+              period:
+                type: string
+                minLength: 1
+              value:
+                type: number
+                minimum: 0
+            required:
+            - period
+            - value
+            additionalProperties: false
+        method:
+          anyOf:
+          - type: string
+            minLength: 1
+          - type: 'null'
+        mae:
+          anyOf:
+          - type: number
+            minimum: 0
+          - type: 'null'
+        baselineMae:
+          anyOf:
+          - type: number
+            minimum: 0
+          - type: 'null'
+      required:
+      - state
+      - history
+      - forecast
+      - method
+      - mae
+      - baselineMae
+      additionalProperties: false

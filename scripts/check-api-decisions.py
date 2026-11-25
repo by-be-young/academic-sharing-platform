@@ -72,7 +72,8 @@ def main() -> None:
     portal = schema("scholar", "/components/schemas/ScholarPortal")
     timestamp = "2026-11-14T02:00:00Z"
     partial = {"scholar": {"id": "scholar-1", "name": "示例学者",
-                           "institutionNames": [], "claimState": "unclaimed"},
+                           "institutionNames": [], "claimState": "unclaimed", "orcid": None},
+               "version": 1,
                "researchFields": ["0812"], "outputCounts": None,
                "panelStatus": {"researchFields": {"state": "ready", "dataAsOf": timestamp},
                                "outputCounts": {"state": "unavailable", "dataAsOf": None}}}
@@ -125,6 +126,53 @@ def main() -> None:
     case("admin 动作必须版本", action_schema, {"action": "stop", "reason": "示例"}, False)
     case("admin 动作有效版本", action_schema,
          {"action": "stop", "version": 1, "reason": "示例"}, True)
+
+    # T-01 新边界覆盖筛选数组、认证会话、采集状态和人工审核清单。
+    for service, route, names in [
+        ("search", "/api/v1/search/outputs", {"type", "field", "institutionId"}),
+        ("search", "/api/v1/search/scholars", {"field", "institutionId"}),
+    ]:
+        filtered = [p for p in docs[service]["paths"][route]["get"]["parameters"] if p["name"] in names]
+        assert {p["name"] for p in filtered} == names
+        for p in filtered:
+            assert p["schema"]["type"] == "array" and p["style"] == "form" and p["explode"] is True
+            assert "OR" in p["description"]
+            count += 1
+    auth_paths = docs["auth"]["paths"]
+    for route in ("refresh", "logout"):
+        assert auth_paths[f"/api/v1/auth/{route}"]["post"]["security"] == [{"refreshCookie": [], "csrfHeader": []}]
+        count += 1
+    review = schema("scholar", "/components/schemas/ClaimReview")
+    checked = {"decision": "approve", "version": 1, "reason": "依据齐备",
+               "checkClear": True, "checkValid": True, "checkConsistent": True}
+    case("scholar 审核清单齐全", review, checked, True)
+    case("scholar 缺审核清单", review, {k: v for k, v in checked.items() if k != "checkValid"}, False)
+    case("scholar 未通过清单不可批准", review, checked | {"checkValid": False}, False)
+    task = schema("admin", "/components/schemas/CollectionTask")
+    task_example = docs["admin"]["paths"]["/api/v1/admin/collection/tasks"]["post"]["responses"]["202"][
+        "content"]["application/json"]["example"]["data"]
+    case("admin 采集任务受理", task, task_example, True)
+    case("admin 部分成功属于结果", task,
+         task_example | {"status": "SUCCESS", "resultStatus": "partial_success"}, True)
+    case("admin 部分成功不可成为第七态", task, task_example | {"status": "PARTIAL_SUCCESS"}, False)
+    audit = schema("admin", "/components/schemas/AuditEvent")
+    audit_example = {"id": "audit-1", "traceId": "trace-1", "actorType": "account", "actorId": "account-1",
+                     "action": "review", "objectType": "claim", "objectId": "claim-1", "detail": "审核通过",
+                     "beforeValue": {"status": "pending_review"}, "afterValue": {"status": "approved"},
+                     "result": "success", "createdAt": timestamp}
+    case("admin 审计前后值", audit, audit_example, True)
+    case("admin 审计追踪号必填", audit, {k: v for k, v in audit_example.items() if k != "traceId"}, False)
+    detail = schema("output", "/components/schemas/OutputDetail")
+    output_examples = docs["output"]["paths"]["/api/v1/outputs/{id}"]["get"]["responses"]["200"][
+        "content"]["application/json"]["examples"]
+    assert set(output_examples) == {"paper", "patent", "project", "award"}
+    for kind, example in output_examples.items():
+        data = example["value"]["data"]
+        case(f"output {kind} 类型扩展", detail, data, True)
+        mismatch = data | {"typeDetails": data["typeDetails"] | {
+            "type": "patent" if kind == "paper" else "paper"
+        }}
+        case(f"output {kind} 拒绝类型错配", detail, mismatch, False)
     print(json.dumps({"result": "passed", "boundaryCases": count,
                       "scope": "local schema and required-header regressions; excludes runtime"},
                      ensure_ascii=False))

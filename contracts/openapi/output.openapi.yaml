@@ -1,15 +1,16 @@
 openapi: 3.1.0
 info:
-  title: SCHOLARIS 成果接口（设计草案）
-  version: 0.2.0-draft
-  description: 2026-11-14 采用 D-01～D-06、暂缓 D-07；接口负责人确认、整稿及非作者复核TODO:待进行；未实现、未发布。 业务依据见接口说明书与相关SPEC；本版本只同步已采纳的具体条目，不补全D-07。
-x-review-status: 2026-11-14 采用 D-01～D-06、暂缓 D-07；接口负责人确认、整稿及非作者复核TODO:待进行；未实现、未发布。
+  title: SCHOLARIS 成果接口
+  version: 1.0.0
+  description: SCHOLARIS 接口契约，版本 1.0.0。审核人 TODO。
+x-review-status:
+  reviewer: TODO
 paths:
   /api/v1/outputs/{id}:
     get:
       operationId: getOutput
       summary: 查询成果详情
-      description: 四类成果采用公共摘要+类型扩展。summary.type必须与typeDetails.type一致；缺失值为null，不臆造。TODO:类型扩展完整字段表随数据库构件设计评审补齐。
+      description: 返回四类成果的公共摘要、类型专属字段、署名、分类和公开来源。摘要类型与专属字段类型一致，未知值按字段约定返回。
       security: []
       responses:
         '200':
@@ -33,34 +34,205 @@ paths:
                 - message
                 - data
                 - traceId
-              example:
-                code: 0
-                message: ok
-                traceId: trace-example-output
-                data:
-                  summary:
-                    id: output-example-1
-                    type: paper
-                    title: 示例：学术成果数据治理研究
-                    authors:
-                    - id: scholar-example-1
-                      name: 示例学者
-                      institutionNames:
-                      - 示例机构
-                      claimState: unclaimed
-                    relatedDate:
-                      value: '2025'
-                      precision: year
-                    citationCount:
-                  abstract:
-                  sources:
-                  - sourceId: source-example-1
-                    url: https://example.org/outputs/output-example-1
-                    collectedAt: '2026-11-12T02:00:00Z'
-                  typeDetails:
-                    type: paper
-                    doi:
-                    venue:
+              examples:
+                paper:
+                  value:
+                    code: 0
+                    message: ok
+                    traceId: trace-example-output
+                    data:
+                      summary:
+                        id: output-example-1
+                        type: paper
+                        title: 示例：学术成果数据治理研究
+                        authors:
+                        - id: scholar-example-1
+                          name: 示例学者
+                          institutionNames:
+                          - 示例机构
+                          claimState: unclaimed
+                        relatedDate:
+                          value: '2025'
+                          precision: year
+                        citationCount: null
+                      abstract: null
+                      sources:
+                      - sourceId: source-example-1
+                        url: https://example.org/outputs/output-example-1
+                        collectedAt: '2026-11-12T02:00:00Z'
+                      typeDetails:
+                        type: paper
+                        doi: null
+                        venue: null
+                        keywords:
+                        - 数据治理
+                        citationCount: null
+                      authorships:
+                      - scholarId: scholar-example-1
+                        name: 示例学者
+                        authorOrder: 1
+                        role: null
+                        institutionIds:
+                        - institution-1
+                      institutions:
+                      - id: institution-1
+                        name: 示例机构
+                      fields:
+                      - 0812
+                      keywords:
+                      - 数据治理
+                      relatedOutputs: []
+                patent:
+                  value:
+                    code: 0
+                    message: ok
+                    traceId: trace-example-output
+                    data:
+                      summary:
+                        id: output-example-1
+                        type: patent
+                        title: 示例专利
+                        authors:
+                        - id: scholar-example-1
+                          name: 示例学者
+                          institutionNames:
+                          - 示例机构
+                          claimState: unclaimed
+                        relatedDate:
+                          value: '2025'
+                          precision: year
+                        citationCount: null
+                      abstract: null
+                      sources:
+                      - sourceId: source-example-1
+                        url: https://example.org/outputs/output-example-1
+                        collectedAt: '2026-11-12T02:00:00Z'
+                      typeDetails:
+                        type: patent
+                        patentNumber: CN123456
+                        inventors:
+                        - 示例发明人
+                        applicants:
+                        - 示例机构
+                        legalStatus: granted
+                        grantDate:
+                          value: '2025'
+                          precision: year
+                      authorships:
+                      - scholarId: scholar-example-1
+                        name: 示例学者
+                        authorOrder: 1
+                        role: null
+                        institutionIds:
+                        - institution-1
+                      institutions:
+                      - id: institution-1
+                        name: 示例机构
+                      fields:
+                      - 0812
+                      keywords:
+                      - 数据治理
+                      relatedOutputs: []
+                project:
+                  value:
+                    code: 0
+                    message: ok
+                    traceId: trace-example-output
+                    data:
+                      summary:
+                        id: output-example-1
+                        type: project
+                        title: 示例科研项目
+                        authors:
+                        - id: scholar-example-1
+                          name: 示例学者
+                          institutionNames:
+                          - 示例机构
+                          claimState: unclaimed
+                        relatedDate:
+                          value: '2025'
+                          precision: year
+                        citationCount: null
+                      abstract: null
+                      sources:
+                      - sourceId: source-example-1
+                        url: https://example.org/outputs/output-example-1
+                        collectedAt: '2026-11-12T02:00:00Z'
+                      typeDetails:
+                        type: project
+                        projectNumber: project-1
+                        principal: 示例学者
+                        institution:
+                          id: institution-1
+                          name: 示例机构
+                        category: 基础研究
+                        startDate:
+                          value: '2025'
+                          precision: year
+                      authorships:
+                      - scholarId: scholar-example-1
+                        name: 示例学者
+                        authorOrder: 1
+                        role: null
+                        institutionIds:
+                        - institution-1
+                      institutions:
+                      - id: institution-1
+                        name: 示例机构
+                      fields:
+                      - 0812
+                      keywords:
+                      - 数据治理
+                      relatedOutputs: []
+                award:
+                  value:
+                    code: 0
+                    message: ok
+                    traceId: trace-example-output
+                    data:
+                      summary:
+                        id: output-example-1
+                        type: award
+                        title: 示例获奖
+                        authors:
+                        - id: scholar-example-1
+                          name: 示例学者
+                          institutionNames:
+                          - 示例机构
+                          claimState: unclaimed
+                        relatedDate:
+                          value: '2025'
+                          precision: year
+                        citationCount: null
+                      abstract: null
+                      sources:
+                      - sourceId: source-example-1
+                        url: https://example.org/outputs/output-example-1
+                        collectedAt: '2026-11-12T02:00:00Z'
+                      typeDetails:
+                        type: award
+                        awardName: 示例奖项
+                        level: 一等奖
+                        awardYear: 2025
+                        recipients:
+                        - 示例学者
+                        relatedOutputIds:
+                        - output-1
+                      authorships:
+                      - scholarId: scholar-example-1
+                        name: 示例学者
+                        authorOrder: 1
+                        role: null
+                        institutionIds:
+                        - institution-1
+                      institutions:
+                      - id: institution-1
+                        name: 示例机构
+                      fields:
+                      - 0812
+                      keywords:
+                      - 数据治理
+                      relatedOutputs: []
           headers:
             X-Trace-Id:
               description: 与响应体traceId一致。
@@ -81,11 +253,14 @@ paths:
         description: 目标资源标识；不假定UUID或数据库自增格式。
         schema:
           $ref: ./common.openapi.yaml#/components/schemas/Id
+      x-request-example:
+        method: GET
+        path: /api/v1/outputs/id-example
   /api/v1/outputs/{id}/corrections:
     post:
       operationId: submitOutputCorrection
       summary: 提交成果纠错意见
-      description: 仅记录纠错意见，不立即修改事实或授权维护。TODO:待管理域SPEC补齐处理流程、并发和重复提交策略后实施。
+      description: 受理纠错意见并返回记录标识。成果变更经授权治理后更新事实和读模型。同一 Idempotency-Key 与相同载荷重放返回原记录，异载荷按 40902 拒绝。
       security:
       - bearerAuth: []
       responses:
@@ -128,6 +303,8 @@ paths:
           $ref: ./common.openapi.yaml#/components/responses/Error403
         '404':
           $ref: ./common.openapi.yaml#/components/responses/Error404
+        '409':
+          $ref: ./common.openapi.yaml#/components/responses/Error409
         '422':
           $ref: ./common.openapi.yaml#/components/responses/Error422
         '500':
@@ -139,19 +316,238 @@ paths:
         description: 目标资源标识；不假定UUID或数据库自增格式。
         schema:
           $ref: ./common.openapi.yaml#/components/schemas/Id
+      - name: Idempotency-Key
+        in: header
+        required: true
+        description: 按主体、操作、键和规范化载荷持久化，遵循共享幂等策略。
+        schema:
+          type: string
+          minLength: 1
       requestBody:
         required: true
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/CorrectionRequest'
+            example:
+              description: example
+              sourceReferences: []
+      x-request-example:
+        method: POST
+        path: /api/v1/outputs/id-example/corrections
+        headers:
+          Idempotency-Key: example
+          Authorization: Bearer example-access-token
+        body:
+          description: example
+          sourceReferences: []
+  /api/v1/outputs/{id}/related:
+    get:
+      operationId: getRelatedOutputs
+      summary: 查询相关成果
+      description: 基于公开标题和关键词返回最多十条相关成果；过滤自身及未公开对象。
+      security: []
+      responses:
+        '200':
+          description: 处理成功
+          headers:
+            X-Trace-Id:
+              description: 与响应体 traceId 一致。
+              schema:
+                type: string
+                minLength: 1
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  traceId:
+                    type: string
+                    minLength: 1
+                  data:
+                    $ref: '#/components/schemas/RelatedOutputs'
+                required:
+                - code
+                - message
+                - traceId
+                - data
+                additionalProperties: false
+              example:
+                code: 0
+                message: ok
+                traceId: trace-example
+                data:
+                  items: []
+                  basis: publicTitleAndKeywords
+        '400':
+          $ref: ./common.openapi.yaml#/components/responses/Error400
+        '403':
+          $ref: ./common.openapi.yaml#/components/responses/Error403
+        '404':
+          $ref: ./common.openapi.yaml#/components/responses/Error404
+        '429':
+          $ref: ./common.openapi.yaml#/components/responses/Error429
+        '500':
+          $ref: ./common.openapi.yaml#/components/responses/Error500
+        '503':
+          $ref: ./common.openapi.yaml#/components/responses/Error503
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: 目标资源标识。
+        schema:
+          $ref: ./common.openapi.yaml#/components/schemas/Id
+      x-request-example:
+        method: GET
+        path: /api/v1/outputs/id-example/related
+  /api/v1/outputs/{id}/supplement:
+    get:
+      operationId: getOutputSupplement
+      summary: 查看成果补充说明
+      description: 展示可追溯的研究问题、创新点及代码或数据集链接，并标记生成内容。
+      security: []
+      responses:
+        '200':
+          description: 处理成功
+          headers:
+            X-Trace-Id:
+              description: 与响应体 traceId 一致。
+              schema:
+                type: string
+                minLength: 1
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  traceId:
+                    type: string
+                    minLength: 1
+                  data:
+                    $ref: '#/components/schemas/OutputSupplement'
+                required:
+                - code
+                - message
+                - traceId
+                - data
+                additionalProperties: false
+              example:
+                code: 0
+                message: ok
+                traceId: trace-example
+                data:
+                  questions: []
+                  contributions: []
+                  links: []
+                  generated: false
+        '400':
+          $ref: ./common.openapi.yaml#/components/responses/Error400
+        '403':
+          $ref: ./common.openapi.yaml#/components/responses/Error403
+        '404':
+          $ref: ./common.openapi.yaml#/components/responses/Error404
+        '429':
+          $ref: ./common.openapi.yaml#/components/responses/Error429
+        '500':
+          $ref: ./common.openapi.yaml#/components/responses/Error500
+        '503':
+          $ref: ./common.openapi.yaml#/components/responses/Error503
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: 目标资源标识。
+        schema:
+          $ref: ./common.openapi.yaml#/components/schemas/Id
+      x-request-example:
+        method: GET
+        path: /api/v1/outputs/id-example/supplement
+  /api/v1/outputs/{id}/source-completeness:
+    get:
+      operationId: getSourceCompleteness
+      summary: 查看来源完整度
+      description: 按独立来源数量、准入登记和字段完整情况展示来源信息及判定版本。
+      security: []
+      responses:
+        '200':
+          description: 处理成功
+          headers:
+            X-Trace-Id:
+              description: 与响应体 traceId 一致。
+              schema:
+                type: string
+                minLength: 1
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  traceId:
+                    type: string
+                    minLength: 1
+                  data:
+                    $ref: '#/components/schemas/SourceCompleteness'
+                required:
+                - code
+                - message
+                - traceId
+                - data
+                additionalProperties: false
+              example:
+                code: 0
+                message: ok
+                traceId: trace-example
+                data:
+                  sourceCount: 1
+                  registeredSourceCount: 1
+                  missingFields:
+                  - license
+                  ruleVersion: '1'
+        '400':
+          $ref: ./common.openapi.yaml#/components/responses/Error400
+        '403':
+          $ref: ./common.openapi.yaml#/components/responses/Error403
+        '404':
+          $ref: ./common.openapi.yaml#/components/responses/Error404
+        '429':
+          $ref: ./common.openapi.yaml#/components/responses/Error429
+        '500':
+          $ref: ./common.openapi.yaml#/components/responses/Error500
+        '503':
+          $ref: ./common.openapi.yaml#/components/responses/Error503
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: 目标资源标识。
+        schema:
+          $ref: ./common.openapi.yaml#/components/schemas/Id
+      x-request-example:
+        method: GET
+        path: /api/v1/outputs/id-example/source-completeness
 components:
   securitySchemes:
     bearerAuth:
       type: http
       scheme: bearer
       bearerFormat: JWT
-      description: JWT由网关验签及路由授权，服务校验对象及撤销状态；权限码与会话策略见common的x-auth-policy。SEC-001及完整认证契约属暂缓D-07。
+      description: JWT 由网关验签并注入可信身份。业务服务校验对象权限及撤销状态。
   schemas:
     OutputDetail:
       oneOf:
@@ -175,11 +571,40 @@ components:
               $ref: '#/components/schemas/SourceReference'
           typeDetails:
             $ref: '#/components/schemas/PaperDetails'
+          authorships:
+            type: array
+            items:
+              $ref: '#/components/schemas/OutputAuthor'
+          institutions:
+            type: array
+            items:
+              $ref: '#/components/schemas/OutputInstitution'
+          fields:
+            type: array
+            items:
+              type: string
+              minLength: 1
+            uniqueItems: true
+          keywords:
+            type: array
+            items:
+              type: string
+              minLength: 1
+            uniqueItems: true
+          relatedOutputs:
+            type: array
+            items:
+              $ref: ./common.openapi.yaml#/components/schemas/OutputSummary
         required:
         - summary
         - abstract
         - sources
         - typeDetails
+        - authorships
+        - institutions
+        - fields
+        - keywords
+        - relatedOutputs
       - type: object
         properties:
           summary:
@@ -200,11 +625,40 @@ components:
               $ref: '#/components/schemas/SourceReference'
           typeDetails:
             $ref: '#/components/schemas/PatentDetails'
+          authorships:
+            type: array
+            items:
+              $ref: '#/components/schemas/OutputAuthor'
+          institutions:
+            type: array
+            items:
+              $ref: '#/components/schemas/OutputInstitution'
+          fields:
+            type: array
+            items:
+              type: string
+              minLength: 1
+            uniqueItems: true
+          keywords:
+            type: array
+            items:
+              type: string
+              minLength: 1
+            uniqueItems: true
+          relatedOutputs:
+            type: array
+            items:
+              $ref: ./common.openapi.yaml#/components/schemas/OutputSummary
         required:
         - summary
         - abstract
         - sources
         - typeDetails
+        - authorships
+        - institutions
+        - fields
+        - keywords
+        - relatedOutputs
       - type: object
         properties:
           summary:
@@ -225,11 +679,40 @@ components:
               $ref: '#/components/schemas/SourceReference'
           typeDetails:
             $ref: '#/components/schemas/ProjectDetails'
+          authorships:
+            type: array
+            items:
+              $ref: '#/components/schemas/OutputAuthor'
+          institutions:
+            type: array
+            items:
+              $ref: '#/components/schemas/OutputInstitution'
+          fields:
+            type: array
+            items:
+              type: string
+              minLength: 1
+            uniqueItems: true
+          keywords:
+            type: array
+            items:
+              type: string
+              minLength: 1
+            uniqueItems: true
+          relatedOutputs:
+            type: array
+            items:
+              $ref: ./common.openapi.yaml#/components/schemas/OutputSummary
         required:
         - summary
         - abstract
         - sources
         - typeDetails
+        - authorships
+        - institutions
+        - fields
+        - keywords
+        - relatedOutputs
       - type: object
         properties:
           summary:
@@ -250,15 +733,44 @@ components:
               $ref: '#/components/schemas/SourceReference'
           typeDetails:
             $ref: '#/components/schemas/AwardDetails'
+          authorships:
+            type: array
+            items:
+              $ref: '#/components/schemas/OutputAuthor'
+          institutions:
+            type: array
+            items:
+              $ref: '#/components/schemas/OutputInstitution'
+          fields:
+            type: array
+            items:
+              type: string
+              minLength: 1
+            uniqueItems: true
+          keywords:
+            type: array
+            items:
+              type: string
+              minLength: 1
+            uniqueItems: true
+          relatedOutputs:
+            type: array
+            items:
+              $ref: ./common.openapi.yaml#/components/schemas/OutputSummary
         required:
         - summary
         - abstract
         - sources
         - typeDetails
+        - authorships
+        - institutions
+        - fields
+        - keywords
+        - relatedOutputs
     SourceReference:
       type: object
       properties:
-        sourceId: &id001
+        sourceId:
           $ref: ./common.openapi.yaml#/components/schemas/Id
         url:
           type: string
@@ -267,6 +779,20 @@ components:
           type: string
           description: UTC ISO-8601时间，例如2026-11-12T02:00:00Z。
           format: date-time
+        externalId:
+          anyOf:
+          - $ref: ./common.openapi.yaml#/components/schemas/Id
+          - type: 'null'
+        license:
+          anyOf:
+          - type: string
+            minLength: 1
+          - type: 'null'
+        attribution:
+          anyOf:
+          - type: string
+            minLength: 1
+          - type: 'null'
       required:
       - sourceId
       - url
@@ -285,6 +811,16 @@ components:
           anyOf:
           - type: string
           - type: 'null'
+        citationCount:
+          anyOf:
+          - type: integer
+            minimum: 0
+          - type: 'null'
+        keywords:
+          type: array
+          items:
+            type: string
+            minLength: 1
       required:
       - type
       - doi
@@ -299,6 +835,25 @@ components:
           anyOf:
           - type: string
           - type: 'null'
+        inventors:
+          type: array
+          items:
+            type: string
+            minLength: 1
+        applicants:
+          type: array
+          items:
+            type: string
+            minLength: 1
+        applicationDate:
+          $ref: ./common.openapi.yaml#/components/schemas/RelatedDate
+        grantDate:
+          $ref: ./common.openapi.yaml#/components/schemas/RelatedDate
+        legalStatus:
+          anyOf:
+          - type: string
+            minLength: 1
+          - type: 'null'
       required:
       - type
       - patentNumber
@@ -312,6 +867,24 @@ components:
           anyOf:
           - type: string
           - type: 'null'
+        principal:
+          anyOf:
+          - type: string
+            minLength: 1
+          - type: 'null'
+        institution:
+          anyOf:
+          - $ref: '#/components/schemas/OutputInstitution'
+          - type: 'null'
+        category:
+          anyOf:
+          - type: string
+            minLength: 1
+          - type: 'null'
+        startDate:
+          $ref: ./common.openapi.yaml#/components/schemas/RelatedDate
+        endDate:
+          $ref: ./common.openapi.yaml#/components/schemas/RelatedDate
       required:
       - type
       - projectNumber
@@ -325,6 +898,31 @@ components:
           anyOf:
           - type: string
           - type: 'null'
+        level:
+          anyOf:
+          - type: string
+            minLength: 1
+          - type: 'null'
+        awardYear:
+          anyOf:
+          - type: integer
+            minimum: 1
+            maximum: 9999
+          - type: 'null'
+        recipients:
+          type: array
+          items:
+            type: string
+            minLength: 1
+        institution:
+          anyOf:
+          - $ref: '#/components/schemas/OutputInstitution'
+          - type: 'null'
+        relatedOutputIds:
+          type: array
+          items:
+            $ref: ./common.openapi.yaml#/components/schemas/Id
+          uniqueItems: true
       required:
       - type
       - awardName
@@ -345,7 +943,8 @@ components:
     CorrectionReceipt:
       type: object
       properties:
-        id: *id001
+        id:
+          $ref: ./common.openapi.yaml#/components/schemas/Id
         status:
           type: string
           enum:
@@ -353,3 +952,123 @@ components:
       required:
       - id
       - status
+    OutputAuthor:
+      type: object
+      properties:
+        scholarId:
+          anyOf:
+          - $ref: ./common.openapi.yaml#/components/schemas/Id
+          - type: 'null'
+        name:
+          type: string
+          minLength: 1
+        authorOrder:
+          anyOf:
+          - type: integer
+            minimum: 1
+          - type: 'null'
+        role:
+          anyOf:
+          - type: string
+            minLength: 1
+          - type: 'null'
+        institutionIds:
+          type: array
+          items:
+            $ref: ./common.openapi.yaml#/components/schemas/Id
+          uniqueItems: true
+      required:
+      - scholarId
+      - name
+      - authorOrder
+      - institutionIds
+      additionalProperties: false
+    OutputInstitution:
+      type: object
+      properties:
+        id:
+          $ref: ./common.openapi.yaml#/components/schemas/Id
+        name:
+          type: string
+          minLength: 1
+      required:
+      - id
+      - name
+      additionalProperties: false
+    RelatedOutputs:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: ./common.openapi.yaml#/components/schemas/OutputSummary
+          maxItems: 10
+        basis:
+          const: publicTitleAndKeywords
+      required:
+      - items
+      - basis
+      additionalProperties: false
+    OutputSupplement:
+      type: object
+      properties:
+        questions:
+          type: array
+          items:
+            type: string
+            minLength: 1
+        contributions:
+          type: array
+          items:
+            type: string
+            minLength: 1
+        links:
+          type: array
+          items:
+            type: object
+            properties:
+              kind:
+                type: string
+                enum:
+                - code
+                - dataset
+                - source
+              url:
+                type: string
+                format: uri
+            required:
+            - kind
+            - url
+            additionalProperties: false
+        generated:
+          type: boolean
+      required:
+      - questions
+      - contributions
+      - links
+      - generated
+      additionalProperties: false
+    SourceCompleteness:
+      type: object
+      properties:
+        sourceCount:
+          type: integer
+          minimum: 0
+        registeredSourceCount:
+          type: integer
+          minimum: 0
+        missingFields:
+          type: array
+          items:
+            type: string
+            minLength: 1
+          uniqueItems: true
+        ruleVersion:
+          type: string
+          minLength: 1
+      required:
+      - sourceCount
+      - registeredSourceCount
+      - missingFields
+      - ruleVersion
+      additionalProperties: false

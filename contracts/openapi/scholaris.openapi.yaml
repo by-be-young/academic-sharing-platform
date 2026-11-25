@@ -1,9 +1,8 @@
 openapi: 3.1.0
 info:
-  title: 格物志 SCHOLARIS 业务接口（A 组主稿合并包）
-  version: 0.2.0
-  description: 由 contracts/openapi 下 6 份业务 YAML 与 common.openapi.yaml 内联合并，供 Swagger 导入。B 组草案差异见 docs/05-构件设计/contracts/README.md。
-tags: []
+  title: SCHOLARIS 接口契约
+  version: 1.0.0
+  description: 审核人 TODO。
 paths:
   /ping:
     get:
@@ -17,6 +16,12 @@ paths:
               schema:
                 type: string
                 const: pong
+              example: pong
+      security: []
+      description: 检查后端 HTTP 连通性。
+      x-request-example:
+        method: GET
+        path: /ping
   /api/v1/ping:
     get:
       operationId: pingViaApi
@@ -29,11 +34,320 @@ paths:
               schema:
                 type: string
                 const: pong
+              example: pong
+      security: []
+      description: 使用 API 前缀检查连通性。
+      x-request-example:
+        method: GET
+        path: /api/v1/ping
+  /api/v1/auth/login:
+    post:
+      operationId: login
+      summary: 登录
+      description: 校验由管理员初始化的账号，返回访问令牌并设置刷新 Cookie。
+      security: []
+      responses:
+        '200':
+          description: 处理成功
+          headers:
+            X-Trace-Id:
+              description: 与响应体 traceId 一致。
+              schema:
+                type: string
+                minLength: 1
+            Set-Cookie:
+              description: 刷新 Cookie 使用 HttpOnly、Secure 和同站策略；退出时令 Cookie 立即过期。
+              schema:
+                type: string
+            Cache-Control:
+              description: 会话响应禁止缓存。
+              schema:
+                const: no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  traceId:
+                    type: string
+                    minLength: 1
+                  data:
+                    $ref: '#/components/schemas/AuthSession'
+                required:
+                - code
+                - message
+                - traceId
+                - data
+                additionalProperties: false
+              example:
+                code: 0
+                message: ok
+                traceId: trace-example
+                data:
+                  accessToken: example-access-token
+                  expiresIn: 900
+                  csrfToken: example-csrf-value
+                  identity:
+                    accountId: account-1
+                    username: scholar-example
+                    permissions: []
+                    scholarId: scholar-1
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+            example:
+              username: scholar-example
+              password: example-only
+      x-request-example:
+        method: POST
+        path: /api/v1/auth/login
+        body:
+          username: scholar-example
+          password: example-only
+  /api/v1/auth/refresh:
+    post:
+      operationId: refreshToken
+      summary: 刷新会话
+      description: 校验可信 Origin、CSRF 值及刷新会话，轮换刷新 Cookie；检测到旧令牌重用时撤销会话。
+      security:
+      - refreshCookie: []
+        csrfHeader: []
+      responses:
+        '200':
+          description: 处理成功
+          headers:
+            X-Trace-Id:
+              description: 与响应体 traceId 一致。
+              schema:
+                type: string
+                minLength: 1
+            Set-Cookie:
+              description: 刷新 Cookie 使用 HttpOnly、Secure 和同站策略；退出时令 Cookie 立即过期。
+              schema:
+                type: string
+            Cache-Control:
+              description: 会话响应禁止缓存。
+              schema:
+                const: no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  traceId:
+                    type: string
+                    minLength: 1
+                  data:
+                    $ref: '#/components/schemas/AuthSession'
+                required:
+                - code
+                - message
+                - traceId
+                - data
+                additionalProperties: false
+              example:
+                code: 0
+                message: ok
+                traceId: trace-example
+                data:
+                  accessToken: example-access-token
+                  expiresIn: 900
+                  csrfToken: example-csrf-value
+                  identity:
+                    accountId: account-1
+                    username: scholar-example
+                    permissions: []
+                    scholarId: scholar-1
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-request-example:
+        method: POST
+        path: /api/v1/auth/refresh
+        headers:
+          Origin: https://example.org
+          X-CSRF-Token: example-csrf-value
+          Cookie: refresh_token=example-only
+  /api/v1/auth/logout:
+    post:
+      operationId: logout
+      summary: 退出登录
+      description: 校验可信 Origin 与 CSRF 值，撤销服务端会话与相关访问权限并清除 Cookie。
+      security:
+      - refreshCookie: []
+        csrfHeader: []
+      responses:
+        '200':
+          description: 处理成功
+          headers:
+            X-Trace-Id:
+              description: 与响应体 traceId 一致。
+              schema:
+                type: string
+                minLength: 1
+            Set-Cookie:
+              description: 刷新 Cookie 使用 HttpOnly、Secure 和同站策略；退出时令 Cookie 立即过期。
+              schema:
+                type: string
+            Cache-Control:
+              description: 会话响应禁止缓存。
+              schema:
+                const: no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  traceId:
+                    type: string
+                    minLength: 1
+                  data:
+                    type: object
+                    properties:
+                      revoked:
+                        const: true
+                    required:
+                    - revoked
+                    additionalProperties: false
+                required:
+                - code
+                - message
+                - traceId
+                - data
+                additionalProperties: false
+              example:
+                code: 0
+                message: ok
+                traceId: trace-example
+                data:
+                  revoked: true
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-request-example:
+        method: POST
+        path: /api/v1/auth/logout
+        headers:
+          Origin: https://example.org
+          X-CSRF-Token: example-csrf-value
+          Cookie: refresh_token=example-only
+  /api/v1/auth/me:
+    get:
+      operationId: getCurrentUser
+      summary: 查询当前身份
+      description: 查询可用会话的账号、逻辑权限和当前绑定学者。
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: 处理成功
+          headers:
+            X-Trace-Id:
+              description: 与响应体 traceId 一致。
+              schema:
+                type: string
+                minLength: 1
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  traceId:
+                    type: string
+                    minLength: 1
+                  data:
+                    $ref: '#/components/schemas/CurrentUser'
+                required:
+                - code
+                - message
+                - traceId
+                - data
+                additionalProperties: false
+              example:
+                code: 0
+                message: ok
+                traceId: trace-example
+                data:
+                  accountId: account-1
+                  username: scholar-example
+                  permissions: []
+                  scholarId: scholar-1
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      x-request-example:
+        method: GET
+        path: /api/v1/auth/me
+        headers:
+          Authorization: Bearer example-access-token
   /api/v1/search/outputs:
     get:
       operationId: searchOutputs
       summary: 成果检索与分面
       description: 空查询40001；size超100截断，非法sort回退relevance并记录；三种模式relevance/citations/recency，不兼容旧字段加方向写法。分面基于全部过滤结果，不按认领默认过滤/降权。ES失败50301。深分页PIT+search_after及窗口/时限见common的x-pagination-policy。
+        同一过滤字段按 OR 匹配，跨字段按 AND 组合。
       security: []
       responses:
         '200':
@@ -134,21 +448,39 @@ paths:
       - name: type
         in: query
         required: false
-        description: 成果类型。
+        description: 同一字段内多个值按 OR 匹配，不同字段之间按 AND 组合。
         schema:
-          $ref: '#/components/schemas/OutputType'
+          type: array
+          items:
+            $ref: '#/components/schemas/OutputType'
+          minItems: 1
+          uniqueItems: true
+        style: form
+        explode: true
       - name: field
         in: query
         required: false
-        description: 学术领域代码。
+        description: 同一字段内多个值按 OR 匹配，不同字段之间按 AND 组合。
         schema:
-          type: string
+          type: array
+          items:
+            type: string
+          minItems: 1
+          uniqueItems: true
+        style: form
+        explode: true
       - name: institutionId
         in: query
         required: false
-        description: 成果署名机构。
+        description: 同一字段内多个值按 OR 匹配，不同字段之间按 AND 组合。
         schema:
-          $ref: '#/components/schemas/Id'
+          type: array
+          items:
+            $ref: '#/components/schemas/Id'
+          minItems: 1
+          uniqueItems: true
+        style: form
+        explode: true
       - name: yearFrom
         in: query
         required: false
@@ -191,11 +523,41 @@ paths:
         schema:
           type: string
           minLength: 1
+      - name: facets
+        in: query
+        required: false
+        description: 要求返回的分面，以筛选后结果为基准。
+        schema:
+          type: array
+          items:
+            type: string
+            enum:
+            - type
+            - field
+            - institutionId
+            - year
+          minItems: 1
+          uniqueItems: true
+        style: form
+        explode: true
+      x-request-example:
+        method: GET
+        path: /api/v1/search/outputs
+        query:
+          q: 学术成果
+          type:
+          - paper
+          - patent
+          yearFrom: 2020
+          yearTo: 2026
+          facets:
+          - type
+          - year
   /api/v1/search/scholars:
     get:
       operationId: searchScholars
       summary: 学者检索
-      description: 仅返回允许公开的档案，不按认领状态默认过滤；普通列表默认20、上限100超限截断。本操作当前只有页码入口，不提供游标。
+      description: 仅返回允许公开的档案，不按认领状态默认过滤；普通列表默认20、上限100超限截断。本操作当前只有页码入口，不提供游标。 同一过滤字段按 OR 匹配，跨字段按 AND 组合。
       security: []
       responses:
         '200':
@@ -255,11 +617,65 @@ paths:
           type: integer
           minimum: 1
           default: 20
+      - name: institutionId
+        in: query
+        required: false
+        description: 同一字段内多个值按 OR 匹配，不同字段之间按 AND 组合。
+        schema:
+          type: array
+          items:
+            $ref: '#/components/schemas/Id'
+          minItems: 1
+          uniqueItems: true
+        style: form
+        explode: true
+      - name: field
+        in: query
+        required: false
+        description: 同一字段内多个值按 OR 匹配，不同字段之间按 AND 组合。
+        schema:
+          type: array
+          items:
+            type: string
+            minLength: 1
+          minItems: 1
+          uniqueItems: true
+        style: form
+        explode: true
+      - name: sort
+        in: query
+        required: false
+        description: 排序方式。
+        schema:
+          type: string
+          enum:
+          - relevance
+          - name
+      - name: facets
+        in: query
+        required: false
+        description: 要求返回的分面，以筛选后结果为基准。
+        schema:
+          type: array
+          items:
+            type: string
+            enum:
+            - field
+            - institutionId
+          minItems: 1
+          uniqueItems: true
+        style: form
+        explode: true
+      x-request-example:
+        method: GET
+        path: /api/v1/search/scholars
+        query:
+          q: 学术成果
   /api/v1/search/suggest:
     get:
       operationId: suggestSearch
       summary: 搜索联想
-      description: ''
+      description: 按标题或学者姓名的前缀/拼音联想，最多返回 limit 条公开建议，不返回未公开对象。
       security: []
       responses:
         '200':
@@ -313,6 +729,11 @@ paths:
           type: integer
           minimum: 1
           default: 10
+      x-request-example:
+        method: GET
+        path: /api/v1/search/suggest
+        query:
+          prefix: example
   /api/v1/scholars/{id}:
     get:
       operationId: getScholarPortal
@@ -341,6 +762,33 @@ paths:
                 - message
                 - data
                 - traceId
+              example:
+                code: 0
+                message: ok
+                traceId: trace-example
+                data:
+                  scholar:
+                    id: scholar-1
+                    name: 示例学者
+                    institutionNames:
+                    - 示例机构
+                    claimState: claimed
+                    orcid: null
+                  researchFields:
+                  - 0812
+                  outputCounts:
+                    paper: 1
+                    patent: 0
+                    project: 0
+                    award: 0
+                  version: 1
+                  panelStatus:
+                    researchFields:
+                      state: ready
+                      dataAsOf: '2026-11-24T08:00:00Z'
+                    outputCounts:
+                      state: ready
+                      dataAsOf: '2026-11-24T08:00:00Z'
           headers:
             X-Trace-Id:
               description: 与响应体traceId一致。
@@ -361,6 +809,102 @@ paths:
         description: 目标资源标识；不假定UUID或数据库自增格式。
         schema:
           $ref: '#/components/schemas/Id'
+      x-request-example:
+        method: GET
+        path: /api/v1/scholars/id-example
+    patch:
+      operationId: updateScholarPortal
+      summary: 更新门户资料
+      description: 检查门户管理资格和对象版本，持久化变更及审计。
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: 处理成功
+          headers:
+            X-Trace-Id:
+              description: 与响应体 traceId 一致。
+              schema:
+                type: string
+                minLength: 1
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  traceId:
+                    type: string
+                    minLength: 1
+                  data:
+                    $ref: '#/components/schemas/ChangeReceipt'
+                required:
+                - code
+                - message
+                - traceId
+                - data
+                additionalProperties: false
+              example:
+                code: 0
+                message: ok
+                traceId: trace-example
+                data:
+                  id: scholar-1
+                  version: 2
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: 目标资源标识。
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: Idempotency-Key
+        in: header
+        required: true
+        description: 按主体、操作、键和规范化载荷持久化，遵循共享幂等策略。
+        schema:
+          type: string
+          minLength: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PortalUpdate'
+            example:
+              version: 1
+              name: 示例学者
+      x-request-example:
+        method: PATCH
+        path: /api/v1/scholars/id-example
+        headers:
+          Idempotency-Key: example
+          Authorization: Bearer example-access-token
+        body:
+          version: 1
+          name: 示例学者
   /api/v1/scholars/{id}/outputs:
     get:
       operationId: listScholarOutputs
@@ -433,11 +977,125 @@ paths:
           type: integer
           minimum: 1
           default: 20
+      x-request-example:
+        method: GET
+        path: /api/v1/scholars/id-example/outputs
+    post:
+      operationId: createOutput
+      summary: 新增成果
+      description: 检查门户管理资格和对象版本，持久化变更及审计。 成果类型与扩展字段须匹配。
+      security:
+      - bearerAuth: []
+      responses:
+        '201':
+          description: 处理成功
+          headers:
+            X-Trace-Id:
+              description: 与响应体 traceId 一致。
+              schema:
+                type: string
+                minLength: 1
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  traceId:
+                    type: string
+                    minLength: 1
+                  data:
+                    $ref: '#/components/schemas/ChangeReceipt'
+                required:
+                - code
+                - message
+                - traceId
+                - data
+                additionalProperties: false
+              example:
+                code: 0
+                message: ok
+                traceId: trace-example
+                data:
+                  id: output-1
+                  version: 2
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: 目标资源标识。
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: Idempotency-Key
+        in: header
+        required: true
+        description: 按主体、操作、键和规范化载荷持久化，遵循共享幂等策略。
+        schema:
+          type: string
+          minLength: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ScholarOutputCreate'
+            example:
+              type: paper
+              title: 示例论文
+              relatedDate:
+                value: '2025'
+                precision: year
+              typeDetails:
+                type: paper
+                doi: null
+                venue: null
+              sourceReferences:
+              - https://example.org/papers/1
+      x-request-example:
+        method: POST
+        path: /api/v1/scholars/id-example/outputs
+        headers:
+          Idempotency-Key: example
+          Authorization: Bearer example-access-token
+        body:
+          type: paper
+          title: 示例论文
+          relatedDate:
+            value: '2025'
+            precision: year
+          typeDetails:
+            type: paper
+            doi: null
+            venue: null
+          sourceReferences:
+          - https://example.org/papers/1
   /api/v1/scholars/{id}/coauthors:
     get:
       operationId: listScholarCoauthors
       summary: 查询学者合作者
-      description: 仅从发布统计契约或自有读模型取得，不跨表读取。当前数组结构缺固定快照/分页封装，TODO:待D-07后续完整契约补齐，不据此生成正式客户端。
+      description: 从已发布的统计快照或自有读模型分页读取公开合作者，按合作成果数降序再按标识升序；翻页固定快照，响应继续使用合作者数组。
       security: []
       responses:
         '200':
@@ -463,11 +1121,38 @@ paths:
                 - message
                 - data
                 - traceId
+              example:
+                code: 0
+                message: ok
+                data: []
+                traceId: trace-coauthors
           headers:
             X-Trace-Id:
               description: 与响应体traceId一致。
               schema:
                 type: string
+            X-Snapshot-Id:
+              description: 用于固定后续页查询。
+              schema:
+                $ref: '#/components/schemas/Id'
+            X-Page:
+              description: 生效页码。
+              schema:
+                type: integer
+                minimum: 1
+            X-Page-Size:
+              description: 生效页大小。
+              schema:
+                type: integer
+                minimum: 1
+                maximum: 100
+            X-Total-Count:
+              description: 快照内可见合作者数。
+              schema:
+                type: integer
+                minimum: 0
+        '400':
+          $ref: '#/components/responses/Error400'
         '403':
           $ref: '#/components/responses/Error403'
         '404':
@@ -483,6 +1168,32 @@ paths:
         description: 目标资源标识；不假定UUID或数据库自增格式。
         schema:
           $ref: '#/components/schemas/Id'
+      - in: query
+        name: snapshotId
+        description: 首响应给出统计快照，后续页需携带同一标识。
+        schema:
+          $ref: '#/components/schemas/Id'
+      - in: query
+        name: page
+        description: 页码从 1 开始。
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - in: query
+        name: size
+        description: 分页上限 100，超限截断，响应返回生效值。
+        schema:
+          type: integer
+          minimum: 1
+          default: 20
+      x-request-example:
+        method: GET
+        path: /api/v1/scholars/id-example/coauthors
+        query:
+          page: 2
+          size: 20
+          snapshotId: snapshot-1
   /api/v1/claims:
     post:
       operationId: submitClaim
@@ -491,6 +1202,32 @@ paths:
       security:
       - bearerAuth: []
       responses:
+        '200':
+          description: 业务重复合并到已有申请；返回原申请标识
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Claim'
+                  traceId:
+                    type: string
+                required:
+                - code
+                - message
+                - data
+                - traceId
+          headers:
+            X-Trace-Id:
+              description: 与响应体traceId一致。
+              schema:
+                type: string
         '201':
           description: 处理成功
           content:
@@ -554,32 +1291,6 @@ paths:
           $ref: '#/components/responses/Error500'
         '503':
           $ref: '#/components/responses/Error503'
-        '200':
-          description: 业务重复合并到已有申请；返回原申请标识
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  code:
-                    type: integer
-                    const: 0
-                  message:
-                    type: string
-                  data:
-                    $ref: '#/components/schemas/Claim'
-                  traceId:
-                    type: string
-                required:
-                - code
-                - message
-                - data
-                - traceId
-          headers:
-            X-Trace-Id:
-              description: 与响应体traceId一致。
-              schema:
-                type: string
       parameters:
       - name: Idempotency-Key
         in: header
@@ -599,6 +1310,17 @@ paths:
               evidenceIds:
               - evidence-example-1
               previousApplicationId: null
+      x-request-example:
+        method: POST
+        path: /api/v1/claims
+        headers:
+          Idempotency-Key: example
+          Authorization: Bearer example-access-token
+        body:
+          scholarId: scholar-example-1
+          evidenceIds:
+          - evidence-example-1
+          previousApplicationId: null
   /api/v1/claims/mine:
     get:
       operationId: listMyClaims
@@ -656,6 +1378,11 @@ paths:
           type: integer
           minimum: 1
           default: 20
+      x-request-example:
+        method: GET
+        path: /api/v1/claims/mine
+        headers:
+          Authorization: Bearer example-access-token
   /api/v1/claims/{id}:
     get:
       operationId: getMyClaim
@@ -705,6 +1432,11 @@ paths:
         description: 目标资源标识；不假定UUID或数据库自增格式。
         schema:
           $ref: '#/components/schemas/Id'
+      x-request-example:
+        method: GET
+        path: /api/v1/claims/id-example
+        headers:
+          Authorization: Bearer example-access-token
   /api/v1/admin/claims:
     get:
       operationId: listClaimsForReview
@@ -765,6 +1497,11 @@ paths:
           minimum: 1
           default: 20
       x-required-permission: claim:review
+      x-request-example:
+        method: GET
+        path: /api/v1/admin/claims
+        headers:
+          Authorization: Bearer example-access-token
   /api/v1/admin/claims/{id}/review:
     post:
       operationId: reviewClaim
@@ -830,18 +1567,30 @@ paths:
               $ref: '#/components/schemas/ClaimReview'
             example:
               decision: approve
-              checks:
-                clear: true
-                valid: true
-                consistent: true
               reason: 示例：三项人工材料核对完成
               version: 1
+              checkClear: true
+              checkValid: true
+              checkConsistent: true
       x-required-permission: claim:review
+      x-request-example:
+        method: POST
+        path: /api/v1/admin/claims/id-example/review
+        headers:
+          Authorization: Bearer example-access-token
+        body:
+          decision: approve
+          reason: 示例：三项人工材料核对完成
+          version: 1
+          checkClear: true
+          checkValid: true
+          checkConsistent: true
   /api/v1/claim-evidence:
     post:
       operationId: uploadClaimEvidence
       summary: 上传认领证明材料
-      description: 服务中转私有上传，仅返回材料引用，不产生申请/授权或公开OBS地址。校验实际PDF/JPG/PNG和字节：单件<=5000000，绑定申请时关联总量<=20000000，超限41301、实际格式不支持41501。网关另留multipart封装开销。未绑定仅上传者可读，24小时清理；绑定规则见ClaimRequest。
+      description: 服务中转私有上传，仅返回材料引用，不产生申请/授权或公开OBS地址。校验实际PDF/JPG/PNG和字节：单件<=5000000，绑定申请时关联总量<=20000000，超限41301、实际格式不支持41501。网关另留multipart封装开销。未绑定仅上传者可读，24小时清理；绑定规则见ClaimRequest。相同
+        Idempotency-Key 与相同文件重放返回原引用，异内容按 40902 拒绝。
       security:
       - bearerAuth: []
       responses:
@@ -880,6 +1629,8 @@ paths:
           $ref: '#/components/responses/Error400'
         '401':
           $ref: '#/components/responses/Error401'
+        '409':
+          $ref: '#/components/responses/Error409'
         '413':
           $ref: '#/components/responses/Error413'
         '415':
@@ -890,6 +1641,14 @@ paths:
           $ref: '#/components/responses/Error500'
         '503':
           $ref: '#/components/responses/Error503'
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        description: 按主体、操作、键和规范化载荷持久化，遵循共享幂等策略。
+        schema:
+          type: string
+          minLength: 1
       requestBody:
         required: true
         content:
@@ -902,6 +1661,14 @@ paths:
                   format: binary
               required:
               - file
+      x-request-example:
+        method: POST
+        path: /api/v1/claim-evidence
+        headers:
+          Idempotency-Key: example
+          Authorization: Bearer example-access-token
+        multipart:
+          file: evidence-example.pdf
   /api/v1/admin/claims/{id}:
     get:
       operationId: getClaimForReview
@@ -952,6 +1719,11 @@ paths:
         schema:
           $ref: '#/components/schemas/Id'
       x-required-permission: claim:review
+      x-request-example:
+        method: GET
+        path: /api/v1/admin/claims/id-example
+        headers:
+          Authorization: Bearer example-access-token
   /api/v1/claim-evidence/{id}:
     get:
       operationId: readClaimEvidence
@@ -1002,11 +1774,978 @@ paths:
           $ref: '#/components/responses/Error500'
         '503':
           $ref: '#/components/responses/Error503'
+      x-request-example:
+        method: GET
+        path: /api/v1/claim-evidence/id-example
+        headers:
+          Authorization: Bearer example-access-token
+  /api/v1/scholars/{id}/visibility:
+    put:
+      operationId: setPortalVisibility
+      summary: 设置门户可见性
+      description: 按门户展示信息、认领材料两类维护范围。材料始终只对申请人和授权审核人可见，变更后同步清除对应缓存。
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: 处理成功
+          headers:
+            X-Trace-Id:
+              description: 与响应体 traceId 一致。
+              schema:
+                type: string
+                minLength: 1
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  traceId:
+                    type: string
+                    minLength: 1
+                  data:
+                    $ref: '#/components/schemas/ChangeReceipt'
+                required:
+                - code
+                - message
+                - traceId
+                - data
+                additionalProperties: false
+              example:
+                code: 0
+                message: ok
+                traceId: trace-example
+                data:
+                  id: scholar-1
+                  version: 2
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: 目标资源标识。
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: Idempotency-Key
+        in: header
+        required: true
+        description: 按主体、操作、键和规范化载荷持久化，遵循共享幂等策略。
+        schema:
+          type: string
+          minLength: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PortalVisibility'
+            example:
+              version: 1
+              portalInformation: public
+              claimEvidence: authorized_only
+      x-request-example:
+        method: PUT
+        path: /api/v1/scholars/id-example/visibility
+        headers:
+          Idempotency-Key: example
+          Authorization: Bearer example-access-token
+        body:
+          version: 1
+          portalInformation: public
+          claimEvidence: authorized_only
+  /api/v1/scholars/{id}/completeness:
+    get:
+      operationId: getPortalCompleteness
+      summary: 查看门户完善度
+      description: 向有维护权限的已认领学者列出缺失字段、未关联成果和缺少的来源追溯项。
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: 处理成功
+          headers:
+            X-Trace-Id:
+              description: 与响应体 traceId 一致。
+              schema:
+                type: string
+                minLength: 1
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  traceId:
+                    type: string
+                    minLength: 1
+                  data:
+                    $ref: '#/components/schemas/PortalCompleteness'
+                required:
+                - code
+                - message
+                - traceId
+                - data
+                additionalProperties: false
+              example:
+                code: 0
+                message: ok
+                traceId: trace-example
+                data:
+                  missingItems:
+                  - kind: missingField
+                    field: orcid
+                    targetId: scholar-1
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: 目标资源标识。
+        schema:
+          $ref: '#/components/schemas/Id'
+      x-request-example:
+        method: GET
+        path: /api/v1/scholars/id-example/completeness
+        headers:
+          Authorization: Bearer example-access-token
+  /api/v1/scholars/{id}/timeline:
+    get:
+      operationId: getScholarTimeline
+      summary: 查询成果时间线
+      description: 按来源日期精度和稳定顺序展示四类成果；未知时间单列，支持成果类型筛选。
+      security: []
+      responses:
+        '200':
+          description: 处理成功
+          headers:
+            X-Trace-Id:
+              description: 与响应体 traceId 一致。
+              schema:
+                type: string
+                minLength: 1
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  traceId:
+                    type: string
+                    minLength: 1
+                  data:
+                    $ref: '#/components/schemas/TimelinePage'
+                required:
+                - code
+                - message
+                - traceId
+                - data
+                additionalProperties: false
+              example:
+                code: 0
+                message: ok
+                traceId: trace-example
+                data:
+                  items: []
+                  total: 0
+                  page: 1
+                  size: 20
+        '400':
+          $ref: '#/components/responses/Error400'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: 目标资源标识。
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: type
+        in: query
+        required: false
+        description: 成果类型。
+        schema:
+          $ref: '#/components/schemas/OutputType'
+      - name: page
+        in: query
+        required: false
+        description: 从第 1 页开始。
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: size
+        in: query
+        required: false
+        description: 单页默认 20，超过 100 时按 100 返回。
+        schema:
+          type: integer
+          minimum: 1
+          default: 20
+      x-request-example:
+        method: GET
+        path: /api/v1/scholars/id-example/timeline
+  /api/v1/scholars/{id}/outputs/{outputId}:
+    patch:
+      operationId: updateOutput
+      summary: 修改成果
+      description: 检查门户管理资格和对象版本，持久化变更及审计。 成果类型与扩展字段须匹配。
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: 处理成功
+          headers:
+            X-Trace-Id:
+              description: 与响应体 traceId 一致。
+              schema:
+                type: string
+                minLength: 1
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  traceId:
+                    type: string
+                    minLength: 1
+                  data:
+                    $ref: '#/components/schemas/ChangeReceipt'
+                required:
+                - code
+                - message
+                - traceId
+                - data
+                additionalProperties: false
+              example:
+                code: 0
+                message: ok
+                traceId: trace-example
+                data:
+                  id: output-1
+                  version: 2
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: 目标资源标识。
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: outputId
+        in: path
+        required: true
+        description: 目标资源标识。
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: Idempotency-Key
+        in: header
+        required: true
+        description: 按主体、操作、键和规范化载荷持久化，遵循共享幂等策略。
+        schema:
+          type: string
+          minLength: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ScholarOutputUpdate'
+            example:
+              version: 1
+              title: 修订后的标题
+      x-request-example:
+        method: PATCH
+        path: /api/v1/scholars/id-example/outputs/outputId-example
+        headers:
+          Idempotency-Key: example
+          Authorization: Bearer example-access-token
+        body:
+          version: 1
+          title: 修订后的标题
+    delete:
+      operationId: unlinkScholarOutput
+      summary: 解除门户成果关联
+      description: 检查门户管理资格和对象版本，持久化变更及审计。 解除关联仅移除指定门户关系，保留成果事实、其他维护权限和历史。
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: 处理成功
+          headers:
+            X-Trace-Id:
+              description: 与响应体 traceId 一致。
+              schema:
+                type: string
+                minLength: 1
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  traceId:
+                    type: string
+                    minLength: 1
+                  data:
+                    $ref: '#/components/schemas/ChangeReceipt'
+                required:
+                - code
+                - message
+                - traceId
+                - data
+                additionalProperties: false
+              example:
+                code: 0
+                message: ok
+                traceId: trace-example
+                data:
+                  id: output-1
+                  version: 2
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: 目标资源标识。
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: outputId
+        in: path
+        required: true
+        description: 目标资源标识。
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: version
+        in: query
+        required: true
+        description: 成果版本。
+        schema:
+          type: integer
+          minimum: 1
+      - name: Idempotency-Key
+        in: header
+        required: true
+        description: 按主体、操作、键和规范化载荷持久化，遵循共享幂等策略。
+        schema:
+          type: string
+          minLength: 1
+      x-request-example:
+        method: DELETE
+        path: /api/v1/scholars/id-example/outputs/outputId-example
+        query:
+          version: 1
+        headers:
+          Idempotency-Key: example
+          Authorization: Bearer example-access-token
+  /api/v1/claims/{id}/evidence:
+    post:
+      operationId: supplementClaimEvidence
+      summary: 补充认领材料
+      description: 申请人添加本人上传的未绑定材料，申请关联总量最多 20000000 字节；达到条件后进入验证。
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: 处理成功
+          headers:
+            X-Trace-Id:
+              description: 与响应体 traceId 一致。
+              schema:
+                type: string
+                minLength: 1
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  traceId:
+                    type: string
+                    minLength: 1
+                  data:
+                    $ref: '#/components/schemas/Claim'
+                required:
+                - code
+                - message
+                - traceId
+                - data
+                additionalProperties: false
+              example:
+                code: 0
+                message: ok
+                traceId: trace-example
+                data:
+                  id: claim-1
+                  scholarId: scholar-1
+                  status: verifying
+                  submittedAt: '2026-11-24T08:00:00Z'
+                  version: 2
+                  queueState: normal
+                  missingConditions: []
+                  reviewReason: null
+                  reviewedAt: null
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '413':
+          $ref: '#/components/responses/Error413'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: 目标资源标识。
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: Idempotency-Key
+        in: header
+        required: true
+        description: 按主体、操作、键和规范化载荷持久化，遵循共享幂等策略。
+        schema:
+          type: string
+          minLength: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClaimEvidenceSupplement'
+            example:
+              version: 1
+              evidenceIds:
+              - evidence-1
+      x-request-example:
+        method: POST
+        path: /api/v1/claims/id-example/evidence
+        headers:
+          Idempotency-Key: example
+          Authorization: Bearer example-access-token
+        body:
+          version: 1
+          evidenceIds:
+          - evidence-1
+  /api/v1/claims/{id}/appeals:
+    post:
+      operationId: requestClaimAppeal
+      summary: 提交认领申诉
+      description: 申请人对已驳回申请提交一次申诉，保留原申请、材料和审核历史。
+      security:
+      - bearerAuth: []
+      responses:
+        '201':
+          description: 处理成功
+          headers:
+            X-Trace-Id:
+              description: 与响应体 traceId 一致。
+              schema:
+                type: string
+                minLength: 1
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  traceId:
+                    type: string
+                    minLength: 1
+                  data:
+                    $ref: '#/components/schemas/ClaimAppeal'
+                required:
+                - code
+                - message
+                - traceId
+                - data
+                additionalProperties: false
+              example:
+                code: 0
+                message: ok
+                traceId: trace-example
+                data:
+                  id: appeal-1
+                  claimId: claim-1
+                  status: pending_review
+                  reason: 补充机构证明
+                  evidenceIds:
+                  - evidence-1
+                  version: 1
+                  submittedAt: '2026-11-24T08:00:00Z'
+                  reviewReason: null
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '413':
+          $ref: '#/components/responses/Error413'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: 目标资源标识。
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: Idempotency-Key
+        in: header
+        required: true
+        description: 按主体、操作、键和规范化载荷持久化，遵循共享幂等策略。
+        schema:
+          type: string
+          minLength: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClaimAppealRequest'
+            example:
+              version: 2
+              reason: 补充机构证明
+              evidenceIds:
+              - evidence-1
+      x-request-example:
+        method: POST
+        path: /api/v1/claims/id-example/appeals
+        headers:
+          Idempotency-Key: example
+          Authorization: Bearer example-access-token
+        body:
+          version: 2
+          reason: 补充机构证明
+          evidenceIds:
+          - evidence-1
+  /api/v1/claim-appeals/mine:
+    get:
+      operationId: listMyClaimAppeals
+      summary: 查询本人申诉
+      description: 分页返回当前申请人提交的申诉和审核结果。
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: 处理成功
+          headers:
+            X-Trace-Id:
+              description: 与响应体 traceId 一致。
+              schema:
+                type: string
+                minLength: 1
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  traceId:
+                    type: string
+                    minLength: 1
+                  data:
+                    $ref: '#/components/schemas/ClaimAppealPage'
+                required:
+                - code
+                - message
+                - traceId
+                - data
+                additionalProperties: false
+              example:
+                code: 0
+                message: ok
+                traceId: trace-example
+                data:
+                  items:
+                  - id: appeal-1
+                    claimId: claim-1
+                    status: pending_review
+                    reason: 补充机构证明
+                    evidenceIds:
+                    - evidence-1
+                    version: 1
+                    submittedAt: '2026-11-24T08:00:00Z'
+                    reviewReason: null
+                  total: 1
+                  page: 1
+                  size: 20
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      parameters:
+      - name: page
+        in: query
+        required: false
+        description: 从第 1 页开始。
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: size
+        in: query
+        required: false
+        description: 单页默认 20，超过 100 时按 100 返回。
+        schema:
+          type: integer
+          minimum: 1
+          default: 20
+      x-request-example:
+        method: GET
+        path: /api/v1/claim-appeals/mine
+        headers:
+          Authorization: Bearer example-access-token
+  /api/v1/admin/claim-appeals:
+    get:
+      operationId: listClaimAppealsForReview
+      summary: 查询认领申诉队列
+      description: 授权审核人按状态查询；材料读取遵守脱敏、对象授权与审计。
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: 处理成功
+          headers:
+            X-Trace-Id:
+              description: 与响应体 traceId 一致。
+              schema:
+                type: string
+                minLength: 1
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  traceId:
+                    type: string
+                    minLength: 1
+                  data:
+                    $ref: '#/components/schemas/ClaimAppealPage'
+                required:
+                - code
+                - message
+                - traceId
+                - data
+                additionalProperties: false
+              example:
+                code: 0
+                message: ok
+                traceId: trace-example
+                data:
+                  items:
+                  - id: appeal-1
+                    claimId: claim-1
+                    status: pending_review
+                    reason: 补充机构证明
+                    evidenceIds:
+                    - evidence-1
+                    version: 1
+                    submittedAt: '2026-11-24T08:00:00Z'
+                    reviewReason: null
+                  total: 1
+                  page: 1
+                  size: 20
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      parameters:
+      - name: status
+        in: query
+        required: false
+        description: 申诉状态。
+        schema:
+          type: string
+          enum:
+          - pending_review
+          - approved
+          - rejected
+      - name: page
+        in: query
+        required: false
+        description: 从第 1 页开始。
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: size
+        in: query
+        required: false
+        description: 单页默认 20，超过 100 时按 100 返回。
+        schema:
+          type: integer
+          minimum: 1
+          default: 20
+      x-required-permission: claim:review
+      x-request-example:
+        method: GET
+        path: /api/v1/admin/claim-appeals
+        headers:
+          Authorization: Bearer example-access-token
+  /api/v1/admin/claim-appeals/{id}/review:
+    post:
+      operationId: reviewClaimAppeal
+      summary: 审核认领申诉
+      description: 审核人回避自审，校验对象版本，记录审核清单和理由；通过时按认领资格规则原子处理授权。
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: 处理成功
+          headers:
+            X-Trace-Id:
+              description: 与响应体 traceId 一致。
+              schema:
+                type: string
+                minLength: 1
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  traceId:
+                    type: string
+                    minLength: 1
+                  data:
+                    $ref: '#/components/schemas/ClaimAppeal'
+                required:
+                - code
+                - message
+                - traceId
+                - data
+                additionalProperties: false
+              example:
+                code: 0
+                message: ok
+                traceId: trace-example
+                data:
+                  id: appeal-1
+                  claimId: claim-1
+                  status: approved
+                  reason: 补充机构证明
+                  evidenceIds:
+                  - evidence-1
+                  version: 2
+                  submittedAt: '2026-11-24T08:00:00Z'
+                  reviewReason: 材料核验通过
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: 目标资源标识。
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: Idempotency-Key
+        in: header
+        required: true
+        description: 按主体、操作、键和规范化载荷持久化，遵循共享幂等策略。
+        schema:
+          type: string
+          minLength: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClaimReview'
+            example:
+              decision: approve
+              checkClear: true
+              checkValid: true
+              checkConsistent: true
+              reason: 材料核验通过
+              version: 1
+      x-required-permission: claim:review
+      x-request-example:
+        method: POST
+        path: /api/v1/admin/claim-appeals/id-example/review
+        headers:
+          Idempotency-Key: example
+          Authorization: Bearer example-access-token
+        body:
+          decision: approve
+          checkClear: true
+          checkValid: true
+          checkConsistent: true
+          reason: 材料核验通过
+          version: 1
   /api/v1/outputs/{id}:
     get:
       operationId: getOutput
       summary: 查询成果详情
-      description: 四类成果采用公共摘要+类型扩展。summary.type必须与typeDetails.type一致；缺失值为null，不臆造。TODO:类型扩展完整字段表随数据库构件设计评审补齐。
+      description: 返回四类成果的公共摘要、类型专属字段、署名、分类和公开来源。摘要类型与专属字段类型一致，未知值按字段约定返回。
       security: []
       responses:
         '200':
@@ -1030,34 +2769,205 @@ paths:
                 - message
                 - data
                 - traceId
-              example:
-                code: 0
-                message: ok
-                traceId: trace-example-output
-                data:
-                  summary:
-                    id: output-example-1
-                    type: paper
-                    title: 示例：学术成果数据治理研究
-                    authors:
-                    - id: scholar-example-1
-                      name: 示例学者
-                      institutionNames:
-                      - 示例机构
-                      claimState: unclaimed
-                    relatedDate:
-                      value: '2025'
-                      precision: year
-                    citationCount: null
-                  abstract: null
-                  sources:
-                  - sourceId: source-example-1
-                    url: https://example.org/outputs/output-example-1
-                    collectedAt: '2026-11-12T02:00:00Z'
-                  typeDetails:
-                    type: paper
-                    doi: null
-                    venue: null
+              examples:
+                paper:
+                  value:
+                    code: 0
+                    message: ok
+                    traceId: trace-example-output
+                    data:
+                      summary:
+                        id: output-example-1
+                        type: paper
+                        title: 示例：学术成果数据治理研究
+                        authors:
+                        - id: scholar-example-1
+                          name: 示例学者
+                          institutionNames:
+                          - 示例机构
+                          claimState: unclaimed
+                        relatedDate:
+                          value: '2025'
+                          precision: year
+                        citationCount: null
+                      abstract: null
+                      sources:
+                      - sourceId: source-example-1
+                        url: https://example.org/outputs/output-example-1
+                        collectedAt: '2026-11-12T02:00:00Z'
+                      typeDetails:
+                        type: paper
+                        doi: null
+                        venue: null
+                        keywords:
+                        - 数据治理
+                        citationCount: null
+                      authorships:
+                      - scholarId: scholar-example-1
+                        name: 示例学者
+                        authorOrder: 1
+                        role: null
+                        institutionIds:
+                        - institution-1
+                      institutions:
+                      - id: institution-1
+                        name: 示例机构
+                      fields:
+                      - 0812
+                      keywords:
+                      - 数据治理
+                      relatedOutputs: []
+                patent:
+                  value:
+                    code: 0
+                    message: ok
+                    traceId: trace-example-output
+                    data:
+                      summary:
+                        id: output-example-1
+                        type: patent
+                        title: 示例专利
+                        authors:
+                        - id: scholar-example-1
+                          name: 示例学者
+                          institutionNames:
+                          - 示例机构
+                          claimState: unclaimed
+                        relatedDate:
+                          value: '2025'
+                          precision: year
+                        citationCount: null
+                      abstract: null
+                      sources:
+                      - sourceId: source-example-1
+                        url: https://example.org/outputs/output-example-1
+                        collectedAt: '2026-11-12T02:00:00Z'
+                      typeDetails:
+                        type: patent
+                        patentNumber: CN123456
+                        inventors:
+                        - 示例发明人
+                        applicants:
+                        - 示例机构
+                        legalStatus: granted
+                        grantDate:
+                          value: '2025'
+                          precision: year
+                      authorships:
+                      - scholarId: scholar-example-1
+                        name: 示例学者
+                        authorOrder: 1
+                        role: null
+                        institutionIds:
+                        - institution-1
+                      institutions:
+                      - id: institution-1
+                        name: 示例机构
+                      fields:
+                      - 0812
+                      keywords:
+                      - 数据治理
+                      relatedOutputs: []
+                project:
+                  value:
+                    code: 0
+                    message: ok
+                    traceId: trace-example-output
+                    data:
+                      summary:
+                        id: output-example-1
+                        type: project
+                        title: 示例科研项目
+                        authors:
+                        - id: scholar-example-1
+                          name: 示例学者
+                          institutionNames:
+                          - 示例机构
+                          claimState: unclaimed
+                        relatedDate:
+                          value: '2025'
+                          precision: year
+                        citationCount: null
+                      abstract: null
+                      sources:
+                      - sourceId: source-example-1
+                        url: https://example.org/outputs/output-example-1
+                        collectedAt: '2026-11-12T02:00:00Z'
+                      typeDetails:
+                        type: project
+                        projectNumber: project-1
+                        principal: 示例学者
+                        institution:
+                          id: institution-1
+                          name: 示例机构
+                        category: 基础研究
+                        startDate:
+                          value: '2025'
+                          precision: year
+                      authorships:
+                      - scholarId: scholar-example-1
+                        name: 示例学者
+                        authorOrder: 1
+                        role: null
+                        institutionIds:
+                        - institution-1
+                      institutions:
+                      - id: institution-1
+                        name: 示例机构
+                      fields:
+                      - 0812
+                      keywords:
+                      - 数据治理
+                      relatedOutputs: []
+                award:
+                  value:
+                    code: 0
+                    message: ok
+                    traceId: trace-example-output
+                    data:
+                      summary:
+                        id: output-example-1
+                        type: award
+                        title: 示例获奖
+                        authors:
+                        - id: scholar-example-1
+                          name: 示例学者
+                          institutionNames:
+                          - 示例机构
+                          claimState: unclaimed
+                        relatedDate:
+                          value: '2025'
+                          precision: year
+                        citationCount: null
+                      abstract: null
+                      sources:
+                      - sourceId: source-example-1
+                        url: https://example.org/outputs/output-example-1
+                        collectedAt: '2026-11-12T02:00:00Z'
+                      typeDetails:
+                        type: award
+                        awardName: 示例奖项
+                        level: 一等奖
+                        awardYear: 2025
+                        recipients:
+                        - 示例学者
+                        relatedOutputIds:
+                        - output-1
+                      authorships:
+                      - scholarId: scholar-example-1
+                        name: 示例学者
+                        authorOrder: 1
+                        role: null
+                        institutionIds:
+                        - institution-1
+                      institutions:
+                      - id: institution-1
+                        name: 示例机构
+                      fields:
+                      - 0812
+                      keywords:
+                      - 数据治理
+                      relatedOutputs: []
           headers:
             X-Trace-Id:
               description: 与响应体traceId一致。
@@ -1078,11 +2988,14 @@ paths:
         description: 目标资源标识；不假定UUID或数据库自增格式。
         schema:
           $ref: '#/components/schemas/Id'
+      x-request-example:
+        method: GET
+        path: /api/v1/outputs/id-example
   /api/v1/outputs/{id}/corrections:
     post:
       operationId: submitOutputCorrection
       summary: 提交成果纠错意见
-      description: 仅记录纠错意见，不立即修改事实或授权维护。TODO:待管理域SPEC补齐处理流程、并发和重复提交策略后实施。
+      description: 受理纠错意见并返回记录标识。成果变更经授权治理后更新事实和读模型。同一 Idempotency-Key 与相同载荷重放返回原记录，异载荷按 40902 拒绝。
       security:
       - bearerAuth: []
       responses:
@@ -1125,6 +3038,8 @@ paths:
           $ref: '#/components/responses/Error403'
         '404':
           $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
         '422':
           $ref: '#/components/responses/Error422'
         '500':
@@ -1136,12 +3051,231 @@ paths:
         description: 目标资源标识；不假定UUID或数据库自增格式。
         schema:
           $ref: '#/components/schemas/Id'
+      - name: Idempotency-Key
+        in: header
+        required: true
+        description: 按主体、操作、键和规范化载荷持久化，遵循共享幂等策略。
+        schema:
+          type: string
+          minLength: 1
       requestBody:
         required: true
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/CorrectionRequest'
+            example:
+              description: example
+              sourceReferences: []
+      x-request-example:
+        method: POST
+        path: /api/v1/outputs/id-example/corrections
+        headers:
+          Idempotency-Key: example
+          Authorization: Bearer example-access-token
+        body:
+          description: example
+          sourceReferences: []
+  /api/v1/outputs/{id}/related:
+    get:
+      operationId: getRelatedOutputs
+      summary: 查询相关成果
+      description: 基于公开标题和关键词返回最多十条相关成果；过滤自身及未公开对象。
+      security: []
+      responses:
+        '200':
+          description: 处理成功
+          headers:
+            X-Trace-Id:
+              description: 与响应体 traceId 一致。
+              schema:
+                type: string
+                minLength: 1
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  traceId:
+                    type: string
+                    minLength: 1
+                  data:
+                    $ref: '#/components/schemas/RelatedOutputs'
+                required:
+                - code
+                - message
+                - traceId
+                - data
+                additionalProperties: false
+              example:
+                code: 0
+                message: ok
+                traceId: trace-example
+                data:
+                  items: []
+                  basis: publicTitleAndKeywords
+        '400':
+          $ref: '#/components/responses/Error400'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: 目标资源标识。
+        schema:
+          $ref: '#/components/schemas/Id'
+      x-request-example:
+        method: GET
+        path: /api/v1/outputs/id-example/related
+  /api/v1/outputs/{id}/supplement:
+    get:
+      operationId: getOutputSupplement
+      summary: 查看成果补充说明
+      description: 展示可追溯的研究问题、创新点及代码或数据集链接，并标记生成内容。
+      security: []
+      responses:
+        '200':
+          description: 处理成功
+          headers:
+            X-Trace-Id:
+              description: 与响应体 traceId 一致。
+              schema:
+                type: string
+                minLength: 1
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  traceId:
+                    type: string
+                    minLength: 1
+                  data:
+                    $ref: '#/components/schemas/OutputSupplement'
+                required:
+                - code
+                - message
+                - traceId
+                - data
+                additionalProperties: false
+              example:
+                code: 0
+                message: ok
+                traceId: trace-example
+                data:
+                  questions: []
+                  contributions: []
+                  links: []
+                  generated: false
+        '400':
+          $ref: '#/components/responses/Error400'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: 目标资源标识。
+        schema:
+          $ref: '#/components/schemas/Id'
+      x-request-example:
+        method: GET
+        path: /api/v1/outputs/id-example/supplement
+  /api/v1/outputs/{id}/source-completeness:
+    get:
+      operationId: getSourceCompleteness
+      summary: 查看来源完整度
+      description: 按独立来源数量、准入登记和字段完整情况展示来源信息及判定版本。
+      security: []
+      responses:
+        '200':
+          description: 处理成功
+          headers:
+            X-Trace-Id:
+              description: 与响应体 traceId 一致。
+              schema:
+                type: string
+                minLength: 1
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  traceId:
+                    type: string
+                    minLength: 1
+                  data:
+                    $ref: '#/components/schemas/SourceCompleteness'
+                required:
+                - code
+                - message
+                - traceId
+                - data
+                additionalProperties: false
+              example:
+                code: 0
+                message: ok
+                traceId: trace-example
+                data:
+                  sourceCount: 1
+                  registeredSourceCount: 1
+                  missingFields:
+                  - license
+                  ruleVersion: '1'
+        '400':
+          $ref: '#/components/responses/Error400'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: 目标资源标识。
+        schema:
+          $ref: '#/components/schemas/Id'
+      x-request-example:
+        method: GET
+        path: /api/v1/outputs/id-example/source-completeness
   /api/v1/admin/collection/tasks:
     post:
       operationId: createCollectionTask
@@ -1247,6 +3381,17 @@ paths:
               windowStart: null
               windowEnd: null
       x-required-permission: collection:manage
+      x-request-example:
+        method: POST
+        path: /api/v1/admin/collection/tasks
+        headers:
+          Idempotency-Key: example
+          Authorization: Bearer example-access-token
+        body:
+          sourceId: source-example-1
+          mode: full
+          windowStart: null
+          windowEnd: null
     get:
       operationId: listCollectionTasks
       summary: 分页查询采集任务
@@ -1319,6 +3464,11 @@ paths:
           minimum: 1
           default: 20
       x-required-permission: collection:manage
+      x-request-example:
+        method: GET
+        path: /api/v1/admin/collection/tasks
+        headers:
+          Authorization: Bearer example-access-token
   /api/v1/admin/collection/tasks/{id}:
     get:
       operationId: getCollectionTask
@@ -1376,6 +3526,11 @@ paths:
         schema:
           $ref: '#/components/schemas/Id'
       x-required-permission: collection:manage
+      x-request-example:
+        method: GET
+        path: /api/v1/admin/collection/tasks/id-example
+        headers:
+          Authorization: Bearer example-access-token
   /api/v1/admin/collection/tasks/{id}/actions:
     post:
       operationId: actOnCollectionTask
@@ -1461,11 +3616,878 @@ paths:
               version: 1
               reason: 示例：人工停止
       x-required-permission: collection:manage
+      x-request-example:
+        method: POST
+        path: /api/v1/admin/collection/tasks/id-example/actions
+        headers:
+          Idempotency-Key: example
+          Authorization: Bearer example-access-token
+        body:
+          action: stop
+          version: 1
+          reason: 示例：人工停止
+  /api/v1/admin/governance:
+    get:
+      operationId: listGovernanceItems
+      summary: 查询治理队列
+      description: 按对象权限分页查询。
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: 处理成功
+          headers:
+            X-Trace-Id:
+              description: 与响应体 traceId 一致。
+              schema:
+                type: string
+                minLength: 1
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  traceId:
+                    type: string
+                    minLength: 1
+                  data:
+                    type: object
+                    properties:
+                      items:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/GovernanceItem'
+                      total:
+                        type: integer
+                        minimum: 0
+                      page:
+                        type: integer
+                        minimum: 1
+                      size:
+                        type: integer
+                        minimum: 1
+                        maximum: 100
+                    required:
+                    - items
+                    - total
+                    - page
+                    - size
+                    additionalProperties: false
+                required:
+                - code
+                - message
+                - traceId
+                - data
+                additionalProperties: false
+              example:
+                code: 0
+                message: ok
+                traceId: trace-example
+                data:
+                  items: []
+                  total: 0
+                  page: 1
+                  size: 20
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      parameters:
+      - name: status
+        in: query
+        required: false
+        description: 治理状态。
+        schema:
+          type: string
+          enum:
+          - pending
+          - applied
+          - rejected
+      - name: page
+        in: query
+        required: false
+        description: 从第 1 页开始。
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: size
+        in: query
+        required: false
+        description: 单页默认 20，超过 100 时按 100 返回。
+        schema:
+          type: integer
+          minimum: 1
+          default: 20
+      x-required-permission: data:govern
+      x-request-example:
+        method: GET
+        path: /api/v1/admin/governance
+        headers:
+          Authorization: Bearer example-access-token
+  /api/v1/admin/audit:
+    get:
+      operationId: listAuditEvents
+      summary: 查询审计事件
+      description: 按对象权限分页查询。 审计记录保留 180 天，对敏感字段脱敏。
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: 处理成功
+          headers:
+            X-Trace-Id:
+              description: 与响应体 traceId 一致。
+              schema:
+                type: string
+                minLength: 1
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  traceId:
+                    type: string
+                    minLength: 1
+                  data:
+                    type: object
+                    properties:
+                      items:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/AuditEvent'
+                      total:
+                        type: integer
+                        minimum: 0
+                      page:
+                        type: integer
+                        minimum: 1
+                      size:
+                        type: integer
+                        minimum: 1
+                        maximum: 100
+                    required:
+                    - items
+                    - total
+                    - page
+                    - size
+                    additionalProperties: false
+                required:
+                - code
+                - message
+                - traceId
+                - data
+                additionalProperties: false
+              example:
+                code: 0
+                message: ok
+                traceId: trace-example
+                data:
+                  items: []
+                  total: 0
+                  page: 1
+                  size: 20
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      parameters:
+      - name: traceId
+        in: query
+        required: false
+        description: 按追踪号精确查询。
+        schema:
+          type: string
+          minLength: 1
+      - name: actorId
+        in: query
+        required: false
+        description: 操作主体。
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: objectType
+        in: query
+        required: false
+        description: 对象类型。
+        schema:
+          type: string
+          minLength: 1
+      - name: objectId
+        in: query
+        required: false
+        description: 对象标识。
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: result
+        in: query
+        required: false
+        description: 处理结果。
+        schema:
+          type: string
+          minLength: 1
+      - name: from
+        in: query
+        required: false
+        description: 起始 UTC 时间。
+        schema:
+          type: string
+          format: date-time
+      - name: to
+        in: query
+        required: false
+        description: 结束 UTC 时间。
+        schema:
+          type: string
+          format: date-time
+      - name: page
+        in: query
+        required: false
+        description: 从第 1 页开始。
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: size
+        in: query
+        required: false
+        description: 单页默认 20，超过 100 时按 100 返回。
+        schema:
+          type: integer
+          minimum: 1
+          default: 20
+      x-required-permission: data:govern
+      x-request-example:
+        method: GET
+        path: /api/v1/admin/audit
+        headers:
+          Authorization: Bearer example-access-token
+  /api/v1/admin/collection/sources:
+    get:
+      operationId: listSourceRegistrations
+      summary: 查询数据源登记
+      description: 按对象权限分页查询。 通过版本化登记读取准入状态与配置。
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: 处理成功
+          headers:
+            X-Trace-Id:
+              description: 与响应体 traceId 一致。
+              schema:
+                type: string
+                minLength: 1
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  traceId:
+                    type: string
+                    minLength: 1
+                  data:
+                    type: object
+                    properties:
+                      items:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/SourceRegistration'
+                      total:
+                        type: integer
+                        minimum: 0
+                      page:
+                        type: integer
+                        minimum: 1
+                      size:
+                        type: integer
+                        minimum: 1
+                        maximum: 100
+                    required:
+                    - items
+                    - total
+                    - page
+                    - size
+                    additionalProperties: false
+                required:
+                - code
+                - message
+                - traceId
+                - data
+                additionalProperties: false
+              example:
+                code: 0
+                message: ok
+                traceId: trace-example
+                data:
+                  items:
+                  - id: source-1
+                    name: 示例公开源
+                    robotsAllowed: true
+                    license: 公开许可
+                    rateLimit: 1
+                    configVersion: cfg-1
+                    status: active
+                    permissionStatus: approved
+                  total: 1
+                  page: 1
+                  size: 20
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      parameters:
+      - name: page
+        in: query
+        required: false
+        description: 从第 1 页开始。
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: size
+        in: query
+        required: false
+        description: 单页默认 20，超过 100 时按 100 返回。
+        schema:
+          type: integer
+          minimum: 1
+          default: 20
+      x-required-permission: collection:manage
+      x-request-example:
+        method: GET
+        path: /api/v1/admin/collection/sources
+        headers:
+          Authorization: Bearer example-access-token
+  /api/v1/admin/collection/sources/{id}/validate:
+    post:
+      operationId: validateSourceRegistration
+      summary: 校验数据源准入
+      description: 对已登记源校验 robots 规则、许可、限速与配置版本；校验只读，无任务受理。
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: 处理成功
+          headers:
+            X-Trace-Id:
+              description: 与响应体 traceId 一致。
+              schema:
+                type: string
+                minLength: 1
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  traceId:
+                    type: string
+                    minLength: 1
+                  data:
+                    $ref: '#/components/schemas/SourceValidation'
+                required:
+                - code
+                - message
+                - traceId
+                - data
+                additionalProperties: false
+              example:
+                code: 0
+                message: ok
+                traceId: trace-example
+                data:
+                  sourceId: source-1
+                  configVersion: cfg-1
+                  eligible: true
+                  reasons: []
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '502':
+          $ref: '#/components/responses/Error502'
+        '503':
+          $ref: '#/components/responses/Error503'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: 目标资源标识。
+        schema:
+          $ref: '#/components/schemas/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                configVersion:
+                  type: string
+                  minLength: 1
+              required:
+              - configVersion
+              additionalProperties: false
+            example:
+              configVersion: cfg-1
+      x-required-permission: collection:manage
+      x-request-example:
+        method: POST
+        path: /api/v1/admin/collection/sources/id-example/validate
+        headers:
+          Authorization: Bearer example-access-token
+        body:
+          configVersion: cfg-1
+  /api/v1/admin/accounts/{id}/permissions/grant:
+    post:
+      operationId: grantPermission
+      summary: 授予权限
+      description: 检查权限配置资格，记录变更及审计。撤销立即生效。
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: 处理成功
+          headers:
+            X-Trace-Id:
+              description: 与响应体 traceId 一致。
+              schema:
+                type: string
+                minLength: 1
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  traceId:
+                    type: string
+                    minLength: 1
+                  data:
+                    $ref: '#/components/schemas/PermissionReceipt'
+                required:
+                - code
+                - message
+                - traceId
+                - data
+                additionalProperties: false
+              example:
+                code: 0
+                message: ok
+                traceId: trace-example
+                data:
+                  accountId: account-1
+                  permission: data:govern
+                  granted: true
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: 目标资源标识。
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: Idempotency-Key
+        in: header
+        required: true
+        description: 按主体、操作、键和规范化载荷持久化，遵循共享幂等策略。
+        schema:
+          type: string
+          minLength: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PermissionChange'
+            example:
+              permission: data:govern
+              reason: 职责调整
+      x-required-permission: permission:configure
+      x-request-example:
+        method: POST
+        path: /api/v1/admin/accounts/id-example/permissions/grant
+        headers:
+          Idempotency-Key: example
+          Authorization: Bearer example-access-token
+        body:
+          permission: data:govern
+          reason: 职责调整
+  /api/v1/admin/accounts/{id}/permissions/revoke:
+    post:
+      operationId: revokePermission
+      summary: 撤销权限
+      description: 检查权限配置资格，记录变更及审计。撤销立即生效。
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: 处理成功
+          headers:
+            X-Trace-Id:
+              description: 与响应体 traceId 一致。
+              schema:
+                type: string
+                minLength: 1
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  traceId:
+                    type: string
+                    minLength: 1
+                  data:
+                    $ref: '#/components/schemas/PermissionReceipt'
+                required:
+                - code
+                - message
+                - traceId
+                - data
+                additionalProperties: false
+              example:
+                code: 0
+                message: ok
+                traceId: trace-example
+                data:
+                  accountId: account-1
+                  permission: data:govern
+                  granted: false
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: 目标资源标识。
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: Idempotency-Key
+        in: header
+        required: true
+        description: 按主体、操作、键和规范化载荷持久化，遵循共享幂等策略。
+        schema:
+          type: string
+          minLength: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PermissionChange'
+            example:
+              permission: data:govern
+              reason: 职责调整
+      x-required-permission: permission:configure
+      x-request-example:
+        method: POST
+        path: /api/v1/admin/accounts/id-example/permissions/revoke
+        headers:
+          Idempotency-Key: example
+          Authorization: Bearer example-access-token
+        body:
+          permission: data:govern
+          reason: 职责调整
+  /api/v1/admin/governance/{id}/preview:
+    post:
+      operationId: previewGovernance
+      summary: 预览治理影响
+      description: 计算变更影响清单；预览与对象版本和操作参数绑定，业务事实保持原状。
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: 处理成功
+          headers:
+            X-Trace-Id:
+              description: 与响应体 traceId 一致。
+              schema:
+                type: string
+                minLength: 1
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  traceId:
+                    type: string
+                    minLength: 1
+                  data:
+                    $ref: '#/components/schemas/GovernancePreview'
+                required:
+                - code
+                - message
+                - traceId
+                - data
+                additionalProperties: false
+              example:
+                code: 0
+                message: ok
+                traceId: trace-example
+                data:
+                  previewId: preview-1
+                  version: 1
+                  affectedOutputs: 1
+                  affectedScholars: 0
+                  affectedSearch: 1
+                  affectedIds:
+                  - output-1
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: 目标资源标识。
+        schema:
+          $ref: '#/components/schemas/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GovernanceChange'
+            example:
+              version: 1
+              action: merge
+              reason: 重复记录
+              targetId: output-1
+      x-required-permission: data:govern
+      x-request-example:
+        method: POST
+        path: /api/v1/admin/governance/id-example/preview
+        headers:
+          Authorization: Bearer example-access-token
+        body:
+          version: 1
+          action: merge
+          reason: 重复记录
+          targetId: output-1
+  /api/v1/admin/governance/{id}/execute:
+    post:
+      operationId: executeGovernance
+      summary: 执行已预览治理
+      description: 校验预览、角色、对象版本和归并依据，提交治理及审计并保留恢复所需证据。
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: 处理成功
+          headers:
+            X-Trace-Id:
+              description: 与响应体 traceId 一致。
+              schema:
+                type: string
+                minLength: 1
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  traceId:
+                    type: string
+                    minLength: 1
+                  data:
+                    $ref: '#/components/schemas/GovernanceExecution'
+                required:
+                - code
+                - message
+                - traceId
+                - data
+                additionalProperties: false
+              example:
+                code: 0
+                message: ok
+                traceId: trace-example
+                data:
+                  id: item-1
+                  version: 2
+                  auditId: audit-1
+                  affectedIds:
+                  - output-1
+        '400':
+          $ref: '#/components/responses/Error400'
+        '401':
+          $ref: '#/components/responses/Error401'
+        '403':
+          $ref: '#/components/responses/Error403'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '409':
+          $ref: '#/components/responses/Error409'
+        '422':
+          $ref: '#/components/responses/Error422'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        description: 目标资源标识。
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: Idempotency-Key
+        in: header
+        required: true
+        description: 按主体、操作、键和规范化载荷持久化，遵循共享幂等策略。
+        schema:
+          type: string
+          minLength: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                previewId:
+                  $ref: '#/components/schemas/Id'
+                version:
+                  type: integer
+                  minimum: 1
+              required:
+              - previewId
+              - version
+              additionalProperties: false
+            example:
+              previewId: preview-1
+              version: 1
+      x-required-permission: data:govern
+      x-request-example:
+        method: POST
+        path: /api/v1/admin/governance/id-example/execute
+        headers:
+          Idempotency-Key: example
+          Authorization: Bearer example-access-token
+        body:
+          previewId: preview-1
+          version: 1
   /api/v1/stats/overview:
     get:
       operationId: getStatsOverview
       summary: 查询平台统计总览
-      description: 只读自有派生快照；归并别名不重复计有效成果；不按认领状态过滤。候选筛选参数不改变已评审统计口径。
+      description: 按已发布快照和指定范围读取汇总。归并别名计作一项有效成果，统计范围包含已认领和未认领成果。
       security: []
       responses:
         '200':
@@ -1601,6 +4623,11 @@ paths:
         description: 署名机构范围。
         schema:
           $ref: '#/components/schemas/Id'
+      x-request-example:
+        method: GET
+        path: /api/v1/stats/overview
+        query:
+          field: example
   /api/v1/stats/rankings:
     get:
       operationId: getInstitutionRankings
@@ -1695,6 +4722,11 @@ paths:
         schema:
           $ref: '#/components/schemas/Id'
         description: 后续页固定首响应快照，查询范围及口径必须一致；第1页可不传以选择当前快照。
+      x-request-example:
+        method: GET
+        path: /api/v1/stats/rankings
+        query:
+          field: example
   /api/v1/stats/network/{scholarId}:
     get:
       operationId: getScholarNetwork
@@ -1734,12 +4766,12 @@ paths:
           $ref: '#/components/responses/Error403'
         '404':
           $ref: '#/components/responses/Error404'
+        '422':
+          $ref: '#/components/responses/Error422'
         '500':
           $ref: '#/components/responses/Error500'
         '503':
           $ref: '#/components/responses/Error503'
-        '422':
-          $ref: '#/components/responses/Error422'
       parameters:
       - name: scholarId
         in: path
@@ -1771,6 +4803,11 @@ paths:
         description: 署名机构范围。
         schema:
           $ref: '#/components/schemas/Id'
+      x-request-example:
+        method: GET
+        path: /api/v1/stats/network/scholarId-example
+        query:
+          field: example
   /api/v1/stats/trends:
     get:
       operationId: getFieldTrends
@@ -1837,6 +4874,256 @@ paths:
         description: 署名机构范围。
         schema:
           $ref: '#/components/schemas/Id'
+      x-request-example:
+        method: GET
+        path: /api/v1/stats/trends
+        query:
+          field: example
+  /api/v1/stats/network/{scholarId}/path:
+    get:
+      operationId: getNetworkPath
+      summary: 查询学者合作路径
+      description: 在指定快照和筛选范围内计算合作路径，区分无路径和快照不可用。
+      security: []
+      responses:
+        '200':
+          description: 处理成功
+          headers:
+            X-Trace-Id:
+              description: 与响应体 traceId 一致。
+              schema:
+                type: string
+                minLength: 1
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  traceId:
+                    type: string
+                    minLength: 1
+                  data:
+                    $ref: '#/components/schemas/NetworkPath'
+                required:
+                - code
+                - message
+                - traceId
+                - data
+                additionalProperties: false
+              example:
+                code: 0
+                message: ok
+                traceId: trace-example
+                data:
+                  state: no_path
+                  snapshotId: snapshot-1
+                  scholarIds: []
+        '400':
+          $ref: '#/components/responses/Error400'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      parameters:
+      - name: scholarId
+        in: path
+        required: true
+        description: 目标资源标识。
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: targetScholarId
+        in: query
+        required: true
+        description: 终点学者。
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: institutionId
+        in: query
+        required: false
+        description: 按机构筛选。
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: field
+        in: query
+        required: false
+        description: 按领域筛选。
+        schema:
+          type: string
+          minLength: 1
+      x-request-example:
+        method: GET
+        path: /api/v1/stats/network/scholarId-example/path
+        query:
+          targetScholarId: scholar-2
+  /api/v1/stats/network/{scholarId}/centrality:
+    get:
+      operationId: getNetworkCentrality
+      summary: 查询学者度中心度
+      description: 按当前筛选范围和统计快照计算度中心度；孤立节点为零。
+      security: []
+      responses:
+        '200':
+          description: 处理成功
+          headers:
+            X-Trace-Id:
+              description: 与响应体 traceId 一致。
+              schema:
+                type: string
+                minLength: 1
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  traceId:
+                    type: string
+                    minLength: 1
+                  data:
+                    $ref: '#/components/schemas/NetworkCentrality'
+                required:
+                - code
+                - message
+                - traceId
+                - data
+                additionalProperties: false
+              example:
+                code: 0
+                message: ok
+                traceId: trace-example
+                data:
+                  state: ready
+                  snapshotId: snapshot-1
+                  degreeCentrality: 0
+        '400':
+          $ref: '#/components/responses/Error400'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      parameters:
+      - name: scholarId
+        in: path
+        required: true
+        description: 目标资源标识。
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: institutionId
+        in: query
+        required: false
+        description: 按机构筛选。
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: field
+        in: query
+        required: false
+        description: 按领域筛选。
+        schema:
+          type: string
+          minLength: 1
+      x-request-example:
+        method: GET
+        path: /api/v1/stats/network/scholarId-example/centrality
+  /api/v1/stats/fields/{fieldCode}/forecast:
+    get:
+      operationId: getFieldForecast
+      summary: 查询领域热度预测
+      description: 区分历史观测、预测和基线误差；未通过质量门槛时返回对应状态。
+      security: []
+      responses:
+        '200':
+          description: 处理成功
+          headers:
+            X-Trace-Id:
+              description: 与响应体 traceId 一致。
+              schema:
+                type: string
+                minLength: 1
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  traceId:
+                    type: string
+                    minLength: 1
+                  data:
+                    $ref: '#/components/schemas/FieldForecast'
+                required:
+                - code
+                - message
+                - traceId
+                - data
+                additionalProperties: false
+              example:
+                code: 0
+                message: ok
+                traceId: trace-example
+                data:
+                  state: insufficient_data
+                  history: []
+                  forecast: []
+                  method: null
+                  mae: null
+                  baselineMae: null
+        '400':
+          $ref: '#/components/responses/Error400'
+        '404':
+          $ref: '#/components/responses/Error404'
+        '429':
+          $ref: '#/components/responses/Error429'
+        '500':
+          $ref: '#/components/responses/Error500'
+        '503':
+          $ref: '#/components/responses/Error503'
+      parameters:
+      - name: fieldCode
+        in: path
+        required: true
+        description: 目标资源标识。
+        schema:
+          $ref: '#/components/schemas/Id'
+      - name: yearFrom
+        in: query
+        required: false
+        description: 起始年份。
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 9999
+      - name: yearTo
+        in: query
+        required: false
+        description: 结束年份。
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 9999
+      x-request-example:
+        method: GET
+        path: /api/v1/stats/fields/fieldCode-example/forecast
 components:
   schemas:
     Id:
@@ -1847,7 +5134,7 @@ components:
       pattern: ^[A-Za-z0-9_-]+(?![\s\S])
     OutputType:
       type: string
-      description: 四类成果的候选传输枚举。
+      description: 学术成果的四种传输类型。
       enum:
       - paper
       - patent
@@ -2027,6 +5314,68 @@ components:
       - generatedAt
       - scope
       - isMock
+    CurrentUser:
+      type: object
+      properties:
+        accountId:
+          $ref: '#/components/schemas/Id'
+        username:
+          type: string
+          minLength: 1
+        permissions:
+          type: array
+          items:
+            type: string
+            enum:
+            - collection:manage
+            - claim:review
+            - data:govern
+            - permission:configure
+          uniqueItems: true
+        scholarId:
+          anyOf:
+          - $ref: '#/components/schemas/Id'
+          - type: 'null'
+      required:
+      - accountId
+      - username
+      - permissions
+      - scholarId
+      additionalProperties: false
+    AuthSession:
+      type: object
+      properties:
+        accessToken:
+          type: string
+          minLength: 1
+        expiresIn:
+          const: 900
+        csrfToken:
+          type: string
+          minLength: 1
+        identity:
+          $ref: '#/components/schemas/CurrentUser'
+      required:
+      - accessToken
+      - expiresIn
+      - csrfToken
+      - identity
+      additionalProperties: false
+    LoginRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          minLength: 1
+        password:
+          type: string
+          minLength: 1
+          format: password
+          writeOnly: true
+      required:
+      - username
+      - password
+      additionalProperties: false
     FacetBucket:
       type: object
       properties:
@@ -2122,12 +5471,42 @@ components:
           anyOf:
           - type: string
           - type: 'null'
+        facets:
+          type: array
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+                enum:
+                - field
+                - institutionId
+              buckets:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    key:
+                      type: string
+                      minLength: 1
+                    count:
+                      type: integer
+                      minimum: 0
+                  required:
+                  - key
+                  - count
+                  additionalProperties: false
+            required:
+            - name
+            - buckets
+            additionalProperties: false
       required:
       - items
       - total
       - page
       - size
       - nextCursor
+      - facets
     Suggestion:
       type: object
       properties:
@@ -2162,7 +5541,7 @@ components:
       - scholarId
       - evidenceIds
       - previousApplicationId
-      description: previous_application_id业务语义的候选camelCase映射。evidenceIds允许空列表，缺失材料按SPEC进入pending_conditions；非法材料不接收。
+      description: previousApplicationId 关联历史申请。evidenceIds 为空时按 SPEC 进入待补条件，提交材料须符合格式和归属校验。
     Claim:
       type: object
       properties:
@@ -2172,7 +5551,7 @@ components:
           $ref: '#/components/schemas/Id'
         status:
           type: string
-          description: 候选API映射；竞争申请另用queueState表达，未新增业务状态。
+          description: 申请生命周期状态，竞争申请的排队情况见 queueState。
           enum:
           - submitted
           - verifying
@@ -2183,7 +5562,7 @@ components:
           - expired
         queueState:
           type: string
-          description: 竞争申请后到挂起的候选独立字段。
+          description: normal 表示正常队列，held 表示后到的竞争申请挂起。
           enum:
           - normal
           - held
@@ -2226,31 +5605,42 @@ components:
           enum:
           - approve
           - reject
-        checks:
-          type: object
-          properties:
-            clear:
-              type: boolean
-            valid:
-              type: boolean
-            consistent:
-              type: boolean
-          required:
-          - clear
-          - valid
-          - consistent
         reason:
           type: string
           minLength: 1
         version:
           type: integer
           minimum: 1
+        checkClear:
+          type: boolean
+        checkValid:
+          type: boolean
+        checkConsistent:
+          type: boolean
       required:
       - decision
-      - checks
+      - checkClear
+      - checkValid
+      - checkConsistent
       - reason
       - version
       description: 仅待审核且非自审；条件version冲突40901、已审结40903、账号已有其他有效资格40905；审核决定与资格绑定同事务，跨申请并发仍守账号资格唯一性。
+      additionalProperties: false
+      allOf:
+      - if:
+          properties:
+            decision:
+              const: approve
+          required:
+          - decision
+        then:
+          properties:
+            checkClear:
+              const: true
+            checkValid:
+              const: true
+            checkConsistent:
+              const: true
     ClaimPage:
       type: object
       properties:
@@ -2277,7 +5667,7 @@ components:
       type: object
       properties:
         scholar:
-          $ref: '#/components/schemas/ScholarCard'
+          $ref: '#/components/schemas/PortalScholar'
         researchFields:
           anyOf:
           - type: array
@@ -2370,11 +5760,15 @@ components:
           required:
           - researchFields
           - outputCounts
+        version:
+          type: integer
+          minimum: 1
       required:
       - scholar
       - researchFields
       - outputCounts
       - panelStatus
+      - version
       description: 基础档案成功时逐板块报告局部结果；不可用对应null，stale保留旧值及旧时间。
       allOf:
       - if:
@@ -2429,6 +5823,7 @@ components:
               - patent
               - project
               - award
+      additionalProperties: false
     OutputPage:
       type: object
       properties:
@@ -2496,6 +5891,341 @@ components:
             anyOf:
             - $ref: '#/components/schemas/Id'
             - type: 'null'
+    PortalScholar:
+      type: object
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        name:
+          type: string
+        institutionNames:
+          type: array
+          items:
+            type: string
+        claimState:
+          type: string
+          enum:
+          - unclaimed
+          - claimed
+        orcid:
+          anyOf:
+          - type: string
+            pattern: ^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$
+          - type: 'null'
+      required:
+      - id
+      - name
+      - institutionNames
+      - claimState
+      - orcid
+      additionalProperties: false
+    PortalUpdate:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        name:
+          type: string
+          minLength: 1
+        orcid:
+          anyOf:
+          - type: string
+            pattern: ^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$
+          - type: 'null'
+        researchFields:
+          type: array
+          items:
+            type: string
+            minLength: 1
+          uniqueItems: true
+      required:
+      - version
+      additionalProperties: false
+      minProperties: 2
+    PortalVisibility:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        portalInformation:
+          type: string
+          enum:
+          - public
+          - restricted
+        claimEvidence:
+          type: string
+          enum:
+          - authorized_only
+      required:
+      - version
+      - portalInformation
+      - claimEvidence
+      additionalProperties: false
+    ChangeReceipt:
+      type: object
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        version:
+          type: integer
+          minimum: 1
+      required:
+      - id
+      - version
+      additionalProperties: false
+    PortalCompleteness:
+      type: object
+      properties:
+        missingItems:
+          type: array
+          items:
+            type: object
+            properties:
+              kind:
+                type: string
+                enum:
+                - missingField
+                - unlinkedOutput
+                - missingSource
+              field:
+                anyOf:
+                - type: string
+                  minLength: 1
+                - type: 'null'
+              targetId:
+                anyOf:
+                - $ref: '#/components/schemas/Id'
+                - type: 'null'
+            required:
+            - kind
+            - field
+            - targetId
+            additionalProperties: false
+      required:
+      - missingItems
+      additionalProperties: false
+    TimelinePage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OutputSummary'
+        total:
+          type: integer
+          minimum: 0
+        page:
+          type: integer
+          minimum: 1
+        size:
+          type: integer
+          minimum: 1
+          maximum: 100
+      required:
+      - items
+      - total
+      - page
+      - size
+      additionalProperties: false
+    ScholarOutputCreate:
+      type: object
+      properties:
+        type:
+          $ref: '#/components/schemas/OutputType'
+        title:
+          type: string
+          minLength: 1
+        abstract:
+          anyOf:
+          - type: string
+          - type: 'null'
+        keywords:
+          type: array
+          items:
+            type: string
+            minLength: 1
+          uniqueItems: true
+        relatedDate:
+          $ref: '#/components/schemas/RelatedDate'
+        typeDetails:
+          type: object
+        sourceReferences:
+          type: array
+          items:
+            type: string
+            format: uri
+          minItems: 1
+          uniqueItems: true
+      required:
+      - type
+      - title
+      - relatedDate
+      - typeDetails
+      - sourceReferences
+      additionalProperties: false
+      oneOf:
+      - properties:
+          type:
+            const: paper
+          typeDetails:
+            $ref: '#/components/schemas/PaperDetails'
+      - properties:
+          type:
+            const: patent
+          typeDetails:
+            $ref: '#/components/schemas/PatentDetails'
+      - properties:
+          type:
+            const: project
+          typeDetails:
+            $ref: '#/components/schemas/ProjectDetails'
+      - properties:
+          type:
+            const: award
+          typeDetails:
+            $ref: '#/components/schemas/AwardDetails'
+    ScholarOutputUpdate:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        title:
+          type: string
+          minLength: 1
+        relatedDate:
+          $ref: '#/components/schemas/RelatedDate'
+        abstract:
+          anyOf:
+          - type: string
+          - type: 'null'
+        keywords:
+          type: array
+          items:
+            type: string
+            minLength: 1
+          uniqueItems: true
+        sourceReferences:
+          type: array
+          items:
+            type: string
+            format: uri
+          minItems: 1
+          uniqueItems: true
+        typeDetails:
+          oneOf:
+          - $ref: '#/components/schemas/PaperDetails'
+          - $ref: '#/components/schemas/PatentDetails'
+          - $ref: '#/components/schemas/ProjectDetails'
+          - $ref: '#/components/schemas/AwardDetails'
+          description: 更新类型专属字段；扩展字段类型须与现有成果一致。
+      required:
+      - version
+      additionalProperties: false
+      minProperties: 2
+    ClaimEvidenceSupplement:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        evidenceIds:
+          type: array
+          items:
+            $ref: '#/components/schemas/Id'
+          minItems: 1
+          uniqueItems: true
+      required:
+      - version
+      - evidenceIds
+      additionalProperties: false
+    ClaimAppeal:
+      type: object
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        claimId:
+          $ref: '#/components/schemas/Id'
+        status:
+          type: string
+          enum:
+          - pending_review
+          - approved
+          - rejected
+        reason:
+          type: string
+          minLength: 1
+        evidenceIds:
+          type: array
+          items:
+            $ref: '#/components/schemas/Id'
+          uniqueItems: true
+        version:
+          type: integer
+          minimum: 1
+        submittedAt:
+          type: string
+          format: date-time
+        reviewReason:
+          anyOf:
+          - type: string
+            minLength: 1
+          - type: 'null'
+      required:
+      - id
+      - claimId
+      - status
+      - reason
+      - evidenceIds
+      - version
+      - submittedAt
+      - reviewReason
+      additionalProperties: false
+    ClaimAppealRequest:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        reason:
+          type: string
+          minLength: 1
+        evidenceIds:
+          type: array
+          items:
+            $ref: '#/components/schemas/Id'
+          minItems: 1
+          uniqueItems: true
+      required:
+      - version
+      - reason
+      - evidenceIds
+      additionalProperties: false
+    ClaimAppealPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ClaimAppeal'
+        total:
+          type: integer
+          minimum: 0
+        page:
+          type: integer
+          minimum: 1
+        size:
+          type: integer
+          minimum: 1
+          maximum: 100
+      required:
+      - items
+      - total
+      - page
+      - size
+      additionalProperties: false
     OutputDetail:
       oneOf:
       - type: object
@@ -2518,11 +6248,40 @@ components:
               $ref: '#/components/schemas/SourceReference'
           typeDetails:
             $ref: '#/components/schemas/PaperDetails'
+          authorships:
+            type: array
+            items:
+              $ref: '#/components/schemas/OutputAuthor'
+          institutions:
+            type: array
+            items:
+              $ref: '#/components/schemas/OutputInstitution'
+          fields:
+            type: array
+            items:
+              type: string
+              minLength: 1
+            uniqueItems: true
+          keywords:
+            type: array
+            items:
+              type: string
+              minLength: 1
+            uniqueItems: true
+          relatedOutputs:
+            type: array
+            items:
+              $ref: '#/components/schemas/OutputSummary'
         required:
         - summary
         - abstract
         - sources
         - typeDetails
+        - authorships
+        - institutions
+        - fields
+        - keywords
+        - relatedOutputs
       - type: object
         properties:
           summary:
@@ -2543,11 +6302,40 @@ components:
               $ref: '#/components/schemas/SourceReference'
           typeDetails:
             $ref: '#/components/schemas/PatentDetails'
+          authorships:
+            type: array
+            items:
+              $ref: '#/components/schemas/OutputAuthor'
+          institutions:
+            type: array
+            items:
+              $ref: '#/components/schemas/OutputInstitution'
+          fields:
+            type: array
+            items:
+              type: string
+              minLength: 1
+            uniqueItems: true
+          keywords:
+            type: array
+            items:
+              type: string
+              minLength: 1
+            uniqueItems: true
+          relatedOutputs:
+            type: array
+            items:
+              $ref: '#/components/schemas/OutputSummary'
         required:
         - summary
         - abstract
         - sources
         - typeDetails
+        - authorships
+        - institutions
+        - fields
+        - keywords
+        - relatedOutputs
       - type: object
         properties:
           summary:
@@ -2568,11 +6356,40 @@ components:
               $ref: '#/components/schemas/SourceReference'
           typeDetails:
             $ref: '#/components/schemas/ProjectDetails'
+          authorships:
+            type: array
+            items:
+              $ref: '#/components/schemas/OutputAuthor'
+          institutions:
+            type: array
+            items:
+              $ref: '#/components/schemas/OutputInstitution'
+          fields:
+            type: array
+            items:
+              type: string
+              minLength: 1
+            uniqueItems: true
+          keywords:
+            type: array
+            items:
+              type: string
+              minLength: 1
+            uniqueItems: true
+          relatedOutputs:
+            type: array
+            items:
+              $ref: '#/components/schemas/OutputSummary'
         required:
         - summary
         - abstract
         - sources
         - typeDetails
+        - authorships
+        - institutions
+        - fields
+        - keywords
+        - relatedOutputs
       - type: object
         properties:
           summary:
@@ -2593,11 +6410,40 @@ components:
               $ref: '#/components/schemas/SourceReference'
           typeDetails:
             $ref: '#/components/schemas/AwardDetails'
+          authorships:
+            type: array
+            items:
+              $ref: '#/components/schemas/OutputAuthor'
+          institutions:
+            type: array
+            items:
+              $ref: '#/components/schemas/OutputInstitution'
+          fields:
+            type: array
+            items:
+              type: string
+              minLength: 1
+            uniqueItems: true
+          keywords:
+            type: array
+            items:
+              type: string
+              minLength: 1
+            uniqueItems: true
+          relatedOutputs:
+            type: array
+            items:
+              $ref: '#/components/schemas/OutputSummary'
         required:
         - summary
         - abstract
         - sources
         - typeDetails
+        - authorships
+        - institutions
+        - fields
+        - keywords
+        - relatedOutputs
     SourceReference:
       type: object
       properties:
@@ -2610,6 +6456,20 @@ components:
           type: string
           description: UTC ISO-8601时间，例如2026-11-12T02:00:00Z。
           format: date-time
+        externalId:
+          anyOf:
+          - $ref: '#/components/schemas/Id'
+          - type: 'null'
+        license:
+          anyOf:
+          - type: string
+            minLength: 1
+          - type: 'null'
+        attribution:
+          anyOf:
+          - type: string
+            minLength: 1
+          - type: 'null'
       required:
       - sourceId
       - url
@@ -2628,6 +6488,16 @@ components:
           anyOf:
           - type: string
           - type: 'null'
+        citationCount:
+          anyOf:
+          - type: integer
+            minimum: 0
+          - type: 'null'
+        keywords:
+          type: array
+          items:
+            type: string
+            minLength: 1
       required:
       - type
       - doi
@@ -2642,6 +6512,25 @@ components:
           anyOf:
           - type: string
           - type: 'null'
+        inventors:
+          type: array
+          items:
+            type: string
+            minLength: 1
+        applicants:
+          type: array
+          items:
+            type: string
+            minLength: 1
+        applicationDate:
+          $ref: '#/components/schemas/RelatedDate'
+        grantDate:
+          $ref: '#/components/schemas/RelatedDate'
+        legalStatus:
+          anyOf:
+          - type: string
+            minLength: 1
+          - type: 'null'
       required:
       - type
       - patentNumber
@@ -2655,6 +6544,24 @@ components:
           anyOf:
           - type: string
           - type: 'null'
+        principal:
+          anyOf:
+          - type: string
+            minLength: 1
+          - type: 'null'
+        institution:
+          anyOf:
+          - $ref: '#/components/schemas/OutputInstitution'
+          - type: 'null'
+        category:
+          anyOf:
+          - type: string
+            minLength: 1
+          - type: 'null'
+        startDate:
+          $ref: '#/components/schemas/RelatedDate'
+        endDate:
+          $ref: '#/components/schemas/RelatedDate'
       required:
       - type
       - projectNumber
@@ -2668,6 +6575,31 @@ components:
           anyOf:
           - type: string
           - type: 'null'
+        level:
+          anyOf:
+          - type: string
+            minLength: 1
+          - type: 'null'
+        awardYear:
+          anyOf:
+          - type: integer
+            minimum: 1
+            maximum: 9999
+          - type: 'null'
+        recipients:
+          type: array
+          items:
+            type: string
+            minLength: 1
+        institution:
+          anyOf:
+          - $ref: '#/components/schemas/OutputInstitution'
+          - type: 'null'
+        relatedOutputIds:
+          type: array
+          items:
+            $ref: '#/components/schemas/Id'
+          uniqueItems: true
       required:
       - type
       - awardName
@@ -2697,6 +6629,126 @@ components:
       required:
       - id
       - status
+    OutputAuthor:
+      type: object
+      properties:
+        scholarId:
+          anyOf:
+          - $ref: '#/components/schemas/Id'
+          - type: 'null'
+        name:
+          type: string
+          minLength: 1
+        authorOrder:
+          anyOf:
+          - type: integer
+            minimum: 1
+          - type: 'null'
+        role:
+          anyOf:
+          - type: string
+            minLength: 1
+          - type: 'null'
+        institutionIds:
+          type: array
+          items:
+            $ref: '#/components/schemas/Id'
+          uniqueItems: true
+      required:
+      - scholarId
+      - name
+      - authorOrder
+      - institutionIds
+      additionalProperties: false
+    OutputInstitution:
+      type: object
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        name:
+          type: string
+          minLength: 1
+      required:
+      - id
+      - name
+      additionalProperties: false
+    RelatedOutputs:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OutputSummary'
+          maxItems: 10
+        basis:
+          const: publicTitleAndKeywords
+      required:
+      - items
+      - basis
+      additionalProperties: false
+    OutputSupplement:
+      type: object
+      properties:
+        questions:
+          type: array
+          items:
+            type: string
+            minLength: 1
+        contributions:
+          type: array
+          items:
+            type: string
+            minLength: 1
+        links:
+          type: array
+          items:
+            type: object
+            properties:
+              kind:
+                type: string
+                enum:
+                - code
+                - dataset
+                - source
+              url:
+                type: string
+                format: uri
+            required:
+            - kind
+            - url
+            additionalProperties: false
+        generated:
+          type: boolean
+      required:
+      - questions
+      - contributions
+      - links
+      - generated
+      additionalProperties: false
+    SourceCompleteness:
+      type: object
+      properties:
+        sourceCount:
+          type: integer
+          minimum: 0
+        registeredSourceCount:
+          type: integer
+          minimum: 0
+        missingFields:
+          type: array
+          items:
+            type: string
+            minLength: 1
+          uniqueItems: true
+        ruleVersion:
+          type: string
+          minLength: 1
+      required:
+      - sourceCount
+      - registeredSourceCount
+      - missingFields
+      - ruleVersion
+      additionalProperties: false
     CollectionTask:
       type: object
       properties:
@@ -2711,6 +6763,7 @@ components:
           - FAILED
           - RETRYING
           - STOPPED
+          description: HTTP 使用大写六态，迁移表 col_task.status 使用对应小写值。
         resultStatus:
           anyOf:
           - type: string
@@ -2718,6 +6771,7 @@ components:
             - complete
             - partial_success
           - type: 'null'
+          description: 迁移表 result_code 的 success 映射为 complete，partial_success 原样返回，未形成结果时为 null。
         processed:
           type: integer
           minimum: 0
@@ -2874,6 +6928,265 @@ components:
       - total
       - page
       - size
+    AuditEvent:
+      type: object
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        traceId:
+          type: string
+          minLength: 1
+        actorType:
+          type: string
+          minLength: 1
+        actorId:
+          anyOf:
+          - $ref: '#/components/schemas/Id'
+          - type: 'null'
+        action:
+          type: string
+          minLength: 1
+        objectType:
+          type: string
+          minLength: 1
+        objectId:
+          $ref: '#/components/schemas/Id'
+        detail:
+          anyOf:
+          - type: string
+            minLength: 1
+          - type: 'null'
+        beforeValue:
+          description: 脱敏后的对象快照或字段值，缺失一侧为 null。
+        afterValue:
+          description: 脱敏后的对象快照或字段值，缺失一侧为 null。
+        result:
+          type: string
+          minLength: 1
+        createdAt:
+          type: string
+          format: date-time
+      required:
+      - id
+      - traceId
+      - actorType
+      - actorId
+      - action
+      - objectType
+      - objectId
+      - detail
+      - beforeValue
+      - afterValue
+      - result
+      - createdAt
+      additionalProperties: false
+    GovernanceItem:
+      type: object
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        kind:
+          type: string
+          minLength: 1
+        status:
+          type: string
+          enum:
+          - pending
+          - applied
+          - rejected
+        objectId:
+          $ref: '#/components/schemas/Id'
+        version:
+          type: integer
+          minimum: 1
+      required:
+      - id
+      - kind
+      - status
+      - objectId
+      - version
+      additionalProperties: false
+    SourceRegistration:
+      type: object
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        name:
+          type: string
+          minLength: 1
+        robotsAllowed:
+          type:
+          - boolean
+          - 'null'
+        license:
+          anyOf:
+          - type: string
+            minLength: 1
+          - type: 'null'
+        rateLimit:
+          anyOf:
+          - type: number
+            exclusiveMinimum: 0
+            maximum: 1
+          - type: 'null'
+        configVersion:
+          type: string
+          minLength: 1
+        status:
+          type: string
+          enum:
+          - active
+          - inactive
+          - degraded
+        permissionStatus:
+          type: string
+          enum:
+          - pending
+          - approved
+          - rejected
+      required:
+      - id
+      - name
+      - robotsAllowed
+      - license
+      - rateLimit
+      - configVersion
+      - status
+      - permissionStatus
+      additionalProperties: false
+      description: configVersion 对应数据源登记版本，rateLimit 以每秒请求数表示。
+    SourceValidation:
+      type: object
+      properties:
+        sourceId:
+          $ref: '#/components/schemas/Id'
+        configVersion:
+          type: string
+          minLength: 1
+        eligible:
+          type: boolean
+        reasons:
+          type: array
+          items:
+            type: string
+            minLength: 1
+      required:
+      - sourceId
+      - configVersion
+      - eligible
+      - reasons
+      additionalProperties: false
+    PermissionChange:
+      type: object
+      properties:
+        permission:
+          type: string
+          enum:
+          - collection:manage
+          - claim:review
+          - data:govern
+          - permission:configure
+        reason:
+          type: string
+          minLength: 1
+      required:
+      - permission
+      - reason
+      additionalProperties: false
+    PermissionReceipt:
+      type: object
+      properties:
+        accountId:
+          $ref: '#/components/schemas/Id'
+        permission:
+          type: string
+          enum:
+          - collection:manage
+          - claim:review
+          - data:govern
+          - permission:configure
+        granted:
+          type: boolean
+      required:
+      - accountId
+      - permission
+      - granted
+      additionalProperties: false
+    GovernanceChange:
+      type: object
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        action:
+          type: string
+          enum:
+          - merge
+          - correct
+          - restore
+        reason:
+          type: string
+          minLength: 1
+        targetId:
+          anyOf:
+          - $ref: '#/components/schemas/Id'
+          - type: 'null'
+      required:
+      - version
+      - action
+      - reason
+      additionalProperties: false
+    GovernancePreview:
+      type: object
+      properties:
+        previewId:
+          $ref: '#/components/schemas/Id'
+        version:
+          type: integer
+          minimum: 1
+        affectedOutputs:
+          type: integer
+          minimum: 0
+        affectedScholars:
+          type: integer
+          minimum: 0
+        affectedSearch:
+          type: integer
+          minimum: 0
+        affectedIds:
+          type: array
+          items:
+            $ref: '#/components/schemas/Id'
+          uniqueItems: true
+      required:
+      - previewId
+      - version
+      - affectedOutputs
+      - affectedScholars
+      - affectedSearch
+      - affectedIds
+      additionalProperties: false
+    GovernanceExecution:
+      type: object
+      properties:
+        id:
+          $ref: '#/components/schemas/Id'
+        version:
+          type: integer
+          minimum: 1
+        auditId:
+          $ref: '#/components/schemas/Id'
+        affectedIds:
+          type: array
+          items:
+            $ref: '#/components/schemas/Id'
+          uniqueItems: true
+      required:
+      - id
+      - version
+      - auditId
+      - affectedIds
+      additionalProperties: false
     Overview:
       type: object
       properties:
@@ -3002,11 +7315,16 @@ components:
                     outputCount:
                       type: integer
                       minimum: 0
+                    claimedOutputCount:
+                      type: integer
+                      minimum: 0
                   required:
                   - institutionId
                   - name
                   - rank
                   - outputCount
+                  - claimedOutputCount
+                  additionalProperties: false
                 maxItems: 100
               page:
                 type: integer
@@ -3211,6 +7529,115 @@ components:
           properties:
             snapshot:
               type: 'null'
+    NetworkPath:
+      type: object
+      properties:
+        state:
+          type: string
+          enum:
+          - ready
+          - no_path
+          - not_generated
+          - refresh_failed
+        snapshotId:
+          anyOf:
+          - $ref: '#/components/schemas/Id'
+          - type: 'null'
+        scholarIds:
+          type: array
+          items:
+            $ref: '#/components/schemas/Id'
+      required:
+      - state
+      - snapshotId
+      - scholarIds
+      additionalProperties: false
+    NetworkCentrality:
+      type: object
+      properties:
+        state:
+          type: string
+          enum:
+          - ready
+          - not_generated
+          - refresh_failed
+        snapshotId:
+          anyOf:
+          - $ref: '#/components/schemas/Id'
+          - type: 'null'
+        degreeCentrality:
+          anyOf:
+          - type: number
+            minimum: 0
+            maximum: 1
+          - type: 'null'
+      required:
+      - state
+      - snapshotId
+      - degreeCentrality
+      additionalProperties: false
+    FieldForecast:
+      type: object
+      properties:
+        state:
+          type: string
+          enum:
+          - ready
+          - insufficient_data
+          - prediction_unavailable
+        history:
+          type: array
+          items:
+            type: object
+            properties:
+              period:
+                type: string
+                minLength: 1
+              value:
+                type: number
+                minimum: 0
+            required:
+            - period
+            - value
+            additionalProperties: false
+        forecast:
+          type: array
+          items:
+            type: object
+            properties:
+              period:
+                type: string
+                minLength: 1
+              value:
+                type: number
+                minimum: 0
+            required:
+            - period
+            - value
+            additionalProperties: false
+        method:
+          anyOf:
+          - type: string
+            minLength: 1
+          - type: 'null'
+        mae:
+          anyOf:
+          - type: number
+            minimum: 0
+          - type: 'null'
+        baselineMae:
+          anyOf:
+          - type: number
+            minimum: 0
+          - type: 'null'
+      required:
+      - state
+      - history
+      - forecast
+      - method
+      - mae
+      - baselineMae
+      additionalProperties: false
   responses:
     Error400:
       description: 参数错误
@@ -3476,13 +7903,49 @@ components:
           schema:
             type: string
             pattern: ^[0-9]+$
-  parameters: {}
   securitySchemes:
     bearerAuth:
       type: http
       scheme: bearer
       bearerFormat: JWT
-      description: JWT由网关验签及路由授权，服务校验对象及撤销状态；权限码与会话策略见common的x-auth-policy。SEC-001及完整认证契约属暂缓D-07。
-  headers: {}
-  examples: {}
-  requestBodies: {}
+      description: JWT 由网关验签并注入可信身份。业务服务校验对象权限及撤销状态。
+    refreshCookie:
+      type: apiKey
+      in: cookie
+      name: refresh_token
+      description: 同站 HttpOnly、Secure 刷新 Cookie。
+    csrfHeader:
+      type: apiKey
+      in: header
+      name: X-CSRF-Token
+      description: 与会话绑定的 CSRF 值，同时检查 Origin。
+x-review-status:
+  reviewer: TODO
+x-auth-policy:
+  decision: D-01
+  permissions:
+    collection:manage: 采集管理
+    claim:review: 认领审核
+    data:govern: 数据治理
+    permission:configure: 权限配置
+  accessTokenSeconds: 900
+  refreshIdleSeconds: 604800
+  refreshAbsoluteSeconds: 2592000
+  description: 访问令牌存于页面内存；刷新采用同站 HttpOnly、Secure Cookie、轮换和重用检测。刷新与退出检查 Origin 及 CSRF。退出和撤权即时生效。网关去除外部身份头并注入可信身份，服务执行对象级授权。
+  operations:
+  - login
+  - refreshToken
+  - logout
+  - getCurrentUser
+x-idempotency-policy:
+  decision: D-03
+  completedRetentionSeconds: 86400
+  description: 按主体+业务操作+键持久化唯一约束；摘要覆盖规范化请求全部业务字段、附件引用及空值。受理记录与业务同事务；校验/鉴权失败不占键，未提交5xx/503允许原键重试。完成后24小时内同载荷重放首次HTTP状态/响应；不同载荷40902；处理中40906并携Retry-After。处理中记录不按完成TTL清理；到期仍遵守业务唯一性。异步当前状态另查询。审核/任务动作体version条件更新，冲突重新读取，不自动覆盖；未使用If-Match。
+x-pagination-policy:
+  decision: D-02
+  defaultSize: 20
+  maxSize: 100
+  maxPageWindow: 10000
+  pitKeepAliveSeconds: 120
+  cursorMaxAgeSeconds: 900
+  description: 普通列表页码>=1、默认20、上限100超限截断并返回生效size；非法page/size返回400。成果深分页采用PIT+search_after，page与cursor互斥；有效page*size<=10000。游标服务端校验并绑定查询/排序/可见范围/快照；过滤排序改变须重查；PIT每次保活2分钟，应用游标从首次查询起最长15分钟。无效/到期/权限变化/旧索引移除400并给可区分原因要求重查；索引切换不静默迁移旧游标，旧索引清理兼容活动PIT。榜单另按固定快照。

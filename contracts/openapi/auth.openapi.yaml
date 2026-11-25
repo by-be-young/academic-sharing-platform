@@ -1,0 +1,406 @@
+openapi: 3.1.0
+info:
+  title: SCHOLARIS 认证接口
+  version: 1.0.0
+  description: SCHOLARIS 接口契约，版本 1.0.0。审核人 TODO。
+paths:
+  /api/v1/auth/login:
+    post:
+      operationId: login
+      summary: 登录
+      description: 校验由管理员初始化的账号，返回访问令牌并设置刷新 Cookie。
+      security: []
+      responses:
+        '200':
+          description: 处理成功
+          headers:
+            X-Trace-Id:
+              description: 与响应体 traceId 一致。
+              schema:
+                type: string
+                minLength: 1
+            Set-Cookie:
+              description: 刷新 Cookie 使用 HttpOnly、Secure 和同站策略；退出时令 Cookie 立即过期。
+              schema:
+                type: string
+            Cache-Control:
+              description: 会话响应禁止缓存。
+              schema:
+                const: no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  traceId:
+                    type: string
+                    minLength: 1
+                  data:
+                    $ref: '#/components/schemas/AuthSession'
+                required:
+                - code
+                - message
+                - traceId
+                - data
+                additionalProperties: false
+              example:
+                code: 0
+                message: ok
+                traceId: trace-example
+                data:
+                  accessToken: example-access-token
+                  expiresIn: 900
+                  csrfToken: example-csrf-value
+                  identity:
+                    accountId: account-1
+                    username: scholar-example
+                    permissions: []
+                    scholarId: scholar-1
+        '400':
+          $ref: ./common.openapi.yaml#/components/responses/Error400
+        '401':
+          $ref: ./common.openapi.yaml#/components/responses/Error401
+        '403':
+          $ref: ./common.openapi.yaml#/components/responses/Error403
+        '429':
+          $ref: ./common.openapi.yaml#/components/responses/Error429
+        '500':
+          $ref: ./common.openapi.yaml#/components/responses/Error500
+        '503':
+          $ref: ./common.openapi.yaml#/components/responses/Error503
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+            example:
+              username: scholar-example
+              password: example-only
+      x-request-example:
+        method: POST
+        path: /api/v1/auth/login
+        body:
+          username: scholar-example
+          password: example-only
+  /api/v1/auth/refresh:
+    post:
+      operationId: refreshToken
+      summary: 刷新会话
+      description: 校验可信 Origin、CSRF 值及刷新会话，轮换刷新 Cookie；检测到旧令牌重用时撤销会话。
+      security:
+      - refreshCookie: []
+        csrfHeader: []
+      responses:
+        '200':
+          description: 处理成功
+          headers:
+            X-Trace-Id:
+              description: 与响应体 traceId 一致。
+              schema:
+                type: string
+                minLength: 1
+            Set-Cookie:
+              description: 刷新 Cookie 使用 HttpOnly、Secure 和同站策略；退出时令 Cookie 立即过期。
+              schema:
+                type: string
+            Cache-Control:
+              description: 会话响应禁止缓存。
+              schema:
+                const: no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  traceId:
+                    type: string
+                    minLength: 1
+                  data:
+                    $ref: '#/components/schemas/AuthSession'
+                required:
+                - code
+                - message
+                - traceId
+                - data
+                additionalProperties: false
+              example:
+                code: 0
+                message: ok
+                traceId: trace-example
+                data:
+                  accessToken: example-access-token
+                  expiresIn: 900
+                  csrfToken: example-csrf-value
+                  identity:
+                    accountId: account-1
+                    username: scholar-example
+                    permissions: []
+                    scholarId: scholar-1
+        '400':
+          $ref: ./common.openapi.yaml#/components/responses/Error400
+        '401':
+          $ref: ./common.openapi.yaml#/components/responses/Error401
+        '403':
+          $ref: ./common.openapi.yaml#/components/responses/Error403
+        '429':
+          $ref: ./common.openapi.yaml#/components/responses/Error429
+        '500':
+          $ref: ./common.openapi.yaml#/components/responses/Error500
+        '503':
+          $ref: ./common.openapi.yaml#/components/responses/Error503
+      x-request-example:
+        method: POST
+        path: /api/v1/auth/refresh
+        headers:
+          Origin: https://example.org
+          X-CSRF-Token: example-csrf-value
+          Cookie: refresh_token=example-only
+  /api/v1/auth/logout:
+    post:
+      operationId: logout
+      summary: 退出登录
+      description: 校验可信 Origin 与 CSRF 值，撤销服务端会话与相关访问权限并清除 Cookie。
+      security:
+      - refreshCookie: []
+        csrfHeader: []
+      responses:
+        '200':
+          description: 处理成功
+          headers:
+            X-Trace-Id:
+              description: 与响应体 traceId 一致。
+              schema:
+                type: string
+                minLength: 1
+            Set-Cookie:
+              description: 刷新 Cookie 使用 HttpOnly、Secure 和同站策略；退出时令 Cookie 立即过期。
+              schema:
+                type: string
+            Cache-Control:
+              description: 会话响应禁止缓存。
+              schema:
+                const: no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  traceId:
+                    type: string
+                    minLength: 1
+                  data:
+                    type: object
+                    properties:
+                      revoked:
+                        const: true
+                    required:
+                    - revoked
+                    additionalProperties: false
+                required:
+                - code
+                - message
+                - traceId
+                - data
+                additionalProperties: false
+              example:
+                code: 0
+                message: ok
+                traceId: trace-example
+                data:
+                  revoked: true
+        '400':
+          $ref: ./common.openapi.yaml#/components/responses/Error400
+        '401':
+          $ref: ./common.openapi.yaml#/components/responses/Error401
+        '403':
+          $ref: ./common.openapi.yaml#/components/responses/Error403
+        '429':
+          $ref: ./common.openapi.yaml#/components/responses/Error429
+        '500':
+          $ref: ./common.openapi.yaml#/components/responses/Error500
+        '503':
+          $ref: ./common.openapi.yaml#/components/responses/Error503
+      x-request-example:
+        method: POST
+        path: /api/v1/auth/logout
+        headers:
+          Origin: https://example.org
+          X-CSRF-Token: example-csrf-value
+          Cookie: refresh_token=example-only
+  /api/v1/auth/me:
+    get:
+      operationId: getCurrentUser
+      summary: 查询当前身份
+      description: 查询可用会话的账号、逻辑权限和当前绑定学者。
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: 处理成功
+          headers:
+            X-Trace-Id:
+              description: 与响应体 traceId 一致。
+              schema:
+                type: string
+                minLength: 1
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  traceId:
+                    type: string
+                    minLength: 1
+                  data:
+                    $ref: '#/components/schemas/CurrentUser'
+                required:
+                - code
+                - message
+                - traceId
+                - data
+                additionalProperties: false
+              example:
+                code: 0
+                message: ok
+                traceId: trace-example
+                data:
+                  accountId: account-1
+                  username: scholar-example
+                  permissions: []
+                  scholarId: scholar-1
+        '400':
+          $ref: ./common.openapi.yaml#/components/responses/Error400
+        '401':
+          $ref: ./common.openapi.yaml#/components/responses/Error401
+        '403':
+          $ref: ./common.openapi.yaml#/components/responses/Error403
+        '429':
+          $ref: ./common.openapi.yaml#/components/responses/Error429
+        '500':
+          $ref: ./common.openapi.yaml#/components/responses/Error500
+        '503':
+          $ref: ./common.openapi.yaml#/components/responses/Error503
+      x-request-example:
+        method: GET
+        path: /api/v1/auth/me
+        headers:
+          Authorization: Bearer example-access-token
+components:
+  schemas:
+    CurrentUser:
+      type: object
+      properties:
+        accountId:
+          $ref: ./common.openapi.yaml#/components/schemas/Id
+        username:
+          type: string
+          minLength: 1
+        permissions:
+          type: array
+          items:
+            type: string
+            enum:
+            - collection:manage
+            - claim:review
+            - data:govern
+            - permission:configure
+          uniqueItems: true
+        scholarId:
+          anyOf:
+          - $ref: ./common.openapi.yaml#/components/schemas/Id
+          - type: 'null'
+      required:
+      - accountId
+      - username
+      - permissions
+      - scholarId
+      additionalProperties: false
+    AuthSession:
+      type: object
+      properties:
+        accessToken:
+          type: string
+          minLength: 1
+        expiresIn:
+          const: 900
+        csrfToken:
+          type: string
+          minLength: 1
+        identity:
+          $ref: '#/components/schemas/CurrentUser'
+      required:
+      - accessToken
+      - expiresIn
+      - csrfToken
+      - identity
+      additionalProperties: false
+    LoginRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          minLength: 1
+        password:
+          type: string
+          minLength: 1
+          format: password
+          writeOnly: true
+      required:
+      - username
+      - password
+      additionalProperties: false
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT 由网关验签并注入可信身份。业务服务校验对象权限及撤销状态。
+    refreshCookie:
+      type: apiKey
+      in: cookie
+      name: refresh_token
+      description: 同站 HttpOnly、Secure 刷新 Cookie。
+    csrfHeader:
+      type: apiKey
+      in: header
+      name: X-CSRF-Token
+      description: 与会话绑定的 CSRF 值，同时检查 Origin。
+x-auth-policy:
+  decision: D-01
+  permissions:
+    collection:manage: 采集管理
+    claim:review: 认领审核
+    data:govern: 数据治理
+    permission:configure: 权限配置
+  accessTokenSeconds: 900
+  refreshIdleSeconds: 604800
+  refreshAbsoluteSeconds: 2592000
+  description: 访问令牌存于页面内存；刷新采用同站 HttpOnly、Secure Cookie、轮换和重用检测。刷新与退出检查 Origin 及 CSRF。退出和撤权即时生效。网关去除外部身份头并注入可信身份，服务执行对象级授权。
+  operations:
+  - login
+  - refreshToken
+  - logout
+  - getCurrentUser
+x-review-status:
+  reviewer: TODO

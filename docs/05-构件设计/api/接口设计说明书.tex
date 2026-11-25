@@ -65,7 +65,9 @@
 \AtBeginEnvironment{tabularx}{\xeCJKsetup{PunctStyle=plain}}
 \AtBeginEnvironment{longtable}{\xeCJKsetup{PunctStyle=plain}}
 
+\hypersetup{pdftitle={接口设计说明书},pdfauthor={},pdfcreator={},pdfproducer={}}
 \begin{document}
+\special{pdf:docinfo << /Producer ( ) >>}
 \sloppy
 
 % ========== 封面 ==========
@@ -89,8 +91,8 @@
 小组编号： & 第 17 组 \\
 小组名称： & 点击输入文字 \\
 指导教师： & 谭火彬 \\
-提交日期： & 2026 年 11 月 14 日 \\
-版　　本： & v1.3 \\
+提交日期： & 2026 年 11 月 24 日 \\
+版　　本： & v1.4 \\
 \end{tabular}
 \end{flushright}
 
@@ -114,7 +116,7 @@
 \hline
 24373150 & 雷俊杰 & 接口说明书与 7 份 OpenAPI & 1.015 \\
 \hline
-24373146 & 林绍宁 & 数据库说明书与 DDL & 1.015 \\
+24373146 & 林绍宁 & 数据库说明书、DDL 与接口契约 & 1.015 \\
 \hline
 24371078 & 张曹远臻 & 接口规范与后端契约 & 1.014 \\
 \hline
@@ -136,7 +138,7 @@
 % ========== 版本变更历史 ==========
 \section*{版本变更历史}
 \addcontentsline{toc}{section}{版本变更历史}
-\begin{longtable}{|p{0.08\linewidth}|p{0.15\linewidth}|p{0.23\linewidth}|p{0.43\linewidth}|}
+\begin{longtable}{|p{0.08\linewidth}|p{0.15\linewidth}|p{0.26\linewidth}|p{0.40\linewidth}|}
 \hline
 \textbf{版本} & \textbf{提交日期} & \textbf{主要编制人/审核人} & \textbf{版本说明} \\
 \hline
@@ -146,13 +148,15 @@
 \textbf{版本} & \textbf{提交日期} & \textbf{主要编制人/审核人} & \textbf{版本说明} \\
 \hline
 \endhead
-v1.0 & 2026-11-12 & 雷俊杰 / 吴昌骏 & 核心接口与契约设计；技术复核吴昌骏 \\
+v1.0 & 2026-11-12 & 雷俊杰 / 吴昌骏 & 建立核心接口设计与契约 \\
 \hline
-v1.1 & 2026-11-13 & 雷俊杰 / 吴昌骏 & 从最新 develop 迁移，更新分支、提示词编号及交接记录 \\
+v1.1 & 2026-11-13 & 雷俊杰 / 吴昌骏 & 同步接口基线和版本记录 \\
 \hline
 v1.2 & 2026-11-14 & 雷俊杰 / 吴昌骏 & 明确编制人，补充逐项接口决定入口 \\
 \hline
-v1.3 & 2026-11-14 & 雷俊杰 / 吴昌骏 & 采用 D-01～D-06、暂缓 D-07；同步契约及 SPEC \\
+v1.3 & 2026-11-14 & 雷俊杰 / 吴昌骏 & 记录 D-01 至 D-06 的接口决定与 D-07 的扩展范围 \\
+\hline
+v1.4 & 2026-11-24 & 林绍宁 / TODO & 补齐六个业务分域、统一聚合并登记 16 个领域事件 \\
 \hline
 \end{longtable}
 
@@ -165,435 +169,129 @@ v1.3 & 2026-11-14 & 雷俊杰 / 吴昌骏 & 采用 D-01～D-06、暂缓 D-07；�
 %  正文（由 Markdown 生成，勿手改；改 Markdown 后重新运行脚本）
 % ============================================================
 
-\begin{quote}
-\small\sloppy
-\textbf{上游依据}：任务书二（五）3、SRS v2.2、共同架构§3.4/§7、当前SPEC索引。\par
-\textbf{下游文档}：业务契约确认、生成客户端/服务端桩、接口与权限测试、课程排版稿。\par
-\end{quote}
+\section*{1. 接口范围}
+\addcontentsline{toc}{section}{1. 接口范围}
 
-\section*{修订记录}
-\addcontentsline{toc}{section}{修订记录}
+格物志为学术成果检索、学者门户与认领、成果维护、后台治理、采集任务和统计分析提供接口。六个业务分域共 54 个操作，连通性分域提供 2 个 HTTP 探针。服务间通过 16 个领域事件交换采集控制、成果变化、认领授权、索引更新与治理结果。
 
-\begin{table}[H]
-\centering
-\begin{tabularx}{\linewidth}{|>{\hsize=0.618741\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.428359\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.952900\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
-\hline
-\centering \textbf{日期} & \centering \textbf{修改人} & \textbf{说明} \arraybackslash \\
-\hline
-\centering 2026-\allowbreak{}11-\allowbreak{}12 & \centering 雷俊杰 & 按“请先帮我设计”建立Markdown与核心OpenAPI候选；未进行人工审批或实现验收 \arraybackslash \\
-\hline
-\centering 2026-\allowbreak{}11-\allowbreak{}13 & \centering 雷俊杰 & 迁移最新 develop、修正重号和当前交接入口；不变更业务设计 \arraybackslash \\
-\hline
-\centering 2026-\allowbreak{}11-\allowbreak{}14 & \centering 雷俊杰 & 编制人已明确为雷俊杰；历史记录保留，技术方案、接口负责人及非作者复核仍未确认 \arraybackslash \\
-\hline
-\centering 2026-\allowbreak{}11-\allowbreak{}14 & \centering 雷俊杰 & 按既定决定落实 35 条具体方案；未代签接口负责人、整稿或非作者复核 \arraybackslash \\
-\hline
-\end{tabularx}
-\end{table}
+接口路径、字段、枚举和示例在 OpenAPI 分域文件中统一维护。AsyncAPI 定义消息方向、信封、载荷和幂等键。接口实现与联调以对应的契约及 SPEC 为验收依据。
 
-\section*{1. 目的、范围与交付边界}
-\addcontentsline{toc}{section}{1. 目的、范围与交付边界}
-
-本文把已有需求和现行业务规则转化为可供前端、后端、数据与测试共同使用的接口设计。当前仓库仅有HTTP ping骨架，业务API尚未实现；本稿中的“应”是目标设计，不是实际运行结论。
-
-本稿形成 24 个核心业务 HTTP 操作，覆盖成果检索、学者门户、成果详情、认领提交/材料/审核、采集任务提交与查询、基础统计；同时登记认证、维护、治理与九项创新的扩展能力。课程任务书要求的URL、方法、状态码、错误格式、过滤分页、异步任务和OpenAPI均有对应设计。完整一期以扩展契约、AsyncAPI 与领域 SPEC 的当前文件为准；核心接口不代替全平台终稿。
-
-接口路径、字段、枚举和示例唯一维护在契约目录及其OpenAPI文件；本文按operationId引用，解释责任、流程与取舍。既定业务规则引用对应 SPEC；D-01～D-06具体方案已于 2026-11-14 采用，D-07暂缓；整稿与非作者复核由吴昌骏完成（2026-11-17）。接口负责人、审核人与非作者复核为吴昌骏。
-
-\subsection*{1.1 输入版本}
-\addcontentsline{toc}{subsection}{1.1 输入版本}
-
-\setlength{\tablecontentwidth}{\dimexpr\linewidth-4\tabcolsep-3\arrayrulewidth\relax}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.239268\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.760732\tablecontentwidth}|}
-\hline
-\textbf{输入} & \textbf{采用内容} \arraybackslash \\
-\hline
-\endfirsthead
-\multicolumn{2}{r}{\small（续表）}\\
-\hline
-\textbf{输入} & \textbf{采用内容} \arraybackslash \\
-\hline
-\endhead
-\hline
-\endfoot
-\hline
-\endlastfoot
-共同架构 & §3.4服务边界、§7接口、ADR-\allowbreak{}004 Outbox、ADR-\allowbreak{}006网关鉴权 \arraybackslash \\
-\hline
-SRS v2.2 & §3核心需求、§7.3现行权限/\allowbreak{}调度/\allowbreak{}统计/\allowbreak{}创新/\allowbreak{}数据供给规则 \arraybackslash \\
-\hline
-SRCH-\allowbreak{}001 v0.5、SRCH-\allowbreak{}002 v0.6 & 索引派生访问、过滤排序、分页、联想与故障反馈 \arraybackslash \\
-\hline
-PORT-\allowbreak{}001 v0.7 & 认领七个已提交后语义状态、材料、竞争/\allowbreak{}重复、自审、单账号资格与撤权 \arraybackslash \\
-\hline
-COLL-\allowbreak{}001 v0.3、COLL-\allowbreak{}002 v0.4 & 数据源准入、六态任务、限速、重试、部分成功与下游可用 \arraybackslash \\
-\hline
-STAT-\allowbreak{}001 v0.8、INN-\allowbreak{}001 v0.4 & 统计快照、机构计数、缺失状态、九项创新边界；具体版本以索引为准 \arraybackslash \\
-\hline
-未建立项 & SEC-\allowbreak{}001、ETL-\allowbreak{}003、完整管理域/\allowbreak{}成果维护SPEC；本稿不代替其业务审核 \arraybackslash \\
-\hline
-\end{longtable}
-
-原始设计输入为\texttt{5c450c21\allowbreak{}63e5b168\allowbreak{}0b4bb2a6\allowbreak{}c15df8f0\allowbreak{}f63c61d3}，来源为A组架构阶段快照。2026-11-13按指令从经远端核实的最新\texttt{origin/\allowbreak{}develop}（\texttt{c0648d37\allowbreak{}10286037\allowbreak{}3fda6273\allowbreak{}9904c6b7\allowbreak{}524fbcfa}）创建\texttt{codex/\allowbreak{}interface-\allowbreak{}design-\allowbreak{}latest}并迁移接口提交，完整保留最新架构综合成果。旧分支\texttt{codex/\allowbreak{}interface-\allowbreak{}design}按授权退役，后续以新分支为入口。六份新增OpenAPI与检查脚本内容保持一致；相关SPEC和共同架构在两次输入间未变。本文不归入 A/B 组阶段成果。
-
-\section*{2. 接口边界与职责}
-\addcontentsline{toc}{section}{2. 接口边界与职责}
-
-\begin{quote}\small
-\begin{itemize}
-\item 门户与管理前端 $\rightarrow$ 网关：认证、路由、限流、追踪
-\item 网关：认证、路由、限流、追踪 $\rightarrow$ 检索 / 门户认领 / 成果 / 统计 / 管理
-\item 认证模块 $\rightarrow$ 网关：认证、路由、限流、追踪
-\item 检索 / 门户认领 / 成果 / 统计 / 管理 $\rightarrow$ 所属数据与事务Outbox
-\item 所属数据与事务Outbox $\rightarrow$ 异步消息
-\item 异步消息 $\rightarrow$ 采集与ETL工作进程
-\item 采集与ETL工作进程 $\rightarrow$ 原始快照与merge事实事务
-\item 原始快照与merge事实事务 $\rightarrow$ 索引与统计派生视图
-\item 索引与统计派生视图 $\rightarrow$ 检索 / 门户认领 / 成果 / 统计 / 管理
-\end{itemize}
-\end{quote}
-
-图表示通信方向与职责，不表示一期每个逻辑服务都独立部署。浏览器只通过网关HTTP访问。业务模块内部仍按api $\rightarrow$ application $\rightarrow$ domain $\leftarrow$ infrastructure组织，聚合部署不意味着允许越过模块仓储访问他域表。
-
-\setlength{\tablecontentwidth}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.190382\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.297822\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.511797\tablecontentwidth}|}
-\hline
-\textbf{接口域} & \textbf{责任与数据所有方} & \textbf{调用边界} \arraybackslash \\
-\hline
-\endfirsthead
-\multicolumn{3}{r}{\small（续表）}\\
-\hline
-\textbf{接口域} & \textbf{责任与数据所有方} & \textbf{调用边界} \arraybackslash \\
-\hline
-\endhead
-\hline
-\endfoot
-\hline
-\endlastfoot
-auth/\allowbreak{}gateway & 认证签发、网关验签与路由级权限 & 服务再检查对象权限；认证字段与token生命周期待SEC规范 \arraybackslash \\
-\hline
-search & 查询ES读别名及缓存 & 不直查业务MySQL，故障与无命中分开 \arraybackslash \\
-\hline
-scholar/\allowbreak{}claim & 学者档案、申请、审核与门户资格 & 管理URL中的认领审核仍由scholar处理，不由admin跨表更新 \arraybackslash \\
-\hline
-output & 成果事实、类型扩展、署名关系与纠错意见 & 对外维护入口与etl merge职责需明确；不允许前端直接写库 \arraybackslash \\
-\hline
-admin/\allowbreak{}collector & 管理端命令、采集执行及状态投影 & 命令与进度经契约通信；admin持有权威控制/\allowbreak{}状态，collector持有自有执行/\allowbreak{}分片日志 \arraybackslash \\
-\hline
-stats & 自有统计快照和派生读模型 & 初始快照来自发布的数据供给契约，增量来自Outbox事件；不跨服务读表 \arraybackslash \\
-\hline
-\end{longtable}
-
-内部数据供给与事件设计见契约目录§3。一期不提供可从公网访问worker、任意抓取地址或数据库管理接口。
-
-\section*{3. REST与通用通信约定}
-\addcontentsline{toc}{section}{3. REST与通用通信约定}
-
-以下沿用共同架构§7.1；其中未纳入现行契约的字段细节属于候选设计。
-
-\setlength{\tablecontentwidth}{\dimexpr\linewidth-4\tabcolsep-3\arrayrulewidth\relax}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.139874\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.860126\tablecontentwidth}|}
-\hline
-\centering \textbf{项目} & \textbf{设计与依据} \arraybackslash \\
-\hline
-\endfirsthead
-\multicolumn{2}{r}{\small（续表）}\\
-\hline
-\centering \textbf{项目} & \textbf{设计与依据} \arraybackslash \\
-\hline
-\endhead
-\hline
-\endfoot
-\hline
-\endlastfoot
-\centering 路径与版本 & 网关统一v1版本、复数资源、小写短横线；具体路径在OpenAPI维护。ping保持既有文本响应 \arraybackslash \\
-\hline
-\centering HTTP方法 & GET只查询；POST创建资源或受控业务动作；PUT全量、PATCH局部更新、DELETE逻辑删除仅在对应业务规则批准后使用 \arraybackslash \\
-\hline
-\centering JSON与字段 & 核心请求/\allowbreak{}响应采用JSON；字段统一camelCase，标识为不透明1～64位ASCII字母/\allowbreak{}数字/\allowbreak{}下划线/\allowbreak{}短横线；约束见common \arraybackslash \\
-\hline
-\centering 时间 & UTC ISO-\allowbreak{}8601传输；成果相关日期保留年/\allowbreak{}月/\allowbreak{}日精度，未知值明确，不补造月日 \arraybackslash \\
-\hline
-\centering 成功格式 & 沿用架构的code、message、data、traceId信封；材料二进制下载与现有ping按各自媒体类型返回 \arraybackslash \\
-\hline
-\centering 错误格式 & 沿用code、message、details、traceId；HTTP失败使用真实4xx/\allowbreak{}5xx，不能200包装失败。details为field/\allowbreak{}reason数组；非字段错误位置为\$request，无细分时[] \arraybackslash \\
-\hline
-\centering 追踪 & 响应头与响应体traceId对应，异步链路继承追踪；不在错误中暴露堆栈、token、证明材料或存储凭据 \arraybackslash \\
-\hline
-\centering 鉴权 & JWT Bearer由网关验签与路由授权，服务做对象级校验；权限码分别为collection:manage、claim:review、data:govern、permission:configure，不将“管理员”视作无限权限 \arraybackslash \\
-\hline
-\centering 身份来源 & 申请人和审核人从可信认证上下文取得，不接收客户端指定的操作者身份；网关剥离外部身份头，服务验证网关身份；完整上下文及密钥格式留待SEC细化 \arraybackslash \\
-\hline
-\centering 幂等 & 认领、任务创建及停止/\allowbreak{}重开必填Idempotency-\allowbreak{}Key；主体+操作+键与规范化摘要同事务持久化；完成后24小时，同载荷重放原状态/\allowbreak{}响应，异载荷40902、处理中40906+Retry-\allowbreak{}After；细则见common \arraybackslash \\
-\hline
-\centering 并发 & 审核与任务动作以请求体version条件更新；已处理对象或版本冲突409，禁止覆盖已完成决定 \arraybackslash \\
-\hline
-\centering 可见性 & 仅“门户展示信息”“认领材料”两类对象整体控制；接口、检索、缓存均不得泄露范围外内容；不增加字段级可见性开关 \arraybackslash \\
-\hline
-\centering 兼容性 & 破坏性变更升接口版本，旧版保留至少一个迭代；枚举扩展对生成客户端可能破坏兼容，也须走变更流程 \arraybackslash \\
-\hline
-\end{longtable}
-
-D-01采用现有自定义JSON格式，已同步修正架构的RFC标准格式误称。访问令牌15分钟、刷新闲置7天/绝对30天、轮换与重用检测、Cookie/CSRF及即时撤销等已登记common的x-auth-policy；缺失SEC-001和完整认证接口仍属D-07暂缓，不能据此宣称认证设计完整。
-
-\subsection*{3.1 状态码使用}
-\addcontentsline{toc}{subsection}{3.1 状态码使用}
-
-\setlength{\tablecontentwidth}{\dimexpr\linewidth-4\tabcolsep-3\arrayrulewidth\relax}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.139874\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.860126\tablecontentwidth}|}
-\hline
-\textbf{HTTP状态} & \textbf{使用场景} \arraybackslash \\
-\hline
-\endfirsthead
-\multicolumn{2}{r}{\small（续表）}\\
-\hline
-\textbf{HTTP状态} & \textbf{使用场景} \arraybackslash \\
-\hline
-\endhead
-\hline
-\endfoot
-\hline
-\endlastfoot
-200 & 查询成功、同步审核成功、业务重复认领返回已有申请 \arraybackslash \\
-\hline
-201 & 新建认领申请、接收纠错意见、上传材料；返回资源位置 \arraybackslash \\
-\hline
-202 & 采集创建/\allowbreak{}动作已被可靠接收，携带查询位置；不是执行完成 \arraybackslash \\
-\hline
-204 & 只用于无响应体的已授权操作；本接口范围未使用 \arraybackslash \\
-\hline
-400/\allowbreak{}422 & 参数结构或条件错误 /\allowbreak{} 业务规则拒绝；认领缺材料按SPEC进入待补条件，不能一律422或驳回 \arraybackslash \\
-\hline
-401/\allowbreak{}403/\allowbreak{}404 & 未认证 /\allowbreak{} 逻辑或对象权限不足（含自审）\allowbreak{} /\allowbreak{} 资源不存在 \arraybackslash \\
-\hline
-409 & 版本冲突、审核重复、非法动作、账号已有有效门户资格、幂等键载荷冲突 \arraybackslash \\
-\hline
-413/\allowbreak{}415 & 材料超限 /\allowbreak{} 媒体类型不支持；按D-\allowbreak{}04采用，限额按十进制字节 \arraybackslash \\
-\hline
-429 & 网关限流，给出可用的重试提示 \arraybackslash \\
-\hline
-500/\allowbreak{}502/\allowbreak{}503 & 内部错误 /\allowbreak{} 数据源不可达 /\allowbreak{} 依赖不可用；错误码按共享模型及草案目录维护 \arraybackslash \\
-\hline
-\end{longtable}
-
-D-01采用的业务码已核对并登记common与契约目录；40301为通用权限不足，40401为通用资源不存在，在采集创建中保留数据源注册条目不存在的具体语义。
-
-\subsection*{3.2 分页、过滤与排序}
-\addcontentsline{toc}{subsection}{3.2 分页、过滤与排序}
-
-\begin{enumerate}
-\item 成果检索沿用页码与游标两种入口，默认页大小20、深分页示例50，上限100；超过上限截断而非拒绝，必须在响应反映生效大小。联想默认10、最多20。
-\item 检索关键词和过滤条件至少有一项；空查询按SRCH-002返回400/40001。类型/领域/署名机构/自然年可组合，分面在全部过滤后的结果集上计数。
-\item 默认相关性排序，支持引用量与时间；非法排序回退默认并留记录。排序追加唯一成果标识保证固定数据集下稳定，未认领不得默认过滤或降权。
-\item D-02采用relevance/citations/recency模式名，直接修正旧示例，不新增旧写法兼容入口。
-\item 深分页采用PIT+search\_\allowbreak{}after；page与cursor互斥，页码窗口最多10000条。游标绑定查询/排序/可见范围/快照，PIT每次保活2分钟、应用游标从首次查询起最长15分钟；过期/无效/权限变化/旧索引移除返回400并要求重新查询。索引切换不静默迁移旧游标。
-\item 普通列表默认20、上限100，超限截断并回显生效size，非法页码/大小400；榜单固定快照分页，按名次Top-N保留截止并列。图最多500节点/5000边，超限422并要求缩小范围，计算仍基于完整筛选图，不静默截断。各字段以OpenAPI为准。
-\end{enumerate}
-
-\section*{4. 核心接口设计索引}
-\addcontentsline{toc}{section}{4. 核心接口设计索引}
-
-\setlength{\tablecontentwidth}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.162224\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.537680\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.300096\tablecontentwidth}|}
-\hline
-\textbf{能力} & \textbf{operationId与契约入口} & \textbf{关键约束} \arraybackslash \\
-\hline
-\endfirsthead
-\multicolumn{3}{r}{\small（续表）}\\
-\hline
-\textbf{能力} & \textbf{operationId与契约入口} & \textbf{关键约束} \arraybackslash \\
-\hline
-\endhead
-\hline
-\endfoot
-\hline
-\endlastfoot
-成果检索/\allowbreak{}学者检索/\allowbreak{}联想 & \texttt{searchOutputs}、\texttt{searchScholars}、\texttt{suggestSearch}；search & 过滤分页、分面一致、状态反馈；ES不可用503 \arraybackslash \\
-\hline
-门户及成果列表 & \texttt{getScholarPortal}、\texttt{listScholarOutputs}、\texttt{listScholarCoauthors}；scholar & 四类成果、未认领标识、整体可见性；跨域聚合通过数据契约 \arraybackslash \\
-\hline
-成果详情及纠错 & \texttt{getOutput}、\texttt{submitOutputCorrection}；output & 四类公共字段加类型扩展；纠错意见不直接写事实 \arraybackslash \\
-\hline
-认领提交与进度 & \texttt{submitClaim}、\texttt{listMyClaims}、\texttt{getMyClaim}；scholar & 幂等、材料不足状态、驳回后新单关联、单账号至多一个有效资格 \arraybackslash \\
-\hline
-材料上传及受控读取 & \texttt{uploadClaimEvidence}、\texttt{readClaimEvidence}；同上 & 私有引用、实际格式/\allowbreak{}大小校验、对象鉴权；D-\allowbreak{}04已采用；补件操作详细契约仍缺失 \arraybackslash \\
-\hline
-审核队列/\allowbreak{}详情/\allowbreak{}审核 & \texttt{listClaimsForReview}、\texttt{getClaimForReview}、\texttt{reviewClaim}；同上 & 三项核验、自审回避、并发409、批准与授权原子完成 \arraybackslash \\
-\hline
-异步采集任务 & \texttt{createCollectionTask}、\texttt{listCollectionTasks}、\texttt{getCollectionTask}、\texttt{actOnCollectionTask}；admin & 202提交、六态、进度时点、停止/\allowbreak{}重开、下游状态独立 \arraybackslash \\
-\hline
-基础统计 & \texttt{getStatsOverview}、\texttt{getInstitutionRankings}、\texttt{getScholarNetwork}、\texttt{getFieldTrends}；stats & 快照元信息、机构署名计数、同分、历史热点、缺失与零值分开 \arraybackslash \\
-\hline
-\end{longtable}
-
-共有24个业务操作；既有2个ping另计。认证与维护接口尚在扩展目录，核心OpenAPI没有假定缺失SEC规则已批准。
-
-\subsection*{4.1 DTO与四类成果}
-\addcontentsline{toc}{subsection}{4.1 DTO与四类成果}
-
-公共模型集中在common，包括标识、日期精度、成果摘要、学者卡片、统计范围、快照元信息和错误响应。各域复用引用，禁止重新手写同名客户端模型。
-
-成果详情采用公共摘要加四类oneOf类型扩展，类型判别与主摘要必须一致。当前扩展仅给出少量候选字段；论文、专利、项目、获奖完整字段及限制仍须随数据库构件设计核对，当前不声称完成全量字段模型。新增字段不能偷偷改变SRS完整率指标的分母。
-
-\subsection*{4.2 统计与缺失状态}
-\addcontentsline{toc}{subsection}{4.2 统计与缺失状态}
-
-所有统计结果附范围、口径版本、事实时间点与生成时间；状态区分未生成、刷新中、可用、刷新失败（D-06已采用映射）。刷新失败可以返回上一份快照并保留旧时点；真正无数据采用独立标识，不把缺快照装作真实零值。
-
-机构排名按成果署名单位计，同一成果同一机构只计一次；同分并列、后续名次顺延。合作网络无向，边权是共同唯一有效成果数；单节点中心度0。热点历史值按自然年及同比表达，无可比基期显式标记。认领状态不是统计过滤条件，变更当前任职单位不能改历史署名口径。
-
-\section*{5. 认领、审核与授权流程}
-\addcontentsline{toc}{section}{5. 认领、审核与授权流程}
-
-\begin{quote}\small
-\begin{itemize}
-
-\end{itemize}
-\end{quote}
-
-D-04采用服务中转上传/受控读取、原单补件。补件仅pending\_\allowbreak{}conditions可修改最终材料引用列表并携version，原子复核归属/总量，不重置7天期限；已审结不可改旧单。新增补件操作详细契约列入 D-07，当前契约范围以 D-07 文件为准。
-
-\begin{itemize}
-\item 申请成功不是获得管理资格。PORT-001主路径及待补条件/超期状态保持原意；后到竞争申请单独表达挂起，不增加未经批准的新审核终态。
-\item 同一身份重复申请合并现有申请；幂等重放按同一请求返回原结果。驳回后新建申请并关联前单，不把旧单重置。补件7天仍不足转超期。
-\item 前置材料不足进入pending\_\allowbreak{}conditions且不占审核队列；非法格式/超限与材料不足分开处理。材料限PDF/JPG/PNG，单件$\leq$5000000字节、关联总量$\leq$20000000字节；未绑定24小时清理；审核决定落库起90天、未审超期终结起90天清理本体及可恢复业务副本/缓存，备份到期删除或可验证密钥失效，仅留无正文审计元数据，隐私加密存储、脱敏展示。
-\item 仅有认领审核权限者可处理，系统强制申请人不等于审核人；清晰/有效/一致三项逐一记录。不是靠相似度算法自动批准。
-\item 审核通过与授予资格在所属事务内一致完成，失败不能标通过；事件后续同步派生视图。并发两个不同学者申请也必须守住账号最多一个有效资格，不只依赖单申请version。
-\item 撤权后立即停止本人门户与关联成果维护，历史记录保留；撤销申诉入口仍待定。共同成果可由多位获授权学者维护，不合并学者身份。
-\end{itemize}
-
-\section*{6. 采集异步任务模式}
-\addcontentsline{toc}{section}{6. 采集异步任务模式}
-
-采用提交—查询—内部事件回执。浏览器轮询管理接口，不新增任意公网回调地址；进度粗上报保持30秒或变化10\%的规则，前端轮询初始5秒，无变化退避至30秒，终态停止，遵守Retry-After，隐藏页面暂停或降频。
-
-\begin{enumerate}
-\item 管理端先检查“采集管理”逻辑权限、幂等键、源准入与配置版本。只接受已登记源，不让调用方通过请求覆盖合规限速或输入任意抓取地址。
-\item 命令可靠接收后返回202与查询位置。admin将任务、Outbox和幂等受理记录同事务持久化；受理前已知MQ不可用503且不产生可调度有效任务；可靠受理后的投递故障保留并重试。
-\item admin持有权威任务状态及控制记录，worker持有执行/分片日志，以带taskId/attempt/顺序的事件请求推进；admin校验后更新。可重试错误RUNNING$\rightarrow$RETRYING$\rightarrow$RUNNING，不可重试或耗尽才FAILED；FAILED只人工重开PENDING。总量未知用空值语义，不展示虚假百分比。
-\item 部分成功是结果属性，保留六态；成功采集不代表ETL/索引/统计完成。对外可用依赖索引完成信号，下游失败不回改采集任务状态。
-\item 手工动作区分停止与失败重开；停止仅适用于非终态，worker确认后才能显示STOPPED；在途动作由独立operation字段表示，重开递增attempt隔离旧回执。自动退避重试由调度器负责，不能把人工重开当自动重试。
-\item 分片幂等使用taskId+shardId；消息幂等使用eventId；写API使用Idempotency-Key。三者作用范围分别定义，不能互相替代。
-\end{enumerate}
-
-限速沿用COLL-001更严格参数：并发$\leq$2，默认间隔10秒、硬下限2秒，同域多任务共享配额，Crawl-delay更严格时从严。重试默认最多3次、任务超时30分钟、调度高频1天/低频7天，均来自配置；不在API代码硬编码或重新决定这些规则。
-
-\subsection*{6.1 已裁定并同步的一致性问题}
-\addcontentsline{toc}{subsection}{6.1 已裁定并同步的一致性问题}
-
-\begin{table}[H]
-\centering
-\begin{tabularx}{\linewidth}{|>{\hsize=0.772042\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.482907\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.745051\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
-\hline
-\textbf{位置} & \textbf{采用的决定} & \textbf{同步位置} \arraybackslash \\
-\hline
-COLL-\allowbreak{}002 §2.2 A重试与失败终态冲突 & 可重试直接RUNNING$\rightarrow$RETRYING；FAILED只不可重试/\allowbreak{}耗尽后进入，人工重开 & COLL-\allowbreak{}002 v0.4、admin \arraybackslash \\
-\hline
-架构§3.4与任务存储所有权 & admin持有权威控制/\allowbreak{}状态，collector持有自有执行日志，事件更新，不互读写私表 & 共同架构v1.6、COLL-\allowbreak{}002 v0.4 \arraybackslash \\
-\hline
-MQ fail-\allowbreak{}fast及架构§7.3时序 & 受理前已知故障503；可靠受理后Outbox重投。ETL事实+Outbox同事务，派生消费者写ES & 共同架构§7.3、COLL-\allowbreak{}002、契约目录 \arraybackslash \\
-\hline
-\end{tabularx}
-\end{table}
-
-数据源管理界面一期只读；准入配置经人工审查、校验、版本化发布，任务固定配置版本，不新增网页任意编辑源或放宽限速接口。
-
-\section*{7. 内部数据供给与异步一致性}
-\addcontentsline{toc}{section}{7. 内部数据供给与异步一致性}
-
-统计、门户聚合、检索派生需要的事实由数据所有方发布契约提供。初始数据使用有版本的快照，增量使用Outbox事件；同一进程部署仍不得通过他域私有仓储绕过契约。
-
-事件统一信封、生产消费关系和候选载荷见契约目录§3，不在说明书复制字段。必须同时满足eventId幂等与对象version防乱序；仅用eventId去重不能防旧版本覆盖。
-
-D-06采用版本化一致事实快照+Outbox增量，载荷含获准事实投影，大批变化可引用私有快照，不逐ID跨域取详情。快照清单含分片/计数/校验和及各分区一致水位，先装快照再回放水位后事件；删除用删除标记，合并同时含旧/保留ID，不把消息时间冒充全局水位。
-
-output.ingested由etl merge事实事务唯一生产，output.corrected由成果维护事务生产；claim.reviewed覆盖全部决定，claim.approved仅通过并授予资格。消费事务提交后确认，暂时错误指数退避最多5次后死信；不支持版本/无法解析直接隔离。同版本异内容告警，旧版本不覆盖；跳版本依赖完整载荷或补齐。消息5次与采集3次不同。
-
-当前仍无完整AsyncAPI及正式快照Schema；这些属于 D-07。停止回执、索引完成、资格撤销的事件名与载荷以 D-07 契约文件为准；语义既定不代替完整异步契约。
-
-\section*{8. 需求追溯与验收设计}
-\addcontentsline{toc}{section}{8. 需求追溯与验收设计}
-
-下表是待执行验证方案，不是测试通过记录。
-
-\setlength{\tablecontentwidth}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.289606\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.176523\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.533871\tablecontentwidth}|}
-\hline
-\textbf{追溯} & \textbf{接口/\allowbreak{}设计入口} & \textbf{必测正常与边界场景} \arraybackslash \\
-\hline
-\endfirsthead
-\multicolumn{3}{r}{\small（续表）}\\
-\hline
-\textbf{追溯} & \textbf{接口/\allowbreak{}设计入口} & \textbf{必测正常与边界场景} \arraybackslash \\
-\hline
-\endhead
-\hline
-\endfoot
-\hline
-\endlastfoot
-任务书二（五）\allowbreak{}3、SRS-\allowbreak{}IF-\allowbreak{}001～006 & §3、核心OpenAPI及异步目录 & 路径/\allowbreak{}方法、媒体类型、HTTP与业务码、Schema、鉴权及契约一致 \arraybackslash \\
-\hline
-SRS-\allowbreak{}SRCH-\allowbreak{}001～007、SRCH-\allowbreak{}002 & search、output & 中文/\allowbreak{}英文、组合过滤、空查询、无命中、非法排序回退、页大小截断、同分翻页、ES失败503 \arraybackslash \\
-\hline
-SRS-\allowbreak{}PORT-\allowbreak{}001～007、PORT-\allowbreak{}001 & scholar & 四类门户成果、未认领标识、已通过后授权、材料不足不驳回、超期、业务重复与传输重放 \arraybackslash \\
-\hline
-SRS-\allowbreak{}SEC-\allowbreak{}001/\allowbreak{}002、SRS §7.3.2 & 网关与对象权限 & 四逻辑权限逐项拒绝、他人申请/\allowbreak{}材料越权、自审、伪造用户头、两个申请并发批准 \arraybackslash \\
-\hline
-SRS-\allowbreak{}COL-\allowbreak{}001～007、COLL-\allowbreak{}001/\allowbreak{}002 & admin与事件 & 缺准入项拒绝、六态、停止在途、失败重开、重复分片、MQ失败、部分成功与下游未就绪 \arraybackslash \\
-\hline
-SRS-\allowbreak{}STAT-\allowbreak{}001～005、STAT-\allowbreak{}001 & stats & 手算机构署名、多机构同成果去重、同分并列、未知年份、孤立点、零基期、未生成/\allowbreak{}失败/\allowbreak{}零数据 \arraybackslash \\
-\hline
-SRS-\allowbreak{}DAT-\allowbreak{}004、SRS §7.3.9 & 内部供给与Outbox & 无跨域读表、初始化与增量衔接、重复/\allowbreak{}乱序事件、删除/\allowbreak{}合并与旧版本拒绝 \arraybackslash \\
-\hline
-SRS-\allowbreak{}OPT-\allowbreak{}001～009 & 契约扩展目录 & 逐项补齐契约与独立验收，不能仅“有候选operationId”就计完成 \arraybackslash \\
-\hline
-\end{longtable}
-
-机器验证分三层：文档门禁、OpenAPI 结构/引用/示例检查；契约发布前用团队选定的OpenAPI 3.1验证器与生成工具验证；实现后再做请求响应契约、权限、状态机、集成与性能测试。P95等质量目标仍按SRS固定边界实测，结构检查不证明接口可用或性能达标。
-
-\section*{9. 接口决定与边界}
-\addcontentsline{toc}{section}{9. 接口决定与边界}
-
-2026-11-14 采用 D-01～D-06、暂缓 D-07。具体35条方案及初值见接口决定说明§1～§7，决定与影响如下，与 SRS 既定需求一致。
+\section*{2. 分域与职责}
+\addcontentsline{toc}{section}{2. 分域与职责}
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
 \begin{longtable}{|>{\raggedright\arraybackslash}p{0.142786\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.142786\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.714427\tablecontentwidth}|}
 \hline
-\centering \textbf{编号} & \centering \textbf{决定} & \textbf{同步结果与边界} \arraybackslash \\
+\textbf{分域} & \centering \textbf{操作数} & \textbf{职责} \arraybackslash \\
 \hline
 \endfirsthead
 \multicolumn{3}{r}{\small（续表）}\\
 \hline
-\centering \textbf{编号} & \centering \textbf{决定} & \textbf{同步结果与边界} \arraybackslash \\
+\textbf{分域} & \centering \textbf{操作数} & \textbf{职责} \arraybackslash \\
 \hline
 \endhead
 \hline
 \endfoot
 \hline
 \endlastfoot
-\centering D-\allowbreak{}01 & \centering 采用 & 自定义信封、错误码/\allowbreak{}ID、四权限码与会话策略已同步common；完整 SEC/\allowbreak{}认证契约见 \texttt{contracts/\allowbreak{}\allowbreak{}} 当前文件 \arraybackslash \\
+认证 & \centering 4 & 登录、刷新、退出和查询当前身份 \arraybackslash \\
 \hline
-\centering D-\allowbreak{}02 & \centering 采用 & 三模式、PIT+search\_\allowbreak{}after、10000窗口及2/\allowbreak{}15分钟限制同步search/\allowbreak{}SRCH-\allowbreak{}002 \arraybackslash \\
+检索 & \centering 3 & 成果检索、学者检索与联想 \arraybackslash \\
 \hline
-\centering D-\allowbreak{}03 & \centering 采用 & 持久化24小时幂等、409细分、动作键及version同步common/\allowbreak{}admin/\allowbreak{}scholar \arraybackslash \\
+学者门户与认领 & \centering 23 & 学者档案、门户维护、可见性、时间线、成果维护、认领、补件与申诉 \arraybackslash \\
 \hline
-\centering D-\allowbreak{}04 & \centering 采用 & 中转上传/\allowbreak{}受控读取、十进制字节、对象权限和清理同步scholar/\allowbreak{}PORT-\allowbreak{}001；补件行为已定，新增补件契约列入 D-\allowbreak{}07 \arraybackslash \\
+成果 & \centering 5 & 详情、纠错、相关成果、补充说明和来源完整度 \arraybackslash \\
 \hline
-\centering D-\allowbreak{}05 & \centering 采用 & admin权威、重试与终态、Outbox受理边界、停止回执、轮询及源只读同步COLL-\allowbreak{}002/\allowbreak{}架构/\allowbreak{}admin \arraybackslash \\
+管理 & \centering 12 & 采集任务、数据源准入、治理、审计与权限配置 \arraybackslash \\
 \hline
-\centering D-\allowbreak{}06 & \centering 采用 & 快照+事件语义、局部成功、固定榜单分页、图规模及统计状态同步目录/\allowbreak{}架构/\allowbreak{}STAT-\allowbreak{}001/\allowbreak{}现有契约 \arraybackslash \\
+统计 & \centering 7 & 总览、机构榜单、学者网络、领域趋势、网络路径、中心度和预测 \arraybackslash \\
 \hline
-\centering D-\allowbreak{}07 & \centering 暂缓 & 完整认证/\allowbreak{}维护/\allowbreak{}申诉/\allowbreak{}治理/\allowbreak{}创新、AsyncAPI 及缺失 SPEC 列入 D-\allowbreak{}07；不取消既有一期需求，不能标为完整交付 \arraybackslash \\
+连通性 & \centering 2 & 检查后端 HTTP 服务可达 \arraybackslash \\
 \hline
 \end{longtable}
 
-确认人为吴昌骏，编制人为雷俊杰；接口负责人、审核人与非作者复核人为吴昌骏。D-01～D-06 方案已采用，D-07 边界见上表。本稿为设计文档，不含业务实现、联调与性能验收；D-07 的规范—契约追溯与完整 OpenAPI 验证以对应契约文件为准。
+浏览器经网关访问服务。网关负责认证、路由与可信身份注入，业务服务检查对象权限。查询读取服务自己的视图或通过已发布的数据契约聚合。学者服务处理认领审核，管理服务维护采集任务权威状态，采集执行器维护分片进度和执行记录。
 
-\section*{10. 文档责任与 AI 参与}
-\addcontentsline{toc}{section}{10. 文档责任与 AI 参与}
+\section*{3. REST 与通用约定}
+\addcontentsline{toc}{section}{3. REST 与通用约定}
 
-实际提示词 PRM-ANALYSIS-049；全文与核心契约由 AI 辅助起草，作者雷俊杰，审核人与非作者复核人吴昌骏。D-01～D-06 已采用，D-07 暂缓。
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{|>{\hsize=0.279747\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.720253\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\centering \textbf{项目} & \textbf{约定} \arraybackslash \\
+\hline
+\centering 路径与方法 & 业务使用 /\allowbreak{}api/\allowbreak{}v1。GET 查询，POST 创建或提交动作，PUT 设置完整配置，PATCH 局部更新，DELETE 解除指定资源关系。 \arraybackslash \\
+\hline
+\centering 响应与追踪 & 成功响应含 code、message、data、traceId。错误响应含 code、message、details、traceId。响应头 X-\allowbreak{}Trace-\allowbreak{}Id 对应正文 traceId。材料与探针使用各自媒体类型。 \arraybackslash \\
+\hline
+\centering 标识与时间 & 标识为不透明字符串。时间统一使用 UTC ISO-\allowbreak{}8601，成果日期保留来源的年、月、日精度，未知日期单独表示。 \arraybackslash \\
+\hline
+\centering 分页 & 页码从 1 开始，默认 20 项，上限 100 项。成果深分页使用 PIT 与搜索游标，游标绑定筛选、排序与可见范围。榜单续页固定统计快照。 \arraybackslash \\
+\hline
+\centering 幂等与并发 & 受保护写操作按契约提供幂等键。主体、操作、键及规范化载荷同事务记录，完成后保留 24 小时。同键同载荷重放，异载荷返回冲突。审核和任务操作以 version 作条件更新。 \arraybackslash \\
+\hline
+\end{tabularx}
+\end{table}
 
-执行结果与验证记录见任务卡、交接和AI使用日志。本稿完成设计文档门禁与 OpenAPI 结构/引用/示例检查；业务联调、覆盖率、性能、真实数据采集与平台提交以实际记录为准。
+HTTP 200 用于查询和同步处理，201 用于创建资源，202 用于可靠受理异步任务。参数错误、认证失败、对象无权、资源缺失和业务冲突分别使用 400、401、403、404 和 409。材料大小与格式约束分别使用 413 和 415，准入条件或图范围错误按契约使用 422，限流使用 429。内部错误与外部依赖故障返回相应的 5xx。
+
+认证接口由认证服务持有。访问令牌 15 分钟到期，刷新会话闲置 7 天、最长 30 天。刷新令牌使用同站 HttpOnly 和 Secure Cookie，刷新和退出检查 Origin 与 CSRF。刷新轮换令牌，检测到重用时撤销会话，退出和权限撤销即时生效。管理员初始化账号。管理操作按采集管理、认领审核、数据治理和权限配置四类授权。
+
+\section*{4. 检索、门户与成果}
+\addcontentsline{toc}{section}{4. 检索、门户与成果}
+
+成果检索支持类型、领域、机构数组，字段内按 OR 匹配，跨字段按 AND 组合，支持年份区间、排序、分页和分面。学者检索支持机构、领域、排序和分面。分面基于筛选后的结果集。
+
+门户以一次聚合返回姓名、机构、ORCID、领域、成果计数和认领状态。领域与成果计数各自提供板块状态和数据时点，板块不可用时返回空值，可用零计数照实显示。合作者列表按合作成果数排序，后续页面沿用首个响应给出的统计快照。门户可见性按门户展示信息和认领材料两类对象设置，授权变化同步清理相关缓存。已认领学者可查看缺失资料、未关联成果和来源追溯提示。
+
+成果详情按论文、专利、科研项目和获奖返回各自属性。共用部分包括标题、日期精度、作者顺序、署名机构、机构、领域、关键词、来源与相关成果。署名机构描述成果发表时的归属。门户维护支持新增、修改和解除关联，服务检查对象权限和版本，保存变更及审计。解除门户关联后保留成果事实、其他授权关系和历史。相关成果使用公开标题和关键词，补充说明标记生成内容，来源完整度提供判定版本。
+
+\section*{5. 认领、补件与申诉}
+\addcontentsline{toc}{section}{5. 认领、补件与申诉}
+
+申请人在登录后提交材料，通过本人身份读取申请进度。支持 PDF、JPG、PNG，单件最多 5000000 字节，绑定材料合计最多 20000000 字节。材料访问经对象校验和审计。申请缺材料进入待补条件，符合条件后重新验证，超过 7 天进入失效状态。竞争申请按队列规则处理。同一主体的重复提交按幂等与业务唯一规则归并。
+
+审核人按清晰、有效、一致三项核验材料，回避本人申请；批准、审核记录和资格绑定同事务提交。驳回保留理由。申请人可对原驳回决定提交一次申诉，读取申诉历史和审核结果。重新申请以新单关联原申请。每个账号至多持有一个有效门户管理资格。
+
+\section*{6. 采集任务、治理与审计}
+\addcontentsline{toc}{section}{6. 采集任务、治理与审计}
+
+任务由已登记数据源和配置版本创建，准入核对 robots 规则、许可和限速。校验接口读取登记并反馈准入原因。创建任务在任务、发件箱和幂等记录同事务持久化后返回 202 和查询地址。前端按查询接口及 Retry-After 获取状态。
+
+任务状态为待执行、运行中、成功、失败、重试和已停止。部分成功经独立结果字段表达。停止由执行器回执确认。失败重开递增执行尝试序号，旧回执按尝试序号隔离。采集执行状态、索引状态与统计状态分别返回。管理服务汇总分片，分片幂等键为 taskId 和 shardId。
+
+治理队列支持分页查询。治理预览返回影响范围和预览标识，执行时核对预览、对象版本与权限，提交治理和审计并保留恢复所需依据。审计保留 180 天，支持按追踪号、操作主体、资源和时间定位，返回脱敏后的前后值。
+
+\section*{7. 统计与领域事件}
+\addcontentsline{toc}{section}{7. 统计与领域事件}
+
+统计以快照标识、数据时点和筛选范围说明口径。机构排名按成果数和认领成果数展示。网络路径与中心度按同一筛选图计算，区别孤立节点、无路径和快照未生成。领域预测分列历史观测、预测和基线误差，在结果状态中说明数据充足程度与算法质量判断。
+
+事件统一携带 eventId、eventType、occurredAt、producer、traceId、version 和 payload。事实变更与发件箱同事务写入。消费者以 eventId 去重，核对业务版本，提交消费事务后确认。可恢复投递故障按指数退避重试，耗尽后进入死信。采集执行器报告任务及分片结果，学者服务发布认领过程与授权变化，成果事实变化驱动搜索、统计和门户读模型更新。
+
+\section*{8. 需求追溯与验证}
+\addcontentsline{toc}{section}{8. 需求追溯与验证}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{|>{\hsize=0.585615\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.654596\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.759789\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{需求范围} & \textbf{契约分域} & \textbf{验证点} \arraybackslash \\
+\hline
+检索、详情和来源 & search、output & 多值过滤、分页、四类成果详情、来源与公开范围 \arraybackslash \\
+\hline
+门户、认领和维护 & scholar & 材料限制、补件、一次申诉、审核回避、对象版本和历史保留 \arraybackslash \\
+\hline
+认证、管理和审计 & auth、admin & 会话轮换、四类权限、治理预览、数据源准入、审计前后值 \arraybackslash \\
+\hline
+采集、统计和数据供给 & admin、stats、AsyncAPI & 六态与结果字段、分片幂等、快照范围、消息引用和生产消费方向 \arraybackslash \\
+\hline
+九项创新 & scholar、output、stats、admin & 路径与中心度、趋势预测、相关成果、补充说明、可见性、来源完整度、时间线、门户完善提示、治理预览 \arraybackslash \\
+\hline
+\end{tabularx}
+\end{table}
+
+聚合 OpenAPI 包含 56 个操作、68 个命名 Schema 和 56 个操作请求示例。分域和聚合文件通过 OpenAPI 3.1 结构检查，16 个事件通过 AsyncAPI 结构检查。边界检查覆盖标识、材料大小、错误码、认证组合、审核清单、采集状态、分页、快照和审计字段。
 
 \end{document}

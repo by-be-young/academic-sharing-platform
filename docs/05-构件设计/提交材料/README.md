@@ -13,7 +13,7 @@
 | 03 | `03-E-R图-格物志.png` | `database/概念ER图.png`（源：`概念ER图.logicflow.json`、`概念ER图.html`） | 已就绪 |
 | 04 | `04-UI设计说明书-格物志.pdf` | `docs/05-构件设计/ui/UI设计说明书.md`（同目录 tex/pdf/docx） | md/tex/pdf/docx 已就绪；PDF 为提交包正式版 |
 | 05 | `05-UI原型文件-格物志/` | `apps/web`（Vue 原型工程）、`ui/prototype.html`、`ui/UI原型浏览.html`、`ui/figures/prototypes/` | 已就绪 |
-| 06 | `06-接口设计说明书-格物志.pdf` | `docs/05-构件设计/api/接口设计说明书.md`（同目录 tex/pdf/docx） | md/tex/pdf/docx 已就绪；PDF 为提交包正式版 |
+| 06 | `06-接口设计说明书-格物志.pdf` | `docs/05-构件设计/api/接口设计说明书.md`（同目录 tex/pdf） | v1.4 Markdown、LaTeX 和 PDF 已同步，审核人 TODO |
 | 07 | `07-OpenAPI文档-格物志.yaml` | `docs/05-构件设计/提交材料/07-OpenAPI文档-格物志.yaml`（源：`contracts/openapi/scholaris.openapi.yaml`） | 已就绪，导入校验通过 |
 | 08 | `08-组内过程记录-格物志.pdf` | `docs/05-构件设计/提交材料/08-组内过程记录-构件设计.md` | md/tex/pdf 已就绪；PDF 为提交包正式版 |
 | 09 | `09-AI使用声明-格物志.pdf` | `docs/05-构件设计/提交材料/09-AI使用声明-构件设计.md` | md/tex/pdf 已就绪；PDF 为提交包正式版 |
