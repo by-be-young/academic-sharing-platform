@@ -67,6 +67,15 @@
 | 派生指标 | `citation_count` | integer（`null_value: -1`） | 仅排序与展示，不作真实性证明 |
 | | `updated_at` | date | ETL 增量与重建校验用 |
 
+T-02 基线在 `out_output` 增加的四个列中，三个参与投影、一个不投影：
+
+| 列 | 投影字段 | 类型 | 用途 |
+| --- | --- | --- | --- |
+| `merged_into` | `merged_into` | keyword | 归并后仍保留旧文档时用于标记；查询默认过滤非空值 |
+| `deleted` | `is_deleted` | boolean | 逻辑删除；查询默认 `must_not is_deleted = true` |
+| `content_hash` | `content_hash` | keyword（`index: false`） | 重建校验按指纹比对，不参与检索 |
+| `title_norm` | 不投影 | — | 仅用于库内去重候选比对 |
+
 嵌套说明：`authors` **定稿为 `nested`**——机构排名与“同一位作者同时满足姓名+机构”的查询都依赖它；若后续压测发现内存压力，再按不兼容变更流程降级为 `object`（需重建索引）。
 
 ## 4. 另外两个索引

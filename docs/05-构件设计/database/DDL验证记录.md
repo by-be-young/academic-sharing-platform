@@ -1,51 +1,172 @@
 # DDL 实跑验证记录
 
+记录 `infra/db/migration/V1__baseline.sql`（36 表基线）在 MySQL 8.0 隔离实例上的实跑结果、契约差异闭环与未覆盖项。
+
+## 版本变更历史
+
+| 版本 | 提交日期 | 主要编制人·审核人 | 版本说明 |
+| --- | --- | --- | --- |
+| v1.0 | 2026-11-16 | 吴文轩 / 吕海齐 | 记录 B 组 24 表脚本在 MySQL 9.4 的建表实跑，作为构件阶段对照稿 |
+| v2.0 | 2026-11-26 | 刘正阳 / TODO | 按 T-02 记录 36 表基线在 MySQL 8.0.45 的实跑、18 项功能用例、声明与实际双口径计数及 23 项契约差异闭环 |
+
+## 修订记录
+
+| 日期 | 修改人 | 说明 |
+| --- | --- | --- |
+| 2026-11-16 | 吴文轩 | 建立记录：24 表、217 字段、MySQL 9.4 建表与五项功能用例 |
+| 2026-11-17 | 吕海齐 | 审核来源记录，清理不可移植路径与固定口令示例，未重跑数据库 |
+| 2026-11-26 | 刘正阳 | 按 T-02 重写为 36 表基线记录：MySQL 8.0.45 实跑 0 错误，补双口径计数、功能用例与契约差异闭环；v1.0 结论保留在 §八 |
+| 2026-11-26 | 吕海齐 | 逐行审查 36 表 DDL，核对列类型、可空性、外键与 CHECK；三项取值按 §五 D1、D22、D23 口径确认 |
+| 2026-11-26 | 刘正阳 | 按审查口径收口，ES 索引模板补 is_deleted、merged_into、content_hash 三个投影字段 |
+
+## 一、验证对象与结论
+
+| 项 | 内容 |
+| --- | --- |
+| 验证对象 | `infra/db/migration/V1__baseline.sql`（36 张表，由 `docs/05-构件设计/database/schema.sql` 同源生成） |
+| 执行时间 | 2026-11-26 |
+| 执行环境 | 隔离 MySQL **8.0.45** 实例，独立数据目录与 3307 端口，不连接既有业务实例 |
+| 数据库 | 临时库 `asp_t02`，`utf8mb4` / `utf8mb4_0900_ai_ci`，验证结束后删除 |
+| 执行方式 | 全量脚本一次性导入，捕获客户端退出码与错误输出 |
+| 结论 | **通过**：`exit=0`，无错误输出；36 表全部建成，主键、唯一键、索引、外键、CHECK、生成列、ENUM 行为均符合预期 |
+
+## 二、声明口径与实际口径计数
+
+同一套 DDL 有两种计数口径：**声明口径**取自 `schema.sql` 文本，**实际口径**取自 `information_schema`（MySQL 会为外键自动补建索引）。两者都要给出，避免核对时误判"缺索引"。
+
+| 指标 | 声明口径 | 实际口径 | 说明 |
+| --- | --- | --- | --- |
+| 表 | 36 | 36 | 差 0 |
+| 字段 | — | 264 | 含 4 个 STORED 生成列、13 个 JSON 列；可空 85 列 |
+| 主键 | 36 | 36 | 每表 1 个 |
+| 唯一键（不含主键） | 21 | 21 | `table_constraints` 中 `UNIQUE` 计数 |
+| 普通索引 | 38 | 38 | 非唯一索引中排除隐式外键索引后一致 |
+| 隐式外键索引 | 0 | 24 | MySQL 为未覆盖的外键子列自动建索引；索引对象合计 119 |
+| 外键 | 49 | 49 | 均为 `RESTRICT`，无级联删除 |
+| CHECK | 28 | 28 | 全部生效，见 §三 反例 |
+| ENUM 列 | 25 | 25 | 涉及 17 张表，取值见 §四 |
+| 生成列 | 4 | 4 | `out_output_author.role_key`、`out_output_field.primary_marker`、`clm_portal_grant.active_marker`、`sys_user_role.active_marker` |
+| 禁止表 `out_update_record` | 0 | 0 | 按 T-02 边界不建该表 |
+
+## 三、功能验证用例
+
+基线库导入后执行 18 项用例；`code` 为 mysql 客户端退出码。
+
+| # | 验证内容 | 期望 | 实测 | 结论 |
+| --- | --- | --- | --- | --- |
+| T1 | 表数量 | 36 | 36 | 通过 |
+| T2 | `col_task.status` 拒绝第七态 `PARTIAL_SUCCESS` | 失败 | `ERROR 1265 Data truncated for column 'status'` | 通过 |
+| T3 | 申诉缺 `parent_claim_id` | 失败 | `ERROR 3819 clm_claim_request_chk_3` | 通过 |
+| T4 | 认领申请携带 `parent_claim_id` | 失败 | `ERROR 3819 clm_claim_request_chk_2` | 通过 |
+| T5 | 未绑定材料却填 `bound_at` | 失败 | `ERROR 3819 clm_claim_material_chk_2` | 通过 |
+| T6 | 单件 5,000,001 字节 | 失败 | `ERROR 3819 clm_claim_material_chk_1` | 通过 |
+| T7 | 单件 5,000,000 字节 | 成功 | `code=0` | 通过 |
+| T8 | 审核通过但三项勾选含假值 | 失败 | `ERROR 3819 clm_claim_review_chk_2` | 通过 |
+| T9 | 申请人自审 | 失败 | `ERROR 3819 clm_claim_review_chk_1` | 通过 |
+| T10 | `merged_into` 指向自身 | 失败 | `ERROR 3819 out_output_chk_1` | 通过 |
+| T11 | 重复有效角色授权 | 失败 | `ERROR 1062 uk_user_role_active` | 通过 |
+| T12 | 撤销后重新授予同一角色 | 成功 | `code=0` | 通过 |
+| T13 | 治理动作幂等键重复 | 失败 | `ERROR 1062 uk_gov_action_idempotency` | 通过 |
+| T14 | 外键引用不存在的数据源 | 失败 | `ERROR 1452 col_task_ibfk_1` | 通过 |
+| T15 | 系统动作审计 `actor_id` 为空 | 成功 | `code=0` | 通过 |
+| T16 | 权限码取四类之外的值 | 失败 | `ERROR 1265 Data truncated for column 'permission_code'` | 通过 |
+| T17 | 生成列 `active_marker` 取值 | 1 | 1 | 通过 |
+| T18 | 排除表 `out_update_record` 不存在 | 0 | 0 | 通过 |
+
+## 四、ENUM 取值清单（实际口径 25 列）
+
+| 表.列 | 取值 |
+| --- | --- |
+| `sys_user.status` | active, disabled |
+| `sys_role_permission.permission_code` | collection:manage, claim:review, data:govern, permission:configure |
+| `col_source.status` | active, inactive, degraded |
+| `col_source.permission_status` | pending, approved, rejected |
+| `out_output.output_type` | paper, patent, project, award |
+| `out_output.date_precision` | day, month, year, unknown |
+| `out_paper` / `out_patent` / `out_project` / `out_award` 的 `output_type` | paper, patent, project, award（默认值对应各自类型） |
+| `clm_claim_request.request_kind` | claim, appeal |
+| `clm_claim_request.status` | submitted, verifying, pending_conditions, pending_review, approved, rejected, expired |
+| `clm_claim_request.queue_state` | normal, held |
+| `clm_claim_material.file_type` | pdf, jpg, png |
+| `clm_claim_review.decision` | approved, rejected |
+| `col_task.status` | pending, running, success, failed, retrying, stopped |
+| `col_task.result_status` | complete, partial_success |
+| `col_task.operation_action` | stop, reopen |
+| `col_task.operation_state` | accepted, processing, completed |
+| `col_task.index_state` / `col_task.stats_state` | pending, processing, ready, failed |
+| `col_task_log.status` | PENDING, RUNNING, SUCCESS, FAILED, RETRYING, STOPPED |
+| `gov_governance_item.status` | pending, applied, rejected |
+| `gov_governance_action.result` | applied, rejected |
+| `out_correction.status` | submitted |
+
+## 五、契约差异与闭环
+
+逐项列出与 `contracts/openapi/` v1.0 不完全一致之处及处理方式，均由 DDL 注释或本文闭环。
+
+| # | 契约 | 本基线 | 处理与依据 |
+| --- | --- | --- | --- |
+| D1 | `CollectionTask.status` 大写六态，description 注明"迁移表 `col_task.status` 使用对应小写值" | 小写六态 | 按契约 description 存小写，接口返回大写；与 T-02"接口按契约返回大写状态值"一致 |
+| D2 | `CollectionTask.resultStatus` | `result_status ENUM('complete','partial_success')` | 直接落库，未形成结果为空 |
+| D3 | `CollectionTask.statusUrl` | 不落库 | 派生字段：由任务标识拼接轮询地址 |
+| D4 | `CollectionTask.downstream` 嵌套对象 | `index_state` / `stats_state` 两列 | 拆列保存，取值与契约四态一致 |
+| D5 | `CollectionTask.failureReasons` 数组 | `failure_reasons JSON` | 数组以 JSON 保存，空值表示无失败 |
+| D6 | `CollectionTask.operation` 可空对象 | `operation_action` / `operation_state` 两列 | 成对写入，CHECK 保证同时为空或同时非空 |
+| D7 | `SourceRegistration` 三项登记允许 `null` | `NOT NULL` | 数据源须登记齐全才能入库，缺项即拒绝采集（SRS-COL-001）；未登记由 `permission_status='pending'` 表达 |
+| D8 | `SourceRegistration.configVersion/status/permissionStatus` | `config_version` / `status` / `permission_status` | 逐列对应 |
+| D9 | `SourceValidation.eligible/reasons` | `eligible` 派生、`reasons` 落 `validation_reasons` | 准入结论实时判定不入库，依据列表留痕供复核 |
+| D10 | `ClaimAppeal` 独立资源 | 复用 `clm_claim_request`：`request_kind='appeal'` + `parent_claim_id` | 维持 36 表预算；CHECK 保证申诉必挂原申请、认领申请不挂 |
+| D11 | `Claim.queueState` / `Claim.missingConditions` | `queue_state` / `missing_conditions` | 竞争申请挂起状态与待补件缺项需持久化 |
+| D12 | `ClaimReview.decision` 取 `approve`/`reject` | `approved`/`rejected` | 请求取值与决定记录值分属两层，由服务层映射，沿用既有审核语义 |
+| D13 | `ClaimReview` 三项勾选 | `check_clear` / `check_valid` / `check_consistent` + CHECK | 通过决定必须三项为真，数据库拒绝"未勾选却通过" |
+| D14 | `Evidence.mediaType` 三个 MIME 类型 | `file_type ENUM('pdf','jpg','png')` | 存储用短类型，响应层映射 MIME |
+| D15 | `Evidence` 无上传者与绑定字段 | `uploader_id` / `bound_at` / `created_at` | 材料先上传后绑定；未绑定材料 24 小时清理由 `delete_after` 承载 |
+| D16 | 材料单申请累计 20,000,000 字节 | 未用 CHECK 表达 | 跨行累计无法由单行 CHECK 保证，由服务事务校验 |
+| D17 | `AuditEvent` 字段 `actorId/action/objectType/objectId/result` | 同名列；旧列 `operator_id/action_code/resource_type/resource_id/result_code` 更名为对应列并删除 | 按 T-02 以 `AuditEvent` 为准，采用改名而非并存，避免两套语义；索引同步更名 |
+| D18 | `AuditEvent.beforeValue/afterValue` 无类型约束 | `JSON` | 存脱敏后的快照或字段值，缺失一侧为空 |
+| D19 | `PermissionReceipt.granted` | 不落库 | 派生字段：由 `sys_user_role` 有效授权聚合判定 |
+| D20 | `CurrentUser.permissions` | 不落库 | 派生字段：有效 `sys_user_role` → `sys_role_permission` 聚合 |
+| D21 | `CurrentUser.scholarId` | 不落库 | 派生字段：由有效 `clm_portal_grant` 反查，账号不直接持有学者标识 |
+| D22 | `CorrectionReceipt.status` 仅 `submitted` | `ENUM('submitted')` | 与契约一致；后续流转在治理项留痕，扩展需先改契约 |
+| D23 | 契约无账号状态枚举 | `sys_user.status ENUM('active','disabled')` | 认证与停用判定所需最小两态；增加锁定态需先补契约 |
+
+## 六、未覆盖项
+
+| 项 | 原因 | 后续 |
+| --- | --- | --- |
+| 存量数据迁移 | 本脚本为全量基线，仓库无既有业务数据 | 上线前按 T-02"迁移核对"把旧 `PARTIAL_SUCCESS` 记录落为 `status='success'`、`result_status='partial_success'` |
+| 大数据量写入与索引性能 | 未造百万级数据 | 实现阶段压测 |
+| 单申请材料累计上限 | 跨行约束 | 服务事务校验，集成测试覆盖 |
+| 到期清理任务 | 依赖调度实现 | 清理逻辑读 `delete_after`，实现阶段补用例 |
+| 生僻字与四字节符号 | 未测 | 需要时补 `utf8mb4` 用例 |
+
+## 七、复现要求
+
+在隔离的 MySQL 8.0 实例上执行 `infra/db/migration/V1__baseline.sql`，核对 §二 的双口径计数与 §三 的 18 项用例。连接信息使用环境变量或受控凭证，不把口令与机器安装路径写入仓库；验证完成后删除临时库。
+
+导入时必须显式指定客户端字符集，并用输入重定向而不是 Shell 管道喂给客户端，否则中文列注释会在导入阶段被替换为 `?`：PowerShell 5 管道到原生命令时默认按 ASCII 编码，中文字符在进入 mysql 客户端之前就已丢失，事后加 `--default-character-set` 也无法恢复。
+
+```text
+# 推荐：命令行重定向，字符集显式指定
+mysql --default-character-set=utf8mb4 -h <host> -P <port> -u <user> -p <db> < infra/db/migration/V1__baseline.sql
+```
+
+导入后自查（期望第二项为 0）：
+
+```sql
+SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = '<db>';
+SELECT COUNT(*) FROM information_schema.columns
+WHERE table_schema = '<db>' AND column_comment LIKE '%?%';
+```
+
+结构验证不受该问题影响，但注释丢失会使字段字典与 DDL 的注释无法回溯，属于必须重跑的情形。
+
+## 八、v1.0 记录摘要（B 组 24 表，已被本基线取代）
+
 | 项 | 内容 |
 | --- | --- |
 | 验证对象 | `sql/V1__init_schema.sql`（24 张表、217 个字段） |
 | 执行时间 | 2026-11-16 |
-| 执行环境 | 本机 MySQL **9.4.0**（安装目录由运行环境提供），临时库 `asp_ddl_check`，验证后已删除 |
-| 执行账号 | 临时账号 `ddlcheck`（仅该库权限） |
-| 结论 | **通过**：24 表全部建成，无语法错误；主键、唯一键、索引、默认值、事务行为均符合预期 |
-
-> 说明：目标环境是 MySQL 8.0，本机为 9.4。语法与结构验证有效；8.0 特有行为（如 `mysql_native_password` 认证插件）不在本次范围。
-
-## 一、执行结果
-
-| 检查项 | 期望 | 实测 | 结论 |
-| --- | --- | --- | --- |
-| 表数量 | 24 | **24** | ✅ |
-| 无主键的表 | 0 | **0** | ✅ |
-| 字段总数 | 217 | **217** | ✅ |
-| JSON 字段 | 10 | **10** | ✅ |
-| 唯一键（不含 PK） | 18 | **18** | ✅ |
-| 索引总数（含 PK） | — | **68** | ✅ |
-| 字符集 / 排序规则 | utf8mb4 / utf8mb4_0900_ai_ci | 一致 | ✅ |
-| 建表语句报错 | 0 | **0**（`exit=0`） | ✅ |
-
-## 二、功能验证
-
-| # | 验证内容 | 语句 | 结果 |
-| --- | --- | --- | --- |
-| 1 | 默认值生效 | `INSERT INTO sch_institution (id,name,name_norm) VALUES (1,'测试大学','测试大学')` | `deleted=0`、`version=0`、`created_at` 自动填充 ✅ |
-| 2 | 类型默认值 | `INSERT INTO out_output (id,output_type,title,doi) VALUES (10,'paper','测试论文','10.1234/test')` | `date_precision='day'`、`deleted=0`、`version=0` ✅ |
-| 3 | 主表 + 扩展表一对一 | `INSERT INTO out_paper (output_id,venue,citation_count) VALUES (10,'测试期刊',5)` 后 JOIN | 联接成功，`venue` 正确 ✅ |
-| 4 | 唯一约束生效 | 重复插入相同 `doi` | 报 `ERROR 1062 … for key 'out_output.uk_output_doi'` ✅（符合预期） |
-| 5 | 事务与回滚 | `START TRANSACTION; UPDATE …; ROLLBACK` | 回滚后数据未变 ✅ |
-
-## 三、未覆盖项
-
-| 项 | 原因 | 建议 |
-| --- | --- | --- |
-| MySQL 8.0 精确行为 | 本机只有 9.4 | 实现阶段在 RDS for MySQL 8.0 或 Docker `mysql:8.0` 上再跑一次 |
-| 大数据量导入（100 万级） | 未造数据 | 实现阶段用批量插入压测索引与写入耗时 |
-| 字符集极端场景（emoji、生僻字） | 未测 | 需要时补 `utf8mb4` 四字节字符用例 |
-| 外键约束 | 设计上不建物理外键 | 引用完整性由应用层保证，不在 DDL 层验证 |
-
-## 四、复现要求
-
-由执行者在隔离临时数据库中验证，客户端从 PATH 获取，连接信息使用 ASP_* 环境变量或受控凭证配置；不得将口令和机器安装路径写入仓库。使用 `sql/V1__init_schema.sql` 建表后核对表、字段、索引与事务结果，清理由执行者确认目标后进行。
-
-2026-11-17：审核人吕海齐；本轮仅核对来源验证记录并清理不可移植路径及固定口令示例，未重跑数据库。MySQL 8.0 兼容性与逐行人工 DDL 审查为 TODO:待验证，负责人吕海齐。
-
-本轮审核（2026-11-17）：审核人吕海齐（指定）；授权设计归档合并，验证及剩余事项见 TASK-component-b-review-001；不代表实施验收。
+| 执行环境 | MySQL 9.4.0，临时库，验证后删除 |
+| 实测 | 表 24、无主键表 0、字段 217、JSON 字段 10、唯一键 18、索引含主键 68、建表报错 0 |
+| 功能用例 | 默认值生效、类型默认值、主表与扩展表一对一、唯一约束生效、事务回滚，五项均通过 |
+| 后续处理 | 该脚本作为 B 组对照稿保留，不再作为迁移基线；36 表基线迁移改用 `infra/db/migration/V1__baseline.sql` |
