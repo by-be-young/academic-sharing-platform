@@ -1,3 +1,27 @@
+Enum "sys_user_status_enum" {
+  "active"
+  "disabled"
+}
+
+Enum "sys_role_permission_permission_code_enum" {
+  "collection:manage"
+  "claim:review"
+  "data:govern"
+  "permission:configure"
+}
+
+Enum "col_source_status_enum" {
+  "active"
+  "inactive"
+  "degraded"
+}
+
+Enum "col_source_permission_status_enum" {
+  "pending"
+  "approved"
+  "rejected"
+}
+
 Enum "out_output_output_type_enum" {
   "paper"
   "patent"
@@ -40,6 +64,15 @@ Enum "out_award_output_type_enum" {
   "award"
 }
 
+Enum "out_correction_status_enum" {
+  "submitted"
+}
+
+Enum "clm_claim_request_request_kind_enum" {
+  "claim"
+  "appeal"
+}
+
 Enum "clm_claim_request_status_enum" {
   "submitted"
   "verifying"
@@ -48,6 +81,11 @@ Enum "clm_claim_request_status_enum" {
   "approved"
   "rejected"
   "expired"
+}
+
+Enum "clm_claim_request_queue_state_enum" {
+  "normal"
+  "held"
 }
 
 Enum "clm_claim_material_file_type_enum" {
@@ -62,13 +100,42 @@ Enum "clm_claim_review_decision_enum" {
 }
 
 Enum "col_task_status_enum" {
-  "PENDING"
-  "RUNNING"
-  "SUCCESS"
-  "FAILED"
-  "RETRYING"
-  "STOPPED"
-  "PARTIAL_SUCCESS"
+  "pending"
+  "running"
+  "success"
+  "failed"
+  "retrying"
+  "stopped"
+}
+
+Enum "col_task_result_status_enum" {
+  "complete"
+  "partial_success"
+}
+
+Enum "col_task_operation_action_enum" {
+  "stop"
+  "reopen"
+}
+
+Enum "col_task_operation_state_enum" {
+  "accepted"
+  "processing"
+  "completed"
+}
+
+Enum "col_task_index_state_enum" {
+  "pending"
+  "processing"
+  "ready"
+  "failed"
+}
+
+Enum "col_task_stats_state_enum" {
+  "pending"
+  "processing"
+  "ready"
+  "failed"
 }
 
 Enum "col_task_log_status_enum" {
@@ -80,10 +147,74 @@ Enum "col_task_log_status_enum" {
   "STOPPED"
 }
 
+Enum "gov_governance_item_status_enum" {
+  "pending"
+  "applied"
+  "rejected"
+}
+
+Enum "gov_governance_action_result_enum" {
+  "applied"
+  "rejected"
+}
+
 Table "sys_user" {
   "id" "BIGINT UNSIGNED" [pk, note: '账号标识']
-  "username" VARCHAR(128) [unique, not null, note: '登录名']
-  Note: '登录账号最小引用表'
+  "username" VARCHAR(128) [not null, note: '登录名']
+  "password_hash" VARCHAR(255) [not null, note: '口令散列，算法与参数由认证服务配置']
+  "email" VARCHAR(320) [note: '联系邮箱，管理员初始化账号时登记']
+  "status" sys_user_status_enum [not null, default: 'active', note: '账号可用状态']
+  "token_version" "BIGINT UNSIGNED" [not null, default: 0, note: '令牌版本，改密或停用时递增使旧令牌失效']
+  "created_at" DATETIME(6) [not null, default: `CURRENT_TIMESTAMP(6)`, note: '创建时间 UTC']
+
+  Indexes {
+    username [unique, name: "uk_user_username"]
+    email [unique, name: "uk_user_email"]
+  }
+  Note: '登录账号，管理员初始化，不开放注册'
+}
+
+Table "sys_role" {
+  "id" "BIGINT UNSIGNED" [pk, note: '角色标识']
+  "code" VARCHAR(64) [not null, note: '角色编码']
+  "name" VARCHAR(128) [not null, note: '角色名称']
+  "builtin" BOOLEAN [not null, default: FALSE, note: '是否内置角色，内置角色不删除']
+  "created_at" DATETIME(6) [not null, default: `CURRENT_TIMESTAMP(6)`, note: '创建时间 UTC']
+
+  Indexes {
+    code [unique, name: "uk_role_code"]
+  }
+  Note: '管理角色'
+}
+
+Table "sys_role_permission" {
+  "role_id" "BIGINT UNSIGNED" [not null, note: '角色标识']
+  "permission_code" sys_role_permission_permission_code_enum [not null, note: '权限码，四类固定取值']
+
+  Indexes {
+    (role_id, permission_code) [pk]
+  }
+  Note: '角色与权限码映射，账号权限由有效角色聚合派生'
+}
+
+Table "sys_user_role" {
+  "id" "BIGINT UNSIGNED" [pk, note: '授权记录标识']
+  "account_id" "BIGINT UNSIGNED" [not null, note: '被授权账号']
+  "role_id" "BIGINT UNSIGNED" [not null, note: '被授予角色']
+  "granted_at" DATETIME(6) [not null, default: `CURRENT_TIMESTAMP(6)`, note: '授予时间 UTC']
+  "granted_by" "BIGINT UNSIGNED" [note: '授予操作账号，初始化时为空']
+  "revoked_at" DATETIME(6) [note: '撤销时间 UTC']
+  "active_marker" TINYINT [note: '生成表达式 IF(revoked_at IS NULL, 1, NULL)。当前有效授权标记']
+
+  Checks {
+    `revoked_at IS NULL OR revoked_at >= granted_at`
+  }
+
+  Indexes {
+    (account_id, role_id, active_marker) [unique, name: "uk_user_role_active"]
+    account_id [name: "idx_user_role_account"]
+  }
+  Note: '账号角色授予与撤销历史'
 }
 
 Table "sch_scholar" {
@@ -164,6 +295,11 @@ Table "col_source" {
   "robots_allowed" BOOLEAN [not null, note: '是否允许采集']
   "license" VARCHAR(255) [not null, note: '许可标识或登记名称']
   "rate_limit" DECIMAL(8,4) [not null, note: '每秒请求上限']
+  "config_version" VARCHAR(64) [not null, note: '注册表版本，准入校验与变更留痕使用']
+  "status" col_source_status_enum [not null, default: 'active', note: '数据源可用状态']
+  "permission_status" col_source_permission_status_enum [not null, default: 'pending', note: '逐源准入结论']
+  "validation_reasons" JSON [note: '最近一次准入校验的缺项或拒绝依据列表']
+  "validated_at" DATETIME(6) [note: '最近一次准入校验时间 UTC']
 
   Checks {
     `rate_limit > 0 AND rate_limit <= 1`
@@ -179,6 +315,10 @@ Table "out_output" {
   "related_month" "TINYINT UNSIGNED" [note: '来源提供月份时填写']
   "related_date" DATE [note: '仅来源精确到日时填写']
   "date_precision" out_output_date_precision_enum [not null, note: '来源日期精度']
+  "title_norm" VARCHAR(512) [note: '归一标题，供去重候选比对']
+  "content_hash" CHAR(64) [note: '内容指纹，供去重与变更判定']
+  "merged_into" "BIGINT UNSIGNED" [note: '归并目标成果标识，未归并为空']
+  "deleted" TINYINT(1) [not null, default: 0, note: '逻辑删除标记']
   "is_public" BOOLEAN [not null, default: FALSE, note: '是否允许公开投影']
   "is_simulated" BOOLEAN [not null, default: FALSE, note: '模拟数据标记']
   "version" "BIGINT UNSIGNED" [not null, default: 1, note: '事实版本，供乐观锁和索引投影']
@@ -186,6 +326,7 @@ Table "out_output" {
   "updated_at" DATETIME(6) [not null, default: `CURRENT_TIMESTAMP(6)`, note: '更新时间 UTC']
 
   Checks {
+    `merged_into IS NULL OR merged_into <> id`
     `related_year IS NULL OR related_year BETWEEN 1 AND 9999`
     `related_month IS NULL OR related_month BETWEEN 1 AND 12`
     `(date_precision = 'unknown' AND related_year IS NULL AND related_month IS NULL AND related_date IS NULL)
@@ -198,6 +339,9 @@ Table "out_output" {
   Indexes {
     (id, output_type) [unique, name: "uk_output_id_type"]
     (output_type, related_year, related_month, related_date) [name: "idx_output_type_time"]
+    title_norm [name: "idx_output_title_norm"]
+    content_hash [name: "idx_output_content_hash"]
+    merged_into [name: "idx_output_merged_into"]
   }
   Note: '成果公共信息'
 }
@@ -359,6 +503,27 @@ Table "out_source_ref" {
   Note: '可复用的来源证据'
 }
 
+Table "out_source_record" {
+  "id" "BIGINT UNSIGNED" [pk, note: '来源记录标识']
+  "source_id" "BIGINT UNSIGNED" [not null, note: '已登记数据源']
+  "external_id" VARCHAR(255) [not null, note: '源内记录标识']
+  "content_fingerprint" CHAR(64) [not null, note: '来源记录内容指纹']
+  "record_version" "BIGINT UNSIGNED" [not null, default: 1, note: '同一来源记录的版本序号，内容变化时递增']
+  "collected_at" DATETIME(6) [not null, note: '采集时间 UTC']
+  "created_at" DATETIME(6) [not null, default: `CURRENT_TIMESTAMP(6)`, note: '入库时间 UTC']
+
+  Checks {
+    `record_version >= 1`
+  }
+
+  Indexes {
+    (source_id, external_id, record_version) [unique, name: "uk_source_record_version"]
+    content_fingerprint [name: "idx_source_record_fingerprint"]
+    (source_id, collected_at) [name: "idx_source_record_collected"]
+  }
+  Note: '来源级采集记录，保留指纹、版本与采集时间'
+}
+
 Table "out_output_source" {
   "output_id" "BIGINT UNSIGNED" [not null, note: '成果标识']
   "source_ref_id" "BIGINT UNSIGNED" [not null, note: '来源引用标识']
@@ -369,18 +534,41 @@ Table "out_output_source" {
   Note: '成果与来源关联，证据独立保留'
 }
 
+Table "out_correction" {
+  "id" "BIGINT UNSIGNED" [pk, note: '纠错受理单标识']
+  "output_id" "BIGINT UNSIGNED" [not null, note: '被纠错成果标识']
+  "submitter_id" "BIGINT UNSIGNED" [note: '提交账号，匿名提交为空']
+  "description" TEXT [not null, note: '问题描述']
+  "source_references" JSON [note: '佐证来源地址列表']
+  "status" out_correction_status_enum [not null, default: 'submitted', note: '受理状态，契约当前仅 submitted，后续处理转入治理项']
+  "created_at" DATETIME(6) [not null, default: `CURRENT_TIMESTAMP(6)`, note: '提交时间 UTC']
+
+  Indexes {
+    (output_id, created_at) [name: "idx_correction_output"]
+    (status, created_at) [name: "idx_correction_status"]
+  }
+  Note: '成果纠错受理单'
+}
+
 Table "clm_claim_request" {
   "id" "BIGINT UNSIGNED" [pk, note: '申请标识']
   "account_id" "BIGINT UNSIGNED" [not null, note: '申请账号']
   "scholar_id" "BIGINT UNSIGNED" [not null, note: '目标学者']
+  "request_kind" clm_claim_request_request_kind_enum [not null, default: 'claim', note: '受理类型：认领申请或申诉']
+  "parent_claim_id" "BIGINT UNSIGNED" [note: '申诉指向的原认领申请']
   "previous_application_id" "BIGINT UNSIGNED" [note: '驳回后重提关联的旧申请']
   "status" clm_claim_request_status_enum [not null, note: '持久化申请状态']
+  "queue_state" clm_claim_request_queue_state_enum [not null, default: 'normal', note: '审核队列状态，held 表示后到的竞争申请挂起']
+  "reason" VARCHAR(1024) [note: '申诉理由或申请补充说明']
+  "missing_conditions" JSON [note: '待补件缺项列表']
   "submitted_at" DATETIME(6) [not null, note: '提交时间 UTC']
   "conditions_due_at" DATETIME(6) [note: '待补件截止 UTC']
   "version" "BIGINT UNSIGNED" [not null, default: 1, note: '并发审核版本']
 
   Checks {
-    `previous_application_id IS NULL OR previous_application_id <> id`
+    `parent_claim_id IS NULL OR parent_claim_id <> id`
+    `request_kind <> 'claim' OR parent_claim_id IS NULL`
+    `request_kind <> 'appeal' OR parent_claim_id IS NOT NULL`
     `status <> 'pending_conditions' OR conditions_due_at IS NOT NULL`
   }
 
@@ -390,26 +578,32 @@ Table "clm_claim_request" {
     (scholar_id, status) [name: "idx_claim_scholar_status"]
     (status, submitted_at, id) [name: "idx_claim_queue"]
     (status, conditions_due_at) [name: "idx_claim_due"]
+    (request_kind, status, submitted_at) [name: "idx_claim_kind_status"]
   }
-  Note: '门户认领申请及审核队列'
+  Note: '门户认领申请、申诉及审核队列'
 }
 
 Table "clm_claim_material" {
   "id" "BIGINT UNSIGNED" [pk, note: '认领材料标识']
-  "claim_id" "BIGINT UNSIGNED" [not null, note: '申请标识']
+  "claim_id" "BIGINT UNSIGNED" [note: '所属申请标识，未绑定材料为空']
+  "uploader_id" "BIGINT UNSIGNED" [not null, note: '上传账号']
   "object_key" VARCHAR(512) [not null, note: '受控对象存储键']
   "file_type" clm_claim_material_file_type_enum [not null, note: '材料类型']
-  "byte_size" "INT UNSIGNED" [not null, note: '单件字节数']
-  "delete_after" DATETIME(6) [note: '审核结束后设置保留到期时间 UTC']
+  "byte_size" "INT UNSIGNED" [not null, note: '单件字节数，上限 5,000,000']
+  "created_at" DATETIME(6) [not null, default: `CURRENT_TIMESTAMP(6)`, note: '上传时间 UTC']
+  "bound_at" DATETIME(6) [note: '绑定到申请的时点 UTC']
+  "delete_after" DATETIME(6) [note: '清理到期时间 UTC：未绑定材料为上传后 24 小时，已绑定材料为审核结束后 90 天']
 
   Checks {
-    `byte_size BETWEEN 1 AND 5242880`
+    `byte_size BETWEEN 1 AND 5000000`
+    `(claim_id IS NULL) = (bound_at IS NULL)`
   }
 
   Indexes {
+    claim_id [name: "idx_material_claim"]
     delete_after [name: "idx_material_expiry"]
   }
-  Note: '认领材料元数据'
+  Note: '认领材料元数据，单申请累计上限由服务事务校验'
 }
 
 Table "clm_claim_review" {
@@ -418,17 +612,21 @@ Table "clm_claim_review" {
   "applicant_id" "BIGINT UNSIGNED" [not null, note: '申请账号，和申请记录一致']
   "reviewer_id" "BIGINT UNSIGNED" [not null, note: '审核账号']
   "decision" clm_claim_review_decision_enum [not null, note: '审核决定']
+  "check_clear" BOOLEAN [not null, note: '勾选：材料清晰可核对']
+  "check_valid" BOOLEAN [not null, note: '勾选：材料在有效期内且信息一致']
+  "check_consistent" BOOLEAN [not null, note: '勾选：材料与目标学者一致']
   "reason" VARCHAR(1024) [not null, note: '审核依据或驳回理由']
   "reviewed_at" DATETIME(6) [not null, note: '审核时间 UTC']
 
   Checks {
     `applicant_id <> reviewer_id`
+    `decision <> 'approved' OR (check_clear AND check_valid AND check_consistent)`
   }
 
   Indexes {
     (claim_id, reviewed_at) [name: "idx_review_history"]
   }
-  Note: '认领审核轨迹'
+  Note: '认领审核轨迹与三项勾选'
 }
 
 Table "clm_portal_grant" {
@@ -455,20 +653,35 @@ Table "clm_portal_grant" {
 Table "col_task" {
   "id" "BIGINT UNSIGNED" [pk, note: '任务标识']
   "source_id" "BIGINT UNSIGNED" [not null, note: '任务数据源']
-  "status" col_task_status_enum [not null, note: '任务状态']
+  "status" col_task_status_enum [not null, note: '任务状态，接口按契约返回大写值']
+  "result_status" col_task_result_status_enum [note: '结果分级，未形成结果为空']
+  "attempt" "INT UNSIGNED" [not null, default: 1, note: '执行尝试序号，重开后递增，不改变 taskId+shardId 分片幂等']
+  "operation_action" col_task_operation_action_enum [note: '最近一次人工动作']
+  "operation_state" col_task_operation_state_enum [note: '人工动作处理进度']
   "created_at" DATETIME(6) [not null, default: `CURRENT_TIMESTAMP(6)`, note: '提交时间 UTC']
   "started_at" DATETIME(6) [note: '开始时间 UTC']
   "finished_at" DATETIME(6) [note: '结束时间 UTC']
+  "progress_updated_at" DATETIME(6) [note: '最近一次进度上报时间 UTC']
   "processed_count" "INT UNSIGNED" [not null, default: 0, note: '已处理数量']
-  "total_count" "INT UNSIGNED" [note: '可用总数量']
+  "total_count" "INT UNSIGNED" [note: '可用总数量，未知为空']
+  "fetched_count" "INT UNSIGNED" [not null, default: 0, note: '已抓取记录数']
+  "failed_count" "INT UNSIGNED" [not null, default: 0, note: '失败记录数']
+  "failure_reasons" JSON [note: '失败原因列表，无失败时为空']
+  "index_state" col_task_index_state_enum [not null, default: 'pending', note: '下游索引同步状态']
+  "stats_state" col_task_stats_state_enum [not null, default: 'pending', note: '下游统计刷新状态']
   "version" "BIGINT UNSIGNED" [not null, default: 1, note: '并发状态更新版本']
+
+  Checks {
+    `attempt >= 1`
+    `(operation_action IS NULL) = (operation_state IS NULL)`
+  }
 
   Indexes {
     (source_id, status) [name: "idx_task_source_status"]
     (status, created_at, id) [name: "idx_task_schedule"]
     started_at [name: "idx_task_started"]
   }
-  Note: '采集任务及调度状态'
+  Note: '采集任务及调度状态，状态存储小写、接口返回大写'
 }
 
 Table "col_task_log" {
@@ -488,18 +701,79 @@ Table "col_task_log" {
 
 Table "sys_audit_log" {
   "id" "BIGINT UNSIGNED" [pk, note: '审计日志标识']
-  "operator_id" "BIGINT UNSIGNED" [not null, note: '管理操作人']
-  "action_code" VARCHAR(64) [not null, note: '操作类型']
-  "resource_type" VARCHAR(64) [not null, note: '被操作对象类型']
-  "resource_id" VARCHAR(128) [not null, note: '被操作对象标识']
-  "result_code" VARCHAR(64) [not null, note: '处理结果']
+  "trace_id" VARCHAR(64) [not null, note: '请求或事件追踪标识']
+  "actor_type" VARCHAR(32) [not null, note: '操作者类型：account 或 system']
+  "actor_id" "BIGINT UNSIGNED" [note: '操作账号，系统动作为空']
+  "action" VARCHAR(64) [not null, note: '操作动作码']
+  "object_type" VARCHAR(64) [not null, note: '被操作对象类型']
+  "object_id" VARCHAR(128) [not null, note: '被操作对象标识']
+  "detail" TEXT [note: '操作说明，不含密钥与个人敏感信息']
+  "before_value" JSON [note: '脱敏后的对象变更前值']
+  "after_value" JSON [note: '脱敏后的对象变更后值']
+  "result" VARCHAR(32) [not null, note: '处理结果码']
   "created_at" DATETIME(6) [not null, default: `CURRENT_TIMESTAMP(6)`, note: '操作时间 UTC']
 
   Indexes {
-    (operator_id, created_at) [name: "idx_audit_operator_time"]
-    (resource_type, resource_id, created_at) [name: "idx_audit_resource_time"]
+    (actor_id, created_at) [name: "idx_audit_actor_time"]
+    (object_type, object_id, created_at) [name: "idx_audit_object_time"]
+    trace_id [name: "idx_audit_trace"]
   }
   Note: '管理操作审计日志'
+}
+
+Table "gov_governance_item" {
+  "id" "BIGINT UNSIGNED" [pk, note: '治理项标识']
+  "kind" VARCHAR(64) [not null, note: '问题类型：重复、学者关联、分类等']
+  "status" gov_governance_item_status_enum [not null, default: 'pending', note: '处理状态']
+  "object_type" VARCHAR(64) [not null, note: '涉及对象类型']
+  "object_id" "BIGINT UNSIGNED" [not null, note: '涉及对象标识']
+  "evidence_ref" VARCHAR(512) [note: '证据引用，指向来源记录或原始快照']
+  "decision_note" VARCHAR(1024) [note: '处理决定说明']
+  "decided_by" "BIGINT UNSIGNED" [note: '处理操作账号']
+  "decided_at" DATETIME(6) [note: '处理时间 UTC']
+  "version" "BIGINT UNSIGNED" [not null, default: 1, note: '并发处理版本']
+  "created_at" DATETIME(6) [not null, default: `CURRENT_TIMESTAMP(6)`, note: '登记时间 UTC']
+
+  Checks {
+    `status = 'pending' OR decided_at IS NOT NULL`
+  }
+
+  Indexes {
+    (status, created_at) [name: "idx_gov_item_status"]
+    (object_type, object_id) [name: "idx_gov_item_object"]
+  }
+  Note: '数据治理问题项'
+}
+
+Table "gov_governance_action" {
+  "id" "BIGINT UNSIGNED" [pk, note: '治理动作标识']
+  "item_id" "BIGINT UNSIGNED" [not null, note: '治理项标识']
+  "action_code" VARCHAR(64) [not null, note: '治理动作码']
+  "idempotency_key" VARCHAR(128) [not null, note: '幂等键，同一键重复提交返回既有结果']
+  "preview_id" VARCHAR(64) [note: '影响预览标识']
+  "preview_version" "BIGINT UNSIGNED" [note: '预览所依据的数据版本']
+  "affected_outputs" "INT UNSIGNED" [note: '预览受影响成果数']
+  "affected_scholars" "INT UNSIGNED" [note: '预览受影响学者数']
+  "affected_search" "INT UNSIGNED" [note: '预览受影响检索结果数']
+  "affected_ids" JSON [note: '受影响对象标识列表']
+  "before_value" JSON [note: '变更前值']
+  "after_value" JSON [note: '变更后值']
+  "result" gov_governance_action_result_enum [note: '执行结果，未执行为空']
+  "audit_id" "BIGINT UNSIGNED" [note: '对应审计日志标识']
+  "executed_by" "BIGINT UNSIGNED" [note: '执行操作账号']
+  "executed_at" DATETIME(6) [note: '执行时间 UTC']
+  "version" "BIGINT UNSIGNED" [not null, default: 1, note: '并发执行版本']
+  "created_at" DATETIME(6) [not null, default: `CURRENT_TIMESTAMP(6)`, note: '创建时间 UTC']
+
+  Checks {
+    `result IS NULL OR executed_at IS NOT NULL`
+  }
+
+  Indexes {
+    idempotency_key [unique, name: "uk_gov_action_idempotency"]
+    (item_id, created_at) [name: "idx_gov_action_item"]
+  }
+  Note: '治理动作：影响预览、幂等键、前后值与执行结果'
 }
 
 Table "evt_outbox" {
@@ -548,15 +822,26 @@ Table "sta_metric_daily" {
   Note: '统计快照与排行榜重建来源'
 }
 
+
+Ref:"sys_role"."id" <? "sys_role_permission"."role_id"
+
+Ref:"sys_user"."id" <? "sys_user_role"."account_id"
+
+Ref:"sys_role"."id" <? "sys_user_role"."role_id"
+
+Ref:"sys_user"."id" ?<? "sys_user_role"."granted_by"
+
 Ref:"sch_scholar"."id" <? "sch_scholar_institution"."scholar_id"
 
 Ref:"sch_institution"."id" <? "sch_scholar_institution"."institution_id"
 
-Ref:"sch_field".("id", "taxonomy_version") ?<? "sch_field".("parent_id", "taxonomy_version")
+Ref:"sch_field".("id", "taxonomy_version") <? "sch_field".("parent_id", "taxonomy_version")
 
 Ref:"sch_scholar"."id" <? "sch_scholar_field"."scholar_id"
 
 Ref:"sch_field"."id" <? "sch_scholar_field"."field_id"
+
+Ref:"out_output"."id" ?<? "out_output"."merged_into"
 
 Ref:"out_output".("id", "output_type") <? "out_paper".("output_id", "output_type")
 
@@ -594,17 +879,27 @@ Ref:"sch_field".("id", "taxonomy_version") <? "out_output_field".("field_id", "t
 
 Ref:"col_source"."id" <? "out_source_ref"."source_id"
 
+Ref:"col_source"."id" <? "out_source_record"."source_id"
+
 Ref:"out_output"."id" <? "out_output_source"."output_id"
 
 Ref:"out_source_ref"."id" <? "out_output_source"."source_ref_id"
+
+Ref:"out_output"."id" <? "out_correction"."output_id"
+
+Ref:"sys_user"."id" ?<? "out_correction"."submitter_id"
 
 Ref:"sys_user"."id" <? "clm_claim_request"."account_id"
 
 Ref:"sch_scholar"."id" <? "clm_claim_request"."scholar_id"
 
+Ref:"clm_claim_request"."id" ?<? "clm_claim_request"."parent_claim_id"
+
 Ref:"clm_claim_request"."id" ?<? "clm_claim_request"."previous_application_id"
 
-Ref:"clm_claim_request"."id" <? "clm_claim_material"."claim_id"
+Ref:"clm_claim_request"."id" ?<? "clm_claim_material"."claim_id"
+
+Ref:"sys_user"."id" <? "clm_claim_material"."uploader_id"
 
 Ref:"clm_claim_request".("id", "account_id") <? "clm_claim_review".("claim_id", "applicant_id")
 
@@ -616,4 +911,12 @@ Ref:"col_source"."id" <? "col_task"."source_id"
 
 Ref:"col_task"."id" <? "col_task_log"."task_id"
 
-Ref:"sys_user"."id" <? "sys_audit_log"."operator_id"
+Ref:"sys_user"."id" ?<? "sys_audit_log"."actor_id"
+
+Ref:"sys_user"."id" ?<? "gov_governance_item"."decided_by"
+
+Ref:"gov_governance_item"."id" <? "gov_governance_action"."item_id"
+
+Ref:"sys_audit_log"."id" ?<? "gov_governance_action"."audit_id"
+
+Ref:"sys_user"."id" ?<? "gov_governance_action"."executed_by"

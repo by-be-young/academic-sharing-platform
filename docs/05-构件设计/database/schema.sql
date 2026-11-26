@@ -1,11 +1,51 @@
--- 格物志构件设计基线。执行前选择一个空的 MySQL 8.0.16+ 数据库。
+-- 格物志过渡阶段数据库基线，36 张表。执行前选择一个空的 MySQL 8.0.16+ 数据库。
+-- 表与字段依据：docs/00-课程要求/04-代码编写/01-过渡阶段分工安排.md §T-02；contracts/openapi/ v1.0。
 SET NAMES utf8mb4;
 SET time_zone = '+00:00';
 
 CREATE TABLE sys_user (
   id BIGINT UNSIGNED PRIMARY KEY COMMENT '账号标识',
-  username VARCHAR(128) NOT NULL UNIQUE COMMENT '登录名'
-) ENGINE=InnoDB COMMENT='登录账号最小引用表';
+  username VARCHAR(128) NOT NULL COMMENT '登录名',
+  password_hash VARCHAR(255) NOT NULL COMMENT '口令散列，算法与参数由认证服务配置',
+  email VARCHAR(320) NULL COMMENT '联系邮箱，管理员初始化账号时登记',
+  status ENUM('active','disabled') NOT NULL DEFAULT 'active' COMMENT '账号可用状态',
+  token_version BIGINT UNSIGNED NOT NULL DEFAULT 0 COMMENT '令牌版本，改密或停用时递增使旧令牌失效',
+  created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) COMMENT '创建时间 UTC',
+  UNIQUE KEY uk_user_username (username),
+  UNIQUE KEY uk_user_email (email)
+) ENGINE=InnoDB COMMENT='登录账号，管理员初始化，不开放注册';
+
+CREATE TABLE sys_role (
+  id BIGINT UNSIGNED PRIMARY KEY COMMENT '角色标识',
+  code VARCHAR(64) NOT NULL COMMENT '角色编码',
+  name VARCHAR(128) NOT NULL COMMENT '角色名称',
+  builtin BOOLEAN NOT NULL DEFAULT FALSE COMMENT '是否内置角色，内置角色不删除',
+  created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) COMMENT '创建时间 UTC',
+  UNIQUE KEY uk_role_code (code)
+) ENGINE=InnoDB COMMENT='管理角色';
+
+CREATE TABLE sys_role_permission (
+  role_id BIGINT UNSIGNED NOT NULL COMMENT '角色标识',
+  permission_code ENUM('collection:manage','claim:review','data:govern','permission:configure') NOT NULL COMMENT '权限码，四类固定取值',
+  PRIMARY KEY (role_id, permission_code),
+  FOREIGN KEY (role_id) REFERENCES sys_role (id)
+) ENGINE=InnoDB COMMENT='角色与权限码映射，账号权限由有效角色聚合派生';
+
+CREATE TABLE sys_user_role (
+  id BIGINT UNSIGNED PRIMARY KEY COMMENT '授权记录标识',
+  account_id BIGINT UNSIGNED NOT NULL COMMENT '被授权账号',
+  role_id BIGINT UNSIGNED NOT NULL COMMENT '被授予角色',
+  granted_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) COMMENT '授予时间 UTC',
+  granted_by BIGINT UNSIGNED NULL COMMENT '授予操作账号，初始化时为空',
+  revoked_at DATETIME(6) NULL COMMENT '撤销时间 UTC',
+  active_marker TINYINT GENERATED ALWAYS AS (IF(revoked_at IS NULL, 1, NULL)) STORED COMMENT '当前有效授权标记',
+  UNIQUE KEY uk_user_role_active (account_id, role_id, active_marker),
+  KEY idx_user_role_account (account_id),
+  FOREIGN KEY (account_id) REFERENCES sys_user (id),
+  FOREIGN KEY (role_id) REFERENCES sys_role (id),
+  FOREIGN KEY (granted_by) REFERENCES sys_user (id),
+  CHECK (revoked_at IS NULL OR revoked_at >= granted_at)
+) ENGINE=InnoDB COMMENT='账号角色授予与撤销历史';
 
 CREATE TABLE sch_scholar (
   id BIGINT UNSIGNED PRIMARY KEY COMMENT '学者标识',
@@ -67,6 +107,11 @@ CREATE TABLE col_source (
   robots_allowed BOOLEAN NOT NULL COMMENT '是否允许采集',
   license VARCHAR(255) NOT NULL COMMENT '许可标识或登记名称',
   rate_limit DECIMAL(8,4) NOT NULL COMMENT '每秒请求上限',
+  config_version VARCHAR(64) NOT NULL COMMENT '注册表版本，准入校验与变更留痕使用',
+  status ENUM('active','inactive','degraded') NOT NULL DEFAULT 'active' COMMENT '数据源可用状态',
+  permission_status ENUM('pending','approved','rejected') NOT NULL DEFAULT 'pending' COMMENT '逐源准入结论',
+  validation_reasons JSON NULL COMMENT '最近一次准入校验的缺项或拒绝依据列表',
+  validated_at DATETIME(6) NULL COMMENT '最近一次准入校验时间 UTC',
   CHECK (rate_limit > 0 AND rate_limit <= 1)
 ) ENGINE=InnoDB COMMENT='采集数据源准入登记';
 
@@ -78,6 +123,10 @@ CREATE TABLE out_output (
   related_month TINYINT UNSIGNED NULL COMMENT '来源提供月份时填写',
   related_date DATE NULL COMMENT '仅来源精确到日时填写',
   date_precision ENUM('day','month','year','unknown') NOT NULL COMMENT '来源日期精度',
+  title_norm VARCHAR(512) NULL COMMENT '归一标题，供去重候选比对',
+  content_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NULL COMMENT '内容指纹，供去重与变更判定',
+  merged_into BIGINT UNSIGNED NULL COMMENT '归并目标成果标识，未归并为空',
+  deleted TINYINT(1) NOT NULL DEFAULT 0 COMMENT '逻辑删除标记',
   is_public BOOLEAN NOT NULL DEFAULT FALSE COMMENT '是否允许公开投影',
   is_simulated BOOLEAN NOT NULL DEFAULT FALSE COMMENT '模拟数据标记',
   version BIGINT UNSIGNED NOT NULL DEFAULT 1 COMMENT '事实版本，供乐观锁和索引投影',
@@ -85,6 +134,11 @@ CREATE TABLE out_output (
   updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6) COMMENT '更新时间 UTC',
   UNIQUE KEY uk_output_id_type (id, output_type),
   KEY idx_output_type_time (output_type, related_year, related_month, related_date),
+  KEY idx_output_title_norm (title_norm),
+  KEY idx_output_content_hash (content_hash),
+  KEY idx_output_merged_into (merged_into),
+  FOREIGN KEY (merged_into) REFERENCES out_output (id),
+  CHECK (merged_into IS NULL OR merged_into <> id),
   CHECK (related_year IS NULL OR related_year BETWEEN 1 AND 9999),
   CHECK (related_month IS NULL OR related_month BETWEEN 1 AND 12),
   CHECK (
@@ -216,6 +270,21 @@ CREATE TABLE out_source_ref (
   FOREIGN KEY (source_id) REFERENCES col_source (id)
 ) ENGINE=InnoDB COMMENT='可复用的来源证据';
 
+CREATE TABLE out_source_record (
+  id BIGINT UNSIGNED PRIMARY KEY COMMENT '来源记录标识',
+  source_id BIGINT UNSIGNED NOT NULL COMMENT '已登记数据源',
+  external_id VARCHAR(255) COLLATE utf8mb4_bin NOT NULL COMMENT '源内记录标识',
+  content_fingerprint CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL COMMENT '来源记录内容指纹',
+  record_version BIGINT UNSIGNED NOT NULL DEFAULT 1 COMMENT '同一来源记录的版本序号，内容变化时递增',
+  collected_at DATETIME(6) NOT NULL COMMENT '采集时间 UTC',
+  created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) COMMENT '入库时间 UTC',
+  UNIQUE KEY uk_source_record_version (source_id, external_id, record_version),
+  KEY idx_source_record_fingerprint (content_fingerprint),
+  KEY idx_source_record_collected (source_id, collected_at),
+  FOREIGN KEY (source_id) REFERENCES col_source (id),
+  CHECK (record_version >= 1)
+) ENGINE=InnoDB COMMENT='来源级采集记录，保留指纹、版本与采集时间';
+
 CREATE TABLE out_output_source (
   output_id BIGINT UNSIGNED NOT NULL COMMENT '成果标识',
   source_ref_id BIGINT UNSIGNED NOT NULL COMMENT '来源引用标识',
@@ -224,12 +293,31 @@ CREATE TABLE out_output_source (
   FOREIGN KEY (source_ref_id) REFERENCES out_source_ref (id)
 ) ENGINE=InnoDB COMMENT='成果与来源关联，证据独立保留';
 
+CREATE TABLE out_correction (
+  id BIGINT UNSIGNED PRIMARY KEY COMMENT '纠错受理单标识',
+  output_id BIGINT UNSIGNED NOT NULL COMMENT '被纠错成果标识',
+  submitter_id BIGINT UNSIGNED NULL COMMENT '提交账号，匿名提交为空',
+  description TEXT NOT NULL COMMENT '问题描述',
+  source_references JSON NULL COMMENT '佐证来源地址列表',
+  status ENUM('submitted') NOT NULL DEFAULT 'submitted' COMMENT '受理状态，契约当前仅 submitted，后续处理转入治理项',
+  created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) COMMENT '提交时间 UTC',
+  KEY idx_correction_output (output_id, created_at),
+  KEY idx_correction_status (status, created_at),
+  FOREIGN KEY (output_id) REFERENCES out_output (id),
+  FOREIGN KEY (submitter_id) REFERENCES sys_user (id)
+) ENGINE=InnoDB COMMENT='成果纠错受理单';
+
 CREATE TABLE clm_claim_request (
   id BIGINT UNSIGNED PRIMARY KEY COMMENT '申请标识',
   account_id BIGINT UNSIGNED NOT NULL COMMENT '申请账号',
   scholar_id BIGINT UNSIGNED NOT NULL COMMENT '目标学者',
+  request_kind ENUM('claim','appeal') NOT NULL DEFAULT 'claim' COMMENT '受理类型：认领申请或申诉',
+  parent_claim_id BIGINT UNSIGNED NULL COMMENT '申诉指向的原认领申请',
   previous_application_id BIGINT UNSIGNED NULL COMMENT '驳回后重提关联的旧申请',
   status ENUM('submitted','verifying','pending_conditions','pending_review','approved','rejected','expired') NOT NULL COMMENT '持久化申请状态',
+  queue_state ENUM('normal','held') NOT NULL DEFAULT 'normal' COMMENT '审核队列状态，held 表示后到的竞争申请挂起',
+  reason VARCHAR(1024) NULL COMMENT '申诉理由或申请补充说明',
+  missing_conditions JSON NULL COMMENT '待补件缺项列表',
   submitted_at DATETIME(6) NOT NULL COMMENT '提交时间 UTC',
   conditions_due_at DATETIME(6) NULL COMMENT '待补件截止 UTC',
   version BIGINT UNSIGNED NOT NULL DEFAULT 1 COMMENT '并发审核版本',
@@ -238,24 +326,34 @@ CREATE TABLE clm_claim_request (
   KEY idx_claim_scholar_status (scholar_id, status),
   KEY idx_claim_queue (status, submitted_at, id),
   KEY idx_claim_due (status, conditions_due_at),
+  KEY idx_claim_kind_status (request_kind, status, submitted_at),
   FOREIGN KEY (account_id) REFERENCES sys_user (id),
   FOREIGN KEY (scholar_id) REFERENCES sch_scholar (id),
+  FOREIGN KEY (parent_claim_id) REFERENCES clm_claim_request (id),
   FOREIGN KEY (previous_application_id) REFERENCES clm_claim_request (id),
-  CHECK (previous_application_id IS NULL OR previous_application_id <> id),
+  CHECK (parent_claim_id IS NULL OR parent_claim_id <> id),
+  CHECK (request_kind <> 'claim' OR parent_claim_id IS NULL),
+  CHECK (request_kind <> 'appeal' OR parent_claim_id IS NOT NULL),
   CHECK (status <> 'pending_conditions' OR conditions_due_at IS NOT NULL)
-) ENGINE=InnoDB COMMENT='门户认领申请及审核队列';
+) ENGINE=InnoDB COMMENT='门户认领申请、申诉及审核队列';
 
 CREATE TABLE clm_claim_material (
   id BIGINT UNSIGNED PRIMARY KEY COMMENT '认领材料标识',
-  claim_id BIGINT UNSIGNED NOT NULL COMMENT '申请标识',
+  claim_id BIGINT UNSIGNED NULL COMMENT '所属申请标识，未绑定材料为空',
+  uploader_id BIGINT UNSIGNED NOT NULL COMMENT '上传账号',
   object_key VARCHAR(512) NOT NULL COMMENT '受控对象存储键',
   file_type ENUM('pdf','jpg','png') NOT NULL COMMENT '材料类型',
-  byte_size INT UNSIGNED NOT NULL COMMENT '单件字节数',
-  delete_after DATETIME(6) NULL COMMENT '审核结束后设置保留到期时间 UTC',
+  byte_size INT UNSIGNED NOT NULL COMMENT '单件字节数，上限 5,000,000',
+  created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) COMMENT '上传时间 UTC',
+  bound_at DATETIME(6) NULL COMMENT '绑定到申请的时点 UTC',
+  delete_after DATETIME(6) NULL COMMENT '清理到期时间 UTC：未绑定材料为上传后 24 小时，已绑定材料为审核结束后 90 天',
+  KEY idx_material_claim (claim_id),
   KEY idx_material_expiry (delete_after),
   FOREIGN KEY (claim_id) REFERENCES clm_claim_request (id),
-  CHECK (byte_size BETWEEN 1 AND 5242880)
-) ENGINE=InnoDB COMMENT='认领材料元数据';
+  FOREIGN KEY (uploader_id) REFERENCES sys_user (id),
+  CHECK (byte_size BETWEEN 1 AND 5000000),
+  CHECK ((claim_id IS NULL) = (bound_at IS NULL))
+) ENGINE=InnoDB COMMENT='认领材料元数据，单申请累计上限由服务事务校验';
 
 CREATE TABLE clm_claim_review (
   id BIGINT UNSIGNED PRIMARY KEY COMMENT '审核记录标识',
@@ -263,13 +361,17 @@ CREATE TABLE clm_claim_review (
   applicant_id BIGINT UNSIGNED NOT NULL COMMENT '申请账号，和申请记录一致',
   reviewer_id BIGINT UNSIGNED NOT NULL COMMENT '审核账号',
   decision ENUM('approved','rejected') NOT NULL COMMENT '审核决定',
+  check_clear BOOLEAN NOT NULL COMMENT '勾选：材料清晰可核对',
+  check_valid BOOLEAN NOT NULL COMMENT '勾选：材料在有效期内且信息一致',
+  check_consistent BOOLEAN NOT NULL COMMENT '勾选：材料与目标学者一致',
   reason VARCHAR(1024) NOT NULL COMMENT '审核依据或驳回理由',
   reviewed_at DATETIME(6) NOT NULL COMMENT '审核时间 UTC',
   KEY idx_review_history (claim_id, reviewed_at),
   FOREIGN KEY (claim_id, applicant_id) REFERENCES clm_claim_request (id, account_id),
   FOREIGN KEY (reviewer_id) REFERENCES sys_user (id),
-  CHECK (applicant_id <> reviewer_id)
-) ENGINE=InnoDB COMMENT='认领审核轨迹';
+  CHECK (applicant_id <> reviewer_id),
+  CHECK (decision <> 'approved' OR (check_clear AND check_valid AND check_consistent))
+) ENGINE=InnoDB COMMENT='认领审核轨迹与三项勾选';
 
 CREATE TABLE clm_portal_grant (
   id BIGINT UNSIGNED PRIMARY KEY COMMENT '授权标识',
@@ -289,18 +391,30 @@ CREATE TABLE clm_portal_grant (
 CREATE TABLE col_task (
   id BIGINT UNSIGNED PRIMARY KEY COMMENT '任务标识',
   source_id BIGINT UNSIGNED NOT NULL COMMENT '任务数据源',
-  status ENUM('PENDING','RUNNING','SUCCESS','FAILED','RETRYING','STOPPED','PARTIAL_SUCCESS') NOT NULL COMMENT '任务状态',
+  status ENUM('pending','running','success','failed','retrying','stopped') NOT NULL COMMENT '任务状态，接口按契约返回大写值',
+  result_status ENUM('complete','partial_success') NULL COMMENT '结果分级，未形成结果为空',
+  attempt INT UNSIGNED NOT NULL DEFAULT 1 COMMENT '执行尝试序号，重开后递增，不改变 taskId+shardId 分片幂等',
+  operation_action ENUM('stop','reopen') NULL COMMENT '最近一次人工动作',
+  operation_state ENUM('accepted','processing','completed') NULL COMMENT '人工动作处理进度',
   created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) COMMENT '提交时间 UTC',
   started_at DATETIME(6) NULL COMMENT '开始时间 UTC',
   finished_at DATETIME(6) NULL COMMENT '结束时间 UTC',
+  progress_updated_at DATETIME(6) NULL COMMENT '最近一次进度上报时间 UTC',
   processed_count INT UNSIGNED NOT NULL DEFAULT 0 COMMENT '已处理数量',
-  total_count INT UNSIGNED NULL COMMENT '可用总数量',
+  total_count INT UNSIGNED NULL COMMENT '可用总数量，未知为空',
+  fetched_count INT UNSIGNED NOT NULL DEFAULT 0 COMMENT '已抓取记录数',
+  failed_count INT UNSIGNED NOT NULL DEFAULT 0 COMMENT '失败记录数',
+  failure_reasons JSON NULL COMMENT '失败原因列表，无失败时为空',
+  index_state ENUM('pending','processing','ready','failed') NOT NULL DEFAULT 'pending' COMMENT '下游索引同步状态',
+  stats_state ENUM('pending','processing','ready','failed') NOT NULL DEFAULT 'pending' COMMENT '下游统计刷新状态',
   version BIGINT UNSIGNED NOT NULL DEFAULT 1 COMMENT '并发状态更新版本',
   KEY idx_task_source_status (source_id, status),
   KEY idx_task_schedule (status, created_at, id),
   KEY idx_task_started (started_at),
-  FOREIGN KEY (source_id) REFERENCES col_source (id)
-) ENGINE=InnoDB COMMENT='采集任务及调度状态';
+  FOREIGN KEY (source_id) REFERENCES col_source (id),
+  CHECK (attempt >= 1),
+  CHECK ((operation_action IS NULL) = (operation_state IS NULL))
+) ENGINE=InnoDB COMMENT='采集任务及调度状态，状态存储小写、接口返回大写';
 
 CREATE TABLE col_task_log (
   task_id BIGINT UNSIGNED NOT NULL COMMENT '任务标识',
@@ -316,16 +430,67 @@ CREATE TABLE col_task_log (
 
 CREATE TABLE sys_audit_log (
   id BIGINT UNSIGNED PRIMARY KEY COMMENT '审计日志标识',
-  operator_id BIGINT UNSIGNED NOT NULL COMMENT '管理操作人',
-  action_code VARCHAR(64) NOT NULL COMMENT '操作类型',
-  resource_type VARCHAR(64) NOT NULL COMMENT '被操作对象类型',
-  resource_id VARCHAR(128) NOT NULL COMMENT '被操作对象标识',
-  result_code VARCHAR(64) NOT NULL COMMENT '处理结果',
+  trace_id VARCHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL COMMENT '请求或事件追踪标识',
+  actor_type VARCHAR(32) NOT NULL COMMENT '操作者类型：account 或 system',
+  actor_id BIGINT UNSIGNED NULL COMMENT '操作账号，系统动作为空',
+  action VARCHAR(64) NOT NULL COMMENT '操作动作码',
+  object_type VARCHAR(64) NOT NULL COMMENT '被操作对象类型',
+  object_id VARCHAR(128) NOT NULL COMMENT '被操作对象标识',
+  detail TEXT NULL COMMENT '操作说明，不含密钥与个人敏感信息',
+  before_value JSON NULL COMMENT '脱敏后的对象变更前值',
+  after_value JSON NULL COMMENT '脱敏后的对象变更后值',
+  result VARCHAR(32) NOT NULL COMMENT '处理结果码',
   created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) COMMENT '操作时间 UTC',
-  KEY idx_audit_operator_time (operator_id, created_at),
-  KEY idx_audit_resource_time (resource_type, resource_id, created_at),
-  FOREIGN KEY (operator_id) REFERENCES sys_user (id)
+  KEY idx_audit_actor_time (actor_id, created_at),
+  KEY idx_audit_object_time (object_type, object_id, created_at),
+  KEY idx_audit_trace (trace_id),
+  FOREIGN KEY (actor_id) REFERENCES sys_user (id)
 ) ENGINE=InnoDB COMMENT='管理操作审计日志';
+
+CREATE TABLE gov_governance_item (
+  id BIGINT UNSIGNED PRIMARY KEY COMMENT '治理项标识',
+  kind VARCHAR(64) NOT NULL COMMENT '问题类型：重复、学者关联、分类等',
+  status ENUM('pending','applied','rejected') NOT NULL DEFAULT 'pending' COMMENT '处理状态',
+  object_type VARCHAR(64) NOT NULL COMMENT '涉及对象类型',
+  object_id BIGINT UNSIGNED NOT NULL COMMENT '涉及对象标识',
+  evidence_ref VARCHAR(512) NULL COMMENT '证据引用，指向来源记录或原始快照',
+  decision_note VARCHAR(1024) NULL COMMENT '处理决定说明',
+  decided_by BIGINT UNSIGNED NULL COMMENT '处理操作账号',
+  decided_at DATETIME(6) NULL COMMENT '处理时间 UTC',
+  version BIGINT UNSIGNED NOT NULL DEFAULT 1 COMMENT '并发处理版本',
+  created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) COMMENT '登记时间 UTC',
+  KEY idx_gov_item_status (status, created_at),
+  KEY idx_gov_item_object (object_type, object_id),
+  FOREIGN KEY (decided_by) REFERENCES sys_user (id),
+  CHECK (status = 'pending' OR decided_at IS NOT NULL)
+) ENGINE=InnoDB COMMENT='数据治理问题项';
+
+CREATE TABLE gov_governance_action (
+  id BIGINT UNSIGNED PRIMARY KEY COMMENT '治理动作标识',
+  item_id BIGINT UNSIGNED NOT NULL COMMENT '治理项标识',
+  action_code VARCHAR(64) NOT NULL COMMENT '治理动作码',
+  idempotency_key VARCHAR(128) NOT NULL COMMENT '幂等键，同一键重复提交返回既有结果',
+  preview_id VARCHAR(64) NULL COMMENT '影响预览标识',
+  preview_version BIGINT UNSIGNED NULL COMMENT '预览所依据的数据版本',
+  affected_outputs INT UNSIGNED NULL COMMENT '预览受影响成果数',
+  affected_scholars INT UNSIGNED NULL COMMENT '预览受影响学者数',
+  affected_search INT UNSIGNED NULL COMMENT '预览受影响检索结果数',
+  affected_ids JSON NULL COMMENT '受影响对象标识列表',
+  before_value JSON NULL COMMENT '变更前值',
+  after_value JSON NULL COMMENT '变更后值',
+  result ENUM('applied','rejected') NULL COMMENT '执行结果，未执行为空',
+  audit_id BIGINT UNSIGNED NULL COMMENT '对应审计日志标识',
+  executed_by BIGINT UNSIGNED NULL COMMENT '执行操作账号',
+  executed_at DATETIME(6) NULL COMMENT '执行时间 UTC',
+  version BIGINT UNSIGNED NOT NULL DEFAULT 1 COMMENT '并发执行版本',
+  created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) COMMENT '创建时间 UTC',
+  UNIQUE KEY uk_gov_action_idempotency (idempotency_key),
+  KEY idx_gov_action_item (item_id, created_at),
+  FOREIGN KEY (item_id) REFERENCES gov_governance_item (id),
+  FOREIGN KEY (audit_id) REFERENCES sys_audit_log (id),
+  FOREIGN KEY (executed_by) REFERENCES sys_user (id),
+  CHECK (result IS NULL OR executed_at IS NOT NULL)
+) ENGINE=InnoDB COMMENT='治理动作：影响预览、幂等键、前后值与执行结果';
 
 CREATE TABLE evt_outbox (
   event_id VARCHAR(64) PRIMARY KEY COMMENT '事件唯一标识',

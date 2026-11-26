@@ -37,6 +37,9 @@
       "properties": {
         "output_id": { "type": "keyword" },
         "output_type": { "type": "keyword" },
+        "is_deleted": { "type": "boolean" },
+        "merged_into": { "type": "keyword" },
+        "content_hash": { "type": "keyword", "index": false },
         "source_id": { "type": "keyword" },
 
         "title": {

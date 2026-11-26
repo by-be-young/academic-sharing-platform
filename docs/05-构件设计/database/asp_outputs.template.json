@@ -13,6 +13,16 @@
         "type": {
           "type": "keyword"
         },
+        "is_deleted": {
+          "type": "boolean"
+        },
+        "merged_into": {
+          "type": "keyword"
+        },
+        "content_hash": {
+          "type": "keyword",
+          "index": false
+        },
         "title": {
           "type": "text",
           "analyzer": "ik_max_word",

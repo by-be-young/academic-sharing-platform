@@ -183,8 +183,8 @@
       "properties": {
         "title": "认领申请",
         "fields": [
-          "申请标识、状态",
-          "提交时间、待补件期限"
+          "申请标识、受理类型",
+          "状态、提交时间、待补件期限"
         ],
         "zone": "claim",
         "w": 186,
@@ -283,6 +283,86 @@
           "对象类型及标识、时间"
         ],
         "zone": "claim",
+        "w": 186,
+        "h": 81
+      }
+    },
+    {
+      "id": "role-permission",
+      "type": "entity",
+      "x": 150,
+      "y": 650,
+      "properties": {
+        "title": "角色与权限",
+        "fields": [
+          "角色编码、权限码",
+          "账号角色、授予与撤销时间"
+        ],
+        "zone": "claim",
+        "w": 186,
+        "h": 81
+      }
+    },
+    {
+      "id": "governance",
+      "type": "entity",
+      "x": 445,
+      "y": 650,
+      "properties": {
+        "title": "数据治理项",
+        "fields": [
+          "问题类型、处理状态",
+          "涉及对象、处理决定"
+        ],
+        "zone": "claim",
+        "w": 186,
+        "h": 81
+      }
+    },
+    {
+      "id": "governance-action",
+      "type": "entity",
+      "x": 700,
+      "y": 650,
+      "properties": {
+        "title": "治理动作",
+        "fields": [
+          "动作码、幂等键",
+          "影响预览、前后值、执行结果"
+        ],
+        "zone": "claim",
+        "w": 208,
+        "h": 81
+      }
+    },
+    {
+      "id": "correction",
+      "type": "entity",
+      "x": 930,
+      "y": 950,
+      "properties": {
+        "title": "成果纠错受理",
+        "fields": [
+          "受理状态、提交时间",
+          "问题描述、佐证来源"
+        ],
+        "zone": "claim",
+        "w": 186,
+        "h": 81
+      }
+    },
+    {
+      "id": "source-record",
+      "type": "entity",
+      "x": 1120,
+      "y": 490,
+      "properties": {
+        "title": "来源记录",
+        "fields": [
+          "源内标识、内容指纹",
+          "记录版本、采集时间"
+        ],
+        "zone": "ingest",
         "w": 186,
         "h": 81
       }
@@ -978,6 +1058,244 @@
         "label": "任务分片",
         "a": "1",
         "b": "1..*",
+        "kind": "relation"
+      }
+    },
+    {
+      "id": "account-role",
+      "type": "relation",
+      "sourceNodeId": "account",
+      "targetNodeId": "role-permission",
+      "startPoint": {
+        "x": 150,
+        "y": 740
+      },
+      "endPoint": {
+        "x": 150,
+        "y": 690
+      },
+      "pointsList": [
+        {
+          "x": 150,
+          "y": 740
+        },
+        {
+          "x": 150,
+          "y": 690
+        }
+      ],
+      "properties": {
+        "label": "持有角色",
+        "a": "1",
+        "b": "0..*",
+        "kind": "relation"
+      }
+    },
+    {
+      "id": "governance-action",
+      "type": "relation",
+      "sourceNodeId": "governance",
+      "targetNodeId": "governance-action",
+      "startPoint": {
+        "x": 538,
+        "y": 650
+      },
+      "endPoint": {
+        "x": 596,
+        "y": 650
+      },
+      "pointsList": [
+        {
+          "x": 538,
+          "y": 650
+        },
+        {
+          "x": 596,
+          "y": 650
+        }
+      ],
+      "properties": {
+        "label": "产生动作",
+        "a": "1",
+        "b": "0..*",
+        "kind": "relation"
+      }
+    },
+    {
+      "id": "output-correction",
+      "type": "relation",
+      "sourceNodeId": "output",
+      "targetNodeId": "correction",
+      "startPoint": {
+        "x": 884,
+        "y": 325
+      },
+      "endPoint": {
+        "x": 990,
+        "y": 910
+      },
+      "pointsList": [
+        {
+          "x": 884,
+          "y": 325
+        },
+        {
+          "x": 990,
+          "y": 325
+        },
+        {
+          "x": 990,
+          "y": 910
+        }
+      ],
+      "properties": {
+        "label": "受理纠错",
+        "a": "1",
+        "b": "0..*",
+        "kind": "relation"
+      }
+    },
+    {
+      "id": "action-audit",
+      "type": "relation",
+      "sourceNodeId": "governance-action",
+      "targetNodeId": "audit",
+      "startPoint": {
+        "x": 700,
+        "y": 690
+      },
+      "endPoint": {
+        "x": 150,
+        "y": 910
+      },
+      "pointsList": [
+        {
+          "x": 700,
+          "y": 690
+        },
+        {
+          "x": 700,
+          "y": 715
+        },
+        {
+          "x": 610,
+          "y": 715
+        },
+        {
+          "x": 610,
+          "y": 890
+        },
+        {
+          "x": 150,
+          "y": 890
+        },
+        {
+          "x": 150,
+          "y": 910
+        }
+      ],
+      "properties": {
+        "label": "执行留痕",
+        "a": "1",
+        "b": "0..1",
+        "kind": "relation"
+      }
+    },
+    {
+      "id": "source-record",
+      "type": "relation",
+      "sourceNodeId": "source",
+      "targetNodeId": "source-record",
+      "startPoint": {
+        "x": 1120,
+        "y": 630
+      },
+      "endPoint": {
+        "x": 1120,
+        "y": 530
+      },
+      "pointsList": [
+        {
+          "x": 1120,
+          "y": 630
+        },
+        {
+          "x": 1120,
+          "y": 530
+        }
+      ],
+      "properties": {
+        "label": "采集留痕",
+        "a": "1",
+        "b": "0..*",
+        "kind": "relation"
+      }
+    },
+    {
+      "id": "record-ref",
+      "type": "relation",
+      "sourceNodeId": "source-record",
+      "targetNodeId": "source-ref",
+      "startPoint": {
+        "x": 1120,
+        "y": 450
+      },
+      "endPoint": {
+        "x": 1120,
+        "y": 365
+      },
+      "pointsList": [
+        {
+          "x": 1120,
+          "y": 450
+        },
+        {
+          "x": 1120,
+          "y": 365
+        }
+      ],
+      "properties": {
+        "label": "衍化引用",
+        "a": "1",
+        "b": "0..*",
+        "kind": "relation"
+      }
+    },
+    {
+      "id": "claim-appeal",
+      "type": "relation",
+      "sourceNodeId": "claim",
+      "targetNodeId": "claim",
+      "startPoint": {
+        "x": 372,
+        "y": 790
+      },
+      "endPoint": {
+        "x": 372,
+        "y": 806
+      },
+      "pointsList": [
+        {
+          "x": 372,
+          "y": 790
+        },
+        {
+          "x": 268,
+          "y": 790
+        },
+        {
+          "x": 268,
+          "y": 806
+        },
+        {
+          "x": 372,
+          "y": 806
+        }
+      ],
+      "properties": {
+        "label": "申诉指向原申请",
+        "a": "0..1",
+        "b": "0..*",
         "kind": "relation"
       }
     }

@@ -1257,3 +1257,48 @@ LOG-20261112-B-API-001 UI v3接续：依据本地最新答复更新对接记录�
 | 未执行 | 业务代码运行、单元测试、压测、故障注入、Swagger 导入、浏览器矩阵与页面人工验收、LaTeX 重编译与 Word 转换、课程平台提交、PR 与 `develop` 合并 |
 | 关键边界 | 未改已评审 SPEC 的条款语义；未改写两组原作者、评审人与历史记录；B 原稿按字节归档；未推 `develop`/`master` |
 | 采纳状态 | 合并结果待人工评审与 A/B 非作者复核；未作为课程验收依据 |
+
+## LOG-20261126-001 · T-02 数据库补齐与 MySQL 迁移
+
+| 项 | 内容 |
+| --- | --- |
+| 日期 / 任务 | 2026-11-26 / TASK-transition-002（过渡阶段 T-02 数据库补齐与迁移） |
+| 使用者 / 小组 | 刘正阳 / B 组 |
+| 工具 / 模型 | DSH Agent（DeepSeek Harness）/ 精确模型标识未提供 |
+| 提示词 | PRM-CODEGEN-009 v1.0.0（本次新增，已登记于 prompts/README.md） |
+| 依据 | `docs/00-课程要求/04-代码编写/01-过渡阶段分工安排.md` §T-02；`contracts/openapi/` v1.0（54 操作 + 2 ping）；SRS v2.4；SPEC-PORT-001 / COLL-001、002 / ETL-001、002 / INN-001 / STAT-001 |
+| 产出 | `schema.sql`（29→36 表）：补 `out_output` 四列、`col_task` 六态 + `result_status` 等九列、`clm_claim_material` 上传者/绑定/可空归属、`clm_claim_review` 三项勾选、`sys_audit_log` 按 `AuditEvent` 重定字段、`sys_user` 五列、`clm_claim_request` 申诉受理类型与队列状态、`col_source` 登记版本与准入字段；新增 `out_source_record`、`out_correction`、`gov_governance_item`、`gov_governance_action`、`sys_role`、`sys_user_role`、`sys_role_permission`；`schema.dbml`（922 行）与 `MySQL字段字典.md`（629 行）由 DDL 与实际元数据重新生成；`infra/db/migration/V1__baseline.sql` 同源生成；重写 `DDL验证记录.md`；更新 `database/README.md`、`es/index-mapping.md`、`数据库设计说明书.md`（v2.0）；新建 `提交材料/数据库设计说明书/数据库设计说明书.md` |
+| 验证 | 隔离 MySQL 8.0.45（3307 端口、临时库）执行 `V1__baseline.sql`：`exit=0`、无错误输出；36 表／264 列／49 外键／21 唯一键／28 CHECK／25 ENUM 列／4 生成列，声明与实际双口径一致；18 项功能用例全部通过（含申诉类型互斥、材料未绑定与 5,000,000 字节上限、通过决定三项勾选、归并自指、重复有效授权、治理幂等键、外键缺失、系统动作审计空操作者）；DBML 生成器对 21 张未改动表逐字节复现原稿，字段字典同样复现 21 节 |
+| 人工采纳 / 修正量 | 待人工评审；未统计 |
+| 检查点 | ① 申诉按用户裁决采用方案 A，复用 `clm_claim_request` 并以 `request_kind` + `parent_claim_id` + CHECK 保证类型互斥，维持 36 表预算；② `col_source` 按用户裁决纳入范围（属对前置依赖的修正），只补契约要求的三项登记字段与校验依据，未扩到 SPEC 的抓取参数；③ `col_task.status` 存小写依据契约 description「迁移表使用对应小写值」与 T-02「接口返回大写」，已在验证记录 D1 登记；④ 契约允许为空的 `robots_allowed/license/rate_limit` 在库内保持非空，理由为 SRS-COL-001 缺项即拒绝采集，已在 D7 登记；⑤ 「单申请材料累计 20,000,000 字节」为跨行约束，未用 CHECK 假装已由数据库保证；⑥ PDF 未编译（本机无 xelatex，用户指示本轮跳过），`.tex` 与 Word 待下一轮同步 |
+| 未执行 | LaTeX/PDF 重编译与 Word 转换、E-R 图重绘、ES 模板实际 PUT 校验、百万级写入压测、PR 与远端推送 |
+
+## LOG-20261126-002 · Er 图重绘与说明书 PDF 重编译
+
+| 项 | 内容 |
+| --- | --- |
+| 日期 / 任务 | 2026-11-26 / TASK-transition-002（承接 LOG-20261126-001） |
+| 使用者 / 小组 | 刘正阳 / B 组 |
+| 工具 / 模型 | DSH Agent（DeepSeek Harness）/ 精确模型标识未提供；渲染与编译用本机 TeX Live 2026（xelatex）与无头 Edge |
+| 提示词 | PRM-CODEGEN-009 v1.0.0（复用） |
+| 依据 | T-02 动作 7（同步说明书与 E-R 图）；SRS v2.4 与 contracts/openapi v1.0 的新概念；`docs/00-课程要求/02-文档模板/课程报告模板.tex` 的排版约定 |
+| 产出 | ① `概念ER图.logicflow.json`：18→23 实体、20→27 关系，新增角色与权限、数据治理项、治理动作、成果纠错受理、来源记录五个实体与七条关系，`claim` 补“受理类型”；② `概念ER图.html`：分区标签「门户认领与审计」由 756px 移到 800px，避免被新增实体遮挡；③ `概念ER图.png`：由同一图源在 2 倍像素密度下渲染并裁去浏览器工具栏，2600×2376、522 KB；④ `数据库设计说明书.tex`：版本表与封面上 v2.0/2026-11-26，物理模型补 7 张新表，验证与交付段改 36 表并补八类反例，附录字段字典按 36 表重新生成，附录标题改用字母编号与目录一致；⑤ 重编译 `数据库设计说明书.pdf`（39 页，Overfull 0）；⑥ 删除旧的 `概念ER图_新.png` |
+| 验证 | ① 图源几何自检：节点两两不重叠、27 条关系端点均落在节点边框、折线不穿过无关节点，问题 0；② 图片核对：2600×2376、DPI 96、可见 23 个实体与 27 条关系、无工具栏、左侧分区标签完整；③ `xelatex` 两遍编译：0 错误、0 Overfull、1 Underfull、39 页；目录含 A.1–A.36 与正文编号一致；④ 逐页抽查封面、目录、图 1、物理模型、验证与交付、附录首页 |
+| 人工采纳 / 修正量 | 待人工评审；未统计 |
+| 检查点 | ① 说明书不按脚本整篇重生成：`build-submission-tex.py` 的成员表为需求分析阶段口径，直接跑会覆盖数据库说明书的项目组成员与封面，故采用手工改正文 + 脚本只重建附录字段字典；② 附录字典与 `MySQL字段字典.md` 同源（actual 口径），未手工抄录；③ E-R 图的浏览器渲染用无头 Edge 完成，源文件与 PNG 均由同一 JSON 生成，未手工绘图；④ 图 1 的文字密度受 A4 版面限制，正文以“概念 E-R 图”定位，细节以字段字典为准；⑤ Word 未生成，需人工从同版 PDF 转出 |
+| 未执行 | Word 转换（WPS/Acrobat）、ES 模板字段补入、概念 E-R 图评审 |
+
+## LOG-20261126-003 · 复核收口与 ES 投影字段补入
+
+| 项 | 内容 |
+| --- | --- |
+| 日期 / 任务 | 2026-11-26 / TASK-transition-002（承接 LOG-20261126-002） |
+| 使用者 / 小组 | 刘正阳 / B 组 |
+| 工具 / 模型 | DSH Agent（DeepSeek Harness）/ 精确模型标识未提供 |
+| 提示词 | PRM-CODEGEN-009 v1.0.0（复用） |
+| 依据 | 复核人吕海齐的逐行审查结论；`es/index-mapping.md` 的投影清单；T-02 动作 7 |
+| 产出 | ① 两份 ES 模板（`es/mappings/asp_outputs.template.json`、`asp_outputs.template.json`）补 `is_deleted`(boolean)、`merged_into`(keyword)、`content_hash`(keyword, index:false)，字段数 30 与 23；② `DDL验证记录.md` 修订记录登记复核人审查与取值确认；③ 交接单关闭 TODO-1～4，新增 TODO-7（检索负责人确认映射后随重建生效） |
+| 验证 | 两份模板 `json.load` 解析通过且三字段均存在；`npm run check:docs` 0 问题；`git diff --check` 无输出 |
+| 人工采纳 / 修正量 | 复核人审查结论由吕海齐提供；ES 字段命名与类型由本任务给出，待检索负责人确认 |
+| 检查点 | ① 未改 `dynamic: strict` 与既有字段，只做新增；② 两份模板按各自格式（紧凑/多行）分别插入，未整篇重排；③ `content_hash` 设为 `index: false`，只用于重建校验，不参与检索与聚合 |
+| 未执行 | ES 模板 PUT 与真实索引重建（需带 IK 插件的目标环境）、Word 图片清晰度返工 |

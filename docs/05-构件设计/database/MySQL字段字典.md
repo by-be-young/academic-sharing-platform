@@ -1,21 +1,26 @@
-# MySQL 字段字典
+﻿# MySQL 字段字典
 
-数据库设计 v1.0。字段、索引和外键取自 MySQL 8.0.45 的实际建表结果。CHECK 表达式及生成列定义见 [schema.sql](schema.sql)。
+数据库设计 v2.0。36 张表，字段、索引和外键取自 MySQL 8.0.45 的实际建表结果；纯派生字段在「派生字段（不落库）」一节集中登记。CHECK 表达式及生成列定义见 [schema.sql](schema.sql)。
 
 ## clm_claim_material
 
 | 字段 | 类型 | 可空 | 默认与属性 | 说明 |
 | --- | --- | --- | --- | --- |
 | id | bigint unsigned | 否 | — | 认领材料标识 |
-| claim_id | bigint unsigned | 否 | — | 申请标识 |
+| claim_id | bigint unsigned | 是 | — | 所属申请标识，未绑定材料为空 |
+| uploader_id | bigint unsigned | 否 | — | 上传账号 |
 | object_key | varchar(512) | 否 | — | 受控对象存储键 |
 | file_type | enum('pdf','jpg','png') | 否 | — | 材料类型 |
-| byte_size | int unsigned | 否 | — | 单件字节数 |
-| delete_after | datetime(6) | 是 | — | 审核结束后设置保留到期时间 UTC |
+| byte_size | int unsigned | 否 | — | 单件字节数，上限 5,000,000 |
+| created_at | datetime(6) | 否 | CURRENT_TIMESTAMP(6)，DEFAULT_GENERATED | 上传时间 UTC |
+| bound_at | datetime(6) | 是 | — | 绑定到申请的时点 UTC |
+| delete_after | datetime(6) | 是 | — | 清理到期时间 UTC：未绑定材料为上传后 24 小时，已绑定材料为审核结束后 90 天 |
 
-索引：claim_id（普通，claim_id）；idx_material_expiry（普通，delete_after）；PRIMARY（主键，id）。
+索引：idx_material_claim（普通，claim_id）；idx_material_expiry（普通，delete_after）；PRIMARY（主键，id）；uploader_id（普通，uploader_id）。
 
 外键：claim_id → clm_claim_request（id）。
+
+外键：uploader_id → sys_user（id）。
 
 ## clm_claim_request
 
@@ -24,17 +29,24 @@
 | id | bigint unsigned | 否 | — | 申请标识 |
 | account_id | bigint unsigned | 否 | — | 申请账号 |
 | scholar_id | bigint unsigned | 否 | — | 目标学者 |
+| request_kind | enum('claim','appeal') | 否 | claim | 受理类型：认领申请或申诉 |
+| parent_claim_id | bigint unsigned | 是 | — | 申诉指向的原认领申请 |
 | previous_application_id | bigint unsigned | 是 | — | 驳回后重提关联的旧申请 |
 | status | enum('submitted','verifying','pending_conditions','pending_review','approved','rejected','expired') | 否 | — | 持久化申请状态 |
+| queue_state | enum('normal','held') | 否 | normal | 审核队列状态，held 表示后到的竞争申请挂起 |
+| reason | varchar(1024) | 是 | — | 申诉理由或申请补充说明 |
+| missing_conditions | json | 是 | — | 待补件缺项列表 |
 | submitted_at | datetime(6) | 否 | — | 提交时间 UTC |
 | conditions_due_at | datetime(6) | 是 | — | 待补件截止 UTC |
 | version | bigint unsigned | 否 | 1 | 并发审核版本 |
 
-索引：account_id（普通，account_id）；idx_claim_due（普通，status、conditions_due_at）；idx_claim_queue（普通，status、submitted_at、id）；idx_claim_scholar_status（普通，scholar_id、status）；previous_application_id（普通，previous_application_id）；PRIMARY（主键，id）；uk_claim_grant_identity（唯一，id、account_id、scholar_id）；uk_claim_review_identity（唯一，id、account_id）。
+索引：account_id（普通，account_id）；idx_claim_due（普通，status、conditions_due_at）；idx_claim_kind_status（普通，request_kind、status、submitted_at）；idx_claim_queue（普通，status、submitted_at、id）；idx_claim_scholar_status（普通，scholar_id、status）；parent_claim_id（普通，parent_claim_id）；previous_application_id（普通，previous_application_id）；PRIMARY（主键，id）；uk_claim_grant_identity（唯一，id、account_id、scholar_id）；uk_claim_review_identity（唯一，id、account_id）。
 
 外键：account_id → sys_user（id）。
 
 外键：scholar_id → sch_scholar（id）。
+
+外键：parent_claim_id → clm_claim_request（id）。
 
 外键：previous_application_id → clm_claim_request（id）。
 
@@ -47,6 +59,9 @@
 | applicant_id | bigint unsigned | 否 | — | 申请账号，和申请记录一致 |
 | reviewer_id | bigint unsigned | 否 | — | 审核账号 |
 | decision | enum('approved','rejected') | 否 | — | 审核决定 |
+| check_clear | tinyint(1) | 否 | — | 勾选：材料清晰可核对 |
+| check_valid | tinyint(1) | 否 | — | 勾选：材料在有效期内且信息一致 |
+| check_consistent | tinyint(1) | 否 | — | 勾选：材料与目标学者一致 |
 | reason | varchar(1024) | 否 | — | 审核依据或驳回理由 |
 | reviewed_at | datetime(6) | 否 | — | 审核时间 UTC |
 
@@ -81,6 +96,11 @@
 | robots_allowed | tinyint(1) | 否 | — | 是否允许采集 |
 | license | varchar(255) | 否 | — | 许可标识或登记名称 |
 | rate_limit | decimal(8,4) | 否 | — | 每秒请求上限 |
+| config_version | varchar(64) | 否 | — | 注册表版本，准入校验与变更留痕使用 |
+| status | enum('active','inactive','degraded') | 否 | active | 数据源可用状态 |
+| permission_status | enum('pending','approved','rejected') | 否 | pending | 逐源准入结论 |
+| validation_reasons | json | 是 | — | 最近一次准入校验的缺项或拒绝依据列表 |
+| validated_at | datetime(6) | 是 | — | 最近一次准入校验时间 UTC |
 
 索引：PRIMARY（主键，id）。
 
@@ -90,12 +110,22 @@
 | --- | --- | --- | --- | --- |
 | id | bigint unsigned | 否 | — | 任务标识 |
 | source_id | bigint unsigned | 否 | — | 任务数据源 |
-| status | enum('PENDING','RUNNING','SUCCESS','FAILED','RETRYING','STOPPED','PARTIAL_SUCCESS') | 否 | — | 任务状态 |
+| status | enum('pending','running','success','failed','retrying','stopped') | 否 | — | 任务状态，接口按契约返回大写值 |
+| result_status | enum('complete','partial_success') | 是 | — | 结果分级，未形成结果为空 |
+| attempt | int unsigned | 否 | 1 | 执行尝试序号，重开后递增，不改变 taskId+shardId 分片幂等 |
+| operation_action | enum('stop','reopen') | 是 | — | 最近一次人工动作 |
+| operation_state | enum('accepted','processing','completed') | 是 | — | 人工动作处理进度 |
 | created_at | datetime(6) | 否 | CURRENT_TIMESTAMP(6)，DEFAULT_GENERATED | 提交时间 UTC |
 | started_at | datetime(6) | 是 | — | 开始时间 UTC |
 | finished_at | datetime(6) | 是 | — | 结束时间 UTC |
+| progress_updated_at | datetime(6) | 是 | — | 最近一次进度上报时间 UTC |
 | processed_count | int unsigned | 否 | 0 | 已处理数量 |
-| total_count | int unsigned | 是 | — | 可用总数量 |
+| total_count | int unsigned | 是 | — | 可用总数量，未知为空 |
+| fetched_count | int unsigned | 否 | 0 | 已抓取记录数 |
+| failed_count | int unsigned | 否 | 0 | 失败记录数 |
+| failure_reasons | json | 是 | — | 失败原因列表，无失败时为空 |
+| index_state | enum('pending','processing','ready','failed') | 否 | pending | 下游索引同步状态 |
+| stats_state | enum('pending','processing','ready','failed') | 否 | pending | 下游统计刷新状态 |
 | version | bigint unsigned | 否 | 1 | 并发状态更新版本 |
 
 索引：idx_task_schedule（普通，status、created_at、id）；idx_task_source_status（普通，source_id、status）；idx_task_started（普通，started_at）；PRIMARY（主键，id）。
@@ -144,6 +174,57 @@
 
 索引：idx_outbox_dispatch（普通，published_at、created_at）；idx_outbox_version（普通，aggregate_type、aggregate_id、aggregate_version）；PRIMARY（主键，event_id）。
 
+## gov_governance_action
+
+| 字段 | 类型 | 可空 | 默认与属性 | 说明 |
+| --- | --- | --- | --- | --- |
+| id | bigint unsigned | 否 | — | 治理动作标识 |
+| item_id | bigint unsigned | 否 | — | 治理项标识 |
+| action_code | varchar(64) | 否 | — | 治理动作码 |
+| idempotency_key | varchar(128) | 否 | — | 幂等键，同一键重复提交返回既有结果 |
+| preview_id | varchar(64) | 是 | — | 影响预览标识 |
+| preview_version | bigint unsigned | 是 | — | 预览所依据的数据版本 |
+| affected_outputs | int unsigned | 是 | — | 预览受影响成果数 |
+| affected_scholars | int unsigned | 是 | — | 预览受影响学者数 |
+| affected_search | int unsigned | 是 | — | 预览受影响检索结果数 |
+| affected_ids | json | 是 | — | 受影响对象标识列表 |
+| before_value | json | 是 | — | 变更前值 |
+| after_value | json | 是 | — | 变更后值 |
+| result | enum('applied','rejected') | 是 | — | 执行结果，未执行为空 |
+| audit_id | bigint unsigned | 是 | — | 对应审计日志标识 |
+| executed_by | bigint unsigned | 是 | — | 执行操作账号 |
+| executed_at | datetime(6) | 是 | — | 执行时间 UTC |
+| version | bigint unsigned | 否 | 1 | 并发执行版本 |
+| created_at | datetime(6) | 否 | CURRENT_TIMESTAMP(6)，DEFAULT_GENERATED | 创建时间 UTC |
+
+索引：audit_id（普通，audit_id）；executed_by（普通，executed_by）；idx_gov_action_item（普通，item_id、created_at）；PRIMARY（主键，id）；uk_gov_action_idempotency（唯一，idempotency_key）。
+
+外键：item_id → gov_governance_item（id）。
+
+外键：audit_id → sys_audit_log（id）。
+
+外键：executed_by → sys_user（id）。
+
+## gov_governance_item
+
+| 字段 | 类型 | 可空 | 默认与属性 | 说明 |
+| --- | --- | --- | --- | --- |
+| id | bigint unsigned | 否 | — | 治理项标识 |
+| kind | varchar(64) | 否 | — | 问题类型：重复、学者关联、分类等 |
+| status | enum('pending','applied','rejected') | 否 | pending | 处理状态 |
+| object_type | varchar(64) | 否 | — | 涉及对象类型 |
+| object_id | bigint unsigned | 否 | — | 涉及对象标识 |
+| evidence_ref | varchar(512) | 是 | — | 证据引用，指向来源记录或原始快照 |
+| decision_note | varchar(1024) | 是 | — | 处理决定说明 |
+| decided_by | bigint unsigned | 是 | — | 处理操作账号 |
+| decided_at | datetime(6) | 是 | — | 处理时间 UTC |
+| version | bigint unsigned | 否 | 1 | 并发处理版本 |
+| created_at | datetime(6) | 否 | CURRENT_TIMESTAMP(6)，DEFAULT_GENERATED | 登记时间 UTC |
+
+索引：decided_by（普通，decided_by）；idx_gov_item_object（普通，object_type、object_id）；idx_gov_item_status（普通，status、created_at）；PRIMARY（主键，id）。
+
+外键：decided_by → sys_user（id）。
+
 ## out_award
 
 | 字段 | 类型 | 可空 | 默认与属性 | 说明 |
@@ -188,6 +269,24 @@
 
 外键：scholar_id → sch_scholar（id）。
 
+## out_correction
+
+| 字段 | 类型 | 可空 | 默认与属性 | 说明 |
+| --- | --- | --- | --- | --- |
+| id | bigint unsigned | 否 | — | 纠错受理单标识 |
+| output_id | bigint unsigned | 否 | — | 被纠错成果标识 |
+| submitter_id | bigint unsigned | 是 | — | 提交账号，匿名提交为空 |
+| description | text | 否 | — | 问题描述 |
+| source_references | json | 是 | — | 佐证来源地址列表 |
+| status | enum('submitted') | 否 | submitted | 受理状态，契约当前仅 submitted，后续处理转入治理项 |
+| created_at | datetime(6) | 否 | CURRENT_TIMESTAMP(6)，DEFAULT_GENERATED | 提交时间 UTC |
+
+索引：idx_correction_output（普通，output_id、created_at）；idx_correction_status（普通，status、created_at）；PRIMARY（主键，id）；submitter_id（普通，submitter_id）。
+
+外键：output_id → out_output（id）。
+
+外键：submitter_id → sys_user（id）。
+
 ## out_output
 
 | 字段 | 类型 | 可空 | 默认与属性 | 说明 |
@@ -199,13 +298,19 @@
 | related_month | tinyint unsigned | 是 | — | 来源提供月份时填写 |
 | related_date | date | 是 | — | 仅来源精确到日时填写 |
 | date_precision | enum('day','month','year','unknown') | 否 | — | 来源日期精度 |
+| title_norm | varchar(512) | 是 | — | 归一标题，供去重候选比对 |
+| content_hash | char(64) | 是 | — | 内容指纹，供去重与变更判定 |
+| merged_into | bigint unsigned | 是 | — | 归并目标成果标识，未归并为空 |
+| deleted | tinyint(1) | 否 | 0 | 逻辑删除标记 |
 | is_public | tinyint(1) | 否 | 0 | 是否允许公开投影 |
 | is_simulated | tinyint(1) | 否 | 0 | 模拟数据标记 |
 | version | bigint unsigned | 否 | 1 | 事实版本，供乐观锁和索引投影 |
 | created_at | datetime(6) | 否 | CURRENT_TIMESTAMP(6)，DEFAULT_GENERATED | 创建时间 UTC |
 | updated_at | datetime(6) | 否 | CURRENT_TIMESTAMP(6)，DEFAULT_GENERATED on update CURRENT_TIMESTAMP(6) | 更新时间 UTC |
 
-索引：idx_output_type_time（普通，output_type、related_year、related_month、related_date）；PRIMARY（主键，id）；uk_output_id_type（唯一，id、output_type）。
+索引：idx_output_content_hash（普通，content_hash）；idx_output_merged_into（普通，merged_into）；idx_output_title_norm（普通，title_norm）；idx_output_type_time（普通，output_type、related_year、related_month、related_date）；PRIMARY（主键，id）；uk_output_id_type（唯一，id、output_type）。
+
+外键：merged_into → out_output（id）。
 
 ## out_output_author
 
@@ -319,6 +424,22 @@
 
 外键：institution_id → sch_institution（id）。
 
+## out_source_record
+
+| 字段 | 类型 | 可空 | 默认与属性 | 说明 |
+| --- | --- | --- | --- | --- |
+| id | bigint unsigned | 否 | — | 来源记录标识 |
+| source_id | bigint unsigned | 否 | — | 已登记数据源 |
+| external_id | varchar(255) | 否 | — | 源内记录标识 |
+| content_fingerprint | char(64) | 否 | — | 来源记录内容指纹 |
+| record_version | bigint unsigned | 否 | 1 | 同一来源记录的版本序号，内容变化时递增 |
+| collected_at | datetime(6) | 否 | — | 采集时间 UTC |
+| created_at | datetime(6) | 否 | CURRENT_TIMESTAMP(6)，DEFAULT_GENERATED | 入库时间 UTC |
+
+索引：idx_source_record_collected（普通，source_id、collected_at）；idx_source_record_fingerprint（普通，content_fingerprint）；PRIMARY（主键，id）；uk_source_record_version（唯一，source_id、external_id、record_version）。
+
+外键：source_id → col_source（id）。
+
 ## out_source_ref
 
 | 字段 | 类型 | 可空 | 默认与属性 | 说明 |
@@ -422,16 +543,44 @@
 | 字段 | 类型 | 可空 | 默认与属性 | 说明 |
 | --- | --- | --- | --- | --- |
 | id | bigint unsigned | 否 | — | 审计日志标识 |
-| operator_id | bigint unsigned | 否 | — | 管理操作人 |
-| action_code | varchar(64) | 否 | — | 操作类型 |
-| resource_type | varchar(64) | 否 | — | 被操作对象类型 |
-| resource_id | varchar(128) | 否 | — | 被操作对象标识 |
-| result_code | varchar(64) | 否 | — | 处理结果 |
+| trace_id | varchar(64) | 否 | — | 请求或事件追踪标识 |
+| actor_type | varchar(32) | 否 | — | 操作者类型：account 或 system |
+| actor_id | bigint unsigned | 是 | — | 操作账号，系统动作为空 |
+| action | varchar(64) | 否 | — | 操作动作码 |
+| object_type | varchar(64) | 否 | — | 被操作对象类型 |
+| object_id | varchar(128) | 否 | — | 被操作对象标识 |
+| detail | text | 是 | — | 操作说明，不含密钥与个人敏感信息 |
+| before_value | json | 是 | — | 脱敏后的对象变更前值 |
+| after_value | json | 是 | — | 脱敏后的对象变更后值 |
+| result | varchar(32) | 否 | — | 处理结果码 |
 | created_at | datetime(6) | 否 | CURRENT_TIMESTAMP(6)，DEFAULT_GENERATED | 操作时间 UTC |
 
-索引：idx_audit_operator_time（普通，operator_id、created_at）；idx_audit_resource_time（普通，resource_type、resource_id、created_at）；PRIMARY（主键，id）。
+索引：idx_audit_actor_time（普通，actor_id、created_at）；idx_audit_object_time（普通，object_type、object_id、created_at）；idx_audit_trace（普通，trace_id）；PRIMARY（主键，id）。
 
-外键：operator_id → sys_user（id）。
+外键：actor_id → sys_user（id）。
+
+## sys_role
+
+| 字段 | 类型 | 可空 | 默认与属性 | 说明 |
+| --- | --- | --- | --- | --- |
+| id | bigint unsigned | 否 | — | 角色标识 |
+| code | varchar(64) | 否 | — | 角色编码 |
+| name | varchar(128) | 否 | — | 角色名称 |
+| builtin | tinyint(1) | 否 | 0 | 是否内置角色，内置角色不删除 |
+| created_at | datetime(6) | 否 | CURRENT_TIMESTAMP(6)，DEFAULT_GENERATED | 创建时间 UTC |
+
+索引：PRIMARY（主键，id）；uk_role_code（唯一，code）。
+
+## sys_role_permission
+
+| 字段 | 类型 | 可空 | 默认与属性 | 说明 |
+| --- | --- | --- | --- | --- |
+| role_id | bigint unsigned | 否 | — | 角色标识 |
+| permission_code | enum('collection:manage','claim:review','data:govern','permission:configure') | 否 | — | 权限码，四类固定取值 |
+
+索引：PRIMARY（主键，role_id、permission_code）。
+
+外键：role_id → sys_role（id）。
 
 ## sys_user
 
@@ -439,5 +588,42 @@
 | --- | --- | --- | --- | --- |
 | id | bigint unsigned | 否 | — | 账号标识 |
 | username | varchar(128) | 否 | — | 登录名 |
+| password_hash | varchar(255) | 否 | — | 口令散列，算法与参数由认证服务配置 |
+| email | varchar(320) | 是 | — | 联系邮箱，管理员初始化账号时登记 |
+| status | enum('active','disabled') | 否 | active | 账号可用状态 |
+| token_version | bigint unsigned | 否 | 0 | 令牌版本，改密或停用时递增使旧令牌失效 |
+| created_at | datetime(6) | 否 | CURRENT_TIMESTAMP(6)，DEFAULT_GENERATED | 创建时间 UTC |
 
-索引：PRIMARY（主键，id）；username（唯一，username）。
+索引：PRIMARY（主键，id）；uk_user_email（唯一，email）；uk_user_username（唯一，username）。
+
+## sys_user_role
+
+| 字段 | 类型 | 可空 | 默认与属性 | 说明 |
+| --- | --- | --- | --- | --- |
+| id | bigint unsigned | 否 | — | 授权记录标识 |
+| account_id | bigint unsigned | 否 | — | 被授权账号 |
+| role_id | bigint unsigned | 否 | — | 被授予角色 |
+| granted_at | datetime(6) | 否 | CURRENT_TIMESTAMP(6)，DEFAULT_GENERATED | 授予时间 UTC |
+| granted_by | bigint unsigned | 是 | — | 授予操作账号，初始化时为空 |
+| revoked_at | datetime(6) | 是 | — | 撤销时间 UTC |
+| active_marker | tinyint | 是 | STORED GENERATED | 当前有效授权标记 |
+
+索引：granted_by（普通，granted_by）；idx_user_role_account（普通，account_id）；PRIMARY（主键，id）；role_id（普通，role_id）；uk_user_role_active（唯一，account_id、role_id、active_marker）。
+
+外键：account_id → sys_user（id）。
+
+外键：role_id → sys_role（id）。
+
+外键：granted_by → sys_user（id）。
+
+## 派生字段（不落库）
+
+以下响应字段由上述表列实时计算或聚合得出，不单独建列；契约见 contracts/openapi/ v1.0。
+
+| 字段 | 所属契约 | 派生方式 |
+| --- | --- | --- |
+| statusUrl | CollectionTask | 由任务标识拼接轮询地址 |
+| eligible / reasons | SourceValidation | 由 col_source 三项登记、状态与准入结论实时判定 |
+| permissions | CurrentUser | 由有效 sys_user_role 经 sys_role_permission 聚合 |
+| scholarId | CurrentUser | 由有效 clm_portal_grant 反查，账号不直接持有学者标识 |
+| granted | PermissionReceipt | 由 sys_user_role 是否存在有效授权判定 |
