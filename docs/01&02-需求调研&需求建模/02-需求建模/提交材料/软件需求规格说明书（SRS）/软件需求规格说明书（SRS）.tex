@@ -748,11 +748,11 @@ SRS-\allowbreak{}STAT-\allowbreak{}005 & 系统应在统计数据未生成或刷
 \endfoot
 \hline
 \endlastfoot
-SRS-\allowbreak{}SEC-\allowbreak{}001 & 系统应提供认证能力，受保护操作应验证用户身份和该操作的授权。 & 必做 & SRC-\allowbreak{}01 二\textperiodcentered{}（四）\allowbreak{}3；SRC-\allowbreak{}05 ADR-\allowbreak{}006 & T：\allowbreak{}认证由登录、会话刷新、退出与当前身份四项操作承担；未登录、凭据无效、令牌过期、会话已退出与权限不足分别被拒绝；合法身份可执行授权操作，退出后旧令牌随即失效，刷新令牌轮换并拒绝重放；令牌经网关验签，业务服务按可信身份判定。 \arraybackslash \\
+SRS-\allowbreak{}SEC-\allowbreak{}001 & 系统应提供认证能力，受保护操作应验证用户身份和该操作的授权。 & 必做 & SRC-\allowbreak{}01 二\textperiodcentered{}（四）\allowbreak{}3；SRC-\allowbreak{}05 ADR-\allowbreak{}006 & T：\allowbreak{}认证模块提供登录、会话刷新、退出和当前身份查询；未登录、凭据无效、令牌过期、会话已退出与权限不足分别被拒绝；合法身份可执行授权操作，退出后旧令牌随即失效，刷新令牌轮换并拒绝重放；令牌经网关验签，业务服务按可信身份判定。 \arraybackslash \\
 \hline
 SRS-\allowbreak{}SEC-\allowbreak{}002 & 系统应对门户、成果、认领材料和管理功能实施对象级访问控制。 & 必做 & SRC-\allowbreak{}05 ADR-\allowbreak{}006；SRC-\allowbreak{}02 §2.4 & T：\allowbreak{}四类权限码覆盖采集管理、认领审核、数据治理与权限配置，越出枚举的取值按拒绝处理；以其他身份或对象标识发起请求时，按身份、权限码、对象归属、可见性四层顺序判定，任一不通过即拒绝且不返回对象内容；权限可授予与撤销，撤销后即时失效、历史授权保留；申请人回避本人申请的审核，被授权身份回避为自身授权。 \arraybackslash \\
 \hline
-SRS-\allowbreak{}ADM-\allowbreak{}001 & 管理员应能查看和处理数据治理队列，定位重复、学者关联及分类问题。 & 必做 & SRC-\allowbreak{}01 二\textperiodcentered{}（一）\allowbreak{}2；SRC-\allowbreak{}05 §3.4 & D/\allowbreak{}T：\allowbreak{}治理队列按类型、依据与状态分页返回，待处理项可按依据定位原始记录；执行前提供只读影响预览，列出受影响成果数、学者数、检索结果数与对象标识，预览与执行采用同一数据版本；执行携幂等键，重复提交返回既有结果，执行结果与预览差异为零，可按记录恢复原关联；无权限请求按 403 拒绝。 \arraybackslash \\
+SRS-\allowbreak{}ADM-\allowbreak{}001 & 管理员应能查看和处理数据治理队列，定位重复、学者关联及分类问题。 & 必做 & SRC-\allowbreak{}01 二\textperiodcentered{}（一）\allowbreak{}2；SRC-\allowbreak{}05 §3.4 & D/\allowbreak{}T：\allowbreak{}治理队列按类型、依据与状态分页返回，待处理项可按依据定位原始记录；执行前提供只读影响预览，列出受影响成果数、学者数、检索结果数与对象标识，预览与执行采用同一数据版本；执行请求须携带幂等键，重复提交返回首次执行的结果，执行结果须与预览一致，可按记录恢复原关联；无权限请求按 403 拒绝。 \arraybackslash \\
 \hline
 SRS-\allowbreak{}ADM-\allowbreak{}002 & 系统应记录采集管理、认领审核、成果治理等管理操作的审计轨迹。 & 必做 & SRC-\allowbreak{}01 二\textperiodcentered{}（五）\allowbreak{}1；SRC-\allowbreak{}05 §6.2 & I/\allowbreak{}T：\allowbreak{}每条审计记录含追踪标识、对象类型与标识、操作人、时间、结果与前后值，可按追踪标识从失败请求定位到对应操作；审计记录对密钥与个人敏感信息脱敏；保留期为 180 天，到期由清理任务删除，历史记录随业务操作保持原值。 \arraybackslash \\
 \hline
@@ -949,7 +949,7 @@ SRS-\allowbreak{}OPT-\allowbreak{}006 & 系统应展示学术成果的来源信�
 \hline
 SRS-\allowbreak{}OPT-\allowbreak{}007 & 系统应按时间轴展示学者的论文、专利、项目与获奖，并支持按成果类型筛选。 & \centering 已纳入 & SRC-\allowbreak{}01 一\textperiodcentered{}（四）\allowbreak{}；SRS-\allowbreak{}PORT-\allowbreak{}001 & T：\allowbreak{}四类成果在时间轴上的位置与日期一致；仅有年份时定位规则明确；筛选后只显示所选类型。 \arraybackslash \\
 \hline
-SRS-\allowbreak{}OPT-\allowbreak{}008 & 系统应向已认领学者提示门户完善度（缺失字段、未关联成果、缺来源追溯项）\allowbreak{}，作为维护提示使用。 & \centering 已纳入 & SRC-\allowbreak{}01 一\textperiodcentered{}（四）\allowbreak{}；SRS-\allowbreak{}PORT-\allowbreak{}006 & T：\allowbreak{}完善度接口仅向有权维护者返回缺失字段、未关联成果与缺追溯项三类提示，每项可跳转到对应维护入口；补齐后提示项减少且不重复计数；提示作为维护指引展示，与评分、排名分列。 \arraybackslash \\
+SRS-\allowbreak{}OPT-\allowbreak{}008 & 系统应向已认领学者显示门户维护提示，包括缺失字段、未关联成果和缺少来源追溯的项目。 & \centering 已纳入 & SRC-\allowbreak{}01 一\textperiodcentered{}（四）\allowbreak{}；SRS-\allowbreak{}PORT-\allowbreak{}006 & T：\allowbreak{}完善度接口仅向有权维护者返回缺失字段、未关联成果与缺追溯项三类提示，每项可跳转到对应维护入口；补齐对应项目后移除提示，同一缺项只计一次；维护提示与评分、排名分开显示。 \arraybackslash \\
 \hline
 SRS-\allowbreak{}OPT-\allowbreak{}009 & 系统应在数据治理动作执行前提供影响预览（受影响成果数、学者数、检索结果变化）\allowbreak{}，预览为只读操作。 & \centering 已纳入 & SRC-\allowbreak{}01 一\textperiodcentered{}（四）\allowbreak{}；SRS-\allowbreak{}ETL-\allowbreak{}005、SRS-\allowbreak{}ADM-\allowbreak{}001 & T：\allowbreak{}预览前后数据保持；预览统计与执行后结果一致；预览按权限控制访问。 \arraybackslash \\
 \hline

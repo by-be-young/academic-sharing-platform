@@ -99,7 +99,7 @@
 
 **G. 验证不通过路径**（第一次评审决定）：未达前置条件 → 状态置为 `pending_conditions`（**非驳回**）；**不占审核队列**；条件满足后**自动回 `verifying`**；超过 7 天仍未满足 → 转 `expired` 并通知申请人。
 
-**H. 申诉**：申请人对被驳回或超期的决定可提交**一次**申诉，由 `requestClaimAppeal` 创建 `request_kind='appeal'` 的申请并以 `parent_claim_id` 挂接原申请；申诉材料经 `uploadClaimEvidence` 上传、`supplementClaimEvidence` 补齐；审核人经 `listClaimAppealsForReview` 取队列、`reviewClaimAppeal` 出结论，结论落 `clm_claim_review`。申请人与审核人行列为 `listMyClaimAppeals`。门户授权的撤销由 `clm_portal_grant` 的撤销字段承载，撤销入口为 `setPortalVisibility` 与授权管理，撤销后按 §2.2 O 停止维护；撤销不产生新申请。
+**H. 申诉**：申请人对被驳回或超期的决定可提交**一次**申诉，由 `requestClaimAppeal` 创建 `request_kind='appeal'` 的申请并以 `parent_claim_id` 挂接原申请；申诉材料经 `uploadClaimEvidence` 上传、`supplementClaimEvidence` 补齐；申请人通过 `listMyClaimAppeals` 查看本人申诉；审核人通过 `listClaimAppealsForReview` 查看待审队列，再用 `reviewClaimAppeal` 提交结论，结论写入 `clm_claim_review`。门户授权的撤销由 `clm_portal_grant` 的撤销字段承载，撤销入口为 `setPortalVisibility` 与授权管理，撤销后按 §2.2 O 停止维护；撤销不产生新申请。
 
 **I. 材料规格与审核标准**（第一次评审决定）：
 - 材料格式限 **PDF / JPG / PNG**；**单件 ≤ 5000000 字节**；**申请关联总量 ≤ 20000000 字节**（十进制MB，D-04已采用）；
@@ -168,13 +168,11 @@
 
 ### 2.5 待确认项
 
-**本期已定**（第一次评审）：材料格式/大小（PDF/JPG/PNG，单件 ≤ 5MB，总量 ≤ 20MB）；审核标准为勾选项清单（清晰/有效/一致）；材料保留至审核结束 + 90 天、隐私加密存储与脱敏展示；同一身份重复申请**合并到已有申请**；竞争申请**先到先审、后到挂起**；**自审强制回避（申请人 ≠ 审核人）**；撤销走申诉通道、一期只支持「撤销后重新申请」；驳回后**新建申请** + `previous_application_id`、不复用原申请；验证不通过置 `pending_conditions`（非驳回）、不占审核队列、条件满足自动回 `verifying`、超 7 天转 `expired` 并通知。（T-03 收口：申诉按 §2.2 H 的四个操作执行；授权撤销按 §2.2 O 停止维护，不产生新申请。）
+**本期已定**（第一次评审）：材料格式/大小（PDF/JPG/PNG，单件 ≤ 5MB，总量 ≤ 20MB）；审核标准为勾选项清单（清晰/有效/一致）；材料保留至审核结束 + 90 天、隐私加密存储与脱敏展示；同一身份重复申请**合并到已有申请**；竞争申请**先到先审、后到挂起**；**自审强制回避（申请人 ≠ 审核人）**；申诉按 §2.2 H 办理，撤销门户授权按 §2.2 O 执行；驳回后**新建申请** + `previous_application_id`、不复用原申请；验证不通过置 `pending_conditions`（非驳回）、不占审核队列、条件满足自动回 `verifying`、超 7 天转 `expired` 并通知。
 
 **2026-10-24 追加确认**（关闭 TBD-03 剩余项）：可见性只控制“门户展示信息”与“认领材料”两类对象、不做字段级；同一成果允许多名学者共同维护；授权可撤销，撤销后停止维护但保留历史更新记录（见 §2.2 M～O）。
 
 **2026-10-29 追加确认**（确认口径）：一个账号至多对应一个已认领学者；未认领学者档案可被认领，展示时必须标注“未认领”；认领档案或其名下成果后自动回填缺失字段，只补空不覆盖（见 §2.2 P～R）。
-
-**T-03 收口结论（2026-11-27）**：申诉通道一期形态按 §2.2 H 定为 `requestClaimAppeal`、`listMyClaimAppeals`、`listClaimAppealsForReview`、`reviewClaimAppeal` 四个操作；申请人对同一决定可申诉一次，申诉挂接原申请并附申诉材料，审核结论落 `clm_claim_review`；原“仅支持撤销后重新申请”的口径不再作为待确认项。
 
 ---
 

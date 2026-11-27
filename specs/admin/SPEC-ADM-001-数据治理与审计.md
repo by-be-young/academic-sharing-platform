@@ -67,7 +67,7 @@
 
 **D. 预览时效**：预览绑定数据版本；执行时携带 `preview_version`，数据版本已变化则预览作废，须重新预览后执行，返回 409 并说明作废原因。
 
-**E. 执行与幂等**：`executeGovernance` 校验 `version` 与幂等键，同一幂等键重复提交返回既有结果而不重复执行；幂等键唯一索引为 `uk_gov_action_idempotency`。执行写 `before_value`、`after_value`、`result`、`executed_by`、`executed_at`，并在同一事务内写 `sys_audit_log`，`audit_id` 回填到动作记录。
+**E. 执行与幂等**：`executeGovernance` 校验 `version` 与幂等键，同一幂等键再次提交时返回首次执行的结果；幂等键唯一索引为 `uk_gov_action_idempotency`。执行写 `before_value`、`after_value`、`result`、`executed_by`、`executed_at`，并在同一事务内写 `sys_audit_log`，`audit_id` 回填到动作记录。
 
 **F. 恢复依据**：治理动作支持 `merge`、`correct`、`restore` 三类；`restore` 依据动作记录的 `before_value` 与受影响清单回退，回退本身再记一条治理动作与审计，历史动作不删除。错误合并的纠正按 [SPEC-ETL-002](../etl/SPEC-ETL-002-去重与学者消歧算法.md) §2.4 执行。
 
