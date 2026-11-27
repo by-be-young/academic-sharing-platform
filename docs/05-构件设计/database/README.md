@@ -1,16 +1,17 @@
 ﻿# 数据库设计（构件设计阶段）
 
-> 本目录当前的主稿是**过渡阶段 T-02 基线 v2.0（36 表）**，见下节。A 组 v1.0（29 表）与 B 组 v0.2（24 表）作为阶段成果保留，用于追溯与对照，不再作为提交或迁移基线。
+> 本目录当前的主稿是**过渡阶段基线 v2.1（36 表）**，见下节。A 组 v1.0（29 表）与 B 组 v0.2（24 表）作为阶段成果保留，用于追溯与对照，不再作为提交或迁移基线。
 >
-> **提交口径（2026-11-26）**：课程提交包使用本目录的 `schema.sql`（DDL）、`schema.dbml`（物理模型）、`MySQL字段字典.md`（字段字典）与 [数据库设计说明书](../../05-构件设计/提交材料/数据库设计说明书/数据库设计说明书.md)；`infra/db/migration/V1__baseline.sql` 是同一事实源的迁移脚本。`model/`、`sql/`、`字段字典.md` 属 B 组对照稿，保留并标注已被取代。
+> **提交口径（2026-11-27）**：课程提交包使用本目录的 `schema.sql`（DDL）、`schema.dbml`（物理模型）、`MySQL字段字典.md`（字段字典）与 [数据库设计说明书](../../05-构件设计/提交材料/数据库设计说明书/数据库设计说明书.md)；`infra/db/migration/V1__baseline.sql` 是同一事实源的迁移脚本。`model/`、`sql/`、`字段字典.md` 属 B 组对照稿，保留并标注已被取代。
 
-## T-02 基线（v2.0，36 表）
+## 过渡阶段基线（v2.1，36 表）
 
 过渡阶段按 [分工安排 §T-02](../../00-课程要求/04-代码编写/01-过渡阶段分工安排.md) 把表数从 29 补齐到 36，并与 `contracts/openapi/` v1.0 逐字段对齐。
 
 | 版本 | 日期 | 编制人 | 版本说明 |
 | --- | --- | --- | --- |
-| v2.0 | 2026-11-26 | 刘正阳 | 补 6 表字段与 `col_source` 登记字段，新增 7 表到 36 表；生成 `infra/db/migration/V1__baseline.sql`，在 MySQL 8.0.45 实跑 0 错误；同步 DBML、字段字典、验证记录与说明书 |
+| v2.0 | 2026-11-26 | 刘正阳 | 补 6 表字段与 `col_source` 登记字段，新增 7 表到 36 表；生成 `infra/db/migration/V1__baseline.sql`，在 MySQL 8.0.45 实跑 0 错误；同步 DBML、字段字典、验证记录、契约字段映射矩阵与说明书 |
+| v2.1 | 2026-11-27 | 林绍宁、刘正阳 | 表基线不变；登记 D7/D12/D24～D27 与 M1～M5 结论，说明书与 ES 映射说明同版更新；提交包 PDF 与 docx 同步为 39 页 36 表版 |
 
 新增 7 表：`out_source_record`（来源级记录与指纹）、`out_correction`（纠错受理）、`gov_governance_item` / `gov_governance_action`（治理项与治理动作，含预览、幂等键、前后值）、`sys_role` / `sys_user_role` / `sys_role_permission`（角色与四类权限码）；按分工要求不建 `out_update_record`。
 
@@ -18,7 +19,7 @@
 
 ### 文件
 
-- [MySQL DDL](schema.sql) · [DBML 物理模型](schema.dbml) · [MySQL 字段字典](MySQL字段字典.md) · [DDL 实跑验证记录](DDL验证记录.md)
+- [MySQL DDL](schema.sql) · [DBML 物理模型](schema.dbml) · [MySQL 字段字典](MySQL字段字典.md) · [契约字段映射矩阵](契约字段映射矩阵.md) · [DDL 实跑验证记录](DDL验证记录.md)
 - [迁移脚本](../../../infra/db/migration/V1__baseline.sql)
 - [数据库设计说明书](数据库设计说明书.md) · [提交版](../../05-构件设计/提交材料/数据库设计说明书/数据库设计说明书.md)
 - [概念 E-R 图](概念ER图.png) · [LogicFlow JSON](概念ER图.logicflow.json) · [编辑页](概念ER图.html)
@@ -103,7 +104,7 @@
 | 扩展表 | 已设计（四类成果扩展、来源引用、更新记录、分片日志、审核决定、账号角色、统计快照、Outbox） |
 | E-R 图 | 终稿已完成（CodeArts，24 表 / 27 关系），SVG 源已归档 |
 | 说明书 PDF | 已由 XeLaTeX 编译（16 页，含横排附录 B） |
-| ES 映射 | 已交付（`es/index-mapping.md` + 3 份 template），待检索负责人复核字段口径 |
+| ES 映射 | 已交付（`es/index-mapping.md` + 3 份 template），字段口径按 D27 统一 |
 | DDL 实跑 | 已通过（MySQL 9.4，24 表/0 无主键/217 字段）；8.0 待复验 |
 | 评审 | 吕海齐；2026-11-17 授权阶段设计归档，实施验证另列 |
 
@@ -112,9 +113,9 @@
 | 项 | A 主稿 | B 对照稿 | 状态 |
 | --- | --- | --- | --- |
 | 表数量 | 29 表／35 外键／11 ENUM | 24 表／217 字段／0 外键／0 ENUM | 已定：以 A 为骨架补到 36 表（`schema.sql`、`schema.dbml`、`MySQL字段字典.md` 已同步） |
-| DDL 验证 | MySQL 8.0.45 实跑通过（含反例） | MySQL 9.4 实跑通过 | 已定：基线在 MySQL 8.0.45 实跑 0 错误，见 [DDL 验证记录](DDL验证记录.md) |
+| DDL 验证 | MySQL 8.0.45 实跑通过（含反例） | MySQL 9.4 实跑通过 | 已定：基线在 MySQL 8.0.45 实跑 0 错误；2026-11-27 补回的 CHECK 与 T19 尚未复跑，见 [DDL 验证记录](DDL验证记录.md) |
 | E-R 图 | LogicFlow 可编辑源 + PNG | CodeArts SVG + PNG + PDF | 已按 36 表重绘：LogicFlow 图源 23 个实体、27 条关系，`概念ER图.png` 由同一图源导出 2600×2376；B 组 CodeArts 图保留为历史对照 |
 | 说明书 | md／tex／pdf／docx | md／tex／pdf | 提交版已落到 [提交材料/数据库设计说明书](../../05-构件设计/提交材料/数据库设计说明书/数据库设计说明书.md)；本目录版本作为内部工作稿保留 |
 | ES 映射 | 1 份 outputs 模板 | 3 份模板 + 字段口径文档 | 已按 B 的三索引结构补 A 的字段，见 [es/index-mapping.md](es/index-mapping.md) |
 
-PDF 已按 T-02 正文重编译（39 页，附录含 36 表字段字典，Overfull 0）；Word 需从同版 PDF 转出，转换由成员用 WPS 或 Acrobat 完成。
+PDF 已按 v2.1 正文重编译（39 页，附录含 36 表字段字典，Overfull 0）；工作稿 Word 与提交包 `01-数据库设计说明书-格物志.docx` 均为 v2.1/36 表版，提交包 PDF 与工作稿 PDF 同版且均为 39 页；版本署名口径见 [T-03 动作 11](../../00-课程要求/04-代码编写/01-过渡阶段分工安排.md)。

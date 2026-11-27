@@ -336,7 +336,8 @@ CREATE TABLE clm_claim_request (
   CHECK (parent_claim_id IS NULL OR parent_claim_id <> id),
   CHECK (request_kind <> 'claim' OR parent_claim_id IS NULL),
   CHECK (request_kind <> 'appeal' OR parent_claim_id IS NOT NULL),
-  CHECK (status <> 'pending_conditions' OR conditions_due_at IS NOT NULL)
+  CHECK (status <> 'pending_conditions' OR conditions_due_at IS NOT NULL),
+  CHECK (previous_application_id IS NULL OR previous_application_id <> id)
 ) ENGINE=InnoDB COMMENT='门户认领申请、申诉及审核队列';
 
 CREATE TABLE clm_claim_material (

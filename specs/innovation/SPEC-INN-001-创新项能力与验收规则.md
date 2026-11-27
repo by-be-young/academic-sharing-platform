@@ -1,14 +1,14 @@
 # SPEC-INN-001：创新项能力与验收规则
 
-> **版本** v0.4　|　**日期** 2026-11-03　|　**负责人** 张曹远臻　|　**评审状态** 文档评审通过（2026-11-03 授权）；实现与测试未验收
+> **版本** v0.5　|　**日期** 2026-11-27　|　**负责人** 张曹远臻　|　**评审状态** 文档评审通过（2026-11-03 授权）；v0.5 按 T-03 补齐九项 operationId 落点，整稿复核TODO:待进行；实现与测试未验收
 > **上游依据**：[SRS](../../docs/01&02-需求调研&需求建模/02-需求建模/提交材料/软件需求规格说明书（SRS）/软件需求规格说明书-SRS.md) SRS-INN-001、SRS-OPT-001～009、§3.11、§4.1 UC-08～UC-16；任务书 一·（四）、四·（二）2；[架构设计 §6.2/§7.2/§10.4](../../docs/01-项目框架与架构设计.md)；根 [AGENTS](../../AGENTS.md) §4
 > **下游文档**：[specs/README.md](../README.md) 规范清单；复用规范：[SPEC-STAT-001](../stats/SPEC-STAT-001-统计指标口径与共现网络.md)、[SPEC-PORT-001](../portal/SPEC-PORT-001-门户认领与审核流程.md)、[SPEC-SRCH-001](../search/SPEC-SRCH-001-ES索引映射与分词策略.md)、[SPEC-SRCH-002](../search/SPEC-SRCH-002-检索排序与分面规则.md)。创新项对应的分析对象由 A/B 各自在组阶段分支维护，冻结并整合后再回填引用。
 
 | 项 | 内容 |
 | --- | --- |
 | 规范编号 | SPEC-INN-001 |
-| 版本 | v0.4 |
-| 状态 | 文档评审通过（2026-11-03授权），未进行实现验收 |
+| 版本 | v0.5 |
+| 状态 | 文档评审通过（2026-11-03授权）， v0.5 按 T-03 补齐契约落点，未进行实现验收 |
 | 负责人 | 张曹远臻 |
 | 创建日期 | 2026-10-24 |
 | 上游依据 | SRS-INN-001、SRS-OPT-001～009；任务书 一·（四）；架构 §6.2/§7.2/§10.4 |
@@ -30,7 +30,7 @@
 | 需求 | 能力 | 本规范处理方式 |
 | --- | --- | --- |
 | SRS-OPT-001 | 关系网络交互分析（机构/领域筛选、合作路径、中心度） | 定义查询语义与标注要求；指标以 SPEC-STAT-001 统计快照为依据 |
-| SRS-OPT-002 | 领域热点时序演变与预测 | 定义历史/预测标注与状态；指标口径待统计规范补充 |
+| SRS-OPT-002 | 领域热点时序演变与预测 | 定义历史/预测标注与状态；指标口径见 SPEC-STAT-001 §2.2 R9 |
 | SRS-OPT-003 | 相关成果/潜在合作者推荐 | 定义推荐结果的数据范围、依据与冷启动标记（OBJ-23） |
 | SRS-OPT-004 | 成果补充说明（研究问题、创新点、代码/数据集关联） | 定义来源/生成标记与缺失语义（OBJ-24） |
 | SRS-OPT-005 | 按可见性范围展示门户信息 | 引用 SPEC-PORT-001 §2.2 M，不新增字段级规则 |
@@ -39,14 +39,14 @@
 | SRS-OPT-008 | 门户完善度提示 | 定义提示项类型与跳转，明确不展示排名/评分（VO-10） |
 | SRS-OPT-009 | 治理动作执行前影响预览 | 定义只读预览与执行结果一致性核对（OBJ-25） |
 
-- **不包含**：基础统计、排名与关系网络口径（SPEC-STAT-001）；检索排序与分面（SPEC-SRCH-002）；索引与分类层级（SPEC-SRCH-001）；认领与授权（SPEC-PORT-001）；接口字段与错误码（`contracts/`，待编写）；未经确认的新推荐/预测模型或超出 SRS §7.3.8 的参数调整。
+- **不包含**：基础统计、排名与关系网络口径（SPEC-STAT-001）；检索排序与分面（SPEC-SRCH-002）；索引与分类层级（SPEC-SRCH-001）；认领与授权（SPEC-PORT-001）；治理队列与审计（[SPEC-ADM-001](../admin/SPEC-ADM-001-数据治理与审计.md)）；接口字段与错误码（`contracts/`）；未经确认的新推荐/预测模型或超出 SRS §7.3.8 的参数调整。
 
 ### 1.3 输入 / 输出
 
 | 项 | 内容 | 形式 |
 | --- | --- | --- |
 | 输入 | 统计快照（含口径版本与时间点）、成果与学者事实、来源引用、领域分类、治理待处理项、访问者角色与可见性范围 | 只读事实数据 + 快照 + 配置 |
-| 输出 | 分析结果/推荐列表/补充说明/完整度标识/时间线/提示项/影响预览；均带来源或口径标注 | 结构化结果对象（契约待编写） |
+| 输出 | 分析结果/推荐列表/补充说明/完整度标识/时间线/提示项/影响预览；均带来源或口径标注，字段以 §2.1 契约文件为准 | 结构化结果对象 |
 
 ---
 
@@ -54,51 +54,65 @@
 
 ### 2.1 接口契约
 
-业务契约尚未编写，本规范不定义路径、字段与错误码（TBD-04 已关闭，以 `contracts/` 为准）。对外能力只以业务语义描述：分析关系网络、查看热点与预测、获取推荐、查看成果补充说明、查看来源完整度标识、查看成果时间线、查看完善度提示、预览治理影响。契约落地后须与本规范 §2.2 一致。
+九项创新的对外入口已固化在 v1.0 契约中，本规范只定位职责，不复制字段与错误码（TBD-04 已关闭，字段以 `contracts/` 为准）。每项列 operationId、落点表、页面与测试，字段语义以对应契约文件为准。
+
+| 创新项 | operationId | 契约文件 | 落点表 | 页面 | 测试 |
+| --- | --- | --- | --- | --- | --- |
+| OPT-001 交互网络 | `getNetworkPath`、`getNetworkCentrality`；筛选经 `getScholarNetwork` | `stats.openapi.yaml` | `sta_metric_daily` | 06 统计分析页 §3.4 | `tests/unit/innovation/test_network.py` |
+| OPT-002 热点与预测 | `getFieldForecast`；历史时序经 `getFieldTrends` | `stats.openapi.yaml` | `sta_metric_daily` | 06 统计分析页 §3.5 | `tests/unit/innovation/test_forecast.py` |
+| OPT-003 推荐 | `getRelatedOutputs` | `output.openapi.yaml` | `out_output_field`、`out_paper` | 04 成果详情页 §3.3 | `tests/unit/innovation/test_related_outputs.py` |
+| OPT-004 补充说明 | `getOutputSupplement` | `output.openapi.yaml` | `out_source_ref`、`out_output` | 04 成果详情页 §3.2 | `tests/unit/innovation/test_supplement.py` |
+| OPT-005 可见性 | `setPortalVisibility` | `scholar.openapi.yaml` | `clm_portal_grant` | 03 学者门户页 §3.1 | `tests/unit/innovation/test_visibility.py` |
+| OPT-006 来源完整度 | `getSourceCompleteness` | `output.openapi.yaml` | `out_output_source`、`out_source_record`、`col_source` | 04 成果详情页 §3.1 | `tests/unit/innovation/test_source_completeness.py` |
+| OPT-007 时间线 | `getScholarTimeline` | `scholar.openapi.yaml` | `out_output`、四张扩展表、`out_output_author` | 03 学者门户页 §3.3 | `tests/unit/innovation/test_timeline.py` |
+| OPT-008 完善度提示 | `getPortalCompleteness` | `scholar.openapi.yaml` | `sch_scholar`、`out_output_author` 派生 | 03 学者门户页 §3.5 | `tests/unit/innovation/test_completeness.py` |
+| OPT-009 治理预览 | `previewGovernance`、`executeGovernance` | `admin.openapi.yaml` | `gov_governance_action`、`sys_audit_log` | 09 治理工作台 | `tests/unit/innovation/test_governance_preview.py` |
+
+事件与异步结果按 `contracts/events/scholaris.asyncapi.yaml`；`index.completed`、`output.ingested`、`governance.applied` 影响派生结果的可见时点。
 
 ### 2.2 算法与规则
 
-**A. 关系网络交互分析（OPT-001）**
+**A. 关系网络交互分析（OPT-001，`getNetworkPath`、`getNetworkCentrality`）**
 1. 只能在已生成的统计快照上做筛选与查询，响应必须携带指标口径版本与数据时间点（SPEC-STAT-001 §2.2 R6）。
 2. 支持按机构、领域筛选，以及合作路径与中心度查询；**无路径时返回“无路径”语义**，不返回空图冒充结果。
 3. 分析结果不得反向修改成果、署名或统计事实。
 
-**B. 热点时序与预测（OPT-002）**
+**B. 热点时序与预测（OPT-002，`getFieldForecast`）**
 1. 历史观测与预测结果必须分列展示，并以标注区分（`VO-06`：历史/预测、时间切分、模型或口径版本）。
 2. 预测不可用或样本不足时明确告知状态，不把缺失值展示为 0（沿用 SPEC-STAT-001 §2.2 R7）。
 3. 首版预测为前三期均值，上一期值为基线；按时间先后至少 5 期训练、3 期验证，MAE 不高于基线才展示预测，失败/不足明确不可用；保留全部评估结果与版本，不挑选优胜样本冒充总体效果（SRS §7.3.8）。
 
-**C. 推荐（OPT-003）**
+**C. 推荐（OPT-003，`getRelatedOutputs`）**
 1. 每条推荐结果必须记录：推荐类型（相关成果/潜在合作者）、推荐依据、**使用数据范围**、生成时间、可展示或失效状态、是否冷启动（`OBJ-23`）。
 2. 推荐不得改变成果事实与统计口径；使用行为数据前须完成权限与保留期决定（未完成时不得启用行为数据）。
 3. 冷启动（无历史行为或无足够关联）必须可识别，不得用随机结果冒充个性化推荐。
 
-**D. 成果补充说明（OPT-004）**
+**D. 成果补充说明（OPT-004，`getOutputSupplement`）**
 1. 每条补充信息（研究问题、创新点、代码/数据集关联）必须可追溯到原始来源，或明确标注为生成内容（`OBJ-24`）。
 2. 缺信息时明确“缺失”，不得省略字段或用默认文案填充。
 3. 生成内容不得表述为原始研究结论；展示位置与原始来源入口并存。
 
-**E. 可见性展示（OPT-005）**
+**E. 可见性展示（OPT-005，`setPortalVisibility`）**
 1. 一期只按对象类别整体控制可见性：**门户展示信息**与**认领材料**两类；不存在字段级可见性开关（SPEC-PORT-001 §2.2 M）。
 2. 范围外内容对任何非授权角色（含检索结果、接口响应、页面）均不可见。
 3. 撤权后立即停止维护能力，历史更新记录保留（SPEC-PORT-001 §2.2 O）。
 
-**F. 来源信息完整度标识（OPT-006）**
+**F. 来源信息完整度标识（OPT-006，`getSourceCompleteness`）**
 1. 标识由三部分组成：独立来源数量、来源是否均在准入清单内、关键字段完整情况；同时记录判定规则版本（`VO-08`）。
 2. 标识只反映来源信息完整程度；**页面与文档必须明示其不是学术质量评分**，不得进入排名或评分位。
 3. 判定规则版本变化后，同一成果的标识可按版本复现，不得覆盖历史版本结果。
 
-**G. 成果时间线（OPT-007）**
+**G. 成果时间线（OPT-007，`getScholarTimeline`）**
 1. 时间线覆盖论文、专利、科研项目、获奖四类，按相关时间定位，支持按类型筛选。
 2. 仅有年份时按年份定位且标注精度，不臆造月日；同年按实际日期精度、成果类型、成果标识稳定排列，未知时间单列（SRS §7.3.8）。
 3. 筛选后只显示所选类型；某类型无数据时明确为空，不与其他类型混同。
 
-**H. 门户完善度提示（OPT-008）**
+**H. 门户完善度提示（OPT-008，`getPortalCompleteness`）**
 1. 提示项按类型列举：缺失字段、未关联成果、缺来源追溯项（`VO-10`），每项可跳转到对应维护入口。
 2. 提示不展示排名、评分或激励语；补齐后对应提示项减少。
 3. 只有具备维护权限的学者可见；他人门户不展示该学者的完善度提示。
 
-**I. 治理影响预览（OPT-009）**
+**I. 治理影响预览（OPT-009，`previewGovernance`、`executeGovernance`）**
 1. 预览为只读：预览前后业务数据不变；预览记录受影响成果数、学者数、检索结果变化（`OBJ-25`）。
 2. 保留预览记录，用于核对“预览统计与执行后结果一致”；不一致时记录差异，不静默通过。
 3. 预览能力仅授权管理员可用；无权限用户不可见预览结果。
@@ -145,6 +159,8 @@
 | AC-10 | 九项能力均不修改业务事实，重复执行结果可复现 | 回归测试 | 事实无变化、结果一致 |
 | AC-11 | 创新模块核心逻辑行覆盖率 | 覆盖率报告 | ≥ 80% |
 
+验收项与操作的对应：AC-1 `getNetworkPath`、`getNetworkCentrality`；AC-2 `getFieldForecast`；AC-3 `getRelatedOutputs`；AC-4 `getOutputSupplement`；AC-5 `setPortalVisibility`；AC-6 `getSourceCompleteness`；AC-7 `getScholarTimeline`；AC-8 `getPortalCompleteness`；AC-9 `previewGovernance`、`executeGovernance`；AC-10 覆盖全部九项入口。
+
 ### 测试要求
 
 - 单元测试覆盖用例：无路径、冷启动、缺失来源、仅年份、越权、预览与执行不一致、规则版本变更。
@@ -159,7 +175,7 @@
 | 要素 | 说明 |
 | --- | --- |
 | 精确性 | 九项规则见 §2.2 A～I，逐项对应 SRS-OPT-001～009；边界见 §2.3；每项有独立 AC |
-| 预判依赖 | 实现前必读本规范、SPEC-STAT-001、SPEC-PORT-001、SPEC-SRCH-001/002、SRS §3.11/§4.1 与 `contracts/` |
+| 预判依赖 | 实现前必读本规范、SPEC-STAT-001、SPEC-PORT-001、SPEC-SRCH-001/002、SPEC-ADM-001、SRS §3.11/§4.1 与 §2.1 所列契约文件 |
 | 人工检查点 | 首版方法、指标、主标签与同年排序规则已在 SRS v2.2 §7.3.8 确认；改变规则须重新决策，本规范独立评审和契约就绪仍是实现前提 |
 | 强类型 | 结果对象需显式类型（推荐类型、口径版本、时间切分、规则版本、状态）；不使用无约束字典透传 |
 | 表述红线 | 完整度、推荐、预测、完善度提示均不得表述为学术质量认证或排名 |
@@ -174,6 +190,7 @@
 | v0.2 | 2026-10-31 | 张曹远臻 | 按确认的 SRS v2.2 同步九项创新的首版方法、指标、稳定排序、主标签冲突与独立验收；新增引用与细化待独立评审 |
 | v0.3 | 2026-11-03 | 林绍宁 / 吴昌骏 | 已完成文档评审，统一已确认需求与单位表达；未进行实现验收 |
 | v0.4 | 2026-11-03 | 林绍宁 / 吴昌骏 | 按确认完成文档待办处置及复核登记；保持merged-results综合结论，图件仅给修改说明 |
+| v0.5 | 2026-11-27 | TODO:待确认 / TODO | 按 T-03 动作 4 把九项创新逐项落到 operationId、表、页面与测试：§2.1 改为契约落点表，§2.2 各条标题补 operationId，删除“业务契约未建立”的笼统表述；审核人待定 |
 
 ---
 

@@ -6,9 +6,9 @@
 
 | 项 | 内容 |
 | --- | --- |
-| 分支 / 提交 | `group-b/design/database-t02`，改动**未提交**（工作区） |
+| 分支 / 提交 | 原分支 `group-b/design/database-t02` @ `e1e9aef`，已合并 `develop`（merge `6013d6b`）；2026-11-27 的评审收口改动在工作区，未提交 |
 | 共同基线 | `cb0d02b`（2026-11-25，含 T-00 SRS v2.4 与 T-01 契约 v1.0 的 54 操作 + 2 ping） |
-| 任务状态 | 待评审 |
+| 任务状态 | 待收口（未完成项并入 [T-03 动作 11](../../00-课程要求/04-代码编写/01-过渡阶段分工安排.md)） |
 | 规范版本 | 根 `AGENTS.md`（含 2026-11-23 的 §8.1 Markdown 与 LaTeX 规范）、`docs/09-协作规范/07`、分工安排 §T-02 |
 | 实际提示词 | `PRM-CODEGEN-009`（[提示词](../../../prompts/codegen/PRM-CODEGEN-009-数据库补齐与MySQL迁移.md)），已登记于 `prompts/README.md` |
 
@@ -58,14 +58,20 @@
 
 ## 5. 机器检查局限
 
-- `npm run check:docs` 在本沙箱会因 Node 子进程调 git 报 `EPERM`，需单次放开权限或由本地终端执行；**未执行的检查不能记为通过**。
+- `npm run check:docs` 在本沙箱会因 Node 子进程调 git 报 `EPERM`，需单次放开权限或由本地终端执行；**未执行的检查不能记为通过**。PR head 已由评审本地实跑 0 问题；2026-11-27 收口改动需复跑。
 - 迁移验证使用的是隔离实例而非目标 RDS；MySQL 8.0.45 与本机既有实例版本一致，但未覆盖生产参数。
 - DBML、字段字典与说明书附录均由脚本从 DDL/实际元数据生成，脚本未入库；后续改 DDL 时需按同一方法重跑，避免三份文件与 PDF 漂移。
 - 说明书正文为手工维护（脚本的成员表口径不适用于数据库文档），改 Markdown 后须同步改 tex 并重编译，不能只改一侧。
 
 ## 6. 下一步
 
-1. 复核人逐行审查 `schema.sql` 与 `V1__baseline.sql`，重点看新增 7 表的外键/删除策略与 6 表新列的可空性。
-2. 确认 TODO-2 三项取值后，同步 `DDL验证记录.md` 的 D1/D23 描述。
-3. `xelatex` 就绪后更新 `数据库设计说明书.tex` 并编译 PDF、转 Word。
-4. 执行 `npm run check:docs` 并确认问题数为 0，再提交 PR 到本组阶段分支。
+1. 按 [T-03 动作 11](../../00-课程要求/04-代码编写/01-过渡阶段分工安排.md) 取得 D7/D12/D24-D27 与 M1-M5 的确认结论并登记。
+2. 在可用 MySQL 8.0.45 实例复跑迁移与 T19，补真实输出。
+3. 统一 MD/TeX/PDF/docx/提交材料入口的版本与署名，替换提交包 docx、复制 PDF。
+4. 复跑 `npm run check:docs`、`git diff --check`，确认后再提交。
+
+## 7. 2026-11-27 补记
+
+- PR #21 已合并 `develop`（merge `6013d6b`，父提交 `cb0d02b`、`e1e9aef`），本地 `develop` 已快进对齐。
+- 按评审补回 `previous_application_id` 自指 CHECK（`schema.sql`、`schema.dbml`、`V1__baseline.sql`），新增 `契约字段映射矩阵.md`，并把“闭环”改为“登记”。
+- 未完成：CHECK 复跑与 T19（本机无 MySQL 8.0 实例）、D7/D12/D24-D27 与 M1-M5 确认、存量迁移判断、提交包 docx/PDF 替换。上述事项见 T-03 动作 11。

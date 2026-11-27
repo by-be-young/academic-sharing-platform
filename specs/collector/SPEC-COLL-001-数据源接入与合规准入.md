@@ -1,14 +1,14 @@
 # SPEC-COLL-001：数据源接入与合规准入
 
-> **版本** v0.3　|　**日期** 2026-11-03　|　**负责人** 林绍宁　|　**评审状态** 文档评审通过（2026-11-03 授权）；实现与测试未验收
+> **版本** v0.4　|　**日期** 2026-11-27　|　**负责人** 林绍宁　|　**评审状态** 文档评审通过（2026-11-03 授权）；v0.4 按 T-03 补齐只读登记与准入校验接口，整稿及非作者复核TODO:待进行；实现与测试未验收
 > **上游依据**：任务书 一·（一）2、三·（一）；[架构设计 §8.1](../../docs/01-项目框架与架构设计.md)；[合规评估报告](../../docs/01&02-需求调研&需求建模/01-需求调研/合规评估报告.md)；[数据源调研记录表 §7](../../docs/01&02-需求调研&需求建模/01-需求调研/数据源调研记录表.md)；[SRS](../../docs/01&02-需求调研&需求建模/02-需求建模/提交材料/软件需求规格说明书（SRS）/软件需求规格说明书-SRS.md) SRS-COL-001/002/006、TBD-01
-> **下游文档**：[specs/README.md](../README.md) 规范清单；SPEC-COLL-002（任务状态机，同目录）、SPEC-ETL-001（清洗）；`contracts/openapi/admin.openapi.yaml`（待建立）
+> **下游文档**：[specs/README.md](../README.md) 规范清单；[SPEC-COLL-002](./SPEC-COLL-002-采集任务状态机与限速重试.md)；[SPEC-ETL-001](../etl/SPEC-ETL-001-数据清洗与字段归一规则.md)；`contracts/openapi/admin.openapi.yaml` v1.0；`contracts/events/scholaris.asyncapi.yaml` v1.0
 
 | 项 | 内容 |
 | --- | --- |
 | 规范编号 | SPEC-COLL-001 |
-| 版本 | v0.3 |
-| 状态 | 文档评审通过（2026-11-03授权），未进行实现验收 |
+| 版本 | v0.4 |
+| 状态 | 文档评审通过（2026-11-03授权）；v0.4 按 T-03 补齐只读登记与准入校验接口；未进行实现验收 |
 | 负责人 | 林绍宁 |
 | 创建日期 | 2026-10-13 |
 | 上游依据 | 任务书 一·（一）2、三·（一）；架构 §8.1；SRS SRS-COL-001/002/006 |
@@ -61,11 +61,23 @@
 
 - **最小必要字段**：`source_id`、`source_name`、`source_type`、`access_method`、`permission_status`、`mock_data_ref`、`status`（`active` / `inactive` / `degraded`）。
 - **扩展字段**：以 JSON 列承载，**一期不展开**，保留后续扩展（如 `robots_allowed`、`license`、`rate_limit`、`crawl_delay` 明细）。
-- 注册表 Schema 与 `contracts/openapi/admin.openapi.yaml`（**待建立**）保持一致；二者冲突时以错误码表为准并报告。
+- 注册表 Schema 与 `contracts/openapi/admin.openapi.yaml`（v1.0）保持一致；二者冲突时以错误码表为准并报告。
+
+**C. 接口契约（operationId 落点）**
+
+| operationId | 方法 / 路径 | 权限码 | 说明 | 页面 |
+| --- | --- | --- | --- | --- |
+| `listSourceRegistrations` | `GET /api/v1/admin/collection/sources` | `collection:manage` | 只读列表，返回 `name`、`robotsAllowed`、`license`、`rateLimit`、`configVersion`、`status`、`permissionStatus` | 07 采集任务管理 §3.1 |
+| `validateSourceRegistration` | `GET /api/v1/admin/collection/sources/{id}/validate` | `collection:manage` | 只读校验，返回 `sourceId`、`configVersion`、`eligible`、`reasons` | 07 采集任务管理 §3.1 |
+| `createCollectionTask` | `POST /api/v1/admin/collection/tasks` | `collection:manage` | 建任务前先过准入校验，未通过返回 40001 与缺项 | 07 采集任务管理 §3.2 |
+
+管理界面只读展示登记情况与准入结论，登记写入由数据源负责人按 §2.2 R2～R10 执行；数据落 `col_source`（`robots_allowed`、`license`、`rate_limit`、`crawl_delay`、`config_version`、`permission_status`）。
+
+**D. 处理入口与事件**
 
 - **处理入口**：`data-plane/collector/sources` 提供 `load_registry() -> SourceRegistry` 与 `validate_source(source) -> ValidationResult`（通过/拒绝 + 错误码）；实现前须回到本节确认签名。
-- **准入调用点**：管理端创建采集任务时先经准入校验；创建接口 `POST /api/v1/admin/collection/tasks`（架构 §7.2）。
-- **事件契约**：准入通过后由 `collection.task.requested` 驱动采集（架构 §7.4）；载荷以 `contracts/events/collection.task.asyncapi.yaml`（**待建立**）为准。
+- **准入调用点**：管理端创建采集任务时先经准入校验，创建接口 `createCollectionTask`。
+- **事件契约**：准入通过后由 `collection.task.requested` 驱动采集，声明见 `contracts/events/scholaris.asyncapi.yaml` v1.0。
 - **冲突处理**：本 SPEC 与 `contracts/` 冲突时引用具体条款报告，不自行覆盖（根 AGENTS §3）。
 
 ### 2.2 算法与规则
@@ -106,16 +118,16 @@
 - **模拟数据约束**：模拟数据必须**肉眼可见**（界面/文件名明确标识）、**机器可辨**（含可判定标识字段或前缀）、**不可误入正式数据**（写入正式链路时被拒绝）。
 - **依赖约束**：只依赖 `data-plane/commons` 与 `contracts`；`sources` 为纯配置与校验模块，不做网络抓取。
 
-### 2.5 待确认项
+### 2.5 已定项与采集前执行门禁
 
-**本期已定**（第一次评审）：一期范围（四源表 + 逐源结论 + 备用模拟数据绑定）；**先定错误码表、后定 Schema**；最小必要字段 + JSON 扩展字段；限速默认 10 秒 / 硬下限 2 秒并强制记录来源；模拟数据三项要求。
+**本期已定**（第一次评审）：一期范围（四源表 + 逐源结论 + 备用模拟数据绑定）；**先定错误码表、后定 Schema**；最小必要字段 + JSON 扩展字段；限速默认 10 秒 / 硬下限 2 秒并强制记录来源；模拟数据三项要求；管理端两操作只读、登记写入由数据源负责人执行。
 
-**残留待确认**：
+**采集前执行门禁**：以下两项是启动真实采集前的操作门禁，不阻塞本规范与代码实现，门禁责任人在采集前完成登记与核验。
 
-| 项 | 待确认内容 | 责任人 |
+| 门禁项 | 内容 | 责任人 |
 | --- | --- | --- |
-| 四源表具体内容 | 四类数据源（论文/专利/项目/获奖）的许可、可采字段与 `mock_data_ref` 具体条目（需求口径已关闭，实际登记与逐源核验仍为采集前执行门禁） | 数据负责人/合规责任人 |
-| 扩展字段明细 | JSON 扩展字段的字段清单（一期不展开，后续按需增加） | 接口负责人 |
+| 四源表登记 | 四类数据源（论文/专利/项目/获奖）的许可、可采字段与 `mock_data_ref` 条目，按 §2.2 R5～R9 录入 `col_source` | TODO:待指派（数据负责人与合规责任人） |
+| 扩展字段明细 | JSON 扩展字段清单，一期按 `crawl_delay` 与许可补充说明起步，新增字段随版本登记 | TODO:待指派（接口负责人） |
 
 ---
 
@@ -134,6 +146,8 @@
 | AC-5 | 模拟数据三项要求（肉眼可见 / 机器可辨 / 不可误入正式数据）均被校验 | 单元测试 | 三项用例全通过 |
 | AC-6 | 五个错误码场景分别返回 40001/40301/40401/40901/50201 | 单元测试 | 5/5 场景通过 |
 | AC-7 | 注册表加载与准入校验核心逻辑行覆盖率 | pytest-cov | ≥ 80% |
+| AC-8 | `listSourceRegistrations` 只读返回七项字段，`collection:manage` 之外 403（§2.1 C） | 集成测试 | 用例全通过 |
+| AC-9 | `validateSourceRegistration` 逐项核对登记与许可，缺项时 `eligible=false` 且 `reasons` 列明，结论不入库（§2.1 C） | 集成测试 | 缺项可复现 |
 
 ### 测试要求
 
@@ -149,7 +163,7 @@
 | --- | --- |
 | 精确性 | 输入输出见 §1.3，逐条规则见 §2.2，边界见 §2.3 |
 | 预判依赖 | 实现前必须先读：本 SPEC、架构 §8.1、[合规评估报告](../../docs/01&02-需求调研&需求建模/01-需求调研/合规评估报告.md)、[数据源调研记录表](../../docs/01&02-需求调研&需求建模/01-需求调研/数据源调研记录表.md)、根 AGENTS §8、相关 `contracts/`（建立后） |
-| 人工检查点 | 一期范围、错误码表、最小必要字段、限速默认与下限、模拟数据要求已由第一次评审确认（见 §2.1/§2.2；结论为已生效）；四源表与扩展字段明细按 §2.5 残留项落地 |
+| 人工检查点 | 一期范围、错误码表、最小必要字段、限速默认与下限、模拟数据要求已由第一次评审确认（见 §2.1/§2.2；结论为已生效）；四源表登记与扩展字段明细为采集前执行门禁，按 §2.5 落实 |
 | 强类型 | Python type hints + Pydantic v2 定义注册表与校验结果模型；拒绝原因用枚举而非字符串散落 |
 
 ---
@@ -161,6 +175,7 @@
 | v0.1 | 2026-10-13 | 吴昌骏 | 初稿依据架构 §8.1、合规评估报告与 SRS-COL-001/002/006 建立准入规则；按评审限定一期范围、确立「先错误码后 Schema」、最小必要字段 + JSON 扩展、限速默认 10 秒 / 下限 2 秒、模拟数据三项要求；终审通过 |
 | v0.2 | 2026-10-31 | 张曹远臻 | 按确认的 SRS v2.2 同步逐源准入需求关闭与实际四源登记/批准的执行门禁；新增引用与细化待独立评审 |
 | v0.3 | 2026-11-03 | 林绍宁 / 吴昌骏 | 按授权完成与SRS v2.2已确认规则的文档评审，未进行实际采集或实施验收 |
+| v0.4 | 2026-11-27 | TODO:待确认 / TODO | 按 T-03 动作 6 补 §2.1 C 只读登记与准入校验 operationId、落点表 `col_source` 与页面 07；§2.5 由“残留待确认”改为采集前执行门禁；补 AC-8、AC-9；审核人待定 |
 
 ---
 
