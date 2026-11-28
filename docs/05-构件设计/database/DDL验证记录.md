@@ -14,24 +14,24 @@
 
 | 检查项 | 期望 | 实测 | 结论 |
 | --- | --- | --- | --- |
-| 表数量 | 24 | **24** | ✅ |
-| 无主键的表 | 0 | **0** | ✅ |
-| 字段总数 | 217 | **217** | ✅ |
-| JSON 字段 | 10 | **10** | ✅ |
-| 唯一键（不含 PK） | 18 | **18** | ✅ |
-| 索引总数（含 PK） | — | **68** | ✅ |
-| 字符集 / 排序规则 | utf8mb4 / utf8mb4_0900_ai_ci | 一致 | ✅ |
-| 建表语句报错 | 0 | **0**（`exit=0`） | ✅ |
+| 表数量 | 24 | **24** | 是 |
+| 无主键的表 | 0 | **0** | 是 |
+| 字段总数 | 217 | **217** | 是 |
+| JSON 字段 | 10 | **10** | 是 |
+| 唯一键（不含 PK） | 18 | **18** | 是 |
+| 索引总数（含 PK） | — | **68** | 是 |
+| 字符集 / 排序规则 | utf8mb4 / utf8mb4_0900_ai_ci | 一致 | 是 |
+| 建表语句报错 | 0 | **0**（`exit=0`） | 是 |
 
 ## 二、功能验证
 
 | # | 验证内容 | 语句 | 结果 |
 | --- | --- | --- | --- |
-| 1 | 默认值生效 | `INSERT INTO sch_institution (id,name,name_norm) VALUES (1,'测试大学','测试大学')` | `deleted=0`、`version=0`、`created_at` 自动填充 ✅ |
-| 2 | 类型默认值 | `INSERT INTO out_output (id,output_type,title,doi) VALUES (10,'paper','测试论文','10.1234/test')` | `date_precision='day'`、`deleted=0`、`version=0` ✅ |
-| 3 | 主表 + 扩展表一对一 | `INSERT INTO out_paper (output_id,venue,citation_count) VALUES (10,'测试期刊',5)` 后 JOIN | 联接成功，`venue` 正确 ✅ |
-| 4 | 唯一约束生效 | 重复插入相同 `doi` | 报 `ERROR 1062 … for key 'out_output.uk_output_doi'` ✅（符合预期） |
-| 5 | 事务与回滚 | `START TRANSACTION; UPDATE …; ROLLBACK` | 回滚后数据未变 ✅ |
+| 1 | 默认值生效 | `INSERT INTO sch_institution (id,name,name_norm) VALUES (1,'测试大学','测试大学')` | `deleted=0`、`version=0`、`created_at` 自动填充 |
+| 2 | 类型默认值 | `INSERT INTO out_output (id,output_type,title,doi) VALUES (10,'paper','测试论文','10.1234/test')` | `date_precision='day'`、`deleted=0`、`version=0` |
+| 3 | 主表 + 扩展表一对一 | `INSERT INTO out_paper (output_id,venue,citation_count) VALUES (10,'测试期刊',5)` 后 JOIN | 联接成功，`venue` 正确 |
+| 4 | 唯一约束生效 | 重复插入相同 `doi` | 报 `ERROR 1062 … for key 'out_output.uk_output_doi'`（符合预期） |
+| 5 | 事务与回滚 | `START TRANSACTION; UPDATE …; ROLLBACK` | 回滚后数据未变 |
 
 ## 三、未覆盖项
 

@@ -19,26 +19,26 @@
 
 | 输入 | 版本 | 是否就绪 |
 | --- | --- | --- |
-| 课程任务书 §（五）1 | — | ✅ |
-| SRS 表 3-1、DAT-001～006 | v2.2 | ✅ |
-| 架构 §6.1 领域模型、§6.2 核心表、§6.3 ES、§6.4 缓存 | v1.1 | ✅ |
-| SPEC-COLL-001/002、ETL-001/002、PORT-001、SRCH-001/002、STAT-001 | 现行 | ✅ |
-| CodeArts Modeling 账号与项目 | — | ✅ |
+| 课程任务书 §（五）1 | — | 是 |
+| SRS 表 3-1、DAT-001～006 | v2.2 | 是 |
+| 架构 §6.1 领域模型、§6.2 核心表、§6.3 ES、§6.4 缓存 | v1.1 | 是 |
+| SPEC-COLL-001/002、ETL-001/002、PORT-001、SRCH-001/002、STAT-001 | 现行 | 是 |
+| CodeArts Modeling 账号与项目 | — | 是 |
 
 ## 4. 交付物
 
 | # | 交付物 | 路径 | 状态 |
 | --- | --- | --- | --- |
-| 1 | 数据库设计说明书（md/tex/pdf） | `docs/05-构件设计/database/数据库设计说明书.*` | ✅ |
-| 2 | E-R 图（CodeArts 导出的 PNG） | `model/er-diagram-final.png` | ✅ |
+| 1 | 数据库设计说明书（md/tex/pdf） | `docs/05-构件设计/database/数据库设计说明书.*` | 是 |
+| 2 | E-R 图（CodeArts 导出的 PNG） | `model/er-diagram-final.png` | 是 |
 | 3 | CodeArts 工程包 | `model/src/*.zip` | ⬜ 待归档 |
-| 4 | DDL（24 表） | `sql/V1__init_schema.sql` | ✅ |
-| 5 | 模型文件（dbml） | `model/asp-schema.dbml` | ✅ |
-| 6 | 字段字典 | `字段字典.txt` | ✅ |
-| 7 | ES 映射说明 + 3 份 template | `es/index-mapping.md`、`es/mappings/` | ✅ |
-| 8 | 缓存设计 | 说明书 §8 | ✅ |
-| 9 | AI 使用记录 | `B组-数据库设计-AI使用记录.md` | ✅ |
-| 10 | 本任务卡 | `TASK-component-b-001-数据库设计.md` | ✅ |
+| 4 | DDL（24 表） | `sql/V1__init_schema.sql` | 是 |
+| 5 | 模型文件（dbml） | `model/asp-schema.dbml` | 是 |
+| 6 | 字段字典 | `字段字典.txt` | 是 |
+| 7 | ES 映射说明 + 3 份 template | `es/index-mapping.md`、`es/mappings/` | 是 |
+| 8 | 缓存设计 | 说明书 §8 | 是 |
+| 9 | AI 使用记录 | `B组-数据库设计-AI使用记录.md` | 是 |
+| 10 | 本任务卡 | `TASK-component-b-001-数据库设计.md` | 是 |
 
 ## 5. 允许改动范围
 
