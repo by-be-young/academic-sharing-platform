@@ -8,13 +8,13 @@
 
 | 序号 | 包内文件名 | 仓库源文件 | 状态 |
 | --- | --- | --- | --- |
-| 01 | `01-数据库设计说明书-格物志.pdf` | `docs/05-构件设计/database/数据库设计说明书.md`（同目录 tex/pdf/docx） | md/tex/pdf/docx 已按 v2.1 同步；提交包 PDF 与 docx 均为 36 表版本 |
-| 02 | `02-数据库设计模型文件-格物志/` | `database/schema.dbml`（36 表）、`database/schema.sql`（DDL）、`database/概念ER图.logicflow.json` | 已就绪；目录内只放这三项 |
-| 03 | `03-E-R图-格物志.png` | `database/概念ER图.png`（源：`概念ER图.logicflow.json`、`概念ER图.html`） | 已就绪 |
-| 04 | `04-UI设计说明书-格物志.pdf` | `docs/05-构件设计/ui/UI设计说明书.md`（同目录 tex/pdf/docx） | md/tex/pdf/docx 已就绪；PDF 为提交包正式版 |
-| 05 | `05-UI原型文件-格物志/` | `apps/web`（Vue 原型工程）、`ui/prototype.html`、`ui/UI原型浏览.html`、`ui/figures/prototypes/` | 已就绪 |
-| 06 | `06-接口设计说明书-格物志.pdf` | `docs/05-构件设计/api/接口设计说明书.md`（同目录 tex/pdf） | v1.4 Markdown、LaTeX 和 PDF 已同步，审核人 TODO |
-| 07 | `07-OpenAPI文档-格物志.yaml` | `docs/05-构件设计/提交材料/07-OpenAPI文档-格物志.yaml`（源：`contracts/openapi/scholaris.openapi.yaml`） | 已就绪，导入校验通过 |
+| 01 | `01-数据库设计说明书-格物志.pdf` | `docs/05-构件设计/database/数据库设计说明书.md`（同目录 tex/pdf/docx） | Markdown、LaTeX、源目录及提交包 PDF 已同步 v2.2；审核人 TODO；Word 保留旧版，需从新版 PDF 人工转换 |
+| 02 | `02-数据库设计模型文件-格物志/` | `database/schema.dbml`（36 表）、`database/schema.sql`（DDL）、`database/概念ER图.logicflow.json` | 打包时由源目录复制三项；当前包内尚无此命名目录 |
+| 03 | `03-E-R图-格物志.png` | `database/概念ER图.png`（源：`概念ER图.logicflow.json`、`概念ER图.html`） | 打包时从源目录复制 |
+| 04 | `04-UI设计说明书-格物志.pdf` | `docs/05-构件设计/ui/UI设计说明书.md`（同目录 tex/pdf/docx） | Markdown、LaTeX、源目录及提交包 PDF 已同步 v1.6；审核人 TODO；Word 保留旧版，需从新版 PDF 人工转换 |
+| 05 | `05-UI原型文件-格物志/` | `apps/web`（Vue 原型工程）、`ui/prototype.html`、`ui/UI原型浏览.html`、`ui/figures/prototypes/` | 打包时按第 3 节组装 |
+| 06 | `06-接口设计说明书-格物志.pdf` | `docs/05-构件设计/api/接口设计说明书.md`（同目录 tex/pdf） | Markdown、LaTeX、源目录及提交包 PDF 已同步 v1.5；审核人 TODO；Word 保留旧版，需从新版 PDF 人工转换 |
+| 07 | `07-OpenAPI文档-格物志.yaml` | `docs/05-构件设计/提交材料/07-OpenAPI文档-格物志.yaml`（源：`contracts/openapi/scholaris.openapi.yaml`） | 已从当前聚合契约同步，文件 SHA-256 一致；校验依据见 T-06 交接记录 |
 | 08 | `08-组内过程记录-格物志.pdf` | `docs/05-构件设计/提交材料/08-组内过程记录-构件设计.md` | md/tex/pdf 已就绪；PDF 为提交包正式版 |
 | 09 | `09-AI使用声明-格物志.pdf` | `docs/05-构件设计/提交材料/09-AI使用声明-构件设计.md` | md/tex/pdf 已就绪；PDF 为提交包正式版 |
 | 10 | `10-构件设计总结与展示-格物志.pptx` | `docs/05-构件设计/提交材料/10-构件设计总结与展示-格物志.pptx` | 已生成，作为补充展示材料放入提交包 |
@@ -43,10 +43,13 @@
 5. 10 直接使用本目录 `10-构件设计总结与展示-格物志.pptx`，作为补充展示材料放入提交包。
 6. 压缩为 `17-格物志-构件设计成果.zip`，在平台确认 PDF 与源文件齐全、文档可打开、模型与说明书一致。
 
-## 4. 本轮范围说明
+## 4. 同步范围与审核状态
 
 - 总结 PPT 见 10-构件设计总结与展示-格物志.pptx，作为补充展示材料放入提交包。
-- Word 版由 `python scripts/build-component-submission-docx.py` 从 Markdown 生成；封面、成员表、版本历史与目录域由脚本统一，首次打开需按 F9 更新目录。
+- 2026-11-29 同步范围为 01、04、06 三份 LaTeX 编译 PDF 及 07 聚合契约。邹恒洲已确认完成人工审查并授权提交；审核栏仍保留 TODO，由组长统一审核。本次文件审查不表示整包课程提交已完成。
+- Word 按 Markdown → LaTeX → PDF → 人工转 Word 流程更新，现有 Word 不作为三份新版 PDF 的同版备份。
+- 02、03、05 是打包目标项，当前提交材料目录尚未按表中命名集齐；源材料按第 3 节组装。其他既有成果保持原状。
+- 编译与复制校验见 [T-06 交接记录](../../10-过程记录/交接/TASK-transition-006-前置验收与决策清单.md)。
 - 未发生的会议、评审与签字不补记；待人工拍板事项见 `08-组内过程记录-构件设计.md` §8。
 
 ## 修订记录
@@ -56,3 +59,5 @@
 | 2026-11-24 | 吴昌骏 | 统一 PDF 提交口径；02 只放建模源与 DDL；总结 PPT 作为补充展示材料放入提交包 |
 | 2026-11-27 | TODO:待确认 | 按 T-02 评审同步 36 表口径：01 提交包 PDF/docx 待替换、02 表数改为 36、DDL 验证口径改为 T-02 基线 |
 | 2026-11-27 | TODO:待确认 | 01 提交包 PDF 与 docx 按 v2.1 同步，PDF 为 39 页 36 表版 |
+
+| 2026-11-29 | 邹恒洲 | 同步数据库 v2.2、UI v1.6、接口 v1.5 的编译 PDF 与聚合契约；记录旧 Word 与人工审核状态 |

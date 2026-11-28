@@ -173,6 +173,31 @@ def main() -> None:
             "type": "patent" if kind == "paper" else "paper"
         }}
         case(f"output {kind} 拒绝类型错配", detail, mismatch, False)
+    # T-06 前置收口：申请快照、受控依据与类型日期精度的正反例。
+    claim = schema("scholar", "/components/schemas/ClaimRequest")
+    application = {"scholarId": "scholar-1", "evidenceIds": [], "previousApplicationId": None,
+                   "applicantName": "示例申请人", "institution": None,
+                   "contactEmail": "applicant@example.org", "statement": "",
+                   "selectedOutputIds": []}
+    case("scholar 空材料与空佐证合法", claim, application, True)
+    for key in ("applicantName", "contactEmail", "statement", "selectedOutputIds", "institution"):
+        case("scholar 申请快照字段必填", claim, {k: v for k, v in application.items() if k != key}, False)
+    case("scholar 邮箱格式", claim, application | {"contactEmail": "invalid"}, False)
+    case("scholar 佐证去重", claim, application | {"selectedOutputIds": ["output-1", "output-1"]}, False)
+    case("scholar 拒绝伪造申请账号", claim, application | {"applicantId": "other"}, False)
+    evidence_ref = schema("admin", "/components/schemas/GovernanceEvidence")
+    safe_evidence = {"kind": "source_record", "referenceId": "record-1", "summary": "脱敏依据"}
+    case("admin 治理依据", evidence_ref, safe_evidence, True)
+    case("admin 不返回原始存储地址", evidence_ref, safe_evidence | {"url": "https://example.org/private"}, False)
+    case("admin 依据类型限制", evidence_ref, safe_evidence | {"kind": "credential"}, False)
+    visibility = schema("scholar", "/components/schemas/PortalVisibility")
+    visibility_value = {"version": 1, "portalInformation": "public", "claimEvidence": "authorized_only"}
+    case("scholar 材料限制授权", visibility, visibility_value, True)
+    case("scholar 材料拒绝公开", visibility, visibility_value | {"claimEvidence": "public"}, False)
+    project_date = schema("output", "/components/schemas/ProjectDetails/properties/startDate")
+    for value, precision, valid in [("2026-11-29", "day", True), (None, "unknown", True),
+                                     ("2026", "year", False), ("2026-11", "month", False)]:
+        case("output 专属DATE保留精度", project_date, {"value": value, "precision": precision}, valid)
     print(json.dumps({"result": "passed", "boundaryCases": count,
                       "scope": "local schema and required-header regressions; excludes runtime"},
                      ensure_ascii=False))
