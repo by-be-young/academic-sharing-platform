@@ -116,7 +116,7 @@ notes: 已知失效模式与规避方式（首次评估后必填）
 | [`PRM-CODEGEN-005`](./codegen/PRM-CODEGEN-005-卡片米字格纹理.md) | 卡片米字格纹理与设计文档同步 | 1.0.0 | 4/5 | 未统计 | 吴昌骏、林绍宁 |
 | [`PRM-CODEGEN-006`](./codegen/PRM-CODEGEN-006-后端连通性骨架.md) | Java 后端启动与 ping 连通性 | 1.0.0 | 5/5 | 未统计 | 吴昌骏、林绍宁 |
 | [`PRM-CODEGEN-007`](./codegen/PRM-CODEGEN-007-Java运行时升级.md) | Java 运行时升级到最新 LTS 并同步构建/容器入口 | 1.0.0 | 4/5 | 已通过评审 | 吴昌骏 / 雷俊杰 |
-| [`PRM-CODEGEN-008`](./codegen/PRM-CODEGEN-008-UI页面设计文档与字段清单.md) | 页面级设计文档：字段清单、筛选排序分页、表单必填、加载/空/失败态与板块降级 | 1.0.0 | TODO:待评估 | TODO:待评审 | 刘正阳 |
+| [`PRM-CODEGEN-008`](./codegen/PRM-CODEGEN-008-UI页面设计文档与字段清单.md) | 页面字段来源核对、operationId/Schema/表列映射、交互与入口收口及既有设计保留（T-04） | 1.2.0 | 3/5（Agent 评估） | TODO:待人工修正量 | 刘正阳 |
 | [`PRM-CODEGEN-009`](./codegen/PRM-CODEGEN-009-数据库补齐与MySQL迁移.md) | 依据 T-02 分工与 T-01 契约把 29 表补齐到 36 表，生成 MySQL 8.0 基线迁移并同步字段字典与验证记录 | 1.0.0 | TODO:待评估 | TODO:待评审 | 刘正阳 |
 | [`PRM-REVIEW-001`](./review/PRM-REVIEW-001-代码审查GoldZone.md) | 代码审查（仅 AI 能力区内的问题） | 1.0.0 | 4/5 | 未统计 | 吴昌骏、林绍宁 |
 | [`PRM-TEST-001`](./test/PRM-TEST-001-依据验收标准生成单测.md) | 验收标准 → 失败优先的单元测试 | 1.0.0 | 4/5 | 未统计 | 吴昌骏、林绍宁 |
