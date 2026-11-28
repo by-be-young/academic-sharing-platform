@@ -26,19 +26,19 @@
 | SPEC-ETL-002 | [去重与学者消歧算法](./etl/SPEC-ETL-002-去重与学者消歧算法.md) | etl | 文档评审通过 v0.4（实现与测试未验收） | `data-plane/etl/dedup`, `disambig` | `tests/unit/etl/test_dedup.py` |
 | SPEC-ETL-003 | [增量更新与变更检测](./etl/SPEC-ETL-003-增量更新与变更检测.md) | etl | 文档评审通过 v0.1（2026-11-15 雷俊杰评审；实现与测试未验收） | `data-plane/etl/incremental` | `tests/unit/etl/test_incremental.py` |
 | SPEC-COLL-001 | [数据源接入与合规准入](./collector/SPEC-COLL-001-数据源接入与合规准入.md) | collector | 文档评审通过 v0.3（实现与测试未验收） | `data-plane/collector/sources` | `tests/unit/collector/test_source_registry.py` |
-| SPEC-COLL-002 | [采集任务状态机与限速重试](./collector/SPEC-COLL-002-采集任务状态机与限速重试.md) | collector | v0.4：本次D项已采用；整稿/非作者复核已完成（2026-11-28），实现未验收 | `data-plane/collector/scheduler` | `tests/unit/collector/test_state_machine.py` |
+| SPEC-COLL-002 | [采集任务状态机与限速重试](./collector/SPEC-COLL-002-采集任务状态机与限速重试.md) | collector | v0.4：本次D项已采用；整稿/非作者复核TODO:待进行，实现未验收 | `data-plane/collector/scheduler` | `tests/unit/collector/test_state_machine.py` |
 | SPEC-SRCH-001 | [ES 索引映射与分词策略](./search/SPEC-SRCH-001-ES索引映射与分词策略.md) | search | 文档评审通过 v0.5（实现与测试未验收） | `data-plane/etl/index` | 契约测试（Mapping/模板） |
-| SPEC-SRCH-002 | [检索排序与分面规则](./search/SPEC-SRCH-002-检索排序与分面规则.md) | search | v0.6：本次D项已采用；整稿/非作者复核已完成（2026-11-28），实现未验收 | `services/search-service` | `tests/unit/search/test_rank.py` |
-| SPEC-PORT-001 | [门户认领与审核流程](./portal/SPEC-PORT-001-门户认领与审核流程.md) | portal | v0.7：本次D项已采用；整稿/非作者复核已完成（2026-11-28），实现未验收 | `services/scholar-service` | `tests/unit/scholar/test_claim.py` |
-| SPEC-STAT-001 | [统计指标口径与共现网络](./stats/SPEC-STAT-001-统计指标口径与共现网络.md) | stats | v0.8：本次D项已采用；整稿/非作者复核已完成（2026-11-28），实现未验收 | `data-plane/analytics` | `tests/unit/stats/test_metrics.py` |
+| SPEC-SRCH-002 | [检索排序与分面规则](./search/SPEC-SRCH-002-检索排序与分面规则.md) | search | v0.6：本次D项已采用；整稿/非作者复核TODO:待进行，实现未验收 | `services/search-service` | `tests/unit/search/test_rank.py` |
+| SPEC-PORT-001 | [门户认领与审核流程](./portal/SPEC-PORT-001-门户认领与审核流程.md) | portal | v0.7：本次D项已采用；整稿/非作者复核TODO:待进行，实现未验收 | `services/scholar-service` | `tests/unit/scholar/test_claim.py` |
+| SPEC-STAT-001 | [统计指标口径与共现网络](./stats/SPEC-STAT-001-统计指标口径与共现网络.md) | stats | v0.8：本次D项已采用；整稿/非作者复核TODO:待进行，实现未验收 | `data-plane/analytics` | `tests/unit/stats/test_metrics.py` |
 | SPEC-SEC-001 | 认证鉴权与权限模型 | security | **待编写**（张曹远臻） | `services/auth-service`, `services/gateway` | 集成测试 |
 | SPEC-INN-001 | [创新项能力与验收规则](./innovation/SPEC-INN-001-创新项能力与验收规则.md) | innovation | 文档评审通过 v0.4（实现与测试未验收） | `services/**`、`data-plane/analytics`（规划） | `tests/unit/innovation/**`（规划） |
 
 ## 规范补充范围与本轮处置（2026-11-03）
 
-2026-11-14 接口决定同步：采用 D-01～D-06、暂缓 D-07；六份OpenAPI升0.2.0-draft，COLL-002 v0.4、SRCH-002 v0.6、PORT-001 v0.7、STAT-001 v0.8同步已采纳条款。整稿、接口负责人确认及非作者复核已于 2026-11-28 完成；24操作之外的完整一期扩展、AsyncAPI及缺失SPEC仍未补齐。见[接口说明书](../docs/05-构件设计/api/接口设计说明书.md)。
+2026-11-14 接口决定同步：采用 D-01～D-06、暂缓 D-07；六份OpenAPI升0.2.0-draft，COLL-002 v0.4、SRCH-002 v0.6、PORT-001 v0.7、STAT-001 v0.8同步已采纳条款。整稿、接口负责人确认及非作者复核TODO:待进行；24操作之外的完整一期扩展、AsyncAPI及缺失SPEC仍未补齐。见[接口说明书](../docs/05-构件设计/api/接口设计说明书.md)。
 
-九份现有SPEC于2026-11-03评审的是当时版本；本次四份修订中的D项已采用，整稿/非作者复核已完成（2026-11-28），原生效范围保留。未形成的规范或追加细节不属于本次已有文档评审对象，不因此认定已完成。
+九份现有SPEC于2026-11-03评审的是当时版本；本次四份修订中的D项已采用，整稿/非作者复核TODO:待进行，原生效范围保留。未形成的规范或追加细节不属于本次已有文档评审对象，不因此认定已完成。
 
 | 范围 | 当前状态 | 本轮处置 |
 | --- | --- | --- |
@@ -58,11 +58,11 @@
 | SPEC-ETL-002 | 文档评审通过 v0.4（实现与测试未验收） | `data-plane/etl/dedup/**`、`data-plane/etl/disambig/**`（规划，未实现） | `tests/unit/etl/test_dedup.py`（规划，未实现） | 待测（未实现） | 2026-11-03 授权文档评审通过 |
 | SPEC-ETL-003 | 文档评审通过 v0.1（2026-11-15 雷俊杰评审；实现与测试未验收） | `data-plane/etl/incremental/**`（规划，未实现） | `tests/unit/etl/test_incremental.py`（规划，未实现） | 待测（未实现） | 2026-11-15 雷俊杰文档评审通过 |
 | SPEC-SRCH-001 | 文档评审通过 v0.5（实现与测试未验收） | `data-plane/etl/index/**`（规划，未实现） | 契约测试（规划） | 待测 | 2026-11-03 授权文档评审通过 |
-| SPEC-SRCH-002 | v0.6：本次D项已采用；整稿/非作者复核已完成（2026-11-28），实现未验收 | `services/search-service/**`（规划，未实现） | `tests/unit/search/test_rank.py`（规划，未实现） | 待测（未实现） | 既有条款2026-11-03已评审；2026-11-14接口D项已采用 |
+| SPEC-SRCH-002 | v0.6：本次D项已采用；整稿/非作者复核TODO:待进行，实现未验收 | `services/search-service/**`（规划，未实现） | `tests/unit/search/test_rank.py`（规划，未实现） | 待测（未实现） | 既有条款2026-11-03已评审；2026-11-14接口D项已采用 |
 | SPEC-COLL-001 | 文档评审通过 v0.3（实现与测试未验收） | `data-plane/collector/sources/**`（规划，未实现） | `tests/unit/collector/test_source_registry.py`（规划，未实现） | 待测（未实现） | 2026-11-03 授权文档评审通过 |
-| SPEC-COLL-002 | v0.4：本次D项已采用；整稿/非作者复核已完成（2026-11-28），实现未验收 | `data-plane/collector/scheduler/**`（规划，未实现） | `tests/unit/collector/test_state_machine.py`（规划，未实现） | 待测（未实现） | 既有条款2026-11-03已评审；2026-11-14接口D项已采用 |
-| SPEC-PORT-001 | v0.7：本次D项已采用；整稿/非作者复核已完成（2026-11-28），实现未验收 | `services/scholar-service/**`（规划，未实现） | `tests/unit/scholar/test_claim.py`（规划，未实现） | 待测（未实现） | 既有条款2026-11-03已评审；2026-11-14接口D项已采用 |
-| SPEC-STAT-001 | v0.8：本次D项已采用；整稿/非作者复核已完成（2026-11-28），实现未验收 | `data-plane/analytics/**`（规划） | `tests/unit/stats/test_metrics.py`（规划） | 待测 | 既有条款2026-11-03已评审；2026-11-14接口D项已采用 |
+| SPEC-COLL-002 | v0.4：本次D项已采用；整稿/非作者复核TODO:待进行，实现未验收 | `data-plane/collector/scheduler/**`（规划，未实现） | `tests/unit/collector/test_state_machine.py`（规划，未实现） | 待测（未实现） | 既有条款2026-11-03已评审；2026-11-14接口D项已采用 |
+| SPEC-PORT-001 | v0.7：本次D项已采用；整稿/非作者复核TODO:待进行，实现未验收 | `services/scholar-service/**`（规划，未实现） | `tests/unit/scholar/test_claim.py`（规划，未实现） | 待测（未实现） | 既有条款2026-11-03已评审；2026-11-14接口D项已采用 |
+| SPEC-STAT-001 | v0.8：本次D项已采用；整稿/非作者复核TODO:待进行，实现未验收 | `data-plane/analytics/**`（规划） | `tests/unit/stats/test_metrics.py`（规划） | 待测 | 既有条款2026-11-03已评审；2026-11-14接口D项已采用 |
 | SPEC-SEC-001 | 待编写（张曹远臻） | `services/auth-service/**`、`services/gateway/**`（规划，未实现） | 集成测试（规划） | 待测 | 未校验 |
 | SPEC-INN-001 | 文档评审通过 v0.4（实现与测试未验收） | `services/**`、`data-plane/analytics/**`（规划，未实现） | `tests/unit/innovation/**`（规划） | 待测 | 2026-11-03 授权文档评审通过 |
 
@@ -80,7 +80,7 @@ SRS v2.2 的 TBD-01～13 需求决策全部关闭；残留九项采用 A 的决�
 
 吴昌骏、张曹远臻、雷俊杰、林绍宁（2026-11-03授权登记）；负责人林绍宁、审核人吴昌骏。ETL-001/002、COLL-001/002、PORT-001、SRCH-001/002、STAT-001、INN-001均已按授权完成本轮文档评审；旧草稿或未评审描述属于历史版本。未实现的代码、契约和测试不列为本次文档待办，也不记为已完成。本轮修正时间衰减单位及统计跨服务数据访问表述。
 
-2026-11-03评审适用于当时九份SPEC的已有版本；2026-11-14四份接口修订的D项已采用，整稿和非作者复核已于 2026-11-28 完成。当前状态以本索引及各文件最新记录为准；不把未编写的SPEC、契约或代码算作已经交付。
+2026-11-03评审适用于当时九份SPEC的已有版本；2026-11-14四份接口修订的D项已采用，整稿和非作者复核仍TODO:待进行。当前状态以本索引及各文件最新记录为准；不把未编写的SPEC、契约或代码算作已经交付。
 
 ## 修订记录
 
@@ -104,10 +104,3 @@ SRS v2.2 的 TBD-01～13 需求决策全部关闭；残留九项采用 A 的决�
 ## 2026-11-15 双组共同规则确认
 
 2026-11-15 邹恒洲确认 D-01～D-06 为团队共同规则，四份相关 SPEC 同步；详细字段与实现验收仍按实际进度，不因确认而记为已实现。
-
-## 2026-11-28 T-05 收口记录
-
-- 四份 2026-11-14 修订 SPEC（COLL-002、SRCH-002、PORT-001、STAT-001）的**整稿与非作者复核已完成**（吴文轩），各文件 §6 评审记录已登记；
-- 各文件 `AC-IF-01` 的表述统一为「实现后验收」，不再以挂起状态标记；
-- ETL-003 的 P1/P2 责任人按排期填写（数据库负责人刘正阳、接口负责人邹恒洲）；
-- 本次只改状态表述与责任人，未改任何业务规则、阈值与字段。
