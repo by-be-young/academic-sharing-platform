@@ -1310,6 +1310,12 @@ paths:
               evidenceIds:
               - evidence-example-1
               previousApplicationId: null
+              applicantName: 示例申请人
+              institution: 示例机构
+              contactEmail: applicant@example.org
+              statement: 提交本人署名成果作为身份佐证
+              selectedOutputIds:
+              - output-1
       x-request-example:
         method: POST
         path: /api/v1/claims
@@ -1321,6 +1327,12 @@ paths:
           evidenceIds:
           - evidence-example-1
           previousApplicationId: null
+          applicantName: 示例申请人
+          institution: 示例机构
+          contactEmail: applicant@example.org
+          statement: 提交本人署名成果作为身份佐证
+          selectedOutputIds:
+          - output-1
   /api/v1/claims/mine:
     get:
       operationId: listMyClaims
@@ -2902,8 +2914,8 @@ paths:
                           name: 示例机构
                         category: 基础研究
                         startDate:
-                          value: '2025'
-                          precision: year
+                          value: null
+                          precision: unknown
                       authorships:
                       - scholarId: scholar-example-1
                         name: 示例学者
@@ -5537,11 +5549,40 @@ components:
           anyOf:
           - $ref: '#/components/schemas/Id'
           - type: 'null'
+        applicantName:
+          type: string
+          minLength: 1
+          maxLength: 255
+        institution:
+          type:
+          - string
+          - 'null'
+          minLength: 1
+          maxLength: 255
+        contactEmail:
+          type: string
+          format: email
+          maxLength: 320
+        statement:
+          type: string
+          maxLength: 1024
+        selectedOutputIds:
+          type: array
+          uniqueItems: true
+          items:
+            $ref: '#/components/schemas/Id'
       required:
       - scholarId
       - evidenceIds
       - previousApplicationId
-      description: previousApplicationId 关联历史申请。evidenceIds 为空时按 SPEC 进入待补条件，提交材料须符合格式和归属校验。
+      - applicantName
+      - institution
+      - contactEmail
+      - statement
+      - selectedOutputIds
+      description: 申请账号取认证主体。姓名、机构、联系邮箱、说明与勾选成果保存为提交时快照；机构可为 null，成果可为空。勾选成果仅作身份佐证，服务校验属于目标学者候选成果，提交不修改署名或授予资格。空材料进入 pending_conditions。previousApplicationId
+        关联本人历史申请。
+      additionalProperties: false
     Claim:
       type: object
       properties:
@@ -5624,7 +5665,8 @@ components:
       - checkConsistent
       - reason
       - version
-      description: 仅待审核且非自审；条件version冲突40901、已审结40903、账号已有其他有效资格40905；审核决定与资格绑定同事务，跨申请并发仍守账号资格唯一性。
+      description: 仅待审核且非自审；条件version冲突40901、已审结40903、账号已有其他有效资格40905；审核决定与资格绑定同事务，跨申请并发仍守账号资格唯一性。 decision 请求与响应使用 approve/reject，持久化
+        clm_claim_review.decision 使用 approved/rejected，服务双向转换。
       additionalProperties: false
       allOf:
       - if:
@@ -5880,6 +5922,11 @@ components:
         - applicantId
         - evidence
         - previousApplicationId
+        - applicantName
+        - institution
+        - contactEmail
+        - statement
+        - selectedOutputIds
         properties:
           applicantId:
             $ref: '#/components/schemas/Id'
@@ -5891,6 +5938,28 @@ components:
             anyOf:
             - $ref: '#/components/schemas/Id'
             - type: 'null'
+          applicantName:
+            type: string
+            minLength: 1
+            maxLength: 255
+          institution:
+            type:
+            - string
+            - 'null'
+            minLength: 1
+            maxLength: 255
+          contactEmail:
+            type: string
+            format: email
+            maxLength: 320
+          statement:
+            type: string
+            maxLength: 1024
+          selectedOutputIds:
+            type: array
+            uniqueItems: true
+            items:
+              $ref: '#/components/schemas/Id'
     PortalScholar:
       type: object
       properties:
@@ -5963,6 +6032,7 @@ components:
       - portalInformation
       - claimEvidence
       additionalProperties: false
+      description: 门户信息默认 public，认领证据固定 authorized_only，仅申请人和具有 claim:review 权限且获对象授权的审核人员可访问。类别状态持久化于 sch_scholar.portal_visibility；变更与版本推进、审计同事务。
     ChangeReceipt:
       type: object
       properties:
@@ -6523,7 +6593,15 @@ components:
             type: string
             minLength: 1
         applicationDate:
-          $ref: '#/components/schemas/RelatedDate'
+          allOf:
+          - $ref: '#/components/schemas/RelatedDate'
+          - type: object
+            properties:
+              precision:
+                enum:
+                - day
+                - unknown
+          description: 专属 DATE 字段仅接收 day 精度；缺失以 value=null、precision=unknown 表示。年/月精度保留于成果主表日期，不填造月日。
         grantDate:
           $ref: '#/components/schemas/RelatedDate'
         legalStatus:
@@ -6559,9 +6637,25 @@ components:
             minLength: 1
           - type: 'null'
         startDate:
-          $ref: '#/components/schemas/RelatedDate'
+          allOf:
+          - $ref: '#/components/schemas/RelatedDate'
+          - type: object
+            properties:
+              precision:
+                enum:
+                - day
+                - unknown
+          description: 专属 DATE 字段仅接收 day 精度；缺失以 value=null、precision=unknown 表示。年/月精度保留于成果主表日期，不填造月日。
         endDate:
-          $ref: '#/components/schemas/RelatedDate'
+          allOf:
+          - $ref: '#/components/schemas/RelatedDate'
+          - type: object
+            properties:
+              precision:
+                enum:
+                - day
+                - unknown
+          description: 专属 DATE 字段仅接收 day 精度；缺失以 value=null、precision=unknown 表示。年/月精度保留于成果主表日期，不填造月日。
       required:
       - type
       - projectNumber
@@ -6999,12 +7093,17 @@ components:
         version:
           type: integer
           minimum: 1
+        evidence:
+          anyOf:
+          - $ref: '#/components/schemas/GovernanceEvidence'
+          - type: 'null'
       required:
       - id
       - kind
       - status
       - objectId
       - version
+      - evidence
       additionalProperties: false
     SourceRegistration:
       type: object
@@ -7054,7 +7153,7 @@ components:
       - status
       - permissionStatus
       additionalProperties: false
-      description: configVersion 对应数据源登记版本，rateLimit 以每秒请求数表示。
+      description: 三项登记允许 null 并原样落库，表示缺项；permissionStatus=pending/rejected 时可保存缺项。approved 要求 robotsAllowed=true、非空许可及有效限速；启动采集再按当前注册版本校验全部准入条件。
     SourceValidation:
       type: object
       properties:
@@ -7187,6 +7286,26 @@ components:
       - auditId
       - affectedIds
       additionalProperties: false
+    GovernanceEvidence:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum:
+          - source_record
+          - correction
+          - snapshot
+        referenceId:
+          $ref: '#/components/schemas/Id'
+        summary:
+          type: string
+          maxLength: 1024
+      required:
+      - kind
+      - referenceId
+      - summary
+      additionalProperties: false
+      description: 服务按 evidence_ref 解析并授权后生成的依据摘要；referenceId 是不透明引用，summary 仅含脱敏业务依据，不返回原始文件地址、凭据或认领材料正文。
     Overview:
       type: object
       properties:

@@ -1,6 +1,6 @@
 ﻿# MySQL 字段字典
 
-数据库设计 v2.0。36 张表，字段、索引和外键取自 MySQL 8.0.45 的实际建表结果；纯派生字段在「派生字段（不落库）」一节集中登记。CHECK 表达式及生成列定义见 [schema.sql](schema.sql)。
+数据库设计 v2.1。36 张表，字段、索引和外键与 MySQL 8.0.45 建表结果核对；纯派生字段在「派生字段（不落库）」一节集中登记。CHECK 表达式及生成列定义见 [schema.sql](schema.sql)。
 
 ## clm_claim_material
 
@@ -27,6 +27,8 @@
 | 字段 | 类型 | 可空 | 默认与属性 | 说明 |
 | --- | --- | --- | --- | --- |
 | id | bigint unsigned | 否 | — | 申请标识 |
+| selected_output_ids | json | 是 | — | 身份佐证成果数组，由服务校验目标归属 |
+| applicant_snapshot | json | 是 | — | 认领申请资料提交快照，服务必填；申诉沿用原申请 |
 | account_id | bigint unsigned | 否 | — | 申请账号 |
 | scholar_id | bigint unsigned | 否 | — | 目标学者 |
 | request_kind | enum('claim','appeal') | 否 | claim | 受理类型：认领申请或申诉 |
@@ -93,9 +95,9 @@
 | --- | --- | --- | --- | --- |
 | id | bigint unsigned | 否 | — | 数据源标识 |
 | name | varchar(255) | 否 | — | 公开数据源名称 |
-| robots_allowed | tinyint(1) | 否 | — | 是否允许采集 |
-| license | varchar(255) | 否 | — | 许可标识或登记名称 |
-| rate_limit | decimal(8,4) | 否 | — | 每秒请求上限 |
+| robots_allowed | tinyint(1) | 是 | — | 是否允许采集 |
+| license | varchar(255) | 是 | — | 许可标识或登记名称 |
+| rate_limit | decimal(8,4) | 是 | — | 每秒请求上限 |
 | config_version | varchar(64) | 否 | — | 注册表版本，准入校验与变更留痕使用 |
 | status | enum('active','inactive','degraded') | 否 | active | 数据源可用状态 |
 | permission_status | enum('pending','approved','rejected') | 否 | pending | 逐源准入结论 |
@@ -489,6 +491,7 @@
 | 字段 | 类型 | 可空 | 默认与属性 | 说明 |
 | --- | --- | --- | --- | --- |
 | id | bigint unsigned | 否 | — | 学者标识 |
+| portal_visibility | json | 是 | — | 对象类别可见性；默认 public 与 authorized_only |
 | display_name | varchar(255) | 否 | — | 展示姓名 |
 | name_norm | varchar(255) | 否 | — | 归一姓名，用于候选匹配 |
 | orcid | char(19) | 是 | — | 可用 ORCID，缺失为空 |
@@ -618,7 +621,7 @@
 
 ## 派生字段（不落库）
 
-以下响应字段由上述表列实时计算或聚合得出，不单独建列；契约见 contracts/openapi/ v1.0。
+以下响应字段由上述表列实时计算、聚合或由服务层快照提供，不单独建列；契约见 `contracts/openapi/` v1.0。完整字段→表列/派生矩阵见 [契约字段映射矩阵](契约字段映射矩阵.md)，无落点字段的处理结论见该文 §7。
 
 | 字段 | 所属契约 | 派生方式 |
 | --- | --- | --- |
@@ -627,3 +630,29 @@
 | permissions | CurrentUser | 由有效 sys_user_role 经 sys_role_permission 聚合 |
 | scholarId | CurrentUser | 由有效 clm_portal_grant 反查，账号不直接持有学者标识 |
 | granted | PermissionReceipt | 由 sys_user_role 是否存在有效授权判定 |
+| institutionNames | ScholarCard / PortalScholar | 由 sch_scholar_institution 关联 sch_institution.name 聚合 |
+| claimState | ScholarCard / PortalScholar | 由 clm_portal_grant 是否存在有效授权判定 |
+| researchFields | ScholarPortal | 由 sch_scholar_field 关联 sch_field.name 聚合；不可用时为 null |
+| outputCounts | ScholarPortal | 由 out_output_author 关联 out_output.output_type 分组计数 |
+| panelStatus | ScholarPortal | 门户聚合缓存状态与 dataAsOf；服务层提供，不落 MySQL |
+| missingItems | PortalCompleteness | 由学者字段、成果关联与来源登记规则实时比对 |
+| reviewReason / reviewedAt | Claim / ClaimAppeal | 取最近一条 clm_claim_review.reason / reviewed_at |
+| relatedOutputs | RelatedOutputs | 按公开标题与关键词检索 out_output，不落库 |
+| sourceCount / registeredSourceCount / missingFields | SourceCompleteness | 由 out_output_source、out_source_ref 与完整性规则聚合 |
+| ruleVersion | SourceCompleteness | 规则配置版本，服务层提供，不落 MySQL |
+| state / snapshot.meta / dataStatus | Overview / Rankings / Network / Trends | 统计快照任务状态与元数据，服务层/缓存提供 |
+| snapshot.result 聚合字段 | Overview / Rankings / Network / Trends | 由 sta_metric_daily 与成果、学者、机构事实表聚合或计算 |
+| NetworkPath / NetworkCentrality / FieldForecast | 统计 | 图路径、中心度与时序预测结果，服务层计算，不落 MySQL |
+| OutputSupplement | 成果补充 | 生成结果由服务层实时提供，不持久化正文；`generated=true` 标识生成产出 |
+
+## 版本变更历史
+
+| 版本 | 提交日期 | 主要编制人/审核人 | 版本说明 |
+| --- | --- | --- | --- |
+| v2.1 | 2026-11-29 | 邹恒洲 / TODO | 补申请快照与可见性列，数据源缺项可空及获批约束；表数保持 36 |
+
+## 2026-11-29 修订记录
+
+| 日期 | 修改人/审核人 | 说明 |
+| --- | --- | --- |
+| 2026-11-29 | 邹恒洲 / TODO | 补申请快照与可见性列，数据源缺项可空及获批约束；表数保持 36 |

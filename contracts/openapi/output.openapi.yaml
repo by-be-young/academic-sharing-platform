@@ -167,8 +167,8 @@ paths:
                           name: 示例机构
                         category: 基础研究
                         startDate:
-                          value: '2025'
-                          precision: year
+                          value: null
+                          precision: unknown
                       authorships:
                       - scholarId: scholar-example-1
                         name: 示例学者
@@ -846,7 +846,15 @@ components:
             type: string
             minLength: 1
         applicationDate:
-          $ref: ./common.openapi.yaml#/components/schemas/RelatedDate
+          allOf:
+          - $ref: ./common.openapi.yaml#/components/schemas/RelatedDate
+          - type: object
+            properties:
+              precision:
+                enum:
+                - day
+                - unknown
+          description: 专属 DATE 字段仅接收 day 精度；缺失以 value=null、precision=unknown 表示。年/月精度保留于成果主表日期，不填造月日。
         grantDate:
           $ref: ./common.openapi.yaml#/components/schemas/RelatedDate
         legalStatus:
@@ -882,9 +890,25 @@ components:
             minLength: 1
           - type: 'null'
         startDate:
-          $ref: ./common.openapi.yaml#/components/schemas/RelatedDate
+          allOf:
+          - $ref: ./common.openapi.yaml#/components/schemas/RelatedDate
+          - type: object
+            properties:
+              precision:
+                enum:
+                - day
+                - unknown
+          description: 专属 DATE 字段仅接收 day 精度；缺失以 value=null、precision=unknown 表示。年/月精度保留于成果主表日期，不填造月日。
         endDate:
-          $ref: ./common.openapi.yaml#/components/schemas/RelatedDate
+          allOf:
+          - $ref: ./common.openapi.yaml#/components/schemas/RelatedDate
+          - type: object
+            properties:
+              precision:
+                enum:
+                - day
+                - unknown
+          description: 专属 DATE 字段仅接收 day 精度；缺失以 value=null、precision=unknown 表示。年/月精度保留于成果主表日期，不填造月日。
       required:
       - type
       - projectNumber

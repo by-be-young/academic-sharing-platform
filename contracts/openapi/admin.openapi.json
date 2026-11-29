@@ -419,11 +419,7 @@
               }
             }
           }
-        },
-        "x-open-issues": [
-          "TODO-C04",
-          "TODO-C05"
-        ]
+        }
       },
       "get": {
         "operationId": "listCollectionTasks",

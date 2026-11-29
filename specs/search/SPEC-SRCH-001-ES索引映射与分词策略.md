@@ -1,14 +1,14 @@
 # SPEC-SRCH-001：ES 索引映射与分词策略
 
-> **版本** v0.5　|　**日期** 2026-11-03　|　**负责人** 张曹远臻　|　**评审状态** 文档评审通过（2026-11-03 授权）；实现与测试未验收
+> **版本** v0.6　|　**日期** 2026-11-27　|　**负责人** 张曹远臻　|　**评审状态** 文档评审通过（2026-11-03 授权）；v0.6 按 T-03 补齐检索要素的索引支撑，整稿完成；审核人 TODO；实现与测试未验收
 > **上游依据**：[SRS](../../docs/01&02-需求调研&需求建模/02-需求建模/提交材料/软件需求规格说明书（SRS）/软件需求规格说明书-SRS.md) SRS-SRCH-001、SRS-SRCH-002、SRS-SRCH-003、SRS-DAT-001～004；[领域分类方案](../../docs/01&02-需求调研&需求建模/01-需求调研/领域分类方案.md)；[架构设计 §6.3/§8.5](../../docs/01-项目框架与架构设计.md)；根 [AGENTS](../../AGENTS.md) §4；[SPEC-ETL-001](../etl/SPEC-ETL-001-数据清洗与字段归一规则.md) §2.2 R6/R10
-> **下游文档**：[specs/README.md](../README.md) 规范清单；[SPEC-SRCH-002](./SPEC-SRCH-002-检索排序与分面规则.md)（排序与分面）；`contracts/openapi/search.openapi.yaml`、`contracts/schemas/`（待建立）
+> **下游文档**：[specs/README.md](../README.md) 规范清单；[SPEC-SRCH-002](./SPEC-SRCH-002-检索排序与分面规则.md)（排序与分面）；`contracts/openapi/search.openapi.yaml`（v1.0）、`contracts/schemas/api-common.schema.json`、`docs/05-构件设计/database/es/mappings/*.template.json`
 
 | 项 | 内容 |
 | --- | --- |
 | 规范编号 | SPEC-SRCH-001 |
-| 版本 | v0.5 |
-| 状态 | 文档评审通过（2026-11-03授权），未进行实现验收 |
+| 版本 | v0.6 |
+| 状态 | 文档评审通过（2026-11-03授权）；v0.6 按 T-03 补齐检索要素映射；未进行实现验收 |
 | 负责人 | 张曹远臻 |
 | 创建日期 | 2026-10-24 |
 | 上游依据 | SRS-SRCH-001/002/003、SRS-DAT-001～004；领域分类方案；架构 §6.3/§8.5；根 AGENTS §4 |
@@ -26,7 +26,7 @@
 ### 1.2 范围
 
 - **包含**：索引与别名的版本化约定；字段分组与查询语义；领域层级（最多三级）、主标签与未分类标记；分类版本号；中文分词与自定义词典的引用方式；Mapping 变更与重建切换流程。
-- **不包含**：排序打分、分面聚合与分页（[SPEC-SRCH-002](./SPEC-SRCH-002-检索排序与分面规则.md)）；清洗与字段归一规则（SPEC-ETL-001）；去重与消歧（SPEC-ETL-002）；接口字段与错误码（`contracts/`，待编写）；分类树的权威内容本身（[领域分类方案](../../docs/01&02-需求调研&需求建模/01-需求调研/领域分类方案.md)，其“是否引入第四级”等条目仍待需求负责人定稿）。
+- **不包含**：排序打分、分面聚合与分页（[SPEC-SRCH-002](./SPEC-SRCH-002-检索排序与分面规则.md)）；清洗与字段归一规则（SPEC-ETL-001）；去重与消歧（SPEC-ETL-002）；接口字段与错误码（`contracts/`）；分类树的权威内容本身（[领域分类方案](../../docs/01&02-需求调研&需求建模/01-需求调研/领域分类方案.md)）。
 
 ### 1.3 输入 / 输出
 
@@ -34,7 +34,6 @@
 | --- | --- | --- |
 | 输入 | 已完成清洗/去重/消歧的成果事实、署名关系、来源引用与领域映射结果；分类树与标签映射表；索引模板与 Mapping 版本号 | 只读事实数据 + 配置/种子 |
 | 输出 | 版本化物理索引 `asp_outputs_vN`、读别名 `asp_outputs`、索引模板与 Mapping 文件、重建与切换记录 | ES 索引/别名 + 模板文件 |
-
 ---
 
 ## 2. 怎么做（接口 / 算法 / 约束）
@@ -42,8 +41,9 @@
 ### 2.1 接口契约
 
 - **索引入口**：`data-plane/etl/index`（规划）负责建立索引、写入与别名切换；业务服务不直接建索引。
-- **契约文件**：字段级类型与取值以 `contracts/schemas/`（待建立）为准；检索接口与错误码以 `contracts/openapi/search.openapi.yaml`（待建立）为准。本规范只规定**分组的业务语义、层级与版本规则**，不重复定义字段类型，避免与契约形成两份事实源。
-- **事件驱动**：成果入库/变更由 `output.ingested`（`contracts/events/output.ingested.asyncapi.yaml`，待建立）驱动增量索引（架构 §6.3、§7.4）。
+- **模板与映射**：物理模板为 [asp_outputs.template.json](../../docs/05-构件设计/database/es/mappings/asp_outputs.template.json)、[asp_scholars.template.json](../../docs/05-构件设计/database/es/mappings/asp_scholars.template.json)、[asp_institutions.template.json](../../docs/05-构件设计/database/es/mappings/asp_institutions.template.json)；字段语义与源列对照见 [index-mapping.md](../../docs/05-构件设计/database/es/index-mapping.md)。
+- **契约文件**：检索接口、参数与错误码以 `contracts/openapi/search.openapi.yaml` v1.0 为准；字段类型与共享对象以 `contracts/schemas/api-common.schema.json` 为准。本规范只规定**分组的业务语义、层级与版本规则**，不重复定义字段类型，避免与契约形成两份事实源。
+- **事件驱动**：成果入库/变更由 `output.ingested`、`output.corrected`（`contracts/events/scholaris.asyncapi.yaml` v1.0）驱动增量索引，`index.completed` 表示索引写入完成（架构 §6.3、§7.4）。
 - **冲突处理**：与 `contracts/` 冲突时引用条款报告，不自行覆盖。
 
 ### 2.2 算法与规则
@@ -102,6 +102,22 @@
 3. 认领状态变化只更新该字段（及必要的门户信息），**不重建索引、不改写历史快照**；该字段不参与默认排序打分（见 SPEC-SRCH-002 §2.2）。
 4. 认领状态不作为检索的默认过滤条件；如需按状态筛选，须由检索契约显式提供参数。
 
+**I. 检索要素的索引支撑**（对应 SPEC-SRCH-002 §2.2 C、G～J）
+
+| 检索要素 | 索引字段与类型 | 查询/聚合用法 | 说明 |
+| --- | --- | --- | --- |
+| 机构 | `institution_ids`（keyword 数组）、`authors.institution_id`（nested） | `terms` 过滤，同字段多值 OR；分面用 `terms` 聚合 | 扁平副本供过滤与聚合，nested 供署名单位精确定位与展示 |
+| 领域 | `field_codes`（keyword 数组）、`primary_field_code`、`field_version` | `terms` 过滤（多值 OR）；分面 `terms` 聚合；默认浏览用主领域 | 全部标签保留，主标签唯一（§2.2 C） |
+| 关键词 | `title`、`summary`、`keywords_text`、`venue`（text）、`keywords`（keyword 数组） | `multi_match` 打分，标题 boost 3；`keywords` 精确过滤 | 精确过滤与分词检索分列，避免相互污染 |
+| 来源完整度 | `source_ids`（keyword 数组）与派生展示字段 `source_count`、`source_completeness` | 仅展示；不参与打分、不作默认过滤 | 取值 `none`/`single`/`multi`，口径由 `getSourceCompleteness` 统一 |
+| 分面 | `output_type`、`field_codes`、`institution_ids`、`date` 派生年份 | 均需 `doc_values`；`filter + terms` 组合 | 分面域与过滤域一致，口径见 SPEC-SRCH-002 §2.2 C |
+| 排序 | `citation_count`（integer）、`date`、`date_precision`、`_score` | 引用量/时间排序需 `doc_values`；相关性用 `_score` | 时间排序按精度归一，不把仅年记录排到具体日期之间 |
+| 分页 | 排序值 + `output_id`（keyword） | `search_after` 以排序值与 `output_id` 组成游标；PIT 提供一致视图 | 唯一键保证固定视图稳定，跨视图一致性依赖 PIT（SPEC-SRCH-002 §2.7） |
+
+- 查询默认排除 `is_deleted=true` 与 `merged_into` 非空的文档；归并后旧文档保留但不出现在检索结果中。
+- 多值字段的 OR 语义由查询构造层保证：同一 `terms` 内的取值互不排斥，不同字段之间以 `must` 组合。
+- `title_norm`、`keywords_norm` 等归一列不投影到索引，检索按 `title`、`keywords_text` 原文分词完成。
+
 ### 2.3 边界条件与异常
 
 | 场景 | 期望行为 |
@@ -142,6 +158,10 @@
 | AC-8 | 仅年份的时间精度不被臆造为具体月日 | 单元测试 | 样本全部保持精度 |
 | AC-9 | 索引模块核心逻辑行覆盖率 | 单测 + 覆盖率报告 | ≥ 80% |
 | AC-10 | 未认领学者在结果与门户中带“未认领”标识；认领状态更新不触发重建、不改变排序（§2.2 H） | 单元测试 + 集成测试 | 标识缺失 0 例、重建 0 次 |
+| AC-11 | 机构、领域、关键词、来源完整度的索引字段与 §2.2 I 一致；分面字段具备 `doc_values` | 契约测试（模板） | 逐字段一致 |
+| AC-12 | 多值 `institution_ids`、`field_codes` 的 `terms` 过滤实现同字段 OR、跨字段 AND，结果与手算一致 | 集成测试 | 100% 一致 |
+| AC-13 | `search_after` 游标由排序值与 `output_id` 组成，固定视图翻页无重复无漏项；默认过滤排除 `is_deleted=true` 与 `merged_into` 非空 | 集成测试 | 重复 0、漏项 0 |
+| AC-14 | 来源完整度为展示字段，不参与打分与默认过滤 | 单元测试 | 评分变化 0 例 |
 
 ### 测试要求
 
@@ -156,9 +176,9 @@
 
 | 要素 | 说明 |
 | --- | --- |
-| 精确性 | 索引/别名规则见 §2.2 A，字段分组见 B，分类与未分类见 C，分词见 D，重建校验见 G，异常见 §2.3 |
+| 精确性 | 索引/别名规则见 §2.2 A，字段分组见 B，分类与未分类见 C，分词见 D，重建校验见 G，检索要素索引支撑见 I，异常见 §2.3 |
 | 预判依赖 | 实现前必读本规范、SPEC-SRCH-002、SPEC-ETL-001 §2.2 R6/R8/R10、领域分类方案、架构 §6.3/§8.5、`contracts/` 中的 Schema 与事件契约 |
-| 人工检查点 | 分词器与词典内容、主标签优先级、已确认的 7 天回滚窗口（TBD-08 已关闭）、分类树第四级取舍须人工确认后才可固化 |
+| 人工检查点 | 分词器与词典内容、主标签优先级、7 天回滚窗口（TBD-08 已关闭）、分类树是否引入第四级须人工确认后才可固化 |
 | 强类型 | Mapping/模板文件纳入版本管理并由契约测试校验；代码中字段名集中常量，禁止散落字符串 |
 
 ---
@@ -172,6 +192,7 @@
 | v0.3 | 2026-10-31 | 张曹远臻 | 按确认的 SRS v2.2 同步7 天索引回滚窗口、人工主领域优先与时间线稳定顺序；新增引用与细化待独立评审 |
 | v0.4 | 2026-11-03 | 林绍宁 / 吴昌骏 | 已完成文档评审，统一已确认需求与单位表达；未进行实现验收 |
 | v0.5 | 2026-11-03 | 林绍宁 / 吴昌骏 | 按确认完成文档待办处置及复核登记；保持merged-results综合结论，图件仅给修改说明 |
+| v0.6 | 2026-11-27 | 王立斌 / TODO | 按 T-03 动作 6 新增 §2.2 I 检索要素索引支撑（机构、领域、关键词、来源完整度、分面、排序、分页与多值 OR）；§2.1 改为模板与契约落点；补 AC-11～AC-14；审核人 TODO |
 
 ---
 

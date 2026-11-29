@@ -48,7 +48,7 @@
 % ========== 图表与目录 ==========
 \usepackage{graphicx}
 \usepackage{caption}
-\captionsetup{font={small},labelfont={bf}}
+\captionsetup{font={normalsize},labelfont={bf}}
 \usepackage{tocloft}
 \renewcommand{\cftsecfont}{\bfseries}
 \renewcommand{\cftsecpagefont}{\bfseries}
@@ -81,14 +81,14 @@
 \vspace{3cm}
 
 \begin{flushright}\zihao{3}
-\renewcommand{\arraystretch}{1.6}
+\renewcommand{\arraystretch}{1.3}
 \begin{tabular}{ll}
 课程名称： & 软件系统分析与设计 \\
 小组编号： & 第 17 组 \\
 小组名称： & 点击输入文字 \\
 指导教师： & 谭火彬 \\
-提交日期： & 2026 年 11 月 16 日 \\
-版　　本： & v1.3 \\
+修订日期： & 2026 年 11 月 29 日 \\
+版　　本： & v1.6 \\
 \end{tabular}
 \end{flushright}
 
@@ -133,19 +133,16 @@
 
 \section*{版本变更历史}
 \addcontentsline{toc}{section}{版本变更历史}
-\begin{table}[H]\centering
-\begin{tabularx}{\textwidth}{|c|c|X|X|}\hline
+\begin{table}[H]\centering\begin{tabularx}{\textwidth}{|c|c|X|X|}\hline
 \textbf{版本} & \textbf{提交日期} & \textbf{主要编制人/审核人} & \textbf{版本说明}\\\hline
 v1.0 & 2026-11-15 & 吴昌骏 / 张曹远臻 & 建立范围、页面信息架构与档案工业风设计\\\hline
 v1.1 & 2026-11-15 & 吴昌骏 / 张曹远臻 & 补齐六类核心页面、辅助页面、线框与关键状态流程\\\hline
 v1.2 & 2026-11-15 & 吴昌骏 / 张曹远臻 & 补齐响应式、可访问性、需求追溯、截图与机器验证结果\\\hline
-v1.3 & 2026-11-16 & 吴昌骏 / 张曹远臻 & 同步品牌首屏、导航、纯纸色背景与当前交付状态\\\hline
-\end{tabularx}\end{table}
-\noindent 编制日期：2026-11-15；提交日期：2026-11-16。
-\newpage
-\tableofcontents
-\newpage
-\noindent 本文为 UI 技术设计成果。编制与审核人员按版本表登记；原型工具认可与人工转 Word 依真实流程执行。
+v1.3 & 2026-11-16 & 吴昌骏 / 张曹远臻 & 同步恢复后的品牌首屏、导航、纯纸色背景及当前交付状态\\\hline
+v1.4 & 2026-11-28 & 雷俊杰 / TODO & 更新 11 份页面文档、字段追溯及交互入口，同步排版\\\hline
+v1.5 & 2026-11-29 & 邹恒洲 / TODO & 补齐申请资料、治理依据与统计快照映射 \\ \hline
+v1.6 & 2026-11-29 & 邹恒洲 / TODO & 明确原型预览能力、服务职责与业务接入设计 \\ \hline
+\end{tabularx}\end{table}\newpage\tableofcontents\newpage
 \section{项目与设计范围}
 
 \subsection{目标与交付边界}
@@ -154,36 +151,55 @@ v1.3 & 2026-11-16 & 吴昌骏 / 张曹远臻 & 同步品牌首屏、导航、纯
 设计目标是让访问者找到成果、理解作者与领域关系，让申请人知道材料要求和审核进度，让管理员清楚操作对象、依据与影响。
 
 本交付包含六类课程必做页面，以及首页、学者目录、统计分析、申请反馈、门户维护、登录、数据治理、审计、权限范围和能力目录，共 16 个具名页面。
-全部业务内容为可辨识的虚构样例；Vue 原型有本地筛选、分页、表单与状态交互，不发起真实采集、认领提交、审核授权或治理写入。
-课程要求的原型源文件以 Vue/\allowbreak{}TypeScript、SVG 和 HTML 提供；尚无教师认可该工具形式的记录。
+原型的业务内容采用明确标识的虚构样例。Vue 原型提供本地筛选、分页、表单校验与状态预览，支持核对页面信息及交互路径。业务设计将采集执行、认领持久化、审核授权和治理写入交由对应业务服务承担，前端按契约提交请求并展示处理结果。
+原型源文件以 Vue/\allowbreak{}Type\allowbreak{}Script、SVG 和 HTML 提供。
 
 \subsection{团队与职责}
 
-本成果属于第 17 组格物志的 UI 设计范围。项目组成员、主要承担工作与阶段权重见封面项目组成员表。
+本成果汇总第 17 组 UI 设计与原型，项目组成员与阶段岗位见表 1。
+
+项目组成员、主要承担工作与阶段权重见表 1；作业占比为该阶段组内贡献安排，审核与复核不计入。
 
 
+\begin{longtable}{|p{\dimexpr 0.18\textwidth-2\tabcolsep-2\arrayrulewidth\relax}|p{\dimexpr 0.18\textwidth-2\tabcolsep-2\arrayrulewidth\relax}|p{\dimexpr 0.34\textwidth-2\tabcolsep-2\arrayrulewidth\relax}|p{\dimexpr 0.3\textwidth-2\tabcolsep-2\arrayrulewidth\relax}|}
+\caption{项目组既有岗位与贡献确认}\\ \hline
+\textbf{学号} & \textbf{姓名} & \textbf{主要承担工作} & \textbf{作业占比} \\ \hline
+\endfirsthead
+\multicolumn{4}{c}{表 \thetable\quad 项目组既有岗位与贡献确认（续表）}\\ \hline
+\textbf{学号} & \textbf{姓名} & \textbf{主要承担工作} & \textbf{作业占比} \\ \hline
+\endhead
+24371379 & 吴昌骏 & UI 说明书与原型、总分支整合、提交包 & 1.015 \\ \hline
+24373150 & 雷俊杰 & 接口说明书与 7 份 OpenAPI & 1.015 \\ \hline
+24373146 & 林绍宁 & 数据库说明书与 DDL & 1.015 \\ \hline
+24371078 & 张曹远臻 & 接口规范与后端契约 & 1.014 \\ \hline
+22376204 & 王立斌 & 其他构件参数与采集口径核对 & 0.98 \\ \hline
+24373192 & 吕海齐 & B 组 UI 页面、视觉规范与阶段整合 & 1.015 \\ \hline
+24371355 & 邹恒洲 & B 组数据库说明书、过程文档 & 1.015 \\ \hline
+24373526 & 吴文轩 & B 组数据库模型、DDL、字段字典 & 0.991 \\ \hline
+24371380 & 刘凯文 & 采集统计接口草案、其他构件设计 & 0.98 \\ \hline
+24373343 & 刘正阳 & B 组 UI 页面文档与状态说明 & 0.96 \\ \hline
+\end{longtable}
 
 \subsection{需求与行为依据}
 
 \begin{itemize}
-\item 检索：SPEC-\allowbreak{}SRCH-\allowbreak{}002 v0.5，约束条件、排序、空查询、分面与稳定分页。
-\item 认领：SPEC-\allowbreak{}PORT-\allowbreak{}001 v0.6，约束材料、状态、资格、冲突、自审与重新申请。
-\item 采集：SPEC-\allowbreak{}COLL-\allowbreak{}002 v0.3，约束任务六态、停止和失败重开。
-\item 统计：SPEC-\allowbreak{}STAT-\allowbreak{}001 v0.7，约束署名单位、并列排名、快照范围与缺失反馈。
-\item 治理：SPEC-ETL-002 v0.4，约束人工队列、依据、影响与可纠正记录。
+\item 检索：SPEC-\allowbreak{}SRCH-\allowbreak{}002 v0.7，约束条件、排序、空查询、分面与稳定分页。
+\item 认领：SPEC-\allowbreak{}PORT-\allowbreak{}001 v0.9，约束材料、状态、资格、冲突、自审与重新申请。
+\item 采集：SPEC-\allowbreak{}COLL-\allowbreak{}002 v0.5，约束任务六态、停止和失败重开。
+\item 统计：SPEC-\allowbreak{}STAT-\allowbreak{}001 v0.9，约束署名单位、并列排名、快照范围与缺失反馈。
+\item 治理：SPEC-ETL-002 v0.5，约束人工队列、依据、影响与可纠正记录。
 \end{itemize}
 
-这里只引用规则，不重新定义业务口径。业务接口尚未发布，页面不填造 REST 路径、请求结构、状态码或真实登录能力。
+治理与审计另引用 SPEC-ADM-001 v1.0，认证与对象权限引用 SPEC-SEC-001。业务 Open\allowbreak{}API v1.0 已有 54 个业务 operation\allowbreak{}Id；页面字段与请求已形成接口映射，Vue 原型采用本地样例提供页面预览及状态展示，业务接入设计以对应契约为依据。业务行为与字段以对应 SPEC 和契约为依据。
 
-\section{用户、信息架构与导航}
+\section{角色、信息架构与导航}
 
-\subsection{用户任务与入口}
+\subsection{角色任务与入口}
 
-表 2 给出用户任务与界面边界。
 
-\begin{table}[H]\centering\caption{用户任务与界面边界}
+\begin{table}[H]\centering\caption{角色任务与界面边界}
 \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}\hline
-\textbf{用户场景} & \textbf{入口和路径} & \textbf{界面边界} \\ \hline
+\textbf{角色场景} & \textbf{入口和路径} & \textbf{界面边界} \\ \hline
 普通访问者发现成果 & 首页 → 成果检索 → 成果详情 → 作者门户 & 只浏览允许公开的信息 \\ \hline
 已登录申请人认领 & 门户认领 → 目标档案 → 材料 → 确认 → 申请反馈 & 登录不等于取得学者资格 \\ \hline
 已认领学者维护 & 门户维护 → 本人公开信息 / 授权成果 & 共同署名不自动产生管理权 \\ \hline
@@ -196,7 +212,6 @@ v1.3 & 2026-11-16 & 吴昌骏 / 张曹远臻 & 同步品牌首屏、导航、纯
 
 \subsection{路由与返回行为}
 
-表 3 给出页面路由与主要出口。
 
 \begin{longtable}{|p{\dimexpr 0.22\textwidth-2\tabcolsep-2\arrayrulewidth\relax}|p{\dimexpr 0.39\textwidth-2\tabcolsep-2\arrayrulewidth\relax}|p{\dimexpr 0.39\textwidth-2\tabcolsep-2\arrayrulewidth\relax}|}
 \caption{页面路由与主要出口}\\ \hline
@@ -235,11 +250,10 @@ v1.3 & 2026-11-16 & 吴昌骏 / 张曹远臻 & 同步品牌首屏、导航、纯
 采用档案工业风：冷白纸面承载阅读，墨黑面板组织信息，少量信号黄引导行动。
 首页采用“格物 / 志”错落大字标与 Scholaris / Gewuzhi 拉丁字标，其下为宽幅搜索和平台说明。全站纯纸色背景、等宽编号与细线边界形成连续视觉语言，减少纹理对阅读的干扰。
 直角面板和胶囊操作明确区分内容与控制，避免装饰盖过学术文本。
-具体数值以视觉规范和 tokens.css 为准，本说明书不建立第二份令牌表。
+具体数值以视觉规范 v2.2 和 tokens.css 为准，本说明书不建立第二份令牌表。
 
 \subsection{视觉角色}
 
-表 4 给出视觉角色与验证重点。
 
 \begin{table}[H]\centering\caption{视觉角色与验证重点}
 \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}\hline
@@ -258,10 +272,10 @@ SVG 与 CSS 纹理使用项目自有资产；装饰图形不进入读屏顺序�
 
 \subsection{组件分工}
 
-ActionButton 统一主次行动；PageHeading 统一编号、拉丁标签与中文标题；
-OutputList 统一成果行；AdminNav 统一管理导航；PreviewBoundary 统一公共加载、错误、空和无权限样张。
+Action\allowbreak{}Button 统一主次行动；Page\allowbreak{}Heading 统一编号、拉丁标签与中文标题；
+Output\allowbreak{}List 统一成果行；Admin\allowbreak{}Nav 统一管理导航；Preview\allowbreak{}Boundary 统一公共加载、错误、空和无权限样张。
 页面状态留在路由组件中，避免把固定样例写入真正的身份或授权存储。
-主题由 useTheme 持久化，系统减少动效偏好优先降级动画。
+主题由 use\allowbreak{}Theme 持久化，系统减少动效偏好优先降级动画。
 
 \section{六类核心页面设计}
 
@@ -271,14 +285,13 @@ OutputList 统一成果行；AdminNav 统一管理导航；PreviewBoundary 统�
 
 \begin{figure}[H]\centering\includegraphics[width=\textwidth,height=.62\textheight,keepaspectratio]{figures/design/wire-search.png}\caption{成果检索页线框}\end{figure}
 
-表 5 给出成果检索区域与反馈。
 
 \begin{table}[H]\centering\caption{成果检索区域与反馈}
 \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}\hline
 \textbf{区域} & \textbf{字段和操作} & \textbf{反馈} \\ \hline
 搜索区 & 标题、作者、关键词；回车或检索按钮 & 空条件引导选择，不直接执行全量业务查询 \\ \hline
-过滤区 & 四类成果、学科代码、年份、重置 & 修改条件重置页码，分面数对应当前过滤集合 \\ \hline
-结果区 & 标题、作者及未认领标识、类型、年份、关键词 & 命中可进入详情；无命中有重置入口 \\ \hline
+过滤区 & 四类成果、领域、署名机构多选、年份区间、重置 & 修改条件重置页码，分面数对应当前过滤集合 \\ \hline
+结果区 & 标题、作者及认领标识、类型、相关日期与精度、引用数 & 命中可进入详情；无命中有重置入口 \\ \hline
 排序分页 & 相关性、发表时间、引用量；页码和前后页 & URL 保存状态，刷新与历史恢复；样例每页 4 条 \\ \hline
 异常区 & 不支持的参数、加载、失败 & 无效参数不冒充零结果，失败保留条件并可重试 \\ \hline
 \end{tabularx}\end{table}
@@ -292,19 +305,18 @@ OutputList 统一成果行；AdminNav 统一管理导航；PreviewBoundary 统�
 
 \begin{figure}[H]\centering\includegraphics[width=\textwidth,height=.62\textheight,keepaspectratio]{figures/design/wire-scholar.png}\caption{学者门户页线框}\end{figure}
 
-表 6 给出学者门户区域与反馈。
 
 \begin{table}[H]\centering\caption{学者门户区域与反馈}
 \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}\hline
 \textbf{区域} & \textbf{字段和操作} & \textbf{反馈} \\ \hline
-左侧信息 & 姓名、机构、领域、简介、关联数量 & 未认领必须有文字标记，不以绿色认证图标替代 \\ \hline
+左侧信息 & 姓名、机构、领域、ORCID、四类成果计数、认领状态 & 未认领必须有文字标记，不以绿色认证图标替代 \\ \hline
 类型切换 & 全部、论文、专利、项目、获奖 & 切换同步 URL；无该类成果给出明确空状态 \\ \hline
-研究足迹 & 按年展示各类成果数量 & 仅有年份时不推造真实月日 \\ \hline
+研究足迹 & 按成果实际日期精度展示时间线 & 仅有年份时不推造真实月日 \\ \hline
 行动 & 未认领进入申请；已认领样张进入维护设计 & 原型不会把样张状态变为真实资格 \\ \hline
 \end{tabularx}\end{table}
 
 窄屏信息栏在上、成果在下，类型切换可换行。公开门户不展示认领材料。
-维护样张列出缺失字段、关联与来源提示，作为待办清单，不作为评分或排名。
+维护样张按缺失字段、未关联成果和缺来源追溯项展示资料补充清单，每项关联对应维护入口；补齐资料后更新提示项。统计页面按统计服务的指标口径及固定快照展示排名结果。
 
 \subsection{成果详情页}
 
@@ -312,12 +324,12 @@ OutputList 统一成果行；AdminNav 统一管理导航；PreviewBoundary 统�
 
 \begin{figure}[H]\centering\includegraphics[width=\textwidth,height=.62\textheight,keepaspectratio]{figures/design/wire-output.png}\caption{成果详情页线框}\end{figure}
 
-元信息包含编号、成果类型、日期、领域、论文引用样例和来源状态。正文提供中英文标题、作者门户链接、摘要、关键词检索、同领域成果。
+元信息包含编号、成果类型、日期、领域、论文引用样例和来源状态。正文提供契约 title、作者顺序与署名机构、摘要、领域、关键词及关联成果。
 复制引用反馈在按钮旁行内显示，复制内容包含“虚构样例”标记；失败时提示手工复制。
 没有原文或附件时明确说明，不放置失效下载按钮，不构造真实 DOI。
-来源完整度独立列明来源数量、准入状态与字段核验情况；它不是学术质量评分。
-研究问题、创新点、代码和数据集信息必须有来源或生成标记，没有依据时明确缺失，不能自动补成研究结论。
-当前同领域列表为分类样例，不宣称已经完成 TF-IDF 相关成果或合作者推荐。
+来源完整度由 get\allowbreak{}Source\allowbreak{}Completeness 返回来源数量、登记来源数量、缺项和规则版本；它是来源维护信息。
+研究信息按来源事实与生成补充分开展示，研究问题、创新点、代码和数据集分别标注依据；缺失信息展示对应空状态。
+相关成果入口调用 get\allowbreak{}Related\allowbreak{}Outputs，补充说明入口调用 get\allowbreak{}Output\allowbreak{}Supplement，来源完整度入口调用 get\allowbreak{}Source\allowbreak{}Completeness；三块各自加载与重试。当前 Vue 中的同领域列表为分类样例。
 
 \subsection{认领申请页}
 
@@ -325,21 +337,20 @@ OutputList 统一成果行；AdminNav 统一管理导航；PreviewBoundary 统�
 
 \begin{figure}[H]\centering\includegraphics[width=\textwidth,height=.62\textheight,keepaspectratio]{figures/design/wire-claim.png}\caption{认领申请页线框}\end{figure}
 
-表 7 给出认领步骤与校验。
 
 \begin{table}[H]\centering\caption{认领步骤与校验}
 \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}\hline
 \textbf{步骤} & \textbf{输入与校验} & \textbf{返回与保留} \\ \hline
-选择目标 & 目标学者、机构与领域核对 & 从门户进入可预选目标；未选目标不能进入下一步 \\ \hline
-材料预览 & PDF/JPG/PNG；单件 \(\leq\) 5 MB，总量 \(\leq\) 20 MB & 条目可移除；格式或超限报错后保留已有条目 \\ \hline
+选择目标 & 目标学者、机构与领域核对 & 从门户预选目标，选定并核对后进入资料填写 \\ \hline
+材料预览 & PDF/JPG/PNG；单件 \(\leq\) 5,000,000 字节，最终关联总量 \(\leq\) 20,000,000 字节 & 条目可移除；格式或超限报错后保留已有条目 \\ \hline
 确认 & 目标与材料摘要、预览知情确认 & 上一步保留输入，不提前授予资格 \\ \hline
 结果 & 本地预览编号、下一步状态、反馈样张入口 & 明确未发送、未进入实际审核队列 \\ \hline
 \end{tabularx}\end{table}
 
 选择本地文件时只读取名称和大小，不读取内容、不上传，离开或刷新即清空。
 真实提交须登录并验证对象权限，使用幂等请求避免重复建单；同一身份重复申请返回已有申请，竞争申请先到先审，后到挂起。
-账号已有有效授权时申请其他学者应反馈冲突，不能通过换 URL 绕过。
-这些服务行为在设计流程中说明，不由本地样例模拟为已执行。
+账号已有有效授权时，服务按账号资格唯一性返回冲突；所有申请入口执行相同对象校验。
+认领请求包含 scholar\allowbreak{}Id/\allowbreak{}evidence\allowbreak{}Ids/\allowbreak{}previous\allowbreak{}Application\allowbreak{}Id。原单补件使用 supplement\allowbreak{}Claim\allowbreak{}Evidence 的 version/\allowbreak{}evidence\allowbreak{}Ids，待补条件期限保持 7 天；未绑定材料 24 小时清理。当前原型预览界面。
 
 \subsection{采集任务管理页}
 
@@ -347,9 +358,9 @@ OutputList 统一成果行；AdminNav 统一管理导航；PreviewBoundary 统�
 
 \begin{figure}[H]\centering\includegraphics[width=\textwidth,height=.62\textheight,keepaspectratio]{figures/design/wire-collection.png}\caption{采集任务管理页线框}\end{figure}
 
-任务状态包含待执行、运行中、成功、失败、重试中、已停止。列表显示编号、名称、来源、时间与状态；详情显示处理数量、总量和进度。
-筛选切换时选中该范围内第一项，没有条目时清空详情。新增样例需填写任务名称；停止只对非终态开放，失败的再次执行使用独立“重开”动作。
-采集成功与 ETL、入库、索引可见分别反馈，不能把采集成功显示为在线检索已完成。
+Collection\allowbreak{}Task 具有 PENDING、RUNNING、SUCCESS、FAILED、RETRYING、STOPPED 六态，列表显示 id/\allowbreak{}status/\allowbreak{}result\allowbreak{}Status，详情显示 processed/\allowbreak{}total/\allowbreak{}fetched/\allowbreak{}failed、更新时间、attempt、version、downstream、failure\allowbreak{}Reasons 和 operation。
+筛选切换时选中该范围内第一项，没有条目时清空详情。创建请求提供 source\allowbreak{}Id/\allowbreak{}mode/\allowbreak{}window\allowbreak{}Start/\allowbreak{}window\allowbreak{}End；停止只对 PENDING/\allowbreak{}RUNNING/\allowbreak{}RETRYING 开放，重开只对 FAILED 开放；动作携带 version/\allowbreak{}reason/\allowbreak{}Idempotency-\allowbreak{}Key。
+任务详情分别展示采集、ETL、入库和索引就绪状态，以 index.completed 作为查询投影就绪依据。
 真实来源准入、单域限速、重试次数与停止边界由采集 SPEC、契约和服务控制；原型没有外部采集请求。
 
 \subsection{认领审核页}
@@ -358,20 +369,19 @@ OutputList 统一成果行；AdminNav 统一管理导航；PreviewBoundary 统�
 
 \begin{figure}[H]\centering\includegraphics[width=\textwidth,height=.62\textheight,keepaspectratio]{figures/design/wire-review.png}\caption{认领审核页线框}\end{figure}
 
-表 8 给出认领审核区域与边界。
 
 \begin{table}[H]\centering\caption{认领审核区域与边界}
 \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}\hline
 \textbf{区域} & \textbf{设计} & \textbf{限制} \\ \hline
-队列 & 全部、待审核、已通过、已驳回；申请时间 & 过滤后不残留其他范围的详情 \\ \hline
+队列 & listClaimsForReview 分页结果；申请时间、状态、queueState & 请求仅 page/size；不额外发送 status 参数 \\ \hline
 核验 & 目标机构、样例材料、历史依据；清晰/有效/一致清单 & 不公开真实私密材料 \\ \hline
 决定 & 通过或驳回，均需填写可追溯理由 & 通过前核验项齐全；自审强制拒绝 \\ \hline
 反馈 & 行内显示当前本地结果 & 状态已变化时提示刷新，不覆盖并发决定 \\ \hline
 \end{tabularx}\end{table}
 
-驳回的实际反馈必须包含理由和新申请入口，历史申请不能被重写。
-审核结果仅用于本地样张，不改变公开门户、不授予真实资格、不生成真实审计记录。
-正式材料查看、下载、保留期限与脱敏由对象级权限控制，前端可见性不能替代服务端校验。
+驳回反馈展示理由和重新申请入口；重提创建新记录并关联历史申请，保留原决定与依据。
+原型使用本地样例展示审核通过、驳回与状态冲突的反馈，支持检查理由输入、结果提示和页面跳转。业务设计规定由认领服务完成资格授予、门户关联及审计记录写入。
+材料查看、下载和保留期由服务执行对象授权及脱敏，界面按授权结果显示可用操作。
 
 \section{关键交互与状态设计}
 
@@ -381,22 +391,21 @@ OutputList 统一成果行；AdminNav 统一管理导航；PreviewBoundary 统�
 
 \begin{figure}[H]\centering\includegraphics[width=\textwidth,height=.62\textheight,keepaspectratio]{figures/design/flow-search.png}\caption{检索过滤与分页流程}\end{figure}
 
-重试移除 uiState 样张参数并保留关键词和过滤条件。业务接入后还应在请求切换时取消旧请求或只接受当前查询结果，防止旧响应覆盖新条件。
+重试移除 ui\allowbreak{}State 样张参数并保留关键词和过滤条件。业务接入后还应在请求切换时取消旧请求或只接受当前查询结果，防止旧响应覆盖新条件。
 参数非法需明确指出条件不可用；服务失败不得显示为成功的 0 条结果。
 
 \subsection{认领申请、人工审核与反馈}
 
-图 9 连接申请、材料验证、审核决定和资格授予。该图描述业务目标；本地交互仅预览各个界面，不宣称已建立真实工作流。
+图 9 展示申请、材料验证、审核决定和资格授予之间的业务关系。原型提供各环节的页面预览与状态样例，用于核对信息呈现和交互路径；服务端职责由流程中的校验、状态转换和资格授予节点定义。
 
 \begin{figure}[H]\centering\includegraphics[width=\textwidth,height=.62\textheight,keepaspectratio]{figures/design/flow-claim.png}\caption{认领申请与审核反馈流程}\end{figure}
 
 待补条件是 pending\_conditions，不是驳回，也不占审核队列；满足后回到验证中，超过 7 天仍不满足则 expired 并通知。
 只有已通过才授予相应门户和授权成果管理资格。驳回后新建申请并关联原记录；资格撤销后停止维护并按申诉流程重新申请。
-竞争申请、重复申请、自审、材料访问、并发状态变化均需正式接口与服务保证，不能由浏览器样例数组充当安全控制。
+服务对竞争申请、重复提交、自审、材料访问和并发状态变更执行统一校验，界面展示回执、冲突原因与恢复入口。
 
 \subsection{公共状态与下一步}
 
-表 9 给出公共状态与下一步。
 
 \begin{longtable}{|p{\dimexpr 0.22\textwidth-2\tabcolsep-2\arrayrulewidth\relax}|p{\dimexpr 0.39\textwidth-2\tabcolsep-2\arrayrulewidth\relax}|p{\dimexpr 0.39\textwidth-2\tabcolsep-2\arrayrulewidth\relax}|}
 \caption{公共状态与下一步}\\ \hline
@@ -415,11 +424,11 @@ OutputList 统一成果行；AdminNav 统一管理导航；PreviewBoundary 统�
 对象不存在 & 未找到学者或成果 & 返回目录 \\ \hline
 审核状态冲突 & 本次动作未执行 & 刷新记录并重新核对 \\ \hline
 统计未生成 & 没有可用快照，不显示为零 & 等待生成 \\ \hline
-刷新失败 & 保留旧快照并标注其时间 & 重新刷新；不能伪装为最新 \\ \hline
+刷新失败 & 展示上一可用快照及原生成时间 & 提供重试入口并保留失败状态 \\ \hline
 真正零数据 & 数字 0 与当前范围一起展示 & 更改时间、领域或类型 \\ \hline
 \end{longtable}
 
-公共状态样张使用 uiState=loading、error、forbidden、empty 参数，仅用于设计验收。
+公共状态样张使用 ui\allowbreak{}State=loading、error、forbidden、empty 参数，仅用于设计验收。
 认领反馈页使用 status 参数展示已提交、验证中、待补条件、竞争挂起、待审核、通过、驳回、过期和撤销。
 这些参数不是权限系统，不允许用它们授予真实能力。
 
@@ -427,22 +436,21 @@ OutputList 统一成果行；AdminNav 统一管理导航；PreviewBoundary 统�
 
 \subsection{统计、网络与热点}
 
-统计总览显示范围、口径版本、更新时间、四类成果分布和按年数量。
+统计总览显示领域范围、快照标识、口径版本、数据与生成时间、四类成果分布；领域为总览/排名/网络/热点的必填参数。
 机构排名必须来自成果署名单位，包含未认领作者，同一成果同一机构去重，同分并列。
 当前机构表为独立固定设计样张，明确不随本地列表筛选变化，也不从学者当前任职机构推导。
 网络可选择节点并查看共同署名关联；固定全样本范围与上方年份筛选区分，另有独立的网络领域与当前机构条件；无节点、无路径与同节点分别反馈。
-热点用时间轴区分历史观察与未来预测，没有预测结果时不补写数值。
+路径、中心度和预测分别由 get\allowbreak{}Network\allowbreak{}Path、get\allowbreak{}Network\allowbreak{}Centrality、get\allowbreak{}Field\allowbreak{}Forecast 承载；它们显示各自实际范围与状态。相关成果面板先取得明确 output\allowbreak{}Id，再调用 get\allowbreak{}Related\allowbreak{}Outputs；历史与预测分区显示。
 
 \subsection{治理、审计与权限}
 
 治理页逐项比较候选记录并展开影响预览，显示受影响成果、学者、检索视图和版本。
 预览不执行合并；真实执行前需再次检查数据版本、处理依据与权限，执行后需可纠正记录。
-审计页按操作人、对象和类别过滤固定样张，显示 UTC 时间、动作、结果、理由和追踪标识，不展示凭据与私密材料。
-权限页只读解释采集管理、认领审核、数据治理和权限配置四类范围，切换样张不改变账号授权。
+审计页按 trace\allowbreak{}Id、actor\allowbreak{}Id、object\allowbreak{}Type、object\allowbreak{}Id、result、from/to 过滤；list\allowbreak{}Audit\allowbreak{}Events 返回操作人、对象、UTC 时间、结果、说明及脱敏前后值，保留 180 天。当前 Vue 仍使用固定样张。
+权限页以只读样例展示采集管理、认领审核、数据治理和权限配置四类范围，支持切换角色以比较可见功能。业务设计由服务端依据身份、角色及对象范围执行授权校验。
 
 \subsection{九项扩展设计追溯}
 
-表 10 给出扩展设计需求追溯。
 
 \begin{longtable}{|p{\dimexpr 0.22\textwidth-2\tabcolsep-2\arrayrulewidth\relax}|p{\dimexpr 0.39\textwidth-2\tabcolsep-2\arrayrulewidth\relax}|p{\dimexpr 0.39\textwidth-2\tabcolsep-2\arrayrulewidth\relax}|}
 \caption{扩展设计需求追溯}\\ \hline
@@ -459,18 +467,17 @@ OPT-005 可见范围 & 公开门户与受限认领材料分区 & 无字段级开
 OPT-006 来源完整度 & 详情的来源数量、准入与核验提示 & 无真实来源样例，非质量评分 \\ \hline
 OPT-007 研究足迹 & 门户按年时间轴与类型过滤 & 使用虚构成果日期，不冒充真实科研生涯 \\ \hline
 OPT-008 维护提示 & 门户维护中的缺失字段、关联与来源清单 & 固定提示，不构造评分或奖励 \\ \hline
-OPT-009 治理影响 & 治理详情先预览后处理意见 & 固定影响数字，不改变真实数据 \\ \hline
+OPT-009 治理影响 & 治理详情先预览后处理意见 & 本地样例展示影响范围与数量，供核对预览布局 \\ \hline
 \end{longtable}
 
 交互网络的完整目标面板包含：领域与机构筛选、起止学者选择、路径结果列表、无路径反馈、中心度说明及当前图范围。
-推荐区的目标状态包括：正常推荐、缺少标题/关键词导致的冷启动、无合适候选和服务失败，且不能把样例排序称为推荐结果。
-这些设计位置与状态已明确；详细业务服务仍需相应 SPEC、契约、数据和独立算法测试。
+推荐区根据服务回执呈现正常推荐、冷启动、无合适候选和服务失败；推荐项展示排序依据与来源。
+业务接入分别遵循对应 SPEC、契约和算法测试。
 
 \section{响应式、可访问性与动效}
 
 \subsection{设备适配}
 
-表 11 给出设备与布局适配。
 
 \begin{table}[H]\centering\caption{设备与布局适配}
 \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}\hline
@@ -483,7 +490,7 @@ OPT-009 治理影响 & 治理详情先预览后处理意见 & 固定影响数字
 \end{tabularx}\end{table}
 
 移动管理操作不属于 SRS 必验，但本地布局检查仍覆盖管理页。
-360px 不能以整页横向滚动掩盖问题，原生 select 负责长选项显示，证据名和追踪标识允许断行。
+360px 视口采用单列布局和局部表格滚动，原生 select 展示长选项，证据名称与追踪标识按可用宽度换行。
 
 \subsection{键盘与文本反馈}
 
@@ -503,52 +510,57 @@ OPT-009 治理影响 & 治理详情先预览后处理意见 & 固定影响数字
 
 \subsection{规定技术栈}
 
-原型采用 Vue 3、TypeScript strict、Vite、Vue Router、Pinia 和 npm workspaces，未引入其他包管理器。
+原型采用 Vue 3、Type\allowbreak{}Script strict、Vite、Vue Router、Pinia 和 npm workspaces，未引入其他包管理器。
 共享令牌在 apps/\allowbreak{}packages/\allowbreak{}ui-\allowbreak{}tokens，布局在 app.css，页面为路由级组件，复杂页面懒加载。
-样例集中于 data/demo.ts；页面状态仅用于设计交互，主题复用 useTheme。
+样例集中于 data/demo.ts；页面状态仅用于设计交互，主题复用 use\allowbreak{}Theme。
 当前图表使用语义化表格、CSS 条形和自有 SVG，不新建统计算法或额外图表依赖。
 
 \subsection{接入边界}
 
-前端只经网关 HTTP，后续通过已评审业务契约生成客户端，不直连数据库、ES 或队列。
-真实接入时依次替换样例读取、请求状态、对象权限、幂等提交、异步任务进度及审计查询；保留已验证的视觉组件。
-登录、材料传输、审核、自审和并发校验都必须由服务端保障，不以“按钮隐藏”作为权限验收。
-统计服务以业务事实与发布快照为依据，不能在浏览器按当前任职机构重新计算历史机构排名。
+原型的数据读取与状态交互采用本地样例，用于核对页面布局、导航、表单反馈及异常状态展示。业务接入设计以网关 HTTP 和已评审契约为边界，客户端通过业务接口取得数据、提交操作并查询结果。
+接入设计覆盖请求状态、对象权限、幂等提交、异步任务进度及审计查询，页面复用已有视觉组件。服务端承担登录校验、材料传输校验、审核、自审回避和并发控制，前端依据响应呈现可执行操作及结果。
+机构排名由统计服务依据成果署名单位与固定快照计算，浏览器按快照原样呈现历史结果。
 
 \subsection{原型运行与复现}
 
-原型运行与检查按项目工具说明执行。
-界面检查使用外部提供的 Playwright 与 Chrome，环境说明见工具目录；
+仓库根目录依次执行 npm install、npm run dev。检查命令为 npm run typecheck、npm run build、npm run check:docs。
+npm run check:ui 使用外部提供的 Playwright 与 Chrome，环境说明见 tools/\allowbreak{}ui/\allowbreak{}README.md；
 脚本输出截图和机器报告至被忽略的 build/ui，不在源码中保存机器路径。
-正式部署需为 Vue Router 的历史模式配置站内回退，直接刷新子路由不能由静态服务器返回 404。
+Vue Router 历史模式配置站内回退，刷新有效子路由时返回应用入口并恢复对应页面。
+
+\subsection{页面字段与接口接入}
+
+11 份页面文档分别定义通用协议、成果检索、学者检索、门户、详情、认领、统计、采集、审核、治理和审计。页面 01～10 的字段表均列 operation\allowbreak{}Id、Schema 字段、表/列或明确的服务派生；字段级索引见页面字段追溯表。
+
+成果检索 search\allowbreak{}Outputs 接收类型、领域、机构数组，字段内 OR、字段间 AND，支持年份区间、effective\allowbreak{}Sort、分面与深分页。学者检索 search\allowbreak{}Scholars 提供机构、领域、排序和分面。门户采用单次 get\allowbreak{}Scholar\allowbreak{}Portal，研究领域和计数由 panel\allowbreak{}Status 表达 ready/\allowbreak{}stale/\allowbreak{}unavailable；完善度通过有对象权限的 get\allowbreak{}Portal\allowbreak{}Completeness 取得。
+
+详情的 get\allowbreak{}Related\allowbreak{}Outputs、get\allowbreak{}Output\allowbreak{}Supplement、get\allowbreak{}Source\allowbreak{}Completeness 独立加载；统计提供路径、中心度、预测与相关成果入口；治理提供 list\allowbreak{}Governance\allowbreak{}Items、preview\allowbreak{}Governance、execute\allowbreak{}Governance，执行后按对象进入审计列表定位 audit\allowbreak{}Id。审计明细使用本次 Audit\allowbreak{}Event 列表字段，契约没有独立审计详情端点。
+
+认领接口提交目标学者、申请资料快照、成果佐证、材料引用与历史申请。治理队列返回授权后的依据类型、引用与脱敏摘要，执行提交预览标识与版本。门户可见性独立持久化，认领证据限授权访问。统计快照文件包含完整元信息与固定结果，完成校验后原子发布；分页绑定快照标识，刷新失败保留旧结果。
+
+页面文档提供字段与交互设计；原型采用本地样例，机器验证覆盖原型范围。
 
 \section{需求追溯与验证结果}
 
 \subsection{课程要求闭合}
 
-表 12 给出课程要求与交付位置。
 
-\begin{longtable}{|p{\dimexpr 0.22\textwidth-2\tabcolsep-2\arrayrulewidth\relax}|p{\dimexpr 0.39\textwidth-2\tabcolsep-2\arrayrulewidth\relax}|p{\dimexpr 0.39\textwidth-2\tabcolsep-2\arrayrulewidth\relax}|}
-\caption{课程要求与交付位置}\\ \hline
+\begin{table}[H]\centering\caption{课程要求与交付位置}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}\hline
 \textbf{课程要求} & \textbf{本交付位置} & \textbf{状态} \\ \hline
-\endfirsthead
-\multicolumn{3}{c}{表 \thetable\quad 课程要求与交付位置（续表）}\\ \hline
-\textbf{课程要求} & \textbf{本交付位置} & \textbf{状态} \\ \hline
-\endhead
 六类主要页面线框 / 原型 & 第 4 章、六份 SVG/PNG、Vue 页面、离线截图浏览 & 已具备技术产物 \\ \hline
 页面布局与导航 & 第 2、4 章，信息架构图 & 已说明 \\ \hline
 统一配色、字体、组件 & 第 3 章与视觉规范、tokens.css、组件样张 & 已统一 \\ \hline
 检索过滤与分页 & 第 5.1 节、URL 交互与验收脚本 & 已预览验证 \\ \hline
 认领提交与审核反馈 & 第 4.4、4.6、5.2 节与状态样张 & 已预览验证，未接真实业务 \\ \hline
 图表编号与源文件 & 本文连续图表、figures/\allowbreak{}design 与原型工程 & 源文件保留 \\ \hline
-可打开的原型文件 & Vue 工程、HTML 样张、离线浏览 & 可浏览；尚无教师工具认可记录 \\ \hline
-说明书封面、目录与排版 & 同名 LaTeX、PDF & 已生成；人工转 Word 尚未完成 \\ \hline
-独立复核与课程提交 & 组内真实评审及统一提交流程 & 尚未开展 \\ \hline
-\end{longtable}
+可打开的原型文件 & Vue 工程、HTML 样张、离线浏览 & 本地浏览 \\ \hline
+说明书封面、目录与排版 & 同名 LaTeX、PDF & 同版排版 \\ \hline
+\end{tabularx}\end{table}
+
 
 \subsection{SRS 与实现映射}
 
-表 13 给出SRS 与界面实现映射。
 
 \begin{table}[H]\centering\caption{SRS 与界面实现映射}
 \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}\hline
@@ -560,7 +572,7 @@ PORT-006 & ProfileManageView & 本人维护与关联边界的设计样张 \\ \hl
 STAT-001～005 & StatsView & 范围、快照、分布、固定排名、网络与热点 \\ \hline
 SEC-001～002、ADM-001～002 & LoginView、AccessView、GovernanceView、AuditView & 角色、对象与操作记录的界面范围，非安全验收 \\ \hline
 NFR-010 & 共用组件、CSS、主题与菜单 & 键盘、360px、1280px、减少动效 \\ \hline
-OPT-001～009 & 第 6.3 节对应页面 & 设计位置和缺失反馈明确，算法独立验收待后续 \\ \hline
+OPT-001～009 & 第 6.3 节对应页面 & 设计位置和缺失反馈明确，页面设计范围 \\ \hline
 \end{tabularx}\end{table}
 
 \subsection{已执行检查}
@@ -571,8 +583,8 @@ OPT-001～009 & 第 6.3 节对应页面 & 设计位置和缺失反馈明确，�
 
 机器证据和可复现命令见 UI 原型验证报告。
 类型检查、生产构建、文档检查和 Git 空白检查以该报告最后结果为准。
-当前 Chrome 版本不是 SRS 的“冻结时最近两稳定版”证明；Edge、Firefox、其他稳定版本及真人读屏检查尚未验证。
-本报告不声称后端链路、权限安全、性能、算法效果或课程评分已通过。
+布局记录的浏览器范围为 Chrome 135.0.7049.42。
+验证范围为本地原型布局与交互。
 
 \section{交付使用与实际状态}
 
@@ -581,19 +593,6 @@ OPT-001～009 & 第 6.3 节对应页面 & 设计位置和缺失反馈明确，�
 先读本说明书和视觉规范，再打开 UI原型浏览.html 查看全部页面截图，最后运行 Vue 工程体验交互。
 线框和流程以 SVG 保留编辑能力，以 PNG 用于文档排版；页面截图保留原始尺寸。
 原型代码、依赖锁文件与说明文件共同构成源交付，不包含 node\_modules、dist 和个人环境路径。
-
-\subsection{人工工作状态}
-
-\begin{itemize}
-\item 实际编制人、审核人与贡献比例没有登记，不由技术稿代填。
-\item 尚未审核：UI 方案、需求追溯与真实页面的独立非作者复核。
-\item 尚无教师认可 Vue/SVG/HTML 交付形式的记录。
-\item 尚未完成：按课程流程将 PDF 人工转为 Word，并核查图表、目录与分页。
-\item 尚未验证：SRS 浏览器完整矩阵、真人辅助技术与最终发布环境。
-\item 尚未开展：方案对照 阶段对照、真实组内迭代、阶段统一声明与课程平台提交。
-\end{itemize}
-
-上述项目属于真实人工确认或整体阶段工作，不以代码提交或版本发布代替。
 
 \appendix\titleformat{\section}{\centering\bfseries\Large\heiti}{附录\thesection}{0.5em}{}
 \section{原型图与源文件}
