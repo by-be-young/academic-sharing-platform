@@ -20,22 +20,22 @@
 
 ## 规范清单
 
-12 份规范全部成文。状态统一表述为「文档评审通过 vX」或「新建 v1.0」，两类均附「整稿与非作者复核 TODO:待进行；实现与测试未验收」，实现验收以实际代码与测试报告为准。
+12 份规范全部成文。状态统一表述为「文档评审通过 vX」或「新建 v1.0」，两类均附「整稿完成；审核人 TODO；实现与测试未验收」，实现验收以实际代码与测试报告为准。
 
 | 编号 | 名称 | 所属域 | 状态 | 覆盖模块 | 关联测试 |
 | --- | --- | --- | --- | --- | --- |
-| SPEC-ETL-001 | [数据清洗与字段归一规则](./etl/SPEC-ETL-001-数据清洗与字段归一规则.md) | etl | 文档评审通过 v0.5；整稿与非作者复核 TODO:待进行；实现与测试未验收 | `data-plane/etl/clean` | `tests/unit/etl/test_clean.py` |
-| SPEC-ETL-002 | [去重与学者消歧算法](./etl/SPEC-ETL-002-去重与学者消歧算法.md) | etl | 文档评审通过 v0.5；整稿与非作者复核 TODO:待进行；实现与测试未验收 | `data-plane/etl/dedup`, `disambig` | `tests/unit/etl/test_dedup.py` |
-| SPEC-ETL-003 | [增量更新与变更检测](./etl/SPEC-ETL-003-增量更新与变更检测.md) | etl | 文档评审通过 v0.2；整稿与非作者复核 TODO:待进行；实现与测试未验收 | `data-plane/etl/incremental` | `tests/unit/etl/test_incremental.py` |
-| SPEC-COLL-001 | [数据源接入与合规准入](./collector/SPEC-COLL-001-数据源接入与合规准入.md) | collector | 设计修订 v0.5；整稿与非作者复核 TODO:待进行；实现与测试未验收 | `data-plane/collector/sources` | `tests/unit/collector/test_source_registry.py` |
-| SPEC-COLL-002 | [采集任务状态机与限速重试](./collector/SPEC-COLL-002-采集任务状态机与限速重试.md) | collector | 文档评审通过 v0.5；整稿与非作者复核 TODO:待进行；实现与测试未验收 | `data-plane/collector/scheduler` | `tests/unit/collector/test_state_machine.py` |
-| SPEC-SRCH-001 | [ES 索引映射与分词策略](./search/SPEC-SRCH-001-ES索引映射与分词策略.md) | search | 文档评审通过 v0.6；整稿与非作者复核 TODO:待进行；实现与测试未验收 | `data-plane/etl/index` | 契约测试（Mapping/模板） |
-| SPEC-SRCH-002 | [检索排序与分面规则](./search/SPEC-SRCH-002-检索排序与分面规则.md) | search | 文档评审通过 v0.7；整稿与非作者复核 TODO:待进行；实现与测试未验收 | `services/search-service` | `tests/unit/search/test_rank.py` |
-| SPEC-PORT-001 | [门户认领与审核流程](./portal/SPEC-PORT-001-门户认领与审核流程.md) | portal | 设计修订 v0.10；整稿与非作者复核 TODO:待进行；实现与测试未验收 | `services/scholar-service` | `tests/unit/scholar/test_claim.py`、`test_portal.py`、`test_appeal.py` |
-| SPEC-STAT-001 | [统计指标口径与共现网络](./stats/SPEC-STAT-001-统计指标口径与共现网络.md) | stats | 设计修订 v0.10；整稿与非作者复核 TODO:待进行；实现与测试未验收 | `data-plane/analytics` | `tests/unit/stats/test_metrics.py` |
-| SPEC-SEC-001 | [认证鉴权与权限模型](./security/SPEC-SEC-001-认证鉴权与权限模型.md) | security | 新建 v1.0；待人工评审；实现与测试未验收 | `services/auth-service`, `services/gateway` | `tests/integration/auth/**` |
-| SPEC-ADM-001 | [数据治理与审计](./admin/SPEC-ADM-001-数据治理与审计.md) | admin | 设计修订 v1.1；待人工评审；实现与测试未验收 | `services/admin-service` | `tests/unit/admin/**` |
-| SPEC-INN-001 | [创新项能力与验收规则](./innovation/SPEC-INN-001-创新项能力与验收规则.md) | innovation | 文档评审通过 v0.5；整稿与非作者复核 TODO:待进行；实现与测试未验收 | `services/**`、`data-plane/analytics`（规划） | `tests/unit/innovation/**` |
+| SPEC-ETL-001 | [数据清洗与字段归一规则](./etl/SPEC-ETL-001-数据清洗与字段归一规则.md) | etl | 文档评审通过 v0.5；整稿完成；审核人 TODO；实现与测试未验收 | `data-plane/etl/clean` | `tests/unit/etl/test_clean.py` |
+| SPEC-ETL-002 | [去重与学者消歧算法](./etl/SPEC-ETL-002-去重与学者消歧算法.md) | etl | 文档评审通过 v0.5；整稿完成；审核人 TODO；实现与测试未验收 | `data-plane/etl/dedup`, `disambig` | `tests/unit/etl/test_dedup.py` |
+| SPEC-ETL-003 | [增量更新与变更检测](./etl/SPEC-ETL-003-增量更新与变更检测.md) | etl | 文档评审通过 v0.2；整稿完成；审核人 TODO；实现与测试未验收 | `data-plane/etl/incremental` | `tests/unit/etl/test_incremental.py` |
+| SPEC-COLL-001 | [数据源接入与合规准入](./collector/SPEC-COLL-001-数据源接入与合规准入.md) | collector | 设计修订 v0.5；整稿完成；审核人 TODO；实现与测试未验收 | `data-plane/collector/sources` | `tests/unit/collector/test_source_registry.py` |
+| SPEC-COLL-002 | [采集任务状态机与限速重试](./collector/SPEC-COLL-002-采集任务状态机与限速重试.md) | collector | 文档评审通过 v0.5；整稿完成；审核人 TODO；实现与测试未验收 | `data-plane/collector/scheduler` | `tests/unit/collector/test_state_machine.py` |
+| SPEC-SRCH-001 | [ES 索引映射与分词策略](./search/SPEC-SRCH-001-ES索引映射与分词策略.md) | search | 文档评审通过 v0.6；整稿完成；审核人 TODO；实现与测试未验收 | `data-plane/etl/index` | 契约测试（Mapping/模板） |
+| SPEC-SRCH-002 | [检索排序与分面规则](./search/SPEC-SRCH-002-检索排序与分面规则.md) | search | 文档评审通过 v0.7；整稿完成；审核人 TODO；实现与测试未验收 | `services/search-service` | `tests/unit/search/test_rank.py` |
+| SPEC-PORT-001 | [门户认领与审核流程](./portal/SPEC-PORT-001-门户认领与审核流程.md) | portal | 设计修订 v0.10；整稿完成；审核人 TODO；实现与测试未验收 | `services/scholar-service` | `tests/unit/scholar/test_claim.py`、`test_portal.py`、`test_appeal.py` |
+| SPEC-STAT-001 | [统计指标口径与共现网络](./stats/SPEC-STAT-001-统计指标口径与共现网络.md) | stats | 设计修订 v0.10；整稿完成；审核人 TODO；实现与测试未验收 | `data-plane/analytics` | `tests/unit/stats/test_metrics.py` |
+| SPEC-SEC-001 | [认证鉴权与权限模型](./security/SPEC-SEC-001-认证鉴权与权限模型.md) | security | 新建 v1.0；审核人 TODO；实现与测试未验收 | `services/auth-service`, `services/gateway` | `tests/integration/auth/**` |
+| SPEC-ADM-001 | [数据治理与审计](./admin/SPEC-ADM-001-数据治理与审计.md) | admin | 设计修订 v1.1；审核人 TODO；实现与测试未验收 | `services/admin-service` | `tests/unit/admin/**` |
+| SPEC-INN-001 | [创新项能力与验收规则](./innovation/SPEC-INN-001-创新项能力与验收规则.md) | innovation | 文档评审通过 v0.5；整稿完成；审核人 TODO；实现与测试未验收 | `services/**`、`data-plane/analytics`（规划） | `tests/unit/innovation/**` |
 
 ## 规范—代码—测试对应关系表
 
@@ -80,9 +80,9 @@
 | 项 | 现状 | 处理方式 |
 | --- | --- | --- |
 | 两份新增 SPEC 人工评审 | SPEC-SEC-001、SPEC-ADM-001 为新建稿 | 评审人与审核人签署后方可用于编码 |
-| 整稿与非作者复核 | 修订十份仅改条款与落点，未重新整稿复核 | 各文件 §6 保留 TODO 行 |
+| 整稿与非作者复核 | 十份修订稿已按当前基线完成整稿；非作者复核记录见各文件 §6 | 各文件审核人 TODO 按组长统一填写 |
 | 实现与覆盖率 | 除门户首页、UI 令牌与 Java ping 骨架外未实现 | 不填造覆盖率，验收以实际报告为据 |
-| 采集前门禁 | 四源表登记、别名首批条目、权重校准、高频低频划分 | 门禁责任人为 TODO:待指派，登记后启动真实采集 |
+| 采集前门禁 | 四源表登记、别名首批条目、权重校准、高频低频划分 | 门禁责任人为数据负责人、采集负责人、测试负责人，登记后启动真实采集 |
 
 ## 修订记录
 
@@ -93,7 +93,7 @@
 | 2026-11-15 | 吴昌骏 / 张曹远臻 | 登记 SPEC-ETL-003 草案 v0.1，明确负责人与起草人 |
 | 2026-11-15 | 吴昌骏 / 雷俊杰 | 增补 SPEC-ETL-003 通读确认状态与评审进展 |
 | 2026-11-15 | 吴昌骏 / 雷俊杰 | 登记 SPEC-ETL-003 文档评审通过（雷俊杰，无修改意见），状态改为「文档评审通过 v0.1」 |
-| 2026-11-27 | TODO:待确认 / TODO | 清单扩为 12 份并统一状态表述；新增 SPEC-SEC-001（安全域）、SPEC-ADM-001（管理域）；删除“管理域不单独新建规范”的旧口径；§2 起改为按 operationId／36 表／页面落点核对；校正对齐范围为十份既有规范与两份新增规范；审核人待定 |
+| 2026-11-27 | 王立斌 / TODO | 清单扩为 12 份并统一状态表述；新增 SPEC-SEC-001（安全域）、SPEC-ADM-001（管理域）；删除“管理域不单独新建规范”的旧口径；§2 起改为按 operationId／36 表／页面落点核对；校正对齐范围为十份既有规范与两份新增规范；审核人 TODO |
 
 ## 2026-11-29 修订记录
 

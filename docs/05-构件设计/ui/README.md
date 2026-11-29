@@ -9,7 +9,7 @@
 
 | 材料 | 入口 | 状态 |
 | --- | --- | --- |
-| UI 设计说明书 | [Markdown](UI设计说明书.md)、[LaTeX](UI设计说明书.tex)、[PDF](UI设计说明书.pdf) | v1.4，T-04 字段与交互文档完成修订；TODO:待人工评审 |
+| UI 设计说明书 | [Markdown](UI设计说明书.md)、[LaTeX](UI设计说明书.tex)、[PDF](UI设计说明书.pdf) | v1.4，T-04 字段与交互文档完成修订；审核人 TODO |
 | 视觉规范 | [视觉规范](视觉规范.md) | v2.2，当前唯一视觉基线 |
 | 设计令牌 | [tokens.css](../../../apps/packages/ui-tokens/tokens.css) | 唯一取值来源 |
 | 六类线框与三张架构/流程图 | [可编辑 SVG 与 PNG](figures/design/) | 9 份，源文件保留 |

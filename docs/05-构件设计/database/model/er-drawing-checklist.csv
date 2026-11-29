@@ -75,7 +75,7 @@
 项目扩展,out_project,category,--,--,Private,VARCHAR(64),string,--,False,--,--
 项目扩展,out_project,start_date,--,--,Private,DATE,string,--,False,--,--
 项目扩展,out_project,end_date,--,--,Private,DATE,string,--,False,--,--
-项目扩展,out_project,amount,--,TODO:是否采集待源级确认,Private,"DECIMAL(18,2)",double,--,False,--,--
+项目扩展,out_project,amount,--,未纳入基线（36 表无 amount 列）,Private,"DECIMAL(18,2)",double,--,False,--,--
 获奖扩展,out_award,output_id,--,--,Private,BIGINT,long,--,False,--,"PK,FK"
 获奖扩展,out_award,award_name,--,--,Private,VARCHAR(256),string,--,False,--,--
 获奖扩展,out_award,award_level,--,--,Private,VARCHAR(64),string,--,False,--,--

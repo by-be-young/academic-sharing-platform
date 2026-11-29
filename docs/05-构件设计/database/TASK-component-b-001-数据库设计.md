@@ -78,7 +78,7 @@
 | --- | --- |
 | 给实现阶段（后端） | `V1__init_schema.sql` 放入 `services/*/src/main/resources/db/migration/`；表名与字段名不得擅改，改则提 V2 |
 | 给接口设计（B-2） | 以 `字段字典.txt` 与说明书 §5 为准；枚举取值见字典 §六 |
-| 给检索（ES） | `es/index-mapping.md` 与 3 份 template 可直接 PUT；待确认项见该文 §9 |
+| 给检索（ES） | `es/index-mapping.md` 与 3 份 template 可直接 PUT；已定项与维护责任见该文 §9 |
 | 给评审 | 主文档 `数据库设计说明书.pdf`，图 `model/er-diagram-final.png` |
 
 ## 9. 变更记录

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "B组API共享DTO草案",
-  "description": "TODO:待审核；语义约束及协作缺项见B组接口设计说明书。",
+  "description": "审核人 TODO；语义约束见 contracts/README.md。",
   "$defs": {
     "Error": {
       "type": "object",
@@ -644,7 +644,7 @@
         "version"
       ],
       "additionalProperties": false,
-      "description": "竞争申请先到先审、后到挂起；挂起不等于pending_conditions，状态映射见TODO-C04。"
+      "description": "竞争申请先到先审、后到挂起；挂起由 `queuedForReview` 表示，申请保持自身审核状态，与材料前置条件不足的 `pending_conditions` 是不同原因。"
     },
     "ClaimPage": {
       "type": "object",
@@ -799,7 +799,7 @@
         "mode"
       ],
       "additionalProperties": false,
-      "description": "仅引用已准入源；不允许请求任意URL、脚本、限速参数。mode为技术草案；增量输入与配置由TODO-C04对齐。"
+      "description": "仅引用已准入源；不允许请求任意URL、脚本、限速参数。`mode` 取 `full` 或 `incremental`，增量输入与配置按 SPEC-COLL-002 v0.5 定义。"
     },
     "TaskAccepted": {
       "type": "object",
