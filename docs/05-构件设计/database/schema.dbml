@@ -570,6 +570,7 @@ Table "clm_claim_request" {
     `request_kind <> 'claim' OR parent_claim_id IS NULL`
     `request_kind <> 'appeal' OR parent_claim_id IS NOT NULL`
     `status <> 'pending_conditions' OR conditions_due_at IS NOT NULL`
+    `previous_application_id IS NULL OR previous_application_id <> id`
   }
 
   Indexes {

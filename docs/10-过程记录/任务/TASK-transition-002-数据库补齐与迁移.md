@@ -8,10 +8,10 @@
 | --- | --- |
 | 任务 ID / 阶段 ID | TASK-transition-002 / 过渡阶段 T-02 |
 | 小组 / 类型 | B 组 / 共同维护（数据库主稿补齐） |
-| 责任人 / 复核人 | 刘正阳 / TODO:待指派 |
-| 状态 / 日期 | 待评审（DDL 已由吕海齐逐行审查）/ 2026-11-26 |
-| 分支 / 共同基线提交 | `group-b/design/database-t02` / `cb0d02b` |
-| 目标与非目标 | 目标：29 表补到 36 表、补齐 6 表字段、`col_source` 修正、生成 MySQL 8.0 基线迁移、同步四份文档。非目标：业务代码、ES 索引重建、PDF 编译 |
+| 责任人 / 复核人 | 刘正阳 / 吕海齐 |
+| 状态 / 日期 | 已完成（已合并 `develop` `6013d6b`；契约差异与映射结论于 2026-11-27 由 T-03 动作 11 登记）/ 2026-11-27 |
+| 分支 / 共同基线提交 | 原分支 `group-b/design/database-t02` @ `e1e9aef`；已合并 `develop`（merge `6013d6b`）；共同基线 `cb0d02b` |
+| 目标与非目标 | 目标：29 表补到 36 表、补齐 6 表字段、`col_source` 修正、生成 MySQL 8.0 基线迁移、同步四份文档。非目标：业务代码、ES 索引重建；PDF/Word 已另行完成，见交接补记 |
 | 允许改动目录/文件 | `docs/05-构件设计/database/`（schema.sql、schema.dbml、MySQL字段字典.md、DDL验证记录.md、README.md、es/index-mapping.md、sql/ 对照稿标注）、`docs/05-构件设计/提交材料/数据库设计说明书/`（新建）、`infra/db/migration/`、`prompts/`、`docs/10-过程记录/` |
 | 上游任务/依赖 / 解除条件 | T-01 契约（`cb0d02b` 已含 54 操作 + 2 ping）、T-00 SRS v2.4；依赖已达标，无解除条件 |
 | 必读 AGENTS/README、SPEC 版本/契约 | 根 `AGENTS.md`、`docs/AGENTS.md`、[分工安排 T-02](../../00-课程要求/04-代码编写/01-过渡阶段分工安排.md)、`contracts/openapi/` v1.0、SPEC-PORT-001/COLL-001/002/ETL-001/002/INN-001/STAT-001 |
@@ -28,7 +28,7 @@
 | AC-5 | 校验三项、材料可空/上传者/字节上限有列 | 列存在性查询 | DDL验证记录.md §二 |
 | AC-6 | MySQL 8.0 迁移 0 错误 | 隔离实例执行退出码 | DDL验证记录.md §一 |
 | AC-7 | 表/字段/外键/ENUM 与文档一致 | 声明口径 vs 实际口径计数 | DDL验证记录.md §一、§四 |
-| AC-8 | 契约字段有表列来源，派生字段有标注 | 字段→表列矩阵 | DDL验证记录.md §五 |
+| AC-8 | 契约字段有表列来源，派生字段有标注 | 字段→表列矩阵 | 契约字段映射矩阵.md |
 
 预估时长与分段：约 4 段（①留痕与差异清单 ②DDL 与迁移实跑 ③文档同步 ④交接与检查）。段末检查点：DDL 定稿后交人工逐行审查，审查通过再进入文档同步收尾。
 人工检查点：`TODO:待确认`——`col_task.status` 存储大小写、`sys_user.status` 取值集合、`out_correction.status` 取值集合三项需复核人确认。
@@ -43,6 +43,9 @@
 | 2026-11-26 / 刘正阳（Agent 协作） | 概念 E-R 图重绘（23 实体/27 关系）并导出 PNG；说明书 tex 更新为 v2.0，附录按 36 表重建；两遍编译 PDF | 39 页、Overfull 0、目录 A.1–A.36 一致 | — |
 | 2026-11-26 / 吕海齐 | DDL 逐行审查（15 张改动表） | 审查完成，取值按 DDL 验证记录 §五口径确认 | — |
 | 2026-11-26 / 刘正阳（Agent 协作） | ES 模板补三个投影字段；登记复核与取值确认 | 两份模板解析通过，三字段齐全 | ES 索引重建待目标环境 |
+| 2026-11-26 / 用户确认 | PR #21 合并至 `develop` | merge `6013d6b`；PR head 的 `docs` 检查通过 | 评审中的 P1/P2 遗留转 T-03 动作 11 |
+| 2026-11-27 / TODO:待确认 | 按评审补回 `previous_application_id` 自指 CHECK；新增契约字段映射矩阵；修正“闭环”表述与版本记录 | 见 `schema.sql`、`schema.dbml`、`V1__baseline.sql`、`DDL验证记录.md`、`契约字段映射矩阵.md` | 当前环境无 MySQL 8.0 实例，CHECK 复跑与 T19 待执行 |
+| 2026-11-27 / TODO:待确认 | T-03 动作 11 登记 D7、D12、D24～D27 与 M1～M5 结论；说明书 md/tex 升至 v2.1 并两遍编译 | DDL验证记录升级 v2.1、映射矩阵 §7 改写、说明书 39 页重编 | 无可用 MySQL 实例，复跑与 T19 仍为未执行 |
 
 不得填写未执行的“通过”；保留失败原因与修复记录，不包含个人机器绝对路径。
 
@@ -50,6 +53,6 @@
 
 | 项 | 内容 |
 | --- | --- |
-| 交付物 | `schema.sql`、`schema.dbml`、`MySQL字段字典.md`、`DDL验证记录.md`、`database/README.md`、`es/index-mapping.md`、`数据库设计说明书.md`（database 与提交材料两处）、`infra/db/migration/V1__baseline.sql` |
-| 未处理 TODO | 复核人指派；三项枚举取值确认；PDF/Word 编译；B 组对照稿是否移入归档目录 |
-| 下一步 | 人工逐行审查 DDL → 装好 xelatex 后编译 PDF → 提交 PR 到本组阶段分支 |
+| 交付物 | `schema.sql`、`schema.dbml`、`MySQL字段字典.md`、`DDL验证记录.md`、`契约字段映射矩阵.md`、`database/README.md`、`es/index-mapping.md`、`数据库设计说明书.md`（database 与提交材料两处）、`infra/db/migration/V1__baseline.sql` |
+| 未处理 TODO | 提交包 `01-数据库设计说明书-格物志.docx` 待按同版 PDF 替换；版本署名口径待统一；MySQL 8.0.45 复跑与 T19 待执行；存量 `result_code`/`PARTIAL_SUCCESS` 迁移待确认。D7、D12、D24～D27 与 M1～M5 已于 T-03 动作 11 登记结论 |
+| 下一步 | 有 8.0.45 实例后复跑 DDL 并补 T19 实测；按 v2.1 PDF 替换提交包 docx；统一版本署名后复核本卡 |

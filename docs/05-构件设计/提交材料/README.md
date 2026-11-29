@@ -8,8 +8,8 @@
 
 | 序号 | 包内文件名 | 仓库源文件 | 状态 |
 | --- | --- | --- | --- |
-| 01 | `01-数据库设计说明书-格物志.pdf` | `docs/05-构件设计/database/数据库设计说明书.md`（同目录 tex/pdf/docx） | md/tex/pdf/docx 已就绪；PDF 为提交包正式版 |
-| 02 | `02-数据库设计模型文件-格物志/` | `database/schema.dbml`（29 表）、`database/schema.sql`（DDL）、`database/概念ER图.logicflow.json` | 已就绪；目录内只放这三项 |
+| 01 | `01-数据库设计说明书-格物志.pdf` | `docs/05-构件设计/database/数据库设计说明书.md`（同目录 tex/pdf/docx） | md/tex/pdf/docx 已按 v2.1 同步；提交包 PDF 与 docx 均为 36 表版本 |
+| 02 | `02-数据库设计模型文件-格物志/` | `database/schema.dbml`（36 表）、`database/schema.sql`（DDL）、`database/概念ER图.logicflow.json` | 已就绪；目录内只放这三项 |
 | 03 | `03-E-R图-格物志.png` | `database/概念ER图.png`（源：`概念ER图.logicflow.json`、`概念ER图.html`） | 已就绪 |
 | 04 | `04-UI设计说明书-格物志.pdf` | `docs/05-构件设计/ui/UI设计说明书.md`（同目录 tex/pdf/docx） | md/tex/pdf/docx 已就绪；PDF 为提交包正式版 |
 | 05 | `05-UI原型文件-格物志/` | `apps/web`（Vue 原型工程）、`ui/prototype.html`、`ui/UI原型浏览.html`、`ui/figures/prototypes/` | 已就绪 |
@@ -27,7 +27,7 @@
 | 数据库字段字典 | `database/MySQL字段字典.md`、`database/字段字典.md` | 字段、类型、约束与索引核对 |
 | ES 索引映射 | `database/es/index-mapping.md`、`database/es/mappings/` | 字段映射、分词、分面聚合 |
 | 缓存设计 | `数据库设计说明书.md` §5 | 分类树、排行榜等热点缓存 |
-| DDL 验证 | `数据库设计说明书.md` §6、`database/DDL验证记录.md` | 建表与反例结果（A 29 表；B 24 表对照） |
+| DDL 验证 | `数据库设计说明书.md` §6、`database/DDL验证记录.md` | 建表与反例结果（T-02 基线 36 表；A 29 表、B 24 表为历史对照） |
 | OpenAPI 校验 | 见 `contracts/openapi/README.md` 的“合并与校验” | 单文件导入校验 |
 | 视觉规范 | `ui/视觉规范.md` v2.2 | 配色、字体、组件风格 |
 | 页面文档 | `ui/pages/01…10-*.md` | 六类页面布局、导航与交互 |
@@ -54,3 +54,5 @@
 | 日期 | 修改人 | 说明 |
 | --- | --- | --- |
 | 2026-11-24 | 吴昌骏 | 统一 PDF 提交口径；02 只放建模源与 DDL；总结 PPT 作为补充展示材料放入提交包 |
+| 2026-11-27 | TODO:待确认 | 按 T-02 评审同步 36 表口径：01 提交包 PDF/docx 待替换、02 表数改为 36、DDL 验证口径改为 T-02 基线 |
+| 2026-11-27 | TODO:待确认 | 01 提交包 PDF 与 docx 按 v2.1 同步，PDF 为 39 页 36 表版 |
