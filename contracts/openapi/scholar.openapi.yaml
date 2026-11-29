@@ -582,6 +582,12 @@ paths:
               evidenceIds:
               - evidence-example-1
               previousApplicationId: null
+              applicantName: 示例申请人
+              institution: 示例机构
+              contactEmail: applicant@example.org
+              statement: 提交本人署名成果作为身份佐证
+              selectedOutputIds: &id001
+              - output-1
       x-request-example:
         method: POST
         path: /api/v1/claims
@@ -593,6 +599,11 @@ paths:
           evidenceIds:
           - evidence-example-1
           previousApplicationId: null
+          applicantName: 示例申请人
+          institution: 示例机构
+          contactEmail: applicant@example.org
+          statement: 提交本人署名成果作为身份佐证
+          selectedOutputIds: *id001
   /api/v1/claims/mine:
     get:
       operationId: listMyClaims
@@ -861,7 +872,8 @@ paths:
     post:
       operationId: uploadClaimEvidence
       summary: 上传认领证明材料
-      description: 服务中转私有上传，仅返回材料引用，不产生申请/授权或公开OBS地址。校验实际PDF/JPG/PNG和字节：单件<=5000000，绑定申请时关联总量<=20000000，超限41301、实际格式不支持41501。网关另留multipart封装开销。未绑定仅上传者可读，24小时清理；绑定规则见ClaimRequest。相同 Idempotency-Key 与相同文件重放返回原引用，异内容按 40902 拒绝。
+      description: 服务中转私有上传，仅返回材料引用，不产生申请/授权或公开OBS地址。校验实际PDF/JPG/PNG和字节：单件<=5000000，绑定申请时关联总量<=20000000，超限41301、实际格式不支持41501。网关另留multipart封装开销。未绑定仅上传者可读，24小时清理；绑定规则见ClaimRequest。相同
+        Idempotency-Key 与相同文件重放返回原引用，异内容按 40902 拒绝。
       security:
       - bearerAuth: []
       responses:
@@ -2034,11 +2046,40 @@ components:
           anyOf:
           - $ref: ./common.openapi.yaml#/components/schemas/Id
           - type: 'null'
+        applicantName: &id002
+          type: string
+          minLength: 1
+          maxLength: 255
+        institution: &id003
+          type:
+          - string
+          - 'null'
+          minLength: 1
+          maxLength: 255
+        contactEmail: &id004
+          type: string
+          format: email
+          maxLength: 320
+        statement: &id005
+          type: string
+          maxLength: 1024
+        selectedOutputIds: &id006
+          type: array
+          uniqueItems: true
+          items:
+            $ref: ./common.openapi.yaml#/components/schemas/Id
       required:
       - scholarId
       - evidenceIds
       - previousApplicationId
-      description: previousApplicationId 关联历史申请。evidenceIds 为空时按 SPEC 进入待补条件，提交材料须符合格式和归属校验。
+      - applicantName
+      - institution
+      - contactEmail
+      - statement
+      - selectedOutputIds
+      description: 申请账号取认证主体。姓名、机构、联系邮箱、说明与勾选成果保存为提交时快照；机构可为 null，成果可为空。勾选成果仅作身份佐证，服务校验属于目标学者候选成果，提交不修改署名或授予资格。空材料进入 pending_conditions。previousApplicationId
+        关联本人历史申请。
+      additionalProperties: false
     Claim:
       type: object
       properties:
@@ -2121,7 +2162,8 @@ components:
       - checkConsistent
       - reason
       - version
-      description: 仅待审核且非自审；条件version冲突40901、已审结40903、账号已有其他有效资格40905；审核决定与资格绑定同事务，跨申请并发仍守账号资格唯一性。
+      description: 仅待审核且非自审；条件version冲突40901、已审结40903、账号已有其他有效资格40905；审核决定与资格绑定同事务，跨申请并发仍守账号资格唯一性。 decision 请求与响应使用 approve/reject，持久化
+        clm_claim_review.decision 使用 approved/rejected，服务双向转换。
       additionalProperties: false
       allOf:
       - if:
@@ -2377,6 +2419,11 @@ components:
         - applicantId
         - evidence
         - previousApplicationId
+        - applicantName
+        - institution
+        - contactEmail
+        - statement
+        - selectedOutputIds
         properties:
           applicantId:
             $ref: ./common.openapi.yaml#/components/schemas/Id
@@ -2388,6 +2435,11 @@ components:
             anyOf:
             - $ref: ./common.openapi.yaml#/components/schemas/Id
             - type: 'null'
+          applicantName: *id002
+          institution: *id003
+          contactEmail: *id004
+          statement: *id005
+          selectedOutputIds: *id006
     PortalScholar:
       type: object
       properties:
@@ -2460,6 +2512,7 @@ components:
       - portalInformation
       - claimEvidence
       additionalProperties: false
+      description: 门户信息默认 public，认领证据固定 authorized_only，仅申请人和具有 claim:review 权限且获对象授权的审核人员可访问。类别状态持久化于 sch_scholar.portal_visibility；变更与版本推进、审计同事务。
     ChangeReceipt:
       type: object
       properties:

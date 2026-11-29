@@ -1,6 +1,6 @@
 # 测试矩阵 · 采集 / ETL / 统计 / 事件
 
-> **上游依据**：`specs/collector/SPEC-COLL-002`（AC-1～AC-10）、`specs/etl/SPEC-ETL-003`（AC-1～AC-10）、`specs/stats/SPEC-STAT-001`（AC-1～AC-6、AC-IF-01）、`contracts/events/scholaris.asyncapi.yaml` 的 16 条通道。
+> **上游依据**：`specs/collector/SPEC-COLL-002`（AC-1～AC-10）、`specs/etl/SPEC-ETL-003`（AC-1～AC-11）、`specs/stats/SPEC-STAT-001`（AC-1～AC-10、AC-IF-01）、`contracts/events/scholaris.asyncapi.yaml` 的 16 条通道。
 > **用途**：把上述验收项转成可执行用例；每条给输入、预期、边界、失败场景、证据路径。**阈值一律引用 SPEC，本文不复制数值。**
 
 ## 版本变更历史
@@ -8,12 +8,14 @@
 | 版本 | 提交日期 | 主要编制人/审核人 | 版本说明 |
 | --- | --- | --- | --- |
 | v0.1 | 2026-11-28 | 吴文轩 / TODO | 首版：覆盖 COLL-002、ETL-003、STAT-001 全部 AC 与 6 类事件通道；给出用例编号与证据路径 |
+| v0.2 | 2026-11-29 | 邹恒洲 / TODO | 对齐 T-03 的 ETL AC-11，补吞吐验收步骤与证据要求 |
 
 ## 修订记录
 
 | 日期 | 修改人 | 说明 |
 | --- | --- | --- |
 | 2026-11-28 | 吴文轩 | 建立测试矩阵，按 AC 逐条转用例；阈值与状态定义只引用 SPEC |
+| 2026-11-29 | 邹恒洲 | 补齐吞吐用例；区分用例设计与实现后的实测证据 |
 
 ## 1. 采集任务（SPEC-COLL-002）
 
@@ -44,6 +46,7 @@
 | TC-ETL-08 配置化 | AC-8 | 改指纹清单 / 次数 / 间隔 | 改配置即生效 | 配置非法值 | `tests/etl/test_config.py` |
 | TC-ETL-09 计数自洽 | AC-9 | 一批混合输入 | 输入/成功/拒绝/待治理/变更计数自洽可追 | 全拒绝批次 | `tests/etl/test_counters.py` |
 | TC-ETL-10 覆盖率 | AC-10 | 全量单测 | 行覆盖率 ≥ SPEC 阈值 | — | `coverage.xml` |
+| TC-ETL-11 吞吐 | AC-11 | 按 SPEC-ETL-003 §2.5 P6 的硬件与批次规模构造可复现混合样本，按 P7 配置执行完整批次 | 从批次受理至规定链路完成计时，满足 AC-11；成功、拒绝、治理与变更计数同时满足 AC-9 | 索引失败与补偿另记耗时及结果，失败批次不得记为性能通过；保存硬件、配置、样本摘要与计时起止 | 规划：`tests/performance/test_etl_throughput.py` 与压测报告 |
 
 ## 3. 统计（SPEC-STAT-001）
 
@@ -56,6 +59,11 @@
 | TC-STAT-05 三类状态 | AC-5 | 未生成 / 刷新失败 / 零数据 | 三者可区分，不混为 0 | 刷新失败后重试成功 | `tests/stats/test_status.py` |
 | TC-STAT-06 可复现 | AC-6 | 同范围同口径重复执行 | 结果完全一致 | 并发重算 | `tests/stats/test_reproducible.py` |
 | TC-STAT-07 契约边界 | AC-IF-01 | 快照水位衔接、删除合并乱序、榜单并列跨页、图 500/5000 边界 | 边界行为符合契约；超限 422 不截断 | 图节点/边恰好 500/5000 | `tests/api/test_stats_contract.py` |
+
+| TC-STAT-08 图计算 | AC-7 | 手算连通图、断开图与单节点图 | 路径与中心度绑定同一完整筛选快照，节点/边计数一致 | 无路径与单节点 | `tests/unit/innovation/test_network.py` |
+| TC-STAT-09 预测 | AC-8 | 按时间划分训练/验证数据 | 三期均值与上一期基线比较，未优于基线返回 unavailable | 样本不足、MAE 等于基线 | `tests/unit/innovation/test_forecast.py` |
+| TC-STAT-10 相关成果 | AC-9 | 标题关键词已知的真值样本 | TF-IDF 余弦 Top 10，排除自身、稳定同分 | 冷启动 no_related | `tests/unit/innovation/test_related_outputs.py` |
+| TC-STAT-11 时间线 | AC-10 | 四类成果与四种日期精度 | 按实际精度定位，未知单列、同年稳定排序 | 同年不同精度 | `tests/unit/innovation/test_timeline.py` |
 
 ## 4. 事件（contracts/events/scholaris.asyncapi.yaml）
 
@@ -72,6 +80,6 @@
 
 | 项 | 约定 |
 | --- | --- |
-| 证据路径 | 单测文件 + `coverage.xml` + 集成测试报告；本轮仅登记路径，实现后回填实际结果 |
+| 证据路径 | 表内测试文件、`coverage.xml` 与集成测试报告为实现交付要求；当前文档记录用例设计，执行结果由实现任务回填 |
 | 通过判定 | 用例全通过；覆盖率与阈值以对应 SPEC 的验收标准为准 |
-| 未覆盖项 | 性能类阈值（P6 等）需压测，登记为 `GAP-PERF-001`，不在文档阶段伪造结果 |
+| 执行状态 | TC-ETL-11 已覆盖 P6 的验收设计；`GAP-PERF-001` 表示性能实测证据尚缺，关闭条件为实现后提交满足 AC-11 的压测报告 |

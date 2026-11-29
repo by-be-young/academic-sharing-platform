@@ -1471,12 +1471,17 @@ components:
         version:
           type: integer
           minimum: 1
+        evidence:
+          anyOf:
+          - $ref: '#/components/schemas/GovernanceEvidence'
+          - type: 'null'
       required:
       - id
       - kind
       - status
       - objectId
       - version
+      - evidence
       additionalProperties: false
     SourceRegistration:
       type: object
@@ -1526,7 +1531,7 @@ components:
       - status
       - permissionStatus
       additionalProperties: false
-      description: configVersion 对应数据源登记版本，rateLimit 以每秒请求数表示。
+      description: 三项登记允许 null 并原样落库，表示缺项；permissionStatus=pending/rejected 时可保存缺项。approved 要求 robotsAllowed=true、非空许可及有效限速；启动采集再按当前注册版本校验全部准入条件。
     SourceValidation:
       type: object
       properties:
@@ -1659,3 +1664,23 @@ components:
       - auditId
       - affectedIds
       additionalProperties: false
+    GovernanceEvidence:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum:
+          - source_record
+          - correction
+          - snapshot
+        referenceId:
+          $ref: ./common.openapi.yaml#/components/schemas/Id
+        summary:
+          type: string
+          maxLength: 1024
+      required:
+      - kind
+      - referenceId
+      - summary
+      additionalProperties: false
+      description: 服务按 evidence_ref 解析并授权后生成的依据摘要；referenceId 是不透明引用，summary 仅含脱敏业务依据，不返回原始文件地址、凭据或认领材料正文。

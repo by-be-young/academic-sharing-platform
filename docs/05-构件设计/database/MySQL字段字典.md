@@ -1,6 +1,6 @@
 ﻿# MySQL 字段字典
 
-数据库设计 v2.0。36 张表，字段、索引和外键取自 MySQL 8.0.45 的实际建表结果；纯派生字段在「派生字段（不落库）」一节集中登记。CHECK 表达式及生成列定义见 [schema.sql](schema.sql)。
+数据库设计 v2.1。36 张表，字段、索引和外键与 MySQL 8.0.45 建表结果核对；纯派生字段在「派生字段（不落库）」一节集中登记。CHECK 表达式及生成列定义见 [schema.sql](schema.sql)。
 
 ## clm_claim_material
 
@@ -27,6 +27,8 @@
 | 字段 | 类型 | 可空 | 默认与属性 | 说明 |
 | --- | --- | --- | --- | --- |
 | id | bigint unsigned | 否 | — | 申请标识 |
+| selected_output_ids | json | 是 | — | 身份佐证成果数组，由服务校验目标归属 |
+| applicant_snapshot | json | 是 | — | 认领申请资料提交快照，服务必填；申诉沿用原申请 |
 | account_id | bigint unsigned | 否 | — | 申请账号 |
 | scholar_id | bigint unsigned | 否 | — | 目标学者 |
 | request_kind | enum('claim','appeal') | 否 | claim | 受理类型：认领申请或申诉 |
@@ -93,9 +95,9 @@
 | --- | --- | --- | --- | --- |
 | id | bigint unsigned | 否 | — | 数据源标识 |
 | name | varchar(255) | 否 | — | 公开数据源名称 |
-| robots_allowed | tinyint(1) | 否 | — | 是否允许采集 |
-| license | varchar(255) | 否 | — | 许可标识或登记名称 |
-| rate_limit | decimal(8,4) | 否 | — | 每秒请求上限 |
+| robots_allowed | tinyint(1) | 是 | — | 是否允许采集 |
+| license | varchar(255) | 是 | — | 许可标识或登记名称 |
+| rate_limit | decimal(8,4) | 是 | — | 每秒请求上限 |
 | config_version | varchar(64) | 否 | — | 注册表版本，准入校验与变更留痕使用 |
 | status | enum('active','inactive','degraded') | 否 | active | 数据源可用状态 |
 | permission_status | enum('pending','approved','rejected') | 否 | pending | 逐源准入结论 |
@@ -489,6 +491,7 @@
 | 字段 | 类型 | 可空 | 默认与属性 | 说明 |
 | --- | --- | --- | --- | --- |
 | id | bigint unsigned | 否 | — | 学者标识 |
+| portal_visibility | json | 是 | — | 对象类别可见性；默认 public 与 authorized_only |
 | display_name | varchar(255) | 否 | — | 展示姓名 |
 | name_norm | varchar(255) | 否 | — | 归一姓名，用于候选匹配 |
 | orcid | char(19) | 是 | — | 可用 ORCID，缺失为空 |
@@ -641,3 +644,15 @@
 | snapshot.result 聚合字段 | Overview / Rankings / Network / Trends | 由 sta_metric_daily 与成果、学者、机构事实表聚合或计算 |
 | NetworkPath / NetworkCentrality / FieldForecast | 统计 | 图路径、中心度与时序预测结果，服务层计算，不落 MySQL |
 | OutputSupplement | 成果补充 | 生成结果由服务层实时提供，不持久化正文；`generated=true` 标识生成产出 |
+
+## 版本变更历史
+
+| 版本 | 提交日期 | 主要编制人/审核人 | 版本说明 |
+| --- | --- | --- | --- |
+| v2.1 | 2026-11-29 | 邹恒洲 / TODO | 补申请快照与可见性列，数据源缺项可空及获批约束；表数保持 36 |
+
+## 2026-11-29 修订记录
+
+| 日期 | 修改人/审核人 | 说明 |
+| --- | --- | --- |
+| 2026-11-29 | 邹恒洲 / TODO | 补申请快照与可见性列，数据源缺项可空及获批约束；表数保持 36 |

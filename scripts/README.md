@@ -38,7 +38,7 @@ GitHub 工作流 docs.yml 调用同样命令；当前课程 CodeArts 流水线�
 如需明确解释器路径，可在运行时设置 `API_CONTRACT_PYTHON`。
 
 - `python scripts/check-api-drafts.py` 检查操作数、引用、Schema、示例、聚合一致性及事件角色和幂等键。
-- `python scripts/check-api-decisions.py` 检查标识、材料、错误码、分页与快照、多值筛选、认证和审核等约束的边界。
+- `python scripts/check-api-decisions.py` 检查标识、材料、错误码、分页与快照、多值筛选、认证和审核等约束的边界；包括申请快照必填、材料限定授权、治理依据结构和专属日期精度。
 
 检查读取本地文件。契约结构、业务实现与联调各有对应的验证入口，见[契约索引](../contracts/README.md)。
 

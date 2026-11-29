@@ -221,6 +221,7 @@ Table "sch_scholar" {
   "id" "BIGINT UNSIGNED" [pk, note: '学者标识']
   "display_name" VARCHAR(255) [not null, note: '展示姓名']
   "name_norm" VARCHAR(255) [not null, note: '归一姓名，用于候选匹配']
+  "portal_visibility" JSON [note: '门户类别可见性；默认public与authorized_only']
   "orcid" CHAR(19) [note: '可用 ORCID，缺失为空']
   "created_at" DATETIME(6) [not null, default: `CURRENT_TIMESTAMP(6)`, note: '创建时间 UTC']
   "updated_at" DATETIME(6) [not null, default: `CURRENT_TIMESTAMP(6)`, note: '最后更新时间 UTC']
@@ -292,9 +293,9 @@ Table "sch_scholar_field" {
 Table "col_source" {
   "id" "BIGINT UNSIGNED" [pk, note: '数据源标识']
   "name" VARCHAR(255) [not null, note: '公开数据源名称']
-  "robots_allowed" BOOLEAN [not null, note: '是否允许采集']
-  "license" VARCHAR(255) [not null, note: '许可标识或登记名称']
-  "rate_limit" DECIMAL(8,4) [not null, note: '每秒请求上限']
+  "robots_allowed" BOOLEAN [ note: '是否允许采集']
+  "license" VARCHAR(255) [ note: '许可标识或登记名称']
+  "rate_limit" DECIMAL(8,4) [ note: '每秒请求上限']
   "config_version" VARCHAR(64) [not null, note: '注册表版本，准入校验与变更留痕使用']
   "status" col_source_status_enum [not null, default: 'active', note: '数据源可用状态']
   "permission_status" col_source_permission_status_enum [not null, default: 'pending', note: '逐源准入结论']
@@ -303,6 +304,7 @@ Table "col_source" {
 
   Checks {
     `rate_limit > 0 AND rate_limit <= 1`
+    `permission_status <> 'approved' OR (robots_allowed IS NOT NULL AND robots_allowed = TRUE AND license IS NOT NULL AND CHAR_LENGTH(TRIM(license)) > 0 AND rate_limit IS NOT NULL)`
   }
   Note: '采集数据源准入登记'
 }
@@ -557,6 +559,8 @@ Table "clm_claim_request" {
   "request_kind" clm_claim_request_request_kind_enum [not null, default: 'claim', note: '受理类型：认领申请或申诉']
   "parent_claim_id" "BIGINT UNSIGNED" [note: '申诉指向的原认领申请']
   "previous_application_id" "BIGINT UNSIGNED" [note: '驳回后重提关联的旧申请']
+  "applicant_snapshot" JSON [note: '申请人姓名机构邮箱和说明的提交快照；认领服务必填，申诉沿用原申请']
+  "selected_output_ids" JSON [note: '身份佐证成果数组，由服务校验目标归属']
   "status" clm_claim_request_status_enum [not null, note: '持久化申请状态']
   "queue_state" clm_claim_request_queue_state_enum [not null, default: 'normal', note: '审核队列状态，held 表示后到的竞争申请挂起']
   "reason" VARCHAR(1024) [note: '申诉理由或申请补充说明']

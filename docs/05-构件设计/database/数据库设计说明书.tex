@@ -1,4 +1,4 @@
-﻿% !TEX program = xelatex
+% !TEX program = xelatex
 % ============================================================
 %  课程报告通用模板 —— 软件系统分析与设计
 %  格物志 SCHOLARIS 点击输入文字
@@ -88,8 +88,8 @@
 小组编号： & 第 17 组 \\
 小组名称： & 点击输入文字 \\
 指导教师： & 谭火彬 \\
-提交日期： & 2026 年 11 月 27 日 \\
-版　　本： & v2.1 \\
+修订日期： & 2026 年 11 月 29 日 \\
+版　　本： & v2.2 \\
 \end{tabular}
 \end{flushright}
 
@@ -152,6 +152,7 @@ v2.0 & 2026-11-26 & 林绍宁、刘正阳 / TODO & 按接口契约与过渡阶�
 \hline
 v2.1 & 2026-11-27 & 林绍宁、刘正阳 / TODO & 补记契约差异处理结论与契约字段映射矩阵的交付位置  \\
 \hline
+v2.2 & 2026-11-29 & 邹恒洲 / TODO & 补申请快照、门户可见性及数据源准入约束 \\ \hline
 \end{tabularx}
 \end{table}
 
@@ -162,7 +163,7 @@ v2.1 & 2026-11-27 & 林绍宁、刘正阳 / TODO & 补记契约差异处理结�
 
 % ============================================================
 
-编制人：林绍宁、刘正阳。版本：v2.1。编制日期：2026-\allowbreak{}11-\allowbreak{}27。本版按接口契约与过渡阶段分工把表数补齐到 36 张。
+数据库设计 v2.2，修订日期为 2026 年 11 月 29 日。模型保持 36 张表，申请快照、门户可见性与数据源准入字段支撑跨端一致的业务处理。
 
 \section{设计范围与依据}
 
@@ -245,7 +246,7 @@ Outbox 与事实同一事务提交，发布确认后写发布时间。消费方�
 分面 & 类型、领域、机构用 terms；年份为整型，按年用 histogram，interval 为 1；先应用查询和筛选，再聚合相同结果集 \\ \hline
 \end{longtable}
 
-人名和机构名使用治理维护的词典和同义词。模板文件包含成果索引字段定义，部署时配置对应版本 IK 插件及词典。认领状态用于展示与跳转，不参加默认排序或过滤。重建校验总量、类型、领域、来源分组与未分类数量，再补齐增量并原子切换别名，旧索引保留七天以便回滚。未知日期仍为未知，筛选和排序不能把年份精度补成具体月日。
+人名和机构名使用治理维护的词典和同义词。部署配置对应版本 IK 插件及词典，认领状态承担展示与跳转。索引重建核对总量及各维度计数，补齐增量后原子切换别名，旧索引保留七天。日期筛选与排序保留来源实际精度，未知日期独立处理。
 
 \section{Redis 缓存设计}
 
@@ -276,7 +277,7 @@ MySQL 8.0.45 在独立测试实例成功创建 36 张表，迁移脚本 V1\_\all
 \titleformat{\section}{\centering\bfseries\Large\heiti}{\thesection}{0.5em}{}
 \section{MySQL 字段字典}
 
-数据库设计 v2.1。36 张表，字段、索引和外键取自 MySQL 8.0.45 的实际建表结果。CHECK 表达式及生成列定义见 schema.sql。
+数据库设计 v2.2。36 张表，字段、索引和外键取自 MySQL 8.0.45 的实际建表结果。CHECK 表达式及生成列定义见 schema.sql。
 
 \subsection{clm\_\allowbreak{}claim\_\allowbreak{}material}
 
@@ -316,6 +317,8 @@ delete\_\allowbreak{}after & datetime(\allowbreak{}6) & 是 & — & 清理到期
 \textbf{字段} & \textbf{类型} & \textbf{可空} & \textbf{默认与属性} & \textbf{说明} \\ \hline
 \endhead
 id & bigint unsigned & 否 & — & 申请标识 \\ \hline
+applicant\_\allowbreak{}snapshot & json & 是 & — & 认领申请资料提交快照，服务必填；申诉沿用原申请 \\ \hline
+selected\_\allowbreak{}output\_\allowbreak{}ids & json & 是 & — & 身份佐证成果数组，由服务校验目标归属 \\ \hline
 account\_\allowbreak{}id & bigint unsigned & 否 & — & 申请账号 \\ \hline
 scholar\_\allowbreak{}id & bigint unsigned & 否 & — & 目标学者 \\ \hline
 request\_\allowbreak{}kind & enum(\allowbreak{}'claim',\allowbreak{}'appeal') & 否 & claim & 受理类型：认领申请或申诉 \\ \hline
@@ -403,9 +406,9 @@ active\_\allowbreak{}marker & tinyint & 是 & STORED GENERATED & 当前有效授
 \endhead
 id & bigint unsigned & 否 & — & 数据源标识 \\ \hline
 name & varchar(\allowbreak{}255) & 否 & — & 公开数据源名称 \\ \hline
-robots\_\allowbreak{}allowed & tinyint(\allowbreak{}1) & 否 & — & 是否允许采集 \\ \hline
-license & varchar(\allowbreak{}255) & 否 & — & 许可标识或登记名称 \\ \hline
-rate\_\allowbreak{}limit & decimal(\allowbreak{}8,\allowbreak{}4) & 否 & — & 每秒请求上限 \\ \hline
+robots\_\allowbreak{}allowed & tinyint(\allowbreak{}1) & 是 & — & 是否允许采集 \\ \hline
+license & varchar(\allowbreak{}255) & 是 & — & 许可标识或登记名称 \\ \hline
+rate\_\allowbreak{}limit & decimal(\allowbreak{}8,\allowbreak{}4) & 是 & — & 每秒请求上限 \\ \hline
 config\_\allowbreak{}version & varchar(\allowbreak{}64) & 否 & — & 注册表版本，准入校验与变更留痕使用 \\ \hline
 status & enum(\allowbreak{}'active',\allowbreak{}'inactive',\allowbreak{}'degraded') & 否 & active & 数据源可用状态 \\ \hline
 permission\_\allowbreak{}status & enum(\allowbreak{}'pending',\allowbreak{}'approved',\allowbreak{}'rejected') & 否 & pending & 逐源准入结论 \\ \hline
@@ -960,6 +963,7 @@ country\_\allowbreak{}code & char(\allowbreak{}2) & 是 & — & 国家或地区�
 \textbf{字段} & \textbf{类型} & \textbf{可空} & \textbf{默认与属性} & \textbf{说明} \\ \hline
 \endhead
 id & bigint unsigned & 否 & — & 学者标识 \\ \hline
+portal\_\allowbreak{}visibility & json & 是 & — & 对象类别可见性；默认 public 与 authorized\_only \\ \hline
 display\_\allowbreak{}name & varchar(\allowbreak{}255) & 否 & — & 展示姓名 \\ \hline
 name\_\allowbreak{}norm & varchar(\allowbreak{}255) & 否 & — & 归一姓名，用于候选匹配 \\ \hline
 orcid & char(\allowbreak{}19) & 是 & — & 可用 ORCID，缺失为空 \\ \hline
@@ -1143,5 +1147,13 @@ active\_\allowbreak{}marker & tinyint & 是 & STORED GENERATED & 当前有效授
 外键：role\_\allowbreak{}id $\rightarrow$ sys\_\allowbreak{}role（id）。
 
 外键：granted\_\allowbreak{}by $\rightarrow$ sys\_\allowbreak{}user（id）。
+
+\section{申请、门户与统计状态持久化}
+
+认领申请在 applicant\_\allowbreak{}snapshot 保存姓名、机构、邮箱与说明，selected\_\allowbreak{}output\_\allowbreak{}ids 保存身份佐证成果数组；账号身份取认证主体。详情按本人及审核对象权限返回快照，提交成果佐证与资格授予分别处理。门户类别可见性保存于 sch\_scholar.portal\_\allowbreak{}visibility，空值采用 public 与 authorized\_only；版本比较、资料或可见性更新与审计在同一事务完成，并保证 updated\_at 严格递增。
+
+数据源登记的 robots\_allowed、license、rate\_limit 以 null 表示缺项，pending/rejected 可保存缺项；获批状态要求许可、限速完整且允许采集，由 CHECK 与启动准入校验共同约束。
+
+统计服务保存不可变结果文件与发布清单，结果包含口径、范围、水位、生成时间和校验和。指标表使用 snapshot\_date 与 taxonomy\_version 等实际字段；口径版本与分类版本各自独立。文件完成校验和落盘后原子发布，分页固定快照；持久化卷和发布清单纳入备份恢复，失败保留旧快照。
 
 \end{document}

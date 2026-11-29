@@ -53,6 +53,7 @@ CREATE TABLE sch_scholar (
   id BIGINT UNSIGNED PRIMARY KEY COMMENT '学者标识',
   display_name VARCHAR(255) NOT NULL COMMENT '展示姓名',
   name_norm VARCHAR(255) NOT NULL COMMENT '归一姓名，用于候选匹配',
+  portal_visibility JSON NULL COMMENT '门户对象类别可见性；空值采用public与authorized_only默认规则',
   orcid CHAR(19) CHARACTER SET ascii COLLATE ascii_bin NULL COMMENT '可用 ORCID，缺失为空',
   created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) COMMENT '创建时间 UTC',
   updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6) COMMENT '最后更新时间 UTC',
@@ -106,15 +107,16 @@ CREATE TABLE sch_scholar_field (
 CREATE TABLE col_source (
   id BIGINT UNSIGNED PRIMARY KEY COMMENT '数据源标识',
   name VARCHAR(255) NOT NULL COMMENT '公开数据源名称',
-  robots_allowed BOOLEAN NOT NULL COMMENT '是否允许采集',
-  license VARCHAR(255) NOT NULL COMMENT '许可标识或登记名称',
-  rate_limit DECIMAL(8,4) NOT NULL COMMENT '每秒请求上限',
+  robots_allowed BOOLEAN NULL COMMENT '是否允许采集',
+  license VARCHAR(255) NULL COMMENT '许可标识或登记名称',
+  rate_limit DECIMAL(8,4) NULL COMMENT '每秒请求上限',
   config_version VARCHAR(64) NOT NULL COMMENT '注册表版本，准入校验与变更留痕使用',
   status ENUM('active','inactive','degraded') NOT NULL DEFAULT 'active' COMMENT '数据源可用状态',
   permission_status ENUM('pending','approved','rejected') NOT NULL DEFAULT 'pending' COMMENT '逐源准入结论',
   validation_reasons JSON NULL COMMENT '最近一次准入校验的缺项或拒绝依据列表',
   validated_at DATETIME(6) NULL COMMENT '最近一次准入校验时间 UTC',
-  CHECK (rate_limit > 0 AND rate_limit <= 1)
+  CHECK (rate_limit > 0 AND rate_limit <= 1),
+  CHECK (permission_status <> 'approved' OR (robots_allowed IS NOT NULL AND robots_allowed = TRUE AND license IS NOT NULL AND CHAR_LENGTH(TRIM(license)) > 0 AND rate_limit IS NOT NULL))
 ) ENGINE=InnoDB COMMENT='采集数据源准入登记';
 
 CREATE TABLE out_output (
@@ -316,6 +318,8 @@ CREATE TABLE clm_claim_request (
   request_kind ENUM('claim','appeal') NOT NULL DEFAULT 'claim' COMMENT '受理类型：认领申请或申诉',
   parent_claim_id BIGINT UNSIGNED NULL COMMENT '申诉指向的原认领申请',
   previous_application_id BIGINT UNSIGNED NULL COMMENT '驳回后重提关联的旧申请',
+  applicant_snapshot JSON NULL COMMENT '申请人姓名机构邮箱和说明的提交快照；认领由服务必填，申诉沿用原申请',
+  selected_output_ids JSON NULL COMMENT '本次申请身份佐证成果标识数组，由服务校验目标归属',
   status ENUM('submitted','verifying','pending_conditions','pending_review','approved','rejected','expired') NOT NULL COMMENT '持久化申请状态',
   queue_state ENUM('normal','held') NOT NULL DEFAULT 'normal' COMMENT '审核队列状态，held 表示后到的竞争申请挂起',
   reason VARCHAR(1024) NULL COMMENT '申诉理由或申请补充说明',
