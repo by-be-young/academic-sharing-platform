@@ -19,7 +19,7 @@
 
 - progress_total可空的方向可用。API仍为progress.processed，不改为反馈中的done；progress_done映射processed。
 - total_known=false时total和percent均为null；true时total为非负整数，0表示已知没有任务量，不能当未知。冗余布尔与总量需约束一致。
-- progress_unit对应record/shard/page；phase与updatedAt仍需数据来源。执行轮次attempt和自动重试retryCount不可混用，回执未决部分继续等待共同结论。
+- progress_unit对应record/shard/page；phase与updatedAt仍需数据来源。执行轮次attempt和自动重试retryCount不可混用，回执已确定部分继续等待共同结论。
 
 ### 材料元数据
 

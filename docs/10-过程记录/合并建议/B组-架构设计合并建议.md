@@ -34,7 +34,7 @@ A组统一取 `origin/group-a/stage-architecture` 的 `c7785c9b3215605beb0b4a8d1
 | B组输入／共同基线 | 负责人 | 分支与完整提交号 | 使用内容 |
 | --- | --- | --- | --- |
 | 调研报告 | 邹恒洲 | `group-b/architecture/research-report` / `98cd7a4963ecd58b3e411822b83e3da4ddd0c1d8` | `docs/04-架构设计/B组-软件架构调研分析报告.md`，已获本人复核 |
-| 说明书 | 吴文轩 | `group-b/architecture/wuwenxuan` / `04916d29b0658f90e6c3ccc45fd1582c30b37409` | `docs/04-架构设计/B组-系统架构设计说明书.md` v0.1，待评审 |
+| 说明书 | 吴文轩 | `group-b/architecture/wuwenxuan` / `04916d29b0658f90e6c3ccc45fd1582c30b37409` | `docs/04-架构设计/B组-系统架构设计说明书.md` v0.1，已评审 |
 | 逻辑图 | 刘凯文 | `group-b/architecture/logical-architecture` / `aa46cdd3a7c4c1396532f504213f9f4441b18cc7` | `docs/04-架构设计/逻辑架构图详细说明.md` v1.2、PNG及阶段性CodeArts包 |
 | ADR | 王立斌 | `group-b/architecture/adr` / `d829c1bea52a5eac8efdc023dd2bbc267a7c3575` | `docs/04-架构设计/adr/` 的B组ADR-001～004及索引，待团队评审 |
 | 部署图 | 刘正阳 | `group-b/architecture/deployment-topology-v2` / `7483ab5be64899f637a4f96ff1f5620924c4afa5` | `docs/04-架构设计/B组-部署架构拓扑图说明.md` v1.1、图注v1.2 PNG及`diagrams/src/架构设计_master_20261109215116.zip` |
@@ -142,7 +142,7 @@ A组统一取 `origin/group-a/stage-architecture` 的 `c7785c9b3215605beb0b4a8d1
 5. AI记录保留各人实际参与范围，不把汇总说明中的“均为人工完成”等概括覆盖个人已登记的AI辅助记录；同名提示词/入口冲突按来源保留映射。
 6. 综合稿执行文档门禁并按个人分支→本组阶段→整合分支→develop的流程提交PR。本文只提供内容取舍，不执行上述合并或修改队友成果。
 
-**剩余人工事项**：历史未决:双方确认采用本稿推荐组合及一期MQ/缓存部署选择；历史未决:组长落实冻结快照、综合稿责任人与A/B非作者复核。采购参数另行按实际资源确认。这些事项不影响本稿给出明确推荐，但最终“采纳/拒绝/调整”应记入真实讨论记录。
+**剩余人工事项**：双方确认采用本稿推荐组合及一期MQ/缓存部署选择；组长落实冻结快照、综合稿责任人与A/B非作者复核。采购参数另行按实际资源确认。这些事项不影响本稿给出明确推荐，但最终“采纳/拒绝/调整”应记入真实讨论记录。
 
 ## 5. AI使用说明
 

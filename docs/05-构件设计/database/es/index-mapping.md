@@ -30,7 +30,7 @@
 | `asp_scholars` | `asp_scholars_v<N>` | `mappings/asp_scholars.template.json` | 学者检索 |
 | `asp_institutions` | `asp_institutions_v<N>` | `mappings/asp_institutions.template.json` | 机构检索 |
 
-不在本文范围：检索接口参数与错误码（`contracts/openapi/search.openapi.yaml`，待编写）、排序打分公式（SPEC-SRCH-002）、字段级契约（`contracts/schemas/`）。
+不在本文范围：检索接口参数与错误码（`contracts/openapi/search.openapi.yaml`）、排序打分公式（SPEC-SRCH-002）、字段级契约（`contracts/schemas/`）。
 
 ## 2. 硬规则（来自 SPEC-SRCH-001 §2.2 A）
 

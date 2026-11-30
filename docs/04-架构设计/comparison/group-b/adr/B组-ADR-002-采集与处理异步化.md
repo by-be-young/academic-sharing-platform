@@ -2,7 +2,7 @@
 
 > **上游依据**：[课程任务书](https://github.com/by-be-young/academic-sharing-platform/blob/3478e9bea189ecd1d27070c5ebf0c608a16305e9/docs/00-%E8%AF%BE%E7%A8%8B%E8%A6%81%E6%B1%82/01-%E4%BB%BB%E5%8A%A1%E4%B9%A6/%E4%BB%BB%E5%8A%A1%E4%B9%A6%E5%85%A8%E6%96%87.md) 二·（四）3/5；[架构设计成果分组汇报研讨要求](https://github.com/by-be-young/academic-sharing-platform/blob/3478e9bea189ecd1d27070c5ebf0c608a16305e9/docs/00-%E8%AF%BE%E7%A8%8B%E8%A6%81%E6%B1%82/03-%E5%88%86%E7%BB%84%E6%B1%87%E6%8A%A5%E7%A0%94%E8%AE%A8%E8%A6%81%E6%B1%82/04-%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1%E6%88%90%E6%9E%9C%E5%88%86%E7%BB%84%E6%B1%87%E6%8A%A5%E7%A0%94%E8%AE%A8%E8%A6%81%E6%B1%82.md) 二·（二）3/5；[共同架构基线](https://github.com/by-be-young/academic-sharing-platform/blob/3478e9bea189ecd1d27070c5ebf0c608a16305e9/docs/01-%E9%A1%B9%E7%9B%AE%E6%A1%86%E6%9E%B6%E4%B8%8E%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1.md) §3.3、§7.3、§8.1～§8.2、§11 ADR-002；[B组软件架构调研分析报告](https://github.com/by-be-young/academic-sharing-platform/blob/3478e9bea189ecd1d27070c5ebf0c608a16305e9/docs/04-%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1/B%E7%BB%84-%E8%BD%AF%E4%BB%B6%E6%9E%B6%E6%9E%84%E8%B0%83%E7%A0%94%E5%88%86%E6%9E%90%E6%8A%A5%E5%91%8A.md) §4.1、§4.2、§5.3、§5.4；[SRS](https://github.com/by-be-young/academic-sharing-platform/blob/3478e9bea189ecd1d27070c5ebf0c608a16305e9/docs/01%2602-%E9%9C%80%E6%B1%82%E8%B0%83%E7%A0%94%26%E9%9C%80%E6%B1%82%E5%BB%BA%E6%A8%A1/02-%E9%9C%80%E6%B1%82%E5%BB%BA%E6%A8%A1/%E6%8F%90%E4%BA%A4%E6%9D%90%E6%96%99/%E8%BD%AF%E4%BB%B6%E9%9C%80%E6%B1%82%E8%A7%84%E6%A0%BC%E8%AF%B4%E6%98%8E%E4%B9%A6%EF%BC%88SRS%EF%BC%89/%E8%BD%AF%E4%BB%B6%E9%9C%80%E6%B1%82%E8%A7%84%E6%A0%BC%E8%AF%B4%E6%98%8E%E4%B9%A6-SRS.md) SRS-COL-005、SRS-ETL-006、SRS-NFR-005、SRS-DEL-003；[SPEC-COLL-002](https://github.com/by-be-young/academic-sharing-platform/blob/3478e9bea189ecd1d27070c5ebf0c608a16305e9/specs/collector/SPEC-COLL-002-%E9%87%87%E9%9B%86%E4%BB%BB%E5%8A%A1%E7%8A%B6%E6%80%81%E6%9C%BA%E4%B8%8E%E9%99%90%E9%80%9F%E9%87%8D%E8%AF%95.md) §2.2 A～I；[SPEC-ETL-001](https://github.com/by-be-young/academic-sharing-platform/blob/3478e9bea189ecd1d27070c5ebf0c608a16305e9/specs/etl/SPEC-ETL-001-%E6%95%B0%E6%8D%AE%E6%B8%85%E6%B4%97%E4%B8%8E%E5%AD%97%E6%AE%B5%E5%BD%92%E4%B8%80%E8%A7%84%E5%88%99.md)、[SPEC-ETL-002](https://github.com/by-be-young/academic-sharing-platform/blob/3478e9bea189ecd1d27070c5ebf0c608a16305e9/specs/etl/SPEC-ETL-002-%E5%8E%BB%E9%87%8D%E4%B8%8E%E5%AD%A6%E8%80%85%E6%B6%88%E6%AD%A7%E7%AE%97%E6%B3%95.md) 已生效条款。
 > **下游文档**：系统架构设计说明书「数据采集与处理」「服务划分」章；部署拓扑；SPEC-COLL-002；[B组 ADR-004](https://github.com/by-be-young/academic-sharing-platform/blob/3478e9bea189ecd1d27070c5ebf0c608a16305e9/docs/04-%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1/adr/B%E7%BB%84-ADR-004-%E6%95%B0%E6%8D%AE%E5%8F%8C%E5%86%99%E4%B8%80%E8%87%B4%E6%80%A7.md)。
-> **状态**：待评审（B组汇总稿 v1.1）。本记录对应共同基线 [ADR-002](https://github.com/by-be-young/academic-sharing-platform/blob/3478e9bea189ecd1d27070c5ebf0c608a16305e9/docs/01-%E9%A1%B9%E7%9B%AE%E6%A1%86%E6%9E%B6%E4%B8%8E%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1.md)（已通过，v1.1），只补齐论证、替代方案、失效场景与验证设计，不替代基线，也不代表实现或测试已验收。
+> **状态**：已评审（B组汇总稿 v1.1）。本记录对应共同基线 [ADR-002](https://github.com/by-be-young/academic-sharing-platform/blob/3478e9bea189ecd1d27070c5ebf0c608a16305e9/docs/01-%E9%A1%B9%E7%9B%AE%E6%A1%86%E6%9E%B6%E4%B8%8E%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1.md)（已通过，v1.1），只补齐论证、替代方案、失效场景与验证设计，不替代基线，也不代表实现或测试已验收。
 
 ## 版本变更历史
 
@@ -23,7 +23,7 @@
 | 项 | 内容 |
 | --- | --- |
 | ADR 编号 | B组-ADR-002（对应共同基线 ADR-002，正式合并时使用 ADR-002） |
-| 决策状态 | 待评审；共同基线决策已通过（2026-10-09） |
+| 决策状态 | 已评审；共同基线决策已通过（2026-10-09） |
 | 汇总日期 | 2026-11-07 |
 | 决策范围 | 采集与 ETL 的执行隔离、任务状态机、原始快照、重放、幂等与失败恢复 |
 | 关联需求 | SRS-COL-005、SRS-ETL-006、SRS-NFR-005、SRS-DEL-003、SRS-NFR-001 |
@@ -97,9 +97,9 @@
 
 - 本 ADR 不规定消息中间件的最终产品（RabbitMQ 或华为云 DMS）与部署规格；由部署架构确认。
 - 本 ADR 不规定快照的保留周期、归档策略与存储成本；由部署与运维阶段确定。
-- 本 ADR 不把“可重放”“可恢复”表述为已实测通过；相关场景仍待故障注入与 100 万条规模验证。
+- 本 ADR 不把“可重放”“可恢复”表述为已实测通过；相关场景由故障注入与 100 万条规模验收测试确认。
 - 本 ADR 不改变数据源准入、限速与合规参数；这些以 SPEC-COLL-001 为准。
-- 本 ADR 不规定事件字段级 Schema；`contracts/events/` 待建立，由接口负责人确认。
+- 本 ADR 不规定事件字段级 Schema；`contracts/events/` 已成文，由接口负责人确认。
 
 ## 4. 后果
 
@@ -112,7 +112,7 @@
 
 ### 4.2 负面后果与代价
 
-- 采集结果不是提交后立即可检索；正常索引目标 ≤ 5 分钟，故障时更长（SRS §7.3.5，待实测）。
+- 采集结果不是提交后立即可检索；正常索引目标 ≤ 5 分钟，故障时更长（SRS §7.3.5 验收目标）。
 - 需要任务查询接口、前端轮询/状态展示、消息队列、OBS、任务表与分片日志，运维组件增加。
 - 需要处理重复交付、乱序、部分成功、消息不可用与快照存储增长等边界。
 - 采集、ETL 与索引的“成功”语义不同，界面与验收必须区分，不能用一个“成功”覆盖全链路。

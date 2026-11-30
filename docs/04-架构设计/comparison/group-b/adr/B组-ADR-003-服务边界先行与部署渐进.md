@@ -2,7 +2,7 @@
 
 > **上游依据**：[课程任务书](https://github.com/by-be-young/academic-sharing-platform/blob/3478e9bea189ecd1d27070c5ebf0c608a16305e9/docs/00-%E8%AF%BE%E7%A8%8B%E8%A6%81%E6%B1%82/01-%E4%BB%BB%E5%8A%A1%E4%B9%A6/%E4%BB%BB%E5%8A%A1%E4%B9%A6%E5%85%A8%E6%96%87.md) 二·（四）3/5；[架构设计成果分组汇报研讨要求](https://github.com/by-be-young/academic-sharing-platform/blob/3478e9bea189ecd1d27070c5ebf0c608a16305e9/docs/00-%E8%AF%BE%E7%A8%8B%E8%A6%81%E6%B1%82/03-%E5%88%86%E7%BB%84%E6%B1%87%E6%8A%A5%E7%A0%94%E8%AE%A8%E8%A6%81%E6%B1%82/04-%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1%E6%88%90%E6%9E%9C%E5%88%86%E7%BB%84%E6%B1%87%E6%8A%A5%E7%A0%94%E8%AE%A8%E8%A6%81%E6%B1%82.md) 二·（二）3；[共同架构基线](https://github.com/by-be-young/academic-sharing-platform/blob/3478e9bea189ecd1d27070c5ebf0c608a16305e9/docs/01-%E9%A1%B9%E7%9B%AE%E6%A1%86%E6%9E%B6%E4%B8%8E%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1.md) §3.1、§3.4、§5.3、§11 ADR-003；[B组软件架构调研分析报告](https://github.com/by-be-young/academic-sharing-platform/blob/3478e9bea189ecd1d27070c5ebf0c608a16305e9/docs/04-%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1/B%E7%BB%84-%E8%BD%AF%E4%BB%B6%E6%9E%B6%E6%9E%84%E8%B0%83%E7%A0%94%E5%88%86%E6%9E%90%E6%8A%A5%E5%91%8A.md) §1、§4.4、§4.5、§5.2；[SRS](https://github.com/by-be-young/academic-sharing-platform/blob/3478e9bea189ecd1d27070c5ebf0c608a16305e9/docs/01%2602-%E9%9C%80%E6%B1%82%E8%B0%83%E7%A0%94%26%E9%9C%80%E6%B1%82%E5%BB%BA%E6%A8%A1/02-%E9%9C%80%E6%B1%82%E5%BB%BA%E6%A8%A1/%E6%8F%90%E4%BA%A4%E6%9D%90%E6%96%99/%E8%BD%AF%E4%BB%B6%E9%9C%80%E6%B1%82%E8%A7%84%E6%A0%BC%E8%AF%B4%E6%98%8E%E4%B9%A6%EF%BC%88SRS%EF%BC%89/%E8%BD%AF%E4%BB%B6%E9%9C%80%E6%B1%82%E8%A7%84%E6%A0%BC%E8%AF%B4%E6%98%8E%E4%B9%A6-SRS.md) SRS-DEL-007、SRS-NFR-011、§7.3.7、§7.3.9；根 [AGENTS](https://github.com/by-be-young/academic-sharing-platform/blob/3478e9bea189ecd1d27070c5ebf0c608a16305e9/AGENTS.md) §4；[任务拆解与 Agent 交接](https://github.com/by-be-young/academic-sharing-platform/blob/3478e9bea189ecd1d27070c5ebf0c608a16305e9/docs/09-%E5%8D%8F%E4%BD%9C%E8%A7%84%E8%8C%83/08-%E4%BB%BB%E5%8A%A1%E6%8B%86%E8%A7%A3%E4%B8%8EAgent%E4%BA%A4%E6%8E%A5.md)。
 > **下游文档**：系统架构设计说明书「服务划分」「部署架构」章；逻辑架构图；服务契约与模块目录；部署拓扑。
-> **状态**：待评审（B组汇总稿 v1.1）。本记录对应共同基线 [ADR-003](https://github.com/by-be-young/academic-sharing-platform/blob/3478e9bea189ecd1d27070c5ebf0c608a16305e9/docs/01-%E9%A1%B9%E7%9B%AE%E6%A1%86%E6%9E%B6%E4%B8%8E%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1.md)（已通过，v1.1），只补齐论证、替代方案、失效场景与一致性核对，不替代基线，也不代表实现或测试已验收。
+> **状态**：已评审（B组汇总稿 v1.1）。本记录对应共同基线 [ADR-003](https://github.com/by-be-young/academic-sharing-platform/blob/3478e9bea189ecd1d27070c5ebf0c608a16305e9/docs/01-%E9%A1%B9%E7%9B%AE%E6%A1%86%E6%9E%B6%E4%B8%8E%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1.md)（已通过，v1.1），只补齐论证、替代方案、失效场景与一致性核对，不替代基线，也不代表实现或测试已验收。
 
 ## 版本变更历史
 
@@ -23,7 +23,7 @@
 | 项 | 内容 |
 | --- | --- |
 | ADR 编号 | B组-ADR-003（对应共同基线 ADR-003，正式合并时使用 ADR-003） |
-| 决策状态 | 待评审；共同基线决策已通过（2026-10-09） |
+| 决策状态 | 已评审；共同基线决策已通过（2026-10-09） |
 | 汇总日期 | 2026-11-07 |
 | 决策范围 | 七类服务边界、模块与部署单元的关系、一期部署形态、二期拆分条件 |
 | 关联需求 | SRS-DEL-007；SRS-NFR-011；任务书 二·（四）3；SRS §7.3.7、§7.3.9 |

@@ -1,7 +1,7 @@
 # services/ — Java 业务服务（Maven 多模块）
 
 > 当前已有 `asp-core` 最小启动工程，仅提供 HTTP ping；下表业务模块仍为规划。
-> ArchUnit、数据库与全栈部署入口待落地。先读本目录 AGENTS 与根现状导航。
+> ArchUnit、数据库与全栈部署入口在代码阶段落地。先读本目录 AGENTS 与根现状导航。
 
 ## 当前可运行入口
 

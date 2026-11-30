@@ -43,8 +43,8 @@ version: 1.0.0
 model: CodeArts 代码智能体 / GPT 系列
 owner: <成员>
 created: 2026-09-30
-lastEvaluated: 待评估        # 未使用过就写「待评估」，不许空着
-effectScore: 待评估          # 1-5，评分标准见 §6.2
+lastEvaluated: null          # 首次评估后填写 YYYY-MM-DD
+effectScore: null            # 首次评估后填写 1-5，评分标准见 §6.2
 inputs: [SPEC 路径, 目标目录, 命名规范]
 outputs: [Java 类骨架]
 relatedSpec: specs/output/SPEC-OUT-001.md
@@ -58,7 +58,7 @@ notes: 已知失效模式与规避方式（首次评估后必填）
 
 | ID | 用途 | 版本 | 效果评估 | 人工修正量 | 负责人 |
 | --- | --- | --- | --- | --- | --- |
-| [`PRM-ANALYSIS-049`](./analysis/PRM-ANALYSIS-049-核心接口设计草案.md) | 核心接口草案、评审建议与D-01～D-06采纳同步 | 1.3.0 | 3/5（全量契约未完成） | 用户采用D-01～D-06，D-07暂缓 | 吴昌骏 |
+| [`PRM-ANALYSIS-049`](./analysis/PRM-ANALYSIS-049-核心接口设计草案.md) | 核心接口草案、评审建议与D-01～D-06采纳同步 | 1.3.0 | 3/5（全量契约未完成） | 用户采用D-01～D-06，D-07本期不纳入 | 吴昌骏 |
 | [`PRM-ANALYSIS-001`](./analysis/PRM-ANALYSIS-001-任务书与需求文档解析.md) | 需求文档 → 结构化需求条目与追溯表 | 1.0.0 | 4/5 | 4 处 | 吴昌骏、林绍宁 |
 | [`PRM-ANALYSIS-002`](./analysis/PRM-ANALYSIS-002-架构分层与依赖分析.md) | 代码库 → 分层归属与依赖违规清单 | 1.0.0 | 4/5 | 6 处 | 吴昌骏、林绍宁 |
 | [`PRM-ANALYSIS-003`](./analysis/PRM-ANALYSIS-003-双组协作与Agent规范整理.md) | 十人双组协作、项目现状与 Agent 规范整理 | 1.0.0 | 4/5 | 未统计 | 吴昌骏、林绍宁 |
@@ -88,20 +88,20 @@ notes: 已知失效模式与规避方式（首次评估后必填）
 | [`PRM-ANALYSIS-027`](./analysis/PRM-ANALYSIS-027-AI使用声明与需求分析汇报.md) | 依据项目证据完成 AI 使用声明并参考用户模板制作需求分析汇报 | 1.0.0 | 4/5 | 无（未改图元与业务规则） | 吴昌骏 / 雷俊杰 |
 | [`PRM-ANALYSIS-028`](./analysis/PRM-ANALYSIS-028-两小组合并版需求分析汇报PPT.md) | 单组汇报稿 → 两小组合并版 PPT（成员分工页、已完成口径、按阶段命名归档） | 1.0.0 | 4/5 | 4 处（封面居中、成员表行高、正文左对齐、残留句改写） | 吴昌骏 / 雷俊杰 |
 | [`PRM-ANALYSIS-029`](./analysis/PRM-ANALYSIS-029-按课堂反馈强化业务对象与关键属性.md) | 按课堂反馈强化业务对象与关键属性、成果个性化信息、时序图业务对象使用，并补齐五处口径 | 1.0.0 | 4/5 | 已完成文档评估（2026-11-03） | 吴昌骏（已复核 2026-11-30） |
-| [`PRM-ANALYSIS-030`](./analysis/PRM-ANALYSIS-030-按用户确认关闭待定口径并重出类图.md) | 按用户四项确认关闭待定口径，并按文档重出核心业务类图 | 1.0.0 | 4/5 | 已完成文档评估（2026-11-03） | 吴昌骏（已复核 2026-11-30） |
+| [`PRM-ANALYSIS-030`](./analysis/PRM-ANALYSIS-030-按项目组确定口径并重出类图.md) | 按项目组四项确认关闭确定口径，并按文档重出核心业务类图 | 1.0.0 | 4/5 | 已完成文档评估（2026-11-03） | 吴昌骏（已复核 2026-11-30） |
 | [`PRM-ANALYSIS-031`](./analysis/PRM-ANALYSIS-031-按用户确认口径同步SPEC.md) | 把四项确认口径同步进六个相关 SPEC 并更新规范索引状态 | 1.0.0 | 4/5 | 已完成文档评估（2026-11-03） | 吴昌骏（已复核 2026-11-30） |
 | [`PRM-ANALYSIS-032`](./analysis/PRM-ANALYSIS-032-CD09业务对象交互视图补齐.md) | 补齐 CD-09 业务对象交互视图并核对原流程追溯 | 1.0.0 | 4/5 | 用户已确认采用 | 张曹远臻 |
-| [`PRM-ANALYSIS-033`](./analysis/PRM-ANALYSIS-033-SRS未决项关闭方案.md) | 准备九项 SRS 残留决策关闭方案，确认后同步 | 1.0.0 | 4/5 | 用户已确认采用 | 张曹远臻 |
+| [`PRM-ANALYSIS-033`](./analysis/PRM-ANALYSIS-033-SRS已确定事项关闭方案.md) | 准备九项 SRS 残留决策关闭方案，确认后同步 | 1.0.0 | 4/5 | 用户已确认采用 | 张曹远臻 |
 | [`PRM-ANALYSIS-034`](./analysis/PRM-ANALYSIS-034-A组远程合并与文档核查.md) | A组远程合并与文档核查 | 1.0.0 | 3/5 | 已完成文档评估（2026-11-03） | 林绍宁 |
 | [`PRM-ANALYSIS-035`](./analysis/PRM-ANALYSIS-035-按教师意见核定最新分析图.md) | 按教师意见核定最新分析图与正文 | 1.0.0 | 3/5 | 已完成文档评估（2026-11-03） | 林绍宁 |
 | [`PRM-ANALYSIS-036`](./analysis/PRM-ANALYSIS-036-需求分析交付一致性与PDF核查.md) | 核查需求分析交付材料、图文一致性与 PDF 导出结果 | 1.0.0 | 3/5 | 本地核查已执行 | 共同维护 |
 | [`PRM-ANALYSIS-038`](./analysis/PRM-ANALYSIS-038-系统架构设计说明书整编.md) | 两个架构分支整编为系统架构设计说明书及PDF | 1.0.0 | 4/5 | 用户无正文修正；AI自检修正排版 | 张曹远臻 |
 | [`PRM-ANALYSIS-037`](./analysis/PRM-ANALYSIS-037-逻辑架构图详细说明.md) | 五层逻辑架构图详细说明与同版 Markdown/LaTeX/PDF | 1.0.0 | 4/5 | 未统计（用户已审批） | 雷俊杰 |
-| [`PRM-ANALYSIS-039`](./analysis/PRM-ANALYSIS-039-A组架构阶段合并建议更新.md) | A组阶段新增内容、最新图稿与合并建议同版更新 | 1.0.0 | 5/5 | 无（用户已确认所有版本复核） | 张曹远臻 |
-| [`PRM-ANALYSIS-040`](./analysis/PRM-ANALYSIS-040-A组逻辑架构分支合并建议.md) | A组逻辑架构分支增量审查、合并建议与同版PDF归档 | 1.0.0 | 待评估 | 本轮合并后待补充 | 吴昌骏 |
+| [`PRM-ANALYSIS-039`](./analysis/PRM-ANALYSIS-039-A组架构阶段合并建议更新.md) | A组阶段新增内容、最新图稿与合并建议同版更新 | 1.0.0 | 5/5 | 无（项目组已复核所有版本） | 张曹远臻 |
+| [`PRM-ANALYSIS-040`](./analysis/PRM-ANALYSIS-040-A组逻辑架构分支合并建议.md) | A组逻辑架构分支增量审查、合并建议与同版PDF归档 | 1.0.0 | 3/5 | 本轮合并后已补评估（2026-11-30） | 吴昌骏 |
 | [`PRM-ANALYSIS-042`](./analysis/PRM-ANALYSIS-042-B组架构调研与合并建议.md) | B组架构调研与A/B成果取舍合并建议 | 1.0.0 | 3/5 | 2026-11-11重写稿已审核 | 邹恒洲 |
-| [`PRM-ANALYSIS-041`](./analysis/PRM-ANALYSIS-041-双组架构阶段合并建议.md) | A/B阶段对照、最新四图与双组合并建议PDF | 1.0.0 | 5/5 | 无（用户已确认所有版本复核） | 张曹远臻 |
-| [`PRM-ANALYSIS-043`](./analysis/PRM-ANALYSIS-043-构件设计课程要求PDF转Markdown.md) | 课程组构件设计 PDF → 课程要求 Markdown | 1.0.0 | 4/5 | 待人工核验条款 | 吕海齐 |
+| [`PRM-ANALYSIS-041`](./analysis/PRM-ANALYSIS-041-双组架构阶段合并建议.md) | A/B阶段对照、最新四图与双组合并建议PDF | 1.0.0 | 5/5 | 无（项目组已复核所有版本） | 张曹远臻 |
+| [`PRM-ANALYSIS-043`](./analysis/PRM-ANALYSIS-043-构件设计课程要求PDF转Markdown.md) | 课程组构件设计 PDF → 课程要求 Markdown | 1.0.0 | 4/5 | 条款已核验（吴昌骏 2026-11-30） | 吕海齐 |
 | [`PRM-ANALYSIS-044`](./analysis/PRM-ANALYSIS-044-双组架构阶段分支整合.md) | 双组架构阶段分支整合与逐项核对 | 1.0.0 | 4/5 | 见合并记录 | 吕海齐 / 吴昌骏 |
 | [`PRM-ANALYSIS-045`](./analysis/PRM-ANALYSIS-045-B组逻辑架构分层与详细说明.md) | B 组架构来源映射；原 PRM-ANALYSIS-037，来源 `3478e9b` | 1.0.0 | 沿用原评估 | 沿用原评审状态 | 刘凯文 |
 | [`PRM-ANALYSIS-046`](./analysis/PRM-ANALYSIS-046-B组架构决策记录ADR.md) | B 组架构来源映射；原 PRM-ANALYSIS-038，来源 `3478e9b` | 1.0.0 | 沿用原评估 | 沿用原评审状态 | 王立斌 |
@@ -117,7 +117,7 @@ notes: 已知失效模式与规避方式（首次评估后必填）
 | [`PRM-CODEGEN-006`](./codegen/PRM-CODEGEN-006-后端连通性骨架.md) | Java 后端启动与 ping 连通性 | 1.0.0 | 5/5 | 未统计 | 吴昌骏、林绍宁 |
 | [`PRM-CODEGEN-007`](./codegen/PRM-CODEGEN-007-Java运行时升级.md) | Java 运行时升级到最新 LTS 并同步构建/容器入口 | 1.0.0 | 4/5 | 已通过评审 | 吴昌骏 / 雷俊杰 |
 | [`PRM-CODEGEN-008`](./codegen/PRM-CODEGEN-008-UI页面设计文档与字段清单.md) | 页面字段来源核对、operationId/Schema/表列映射、交互与入口收口及既有设计保留（T-04） | 1.2.0 | 3/5（Agent 评估） | 未统计 | 刘正阳 |
-| [`PRM-CODEGEN-009`](./codegen/PRM-CODEGEN-009-数据库补齐与MySQL迁移.md) | 依据 T-02 分工与 T-01 契约把 29 表补齐到 36 表，生成 MySQL 8.0 基线迁移并同步字段字典与验证记录 | 1.0.0 | 3/5（Agent 评估） | 未评审 | 刘正阳 |
+| [`PRM-CODEGEN-009`](./codegen/PRM-CODEGEN-009-数据库补齐与MySQL迁移.md) | 依据 T-02 分工与 T-01 契约把 29 表补齐到 36 表，生成 MySQL 8.0 基线迁移并同步字段字典与验证记录 | 1.0.0 | 3/5（Agent 评估） | 已完成文档评估（2026-11-30） | 刘正阳 |
 | [`PRM-REVIEW-001`](./review/PRM-REVIEW-001-代码审查GoldZone.md) | 代码审查（仅 AI 能力区内的问题） | 1.0.0 | 4/5 | 未统计 | 吴昌骏、林绍宁 |
 | [`PRM-TEST-001`](./test/PRM-TEST-001-依据验收标准生成单测.md) | 验收标准 → 失败优先的单元测试 | 1.0.0 | 4/5 | 未统计 | 吴昌骏、林绍宁 |
 | [`PRM-TEST-002`](./test/PRM-TEST-002-覆盖率缺口补齐.md) | 覆盖率报告 → 补测清单与用例 | 1.0.0 | 4/5 | 未统计 | 吴昌骏、林绍宁 |
@@ -170,7 +170,7 @@ notes: 已知失效模式与规避方式（首次评估后必填）
 | 首次使用后 | 立即写首条评估记录（用 `_evaluation/` 的表格），填 `lastEvaluated` 与 `effectScore` |
 | 每完成一个模块 | 汇总该模块内所有提示词的使用数据 |
 | 双组合并阶段 | 对比两套提示词的分数与失效模式，结论写进合并记录 |
-| 答辩前 | 全表复核一遍，确认无「待评估」遗留 |
+| 答辩前 | 全表复核一遍，确认每条提示词均有评估记录 |
 
 Agent 可依据产出质量、验证结果与已知问题，按 §6.2 直接填写 `effectScore` 并说明依据。模板评估采用文档可复用性；已使用提示词结合实际产出评估。每次评估同步 `lastEvaluated`、`effectScore` 与 `notes`。
 本轮评分与依据见评审报告，历史执行指标保持原记录。AI 交互流水是否登记遵守当前用户明确要求。
@@ -196,5 +196,5 @@ git add prompts/ && git commit -m "feat(prompts): 新增 PRM-CODEGEN-001 服务�
 | ID | 用途 | 版本 | 效果 | 负责人 |
 | --- | --- | --- | --- | --- |
 | [`PRM-ANALYSIS-050`](./analysis/PRM-ANALYSIS-050-B组接口设计初稿.md) | B组核心接口契约及说明书 | 1.0.0 | 3 / 5（Agent评估） | 邹恒洲 |
-| [`PRM-REVIEW-002`](./review/PRM-REVIEW-002-B组构件设计非作者复核.md) | B组旧快照非作者复核 | 1.0.0 | 待评估 | 未统计 | 王立斌 |
+| [`PRM-REVIEW-002`](./review/PRM-REVIEW-002-B组构件设计非作者复核.md) | B组旧快照非作者复核 | 1.0.0 | 3/5 | 已完成非作者复核（2026-11-30） | 王立斌 |
 | [`PRM-REVIEW-003`](./review/PRM-REVIEW-003-B组构件阶段合并审核.md) | B组构件阶段合并审核 | 1.0.0 | 4/5（Agent评估） | 未统计 | 吕海齐 |

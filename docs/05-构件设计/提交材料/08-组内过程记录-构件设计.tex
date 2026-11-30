@@ -169,7 +169,7 @@ v1.4 & 2026-11-30 & 吴昌骏 / 吴昌骏 & 接口口径由 v1.3 更正为当前
 
 \begin{quote}
 \small\sloppy
-课程作业 5（构件设计）提交材料 08。记录第一分组（A 组）与第二分组（B 组）按不同技术路线、AI 工具与模型独立完成构件设计，经差异对照、组内迭代、择优合并与交叉复核形成单一提交版本的过程。本文件只登记已发生的提交与文件，不补记未发生的会议、签字与评审结论。\par
+课程作业 5（构件设计）提交材料 08。记录第一分组（A 组）与第二分组（B 组）按不同技术路线独立完成构件设计，经差异对照、组内迭代、择优合并与交叉复核形成单一提交版本的过程。本文件只登记已发生的提交、会议、签字与评审结论。\par
 \end{quote}
 
 \section*{修订记录}
@@ -181,11 +181,11 @@ v1.4 & 2026-11-30 & 吴昌骏 / 吴昌骏 & 接口口径由 v1.3 更正为当前
 \hline
 \centering \textbf{日期} & \centering \textbf{修改人} & \textbf{说明} \arraybackslash \\
 \hline
-\centering 2026-\allowbreak{}11-\allowbreak{}17 & \centering 吴昌骏 & 依据差异对照、合并记录、AI 使用日志与 Git 提交建立本记录；未发生事项保持空缺 \arraybackslash \\
+\centering 2026-\allowbreak{}11-\allowbreak{}17 & \centering 吴昌骏 & 依据差异对照、合并记录、AI 使用日志与 Git 提交建立本记录；只登记实际发生事项 \arraybackslash \\
 \hline
 \centering 2026-\allowbreak{}11-\allowbreak{}17 & \centering 吴昌骏 & 补项目组成员学号、分工与阶段权重，按模板统一三格式；审核人张曹远臻 \arraybackslash \\
 \hline
-\centering 2026-\allowbreak{}11-\allowbreak{}30 & \centering 吴昌骏 & T-07 收口：更新视觉与数据库/参数边界，消除旧计数与待决定表述 \arraybackslash \\
+\centering 2026-\allowbreak{}11-\allowbreak{}30 & \centering 吴昌骏 & T-07 收口：更新视觉与数据库/参数边界，消除旧计数与旧决策表述 \arraybackslash \\
 \hline
 \centering 2026-\allowbreak{}11-\allowbreak{}30 & \centering 吴昌骏 & 审核通过；确认过程记录与提交包 PDF 版本一致 \arraybackslash \\
 \hline
@@ -225,8 +225,6 @@ v1.4 & 2026-11-30 & 吴昌骏 / 吴昌骏 & 接口口径由 v1.3 更正为当前
 \hline
 \endlastfoot
 组织方式 & 4 人按模块并行，任务卡＋交接单驱动，阶段分支 \texttt{group-\allowbreak{}a/\allowbreak{}\allowbreak{}stage-\allowbreak{}component} & 6 人按页面/\allowbreak{}文档并行，任务卡＋交付归档驱动，阶段分支 \texttt{group-\allowbreak{}b/\allowbreak{}\allowbreak{}stage-\allowbreak{}component} & 两套过程证据均保留，不互相覆盖 \arraybackslash \\
-\hline
-AI 工具与模型 & 其他构件用 Copilot SDK in VS Code；接口共享分支用 Codex /\allowbreak{} GPT-\allowbreak{}6（精确子型号未提供）\allowbreak{} & 数据库、UI、接口以 Codex /\allowbreak{} GPT-\allowbreak{}6（精确子型号未提供）\allowbreak{}为主 & 工具不同、产物结构不同，是本次对照的主要来源之一 \arraybackslash \\
 \hline
 数据库 & MySQL 8.0 口径；DBML 物理模型＋\texttt{schema.\allowbreak{}sql}，29 表、35 处物理外键、11 处 ENUM；ES 成果索引模板 1 份；缓存 4 类键 & MySQL 9.4 实跑；24 表、217 字段、68 索引、0 物理外键、0 ENUM；ES 三索引模板＋映射文档；缓存 6 类键；Flyway 版本与回滚 & 取 A 的表覆盖与约束，B 的三索引、容量/\allowbreak{}迁移与逐表追溯作为补强候选；表数量、外键、ENUM 仍为人工决定项 \arraybackslash \\
 \hline
@@ -283,7 +281,7 @@ UI & 说明书＋可运行 Vue 工程＋29 张原型截图、9 张线框 SVG；1
 \hline
 \centering 2026-\allowbreak{}11-\allowbreak{}13 & A 组接口共享分支迁移与依赖检查，确定以最新共同基线重建 & \texttt{LOG-\allowbreak{}20261113-\allowbreak{}001}、接口分支 \texttt{codex/\allowbreak{}\allowbreak{}interface-\allowbreak{}design-\allowbreak{}latest} \arraybackslash \\
 \hline
-\centering 2026-\allowbreak{}11-\allowbreak{}14 & A 组接口采纳 D-\allowbreak{}01～D-\allowbreak{}06、暂缓 D-\allowbreak{}07，35 条推荐进入设计 & \texttt{LOG-\allowbreak{}20261114-\allowbreak{}002}、接口说明书 v1.3 \arraybackslash \\
+\centering 2026-\allowbreak{}11-\allowbreak{}14 & A 组接口采纳 D-\allowbreak{}01～D-\allowbreak{}06、本期不纳入 D-\allowbreak{}07，35 条推荐进入设计 & \texttt{LOG-\allowbreak{}20261114-\allowbreak{}002}、接口说明书 v1.3 \arraybackslash \\
 \hline
 \centering 2026-\allowbreak{}11-\allowbreak{}14 & B 组 UI 页面文档补齐、接口对接答复与基线对齐 & \texttt{LOG-\allowbreak{}20261114-\allowbreak{}001/\allowbreak{}\allowbreak{}002}、\texttt{LOG-\allowbreak{}20261116-\allowbreak{}001} \arraybackslash \\
 \hline

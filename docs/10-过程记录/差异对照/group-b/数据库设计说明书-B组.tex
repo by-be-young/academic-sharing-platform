@@ -1,0 +1,1082 @@
+% !TEX program = xelatex
+% ============================================================
+%  B 组数据库设计说明书（由 scripts/build-submission-tex.py 依据 Markdown 生成）
+%  源文件：docs/10-过程记录/差异对照/group-b/数据库设计说明书-B组.md
+% ============================================================
+\documentclass[12pt,a4paper]{ctexart}
+
+\usepackage[top=2.5cm,bottom=2.5cm,left=2.8cm,right=2.8cm]{geometry}
+
+\usepackage{setspace}
+\onehalfspacing
+\setlength{\parskip}{0.3em}
+\setlength{\parindent}{2em}
+\setlength{\emergencystretch}{2em}\exhyphenpenalty=10000
+
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{14pt}
+\fancyhead[L]{\small 软件系统分析与设计}
+\fancyhead[R]{\small B 组数据库设计说明书}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\usepackage{titlesec}
+% 标题编号沿用 Markdown 原文，故不显示 LaTeX 自动编号
+\setcounter{secnumdepth}{-1}
+\titleformat{\section}{\centering\bfseries\Large\heiti}{}{0em}{}
+\titleformat{\subsection}{\bfseries\large\heiti}{}{0em}{}
+\titleformat{\subsubsection}{\bfseries\normalsize\heiti}{}{0em}{}
+\titlespacing{\section}{0pt}{1.5ex plus 1ex minus .2ex}{1.5ex plus .2ex}
+\titlespacing{\subsection}{0pt}{1.2ex plus 1ex minus .2ex}{1ex plus .2ex}
+
+\usepackage{etoolbox}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{listings}
+\setlist{nosep,leftmargin=2em}
+\renewcommand{\arraystretch}{1.3}
+\setlength{\tabcolsep}{4pt}
+\AtBeginEnvironment{table}{\normalsize}
+\lstset{basicstyle=\ttfamily\small,frame=none,columns=fullflexible,
+  keepspaces=true,breaklines=true,aboveskip=0.6em,belowskip=0.6em}
+
+\usepackage{graphicx}
+\usepackage{grffile}
+\usepackage{caption}
+\captionsetup{font={small},labelfont={bf}}
+\usepackage{tocloft}
+\renewcommand{\cftsecfont}{\bfseries}
+\renewcommand{\cftsecpagefont}{\bfseries}
+\setlength{\cftparskip}{2pt}
+\setcounter{tocdepth}{2}
+
+\usepackage[hidelinks]{hyperref}
+
+% 表格内容宽度不含列间留白与边框，避免固定列宽越过页边距
+\newlength{\tablecontentwidth}
+
+\AtBeginEnvironment{tabularx}{\xeCJKsetup{PunctStyle=plain}}
+\AtBeginEnvironment{longtable}{\xeCJKsetup{PunctStyle=plain}}
+
+\begin{document}
+\sloppy
+
+% ========== 封面 ==========
+\begin{titlepage}
+\thispagestyle{empty}
+\vspace*{2cm}
+\begin{center}
+{\heiti\zihao{1} 软件系统分析与设计\par}
+\vspace{0.8cm}
+{\heiti\zihao{2} 课程作业\par}
+\vspace{2cm}
+{\bfseries\zihao{2} 学术成果分享平台——格物志\par}
+\vspace{0.5cm}
+{\bfseries\zihao{2} B 组数据库设计说明书\par}
+\vspace{3cm}
+
+\begin{flushright}\zihao{3}
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{ll}
+课程名称： & 软件系统分析与设计 \\
+小组编号： & 第 17 组 \\
+小组名称： & 点击输入文字 \\
+指导教师： & 谭火彬 \\
+提交日期： & 2026 年 11 月 16 日 \\
+版　　本： & v0.2 \\
+\end{tabular}
+\end{flushright}
+
+\vfill
+\begin{center}\zihao{4}
+二〇二六年十一月
+\end{center}
+\end{center}
+\end{titlepage}
+
+% ========== 项目组成员 ==========
+\section*{项目组成员}
+\addcontentsline{toc}{section}{项目组成员}
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{|p{2.6cm}|p{2.2cm}|X|p{2.3cm}|}
+\hline
+\textbf{学号} & \textbf{姓名} & \textbf{主要承担工作} & \textbf{作业占比} \\
+\hline
+24371379 & 吴昌骏 & 组长：任务卡与基线、冻结清单、综合稿整合、对外提交；业务对象清单主笔、报告统稿 & 1.012 \\
+\hline
+24373150 & 雷俊杰 & 类图：核心业务类图（源文件与导出图）、修改说明表 & 1.012 \\
+\hline
+24373146 & 林绍宁 & 时序图：数据采集入库、检索请求处理两张时序图 & 1.012 \\
+\hline
+24371078 & 张曹远臻 & 时序图与汇报：门户认领审核时序图、PPT、AI 使用声明 & 1.01 \\
+\hline
+22376204 & 王立斌 & 时序图：门户认领审核、检索请求处理两条流程 & 1.001 \\
+\hline
+24373192 & 吕海齐 & 组长：统筹、报告统稿、对外提交、互评组织 & 1.001 \\
+\hline
+24371355 & 邹恒洲 & 汇报与合规：PPT、AI 使用声明、修改说明表 & 1.012 \\
+\hline
+24373526 & 吴文轩 & 时序图：数据采集入库流程 & 0.985 \\
+\hline
+24371380 & 刘凯文 & 业务对象：业务对象清单与追溯表 & 0.97 \\
+\hline
+24373343 & 刘正阳 & 类图：核心业务类图（源文件与导出图） & 0.985 \\
+\hline
+\end{tabularx}
+\end{table}
+
+% ========== 版本变更历史 ==========
+\section*{版本变更历史}
+\addcontentsline{toc}{section}{版本变更历史}
+\begin{longtable}{|p{0.08\linewidth}|p{0.15\linewidth}|p{0.26\linewidth}|p{0.40\linewidth}|}
+\hline
+\textbf{版本} & \textbf{提交日期} & \textbf{主要编制人/审核人} & \textbf{版本说明} \\
+\hline
+\endfirsthead
+\multicolumn{4}{r}{（续表）}\\
+\hline
+\textbf{版本} & \textbf{提交日期} & \textbf{主要编制人/审核人} & \textbf{版本说明} \\
+\hline
+\endhead
+v0.1 & 2026-11-15 & 吴文轩 / 吴昌骏 & 首版：概念模型、24 张表逻辑模型、8 张核心表数据字典、索引与约束、ES 映射、缓存、容量与一致性设计；ER 图由 CodeArts 出图 \\
+\hline
+v0.2 & 2026-11-16 & 吴文轩 / 吴昌骏 & 补入 CodeArts 终稿 E-R 图（24 表 / 27 关系）与横排附录 B；`VARCHAR` 统一 256；ES 映射口径定稿 \\
+\hline
+\end{longtable}
+
+\newpage
+% ========== 目录 ==========
+\tableofcontents
+\newpage
+
+% ============================================================
+%  正文（由 Markdown 生成，勿手改；改 Markdown 后重新运行脚本）
+% ============================================================
+
+\begin{quote}
+\small\sloppy
+\textbf{上游依据}：课程任务书 二\textperiodcentered{}（五）构件设计；软件需求规格说明书-SRS \textbf{v2.2} §3.8 表 3-1、§7.3；项目框架与架构设计 v1.1 §6.1 领域模型、§6.2 核心表设计、§6.3 ES 索引、§6.4 缓存；6 份生效 SPEC（COLL-001/002、ETL-001/002、PORT-001、SRCH-001/002、STAT-001）；ADR-001（存储分离）、ADR-004（双写一致性）；B 组系统架构设计说明书（原分支归档，本仓未收录）。\par
+\textbf{下游文档}：构件设计评审材料、05-构件设计 API 设计、功能实现阶段的 Flyway 迁移脚本、测试用例。\par
+\end{quote}
+
+\section*{修订记录}
+\addcontentsline{toc}{section}{修订记录}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{|>{\hsize=0.618741\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.428359\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.952900\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\centering \textbf{日期} & \centering \textbf{修改人} & \textbf{说明} \arraybackslash \\
+\hline
+\centering 2026-\allowbreak{}11-\allowbreak{}15 & \centering 吴文轩 & 建立数据库设计说明书；依据 SRS v2.2 表 3-\allowbreak{}1 与架构 §6.2 起底，逐表核对 \arraybackslash \\
+\hline
+\centering 2026-\allowbreak{}11-\allowbreak{}16 & \centering 吴文轩 & E-\allowbreak{}R 图改为 CodeArts 手绘终稿并嵌入（含横排附录 B）\allowbreak{}；\texttt{VARCHAR(\allowbreak{}255)\allowbreak{}}$\rightarrow$\texttt{(\allowbreak{}256)\allowbreak{}} 全局统一；PDD 由 XeLaTeX 编译 \arraybackslash \\
+\hline
+\centering 2026-\allowbreak{}11-\allowbreak{}17 & \centering 吕海齐 & 项目组授权阶段设计归档审核；已确认共同规则优先，剩余实施/\allowbreak{}验证项由吕海齐跟进，详见阶段审核任务卡 TASK-\allowbreak{}component-\allowbreak{}b-\allowbreak{}review-\allowbreak{}001 \arraybackslash \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section*{1. 范围与依据}
+\addcontentsline{toc}{section}{1. 范围与依据}
+
+本文是构件设计阶段\textbf{数据库设计}的主文档，交付：概念模型（E-R）、逻辑模型（表与字段）、物理设计（类型、约束、索引）、检索索引与缓存设计、迁移与容量约定。
+
+\subsection*{1.1 不属于本文范围}
+\addcontentsline{toc}{subsection}{1.1 不属于本文范围}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{|>{\hsize=0.662194\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.337806\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{事项} & \textbf{归属} \arraybackslash \\
+\hline
+接口路径、请求/\allowbreak{}响应字段 & \texttt{docs/\allowbreak{}\allowbreak{}05-\allowbreak{}构件设计/\allowbreak{}\allowbreak{}api/\allowbreak{}\allowbreak{}}（B-\allowbreak{}2 邹恒洲）\allowbreak{}与 \texttt{contracts/\allowbreak{}\allowbreak{}openapi/\allowbreak{}\allowbreak{}} \arraybackslash \\
+\hline
+事件载荷定义 & \texttt{contracts/\allowbreak{}\allowbreak{}events/\allowbreak{}\allowbreak{}}（按事件契约执行）\allowbreak{} \arraybackslash \\
+\hline
+领域模型的分析类图 & 需求分析阶段 \texttt{业务类图.\allowbreak{}png}；本文只做关系落库 \arraybackslash \\
+\hline
+业务规则本身（状态机、去重阈值）\allowbreak{} & SRS、SPEC；本文只做枚举与约束映射 \arraybackslash \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection*{1.2 依据版本}
+\addcontentsline{toc}{subsection}{1.2 依据版本}
+
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.237977\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.142786\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.619236\tablecontentwidth}|}
+\hline
+\textbf{依据} & \textbf{版本} & \textbf{用途} \arraybackslash \\
+\hline
+\endfirsthead
+\multicolumn{3}{r}{\small（续表）}\\
+\hline
+\textbf{依据} & \textbf{版本} & \textbf{用途} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+SRS & \textbf{v2.2}（需求口径经项目组确认）\allowbreak{} & 表 3-\allowbreak{}1 逻辑对象、DAT-\allowbreak{}001～006 \arraybackslash \\
+\hline
+架构设计 & v1.1 & §6.2 表清单与索引要点、§6.3 ES、§6.4 缓存 \arraybackslash \\
+\hline
+SPEC-\allowbreak{}COLL-\allowbreak{}002 & v0.\allowbreak{}x & 采集六态、限速、重试、分片幂等 \arraybackslash \\
+\hline
+SPEC-\allowbreak{}PORT-\allowbreak{}001 & v0.\allowbreak{}x & 认领状态、材料、审核、保留期 \arraybackslash \\
+\hline
+SPEC-\allowbreak{}ETL-\allowbreak{}001/\allowbreak{}002 & v0.\allowbreak{}x & 归一化字段、去重与合并 \arraybackslash \\
+\hline
+SPEC-\allowbreak{}SRCH-\allowbreak{}001/\allowbreak{}002 & v0.\allowbreak{}x & ES 映射、排序与分面 \arraybackslash \\
+\hline
+SPEC-\allowbreak{}STAT-\allowbreak{}001 & v0.\allowbreak{}x & 统计指标口径 \arraybackslash \\
+\hline
+\end{longtable}
+
+\begin{quote}
+\small\sloppy
+字段级约束以本文与后续 \texttt{contracts/\allowbreak{}schemas/\allowbreak{}} 为准；SRS 表 3-1 只给业务语义，不构成 DDL。\par
+\end{quote}
+
+\section*{2. 命名与设计约定}
+\addcontentsline{toc}{section}{2. 命名与设计约定}
+
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-4\tabcolsep-3\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.139874\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.860126\tablecontentwidth}|}
+\hline
+\centering \textbf{项} & \textbf{约定} \arraybackslash \\
+\hline
+\endfirsthead
+\multicolumn{2}{r}{\small（续表）}\\
+\hline
+\centering \textbf{项} & \textbf{约定} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+\centering 表前缀 & \texttt{sch\_\allowbreak{}} 主数据、\texttt{out\_\allowbreak{}} 成果、\texttt{col\_\allowbreak{}} 采集、\texttt{clm\_\allowbreak{}} 认领、\texttt{sta\_\allowbreak{}} 统计、\texttt{sys\_\allowbreak{}} 系统 \arraybackslash \\
+\hline
+\centering 主键 & \texttt{BIGINT UNSIGNED}，雪花 ID；关系表用组合主键或独立主键 + 唯一键 \arraybackslash \\
+\hline
+\centering 通用字段 & \texttt{created\_\allowbreak{}at}/\allowbreak{}\texttt{updated\_\allowbreak{}at}（DATETIME(3)）\allowbreak{}、\texttt{created\_\allowbreak{}by}、\texttt{deleted}（逻辑删除）\allowbreak{}、\texttt{version}（乐观锁）\allowbreak{} \arraybackslash \\
+\hline
+\centering 时间 & 一律 \textbf{UTC} 存 \texttt{DATETIME(\allowbreak{}3)\allowbreak{}}；对外 ISO-\allowbreak{}8601；来源日期精度用 \texttt{date\_\allowbreak{}precision} 表达 \arraybackslash \\
+\hline
+\centering 字符集 & \texttt{utf8mb4} /\allowbreak{} \texttt{utf8mb4\_\allowbreak{}0900\_\allowbreak{}ai\_\allowbreak{}ci}；引擎 InnoDB \arraybackslash \\
+\hline
+\centering 命名 & 表名/\allowbreak{}字段名小写下划线；索引 \texttt{uk\_\allowbreak{}}/\allowbreak{}\texttt{idx\_\allowbreak{}} 前缀 \arraybackslash \\
+\hline
+\centering 外键 & \textbf{不建物理外键}，由应用层与 ETL 保证引用完整性（避免分库与批量导入阻塞）\allowbreak{} \arraybackslash \\
+\hline
+\centering 枚举 & 用 \texttt{VARCHAR} 存代码值，不用 MySQL ENUM（便于扩展与跨库迁移）\allowbreak{} \arraybackslash \\
+\hline
+\end{longtable}
+
+\section*{3. 概念模型（E-R）}
+\addcontentsline{toc}{section}{3. 概念模型（E-R）}
+
+\subsection*{3.1 实体分组}
+\addcontentsline{toc}{subsection}{3.1 实体分组}
+
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.142786\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.344417\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.512797\tablecontentwidth}|}
+\hline
+\centering \textbf{组} & \textbf{实体} & \textbf{说明} \arraybackslash \\
+\hline
+\endfirsthead
+\multicolumn{3}{r}{\small（续表）}\\
+\hline
+\centering \textbf{组} & \textbf{实体} & \textbf{说明} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+\centering 主数据 & 机构、领域、学者 & 学者与机构、领域均为多对多（关系表）\allowbreak{} \arraybackslash \\
+\hline
+\centering 成果 & 成果（公共）\allowbreak{}+ 论文/\allowbreak{}专利/\allowbreak{}项目/\allowbreak{}获奖（四类扩展）\allowbreak{} & \textbf{公共主表 + 类型扩展表}：\allowbreak{}公共属性在 \texttt{out\_\allowbreak{}output}，类型属性下沉到四张扩展表 \arraybackslash \\
+\hline
+\centering 关系 & 成果-学者（署名）\allowbreak{}、成果-领域 & 署名关系带 \texttt{role}、\texttt{author\_\allowbreak{}order}、\texttt{affiliation\_\allowbreak{}raw} \arraybackslash \\
+\hline
+\centering 追溯 & 来源引用、更新记录 & 归并后保留多来源，变更留依据 \arraybackslash \\
+\hline
+\centering 采集 & 数据源、采集任务、分片日志 & 任务与分片为组合关系（分片依附任务）\allowbreak{} \arraybackslash \\
+\hline
+\centering 认领 & 认领申请、审核决定 & 申请与审核决定一对多，历史保留 \arraybackslash \\
+\hline
+\centering 系统 & 账号、角色、用户角色、审计日志 & 账号与学者档案分离 \arraybackslash \\
+\hline
+\centering 派生 & 统计快照、发件箱 & 统计按日快照；Outbox 支撑一致性 \arraybackslash \\
+\hline
+\end{longtable}
+
+\subsection*{3.2 关键关系与基数}
+\addcontentsline{toc}{subsection}{3.2 关键关系与基数}
+
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.255791\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.142786\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.601423\tablecontentwidth}|}
+\hline
+\textbf{关系} & \textbf{基数} & \textbf{落地方式} \arraybackslash \\
+\hline
+\endfirsthead
+\multicolumn{3}{r}{\small（续表）}\\
+\hline
+\textbf{关系} & \textbf{基数} & \textbf{落地方式} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+学者—机构 & N:1（可空）\allowbreak{} & \texttt{sch\_\allowbreak{}scholar.\allowbreak{}institution\_\allowbreak{}id} \arraybackslash \\
+\hline
+学者—领域 & M:N & \texttt{sch\_\allowbreak{}scholar\_\allowbreak{}field} \arraybackslash \\
+\hline
+成果—学者（署名）\allowbreak{} & M:N，带角色与顺序 & \texttt{out\_\allowbreak{}output\_\allowbreak{}author}（唯一键 \texttt{output\_\allowbreak{}id+scholar\_\allowbreak{}id+role}）\allowbreak{} \arraybackslash \\
+\hline
+成果—领域 & M:N & \texttt{out\_\allowbreak{}output\_\allowbreak{}field} \arraybackslash \\
+\hline
+成果—类型扩展 & 1:1（按类型）\allowbreak{} & 四张扩展表主键即 \texttt{output\_\allowbreak{}id} \arraybackslash \\
+\hline
+成果—来源引用 & 1:N & \texttt{out\_\allowbreak{}source\_\allowbreak{}ref}（归并后保留多条）\allowbreak{} \arraybackslash \\
+\hline
+数据源—采集任务 & 1:N & \texttt{col\_\allowbreak{}task.\allowbreak{}source\_\allowbreak{}id} \arraybackslash \\
+\hline
+采集任务—分片 & 1:N（组合）\allowbreak{} & \texttt{col\_\allowbreak{}task\_\allowbreak{}log.\allowbreak{}task\_\allowbreak{}id}，逻辑删除不物理级联 \arraybackslash \\
+\hline
+认领申请—审核决定 & 1:N & \texttt{clm\_\allowbreak{}claim\_\allowbreak{}review.\allowbreak{}claim\_\allowbreak{}id} \arraybackslash \\
+\hline
+认领申请—前次申请 & 0..1 自关联 & \texttt{previous\_\allowbreak{}application\_\allowbreak{}id} \arraybackslash \\
+\hline
+\end{longtable}
+
+\subsection*{3.3 E-R 图}
+\addcontentsline{toc}{subsection}{3.3 E-R 图}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\linewidth,height=0.80\textheight,keepaspectratio]{../../../05-构件设计/database/model/er-diagram-final.png}
+\caption*{数据库 E-R 图（CodeArts 绘制，24 表 / 27 条关系）}
+\end{figure}
+
+\begin{quote}
+\small\sloppy
+图幅较大，正文按页宽缩放；PDF 的\textbf{附录 B} 另附横排大图（A4 横向、宽占满），也可查看 \texttt{model/\allowbreak{}er-\allowbreak{}diagram-\allowbreak{}final.png}。\par
+\end{quote}
+
+读图要点：
+
+\begin{itemize}
+\item \textbf{24 张表}：主数据 4（机构、学者、学术领域、学者-领域）、成果 6（成果主表、署名关系、成果-领域、来源引用、更新记录、统计快照）、采集与成果扩展 8（四类扩展、登录账号、审计日志、发件箱、角色）、采集与认领 6（数据源、采集任务、分片日志、认领申请、审核决定、账号-角色）；
+\item \textbf{关系 27 条}：18 条核心关联 + 2 条角色关联 + 3 条自关联 + 4 条泛化；
+\item \textbf{泛化}：论文/专利/项目/获奖四张扩展表以\textbf{空心三角}指向学术成果主表，扩展表主键 \texttt{output\_\allowbreak{}id} 同时是外键；
+\item \textbf{自关联}：机构 \texttt{parent\_\allowbreak{}id}、学术领域 \texttt{parent\_\allowbreak{}code}、认领申请 \texttt{previous\_\allowbreak{}application\_\allowbreak{}id}，父端标 \texttt{0..1}；
+\item \textbf{弱引用}：更新记录 \texttt{target\_\allowbreak{}id}、统计快照 \texttt{scope\_\allowbreak{}id} 指向对象类型不固定，标 \texttt{0..1}；
+\item 图源文件：\texttt{model/\allowbreak{}src/\allowbreak{}数据库ER图.svg}（CodeArts 导出，可编辑矢量）；该版本不支持工程包导出。
+\end{itemize}
+
+\section*{4. 逻辑模型（表清单）}
+\addcontentsline{toc}{section}{4. 逻辑模型（表清单）}
+
+共 24 张表，其中\textbf{任务书点名的 8 类核心表}见 §5 数据字典。
+
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-8\tabcolsep-5\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.145823\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.226835\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.465316\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.162025\tablecontentwidth}|}
+\hline
+\centering \textbf{组} & \textbf{表} & \textbf{说明} & \textbf{主键} \arraybackslash \\
+\hline
+\endfirsthead
+\multicolumn{4}{r}{\small（续表）}\\
+\hline
+\centering \textbf{组} & \textbf{表} & \textbf{说明} & \textbf{主键} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+\centering 主数据 & \texttt{sch\_\allowbreak{}institution} & 机构 & id \arraybackslash \\
+\hline
+\centering 主数据 & \texttt{sch\_\allowbreak{}field} & 学术领域（分类树）\allowbreak{} & id \arraybackslash \\
+\hline
+\centering 主数据 & \texttt{sch\_\allowbreak{}scholar} & 学者档案 & id \arraybackslash \\
+\hline
+\centering 主数据 & \texttt{sch\_\allowbreak{}scholar\_\allowbreak{}field} & 学者-领域 & (scholar\_\allowbreak{}id, field\_\allowbreak{}id) \arraybackslash \\
+\hline
+\centering 成果 & \texttt{out\_\allowbreak{}output} & 成果公共主表（类型判别）\allowbreak{} & id \arraybackslash \\
+\hline
+\centering 成果 & \texttt{out\_\allowbreak{}paper} & 论文扩展 & output\_\allowbreak{}id \arraybackslash \\
+\hline
+\centering 成果 & \texttt{out\_\allowbreak{}patent} & 专利扩展 & output\_\allowbreak{}id \arraybackslash \\
+\hline
+\centering 成果 & \texttt{out\_\allowbreak{}project} & 项目扩展 & output\_\allowbreak{}id \arraybackslash \\
+\hline
+\centering 成果 & \texttt{out\_\allowbreak{}award} & 获奖扩展 & output\_\allowbreak{}id \arraybackslash \\
+\hline
+\centering 关系 & \texttt{out\_\allowbreak{}output\_\allowbreak{}author} & 成果-学者署名关系 & id \arraybackslash \\
+\hline
+\centering 关系 & \texttt{out\_\allowbreak{}output\_\allowbreak{}field} & 成果-领域 & (output\_\allowbreak{}id, field\_\allowbreak{}id) \arraybackslash \\
+\hline
+\centering 追溯 & \texttt{out\_\allowbreak{}source\_\allowbreak{}ref} & 来源引用（快照证据）\allowbreak{} & id \arraybackslash \\
+\hline
+\centering 追溯 & \texttt{out\_\allowbreak{}update\_\allowbreak{}record} & 更新记录 & id \arraybackslash \\
+\hline
+\centering 采集 & \texttt{col\_\allowbreak{}source} & 数据源登记 & id \arraybackslash \\
+\hline
+\centering 采集 & \texttt{col\_\allowbreak{}task} & 采集任务（六态）\allowbreak{} & id \arraybackslash \\
+\hline
+\centering 采集 & \texttt{col\_\allowbreak{}task\_\allowbreak{}log} & 分片执行日志 & id \arraybackslash \\
+\hline
+\centering 认领 & \texttt{clm\_\allowbreak{}claim\_\allowbreak{}request} & 认领申请 & id \arraybackslash \\
+\hline
+\centering 认领 & \texttt{clm\_\allowbreak{}claim\_\allowbreak{}review} & 审核决定 & id \arraybackslash \\
+\hline
+\centering 系统 & \texttt{sys\_\allowbreak{}user} & 登录账号 & id \arraybackslash \\
+\hline
+\centering 系统 & \texttt{sys\_\allowbreak{}role} & 角色 & id \arraybackslash \\
+\hline
+\centering 系统 & \texttt{sys\_\allowbreak{}user\_\allowbreak{}role} & 账号-角色 & (user\_\allowbreak{}id, role\_\allowbreak{}id) \arraybackslash \\
+\hline
+\centering 系统 & \texttt{sys\_\allowbreak{}audit\_\allowbreak{}log} & 管理操作审计 & id \arraybackslash \\
+\hline
+\centering 派生 & \texttt{sta\_\allowbreak{}metric\_\allowbreak{}daily} & 统计指标日快照 & id \arraybackslash \\
+\hline
+\centering 派生 & \texttt{sys\_\allowbreak{}outbox} & 事务性发件箱 & id \arraybackslash \\
+\hline
+\end{longtable}
+
+\begin{quote}
+\small\sloppy
+完整字段定义见 \texttt{sql/\allowbreak{}V1\_\allowbreak{}\_\allowbreak{}init\_\allowbreak{}schema.sql} 与 \texttt{model/\allowbreak{}asp-\allowbreak{}schema.dbml}（两者同源，改动须同步）。\par
+\end{quote}
+
+\section*{5. 数据字典（8 类核心表）}
+\addcontentsline{toc}{section}{5. 数据字典（8 类核心表）}
+
+\subsection*{5.1 学者 \texttt{sch\_\allowbreak{}scholar}}
+\addcontentsline{toc}{subsection}{5.1 学者 \texttt{sch\_\allowbreak{}scholar}}
+
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-12\tabcolsep-7\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.205882\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.161765\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.132353\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.132353\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.205882\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.161765\tablecontentwidth}|}
+\hline
+\textbf{字段} & \textbf{类型} & \centering \textbf{空} & \centering \textbf{默认} & \textbf{约束/\allowbreak{}索引} & \textbf{说明} \arraybackslash \\
+\hline
+\endfirsthead
+\multicolumn{6}{r}{\small（续表）}\\
+\hline
+\textbf{字段} & \textbf{类型} & \centering \textbf{空} & \centering \textbf{默认} & \textbf{约束/\allowbreak{}索引} & \textbf{说明} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+id & BIGINT UNSIGNED & \centering N & \centering — & PK & 雪花 ID \arraybackslash \\
+\hline
+name & VARCHAR(128) & \centering N & \centering — &  & 展示名，人工可改 \arraybackslash \\
+\hline
+name\_\allowbreak{}original & VARCHAR(256) & \centering Y & \centering NULL &  & 源站原文姓名（ETL-\allowbreak{}001 R2）\allowbreak{} \arraybackslash \\
+\hline
+name\_\allowbreak{}norm & VARCHAR(256) & \centering N & \centering — & idx\_\allowbreak{}name\_\allowbreak{}norm & 归一化姓名，消歧输入 \arraybackslash \\
+\hline
+orcid & VARCHAR(32) & \centering Y & \centering NULL & uk\_\allowbreak{}scholar\_\allowbreak{}orcid & 外部标识 \arraybackslash \\
+\hline
+external\_\allowbreak{}ids & JSON & \centering Y & \centering NULL &  & 其它标识（DBLP、OpenAlex ID）\allowbreak{} \arraybackslash \\
+\hline
+institution\_\allowbreak{}id & BIGINT UNSIGNED & \centering Y & \centering NULL & idx\_\allowbreak{}institution & 主机构，可空（未解析时为空）\allowbreak{} \arraybackslash \\
+\hline
+title & VARCHAR(64) & \centering Y & \centering NULL &  & 职称 \arraybackslash \\
+\hline
+homepage & VARCHAR(512) & \centering Y & \centering NULL &  & 主页 \arraybackslash \\
+\hline
+created\_\allowbreak{}at /\allowbreak{} updated\_\allowbreak{}at & DATETIME(3) & \centering N & \centering 当前时间 &  & UTC \arraybackslash \\
+\hline
+created\_\allowbreak{}by & BIGINT UNSIGNED & \centering Y & \centering NULL &  & 创建人 \arraybackslash \\
+\hline
+deleted & TINYINT(1) & \centering N & \centering 0 &  & 逻辑删除 \arraybackslash \\
+\hline
+version & INT & \centering N & \centering 0 &  & 乐观锁 \arraybackslash \\
+\hline
+\end{longtable}
+
+\subsection*{5.2 机构 \texttt{sch\_\allowbreak{}institution}}
+\addcontentsline{toc}{subsection}{5.2 机构 \texttt{sch\_\allowbreak{}institution}}
+
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-10\tabcolsep-6\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.165546\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.182100\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.148991\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.231764\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.271599\tablecontentwidth}|}
+\hline
+\centering \textbf{字段} & \textbf{类型} & \centering \textbf{空} & \textbf{约束/\allowbreak{}索引} & \textbf{说明} \arraybackslash \\
+\hline
+\endfirsthead
+\multicolumn{5}{r}{\small（续表）}\\
+\hline
+\centering \textbf{字段} & \textbf{类型} & \centering \textbf{空} & \textbf{约束/\allowbreak{}索引} & \textbf{说明} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+\centering id & BIGINT UNSIGNED & \centering N & PK & 雪花 ID \arraybackslash \\
+\hline
+\centering name & VARCHAR(256) & \centering N &  & 规范名 \arraybackslash \\
+\hline
+\centering name\_\allowbreak{}norm & VARCHAR(256) & \centering N & uk\_\allowbreak{}institution\_\allowbreak{}norm & 归一化名，查重与匹配 \arraybackslash \\
+\hline
+\centering name\_\allowbreak{}en & VARCHAR(256) & \centering Y &  & 英文名 \arraybackslash \\
+\hline
+\centering aliases & JSON & \centering Y &  & 别名数组（ETL-\allowbreak{}001 R3）\allowbreak{} \arraybackslash \\
+\hline
+\centering country & CHAR(2) & \centering Y & idx\_\allowbreak{}country & ISO 3166-\allowbreak{}1 \arraybackslash \\
+\hline
+\centering parent\_\allowbreak{}id & BIGINT UNSIGNED & \centering Y & idx\_\allowbreak{}parent & 上下级机构 \arraybackslash \\
+\hline
+\centering 通用字段 &  & \centering  &  & 同 §5.1 \arraybackslash \\
+\hline
+\end{longtable}
+
+\subsection*{5.3 学术领域 \texttt{sch\_\allowbreak{}field}}
+\addcontentsline{toc}{subsection}{5.3 学术领域 \texttt{sch\_\allowbreak{}field}}
+
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-10\tabcolsep-6\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.182100\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.182100\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.148991\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.165546\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.321262\tablecontentwidth}|}
+\hline
+\textbf{字段} & \textbf{类型} & \centering \textbf{空} & \textbf{约束/\allowbreak{}索引} & \textbf{说明} \arraybackslash \\
+\hline
+\endfirsthead
+\multicolumn{5}{r}{\small（续表）}\\
+\hline
+\textbf{字段} & \textbf{类型} & \centering \textbf{空} & \textbf{约束/\allowbreak{}索引} & \textbf{说明} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+id & BIGINT UNSIGNED & \centering N & PK &  \arraybackslash \\
+\hline
+code & VARCHAR(32) & \centering N & uk\_\allowbreak{}field\_\allowbreak{}code & 领域代码 \arraybackslash \\
+\hline
+name & VARCHAR(128) & \centering N &  & 名称 \arraybackslash \\
+\hline
+parent\_\allowbreak{}code & VARCHAR(32) & \centering Y & idx\_\allowbreak{}parent\_\allowbreak{}code & 父领域，\textbf{最多三级}（DEC-\allowbreak{}09 已关闭）\allowbreak{} \arraybackslash \\
+\hline
+level & TINYINT & \centering N &  & 1/\allowbreak{}2/\allowbreak{}3 \arraybackslash \\
+\hline
+category\_\allowbreak{}version & VARCHAR(16) & \centering N & idx\_\allowbreak{}version\_\allowbreak{}level & 分类版本，升级\textbf{不覆盖历史} \arraybackslash \\
+\hline
+source\_\allowbreak{}tag & VARCHAR(64) & \centering Y &  & 源标签映射 \arraybackslash \\
+\hline
+通用字段 &  & \centering  &  &  \arraybackslash \\
+\hline
+\end{longtable}
+
+\subsection*{5.4 学术成果 \texttt{out\_\allowbreak{}output}}
+\addcontentsline{toc}{subsection}{5.4 学术成果 \texttt{out\_\allowbreak{}output}}
+
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-12\tabcolsep-7\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.196721\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.180328\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.147541\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.147541\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.163934\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.163934\tablecontentwidth}|}
+\hline
+\textbf{字段} & \textbf{类型} & \centering \textbf{空} & \centering \textbf{默认} & \textbf{约束/\allowbreak{}索引} & \textbf{说明} \arraybackslash \\
+\hline
+\endfirsthead
+\multicolumn{6}{r}{\small（续表）}\\
+\hline
+\textbf{字段} & \textbf{类型} & \centering \textbf{空} & \centering \textbf{默认} & \textbf{约束/\allowbreak{}索引} & \textbf{说明} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+id & BIGINT UNSIGNED & \centering N & \centering — & PK & 统一成果标识 \arraybackslash \\
+\hline
+output\_\allowbreak{}type & VARCHAR(16) & \centering N & \centering — & idx\_\allowbreak{}type\_\allowbreak{}publish\_\allowbreak{}date & paper/\allowbreak{}patent/\allowbreak{}project/\allowbreak{}award \arraybackslash \\
+\hline
+title & VARCHAR(512) & \centering N & \centering — &  & 展示标题 \arraybackslash \\
+\hline
+title\_\allowbreak{}norm & VARCHAR(512) & \centering Y & \centering NULL & idx\_\allowbreak{}title\_\allowbreak{}norm & 归一化标题，\textbf{不覆盖展示标题} \arraybackslash \\
+\hline
+doi & VARCHAR(128) & \centering Y & \centering NULL & uk\_\allowbreak{}output\_\allowbreak{}doi & 论文 DOI，归并去重依据之一 \arraybackslash \\
+\hline
+publish\_\allowbreak{}date & DATE & \centering Y & \centering NULL & idx\_\allowbreak{}type\_\allowbreak{}publish\_\allowbreak{}date & 相关日期（含义随类型）\allowbreak{} \arraybackslash \\
+\hline
+date\_\allowbreak{}precision & VARCHAR(8) & \centering N & \centering 'day' &  & day/\allowbreak{}month/\allowbreak{}year/\allowbreak{}unknown，\textbf{不补造} \arraybackslash \\
+\hline
+primary\_\allowbreak{}source\_\allowbreak{}id & BIGINT UNSIGNED & \centering Y & \centering NULL & idx\_\allowbreak{}source & 首发来源 \arraybackslash \\
+\hline
+language & CHAR(8) & \centering Y & \centering NULL &  & BCP-\allowbreak{}47 \arraybackslash \\
+\hline
+deleted & TINYINT(1) & \centering N & \centering 0 &  & 合并后置 1 并指向主记录（ADR-\allowbreak{}001/\allowbreak{}ETL-\allowbreak{}002）\allowbreak{} \arraybackslash \\
+\hline
+version & INT & \centering N & \centering 0 &  & 乐观锁 \arraybackslash \\
+\hline
+\end{longtable}
+
+\subsection*{5.5 成果-学者署名 \texttt{out\_\allowbreak{}output\_\allowbreak{}author}}
+\addcontentsline{toc}{subsection}{5.5 成果-学者署名 \texttt{out\_\allowbreak{}output\_\allowbreak{}author}}
+
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-10\tabcolsep-6\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.231764\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.188890\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.148991\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.231764\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.198590\tablecontentwidth}|}
+\hline
+\textbf{字段} & \textbf{类型} & \centering \textbf{空} & \textbf{约束/\allowbreak{}索引} & \textbf{说明} \arraybackslash \\
+\hline
+\endfirsthead
+\multicolumn{5}{r}{\small（续表）}\\
+\hline
+\textbf{字段} & \textbf{类型} & \centering \textbf{空} & \textbf{约束/\allowbreak{}索引} & \textbf{说明} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+id & BIGINT UNSIGNED & \centering N & PK &  \arraybackslash \\
+\hline
+output\_\allowbreak{}id & BIGINT UNSIGNED & \centering N & uk\_\allowbreak{}output\_\allowbreak{}scholar\_\allowbreak{}role & 成果 \arraybackslash \\
+\hline
+scholar\_\allowbreak{}id & BIGINT UNSIGNED & \centering N & uk\_\allowbreak{}output\_\allowbreak{}scholar\_\allowbreak{}role, idx\_\allowbreak{}scholar\_\allowbreak{}id & 学者 \arraybackslash \\
+\hline
+role & VARCHAR(16) & \centering N & uk\_\allowbreak{}output\_\allowbreak{}scholar\_\allowbreak{}role & author/\allowbreak{}inventor/\allowbreak{}leader/\allowbreak{}winner \arraybackslash \\
+\hline
+author\_\allowbreak{}order & SMALLINT & \centering Y &  & 仅论文有顺序；缺失不推断 \arraybackslash \\
+\hline
+affiliation\_\allowbreak{}raw & VARCHAR(256) & \centering Y &  & 署名单位原文 \arraybackslash \\
+\hline
+institution\_\allowbreak{}id & BIGINT UNSIGNED & \centering Y & idx\_\allowbreak{}institution & 署名单位归一结果，供机构排名 \arraybackslash \\
+\hline
+\end{longtable}
+
+\subsection*{5.6 认领申请 \texttt{clm\_\allowbreak{}claim\_\allowbreak{}request}}
+\addcontentsline{toc}{subsection}{5.6 认领申请 \texttt{clm\_\allowbreak{}claim\_\allowbreak{}request}}
+
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-12\tabcolsep-7\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.205882\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.161765\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.132353\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.132353\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.176471\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.191176\tablecontentwidth}|}
+\hline
+\textbf{字段} & \textbf{类型} & \centering \textbf{空} & \centering \textbf{默认} & \textbf{约束/\allowbreak{}索引} & \textbf{说明} \arraybackslash \\
+\hline
+\endfirsthead
+\multicolumn{6}{r}{\small（续表）}\\
+\hline
+\textbf{字段} & \textbf{类型} & \centering \textbf{空} & \centering \textbf{默认} & \textbf{约束/\allowbreak{}索引} & \textbf{说明} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+id & BIGINT UNSIGNED & \centering N & \centering — & PK &  \arraybackslash \\
+\hline
+scholar\_\allowbreak{}id & BIGINT UNSIGNED & \centering N & \centering — & idx\_\allowbreak{}scholar\_\allowbreak{}status & \textbf{目标}学者档案 \arraybackslash \\
+\hline
+applicant\_\allowbreak{}user\_\allowbreak{}id & BIGINT UNSIGNED & \centering N & \centering — & idx\_\allowbreak{}applicant & \textbf{申请人}账号（与目标分离）\allowbreak{} \arraybackslash \\
+\hline
+status & VARCHAR(24) & \centering N & \centering — & idx\_\allowbreak{}status\_\allowbreak{}submitted & submitted/\allowbreak{}verifying/\allowbreak{}pending\_\allowbreak{}review/\allowbreak{}\textbf{pending\_\allowbreak{}conditions}/\allowbreak{}expired/\allowbreak{}approved/\allowbreak{}rejected \arraybackslash \\
+\hline
+material\_\allowbreak{}refs & JSON & \centering Y & \centering NULL &  & 证明材料引用（OBS）\allowbreak{}，保留至审核结束 +90 天 \arraybackslash \\
+\hline
+submitted\_\allowbreak{}at & DATETIME(3) & \centering N & \centering — & idx\_\allowbreak{}status\_\allowbreak{}submitted &  \arraybackslash \\
+\hline
+verified\_\allowbreak{}at /\allowbreak{} reviewed\_\allowbreak{}at & DATETIME(3) & \centering Y & \centering NULL &  &  \arraybackslash \\
+\hline
+reviewer\_\allowbreak{}id & BIGINT UNSIGNED & \centering Y & \centering NULL &  & 审核人，\textbf{禁止等于申请人} \arraybackslash \\
+\hline
+reject\_\allowbreak{}reason & VARCHAR(512) & \centering Y & \centering NULL &  &  \arraybackslash \\
+\hline
+previous\_\allowbreak{}application\_\allowbreak{}id & BIGINT UNSIGNED & \centering Y & \centering NULL &  & 驳回后新建申请指向原单 \arraybackslash \\
+\hline
+idempotency\_\allowbreak{}key & VARCHAR(64) & \centering Y & \centering NULL & uk\_\allowbreak{}claim\_\allowbreak{}idem & 重复提交幂等 \arraybackslash \\
+\hline
+\end{longtable}
+
+\subsection*{5.7 采集任务 \texttt{col\_\allowbreak{}task}}
+\addcontentsline{toc}{subsection}{5.7 采集任务 \texttt{col\_\allowbreak{}task}}
+
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-12\tabcolsep-7\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.202899\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.159420\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.130435\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.144928\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.202899\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.159420\tablecontentwidth}|}
+\hline
+\textbf{字段} & \textbf{类型} & \centering \textbf{空} & \centering \textbf{默认} & \textbf{约束/\allowbreak{}索引} & \textbf{说明} \arraybackslash \\
+\hline
+\endfirsthead
+\multicolumn{6}{r}{\small（续表）}\\
+\hline
+\textbf{字段} & \textbf{类型} & \centering \textbf{空} & \centering \textbf{默认} & \textbf{约束/\allowbreak{}索引} & \textbf{说明} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+id & BIGINT UNSIGNED & \centering N & \centering — & PK &  \arraybackslash \\
+\hline
+source\_\allowbreak{}id & BIGINT UNSIGNED & \centering N & \centering — & idx\_\allowbreak{}source\_\allowbreak{}status & 来源（登记版本随任务记录）\allowbreak{} \arraybackslash \\
+\hline
+scope & JSON & \centering Y & \centering NULL &  & 范围描述 \arraybackslash \\
+\hline
+window\_\allowbreak{}start /\allowbreak{} window\_\allowbreak{}end & DATETIME(3) & \centering Y & \centering NULL &  & 时间窗口 \arraybackslash \\
+\hline
+status & VARCHAR(16) & \centering N & \centering 'pending' &  & pending/\allowbreak{}running/\allowbreak{}success/\allowbreak{}failed/\allowbreak{}retrying/\allowbreak{}stopped（\textbf{六态}）\allowbreak{} \arraybackslash \\
+\hline
+progress\_\allowbreak{}done /\allowbreak{} progress\_\allowbreak{}total & INT & \centering N & \centering 0 &  & 粗粒度进度（30s 或 10\% 上报）\allowbreak{} \arraybackslash \\
+\hline
+retry\_\allowbreak{}count & TINYINT & \centering N & \centering 0 &  & 重试次数（上限 3，可配置）\allowbreak{} \arraybackslash \\
+\hline
+result\_\allowbreak{}code & VARCHAR(24) & \centering Y & \centering NULL &  & success/\allowbreak{}\textbf{partial\_\allowbreak{}success}（结果语义，非第七态）\allowbreak{} \arraybackslash \\
+\hline
+fail\_\allowbreak{}reason & VARCHAR(512) & \centering Y & \centering NULL &  &  \arraybackslash \\
+\hline
+idempotency\_\allowbreak{}key & VARCHAR(64) & \centering Y & \centering NULL & uk\_\allowbreak{}idempotency & 创建幂等 \arraybackslash \\
+\hline
+started\_\allowbreak{}at /\allowbreak{} finished\_\allowbreak{}at /\allowbreak{} stopped\_\allowbreak{}at & DATETIME(3) & \centering Y & \centering NULL &  & 停止留痕 \arraybackslash \\
+\hline
+stop\_\allowbreak{}reason & VARCHAR(256) & \centering Y & \centering NULL &  &  \arraybackslash \\
+\hline
+operator\_\allowbreak{}id & BIGINT UNSIGNED & \centering Y & \centering NULL &  &  \arraybackslash \\
+\hline
+\end{longtable}
+
+\subsection*{5.8 审计日志 \texttt{sys\_\allowbreak{}audit\_\allowbreak{}log}}
+\addcontentsline{toc}{subsection}{5.8 审计日志 \texttt{sys\_\allowbreak{}audit\_\allowbreak{}log}}
+
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-10\tabcolsep-6\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.182100\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.321262\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.148991\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.182100\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.165546\tablecontentwidth}|}
+\hline
+\textbf{字段} & \textbf{类型} & \centering \textbf{空} & \textbf{约束/\allowbreak{}索引} & \textbf{说明} \arraybackslash \\
+\hline
+\endfirsthead
+\multicolumn{5}{r}{\small（续表）}\\
+\hline
+\textbf{字段} & \textbf{类型} & \centering \textbf{空} & \textbf{约束/\allowbreak{}索引} & \textbf{说明} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+id & BIGINT UNSIGNED & \centering N & PK &  \arraybackslash \\
+\hline
+operator\_\allowbreak{}id & BIGINT UNSIGNED & \centering Y & idx\_\allowbreak{}operator\_\allowbreak{}created\_\allowbreak{}at & 系统任务为空 \arraybackslash \\
+\hline
+action & VARCHAR(64) & \centering N &  & 动作代码 \arraybackslash \\
+\hline
+resource\_\allowbreak{}type /\allowbreak{} resource\_\allowbreak{}id & VARCHAR(32) /\allowbreak{} BIGINT & \centering N /\allowbreak{} Y & idx\_\allowbreak{}resource & 操作对象 \arraybackslash \\
+\hline
+result & VARCHAR(16) & \centering N &  & success/\allowbreak{}failure \arraybackslash \\
+\hline
+detail & JSON & \centering Y &  & 变更前后摘要 \arraybackslash \\
+\hline
+ip & VARCHAR(45) & \centering Y &  &  \arraybackslash \\
+\hline
+created\_\allowbreak{}at & DATETIME(3) & \centering N & idx\_\allowbreak{}operator\_\allowbreak{}created\_\allowbreak{}at & 保留 180 天 \arraybackslash \\
+\hline
+\end{longtable}
+
+\begin{quote}
+\small\sloppy
+其余表（四类扩展、来源引用、更新记录、分片日志、审核决定、账号角色、统计快照、Outbox）字段见 \texttt{sql/\allowbreak{}V1\_\allowbreak{}\_\allowbreak{}init\_\allowbreak{}schema.sql}。\par
+\end{quote}
+
+\section*{6. 索引与约束设计}
+\addcontentsline{toc}{section}{6. 索引与约束设计}
+
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.142786\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.519463\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.337751\tablecontentwidth}|}
+\hline
+\centering \textbf{设计点} & \textbf{做法} & \textbf{理由} \arraybackslash \\
+\hline
+\endfirsthead
+\multicolumn{3}{r}{\small（续表）}\\
+\hline
+\centering \textbf{设计点} & \textbf{做法} & \textbf{理由} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+\centering 唯一键 & 机构归一化名、领域代码、成果 DOI、采集幂等键、分片 \texttt{taskId+shardId}、认领幂等键 & 对应 ETL-\allowbreak{}001/\allowbreak{}002、COLL-\allowbreak{}002 §2.2 B、PORT-\allowbreak{}001 \arraybackslash \\
+\hline
+\centering 组合索引 & \texttt{(\allowbreak{}output\_\allowbreak{}type,\allowbreak{} publish\_\allowbreak{}date)\allowbreak{}}、\texttt{(\allowbreak{}status,\allowbreak{} submitted\_\allowbreak{}at)\allowbreak{}}、\texttt{(\allowbreak{}source\_\allowbreak{}id,\allowbreak{} status)\allowbreak{}}、\texttt{(\allowbreak{}metric\_\allowbreak{}code,\allowbreak{} scope\_\allowbreak{}type,\allowbreak{} scope\_\allowbreak{}id,\allowbreak{} stat\_\allowbreak{}date)\allowbreak{}} & 覆盖检索/\allowbreak{}列表/\allowbreak{}统计的主查询 \arraybackslash \\
+\hline
+\centering 顺序 & 等值列在前、范围列在后；高频过滤列优先 & 避免回表 \arraybackslash \\
+\hline
+\centering 前缀索引 & \texttt{title\_\allowbreak{}norm} 长文本仅建普通索引，模糊检索走 ES & MySQL 不承担全文检索 \arraybackslash \\
+\hline
+\centering 外键 & 不建物理外键 & 批量 ETL 与分库迁移友好；一致性由应用 + 校验脚本保证 \arraybackslash \\
+\hline
+\centering 逻辑删除 & \texttt{deleted} 标记，查询默认过滤 & 合并/\allowbreak{}回滚可恢复（ETL-\allowbreak{}002）\allowbreak{} \arraybackslash \\
+\hline
+\centering 乐观锁 & \texttt{version} 列 + 更新带版本条件 & 认领并发审核拒绝后到者（PORT-\allowbreak{}001）\allowbreak{} \arraybackslash \\
+\hline
+\end{longtable}
+
+\section*{7. 检索索引设计（ES）}
+\addcontentsline{toc}{section}{7. 检索索引设计（ES）}
+
+\begin{quote}
+\small\sloppy
+本节字段级映射与分词已独立成文：\texttt{es/\allowbreak{}index-\allowbreak{}mapping.md}，三份模板见 \texttt{es/\allowbreak{}mappings/\allowbreak{}}。本节只保留与库表对应关系的摘要。\par
+\end{quote}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{|>{\hsize=0.713932\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.428359\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.857709\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{索引（别名）\allowbreak{}} & \centering \textbf{用途} & \textbf{关键字段与类型} \arraybackslash \\
+\hline
+\texttt{asp\_\allowbreak{}outputs} & \centering 成果检索 & \texttt{title}(text, ik\_\allowbreak{}max\_\allowbreak{}word, boost 3)、\texttt{abstract}(text)、\texttt{keywords}(keyword)、\texttt{authors.\allowbreak{}name}(text)、\texttt{institutions.\allowbreak{}name}(text)、\texttt{fields.\allowbreak{}code}(keyword)、\texttt{type}(keyword)、\texttt{publish\_\allowbreak{}year}(integer)、\texttt{citation\_\allowbreak{}count}(integer)、\texttt{venue}(text) \arraybackslash \\
+\hline
+\texttt{asp\_\allowbreak{}scholars} & \centering 学者检索 & \texttt{name}(text, ik + 拼音)、\texttt{institution}(text)、\texttt{fields}(keyword)、\texttt{output\_\allowbreak{}count}(integer)、\texttt{citation\_\allowbreak{}sum}(integer) \arraybackslash \\
+\hline
+\texttt{asp\_\allowbreak{}institutions} & \centering 机构检索 & \texttt{name}(text)、\texttt{name\_\allowbreak{}en}(text)、\texttt{aliases}(keyword)、\texttt{country}(keyword)、\texttt{output\_\allowbreak{}count}(integer) \arraybackslash \\
+\hline
+\end{tabularx}
+\end{table}
+
+设计要点：
+
+\begin{itemize}
+\item \textbf{别名机制}：写 \texttt{asp\_\allowbreak{}outputs\_\allowbreak{}vN}、读 \texttt{asp\_\allowbreak{}outputs}，重建零停机（ADR-001、SRS DAT-004）；
+\item \textbf{分词}：建索引 \texttt{ik\_\allowbreak{}max\_\allowbreak{}word} + 查询 \texttt{ik\_\allowbreak{}smart}；人名/机构启用自定义词典与同义词；
+\item \textbf{分面}：\texttt{type}、\texttt{fields.code}、\texttt{publish\_\allowbreak{}year}(histogram)、\texttt{institutions.id} 配 \texttt{keyword} + \texttt{doc\_\allowbreak{}values}；
+\item \textbf{权威性}：ES 不存权限字段，授权判断回 MySQL（SRS DAT-004）。
+\end{itemize}
+
+\begin{quote}
+\small\sloppy
+归属已确认：ES 映射与分词由数据库设计负责人（吴文轩）交付，见 \texttt{es/\allowbreak{}index-\allowbreak{}mapping.md} 与 \texttt{es/\allowbreak{}mappings/\allowbreak{}*.json}。\par
+\end{quote}
+
+\section*{8. 缓存设计}
+\addcontentsline{toc}{section}{8. 缓存设计}
+
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.447366\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.147825\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.404809\tablecontentwidth}|}
+\hline
+\textbf{键} & \textbf{内容} & \textbf{策略} \arraybackslash \\
+\hline
+\endfirsthead
+\multicolumn{3}{r}{\small（续表）}\\
+\hline
+\textbf{键} & \textbf{内容} & \textbf{策略} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+\texttt{asp:\allowbreak{}field:\allowbreak{}tree} & 学科分类树 & 全量缓存，管理端变更主动失效 \arraybackslash \\
+\hline
+\texttt{asp:\allowbreak{}rank:\allowbreak{}\{scope\}:\allowbreak{}\{period\}:\allowbreak{}\{page\}} & 排行榜 & TTL 10 min + 每日离线重算 \arraybackslash \\
+\hline
+\texttt{asp:\allowbreak{}search:\allowbreak{}facet:\allowbreak{}\{queryHash\}} & 分面聚合结果 & TTL 5 min \arraybackslash \\
+\hline
+\texttt{asp:\allowbreak{}scholar:\allowbreak{}portal:\allowbreak{}\{id\}} & 门户聚合视图 & TTL 30 min，成果变更时失效 \arraybackslash \\
+\hline
+\texttt{asp:\allowbreak{}idem:\allowbreak{}\{eventId\}} & 消费幂等键 & SETNX + TTL 24h \arraybackslash \\
+\hline
+`asp:ratelimit:\{ip\textbackslash\{\} & uid\}:\{api\}` & 限流计数 \arraybackslash \\
+\hline
+\end{longtable}
+
+三原则：只缓存读多写少派生数据；空值短 TTL 兜底穿透；不一致时以 MySQL 为准（Cache-Aside）。
+
+\section*{9. 容量与性能估算}
+\addcontentsline{toc}{section}{9. 容量与性能估算}
+
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.142786\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.437281\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.419933\tablecontentwidth}|}
+\hline
+\textbf{项} & \textbf{估算} & \textbf{说明} \arraybackslash \\
+\hline
+\endfirsthead
+\multicolumn{3}{r}{\small（续表）}\\
+\hline
+\textbf{项} & \textbf{估算} & \textbf{说明} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+成果主表 & 100 万行（去重前口径）\allowbreak{} & 验收演示按任务书 1 万条，容量按 100 万规划 \arraybackslash \\
+\hline
+每行主表 & \textasciitilde{}1.2 KB & 标题/\allowbreak{}日期/\allowbreak{}类型/\allowbreak{}来源 \arraybackslash \\
+\hline
+扩展表 & 论文 \textasciitilde{}60\%、专利 \textasciitilde{}10\%、项目 \textasciitilde{}20\%、获奖 \textasciitilde{}10\% & 按调研比例估算 \arraybackslash \\
+\hline
+署名关系 & 平均 4 条/\allowbreak{}成果 ≈ 400 万行 & 主导出量，按 \texttt{output\_\allowbreak{}id}、\texttt{scholar\_\allowbreak{}id} 双向索引 \arraybackslash \\
+\hline
+来源引用 & $\geq$ 1 条/\allowbreak{}成果，归并后 1.5 条 ≈ 150 万行 & 追溯用，冷数据可归档 \arraybackslash \\
+\hline
+单表容量建议 & 超过 5000 万行再考虑分表；一期不需要 & 分片日志按月归档 \arraybackslash \\
+\hline
+关键查询目标 & 检索 P95 < 500 ms；分面 < 800 ms & 目标值，按验收压测记录判定（SRS §7.3.3）\allowbreak{} \arraybackslash \\
+\hline
+\end{longtable}
+
+\section*{10. 一致性与事务}
+\addcontentsline{toc}{section}{10. 一致性与事务}
+
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-4\tabcolsep-3\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.171334\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.828666\tablecontentwidth}|}
+\hline
+\textbf{场景} & \textbf{设计} \arraybackslash \\
+\hline
+\endfirsthead
+\multicolumn{2}{r}{\small（续表）}\\
+\hline
+\textbf{场景} & \textbf{设计} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+业务写入 + 事件发布 & 同事务写业务表与 \texttt{sys\_\allowbreak{}outbox}，投递器轮询发送（ADR-\allowbreak{}004）\allowbreak{} \arraybackslash \\
+\hline
+事件重复/\allowbreak{}乱序 & 消费端幂等键 + \texttt{version} 防旧覆盖新 \arraybackslash \\
+\hline
+索引重建 & 事务库 + OBS 快照可重建 ES；旧物理索引保留 7 天 \arraybackslash \\
+\hline
+合并/\allowbreak{}去重 & 被合并记录 \texttt{deleted=\allowbreak{}1} 并指向主记录，可回滚；保留来源引用（ETL-\allowbreak{}002）\allowbreak{} \arraybackslash \\
+\hline
+认领并发 & 乐观锁 + 状态机；同一申请不允许两次有效决定 \arraybackslash \\
+\hline
+分片重复执行 & 唯一键 \texttt{(\allowbreak{}task\_\allowbreak{}id,\allowbreak{} shard\_\allowbreak{}id)\allowbreak{}} + 幂等写入 \arraybackslash \\
+\hline
+\end{longtable}
+
+\section*{11. 迁移与版本管理}
+\addcontentsline{toc}{section}{11. 迁移与版本管理}
+
+\begin{itemize}
+\item 工具：\textbf{Flyway}，脚本命名 \texttt{V<版本>\allowbreak{}\_\allowbreak{}\_\allowbreak{}<描述>\allowbreak{}.sql}，禁止手工改线上库；
+\item 初始版本：\texttt{V1\_\allowbreak{}\_\allowbreak{}init\_\allowbreak{}schema.sql}（本文件同目录 \texttt{sql/\allowbreak{}}）；
+\item 规则：只追加、不回改已执行脚本；破坏性变更走「新增列 $\rightarrow$ 双写 $\rightarrow$ 回填 $\rightarrow$ 删列」；
+\item 环境：本地 Docker MySQL 8.0 $\rightarrow$ 演示环境 RDS for MySQL 8.0（架构 §10）。
+\end{itemize}
+
+\section*{12. 需求追溯}
+\addcontentsline{toc}{section}{12. 需求追溯}
+
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.374303\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.463886\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.161810\tablecontentwidth}|}
+\hline
+\textbf{表} & \textbf{需求/\allowbreak{}SPEC} & \textbf{说明} \arraybackslash \\
+\hline
+\endfirsthead
+\multicolumn{3}{r}{\small（续表）}\\
+\hline
+\textbf{表} & \textbf{需求/\allowbreak{}SPEC} & \textbf{说明} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+\texttt{sch\_\allowbreak{}scholar}、\texttt{sch\_\allowbreak{}institution}、\texttt{sch\_\allowbreak{}field} & SRS DAT-\allowbreak{}001；ETL-\allowbreak{}001 R2/\allowbreak{}R3/\allowbreak{}R6 & 主数据与归一化 \arraybackslash \\
+\hline
+\texttt{out\_\allowbreak{}output} + 四类扩展 & SRS DAT-\allowbreak{}001～003；AGENTS §4 & 公共主表 + 类型扩展 \arraybackslash \\
+\hline
+\texttt{out\_\allowbreak{}output\_\allowbreak{}author} & SRS DAT-\allowbreak{}001；PORT-\allowbreak{}001 & 署名与机构排名 \arraybackslash \\
+\hline
+\texttt{out\_\allowbreak{}source\_\allowbreak{}ref} & SRS DAT-\allowbreak{}002；COL-\allowbreak{}005 & 来源可追溯 \arraybackslash \\
+\hline
+\texttt{out\_\allowbreak{}update\_\allowbreak{}record} & SRS ETL-\allowbreak{}005/\allowbreak{}006；DAT-\allowbreak{}006 & 变更留痕 \arraybackslash \\
+\hline
+\texttt{col\_\allowbreak{}source}、\texttt{col\_\allowbreak{}task}、\texttt{col\_\allowbreak{}task\_\allowbreak{}log} & SPEC-\allowbreak{}COLL-\allowbreak{}001/\allowbreak{}002；SRS COL-\allowbreak{}001～007 & 采集与分片 \arraybackslash \\
+\hline
+\texttt{clm\_\allowbreak{}claim\_\allowbreak{}request}、\texttt{clm\_\allowbreak{}claim\_\allowbreak{}review} & SPEC-\allowbreak{}PORT-\allowbreak{}001；SRS PORT-\allowbreak{}002～007 & 认领与审核 \arraybackslash \\
+\hline
+\texttt{sys\_\allowbreak{}audit\_\allowbreak{}log} & SRS ADM-\allowbreak{}002 & 审计 \arraybackslash \\
+\hline
+\texttt{sta\_\allowbreak{}metric\_\allowbreak{}daily} & SPEC-\allowbreak{}STAT-\allowbreak{}001；SRS STAT-\allowbreak{}001～005 & 统计快照 \arraybackslash \\
+\hline
+\texttt{sys\_\allowbreak{}outbox} & ADR-\allowbreak{}004；SRS DAT-\allowbreak{}006 & 一致性 \arraybackslash \\
+\hline
+\end{longtable}
+
+\section*{13. 已确认项与风险}
+\addcontentsline{toc}{section}{13. 已确认项与风险}
+
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.142786\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.714427\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.142786\tablecontentwidth}|}
+\hline
+\centering \textbf{\#} & \textbf{事项} & \centering \textbf{决策角色} \arraybackslash \\
+\hline
+\endfirsthead
+\multicolumn{3}{r}{\small（续表）}\\
+\hline
+\centering \textbf{\#} & \textbf{事项} & \centering \textbf{决策角色} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+\centering 1 & \textbf{模型文件形态}：\allowbreak{}已按 dbml + \texttt{V1\_\allowbreak{}\_\allowbreak{}init\_\allowbreak{}schema.\allowbreak{}sql} 交付，现有模型按阶段归档；已确认是否补 CodeArts 工程包，负责人吕海齐 & \centering B-\allowbreak{}1 吕海齐 \arraybackslash \\
+\hline
+\centering 2 & ES 映射的字段口径复核（nested/\allowbreak{}object、pinyin 插件、同义词词典）\allowbreak{} & \centering 检索负责人 \arraybackslash \\
+\hline
+\centering 3 & 项目金额暂不采集，字段允许为空；源级许可由吕海齐确认后再启用 & \centering 数据负责人 \arraybackslash \\
+\hline
+\centering 4 & 确认阶段设计使用 \texttt{material\_\allowbreak{}refs} JSON，材料二进制与公开字段隔离 & \centering B-\allowbreak{}1 + 本人 \arraybackslash \\
+\hline
+\centering 5 & 确认一期采用日级快照，小时级不纳入本阶段 & \centering 统计负责人 \arraybackslash \\
+\hline
+\centering 6 & 冻结后完成 A/\allowbreak{}B 差异对照，负责人吕海齐 & \centering 组长 \arraybackslash \\
+\hline
+\end{longtable}
+
+风险：\texttt{out\_\allowbreak{}output\_\allowbreak{}author} 是最大表（约 400 万行），机构排名查询需走统计快照而非实时聚合；否则 P95 难达标。
+
+\par\vspace{0.2em}\noindent\rule{\linewidth}{0.4pt}\par\vspace{0.2em}
+
+\section*{附录 A：交付物清单}
+\addcontentsline{toc}{section}{附录 A：交付物清单}
+
+\setlength{\tablecontentwidth}{\dimexpr\linewidth-4\tabcolsep-3\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.139874\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.860126\tablecontentwidth}|}
+\hline
+\textbf{交付物} & \textbf{路径} \arraybackslash \\
+\hline
+\endfirsthead
+\multicolumn{2}{r}{\small（续表）}\\
+\hline
+\textbf{交付物} & \textbf{路径} \arraybackslash \\
+\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+本说明书 & \texttt{docs/\allowbreak{}\allowbreak{}05-\allowbreak{}构件设计/\allowbreak{}\allowbreak{}database/\allowbreak{}\allowbreak{}数据库设计说明书.\allowbreak{}md}（+ \texttt{.\allowbreak{}tex}/\allowbreak{}\texttt{.\allowbreak{}pdf}）\allowbreak{} \arraybackslash \\
+\hline
+模型文件（dbml）\allowbreak{} & \texttt{docs/\allowbreak{}\allowbreak{}05-\allowbreak{}构件设计/\allowbreak{}\allowbreak{}database/\allowbreak{}\allowbreak{}model/\allowbreak{}\allowbreak{}asp-\allowbreak{}schema.\allowbreak{}dbml} \arraybackslash \\
+\hline
+DDL & \texttt{docs/\allowbreak{}\allowbreak{}05-\allowbreak{}构件设计/\allowbreak{}\allowbreak{}database/\allowbreak{}\allowbreak{}sql/\allowbreak{}\allowbreak{}V1\_\allowbreak{}\_\allowbreak{}init\_\allowbreak{}schema.\allowbreak{}sql} \arraybackslash \\
+\hline
+E-\allowbreak{}R 图 & \texttt{docs/\allowbreak{}\allowbreak{}05-\allowbreak{}构件设计/\allowbreak{}\allowbreak{}database/\allowbreak{}\allowbreak{}model/\allowbreak{}\allowbreak{}er-\allowbreak{}diagram-\allowbreak{}final.\allowbreak{}png}（CodeArts 导出，24 表 /\allowbreak{} 27 关系）\allowbreak{} \arraybackslash \\
+\hline
+ES 映射说明 & \texttt{docs/\allowbreak{}\allowbreak{}05-\allowbreak{}构件设计/\allowbreak{}\allowbreak{}database/\allowbreak{}\allowbreak{}es/\allowbreak{}\allowbreak{}index-\allowbreak{}mapping.\allowbreak{}md} \arraybackslash \\
+\hline
+ES 索引模板 & \texttt{docs/\allowbreak{}\allowbreak{}05-\allowbreak{}构件设计/\allowbreak{}\allowbreak{}database/\allowbreak{}\allowbreak{}es/\allowbreak{}\allowbreak{}mappings/\allowbreak{}\allowbreak{}asp\_\allowbreak{}outputs.\allowbreak{}template.\allowbreak{}json} 等 3 份 \arraybackslash \\
+\hline
+\end{longtable}
+
+\end{document}

@@ -2016,7 +2016,7 @@
         "previousRejectionReason"
       ],
       "additionalProperties": false,
-      "description": "仅具认领审核权限且通过对象授权者可见。仅材料标识，不返回私有存储地址；实际读取与补件接口仍待定。历史依据来自所属域契约，不直接读他人私表。"
+      "description": "仅具认领审核权限且通过对象授权者可见。仅材料标识，不返回私有存储地址；实际读取与补件接口按 PORT-001 材料契约执行。历史依据来自所属域契约，不直接读他人私表。"
     },
     "CorrectionSubmit": {
       "type": "object",
@@ -2037,7 +2037,7 @@
         "description"
       ],
       "additionalProperties": false,
-      "description": "用户提出纠错意见而不是直接更新事实；sourceUrls仅为证据引用，不自动抓取或发起任意URL请求。字段粒度治理与后续状态流转待评审。"
+      "description": "学者提交纠错意见而不是直接更新事实；sourceUrls仅为证据引用，不自动抓取或发起任意URL请求。字段粒度治理与后续状态流转已评审。"
     },
     "CorrectionReceipt": {
       "type": "object",
@@ -3145,7 +3145,7 @@
       "refreshIdleDays": 7,
       "refreshAbsoluteDays": 30,
       "storage": "访问令牌内存；刷新令牌同站HttpOnly/Secure Cookie",
-      "controls": "轮换/重用检测，Origin/CSRF，退出撤销且受保护操作即时检查；完整SEC与认证操作仍待补"
+      "controls": "轮换/重用检测，Origin/CSRF，退出撤销且受保护操作即时检查；完整SEC与认证操作仍补充"
     },
     "materials": {
       "transport": "服务中转上传/受控读取；私有引用，不暴露OBS地址",

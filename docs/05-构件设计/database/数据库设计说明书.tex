@@ -222,7 +222,7 @@ sys\_\allowbreak{}user\_\allowbreak{}role & 账号角色授予与撤销历史 & 
 
 成果主表与扩展表通过标识和类型联合外键保证类型匹配。一次入库事务提交主表、对应扩展、有效来源及 Outbox。主领域唯一索引保证同一成果同版本最多一个主领域。写入事务保证已分类成果有一个主领域、已入库成果有有效来源、父子层级相差一级且无环。未分类成果保留零条有效分类关系，检索投影记录未分类标记。
 
-认领审核以版本校验和事务处理，审核通过时同时保存审核记录和授权。自审由数据库约束拒绝，授权唯一键保证一个账号和一个学者各最多一条当前授权，撤销后保留历史。待补件截止按七天规则计算，申请有效状态、材料总大小、审核前置条件及合法状态迁移由服务事务校验。分片组合主键保证重复交付可以识别，采集成功和索引可见分别记录。
+认领审核以版本校验和事务处理，审核通过时同时保存审核记录和授权。自审由数据库约束拒绝，授权唯一键保证一个账号和一个学者各最多一条当前授权，撤销后保留历史。需补件截止按七天规则计算，申请有效状态、材料总大小、审核前置条件及合法状态迁移由服务事务校验。分片组合主键保证重复交付可以识别，采集成功和索引可见分别记录。
 
 Outbox 与事实同一事务提交，发布确认后写发布时间。消费方与事件标识组合唯一，按对象版本抵御乱序重放。Redis 可加速幂等判断，持久消费结果由 MySQL 保存。物理模型文件是课程用的逻辑合图，服务部署沿既有领域边界分配表，跨服务引用由契约维护。
 
@@ -327,9 +327,9 @@ previous\_\allowbreak{}application\_\allowbreak{}id & bigint unsigned & 是 & �
 status & enum(\allowbreak{}'submitted',\allowbreak{}'verifying',\allowbreak{}'pending\_\allowbreak{}conditions',\allowbreak{}'pending\_\allowbreak{}review',\allowbreak{}'approved',\allowbreak{}'rejected',\allowbreak{}'expired') & 否 & — & 持久化申请状态 \\ \hline
 queue\_\allowbreak{}state & enum(\allowbreak{}'normal',\allowbreak{}'held') & 否 & normal & 审核队列状态，held 表示后到的竞争申请挂起 \\ \hline
 reason & varchar(\allowbreak{}1024) & 是 & — & 申诉理由或申请补充说明 \\ \hline
-missing\_\allowbreak{}conditions & json & 是 & — & 待补件缺项列表 \\ \hline
+missing\_\allowbreak{}conditions & json & 是 & — & 需补件缺项列表 \\ \hline
 submitted\_\allowbreak{}at & datetime(\allowbreak{}6) & 否 & — & 提交时间 UTC \\ \hline
-conditions\_\allowbreak{}due\_\allowbreak{}at & datetime(\allowbreak{}6) & 是 & — & 待补件截止 UTC \\ \hline
+conditions\_\allowbreak{}due\_\allowbreak{}at & datetime(\allowbreak{}6) & 是 & — & 需补件截止 UTC \\ \hline
 version & bigint unsigned & 否 & 1 & 并发审核版本 \\ \hline
 \end{longtable}
 

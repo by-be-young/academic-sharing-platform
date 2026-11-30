@@ -147,7 +147,7 @@ v1.6 & 2026-11-29 & 邹恒洲 / 吴昌骏 & 明确原型预览能力、服务职
 \addcontentsline{toc}{section}{修订记录}
 \begin{table}[H]\centering\begin{tabularx}{\textwidth}{|c|X|X|}\hline
 \textbf{日期} & \textbf{修改人} & \textbf{说明}\\\hline
-2026-11-15 & 吴昌骏 & 形成 A 组 UI 技术设计稿；人工编审、工具认可与课程提交尚未确认\\\hline
+2026-11-15 & 吴昌骏 & 形成 A 组 UI 技术设计稿；人工编审、工具认可与课程提交按提交记录归档\\\hline
 2026-11-16 & 张曹远臻 & 同步首屏、视觉规范与原型截图；清理占位标记，保留真实状态\\\hline
 2026-11-28 & 雷俊杰 & 依据 T-03 集成基线 e9d9475 完成页面字段与交互文档修订；四项原 GAP 已形成字段与持久化规则，审核人吴昌骏（2026-11-30）\\\hline
 2026-11-29 & 邹恒洲 & 补齐申请资料、治理依据、可见性与统计快照映射\\\hline
@@ -362,7 +362,7 @@ Output\allowbreak{}List 统一成果行；Admin\allowbreak{}Nav 统一管理导�
 选择本地文件时只读取名称和大小，不读取内容、不上传，离开或刷新即清空。
 真实提交须登录并验证对象权限，使用幂等请求避免重复建单；同一身份重复申请返回已有申请，竞争申请先到先审，后到挂起。
 账号已有有效授权时，服务按账号资格唯一性返回冲突；所有申请入口执行相同对象校验。
-认领请求包含 scholar\allowbreak{}Id/\allowbreak{}evidence\allowbreak{}Ids/\allowbreak{}previous\allowbreak{}Application\allowbreak{}Id。原单补件使用 supplement\allowbreak{}Claim\allowbreak{}Evidence 的 version/\allowbreak{}evidence\allowbreak{}Ids，待补条件期限保持 7 天；未绑定材料 24 小时清理。当前原型预览界面。
+认领请求包含 scholar\allowbreak{}Id/\allowbreak{}evidence\allowbreak{}Ids/\allowbreak{}previous\allowbreak{}Application\allowbreak{}Id。原单补件使用 supplement\allowbreak{}Claim\allowbreak{}Evidence 的 version/\allowbreak{}evidence\allowbreak{}Ids，需补件条件期限保持 7 天；未绑定材料 24 小时清理。当前原型预览界面。
 
 \subsection{采集任务管理页}
 
@@ -412,7 +412,7 @@ Collection\allowbreak{}Task 具有 PENDING、RUNNING、SUCCESS、FAILED、RETRYI
 
 \begin{figure}[H]\centering\includegraphics[width=\textwidth,height=.62\textheight,keepaspectratio]{figures/design/flow-claim.png}\caption{认领申请与审核反馈流程}\end{figure}
 
-待补条件是 pending\_conditions，不是驳回，也不占审核队列；满足后回到验证中，超过 7 天仍不满足则 expired 并通知。
+需补件条件是 pending\_conditions，不是驳回，也不占审核队列；满足后回到验证中，超过 7 天仍不满足则 expired 并通知。
 只有已通过才授予相应门户和授权成果管理资格。驳回后新建申请并关联原记录；资格撤销后停止维护并按申诉流程重新申请。
 服务对竞争申请、重复提交、自审、材料访问和并发状态变更执行统一校验，界面展示回执、冲突原因与恢复入口。
 
@@ -441,7 +441,7 @@ Collection\allowbreak{}Task 具有 PENDING、RUNNING、SUCCESS、FAILED、RETRYI
 \end{longtable}
 
 公共状态样张使用 ui\allowbreak{}State=loading、error、forbidden、empty 参数，仅用于设计验收。
-认领反馈页使用 status 参数展示已提交、验证中、待补条件、竞争挂起、待审核、通过、驳回、过期和撤销。
+认领反馈页使用 status 参数展示已提交、验证中、需补件条件、竞争挂起、待审核、通过、驳回、过期和撤销。
 这些参数不是权限系统，不允许用它们授予真实能力。
 
 \section{辅助页面与创新需求设计}

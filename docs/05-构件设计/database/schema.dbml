@@ -564,9 +564,9 @@ Table "clm_claim_request" {
   "status" clm_claim_request_status_enum [not null, note: '持久化申请状态']
   "queue_state" clm_claim_request_queue_state_enum [not null, default: 'normal', note: '审核队列状态，held 表示后到的竞争申请挂起']
   "reason" VARCHAR(1024) [note: '申诉理由或申请补充说明']
-  "missing_conditions" JSON [note: '待补件缺项列表']
+  "missing_conditions" JSON [note: '补件缺项列表']
   "submitted_at" DATETIME(6) [not null, note: '提交时间 UTC']
-  "conditions_due_at" DATETIME(6) [note: '待补件截止 UTC']
+  "conditions_due_at" DATETIME(6) [note: '补件截止 UTC']
   "version" "BIGINT UNSIGNED" [not null, default: 1, note: '并发审核版本']
 
   Checks {

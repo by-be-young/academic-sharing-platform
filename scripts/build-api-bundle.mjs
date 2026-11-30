@@ -9,7 +9,7 @@ const root = fileURLToPath(new URL('../contracts/openapi/', import.meta.url));
 const services = ['auth', 'search', 'scholar', 'output', 'admin', 'stats'];
 const sourceNames = ['common', 'core', ...services];
 const python = process.env.API_CONTRACT_PYTHON || 'python';
-const yamlToJson = 'import json,sys,yaml; sys.stdout.write(json.dumps([yaml.safe_load(open(p,encoding="utf-8")) for p in sys.argv[1:]]))';
+const yamlToJson = 'import json,sys,yaml; sys.stdout.write(json.dumps([yaml.safe_load(open(p,encoding="utf-8")) for p in sys.argv[1:]], default=str))';
 const documents = JSON.parse(execFileSync(python, ['-c', yamlToJson,
   ...sourceNames.map(name => join(root, name + '.openapi.yaml'))], { encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 }));
 const sources = new Map(sourceNames.map((name, index) => [name, documents[index]]));

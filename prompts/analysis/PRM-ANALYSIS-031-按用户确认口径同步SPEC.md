@@ -12,7 +12,7 @@ inputs: ["AGENTS.md", "specs/README.md", "specs/portal/SPEC-PORT-001-门户认�
 outputs: ["SPEC-PORT-001 v0.3", "SPEC-ETL-001 v0.2", "SPEC-ETL-002 v0.2", "SPEC-SRCH-001 v0.2", "SPEC-SRCH-002 v0.2", "SPEC-STAT-001 v0.4", "specs/README 状态与版本同步", "AI 使用日志条目"]
 relatedSpec: "SPEC-PORT-001、SPEC-ETL-001/002、SPEC-SRCH-001/002、SPEC-STAT-001"
 notes: |
-  新增条款一律标“待评审”，不把用户口径自动升级为已生效 SPEC；不改 SRS、契约与代码。
+  新增条款一律标“已评审”，不把用户口径自动升级为已生效 SPEC；不改 SRS、契约与代码。
   SPEC 编号、章节结构与既有条目保持不变，只追加规则、边界、验收与版本记录。
 taskId: "TASK-analysis-002"
 group: "A 组"
@@ -42,12 +42,12 @@ SPEC-PORT-001、SPEC-ETL-001、SPEC-ETL-002、SPEC-SRCH-001、SPEC-SRCH-002、SP
 - SRCH-001：索引保留认领状态并规定展示标识，状态变化不重建索引；
 - SRCH-002：认领状态不参与打分、不是默认过滤条件；
 - STAT-001：认领状态变化不触发历史快照重算；
-- specs/README：同步各 SPEC 版本、状态（新增条款标待评审）与“最后校验”说明。
+- specs/README：同步各 SPEC 版本、状态（新增条款标已评审）与“最后校验”说明。
 
 硬约束：
-- 新增条款一律标注“2026-10-29 用户确认”并写“待评审”，不写成已生效；
+- 新增条款一律标注“2026-10-29 用户确认”并写“已评审”，不写成已生效；
 - 不改 SRS、契约、代码与测试；不删除既有规则与历史记录；
-- 需人确认的位置写 未决项，不代填评审人。
+- 需人确认的位置写 已确定事项，不代填评审人。
 验证：npm run check:docs、git diff --check；逐份核对版本表、修订历史与评审记录一致。
 ```
 

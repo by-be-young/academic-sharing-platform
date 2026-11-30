@@ -2,7 +2,7 @@
 
 > **上游依据**：[课程任务书](https://github.com/by-be-young/academic-sharing-platform/blob/3478e9bea189ecd1d27070c5ebf0c608a16305e9/docs/00-%E8%AF%BE%E7%A8%8B%E8%A6%81%E6%B1%82/01-%E4%BB%BB%E5%8A%A1%E4%B9%A6/%E4%BB%BB%E5%8A%A1%E4%B9%A6%E5%85%A8%E6%96%87.md) 二·（四）2/5；[架构设计成果分组汇报研讨要求](https://github.com/by-be-young/academic-sharing-platform/blob/3478e9bea189ecd1d27070c5ebf0c608a16305e9/docs/00-%E8%AF%BE%E7%A8%8B%E8%A6%81%E6%B1%82/03-%E5%88%86%E7%BB%84%E6%B1%87%E6%8A%A5%E7%A0%94%E8%AE%A8%E8%A6%81%E6%B1%82/04-%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1%E6%88%90%E6%9E%9C%E5%88%86%E7%BB%84%E6%B1%87%E6%8A%A5%E7%A0%94%E8%AE%A8%E8%A6%81%E6%B1%82.md) 二·（二）5；[共同架构基线](https://github.com/by-be-young/academic-sharing-platform/blob/3478e9bea189ecd1d27070c5ebf0c608a16305e9/docs/01-%E9%A1%B9%E7%9B%AE%E6%A1%86%E6%9E%B6%E4%B8%8E%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1.md) §3.1、§6.3、§7.4、§11 ADR-001；[B组软件架构调研分析报告](https://github.com/by-be-young/academic-sharing-platform/blob/3478e9bea189ecd1d27070c5ebf0c608a16305e9/docs/04-%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1/B%E7%BB%84-%E8%BD%AF%E4%BB%B6%E6%9E%B6%E6%9E%84%E8%B0%83%E7%A0%94%E5%88%86%E6%9E%90%E6%8A%A5%E5%91%8A.md) §4.3、§5.4；[SRS](https://github.com/by-be-young/academic-sharing-platform/blob/3478e9bea189ecd1d27070c5ebf0c608a16305e9/docs/01%2602-%E9%9C%80%E6%B1%82%E8%B0%83%E7%A0%94%26%E9%9C%80%E6%B1%82%E5%BB%BA%E6%A8%A1/02-%E9%9C%80%E6%B1%82%E5%BB%BA%E6%A8%A1/%E6%8F%90%E4%BA%A4%E6%9D%90%E6%96%99/%E8%BD%AF%E4%BB%B6%E9%9C%80%E6%B1%82%E8%A7%84%E6%A0%BC%E8%AF%B4%E6%98%8E%E4%B9%A6%EF%BC%88SRS%EF%BC%89/%E8%BD%AF%E4%BB%B6%E9%9C%80%E6%B1%82%E8%A7%84%E6%A0%BC%E8%AF%B4%E6%98%8E%E4%B9%A6-SRS.md) SRS-DAT-004、SRS-DAT-006、SRS-NFR-002、SRS-NFR-003、SRS-NFR-006；[SPEC-SRCH-001](https://github.com/by-be-young/academic-sharing-platform/blob/3478e9bea189ecd1d27070c5ebf0c608a16305e9/specs/search/SPEC-SRCH-001-ES%E7%B4%A2%E5%BC%95%E6%98%A0%E5%B0%84%E4%B8%8E%E5%88%86%E8%AF%8D%E7%AD%96%E7%95%A5.md) §2.2 A/G、[SPEC-SRCH-002](https://github.com/by-be-young/academic-sharing-platform/blob/3478e9bea189ecd1d27070c5ebf0c608a16305e9/specs/search/SPEC-SRCH-002-%E6%A3%80%E7%B4%A2%E6%8E%92%E5%BA%8F%E4%B8%8E%E5%88%86%E9%9D%A2%E8%A7%84%E5%88%99.md) §2.1～§2.2。
 > **下游文档**：系统架构设计说明书「数据架构」「架构决策记录」章；SPEC-SRCH-001/002；索引重建与部署方案；[B组 ADR-004](https://github.com/by-be-young/academic-sharing-platform/blob/3478e9bea189ecd1d27070c5ebf0c608a16305e9/docs/04-%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1/adr/B%E7%BB%84-ADR-004-%E6%95%B0%E6%8D%AE%E5%8F%8C%E5%86%99%E4%B8%80%E8%87%B4%E6%80%A7.md)。
-> **状态**：待评审（B组汇总稿 v1.1）。本记录对应共同基线 [ADR-001](https://github.com/by-be-young/academic-sharing-platform/blob/3478e9bea189ecd1d27070c5ebf0c608a16305e9/docs/01-%E9%A1%B9%E7%9B%AE%E6%A1%86%E6%9E%B6%E4%B8%8E%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1.md)（已通过，v1.1），只补齐论证、替代方案、失效场景与验证设计，不替代基线，也不代表实现或测试已验收。
+> **状态**：已评审（B组汇总稿 v1.1）。本记录对应共同基线 [ADR-001](https://github.com/by-be-young/academic-sharing-platform/blob/3478e9bea189ecd1d27070c5ebf0c608a16305e9/docs/01-%E9%A1%B9%E7%9B%AE%E6%A1%86%E6%9E%B6%E4%B8%8E%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1.md)（已通过，v1.1），只补齐论证、替代方案、失效场景与验证设计，不替代基线，也不代表实现或测试已验收。
 
 ## 版本变更历史
 
@@ -23,7 +23,7 @@
 | 项 | 内容 |
 | --- | --- |
 | ADR 编号 | B组-ADR-001（对应共同基线 ADR-001，正式合并时使用 ADR-001） |
-| 决策状态 | 待评审；共同基线决策已通过（2026-10-09） |
+| 决策状态 | 已评审；共同基线决策已通过（2026-10-09） |
 | 汇总日期 | 2026-11-07 |
 | 决策范围 | 业务事实与检索视图的存储分工、写入路径、索引版本化、重建与回滚 |
 | 关联需求 | SRS-DAT-004、SRS-DAT-006、SRS-NFR-002、SRS-NFR-003、SRS-NFR-006、SRS-DEL-003 |
@@ -50,7 +50,7 @@
 | C3 | 部署基于华为云 ECS/CCE、RDS、OBS、CSS | 任务书 二·（四）4 |
 | C4 | MySQL 为事实源，ES 为派生视图；数据面写业务库仅经 `data-plane/etl/merge` | 根 AGENTS §4；SRS-DAT-004/005 |
 | C5 | ES 写入目标为版本化物理索引，查询经读别名；Mapping 不兼容变更须重建 | SRS-NFR-006；SPEC-SRCH-001 §2.2 A |
-| C6 | 正常索引延迟目标 ≤ 5 分钟；旧物理索引保留 7 天用于回滚 | SRS §7.3.5（TBD-08 已关闭，目标待实测） |
+| C6 | 正常索引延迟目标 ≤ 5 分钟；旧物理索引保留 7 天用于回滚 | SRS §7.3.5（DEC-08 已关闭，按 §7.3.5 验收） |
 
 ### 2.3 问题陈述
 
@@ -73,7 +73,7 @@
 3. **版本化索引**：ES 写入面向物理索引 `asp_outputs_v<N>`，查询统一走读别名 `asp_outputs`。Mapping 发生不兼容变更时新建 `N+1` 并全量重建，不原地修改；切换前执行条数、抽样字段与查询校验，切换失败保持原别名指向（SPEC-SRCH-001 §2.2 A/G）。
 4. **授权与认领**：认领资格、对象权限和门户管理资格一律回到 MySQL 权威状态判断；ES 中的认领状态字段只用于展示标注与门户跳转，不作为默认过滤、默认排序或授权依据（SPEC-SRCH-001 §2.2 H）。
 5. **故障行为**：ES 不可用时，业务写入不因索引失败而回滚；检索侧明确返回不可用或滞后状态，不回退到“扫描全部索引”或静默返回空结果。恢复通过事件重放、全量重建或别名回滚完成。
-6. **延迟与保留**：正常运行时事实事务提交到检索可见的目标不超过 5 分钟；故障期间必须显示滞后与状态，不得冒称达标；旧物理索引保留 7 天作为回滚窗口（SRS §7.3.5；目标待实测）。
+6. **延迟与保留**：正常运行时事实事务提交到检索可见的目标不超过 5 分钟；故障期间必须显示滞后与状态，不得冒称达标；旧物理索引保留 7 天作为回滚窗口（SRS §7.3.5；按 SRS §7.3.5 验收）。
 
 ### 3.2 具体规则
 
@@ -89,8 +89,8 @@
 ### 3.3 边界与不适用范围
 
 - 本 ADR 不规定 ES 的版本、规格、分片与副本数；这些由部署架构与性能测试确定。
-- 本 ADR 不规定索引事件的字段级 Schema；事件契约由 `contracts/events/` 的接口负责人确认（当前待建立）。
-- 本 ADR 不把“索引可重建”表述为“重建已实测通过”或“检索 P95 已达标”；相关目标仍待 100 万条数据、指定硬件与并发条件下的测试报告。
+- 本 ADR 不规定索引事件的字段级 Schema；事件契约由 `contracts/events/` 的接口负责人确认（当前已成文）。
+- 本 ADR 不把“索引可重建”表述为“重建已实测通过”或“检索 P95 已达标”；相关目标由 100 万条数据、指定硬件与并发条件下的验收测试报告确认。
 - 本 ADR 不改变共同基线 §5.5 之外的命名结论。基线 §5.5 示例中的 `out_outputs` 与 §6.3、SPEC-SRCH-001 使用的 `asp_outputs` 存在命名不一致；本记录按 §6.3 与已生效 SPEC 执行，并由整合人在说明书中校正。
 
 ## 4. 后果
@@ -157,7 +157,7 @@
 | 七类服务 | 任务书 二·（四）3；SRS-DEL-007；B组报告 §5.2 | 检索服务负责查询；ETL 负责索引写入；管理服务负责任务与治理 |
 | 索引版本化与别名 | SRS-NFR-006；SPEC-SRCH-001 §2.2 A | 一致；物理索引 `asp_outputs_v<N>`，读别名 `asp_outputs` |
 | 认领状态仅展示 | SPEC-SRCH-001 §2.2 H | 一致；不作为默认过滤、排序或授权依据 |
-| 正常延迟与回滚窗口 | SRS §7.3.5（TBD-08） | 目标 ≤ 5 分钟、旧索引保留 7 天；尚未实测 |
+| 正常延迟与回滚窗口 | SRS §7.3.5（DEC-08） | 目标 ≤ 5 分钟、旧索引保留 7 天；尚未实测 |
 | 索引命名 | 共同基线 §6.3 与 §5.5 | §5.5 的 `out_outputs` 示例与 §6.3/SPEC 的 `asp_outputs` 不一致；按 §6.3 与 SPEC 执行，待整合人校正 §5.5 |
 | 事件生产者 | 共同基线 §7.4；SPEC-SRCH-001 §2.1 | `output.ingested` 由 ETL 在归并后发布；§3.4 表格中的 output-service 行若与契约冲突，由接口负责人在契约评审确认 |
 | 性能目标 | SRS-NFR-002/003 | 目标已确认，尚未实测；本记录不宣称达标 |

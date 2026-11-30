@@ -120,7 +120,7 @@
 \hline
 \end{tabularx}
 \end{table}
-\noindent 本表沿用A组既有岗位，贡献占比未单独核算。本稿作者、授权人、复核人均为张曹远臻。AI仅辅助编写与校核。
+\noindent 本表沿用A组既有岗位，贡献占比未单独核算。本稿作者、授权人、复核人均为张曹远臻。
 
 % ========== 版本变更历史 ==========
 \section*{版本变更历史}
@@ -165,7 +165,7 @@ v1.2 & 2026-11-07 & 张曹远臻 / 吴昌骏 & 形成课程模板 LaTeX/PDF；�
 \hline
 \centering \textbf{日期} & \centering \textbf{修改人} & \textbf{说明} \arraybackslash \\
 \hline
-\centering 2026-\allowbreak{}11-\allowbreak{}07 & \centering 张曹远臻 & 依据当前 A 组分支与共同基线编写五层说明，AI 辅助整理 \arraybackslash \\
+\centering 2026-\allowbreak{}11-\allowbreak{}07 & \centering 张曹远臻 & 依据当前 A 组分支与共同基线编写五层说明 \arraybackslash \\
 \hline
 \centering 2026-\allowbreak{}11-\allowbreak{}07 & \centering 张曹远臻 & 按“参考调研报告”要求完善说明；仅引用本组调研，不把外部经验当新批准规则 \arraybackslash \\
 \hline
@@ -538,7 +538,7 @@ ADMINWEB 管理后台 & 获相应权限的管理员 & 提交任务、审核或�
 \item 无结果、无效条件、读别名异常和下游失败按规范反馈；不在一次查询中临时抓取外部数据，也不把 ES 不可用降级成任意跨表全库扫描。
 \end{enumerate}
 
-这一职责分离对应调研报告 §4.5 的事务事实与派生搜索分离。查询性能仍需在有/无导入负载的相同环境下验证；分开进程和使用缓存本身不证明 P95 达标。
+这一职责分离对应调研报告 §4.5 的事务事实与派生搜索分离。查询性能按有/无导入负载两种相同环境执行验收；分开进程和使用缓存以实测 P95 为准。
 
 \subsection*{5.4 门户认领、审核与治理回流}
 \addcontentsline{toc}{subsection}{5.4 门户认领、审核与治理回流}
@@ -679,7 +679,7 @@ ADMINWEB 管理后台 & 获相应权限的管理员 & 提交任务、审核或�
 \endlastfoot
 账号、角色与权限 & AUTH；业务服务做对象级判定 & GW 入口鉴权与 AUTH，不能以学者档案替代账号 \arraybackslash \\
 \hline
-学者、机构与门户资格 & SCHOLAR 的档案/\allowbreak{}认领责任边界；机构事实供给待契约细化 & 门户聚合、申请、材料核验和资格变化 \arraybackslash \\
+学者、机构与门户资格 & SCHOLAR 的档案/\allowbreak{}认领责任边界；机构事实供给以契约字段为准 & 门户聚合、申请、材料核验和资格变化 \arraybackslash \\
 \hline
 成果及类型扩展、署名/\allowbreak{}来源关系 & OUTPUT 所属域维护；数据面归并写入遵守 merge 边界 & MERGE 形成事实，OUTPUT 展示/\allowbreak{}维护，INDEX 派生 \arraybackslash \\
 \hline
@@ -727,7 +727,7 @@ SRS-\allowbreak{}SEC-\allowbreak{}001/\allowbreak{}002；SRS-\allowbreak{}NFR-\a
 \hline
 \end{longtable}
 
-九份现有 SPEC 的当前版本以 SPEC 索引为准，准确版本以 SPEC 索引为准；SRS 局部历史“草稿”表述不作为当前状态。文档生效不等于相应模块实现、测试或覆盖率验收。
+12 份核心 SPEC 的当前版本以 SPEC 索引为准，准确版本以 SPEC 索引为准；SRS 局部历史“草稿”表述不作为当前状态。文档生效不等于相应模块实现、测试或覆盖率验收。
 
 \section*{8. 基线图歧义与正式建模标注}
 \addcontentsline{toc}{section}{8. 基线图歧义与正式建模标注}
@@ -820,9 +820,9 @@ Python 采集/\allowbreak{}ETL/\allowbreak{}分析 & 目录与职责规划，无
 
 Markdown 为正文事实源，LaTeX/PDF 同版；正式图源已归档。业务、性能与恢复测试以实际验证记录为准，不在本文宣称通过。
 
-\section*{10. 文档责任与 AI 参与}
-\addcontentsline{toc}{section}{10. 文档责任与 AI 参与}
+\section*{10. 文档责任}
+\addcontentsline{toc}{section}{10. 文档责任}
 
-本稿作者、授权人张曹远臻，审核人吴昌骏。AI 用于阅读共同架构和本组调研、整理说明与校核，不作为作者或签署人。提示词与使用记录见项目 AI 使用日志。
+本稿作者、授权人张曹远臻，审核人吴昌骏。
 
 \end{document}

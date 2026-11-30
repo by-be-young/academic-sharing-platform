@@ -1,6 +1,6 @@
 # SPEC-SEC-001：认证鉴权与权限模型
 
-> **上游依据**：任务书 二·（四）3；[SRS](../../docs/01&02-需求调研&需求建模/02-需求建模/提交材料/软件需求规格说明书（SRS）/软件需求规格说明书-SRS.md) SRS-SEC-001、SRS-SEC-002、SRS-IF-003、§7.3.2 TBD-03；[架构设计 §3.4/§5.3/§6.3](../../docs/01-项目框架与架构设计.md) ADR-006；`contracts/openapi/auth.openapi.yaml` v1.0；`contracts/openapi/admin.openapi.yaml` 的 `grantPermission`、`revokePermission`；`docs/05-构件设计/database/schema.sql` 的 `sys_user`、`sys_role`、`sys_user_role`、`sys_role_permission`
+> **上游依据**：任务书 二·（四）3；[SRS](../../docs/01&02-需求调研&需求建模/02-需求建模/提交材料/软件需求规格说明书（SRS）/软件需求规格说明书-SRS.md) SRS-SEC-001、SRS-SEC-002、SRS-IF-003、§7.3.2 DEC-03；[架构设计 §3.4/§5.3/§6.3](../../docs/01-项目框架与架构设计.md) ADR-006；`contracts/openapi/auth.openapi.yaml` v1.0；`contracts/openapi/admin.openapi.yaml` 的 `grantPermission`、`revokePermission`；`docs/05-构件设计/database/schema.sql` 的 `sys_user`、`sys_role`、`sys_user_role`、`sys_role_permission`
 > **下游文档**：[SPEC-PORT-001](../portal/SPEC-PORT-001-门户认领与审核流程.md) §2.2 E 自审回避与 §2.2 M～O 可见性；[SPEC-ADM-001](../admin/SPEC-ADM-001-数据治理与审计.md) §2.2 G 权限配置；[specs/README.md](../README.md) 规范清单；页面 00 通用约定、08 认领审核、10 审计日志
 
 ## 版本变更历史

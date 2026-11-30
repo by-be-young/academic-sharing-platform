@@ -390,7 +390,7 @@ SPEC /\allowbreak{} SRS & SPEC 定义模块详细行为；SRS 定义系统需求
 \hline
 P95 & 一组响应时间样本的第 95 百分位，与平均值分列统计 \arraybackslash \\
 \hline
-TBD & 需求决策编号；§7.1 给出结论，§7.3 给出执行规则 \arraybackslash \\
+DEC & 需求决策编号；§7.1 给出结论，§7.3 给出执行规则 \arraybackslash \\
 \hline
 幂等 & 同一逻辑操作重试或消息重放只产生一次业务效果 \arraybackslash \\
 \hline
@@ -503,7 +503,7 @@ TBD & 需求决策编号；§7.1 给出结论，§7.3 给出执行规则 \arrayb
 \hline
 \centering DEP-\allowbreak{}01 & 具备经人工准入的公开数据或明确标注的模拟数据 & 使用经准入的替代数据并记录范围；访问限制按来源条款执行 \arraybackslash \\
 \hline
-\centering DEP-\allowbreak{}02 & 领域分类、同一实体判定与质量样本由负责人确定 & 保留未分类/\allowbreak{}待治理信息；真值由人工确认 \arraybackslash \\
+\centering DEP-\allowbreak{}02 & 领域分类、同一实体判定与质量样本由负责人确定 & 保留未分类/\allowbreak{}待治理信息；真值由数据治理负责人核定 \arraybackslash \\
 \hline
 \centering DEP-\allowbreak{}03 & 身份验证方式与授权范围按 §7.3.2 和 SPEC-\allowbreak{}PORT-\allowbreak{}001 执行 & 认领需求按 §4.2 与 VP-\allowbreak{}05 验收 \arraybackslash \\
 \hline
@@ -559,7 +559,7 @@ TBD & 需求决策编号；§7.1 给出结论，§7.3 给出执行规则 \arrayb
 \subsection*{3.2 数据源与采集管理需求}
 \addcontentsline{toc}{subsection}{3.2 数据源与采集管理需求}
 
-数据源名称表示候选来源，准入以逐源核验结果为准；OpenAlex/DBLP、项目、专利与获奖的具体使用条款、字段许可和可访问性按 TBD-01 逐源核验。采集任务的停止范围及部分成功语义见 SPEC-COLL-002 §2.2 A/D/E。
+数据源名称表示候选来源，准入以逐源核验结果为准；OpenAlex/DBLP、项目、专利与获奖的具体使用条款、字段许可和可访问性按 DEC-01 逐源核验。采集任务的停止范围及部分成功语义见 SPEC-COLL-002 §2.2 A/D/E。
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-10\tabcolsep-6\arrayrulewidth\relax}
 \begin{longtable}{|>{\raggedright\arraybackslash}p{0.231764\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.264403\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.148991\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.169872\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.184970\tablecontentwidth}|}
@@ -588,7 +588,7 @@ SRS-\allowbreak{}COL-\allowbreak{}005 & 系统应保存采集快照引用、来�
 \hline
 SRS-\allowbreak{}COL-\allowbreak{}006 & 系统应以 \texttt{taskId + shardId} 识别同一采集分片，重试按幂等只产生一次业务成果。 & \centering 约束 & SRC-\allowbreak{}06 §4 & T：\allowbreak{}同一分片重复执行或交付，事实库中有效成果数量保持为一次执行的结果。 \arraybackslash \\
 \hline
-SRS-\allowbreak{}COL-\allowbreak{}007 & 系统应提供失败重试和人工停止操作，并保留操作及执行反馈。 & \centering 必做 & SRC-\allowbreak{}05 §7.3、§8.2 & T：\allowbreak{}可重试失败和获准停止的任务；重试上限、停止生效边界、失败处理动作按 TBD-\allowbreak{}07 验证。 \arraybackslash \\
+SRS-\allowbreak{}COL-\allowbreak{}007 & 系统应提供失败重试和人工停止操作，并保留操作及执行反馈。 & \centering 必做 & SRC-\allowbreak{}05 §7.3、§8.2 & T：\allowbreak{}可重试失败和获准停止的任务；重试上限、停止生效边界、失败处理动作按 DEC-\allowbreak{}07 验证。 \arraybackslash \\
 \hline
 \end{longtable}
 
@@ -618,7 +618,7 @@ SRS-\allowbreak{}ETL-\allowbreak{}002 & 系统应识别同一学术成果的重�
 \hline
 SRS-\allowbreak{}ETL-\allowbreak{}003 & 系统应区分同名不同学者及同一学者的不同姓名形式，建立成果与学者的正确关联。 & \centering 必做 & SRC-\allowbreak{}01 二\textperiodcentered{}（二）\allowbreak{}4 & T：\allowbreak{}分别测试同名异人、异名同人及机构变化；精确率、召回率及错误样例按标注集报告，阈值见 SPEC-\allowbreak{}ETL-\allowbreak{}002 §2.2 C～E。 \arraybackslash \\
 \hline
-SRS-\allowbreak{}ETL-\allowbreak{}004 & 系统应将无法按规则判定的合并、消歧和领域映射交给数据治理流程，保留待处理状态。 & \centering 必做 & SRC-\allowbreak{}05 §8.3～§8.4 & T：\allowbreak{}边界样本进入待处理集合；人工确认前保持待处理状态。 \arraybackslash \\
+SRS-\allowbreak{}ETL-\allowbreak{}004 & 系统应将无法按规则判定的合并、消歧和领域映射交给数据治理流程，保留待处理状态。 & \centering 必做 & SRC-\allowbreak{}05 §8.3～§8.4 & T：\allowbreak{}边界样本进入待处理集合；负责人核定前保持待处理状态。 \arraybackslash \\
 \hline
 SRS-\allowbreak{}ETL-\allowbreak{}005 & 系统应对治理合并记录操作人、依据和受影响对象，并支持按记录纠正错误合并。 & \centering 必做 & SRC-\allowbreak{}05 §8.4 & T：\allowbreak{}执行合并再按记录纠正，原关联可恢复并可查到两次操作；权限与并发边界见 SRS-\allowbreak{}SEC-\allowbreak{}002 与 SPEC-\allowbreak{}ETL-\allowbreak{}002 §2.4。 \arraybackslash \\
 \hline
@@ -631,7 +631,7 @@ SRS-\allowbreak{}ETL-\allowbreak{}007 & 系统应输出每批处理的输入、�
 \subsection*{3.4 分类、检索与成果查看需求}
 \addcontentsline{toc}{subsection}{3.4 分类、检索与成果查看需求}
 
-分类体系采用现有领域分类方案，层级最多三级，一项成果允许多标签但检索默认按主标签，版本升级保留历史（TBD-09）；排序权重、缺值处理与同分次序见 SPEC-SRCH-002 §2.2（TBD-02），排序算法以该规范为准。
+分类体系采用现有领域分类方案，层级最多三级，一项成果允许多标签但检索默认按主标签，版本升级保留历史（DEC-09）；排序权重、缺值处理与同分次序见 SPEC-SRCH-002 §2.2（DEC-02），排序算法以该规范为准。
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-10\tabcolsep-6\arrayrulewidth\relax}
 \begin{longtable}{|>{\raggedright\arraybackslash}p{0.248319\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.172131\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.148991\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.156020\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.274540\tablecontentwidth}|}
@@ -829,7 +829,7 @@ SRS-\allowbreak{}DAT-\allowbreak{}004 & 系统应以 MySQL 为业务事实源，
 \hline
 SRS-\allowbreak{}DAT-\allowbreak{}005 & 数据面写业务库应统一经 \texttt{data-\allowbreak{}plane/\allowbreak{}\allowbreak{}etl/\allowbreak{}\allowbreak{}merge}，并遵守跨服务表和基础设施隔离边界。 & \centering 约束 & SRC-\allowbreak{}06 §4 & I：\allowbreak{}依赖/\allowbreak{}写入路径审查按隔离边界执行；分析服务只读自有派生视图或经发布的数据供给契约（§7.3.9）\allowbreak{}。 \arraybackslash \\
 \hline
-SRS-\allowbreak{}DAT-\allowbreak{}006 & 系统应在索引或事件投递失败后保留可恢复依据，恢复后消除业务事实与检索视图的不一致。 & \centering 必做 & SRC-\allowbreak{}05 ADR-\allowbreak{}004 & T：\allowbreak{}故障注入后事实保留完整；补偿与重放按幂等计数一次；最大允许延迟见 TBD-\allowbreak{}08。 \arraybackslash \\
+SRS-\allowbreak{}DAT-\allowbreak{}006 & 系统应在索引或事件投递失败后保留可恢复依据，恢复后消除业务事实与检索视图的不一致。 & \centering 必做 & SRC-\allowbreak{}05 ADR-\allowbreak{}004 & T：\allowbreak{}故障注入后事实保留完整；补偿与重放按幂等计数一次；最大允许延迟见 DEC-\allowbreak{}08。 \arraybackslash \\
 \hline
 \end{longtable}
 
@@ -1069,7 +1069,7 @@ UC-\allowbreak{}16 预览治理影响并执行 & 授权管理员；存在待治�
 \hline
 验证中 & 材料达到人工审核前置条件 & 待审核 & 进入人工审核队列 \arraybackslash \\
 \hline
-验证中 & 未达前置条件 & pending\_\allowbreak{}conditions & 待补件状态，该申请处于审核队列之外；条件满足后自动回「验证中」 \arraybackslash \\
+验证中 & 未达前置条件 & pending\_\allowbreak{}conditions & 需补件状态，该申请处于审核队列之外；条件满足后自动回「验证中」 \arraybackslash \\
 \hline
 pending\_\allowbreak{}conditions & 前置条件满足 & 验证中 & 自动回；沿用原申请 \arraybackslash \\
 \hline
@@ -1310,7 +1310,7 @@ SPEC-\allowbreak{}ADM-\allowbreak{}001；\texttt{admin.\allowbreak{}openapi.\all
 \subsection*{7.1 需求决策}
 \addcontentsline{toc}{subsection}{7.1 需求决策}
 
-TBD-01～TBD-13 的需求结论如下，作为需求基线的确定口径。
+DEC-01～DEC-13 的需求结论如下，作为需求基线的确定口径。
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-10\tabcolsep-6\arrayrulewidth\relax}
 \begin{longtable}{|>{\raggedright\arraybackslash}p{0.148991\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.257507\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.168936\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.152788\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.271778\tablecontentwidth}|}
@@ -1327,31 +1327,31 @@ TBD-01～TBD-13 的需求结论如下，作为需求基线的确定口径。
 \endfoot
 \hline
 \endlastfoot
-\centering TBD-\allowbreak{}01 & 四类数据源逐源门禁；准入批准后采集，隔离模拟数据单列统计 & COL、IF-\allowbreak{}005、NFR-\allowbreak{}008 & 数据/\allowbreak{}合规 & §7.3.1；逐源登记与准入证据 \arraybackslash \\
+\centering DEC-\allowbreak{}01 & 四类数据源逐源门禁；准入批准后采集，隔离模拟数据单列统计 & COL、IF-\allowbreak{}005、NFR-\allowbreak{}008 & 数据/\allowbreak{}合规 & §7.3.1；逐源登记与准入证据 \arraybackslash \\
 \hline
-\centering TBD-\allowbreak{}02 & 清洗、消歧、排序沿用现行 SPEC & ETL、SRCH & 需求/\allowbreak{}算法 & SPEC-\allowbreak{}ETL-\allowbreak{}001/\allowbreak{}002；SPEC-\allowbreak{}SRCH-\allowbreak{}002 §2.2 \arraybackslash \\
+\centering DEC-\allowbreak{}02 & 清洗、消歧、排序沿用现行 SPEC & ETL、SRCH & 需求/\allowbreak{}算法 & SPEC-\allowbreak{}ETL-\allowbreak{}001/\allowbreak{}002；SPEC-\allowbreak{}SRCH-\allowbreak{}002 §2.2 \arraybackslash \\
 \hline
-\centering TBD-\allowbreak{}03 & 四类逻辑权限；材料核验加人工认领审核 & PORT、SEC & 业务/\allowbreak{}权限 & §7.3.2；自审回避、并发与对象权限用例 \arraybackslash \\
+\centering DEC-\allowbreak{}03 & 四类逻辑权限；材料核验加人工认领审核 & PORT、SEC & 业务/\allowbreak{}权限 & §7.3.2；自审回避、并发与对象权限用例 \arraybackslash \\
 \hline
-\centering TBD-\allowbreak{}04 & 接口字段与错误/\allowbreak{}幂等语义由 contracts 唯一维护 & IF、SRCH、PORT、COL & 接口及调用方 & \texttt{contracts/\allowbreak{}\allowbreak{}openapi/\allowbreak{}\allowbreak{}}；接口负责人签署 \arraybackslash \\
+\centering DEC-\allowbreak{}04 & 接口字段与错误/\allowbreak{}幂等语义由 contracts 唯一维护 & IF、SRCH、PORT、COL & 接口及调用方 & \texttt{contracts/\allowbreak{}\allowbreak{}openapi/\allowbreak{}\allowbreak{}}；接口负责人签署 \arraybackslash \\
 \hline
-\centering TBD-\allowbreak{}05 & 检索/\allowbreak{}分面 P95 500/\allowbreak{}800 ms 及固定测量边界 & NFR-\allowbreak{}002/\allowbreak{}003 & 架构/\allowbreak{}测试 & §7.3.3；真实压测报告 \arraybackslash \\
+\centering DEC-\allowbreak{}05 & 检索/\allowbreak{}分面 P95 500/\allowbreak{}800 ms 及固定测量边界 & NFR-\allowbreak{}002/\allowbreak{}003 & 架构/\allowbreak{}测试 & §7.3.3；真实压测报告 \arraybackslash \\
 \hline
-\centering TBD-\allowbreak{}06 & 有效成果、质量分母、真实分布与网络/\allowbreak{}热点指标固定 & ETL、STAT、NFR & 数据/\allowbreak{}统计/\allowbreak{}需求 & §7.3.4；人工真值、抽样与手算样本 \arraybackslash \\
+\centering DEC-\allowbreak{}06 & 有效成果、质量分母、真实分布与网络/\allowbreak{}热点指标固定 & ETL、STAT、NFR & 数据/\allowbreak{}统计/\allowbreak{}需求 & §7.3.4；人工真值、抽样与手算样本 \arraybackslash \\
 \hline
-\centering TBD-\allowbreak{}07 & 非终态可停止、失败可重开、3 次可配置重试及部分成功语义 & COL & 采集/\allowbreak{}接口 & SPEC-\allowbreak{}COLL-\allowbreak{}002 §2.2 A/\allowbreak{}D/\allowbreak{}E \arraybackslash \\
+\centering DEC-\allowbreak{}07 & 非终态可停止、失败可重开、3 次可配置重试及部分成功语义 & COL & 采集/\allowbreak{}接口 & SPEC-\allowbreak{}COLL-\allowbreak{}002 §2.2 A/\allowbreak{}D/\allowbreak{}E \arraybackslash \\
 \hline
-\centering TBD-\allowbreak{}08 & 1/\allowbreak{}7 天调度、正常索引 $\leq$5 分钟、日统计 $\leq$24 小时、7 天回滚窗口 & COL、ETL、DAT & 数据/\allowbreak{}架构/\allowbreak{}运维 & §7.3.5；故障重放与别名回滚用例 \arraybackslash \\
+\centering DEC-\allowbreak{}08 & 1/\allowbreak{}7 天调度、正常索引 $\leq$5 分钟、日统计 $\leq$24 小时、7 天回滚窗口 & COL、ETL、DAT & 数据/\allowbreak{}架构/\allowbreak{}运维 & §7.3.5；故障重放与别名回滚用例 \arraybackslash \\
 \hline
-\centering TBD-\allowbreak{}09 & 现有分类、最多三级、多标签主标签与版本化规则 & SRCH、DAT & 需求/\allowbreak{}数据 & SPEC-\allowbreak{}ETL-\allowbreak{}001 R6；§7.3.8 \arraybackslash \\
+\centering DEC-\allowbreak{}09 & 现有分类、最多三级、多标签主标签与版本化规则 & SRCH、DAT & 需求/\allowbreak{}数据 & SPEC-\allowbreak{}ETL-\allowbreak{}001 R6；§7.3.8 \arraybackslash \\
 \hline
-\centering TBD-\allowbreak{}10 & 三浏览器最近两稳定版、1280/\allowbreak{}360 px 与核心键盘流程 & IF、NFR-\allowbreak{}010 & 产品/\allowbreak{}UI/\allowbreak{}测试 & §7.3.6；测试版本与执行矩阵 \arraybackslash \\
+\centering DEC-\allowbreak{}10 & 三浏览器最近两稳定版、1280/\allowbreak{}360 px 与核心键盘流程 & IF、NFR-\allowbreak{}010 & 产品/\allowbreak{}UI/\allowbreak{}测试 & §7.3.6；测试版本与执行矩阵 \arraybackslash \\
 \hline
-\centering TBD-\allowbreak{}11 & 单节点 ECS、备份保留、RPO/\allowbreak{}RTO 与对象保存期固定 & NFR、ADM、DEL & 架构/\allowbreak{}运维/\allowbreak{}权限 & §7.3.7；部署与恢复演练 \arraybackslash \\
+\centering DEC-\allowbreak{}11 & 单节点 ECS、备份保留、RPO/\allowbreak{}RTO 与对象保存期固定 & NFR、ADM、DEL & 架构/\allowbreak{}运维/\allowbreak{}权限 & §7.3.7；部署与恢复演练 \arraybackslash \\
 \hline
-\centering TBD-\allowbreak{}12 & 九项创新保留；方法、指标、边界与独立验收固定 & INN、OPT-\allowbreak{}001～009 & 需求/\allowbreak{}课程验收 & SPEC-\allowbreak{}INN-\allowbreak{}001；§7.3.8；对应契约 \arraybackslash \\
+\centering DEC-\allowbreak{}12 & 九项创新保留；方法、指标、边界与独立验收固定 & INN、OPT-\allowbreak{}001～009 & 需求/\allowbreak{}课程验收 & SPEC-\allowbreak{}INN-\allowbreak{}001；§7.3.8；对应契约 \arraybackslash \\
 \hline
-\centering TBD-\allowbreak{}13 & 统计只读自有派生视图或经发布的数据契约提供的数据 & DAT、STAT & 架构/\allowbreak{}数据接口 & §7.3.9；事件幂等与依赖边界用例 \arraybackslash \\
+\centering DEC-\allowbreak{}13 & 统计只读自有派生视图或经发布的数据契约提供的数据 & DAT、STAT & 架构/\allowbreak{}数据接口 & §7.3.9；事件幂等与依赖边界用例 \arraybackslash \\
 \hline
 \end{longtable}
 
@@ -1360,28 +1360,28 @@ TBD-01～TBD-13 的需求结论如下，作为需求基线的确定口径。
 
 本节是当前需求口径的唯一维护位置，口径变更按 §6.3 记录。
 
-\subsubsection*{7.3.1 TBD-01 数据源准入}
+\subsubsection*{7.3.1 DEC-01 数据源准入}
 
 \begin{itemize}
 \item \textbf{规则}：四类数据源采用“逐源准入门禁”。许可、可采字段、robots、限速及来源证据完整的源方可启动采集；演示使用明确标注的隔离模拟样本，单独统计，与真实百万条成果指标分开。四源注册表是实际采集前的强制交付物。
 \item \textbf{依据与验收}：SPEC-COLL-001 §2.2 R1～R10；对每个缺项或禁采源拒绝启动；模拟数据保留在隔离库。许可核实结果按逐源登记记录。
 \end{itemize}
 
-\subsubsection*{7.3.2 TBD-03 权限岗位与防冒领}
+\subsubsection*{7.3.2 DEC-03 权限岗位与防冒领}
 
 \begin{itemize}
 \item \textbf{规则}：逻辑权限分为采集管理、认领审核、数据治理、权限配置四类，按最小权限分配，可由同一成员兼任，本人申请由其他审核人处理。身份验证采用材料清单与人工审核，认领依据为身份材料与审核结论；ETL 消歧分数只用于成果关联。
 \item \textbf{依据与验收}：SPEC-PORT-001 §2.2 E/I、架构 ADR-006；分别执行无权限、他人对象、自审、并发处理用例，违规操作按拒绝处理；通过决定保留逐项依据。
 \end{itemize}
 
-\subsubsection*{7.3.3 TBD-05 性能目标与测量边界}
+\subsubsection*{7.3.3 DEC-05 性能目标与测量边界}
 
 \begin{itemize}
 \item \textbf{规则}：检索 P95 < 500 ms、分面 P95 < 800 ms。基准为 100 万条可检索成果、单台 8 vCPU/32 GiB/SSD 的隔离环境；100 并发虚拟用户，预热 5 分钟、测量 15 分钟。按网关收到请求至完成响应计时，包含缓存、业务处理与 ES，公网客户端传输单列；固定有版本的查询集（关键词/筛选/分面/排序均覆盖）。冷热缓存分开报告，错误率 < 1\%，错误与超时请求单独统计。报告输入事实条数、去重后条数、实际索引条数。
 \item \textbf{依据与验收}：架构 §2.2、SPEC-SRCH-002 §3；这些数值是验收目标；设备清单、查询集、配置、测试脚本与原始报告一并存证；以 P95 分位值验收。
 \end{itemize}
 
-\subsubsection*{7.3.4 TBD-06 有效成果、质量与统计指标}
+\subsubsection*{7.3.4 DEC-06 有效成果、质量与统计指标}
 
 \begin{itemize}
 \item \textbf{规则}：有效成果指归并后未删除的主成果，合并别名按主成果计数一次；百万条入库按 SRS-NFR-001 计数，另报有效成果数，两者分别报告。四类成果按真实来源分布报告。重复率 = 人工核验样本中应合并的冗余成果条数 / 核验成果条数，抽样须分层覆盖类型与来源、记录抽样种子与人工真值，样本至少 1000 条；目标 < 2\%。关键字段完整率 = 非空且通过格式校验的适用必收字段单元格数 / 全部适用必收字段单元格数，目标 > 95\%；分母只计适用字段，缺值按缺失记录。必收字段使用 SRS 表 3-1，新增字段由契约登记，分母按契约登记字段固定。
@@ -1389,28 +1389,28 @@ TBD-01～TBD-13 的需求结论如下，作为需求基线的确定口径。
 \item \textbf{依据与验收}：机构计数、同分并列、自然年口径按 SPEC-STAT-001 §2.2 R1～R4；用手算小图、重复样本、缺失/不适用样本和零基期逐项复核。
 \end{itemize}
 
-\subsubsection*{7.3.5 TBD-08 调度、延迟与恢复}
+\subsubsection*{7.3.5 DEC-08 调度、延迟与恢复}
 
 \begin{itemize}
 \item \textbf{规则}：按 SPEC-COLL-002：按源高频 1 天/低频 7 天、默认超时 30 分钟、下次调度前 1 小时补偿，均配置化。正常运行下，事实事务提交到检索可见 $\leq$ 5 分钟，统计/热点每日刷新且时点滞后 $\leq$ 24 小时；故障期间明确显示滞后与状态。恢复后从未消费事件/断点重放至追平，重复交付按幂等计数一次。ES 旧物理索引保留 7 天用于回滚；切换前执行条数、抽样字段与查询校验。
 \item \textbf{依据与验收}：SPEC-COLL-002 §2.2 G、架构 ADR-004；正常延迟、暂停投递后恢复、重复交付、别名回滚四类用例；演示结果与目标分开。
 \end{itemize}
 
-\subsubsection*{7.3.6 TBD-10 浏览器、终端与可用性}
+\subsubsection*{7.3.6 DEC-10 浏览器、终端与可用性}
 
 \begin{itemize}
 \item \textbf{规则}：验收覆盖 Chrome、Edge、Firefox 最近两个稳定版本；桌面宽度 1280 px、移动宽度 360 px 检查检索、查看门户与申请表单。核心流程可用键盘完成，输入有标签，错误/成功状态有文本，焦点可见。移动端验收覆盖检索、查看门户与申请表单；管理操作在桌面宽度验证；无障碍验收按本节检查项执行。
 \item \textbf{验收}：测试报告固定实际版本、分辨率与操作路径；逐条保留页面与键盘执行证据。
 \end{itemize}
 
-\subsubsection*{7.3.7 TBD-11 部署、保留与恢复}
+\subsubsection*{7.3.7 DEC-11 部署、保留与恢复}
 
 \begin{itemize}
 \item \textbf{规则}：CodeArts 流水线部署到 Linux 单节点 ECS 演示环境，按 §7.3.3 的性能目标配置；默认采用单节点 ECS，CCE 按需启用。实际地域、实例价格、账号和预算在采购前由人批准。关系事实库、Outbox、源注册表、配置与口径版本每天备份，保留最近 7 个日备份和 4 个周备份；RPO $\leq$ 24 小时、RTO $\leq$ 4 小时，以隔离环境恢复演练验证。审计记录保留 180 天，统计快照保留 365 天；认领材料按 SPEC-PORT-001 §2.2 I 在审核结束后保留 90 天；原始快照保留 30 天，来源许可要求更短时从严。
 \item \textbf{验收}：可定位的流水线/部署记录、备份清单、恢复计时、事实与事件一致性核对、到期清理用例。上述保存期为验收口径；清理按权限与到期规则执行。
 \end{itemize}
 
-\subsubsection*{7.3.8 TBD-12 九项创新的独立验收}
+\subsubsection*{7.3.8 DEC-12 九项创新的独立验收}
 
 全部九项保留，独立验收如下；方法与参数为本版规则，变更须留痕。
 
@@ -1451,7 +1451,7 @@ OPT-\allowbreak{}009 治理预览 & 同版本数据上只读预览与执行结�
 
 补充规则：主领域冲突时采用有审计的人工治理结果优先于来源自动映射；缺映射记未分类，经人工治理补全。创新 SPEC 与接口以各自文件为准；接口以负责人签署版本为准。
 
-\subsubsection*{7.3.9 TBD-13 统计访问边界}
+\subsubsection*{7.3.9 DEC-13 统计访问边界}
 
 \begin{itemize}
 \item \textbf{规则}：统计/分析只读自有派生库、索引或经发布的数据供给契约；初始快照由数据所有方经契约提供，增量经事务 Outbox 事件更新自有视图。事件按标识幂等，按对象版本拒绝旧版本覆盖新版本；统计视图保持只读。

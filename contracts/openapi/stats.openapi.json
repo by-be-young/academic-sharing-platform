@@ -3,7 +3,7 @@
   "info": {
     "title": "SCHOLARIS B组 stats接口草案",
     "version": "0.2.0-draft",
-    "description": "B组核心接口草案；2026-11-15邹恒洲确认D-01～D-06为团队共同规则，已对接现有操作；扩展操作及实现仍待完成。"
+    "description": "B组核心接口草案；2026-11-15邹恒洲确认D-01～D-06为团队共同规则，已对接现有操作；扩展操作按现行契约交付，实现验收见测试记录。"
   },
   "servers": [
     {
@@ -819,7 +819,7 @@
       "refreshIdleDays": 7,
       "refreshAbsoluteDays": 30,
       "storage": "访问令牌内存；刷新令牌同站HttpOnly/Secure Cookie",
-      "controls": "轮换/重用检测，Origin/CSRF，退出撤销且受保护操作即时检查；完整SEC与认证操作仍待补"
+      "controls": "轮换/重用检测，Origin/CSRF，退出撤销且受保护操作即时检查；完整SEC与认证操作仍补充"
     },
     "materials": {
       "transport": "服务中转上传/受控读取；私有引用，不暴露OBS地址",

@@ -9,7 +9,7 @@ const router = useRouter()
 const states = [
     { id: 'submitted', name: '已提交' },
     { id: 'verifying', name: '验证中' },
-    { id: 'pending_conditions', name: '待补条件' },
+    { id: 'pending_conditions', name: '补件条件' },
     { id: 'expired', name: '条件已过期' },
     { id: 'suspended', name: '竞争申请挂起' },
     { id: 'pending', name: '待审核' },

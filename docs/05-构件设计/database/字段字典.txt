@@ -298,7 +298,7 @@
 · out_output.output_type：paper 论文 / patent 专利 / project 科研项目 / award 获奖
 · out_output.date_precision：day 精确到日 / month 仅年月 / year 仅年份 / unknown 未知
 · out_output_author.role：author 论文作者 / inventor 专利发明人 / leader 项目负责人 / winner 获奖者
-· clm_claim_request.status：submitted 已提交待验证 / verifying 材料验证中 / pending_review 待人工审核 / pending_conditions 条件通过待补材料 / expired 超时失效 / approved 通过 / rejected 驳回
+· clm_claim_request.status：submitted 已提交待验证 / verifying 材料验证中 / pending_review 待人工审核 / pending_conditions 条件通过补件材料 / expired 超时失效 / approved 通过 / rejected 驳回
 · clm_claim_review.decision：approve 通过 / reject 驳回
 · col_source.source_type：oa 公开数据源 / patent 专利源 / project 项目源 / award 获奖源
 · col_source.permission_status：pending 待合规确认 / approved 已许可 / rejected 不允许
@@ -316,7 +316,7 @@
   仅年份   → publish_date=2026-01-01，precision=year（接口/页面只输出 2026）
   未知     → publish_date=NULL，precision=unknown
 原则：接口与页面必须按精度裁剪，不得把 month/year 补成完整日期展示。
-待定：若要求“不补月日”，可改为增加 publish_year SMALLINT 列。
+采用现有 publish_date 与 precision 表达日期精度，不新增 publish_year 列。
 
 ==============================================================
 八、关联关系（16 关联 + 2 自关联 + 4 泛化）

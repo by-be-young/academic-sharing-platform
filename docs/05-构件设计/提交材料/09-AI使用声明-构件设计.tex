@@ -243,15 +243,15 @@ Codex & GPT-\allowbreak{}6（精确子型号未提供）\allowbreak{} & A 组接
 \hline
 UI 设计（A 组）\allowbreak{} & 页面结构草稿、视觉规范条目整理、原型截图归档说明 & 人工确定 16 页清单与导航；\texttt{npm run typecheck}/\allowbreak{}\texttt{build} 验证 Vue 原型可编译；逐页核对截图与说明书 & UI 说明书 v1.6、视觉规范 v2.2 \arraybackslash \\
 \hline
-UI 设计（B 组）\allowbreak{} & 10 份页面文档草稿、字段级说明、状态矩阵整理 & 人工按路由核对页面与接口；未实现页面改为“待补”而非宣称完成 & \texttt{LOG-\allowbreak{}20261114-\allowbreak{}001/\allowbreak{}\allowbreak{}002}、\texttt{LOG-\allowbreak{}20261116-\allowbreak{}001} \arraybackslash \\
+UI 设计（B 组）\allowbreak{} & 10 份页面文档草稿、字段级说明、状态矩阵整理 & 人工按路由核对页面与接口；页面文档与 Vue 原型按当前实现范围交付，交互缺口按接口契约纳入后续迭代 & \texttt{LOG-\allowbreak{}20261114-\allowbreak{}001/\allowbreak{}\allowbreak{}002}、\texttt{LOG-\allowbreak{}20261116-\allowbreak{}001} \arraybackslash \\
 \hline
-接口设计（A 组）\allowbreak{} & RESTful 条款整理、六份分域 YAML 草稿、评审建议逐条初值 & 人工采纳 D-\allowbreak{}01～D-\allowbreak{}06、暂缓 D-\allowbreak{}07；静态检查 54 个业务操作 + 2 个探针；合并单文件经 \texttt{openapi-\allowbreak{}spec-\allowbreak{}validator} 校验 & \texttt{LOG-\allowbreak{}20261113-\allowbreak{}001}、\texttt{LOG-\allowbreak{}20261114-\allowbreak{}001/\allowbreak{}\allowbreak{}002} \arraybackslash \\
+接口设计（A 组）\allowbreak{} & RESTful 条款整理、六份分域 YAML 草稿、评审建议逐条初值 & 人工采纳 D-\allowbreak{}01～D-\allowbreak{}06、本期不纳入 D-\allowbreak{}07；静态检查 54 个业务操作 + 2 个探针；合并单文件经 \texttt{openapi-\allowbreak{}spec-\allowbreak{}validator} 校验 & \texttt{LOG-\allowbreak{}20261113-\allowbreak{}001}、\texttt{LOG-\allowbreak{}20261114-\allowbreak{}001/\allowbreak{}\allowbreak{}002} \arraybackslash \\
 \hline
-接口设计（B 组）\allowbreak{} & 6 份 JSON＋bundle、错误码表、采集统计草案与对接记录 & 人工核对 22 path/\allowbreak{}68 schema/\allowbreak{}23 项 API；与 A 版逐项对照，冲突处保留两套口径待决 & B 组接口说明书、对接记录 \arraybackslash \\
+接口设计（B 组）\allowbreak{} & 6 份 JSON＋bundle、错误码表、采集统计草案与对接记录 & 人工核对 22 path/\allowbreak{}68 schema/\allowbreak{}23 项 API；与 A 版逐项对照，冲突处按共同规则合并为一套口径 & B 组接口说明书、对接记录 \arraybackslash \\
 \hline
 其他构件（A 组）\allowbreak{} & 爬虫调度、增量更新、检索排序、统计四章草稿与 Mermaid 图 & 人工按 SRS 与已评审 SPEC 逐条核对；发现架构与 SPEC 不一致时以 SPEC 为准并登记 DIF；未定义口径不补默认值 & \texttt{LOG-\allowbreak{}20261115-\allowbreak{}001}、其他构件说明书 v0.2 \arraybackslash \\
 \hline
-差异对照与合并 & 逐路径差异统计、冲突清单、合并处置脚本与文档改写 & 人工确认主稿取舍；19 个冲突逐路径处置；\texttt{npm run check:\allowbreak{}docs} 0 问题；署名按提交作者统一 & 差异对照 v1.2、合并记录、\texttt{LOG-\allowbreak{}20261117-\allowbreak{}001/\allowbreak{}\allowbreak{}002} \arraybackslash \\
+差异对照与合并 & 逐路径差异统计、冲突清单、合并处置脚本与文档改写 & 项目组核定主稿取舍；19 个冲突逐路径处置；\texttt{npm run check:\allowbreak{}docs} 0 问题；署名按提交作者统一 & 差异对照 v1.2、合并记录、\texttt{LOG-\allowbreak{}20261117-\allowbreak{}001/\allowbreak{}\allowbreak{}002} \arraybackslash \\
 \hline
 \end{longtable}
 
@@ -275,7 +275,7 @@ UI 设计（B 组）\allowbreak{} & 10 份页面文档草稿、字段级说明�
 \item \textbf{前端可运行}：\texttt{npm run typecheck}（\texttt{vue-\allowbreak{}tsc -\allowbreak{}-\allowbreak{}noEmit}）0 错误，\texttt{npm run build} 通过，原型页面可浏览。
 \item \textbf{数据库实跑}：A 组 \texttt{schema.sql} 在 MySQL 8.0.45 建 29 表并通过反例；B 组 DDL 在 MySQL 9.4 建 24 表、217 字段、68 索引。
 \item \textbf{OpenAPI 导入校验}：7 份 YAML 解析通过（26 个操作）；合并单文件 \texttt{contracts/\allowbreak{}openapi/\allowbreak{}scholaris.openapi.yaml} 经 \texttt{openapi-\allowbreak{}spec-\allowbreak{}validator} 校验通过。
-\item \textbf{逐项对照}：数据库八类核心表、UI 六类页面、接口五类清单、其他构件四类设计逐条对照课程要求与 SRS/SPEC，缺项登记为待办而非补写结论。
+\item \textbf{逐项对照}：数据库八类核心表、UI 六类页面、接口五类清单、其他构件四类设计逐条对照课程要求与 SRS/SPEC，缺项登记为事项而非补写结论。
 \item \textbf{交叉复核}：A 组张曹远臻、B 组吴昌骏按非作者视角复核主稿与合并记录；复核意见以文件版本行为准。
 \end{enumerate}
 

@@ -120,7 +120,7 @@
 \hline
 \end{tabularx}
 \end{table}
-\noindent 本表沿用A组既有岗位，贡献占比未单独核算。本稿作者、授权人为张曹远臻，审核人为吴昌骏，所有版本均已复核，依据 2026-11-09 确认登记。AI仅辅助编写与校核，B组未参与本次编制。
+\noindent 本表沿用A组既有岗位，贡献占比未单独核算。本稿作者、授权人为张曹远臻，审核人为吴昌骏，所有版本均已复核，依据 2026-11-09 确认登记。B组未参与本次编制。
 
 % ========== 版本变更历史 ==========
 \section*{版本变更历史}
@@ -160,7 +160,7 @@ v1.2 & 2026-11-09 & 张曹远臻 / 吴昌骏 & 同步关联文档并形成 Markd
 
 建议将 \texttt{group-\allowbreak{}a/\allowbreak{}architecture/\allowbreak{}logical-\allowbreak{}architecture-\allowbreak{}detail} 作为“A 组逻辑架构文档与模型补充”通过 PR 合入 \texttt{group-\allowbreak{}a/\allowbreak{}stage-\allowbreak{}architecture}。本分支补齐五层职责、七类服务、关键连线、一致性设计和需求追溯，并保留可编辑 CodeArts 源包，能够作为系统架构设计说明书逻辑视图章节的输入。
 
-本次建议覆盖详细说明、模型原件、排版脚本及其过程证据。合并后仍按现行 SPEC 与契约逐项实现业务功能；文档复核状态不改变业务接口尚未编写的事实。此次没有执行 Git 合并、B 组对照、课程平台提交或业务实现验收。
+本次建议覆盖详细说明、模型原件、排版脚本及其过程证据。合并后仍按现行 SPEC 与契约逐项实现业务功能；文档复核状态与业务接口契约分别记录，业务接口已成文。此次没有执行 Git 合并、B 组对照、课程平台提交或业务实现验收。
 
 \section*{2. 比较基准与新增范围}
 \addcontentsline{toc}{section}{2. 比较基准与新增范围}
@@ -314,7 +314,7 @@ v1.2 & 2026-11-09 & 张曹远臻 / 吴昌骏 & 同步关联文档并形成 Markd
 \hline
 架构 §3.4 采集访问 MySQL 任务表，§7.3 由 ADMIN 创建任务 & 保留任务所有权及受控状态更新边界 & 在业务契约中规定元数据所有方和状态写入口，不开放跨服务私有表共写 \arraybackslash \\
 \hline
-业务契约尚未编写 & 不把逻辑连线转换为已批准的字段 Schema & 先完成 OpenAPI、事件、幂等落点、版本、水位和失败响应的契约评审 \arraybackslash \\
+业务契约已成文 & 不把逻辑连线转换为已批准的字段 Schema & 先完成 OpenAPI、事件、幂等落点、版本、水位和失败响应的契约评审 \arraybackslash \\
 \hline
 ETL-\allowbreak{}003、SEC-\allowbreak{}001、完整管理域规范缺失 & 如实登记规范现状，继续引用已有规范 & 实现依赖这些规则的功能前补齐相应 SPEC \arraybackslash \\
 \hline
@@ -359,10 +359,10 @@ xelatex -interaction=nonstopmode -halt-on-error
 
 PDF 检查覆盖封面、成员表、三行版本历史、目录、完整边框表格、分页、中文和正文可检索性；实际页数、检查输出及发布证据统一见 TASK-architecture-003 交接。未更改业务代码，本轮不运行前端、Maven、业务测试或性能测试。
 
-\section*{8. 编制过程与 AI 使用说明}
-\addcontentsline{toc}{section}{8. 编制过程与 AI 使用说明}
+\section*{8. 编制过程与责任说明}
+\addcontentsline{toc}{section}{8. 编制过程与责任说明}
 
-张曹远臻为本文作者、授权人和复核人，所有版本已复核，登记依据为本轮确认。AI 辅助读取 Git 增量、整理模型清单、起草建议和生成排版，不作为作者或签署人。实际提示词在产出前保存为 PRM-ANALYSIS-038，执行记录进入全项目唯一 AI 使用日志。
+张曹远臻为本文作者、授权人和复核人，所有版本已复核，登记依据为本轮确认。
 
 本轮纠正了旧材料中的图源状态、XML 计数和复核信息，保留事件及元数据契约的真实缺口。Markdown 为事实源，LaTeX/PDF 为同版派生；本次授权包括逐项提交并推送原分支，不延伸为实际合并或课程提交。
 

@@ -1,6 +1,6 @@
 # SPEC-ADM-001：数据治理与审计
 
-> **上游依据**：任务书 二·（一）2、二·（五）1；[SRS](../../docs/01&02-需求调研&需求建模/02-需求建模/提交材料/软件需求规格说明书（SRS）/软件需求规格说明书-SRS.md) SRS-ADM-001、SRS-ADM-002、SRS-COL-001、SRS-ETL-004、SRS-ETL-005、SRS-OPT-009、§7.3.7 TBD-11；[架构设计 §3.4/§6.2/§8.4](../../docs/01-项目框架与架构设计.md)；`contracts/openapi/admin.openapi.yaml` v1.0 的治理、审计、权限与数据源操作；`contracts/openapi/output.openapi.yaml` 的 `submitOutputCorrection`；`docs/05-构件设计/database/schema.sql` 的 `gov_governance_item`、`gov_governance_action`、`sys_audit_log`、`out_correction`、`col_source`
+> **上游依据**：任务书 二·（一）2、二·（五）1；[SRS](../../docs/01&02-需求调研&需求建模/02-需求建模/提交材料/软件需求规格说明书（SRS）/软件需求规格说明书-SRS.md) SRS-ADM-001、SRS-ADM-002、SRS-COL-001、SRS-ETL-004、SRS-ETL-005、SRS-OPT-009、§7.3.7 DEC-11；[架构设计 §3.4/§6.2/§8.4](../../docs/01-项目框架与架构设计.md)；`contracts/openapi/admin.openapi.yaml` v1.0 的治理、审计、权限与数据源操作；`contracts/openapi/output.openapi.yaml` 的 `submitOutputCorrection`；`docs/05-构件设计/database/schema.sql` 的 `gov_governance_item`、`gov_governance_action`、`sys_audit_log`、`out_correction`、`col_source`
 > **下游文档**：[SPEC-SEC-001](../security/SPEC-SEC-001-认证鉴权与权限模型.md) §2.2 H 权限码与对象授权；[SPEC-COLL-001](../collector/SPEC-COLL-001-数据源接入与合规准入.md) §2.2 数据源登记；[SPEC-ETL-002](../etl/SPEC-ETL-002-去重与学者消歧算法.md) §2.4 治理合并与纠正；[specs/README.md](../README.md)；页面 09 治理工作台、10 审计日志、07 采集任务管理
 
 ## 版本变更历史

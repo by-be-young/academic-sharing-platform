@@ -9,7 +9,7 @@ created: 2026-10-31
 lastEvaluated: 2026-10-31
 effectScore: 4
 inputs: [docs/01&02-需求调研&需求建模/02-需求建模/提交材料/软件需求规格说明书（SRS）/软件需求规格说明书-SRS.md, specs/README.md, docs/01-项目框架与架构设计.md]
-outputs: [SRS未决项关闭方案, 用户确认后的SRS与索引同步]
+outputs: [SRS已确定事项关闭方案, 用户确认后的SRS与索引同步]
 relatedSpec: SPEC-COLL-001/002、SPEC-PORT-001、SPEC-STAT-001、SPEC-INN-001
 notes: 已批准规则可引用；新增权限、合规、指标与算法取舍由用户确认。需求决策关闭不等于实现或验收通过。
 taskId: TASK-srs-001
@@ -18,7 +18,7 @@ stage: 需求建模
 baseline: ba22e18
 ---
 
-# SRS 未决项关闭方案
+# SRS 已确定事项关闭方案
 
 ## 实际任务提示词
 
@@ -30,7 +30,7 @@ baseline: ba22e18
 不得伪造数据源许可核验、测试结果、人员审批、环境部署或模型效果。
 待用户确认具体口径后同步 SRS 正文、决策登记、直接相关 SPEC 和索引，
 按 Markdown→LaTeX→PDF 编译及视觉复核流程生成派生稿。
-凡依赖新增业务、指标、权限、合规决策的修改，确认前保持 待确认记录。
+凡依赖新增业务、指标、权限、合规决策的修改，确认前保持 已确认记录。
 新增留痕请先评审；评审后按用户授权仅为 SRS 作一笔 commit，不推送。
 ```
 

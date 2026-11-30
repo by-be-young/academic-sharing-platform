@@ -37,9 +37,9 @@
 | status | enum('submitted','verifying','pending_conditions','pending_review','approved','rejected','expired') | 否 | — | 持久化申请状态 |
 | queue_state | enum('normal','held') | 否 | normal | 审核队列状态，held 表示后到的竞争申请挂起 |
 | reason | varchar(1024) | 是 | — | 申诉理由或申请补充说明 |
-| missing_conditions | json | 是 | — | 待补件缺项列表 |
+| missing_conditions | json | 是 | — | 需补件缺项列表 |
 | submitted_at | datetime(6) | 否 | — | 提交时间 UTC |
-| conditions_due_at | datetime(6) | 是 | — | 待补件截止 UTC |
+| conditions_due_at | datetime(6) | 是 | — | 需补件截止 UTC |
 | version | bigint unsigned | 否 | 1 | 并发审核版本 |
 
 索引：account_id（普通，account_id）；idx_claim_due（普通，status、conditions_due_at）；idx_claim_kind_status（普通，request_kind、status、submitted_at）；idx_claim_queue（普通，status、submitted_at、id）；idx_claim_scholar_status（普通，scholar_id、status）；parent_claim_id（普通，parent_claim_id）；previous_application_id（普通，previous_application_id）；PRIMARY（主键，id）；uk_claim_grant_identity（唯一，id、account_id、scholar_id）；uk_claim_review_identity（唯一，id、account_id）。

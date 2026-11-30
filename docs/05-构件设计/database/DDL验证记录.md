@@ -124,7 +124,7 @@
 | D8 | `SourceRegistration.configVersion/status/permissionStatus` | `config_version` / `status` / `permission_status` | 逐列对应 |
 | D9 | `SourceValidation.eligible/reasons` | `eligible` 派生、`reasons` 落 `validation_reasons` | 准入结论实时判定不入库，依据列表留痕供复核 |
 | D10 | `ClaimAppeal` 独立资源 | 复用 `clm_claim_request`：`request_kind='appeal'` + `parent_claim_id` | 维持 36 表预算；CHECK 保证申诉必挂原申请、认领申请不挂 |
-| D11 | `Claim.queueState` / `Claim.missingConditions` | `queue_state` / `missing_conditions` | 竞争申请挂起状态与待补件缺项需持久化 |
+| D11 | `Claim.queueState` / `Claim.missingConditions` | `queue_state` / `missing_conditions` | 竞争申请挂起状态与需补件缺项需持久化 |
 | D12 | ClaimReview.decision 为 approve/reject | approved/rejected | 契约已补双向映射说明；服务按请求和响应边界转换 |
 | D13 | `ClaimReview` 三项勾选 | `check_clear` / `check_valid` / `check_consistent` + CHECK | 通过决定必须三项为真，数据库拒绝"未勾选却通过" |
 | D14 | `Evidence.mediaType` 三个 MIME 类型 | `file_type ENUM('pdf','jpg','png')` | 存储用短类型，响应层映射 MIME |

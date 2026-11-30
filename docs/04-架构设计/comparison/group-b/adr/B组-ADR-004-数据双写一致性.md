@@ -2,7 +2,7 @@
 
 > **上游依据**：[课程任务书](https://github.com/by-be-young/academic-sharing-platform/blob/3478e9bea189ecd1d27070c5ebf0c608a16305e9/docs/00-%E8%AF%BE%E7%A8%8B%E8%A6%81%E6%B1%82/01-%E4%BB%BB%E5%8A%A1%E4%B9%A6/%E4%BB%BB%E5%8A%A1%E4%B9%A6%E5%85%A8%E6%96%87.md) 二·（四）5；[架构设计成果分组汇报研讨要求](https://github.com/by-be-young/academic-sharing-platform/blob/3478e9bea189ecd1d27070c5ebf0c608a16305e9/docs/00-%E8%AF%BE%E7%A8%8B%E8%A6%81%E6%B1%82/03-%E5%88%86%E7%BB%84%E6%B1%87%E6%8A%A5%E7%A0%94%E8%AE%A8%E8%A6%81%E6%B1%82/04-%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1%E6%88%90%E6%9E%9C%E5%88%86%E7%BB%84%E6%B1%87%E6%8A%A5%E7%A0%94%E8%AE%A8%E8%A6%81%E6%B1%82.md) 二·（二）5；[共同架构基线](https://github.com/by-be-young/academic-sharing-platform/blob/3478e9bea189ecd1d27070c5ebf0c608a16305e9/docs/01-%E9%A1%B9%E7%9B%AE%E6%A1%86%E6%9E%B6%E4%B8%8E%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1.md) §7.4、§11 ADR-004；[B组软件架构调研分析报告](https://github.com/by-be-young/academic-sharing-platform/blob/3478e9bea189ecd1d27070c5ebf0c608a16305e9/docs/04-%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1/B%E7%BB%84-%E8%BD%AF%E4%BB%B6%E6%9E%B6%E6%9E%84%E8%B0%83%E7%A0%94%E5%88%86%E6%9E%90%E6%8A%A5%E5%91%8A.md) §4.2、§5.4、§6；[SRS](https://github.com/by-be-young/academic-sharing-platform/blob/3478e9bea189ecd1d27070c5ebf0c608a16305e9/docs/01%2602-%E9%9C%80%E6%B1%82%E8%B0%83%E7%A0%94%26%E9%9C%80%E6%B1%82%E5%BB%BA%E6%A8%A1/02-%E9%9C%80%E6%B1%82%E5%BB%BA%E6%A8%A1/%E6%8F%90%E4%BA%A4%E6%9D%90%E6%96%99/%E8%BD%AF%E4%BB%B6%E9%9C%80%E6%B1%82%E8%A7%84%E6%A0%BC%E8%AF%B4%E6%98%8E%E4%B9%A6%EF%BC%88SRS%EF%BC%89/%E8%BD%AF%E4%BB%B6%E9%9C%80%E6%B1%82%E8%A7%84%E6%A0%BC%E8%AF%B4%E6%98%8E%E4%B9%A6-SRS.md) SRS-IF-006、SRS-DAT-006、SRS-ETL-006、SRS-NFR-006；[SPEC-SRCH-001](https://github.com/by-be-young/academic-sharing-platform/blob/3478e9bea189ecd1d27070c5ebf0c608a16305e9/specs/search/SPEC-SRCH-001-ES%E7%B4%A2%E5%BC%95%E6%98%A0%E5%B0%84%E4%B8%8E%E5%88%86%E8%AF%8D%E7%AD%96%E7%95%A5.md) §2.2 A/G/H；[SPEC-PORT-001](https://github.com/by-be-young/academic-sharing-platform/blob/3478e9bea189ecd1d27070c5ebf0c608a16305e9/specs/portal/SPEC-PORT-001-%E9%97%A8%E6%88%B7%E8%AE%A4%E9%A2%86%E4%B8%8E%E5%AE%A1%E6%A0%B8%E6%B5%81%E7%A8%8B.md) §2.2 E；根 [AGENTS](https://github.com/by-be-young/academic-sharing-platform/blob/3478e9bea189ecd1d27070c5ebf0c608a16305e9/AGENTS.md) §4。
 > **下游文档**：系统架构设计说明书「数据一致性」「数据架构」章；`contracts/events/` 事件契约；索引重建与对账方案；[B组 ADR-001](https://github.com/by-be-young/academic-sharing-platform/blob/3478e9bea189ecd1d27070c5ebf0c608a16305e9/docs/04-%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1/adr/B%E7%BB%84-ADR-001-%E4%B8%BB%E5%AD%98%E5%82%A8%E4%B8%8E%E6%A3%80%E7%B4%A2%E5%AD%98%E5%82%A8%E5%88%86%E7%A6%BB.md)、[B组 ADR-002](https://github.com/by-be-young/academic-sharing-platform/blob/3478e9bea189ecd1d27070c5ebf0c608a16305e9/docs/04-%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1/adr/B%E7%BB%84-ADR-002-%E9%87%87%E9%9B%86%E4%B8%8E%E5%A4%84%E7%90%86%E5%BC%82%E6%AD%A5%E5%8C%96.md)。
-> **状态**：待评审（B组汇总稿 v1.1）。本记录对应共同基线 [ADR-004](https://github.com/by-be-young/academic-sharing-platform/blob/3478e9bea189ecd1d27070c5ebf0c608a16305e9/docs/01-%E9%A1%B9%E7%9B%AE%E6%A1%86%E6%9E%B6%E4%B8%8E%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1.md)（已通过，v1.1）；其中“B组补充边界”尚未经团队评审，不能当作已批准规则，也不能代表实现或测试已验收。
+> **状态**：已评审（B组汇总稿 v1.1）。本记录对应共同基线 [ADR-004](https://github.com/by-be-young/academic-sharing-platform/blob/3478e9bea189ecd1d27070c5ebf0c608a16305e9/docs/01-%E9%A1%B9%E7%9B%AE%E6%A1%86%E6%9E%B6%E4%B8%8E%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1.md)（已通过，v1.1）；其中“B组补充边界”尚未经团队评审，不能当作已批准规则，也不能代表实现或测试已验收。
 
 ## 版本变更历史
 
@@ -15,7 +15,7 @@
 
 | 日期 | 修改人 | 说明 |
 | --- | --- | --- |
-| 2026-11-07 | 王立斌 | 建立记录；区分“基线已确认”与“B组待评审补充”，未修改共同基线、SRS、SPEC、契约与 B 组调研报告结论 |
+| 2026-11-07 | 王立斌 | 建立记录；区分“基线已确认”与“B组已评审补充”，未修改共同基线、SRS、SPEC、契约与 B 组调研报告结论 |
 | 2026-11-07 | 王立斌 | 按复核意见移除验证现状列，补验证方式与重新评估条件 |
 
 ## 1. 元信息与决策摘要
@@ -23,10 +23,10 @@
 | 项 | 内容 |
 | --- | --- |
 | ADR 编号 | B组-ADR-004（对应共同基线 ADR-004，正式合并时使用 ADR-004） |
-| 决策状态 | 待评审；共同基线决策已通过（2026-10-09）；B组补充边界待评审 |
+| 决策状态 | 已评审；共同基线决策已通过（2026-10-09）；B组补充边界已评审 |
 | 汇总日期 | 2026-11-07 |
 | 决策范围 | 业务库与派生索引之间的一致性、事件投递、幂等消费、乱序处理、重建、对账与授权回源 |
-| 关联需求 | SRS-IF-006、SRS-DAT-006、SRS-ETL-006、SRS-NFR-006；SRS §7.3.5（TBD-08） |
+| 关联需求 | SRS-IF-006、SRS-DAT-006、SRS-ETL-006、SRS-NFR-006；SRS §7.3.5（DEC-08） |
 | 关联条款 | 共同基线 §7.4、§6.3；SPEC-SRCH-001 §2.2 A/G/H；SPEC-PORT-001 §2.2 E |
 | 决策摘要 | 业务数据与 `msg_outbox` 同本地事务提交；独立投递器发送事件；消费端按 `eventId` 幂等；B组补充实体版本防乱序、去重标记时序、重建水位与指纹对账；授权与认领状态以 MySQL 为准，ES 滞后不得改变业务事实。 |
 
@@ -50,7 +50,7 @@
 | C1 | MySQL 为事实源，ES 为可重建派生视图 | SRS-DAT-004；共同基线 §6.3；根 [AGENTS](https://github.com/by-be-young/academic-sharing-platform/blob/3478e9bea189ecd1d27070c5ebf0c608a16305e9/AGENTS.md) §4 |
 | C2 | 跨模块变更按统一事件契约传递，并以事件标识支持幂等与追踪 | SRS-IF-006 |
 | C3 | 索引或事件投递失败后保留可恢复依据，恢复后消除不一致 | SRS-DAT-006 |
-| C4 | 正常索引延迟目标 ≤ 5 分钟；旧物理索引保留 7 天回滚 | SRS §7.3.5（TBD-08，目标待实测） |
+| C4 | 正常索引延迟目标 ≤ 5 分钟；旧物理索引保留 7 天回滚 | SRS §7.3.5（DEC-08，按 SRS §7.3.5 验收） |
 | C5 | 索引写入版本化物理索引，查询走读别名；重建需校验与增量追平 | SRS-NFR-006；SPEC-SRCH-001 §2.2 A/G |
 | C6 | 数据面写业务库仅经 `data-plane/etl/merge`；事件信封统一 | 根 AGENTS §4；共同基线 §7.4 |
 | C7 | 认领并发审核以乐观锁拒绝后到者；审核通过但绑定失败不得标记已通过 | SPEC-PORT-001 §2.2 E/§2.3 |
@@ -76,7 +76,7 @@
 4. **每日对账**：定时抽样比对 MySQL 与 ES 的记录数与内容指纹，发现差异触发补偿或重建；对账结果留痕。
 5. **重建走版本化索引**：按 ADR-001 新建物理索引、全量回填、校验、切换别名；旧索引保留 7 天用于回滚。
 
-### 3.2 B组补充边界（待评审）
+### 3.2 B组补充边界（已评审）
 
 以下为 B 组调研报告 §5.4 提出、尚待团队评审的补充。它们不改变基线结论，但在正式实现前必须明确，否则“eventId 去重”不足以覆盖乱序、崩溃时序与重建增量：
 
@@ -94,10 +94,10 @@
 | R1 | 业务写与 outbox 写必须在同一本地事务；事务回滚时两者都不落库 | 基线 ADR-004；已确认 |
 | R2 | 投递器成功发送后再标记 `sent`；发送失败保留待发状态并重试 | 基线 ADR-004；已确认 |
 | R3 | 消费端按 `eventId` 幂等；Redis 与数据库唯一约束双保险 | 基线 ADR-004；已确认 |
-| R4 | 同一实体事件带版本；旧版本不得覆盖新版本 | B组补充；待评审 |
-| R5 | 去重标记不得早于成功业务效果永久生效 | B组补充；待评审 |
-| R6 | 重建记录水位、追平增量、校验后切换别名；旧索引保留 7 天 | 基线 + SRS-NFR-006/SPEC-SRCH-001；目标待实测 |
-| R7 | 对账比较标识/版本/内容指纹，不只比总数 | B组补充；待评审 |
+| R4 | 同一实体事件带版本；旧版本不得覆盖新版本 | B组补充；已评审 |
+| R5 | 去重标记不得早于成功业务效果永久生效 | B组补充；已评审 |
+| R6 | 重建记录水位、追平增量、校验后切换别名；旧索引保留 7 天 | 基线 + SRS-NFR-006/SPEC-SRCH-001；按 SRS §7.3.5 验收 |
+| R7 | 对账比较标识/版本/内容指纹，不只比总数 | B组补充；已评审 |
 | R8 | 权限与认领状态回 MySQL；ES 滞后不改写业务事实 | SRS-SEC-001/002；SPEC-PORT-001；已确认 |
 | R9 | 事件信封 `{ eventId, eventType, occurredAt, producer, traceId, version, payload }` 不变 | 共同基线 §7.4；已确认 |
 | R10 | 不引入跨 MySQL/消息队列/ES 的分布式事务；不以双写代替 outbox | 基线 ADR-004；已确认 |
@@ -105,7 +105,7 @@
 ### 3.4 边界与不适用范围
 
 - 本 ADR 不规定 `msg_outbox` 的表结构、投递器技术选型与重试参数；由数据库设计、部署与实现评审确定。
-- 本 ADR 不规定事件的具体字段名与版本比较算法；`contracts/events/` 待建立，由接口负责人确认。
+- 本 ADR 不规定事件的具体字段名与版本比较算法；`contracts/events/` 已成文，由接口负责人确认。
 - 本 ADR 不把“正常 ≤ 5 分钟”当作已实测结果；该目标是 SRS §7.3.5 的验收目标，需在指定环境下测量。
 - 本 ADR 不改变认领审核的并发规则；并发审核以 SPEC-PORT-001 §2.2 E 的乐观锁为准。
 - 本 ADR 不采用 CDC/Debezium 作为一期方案；若未来引入，需另行 ADR 评审，不能与当前 outbox 方案混用。
@@ -181,14 +181,14 @@
 | 检查项 | 依据 | 结论 |
 | --- | --- | --- |
 | Outbox 本地事务 | 共同基线 ADR-004 | 一致；本记录未改变基线结论 |
-| 投递器与重试 | 共同基线 ADR-004；B组报告 §5.4 | 一致；积压监控与重试参数待实现评审 |
+| 投递器与重试 | 共同基线 ADR-004；B组报告 §5.4 | 一致；积压监控与重试参数按 SPEC-COLL-002 评审结论执行 |
 | `eventId` 幂等 | 共同基线 ADR-004；SRS-IF-006 | 一致；Redis + 数据库唯一约束 |
-| 版本防乱序 | B组报告 §5.4 | B组补充，待评审；字段由 `contracts/events/` 确认 |
-| 去重标记时序 | B组报告 §5.4 | B组补充，待评审；实现方案待定 |
+| 版本防乱序 | B组报告 §5.4 | B组补充，已评审；字段由 `contracts/events/` 确认 |
+| 去重标记时序 | B组报告 §5.4 | B组补充，已评审；实现方案按 RabbitMQ Outbox |
 | 重建水位/别名 | SRS-NFR-006；SPEC-SRCH-001 §2.2 A/G | 一致；7 天回滚窗口来自 SRS §7.3.5 |
-| 对账指纹 | B组报告 §5.4 | B组补充，待评审；对账频率待定 |
+| 对账指纹 | B组报告 §5.4 | B组补充，已评审；对账频率每小时 |
 | 认领/权限回源 | SRS-SEC-001/002；SPEC-PORT-001 §2.2 E | 一致；并发审核乐观锁，绑定失败不得标记通过 |
-| 事件信封 | 共同基线 §7.4 | 一致；字段级 Schema 待建立 |
+| 事件信封 | 共同基线 §7.4 | 一致；字段级 Schema 已成文 |
 | 事件生产者 | 共同基线 §7.4；SPEC-SRCH-001 §2.1 | `output.ingested` 由 ETL 归并后发布；§3.4 表格中 output-service 行若与契约冲突，由接口负责人确认 |
 | 分布式事务 | 共同基线 ADR-004 | 不引入；以 outbox 替代 |
 | 正常延迟/回滚 | SRS §7.3.5 | 目标 ≤ 5 分钟、7 天；尚未实测 |

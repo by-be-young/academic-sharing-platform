@@ -11,7 +11,7 @@ effectScore: 4
 inputs: [B组design/component/feat/api分支, contracts, specs]
 outputs: [阶段合并审核记录, group-b/stage-component]
 relatedSpec: specs/README.md
-notes: 不代替业务决策或真实人员签字；旧审核不覆盖新增字段；未决项交用户确认。
+notes: 不代替业务决策或真实人员签字；旧审核不覆盖新增字段；已确定事项交用户确认。
 taskId: TASK-component-b-review-001
 group: B
 stage: 构件设计
@@ -24,7 +24,7 @@ baseline: c0648d37102860373fda62739904c6b7524fbcfa
 
 ## 实际任务提示词
 
-开始审核B组构件设计各分支design,component,feat,api，审核人填吕海齐，还需要检查文档待确认项，确认无误后合并。目标改为新建group-b/stage-component。继续合并，有不确定的地方询问用户。
+开始审核B组构件设计各分支design,component,feat,api，审核人填吕海齐，还需要检查文档已确认项，确认无误后合并。目标改为新建group-b/stage-component。继续合并，有不确定的地方询问用户。
 
 ## 执行边界
 

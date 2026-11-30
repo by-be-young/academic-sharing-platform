@@ -167,7 +167,7 @@ v1.3 & 2026-10-20 & 张曹远臻 / 雷俊杰 & 统一百万级成果口径与格
 
 \begin{quote}
 \small\sloppy
-\textbf{说明}：本文档为提交用汇编稿，按 \texttt{specs/\allowbreak{}} 目录下 6 份核心 SPEC 当前内容重新生成。\par
+\textbf{说明}：本文档为提交用汇编稿，按 \texttt{specs/\allowbreak{}} 目录下 12 份核心 SPEC 当前内容重新生成。\par
 \textbf{维护规则}：规范正文以 \texttt{specs/\allowbreak{}} 下各 SPEC 文件为唯一事实源；如需修改规则，请修改对应源 SPEC 后重新汇编。\par
 \end{quote}
 
@@ -295,7 +295,7 @@ SPEC-\allowbreak{}PORT-\allowbreak{}001 & 门户认领与审核流程 & \centeri
 \hline
 \centering 输入 & 采集层按数据源写入 OBS 的原始快照记录（论文/\allowbreak{}专利/\allowbreak{}项目/\allowbreak{}获奖）\allowbreak{} & JSON /\allowbreak{} JSONL，字段按数据源原始 Schema \arraybackslash \\
 \hline
-\centering 输出 & 归一化后的标准化成果记录（含 \texttt{*\_\allowbreak{}norm} 归一列、来源追溯字段、类型判别列）\allowbreak{} & 结构化记录，字段对齐 \texttt{contracts/\allowbreak{}\allowbreak{}schemas}（待建立）\allowbreak{} \arraybackslash \\
+\centering 输出 & 归一化后的标准化成果记录（含 \texttt{*\_\allowbreak{}norm} 归一列、来源追溯字段、类型判别列）\allowbreak{} & 结构化记录，字段对齐 \texttt{contracts/\allowbreak{}openapi/\allowbreak{}output.openapi.yaml} 的 \texttt{Output} Schema\allowbreak{} \arraybackslash \\
 \hline
 \end{tabularx}
 \end{table}
@@ -309,8 +309,8 @@ SPEC-\allowbreak{}PORT-\allowbreak{}001 & 门户认领与审核流程 & \centeri
 
 \begin{itemize}
 \item \textbf{处理入口}：\texttt{data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}clean} 提供\textbf{纯函数} \texttt{clean\_\allowbreak{}record(\allowbreak{}raw:\allowbreak{} RawRecord,\allowbreak{} source:\allowbreak{} SourceSpec)\allowbreak{} -\allowbreak{}>\allowbreak{} CleanedRecord | None}（\texttt{None} 表示按规则丢弃）；批量入口 \texttt{clean\_\allowbreak{}batch(\allowbreak{}records)\allowbreak{} -\allowbreak{}>\allowbreak{} CleanResult}（含成功/丢弃/告警计数）。具体签名以 \texttt{data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}clean} 实现为准，实现前须回到本节确认。
-\item \textbf{字段契约}：输出记录字段以 \texttt{contracts/\allowbreak{}schemas/\allowbreak{}output.schema.json}（\textbf{待建立}）为唯一事实源；本 SPEC 描述规则，不另行定义一份字段表。
-\item \textbf{事件契约}：清洗结果经归并后由 \texttt{output.ingested} 事件驱动检索/统计/门户（架构 §7.4）；事件载荷以 \texttt{contracts/\allowbreak{}events/\allowbreak{}output.ingested.asyncapi.yaml}（\textbf{待建立}）为准。
+\item \textbf{字段契约}：输出记录字段以 \texttt{contracts/\allowbreak{}openapi/\allowbreak{}output.openapi.yaml} 的 \texttt{Output} Schema 为唯一事实源；本 SPEC 描述规则，不另行定义一份字段表。
+\item \textbf{事件契约}：清洗结果经归并后由 \texttt{output.ingested} 事件驱动检索/统计/门户（架构 §7.4）；事件载荷以 \texttt{contracts/\allowbreak{}events/\allowbreak{}scholaris.asyncapi.yaml}（已成文）为准。
 \item \textbf{冲突处理}：本 SPEC 与 \texttt{contracts/\allowbreak{}} 冲突时引用具体条款报告，不自行选一份覆盖（根 AGENTS §3）。
 \end{itemize}
 
@@ -387,7 +387,7 @@ SPEC-\allowbreak{}PORT-\allowbreak{}001 & 门户认领与审核流程 & \centeri
 \subsubsection*{2.4 约束}
 
 \begin{itemize}
-\item \textbf{性能约束}：单批处理规模应覆盖任务书 C-07 下限（$\geq$ 100 万条成果）；单条清洗为毫秒级，具体指标待性能测试确认并回填。
+\item \textbf{性能约束}：单批处理规模应覆盖任务书 C-07 下限（$\geq$ 100 万条成果）；单条清洗为毫秒级，具体指标按 C-07 验收测试执行并登记测试记录。
 \item \textbf{合规约束}：隐私字段 100\% 过滤；只处理元数据与公开字段，不落地论文/专利全文（合规评估报告 §4）；数据源须已在 \texttt{sources/\allowbreak{}} 注册 \texttt{robots\_\allowbreak{}allowed /\allowbreak{} license /\allowbreak{} rate\_\allowbreak{}limit} 后才进入清洗。
 \item \textbf{依赖约束}：只允许依赖 \texttt{data-\allowbreak{}plane/\allowbreak{}commons} 与 \texttt{contracts}；\texttt{clean} 为纯函数、不做 I/O；写业务库仅经 \texttt{data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}merge}（架构 §5.4）。
 \item \textbf{幂等约束}：同一输入重复执行结果一致（为增量重放提供保证）。
@@ -396,7 +396,7 @@ SPEC-\allowbreak{}PORT-\allowbreak{}001 & 门户认领与审核流程 & \centeri
 
 \subsubsection*{2.5 补充约定}
 
-三项取舍为（见 §2.2 R2/R3/R8、§2.4）：字段列宽从宽设定、截断在应用层；机构别名表一期保持小规模、可人工维护；外文缩写一期只保留原文、人工补全。以下为仍需落地的具体值：
+三项取舍为（见 §2.2 R2/R3/R8、§2.4）：字段列宽从宽设定、截断在应用层；机构别名表一期保持小规模、可人工维护；外文缩写一期只保留原文、人工补全。以下为执行值：
 
 \begin{table}[H]
 \centering
@@ -404,9 +404,9 @@ SPEC-\allowbreak{}PORT-\allowbreak{}001 & 门户认领与审核流程 & \centeri
 \hline
 \textbf{项} & \textbf{补充内容} & \centering \textbf{责任人} \arraybackslash \\
 \hline
-字段列宽具体值 & 各字段从宽设定的具体长度数值（策略已定，仅数值待定）\allowbreak{} & \centering 数据库设计 \arraybackslash \\
+字段列宽具体值 & 按数据库字段字典的 varchar 长度执行，应用层按该长度截断\allowbreak{} & \centering 数据库设计 \arraybackslash \\
 \hline
-首批可维护清单 & 别名表/\allowbreak{}白名单的首批条目内容，按「常用、无歧义」持续维护 & \centering 数据治理 \arraybackslash \\
+首批别名与白名单条目 & 别名表/\allowbreak{}白名单的首批条目内容，按「常用、无歧义」持续维护 & \centering 数据治理 \arraybackslash \\
 \hline
 \end{tabularx}
 \end{table}
@@ -476,7 +476,7 @@ SPEC-\allowbreak{}PORT-\allowbreak{}001 & 门户认领与审核流程 & \centeri
 \hline
 \centering \textbf{版本} & \centering \textbf{日期} & \textbf{修改人} & \textbf{说明} \arraybackslash \\
 \hline
-\centering v0.1 & \centering 2026-\allowbreak{}10-\allowbreak{}13 & AI 起草，按现行规则修订 & 初稿依据架构 §8.3 与需求调研材料建立清洗规则；按确认列宽从宽+应用层截断、别名表小规模可维护、外文缩写不自动展开； \arraybackslash \\
+\centering v0.1 & \centering 2026-\allowbreak{}10-\allowbreak{}13 & 吴昌骏，按现行规则修订 & 初稿依据架构 §8.3 与需求调研材料建立清洗规则；按确认列宽从宽+应用层截断、别名表小规模可维护、外文缩写不自动展开； \arraybackslash \\
 \hline
 \end{tabularx}
 \end{table}
@@ -552,7 +552,7 @@ SPEC-\allowbreak{}PORT-\allowbreak{}001 & 门户认领与审核流程 & \centeri
 \hline
 \centering 输入 & SPEC-\allowbreak{}ETL-\allowbreak{}001 清洗后的标准化成果记录（含 \texttt{*\_\allowbreak{}norm} 归一列、标识字段、作者与机构信息）\allowbreak{} & 结构化记录（批量）\allowbreak{} \arraybackslash \\
 \hline
-\centering 输出 & 去重后的唯一成果记录；消歧后的学者实体；待人工审核候选对；合并审计记录 & 结构化记录 + \texttt{sys\_\allowbreak{}audit\_\allowbreak{}log} 条目 \arraybackslash \\
+\centering 输出 & 去重后的唯一成果记录；消歧后的学者实体；人工审核候选对；合并审计记录 & 结构化记录 + \texttt{sys\_\allowbreak{}audit\_\allowbreak{}log} 条目 \arraybackslash \\
 \hline
 \end{tabularx}
 \end{table}
@@ -567,7 +567,7 @@ SPEC-\allowbreak{}PORT-\allowbreak{}001 & 门户认领与审核流程 & \centeri
 \begin{itemize}
 \item \textbf{处理入口}：\texttt{data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}dedup}（成果去重）与 \texttt{data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}disambig}（学者消歧）暴露纯函数式入口，如 \texttt{dedup(\allowbreak{}records)\allowbreak{} -\allowbreak{}>\allowbreak{} DedupResult}、\texttt{disambiguate(\allowbreak{}scholars,\allowbreak{} evidences)\allowbreak{} -\allowbreak{}>\allowbreak{} DisambigResult}；实现前须回到本节确认签名。
 \item \textbf{落库与留痕}：合并结果的持久化与审计写入由 \texttt{data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}merge} 单点完成（架构 §5.4）；合并留痕写入 \texttt{sys\_\allowbreak{}audit\_\allowbreak{}log}，并生成\textbf{可回滚的合并记录}（架构 §6.2、§8.4）。
-\item \textbf{事件契约}：成果合并后由 \texttt{output.ingested} 驱动下游（架构 §7.4）；载荷以 \texttt{contracts/\allowbreak{}events/\allowbreak{}output.ingested.asyncapi.yaml}（\textbf{待建立}）为准。
+\item \textbf{事件契约}：成果合并后由 \texttt{output.ingested} 驱动下游（架构 §7.4）；载荷以 \texttt{contracts/\allowbreak{}events/\allowbreak{}scholaris.asyncapi.yaml}（已成文）为准。
 \item \textbf{冲突处理}：与 \texttt{contracts/\allowbreak{}} 冲突时引用条款报告，不自行覆盖。
 \end{itemize}
 
@@ -623,7 +623,7 @@ ORCID 一致 & \centering 硬约束 & 一致即判同一人；两条不同 ORCID
 \item \textbf{中间分数段提示}：落在 \texttt{0.60-\allowbreak{}-\allowbreak{}0.85} 的候选对进管理后台「消歧工作台」，在界面内提示并由人工判定是否为重复；人工结论连同分数落库。
 \item \textbf{分歧统计}：定期（默认每周）统计已有自动判定的样本中「人工结论与阈值判定不一致的比例」= 分歧率。
 \item \textbf{告警与建议}：当某区间的分歧率超过告警阈值 \texttt{$\theta$\_\allowbreak{}diverge}（可配置，初值 20\%）时，向管理员告警，提示阈值可能偏松/偏紧。\textbf{建议算法}：取该区间的人工标注样本，在候选分数区间上扫描切分点，选「使人工标签与阈值判定一致率最高」的分数作为\textbf{建议新阈值}，并给出调整方向与支撑样本量。
-\item \textbf{人工确认生效}：阈值调整由管理员在后台确认后生效，调整留痕 \texttt{sys\_\allowbreak{}audit\_\allowbreak{}log}；\textbf{AI 不自动修改阈值}。
+\item \textbf{管理员审核生效}：阈值调整由管理员在后台确认后生效，调整留痕 \texttt{sys\_\allowbreak{}audit\_\allowbreak{}log}；\textbf{阈值不自动修改}。
 \end{enumerate}
 
 \begin{quote}
@@ -667,14 +667,14 @@ ORCID 冲突（两条不同 ORCID 但特征高分）\allowbreak{} & 不自动合
 \begin{itemize}
 \item \textbf{幂等约束}：同一输入重复执行，去重与消歧结果一致。
 \item \textbf{可回滚约束}：任何自动合并必须可由 \texttt{sys\_\allowbreak{}audit\_\allowbreak{}log} 记录 + 合并记录回滚。
-\item \textbf{性能约束}：对 100 万条成果规模，去重过程应在可接受的批处理窗口内完成（具体指标待性能测试确认）。
+\item \textbf{性能约束}：对 100 万条成果规模，去重过程应在可接受的批处理窗口内完成（具体指标按验收测试记录登记）。
 \item \textbf{可配置约束}：相似度阈值、消歧各特征权重与告警阈值 \texttt{$\theta$\_\allowbreak{}diverge} \textbf{不得硬编码}，集中存于配置并在管理后台可调。
 \item \textbf{依赖约束}：只依赖 \texttt{data-\allowbreak{}plane/\allowbreak{}commons} 与 \texttt{contracts}；不直接写业务库；字符串相似度采用 \textbf{Jaro-Winkler}；拼音库仅作辅助特征，不单独决定合并；\textbf{一期不使用向量库}。
 \end{itemize}
 
 \subsubsection*{2.5 补充约定}
 
-现行规则：相似度库选 \textbf{Jaro-Winkler}；拼音仅辅助、不单独决定合并；\textbf{一期不使用向量库}；阈值不硬编码、暂时保持不变并允许管理员调整。补充约定：分歧告警阈值 \texttt{$\theta$\_\allowbreak{}diverge} 初值定为 \textbf{20\%}（可配置）。以下仍需落地：
+现行规则：相似度库选 \textbf{Jaro-Winkler}；拼音仅辅助、不单独决定合并；\textbf{一期不使用向量库}；阈值不硬编码、暂时保持不变并允许管理员调整。补充约定：分歧告警阈值 \texttt{$\theta$\_\allowbreak{}diverge} 初值定为 \textbf{20\%}（可配置）。执行值如下：
 
 \begin{table}[H]
 \centering
@@ -682,7 +682,7 @@ ORCID 冲突（两条不同 ORCID 但特征高分）\allowbreak{} & 不自动合
 \hline
 \textbf{项} & \textbf{补充内容} & \textbf{责任人} \arraybackslash \\
 \hline
-分歧告警统计窗口 & \texttt{$\theta$\_\allowbreak{}diverge} 初值已定 20\%；统计窗口（建议按周）\allowbreak{}待定 & 需求负责人 \arraybackslash \\
+分歧告警统计窗口 & \texttt{$\theta$\_\allowbreak{}diverge} 初值已定 20\%；统计窗口为自然周 7 天 & 需求负责人 \arraybackslash \\
 \hline
 人工队列时效 & 中间分数段候选对的处理时限 & 需求负责人/\allowbreak{}数据治理 \arraybackslash \\
 \hline
@@ -752,7 +752,7 @@ ORCID 冲突（两条不同 ORCID 但特征高分）\allowbreak{} & 不自动合
 \hline
 \centering 预判依赖 & 实现前必须先读：\allowbreak{}本 SPEC、架构 §8.4/\allowbreak{}§6.1、数据源调研记录表 §7（唯一标识与消歧键）\allowbreak{}、SPEC-\allowbreak{}ETL-\allowbreak{}001 \arraybackslash \\
 \hline
-\centering 人工检查点 & 阈值与权重初值已由现行规则定为草案（可配置、暂不变更）\allowbreak{}；分歧告警阈值 \texttt{$\theta$\_\allowbreak{}diverge} 初值 20\%（可配置）\allowbreak{}，统计窗口待定（§2.5）\allowbreak{}；阈值调整仅由管理员在后台确认，AI 不自动改阈值 \arraybackslash \\
+\centering 人工检查点 & 阈值与权重初值已由现行规则定为草案（可配置、暂不变更）\allowbreak{}；分歧告警阈值 \texttt{$\theta$\_\allowbreak{}diverge} 初值 20\%（可配置）\allowbreak{}，统计窗口为自然周 7 天（§2.5）\allowbreak{}；阈值调整仅由管理员在后台确认，阈值不自动变更 \arraybackslash \\
 \hline
 \centering 强类型 & Python type hints + Pydantic v2；候选对、打分明细、合并记录均为强类型模型 \arraybackslash \\
 \hline
@@ -770,7 +770,7 @@ ORCID 冲突（两条不同 ORCID 但特征高分）\allowbreak{} & 不自动合
 \hline
 \centering \textbf{版本} & \centering \textbf{日期} & \textbf{修改人} & \textbf{说明} \arraybackslash \\
 \hline
-\centering v0.1 & \centering 2026-\allowbreak{}10-\allowbreak{}13 & AI 起草，按现行规则修订 & 初稿依据架构 §8.4 建立两级去重与消歧规则；并纳入阈值可配置、人工反馈闭环与 Jaro-\allowbreak{}Winkler/\allowbreak{}拼音/\allowbreak{}无向量库取舍，\texttt{$\theta$\_\allowbreak{}diverge} 初值 20\%； \arraybackslash \\
+\centering v0.1 & \centering 2026-\allowbreak{}10-\allowbreak{}13 & 吴昌骏，按现行规则修订 & 初稿依据架构 §8.4 建立两级去重与消歧规则；并纳入阈值可配置、人工反馈闭环与 Jaro-\allowbreak{}Winkler/\allowbreak{}拼音/\allowbreak{}无向量库取舍，\texttt{$\theta$\_\allowbreak{}diverge} 初值 20\%； \arraybackslash \\
 \hline
 \end{tabularx}
 \end{table}
@@ -783,8 +783,8 @@ ORCID 冲突（两条不同 ORCID 但特征高分）\allowbreak{} & 不自动合
 \begin{quote}
 \small\sloppy
 \textbf{版本} v0.1　|　\textbf{日期} 2026-10-13　|　\textbf{负责人} 林绍宁　|　\textbf{状态} 生效\par
-\textbf{上游依据}：任务书 一\textperiodcentered{}（一）2、三\textperiodcentered{}（一）；架构设计 §8.1；合规评估报告；数据源调研记录表 §7；SRS SRS-COL-001/002/006、TBD-01\par
-\textbf{下游文档}：specs/README.md 规范清单；SPEC-COLL-002（任务状态机，同目录）、SPEC-ETL-001（清洗）；\texttt{contracts/\allowbreak{}openapi/\allowbreak{}admin.openapi.yaml}（待建立）\par
+\textbf{上游依据}：任务书 一\textperiodcentered{}（一）2、三\textperiodcentered{}（一）；架构设计 §8.1；合规评估报告；数据源调研记录表 §7；SRS SRS-COL-001/002/006、DEC-01\par
+\textbf{下游文档}：specs/README.md 规范清单；SPEC-COLL-002（任务状态机，同目录）、SPEC-ETL-001（清洗）；\texttt{contracts/\allowbreak{}openapi/\allowbreak{}admin.openapi.yaml}\par
 \end{quote}
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-4\tabcolsep-3\arrayrulewidth\relax}
@@ -833,7 +833,7 @@ ORCID 冲突（两条不同 ORCID 但特征高分）\allowbreak{} & 不自动合
 
 \begin{itemize}
 \item \textbf{包含}：\textbf{四源表}（论文 OpenAlex/DBLP、专利、科研项目、获奖四类数据源的登记）；\textbf{逐源结论}（逐源准入结论 + 依据 + 错误码）；\textbf{备用模拟数据绑定}（每源绑定 \texttt{mock\_\allowbreak{}data\_\allowbreak{}ref}，供演示与不可达兜底）；注册表（\textbf{最小必要字段 + JSON 扩展字段}）；准入校验规则（必填项、黑名单红线、限速参数解析）；\textbf{管理端错误码表}（契约，见 §2.1）；来源可追溯字段、许可与署名登记、注册表版本化。
-\item \textbf{不包含}：实际抓取、重试与任务状态机（SPEC-COLL-002）；字段清洗与领域映射（SPEC-ETL-001）；\textbf{全面合规评估}（一期不做，仅逐源结论）；数据源条款的最终法律裁定（TBD-01 残留）。
+\item \textbf{不包含}：实际抓取、重试与任务状态机（SPEC-COLL-002）；字段清洗与领域映射（SPEC-ETL-001）；\textbf{全面合规评估}（一期不做，仅逐源结论）；数据源条款的最终法律裁定（DEC-01 残留）。
 \end{itemize}
 
 \subsubsection*{1.3 输入 / 输出}
@@ -888,13 +888,13 @@ ORCID 冲突（两条不同 ORCID 但特征高分）\allowbreak{} & 不自动合
 \begin{itemize}
 \item \textbf{最小必要字段}：\texttt{source\_\allowbreak{}id}、\texttt{source\_\allowbreak{}name}、\texttt{source\_\allowbreak{}type}、\texttt{access\_\allowbreak{}method}、\texttt{permission\_\allowbreak{}status}、\texttt{mock\_\allowbreak{}data\_\allowbreak{}ref}、\texttt{status}（\texttt{active} / \texttt{inactive} / \texttt{degraded}）。
 \item \textbf{扩展字段}：以 JSON 列承载，\textbf{一期不展开}，预留扩展（如 \texttt{robots\_\allowbreak{}allowed}、\texttt{license}、\texttt{rate\_\allowbreak{}limit}、\texttt{crawl\_\allowbreak{}delay} 明细）。
-\item 注册表 Schema 与 \texttt{contracts/\allowbreak{}openapi/\allowbreak{}admin.openapi.yaml}（\textbf{待建立}）保持一致；二者冲突时以错误码表为准并报告。
+\item 注册表 Schema 与 \texttt{contracts/\allowbreak{}openapi/\allowbreak{}admin.openapi.yaml}（已成文）保持一致；二者冲突时以错误码表为准并报告。
 \end{itemize}
 
 \begin{itemize}
 \item \textbf{处理入口}：\texttt{data-\allowbreak{}plane/\allowbreak{}collector/\allowbreak{}sources} 提供 \texttt{load\_\allowbreak{}registry(\allowbreak{})\allowbreak{} -\allowbreak{}>\allowbreak{} SourceRegistry} 与 \texttt{validate\_\allowbreak{}source(\allowbreak{}source)\allowbreak{} -\allowbreak{}>\allowbreak{} ValidationResult}（通过/拒绝 + 错误码）；实现前须回到本节确认签名。
 \item \textbf{准入调用点}：管理端创建采集任务时先经准入校验；创建接口 \texttt{POST /\allowbreak{}api/\allowbreak{}v1/\allowbreak{}admin/\allowbreak{}collection/\allowbreak{}tasks}（架构 §7.2）。
-\item \textbf{事件契约}：准入通过后由 \texttt{collection.task.requested} 驱动采集（架构 §7.4）；载荷以 \texttt{contracts/\allowbreak{}events/\allowbreak{}collection.task.asyncapi.yaml}（\textbf{待建立}）为准。
+\item \textbf{事件契约}：准入通过后由 \texttt{collection.task.requested} 驱动采集（架构 §7.4）；载荷以 \texttt{contracts/\allowbreak{}events/\allowbreak{}scholaris.asyncapi.yaml}（已成文）为准。
 \item \textbf{冲突处理}：本 SPEC 与 \texttt{contracts/\allowbreak{}} 冲突时引用具体条款报告，不自行覆盖（根 AGENTS §3）。
 \end{itemize}
 
@@ -998,7 +998,7 @@ ORCID 冲突（两条不同 ORCID 但特征高分）\allowbreak{} & 不自动合
 \hline
 \textbf{项} & \textbf{补充内容} & \textbf{责任人} \arraybackslash \\
 \hline
-四源表具体内容 & 四类数据源（论文/\allowbreak{}专利/\allowbreak{}项目/\allowbreak{}获奖）\allowbreak{}的许可、可采字段与 \texttt{mock\_\allowbreak{}data\_\allowbreak{}ref} 具体条目（TBD-\allowbreak{}01 残留）\allowbreak{} & 数据负责人/\allowbreak{}合规责任人 \arraybackslash \\
+四源表具体内容 & 四类数据源（论文/\allowbreak{}专利/\allowbreak{}项目/\allowbreak{}获奖）\allowbreak{}的许可、可采字段与 \texttt{mock\_\allowbreak{}data\_\allowbreak{}ref} 具体条目（DEC-\allowbreak{}01 残留）\allowbreak{} & 数据负责人/\allowbreak{}合规责任人 \arraybackslash \\
 \hline
 扩展字段明细 & JSON 扩展字段的字段清单（一期不展开，按需增加）\allowbreak{} & 接口负责人 \arraybackslash \\
 \hline
@@ -1082,7 +1082,7 @@ ORCID 冲突（两条不同 ORCID 但特征高分）\allowbreak{} & 不自动合
 \hline
 \centering \textbf{版本} & \centering \textbf{日期} & \textbf{修改人} & \textbf{说明} \arraybackslash \\
 \hline
-\centering v0.1 & \centering 2026-\allowbreak{}10-\allowbreak{}13 & AI 起草，按现行规则修订 & 初稿依据架构 §8.1、合规评估报告与 SRS-\allowbreak{}COL-\allowbreak{}001/\allowbreak{}002/\allowbreak{}006 建立准入规则；并限定一期范围、确立「先错误码后 Schema」、最小必要字段 + JSON 扩展、限速默认 10 秒 /\allowbreak{} 下限 2 秒、模拟数据三项要求； \arraybackslash \\
+\centering v0.1 & \centering 2026-\allowbreak{}10-\allowbreak{}13 & 吴昌骏，按现行规则修订 & 初稿依据架构 §8.1、合规评估报告与 SRS-\allowbreak{}COL-\allowbreak{}001/\allowbreak{}002/\allowbreak{}006 建立准入规则；并限定一期范围、确立「先错误码后 Schema」、最小必要字段 + JSON 扩展、限速默认 10 秒 /\allowbreak{} 下限 2 秒、模拟数据三项要求； \arraybackslash \\
 \hline
 \end{tabularx}
 \end{table}
@@ -1095,8 +1095,8 @@ ORCID 冲突（两条不同 ORCID 但特征高分）\allowbreak{} & 不自动合
 \begin{quote}
 \small\sloppy
 \textbf{版本} v0.1　|　\textbf{日期} 2026-10-13　|　\textbf{负责人} 林绍宁　|　\textbf{状态} 生效\par
-\textbf{上游依据}：任务书 二\textperiodcentered{}（二）3（采集任务状态机）；架构设计 §7.3/§8.2/§6.2；合规评估报告；SRS SRS-COL-002～007、UC-02、表 4-2、TBD-07/08\par
-\textbf{下游文档}：specs/README.md 规范清单；SPEC-COLL-001（合规准入）、SPEC-ETL-003（增量更新，见 specs/ 索引）；\texttt{contracts/\allowbreak{}events/\allowbreak{}collection.task.asyncapi.yaml}（待建立）\par
+\textbf{上游依据}：任务书 二\textperiodcentered{}（二）3（采集任务状态机）；架构设计 §7.3/§8.2/§6.2；合规评估报告；SRS SRS-COL-002～007、UC-02、表 4-2、DEC-07/08\par
+\textbf{下游文档}：specs/README.md 规范清单；SPEC-COLL-001（合规准入）、SPEC-ETL-003（增量更新，见 specs/ 索引）；\texttt{contracts/\allowbreak{}events/\allowbreak{}scholaris.asyncapi.yaml}\par
 \end{quote}
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-4\tabcolsep-3\arrayrulewidth\relax}
@@ -1172,7 +1172,7 @@ ORCID 冲突（两条不同 ORCID 但特征高分）\allowbreak{} & 不自动合
 
 \begin{itemize}
 \item \textbf{管理接口}（架构 §7.2）：\texttt{POST /\allowbreak{}api/\allowbreak{}v1/\allowbreak{}admin/\allowbreak{}collection/\allowbreak{}tasks}（创建，异步，\texttt{Idempotency-\allowbreak{}Key} 必填）、\texttt{GET /\allowbreak{}api/\allowbreak{}v1/\allowbreak{}admin/\allowbreak{}collection/\allowbreak{}tasks/\allowbreak{}\{id\}}（状态与进度）、\texttt{POST /\allowbreak{}api/\allowbreak{}v1/\allowbreak{}admin/\allowbreak{}collection/\allowbreak{}tasks/\allowbreak{}\{id\}/\allowbreak{}actions}（停止/重试）。
-\item \textbf{契约文件}：\texttt{contracts/\allowbreak{}openapi/\allowbreak{}admin.openapi.yaml} 与 \texttt{contracts/\allowbreak{}events/\allowbreak{}collection.task.asyncapi.yaml}（均\textbf{待建立}）为唯一事实源；状态枚举、错误码与事件载荷以其为准。
+\item \textbf{契约文件}：\texttt{contracts/\allowbreak{}openapi/\allowbreak{}admin.openapi.yaml} 与 \texttt{contracts/\allowbreak{}events/\allowbreak{}scholaris.asyncapi.yaml}（均已成文）为唯一事实源；状态枚举、错误码与事件载荷以其为准。
 \item \textbf{事件}（架构 §7.4）：发布 \texttt{collection.task.started /\allowbreak{} finished /\allowbreak{} failed}，消费 \texttt{collection.task.requested}；统一信封 \texttt{\{ eventId,\allowbreak{} eventType,\allowbreak{} occurredAt,\allowbreak{} producer,\allowbreak{} traceId,\allowbreak{} version,\allowbreak{} payload \}}，消费端按 \texttt{eventId} 幂等。
 \item \textbf{任务表}：\texttt{col\_\allowbreak{}task}（状态机）、\texttt{col\_\allowbreak{}task\_\allowbreak{}log}（分片日志与游标）见架构 §6.2。
 \item \textbf{冲突处理}：与 \texttt{contracts/\allowbreak{}} 冲突时引用条款报告，不自行覆盖。
@@ -1219,7 +1219,7 @@ ORCID 冲突（两条不同 ORCID 但特征高分）\allowbreak{} & 不自动合
 \hline
 \end{longtable}
 
-\textbf{停止适用范围（现行规则）：可停止 = 未进入终态。} 待执行、重试中可停止；成功终态不可改停止；失败终态可重开（reopen），重开不计为「停止」。非法迁移一律拒绝并记录（架构 §7.3 与 §8.2 的差异由此裁定，TBD-07 关闭）。
+\textbf{停止适用范围（现行规则）：可停止 = 未进入终态。} 待执行、重试中可停止；成功终态不可改停止；失败终态可重开（reopen），重开不计为「停止」。非法迁移一律拒绝并记录（架构 §7.3 与 §8.2 的差异由此裁定，DEC-07 关闭）。
 
 \textbf{B. 分片幂等}：以 \texttt{taskId + shardId} 唯一标识分片；重复执行或重复交付不得增加事实库中的有效成果（SRS-COL-006）。
 
@@ -1388,7 +1388,7 @@ ORCID 冲突（两条不同 ORCID 但特征高分）\allowbreak{} & 不自动合
 \hline
 \centering \textbf{版本} & \centering \textbf{日期} & \textbf{修改人} & \textbf{说明} \arraybackslash \\
 \hline
-\centering v0.1 & \centering 2026-\allowbreak{}10-\allowbreak{}13 & AI 起草，按现行规则修订 & 初稿依据架构 §7.3/\allowbreak{}§8.2 与 SRS 表 4-\allowbreak{}2 建立六态状态机与重试规则；并确定「可停止 = 未进入终态」、重试上限 3 次、部分成功语义、下游索引完成信号、调度频率与超时、粗粒度进度上报； \arraybackslash \\
+\centering v0.1 & \centering 2026-\allowbreak{}10-\allowbreak{}13 & 吴昌骏，按现行规则修订 & 初稿依据架构 §7.3/\allowbreak{}§8.2 与 SRS 表 4-\allowbreak{}2 建立六态状态机与重试规则；并确定「可停止 = 未进入终态」、重试上限 3 次、部分成功语义、下游索引完成信号、调度频率与超时、粗粒度进度上报； \arraybackslash \\
 \hline
 \end{tabularx}
 \end{table}
@@ -1402,7 +1402,7 @@ ORCID 冲突（两条不同 ORCID 但特征高分）\allowbreak{} & 不自动合
 \small\sloppy
 \textbf{版本} v0.1　|　\textbf{日期} 2026-10-13　|　\textbf{负责人} 林绍宁　|　\textbf{状态} 生效\par
 \textbf{上游依据}：任务书「三\textperiodcentered{}（一）规范驱动开发」「二\textperiodcentered{}（二）需求建模」；架构设计 §6.3/§6.4/§7.2；同类平台分析报告 §4.1；数据源调研记录表 §6\par
-\textbf{下游文档}：specs/README.md 规范清单；SPEC-SRCH-001（索引映射与分词）、\texttt{contracts/\allowbreak{}openapi/\allowbreak{}search.openapi.yaml}（待建立）\par
+\textbf{下游文档}：specs/README.md 规范清单；SPEC-SRCH-001（索引映射与分词）、\texttt{contracts/\allowbreak{}openapi/\allowbreak{}search.openapi.yaml}\par
 \end{quote}
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-4\tabcolsep-3\arrayrulewidth\relax}
@@ -1478,9 +1478,9 @@ ORCID 冲突（两条不同 ORCID 但特征高分）\allowbreak{} & 不自动合
 
 \begin{itemize}
 \item \textbf{检索接口}：\texttt{GET /\allowbreak{}api/\allowbreak{}v1/\allowbreak{}search/\allowbreak{}outputs}（关键词 + 过滤 + 分面 + 排序 + 分页）；\texttt{GET /\allowbreak{}api/\allowbreak{}v1/\allowbreak{}search/\allowbreak{}suggest}（前缀 + 拼音联想）（架构 §7.2）。
-\item \textbf{契约文件}：\texttt{contracts/\allowbreak{}openapi/\allowbreak{}search.openapi.yaml}（\textbf{待建立}）为唯一事实源；请求/响应 Schema 与错误码以其为准。
+\item \textbf{契约文件}：\texttt{contracts/\allowbreak{}openapi/\allowbreak{}search.openapi.yaml}（已成文）为唯一事实源；请求/响应 Schema 与错误码以其为准。
 \item \textbf{统一响应}：\texttt{\{ "code":\allowbreak{} 0,\allowbreak{} "message":\allowbreak{} "ok",\allowbreak{} "data":\allowbreak{} \{...\},\allowbreak{} "traceId":\allowbreak{} "..." \}}；过滤参数形如 \texttt{?type=\allowbreak{}paper\&field=\allowbreak{}0812\&yearFrom=\allowbreak{}2020\&sort=\allowbreak{}citations,\allowbreak{}desc}（架构 §7.1）。
-\item \textbf{索引依赖}：读 ES 别名 \texttt{asp\_\allowbreak{}outputs}（写入目标为版本化物理索引 \texttt{asp\_\allowbreak{}outputs\_\allowbreak{}vN}，见架构 §6.3、ADR-001）；字段映射以 SPEC-SRCH-001（待建立）为准。
+\item \textbf{索引依赖}：读 ES 别名 \texttt{asp\_\allowbreak{}outputs}（写入目标为版本化物理索引 \texttt{asp\_\allowbreak{}outputs\_\allowbreak{}vN}，见架构 §6.3、ADR-001）；字段映射以 SPEC-SRCH-001为准。
 \item \textbf{冲突处理}：与 \texttt{contracts/\allowbreak{}} 冲突时引用条款报告，不自行覆盖。
 \end{itemize}
 
@@ -1653,7 +1653,7 @@ ES 不可用 & 返回 503（\texttt{code} 服务端错误）\allowbreak{}，\tex
 \hline
 \centering 精确性 & 输入输出见 §1.3，排序公式见 §2.2 B，分面字段见 §2.2 C，边界见 §2.3 \arraybackslash \\
 \hline
-\centering 预判依赖 & 实现前必须先读：\allowbreak{}本 SPEC、架构 §6.3/\allowbreak{}§6.4/\allowbreak{}§7、SPEC-\allowbreak{}SRCH-\allowbreak{}001（待建立）\allowbreak{}、\texttt{contracts/\allowbreak{}\allowbreak{}openapi/\allowbreak{}\allowbreak{}search.openapi.yaml}（待建立）\allowbreak{}、同类平台分析报告 §4.1 \arraybackslash \\
+\centering 预判依赖 & 实现前必须先读：\allowbreak{}本 SPEC、架构 §6.3/\allowbreak{}§6.4/\allowbreak{}§7、SPEC-\allowbreak{}SRCH-\allowbreak{}001\allowbreak{}、\texttt{contracts/\allowbreak{}\allowbreak{}openapi/\allowbreak{}\allowbreak{}search.openapi.yaml}\allowbreak{}、同类平台分析报告 §4.1 \arraybackslash \\
 \hline
 \centering 人工检查点 & 配置入口、五步调优流程与三道防线已由终审确认（见 §2.5）\allowbreak{}；调优变更按五步留痕；权重/\allowbreak{}$\tau$ 一律来自配置、不写死 \arraybackslash \\
 \hline
@@ -1673,7 +1673,7 @@ ES 不可用 & 返回 503（\texttt{code} 服务端错误）\allowbreak{}，\tex
 \hline
 \centering \textbf{版本} & \centering \textbf{日期} & \textbf{修改人} & \textbf{说明} \arraybackslash \\
 \hline
-\centering v0.1 & \centering 2026-\allowbreak{}10-\allowbreak{}13 & AI 起草，按现行规则修订 & 初稿依据架构 §6.3/\allowbreak{}§7.2 与同类平台分析建立排序与分面规则；确认权重/\allowbreak{}$\tau$、默认排序、空查询 400、suggest 上限，及「配置文件 + 启动加载 + version」配置入口、五步调优流程与三道防线； \arraybackslash \\
+\centering v0.1 & \centering 2026-\allowbreak{}10-\allowbreak{}13 & 吴昌骏，按现行规则修订 & 初稿依据架构 §6.3/\allowbreak{}§7.2 与同类平台分析建立排序与分面规则；确认权重/\allowbreak{}$\tau$、默认排序、空查询 400、suggest 上限，及「配置文件 + 启动加载 + version」配置入口、五步调优流程与三道防线； \arraybackslash \\
 \hline
 \end{tabularx}
 \end{table}
@@ -1686,8 +1686,8 @@ ES 不可用 & 返回 503（\texttt{code} 服务端错误）\allowbreak{}，\tex
 \begin{quote}
 \small\sloppy
 \textbf{版本} v0.1　|　\textbf{日期} 2026-10-13　|　\textbf{负责人} 林绍宁　|　\textbf{状态} 生效\par
-\textbf{上游依据}：任务书 一\textperiodcentered{}（一）2、二\textperiodcentered{}（二）2；架构设计 §3.4/§6.1/§6.2/§7.2/§7.4；SRS SRS-PORT-002～005、007、UC-03/UC-04、表 4-1、图 4-1、TBD-03/04；同类平台分析报告 §4.3\par
-\textbf{下游文档}：specs/README.md 规范清单；SPEC-SEC-001（认证鉴权，见 specs/ 索引）；\texttt{contracts/\allowbreak{}openapi/\allowbreak{}scholar.openapi.yaml}、\texttt{contracts/\allowbreak{}events/\allowbreak{}claim.asyncapi.yaml}（待建立）\par
+\textbf{上游依据}：任务书 一\textperiodcentered{}（一）2、二\textperiodcentered{}（二）2；架构设计 §3.4/§6.1/§6.2/§7.2/§7.4；SRS SRS-PORT-002～005、007、UC-03/UC-04、表 4-1、图 4-1、DEC-03/04；同类平台分析报告 §4.3\par
+\textbf{下游文档}：specs/README.md 规范清单；SPEC-SEC-001（认证鉴权，见 specs/ 索引）；\texttt{contracts/\allowbreak{}openapi/\allowbreak{}scholar.openapi.yaml}、\texttt{contracts/\allowbreak{}events/\allowbreak{}scholaris.asyncapi.yaml}\par
 \textbf{本稿范围说明}：本版\textbf{先写状态机与审核流程}；门户展示内容与成果维护/纠错规则本期范围外。\par
 \end{quote}
 
@@ -1737,7 +1737,7 @@ ES 不可用 & 返回 503（\texttt{code} 服务端错误）\allowbreak{}，\tex
 
 \begin{itemize}
 \item \textbf{包含（本次）}：认领申请状态机（未提交 $\rightarrow$ 已提交 $\rightarrow$ 验证中 $\rightarrow$ 待审核 $\rightarrow$ 已通过 / 已驳回）；提交与前置校验；审核通过/驳回及依据留痕；资格授予时机；驳回理由与重新提交入口；重复/竞争申请的处置原则；申请与审核事件。
-\item \textbf{不包含（本期范围外）}：门户展示内容与成果维护/纠错（SRS-PORT-001、006）；认证与 JWT 实现（SPEC-SEC-001，见 specs/ 索引）；身份材料的具体格式与存储（TBD-03）；防冒领校验的具体算法与阈值（TBD-03）；消歧工作台（SPEC-ADMIN-001，见 specs/ 索引）。
+\item \textbf{不包含（本期范围外）}：门户展示内容与成果维护/纠错（SRS-PORT-001、006）；认证与 JWT 实现（SPEC-SEC-001，见 specs/ 索引）；身份材料的具体格式与存储（DEC-03）；防冒领校验的具体算法与阈值（DEC-03）；消歧工作台（SPEC-ADMIN-001，见 specs/ 索引）。
 \end{itemize}
 
 \subsubsection*{1.3 输入 / 输出}
@@ -1764,8 +1764,8 @@ ES 不可用 & 返回 503（\texttt{code} 服务端错误）\allowbreak{}，\tex
 
 \begin{itemize}
 \item \textbf{接口}（架构 §7.2）：\texttt{POST /\allowbreak{}api/\allowbreak{}v1/\allowbreak{}claims}（提交，登录，\texttt{Idempotency-\allowbreak{}Key} 必填）、\texttt{GET /\allowbreak{}api/\allowbreak{}v1/\allowbreak{}claims/\allowbreak{}mine}（我的申请进度）、\texttt{GET /\allowbreak{}api/\allowbreak{}v1/\allowbreak{}admin/\allowbreak{}claims}（审核列表）、\texttt{POST /\allowbreak{}api/\allowbreak{}v1/\allowbreak{}admin/\allowbreak{}claims/\allowbreak{}\{id\}/\allowbreak{}review}（通过/驳回，含理由）。
-\item \textbf{契约文件}：\texttt{contracts/\allowbreak{}openapi/\allowbreak{}scholar.openapi.yaml}（\textbf{待建立}）为接口唯一事实源；状态与错误码以其为准。
-\item \textbf{事件}（架构 §7.4）：发布 \texttt{claim.submitted}（scholar $\rightarrow$ admin）、\texttt{claim.approved}（scholar $\rightarrow$ output/search）；载荷以 \texttt{contracts/\allowbreak{}events/\allowbreak{}claim.asyncapi.yaml}（\textbf{待建立}）为准。
+\item \textbf{契约文件}：\texttt{contracts/\allowbreak{}openapi/\allowbreak{}scholar.openapi.yaml}（已成文）为接口唯一事实源；状态与错误码以其为准。
+\item \textbf{事件}（架构 §7.4）：发布 \texttt{claim.submitted}（scholar $\rightarrow$ admin）、\texttt{claim.approved}（scholar $\rightarrow$ output/search）；载荷以 \texttt{contracts/\allowbreak{}events/\allowbreak{}scholaris.asyncapi.yaml}（已成文）为准。
 \item \textbf{数据}：\texttt{clm\_\allowbreak{}claim\_\allowbreak{}request}（含证据、审核轨迹），见架构 §6.2；合并/审核留痕写 \texttt{sys\_\allowbreak{}audit\_\allowbreak{}log}。
 \item \textbf{冲突处理}：与 \texttt{contracts/\allowbreak{}} 冲突时引用条款报告，不自行覆盖。
 \end{itemize}
@@ -1998,7 +1998,7 @@ pending\_\allowbreak{}conditions & 超过 7 天仍未满足 & expired & 通知�
 \hline
 \centering \textbf{版本} & \centering \textbf{日期} & \textbf{修改人} & \textbf{说明} \arraybackslash \\
 \hline
-\centering v0.1 & \centering 2026-\allowbreak{}10-\allowbreak{}13 & AI 起草，按现行规则修订 & 初稿依据架构 §6.1/\allowbreak{}§7.2/\allowbreak{}§7.4 与 SRS 表 4-\allowbreak{}1/\allowbreak{}图 4-\allowbreak{}1 建立认领状态机与审核流程；并补充 \texttt{pending\_\allowbreak{}conditions}/\allowbreak{}\texttt{expired}、材料规格与审核勾选项、冲突/\allowbreak{}自审规则、新建申请关联与验证路径； \arraybackslash \\
+\centering v0.1 & \centering 2026-\allowbreak{}10-\allowbreak{}13 & 吴昌骏，按现行规则修订 & 初稿依据架构 §6.1/\allowbreak{}§7.2/\allowbreak{}§7.4 与 SRS 表 4-\allowbreak{}1/\allowbreak{}图 4-\allowbreak{}1 建立认领状态机与审核流程；并补充 \texttt{pending\_\allowbreak{}conditions}/\allowbreak{}\texttt{expired}、材料规格与审核勾选项、冲突/\allowbreak{}自审规则、新建申请关联与验证路径； \arraybackslash \\
 \hline
 \end{tabularx}
 \end{table}

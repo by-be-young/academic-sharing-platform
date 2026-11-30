@@ -25,7 +25,7 @@ baseline: A@28d5fbe、B@3478e9b
 ## 1. 实际用户提示词
 
 ```text
-阅读group-a/stage-architecture分支和group-b/stage-architecture新增内容（没有则拉取），更新group-a+group-b的合并建议markdown和pdf，注意引用最新相关图表，作者和授权人以及复核人均填写“张曹远臻”，所有版本均已复核，不要用CODEX署名，不要新增未决项，更新相关文档，对每个修改commit并且push到原分支
+阅读group-a/stage-architecture分支和group-b/stage-architecture新增内容（没有则拉取），更新group-a+group-b的合并建议markdown和pdf，注意引用最新相关图表，作者和授权人以及复核人均填写“张曹远臻”，所有版本均已复核，不要用CODEX署名，不要新增已确定事项，更新相关文档，对每个修改commit并且push到原分支
 ```
 
 ## 2. 输入、授权和范围

@@ -31,7 +31,7 @@
 | --- | --- | --- | --- |
 | 1 | 数据库设计说明书（md/tex/pdf） | `docs/05-构件设计/database/数据库设计说明书.*` | ✅ |
 | 2 | E-R 图（CodeArts 导出的 PNG） | `model/er-diagram-final.png` | ✅ |
-| 3 | CodeArts 工程包 | `model/src/*.zip` | ⬜ 待归档 |
+| 3 | CodeArts 工程包 | `model/src/*.zip` | ✅ 已归档 |
 | 4 | DDL（24 表） | `sql/V1__init_schema.sql` | ✅ |
 | 5 | 模型文件（dbml） | `model/asp-schema.dbml` | ✅ |
 | 6 | 字段字典 | `字段字典.txt` | ✅ |

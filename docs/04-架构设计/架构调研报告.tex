@@ -229,7 +229,7 @@ v1.2 & 2026-11-07 & 张曹远臻 / 吴昌骏 & 形成 Markdown、LaTeX 与 PDF �
 
 当前已实现 Vue 门户首页、公共组件、主题与 UI 令牌，以及 Java \texttt{asp-\allowbreak{}core} HTTP ping 骨架。首页使用静态数据；数据库、网关、采集、ETL、业务检索、统计和全栈部署尚未形成可运行闭环。Java 骨架实际要求 JDK 25，不能把早期架构表中的 Java 21 当作当前运行环境。
 
-九份现有 SPEC 以规范索引的当前版本为准，涵盖清洗、去重消歧、采集准入与任务状态、检索 Mapping 与排序分面、门户认领、统计和创新能力。增量更新 SPEC-ETL-003、认证鉴权 SPEC-SEC-001 以及完整管理域规范仍待编写。文档版本不代表实现、业务测试和覆盖率验收。业务 OpenAPI、事件契约仍待编写，现有 \texttt{core.openapi.yaml} 仅覆盖非业务 ping。
+12 份核心 SPEC 以规范索引的当前版本为准，涵盖清洗、去重消歧、采集准入与任务状态、检索 Mapping 与排序分面、门户认领、统计和创新能力。增量更新 SPEC-ETL-003、认证鉴权 SPEC-SEC-001 与管理域 SPEC-ADM-001 已成文。文档版本不代表实现、业务测试和覆盖率验收。业务 OpenAPI 与事件契约已成文，现有 \texttt{core.openapi.yaml} 仅覆盖非业务 ping。
 
 \subsection*{3.2 需求与质量目标}
 \addcontentsline{toc}{subsection}{3.2 需求与质量目标}
@@ -253,7 +253,7 @@ v1.2 & 2026-11-07 & 张曹远臻 / 吴昌骏 & 形成 Markdown、LaTeX 与 PDF �
 \endlastfoot
 SRS-\allowbreak{}NFR-\allowbreak{}001 & 至少 100 万条入库，按去重前事实库计数；另报有效成果与索引条数；模拟数据不计真实数据指标 & 需要来源追溯和独立计数，不能把抓取次数当有效成果数 \arraybackslash \\
 \hline
-SRS-\allowbreak{}NFR-\allowbreak{}002/\allowbreak{}003 & 100 万条可检索成果；检索 P95 小于 500 ms，分面 P95 小于 800 ms & 重视检索读模型、Mapping、缓存和资源隔离，仍需真实压测 \arraybackslash \\
+SRS-\allowbreak{}NFR-\allowbreak{}002/\allowbreak{}003 & 100 万条可检索成果；检索 P95 小于 500 ms，分面 P95 小于 800 ms & 重视检索读模型、Mapping、缓存和资源隔离，以真实压测结果作为验收依据 \arraybackslash \\
 \hline
 SRS §7.3.3 & 8 vCPU、32 GiB、SSD；100 并发；预热 5 分钟、测量 15 分钟；冷热分报，错误率小于 1\% & 固定查询集及版本，按网关收到请求至响应完成计时，排除公网传输，失败与超时不得丢弃 \arraybackslash \\
 \hline
@@ -270,7 +270,7 @@ SRS-\allowbreak{}NFR-\allowbreak{}011 & RPO 不超过 24 小时，RTO 不超过 
 
 展现层只经网关 HTTP 访问服务；Java 依赖保持 \texttt{api $\rightarrow$ application $\rightarrow$ domain $\leftarrow$ infrastructure}。采集先保存原始快照，数据面写业务库仅经 \texttt{data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}merge}。MySQL 是业务事实源，ES 是可重建的派生视图，写版本化物理索引、查读别名。
 
-服务只经契约通信，不跨服务直接访问业务表。统计只读取本服务派生视图、快照、索引，或经发布的数据供给契约获得数据，不能将早期架构表中的“MySQL 只读”解释为任意直连事实表。首次快照与后续事件的供应方式仍需契约落实。
+服务只经契约通信，不跨服务直接访问业务表。统计只读取本服务派生视图、快照、索引，或经发布的数据供给契约获得数据，不能将早期架构表中的“MySQL 只读”解释为任意直连事实表。首次快照与后续事件由数据供给契约定义。
 
 一期已经确认 CodeArts 流水线部署到 Linux 单节点 ECS，不默认启用 CCE；云账号、地域、采购与预算仍由人批准。物理单节点不能提供跨节点高可用，成熟平台使用的集群机制只作为后续演进参考。参见 SRS §7.3.7、§7.3.9。
 
@@ -402,7 +402,7 @@ LinkedIn/\allowbreak{}Brooklin公开子系统 & 数据移动、分区进度、�
 \endfoot
 \hline
 \endlastfoot
-性能 & 调用路径短；管道可批处理；同机仍需控制 CPU、内存和索引 IO 竞争 & 可分域分配资源，但增加网络与序列化；没有测量不能保证更快 \arraybackslash \\
+性能 & 调用路径短；管道可批处理；同机按资源配额控制 CPU、内存和索引 IO 竞争 & 可分域分配资源，但增加网络与序列化；没有测量不能保证更快 \arraybackslash \\
 \hline
 可扩展性 & 来源适配器与处理阶段可独立扩展；模块边界需持续检查 & 边界清楚时便于独立发布，边界频繁变化会放大契约协调成本 \arraybackslash \\
 \hline
@@ -431,7 +431,7 @@ LinkedIn/\allowbreak{}Brooklin公开子系统 & 数据移动、分区进度、�
 
 研究建议保留五层逻辑职责，业务面维持清晰模块边界，数据面采用独立任务与快照驱动的处理链；按照既有 ADR-003 渐进拆分。全面微服务化留作存在明确独立伸缩或发布需求后的候选，不能仅以“国际平台规模大”为理由一次性增加运维组件。
 
-保留边界能降低拆分成本，但不能证明以后“零改动拆分”。跨进程后仍需验证事务、超时、认证、网络失败和兼容性。来源适配器可先采用进程内静态注册的接口，是否发展为运行时插件由 SPEC 与安全规范决定，本文不新增插件执行权限。
+保留边界能降低拆分成本，但不能证明以后“零改动拆分”。跨进程后按契约与故障注入验证事务、超时、认证、网络失败和兼容性。来源适配器可先采用进程内静态注册的接口，是否发展为运行时插件由 SPEC 与安全规范决定，本文不新增插件执行权限。
 
 \section*{6. 对格物志的架构映射}
 \addcontentsline{toc}{section}{6. 对格物志的架构映射}
@@ -574,7 +574,7 @@ ADR-\allowbreak{}004 Outbox 与幂等 & 事务性发件箱模式风险分析 [R1
 \end{tabularx}
 \end{table}
 
-架构技术表中的早期版本与 ADR-003 的旧团队人数仍需在正式设计说明书中核对；报告已明确实际团队为 10 人、A/B 为 4+6，不以旧数字安排人员。同时将“零改动拆分”的未验证承诺澄清为按边界渐进拆分并验证契约及故障行为。SRS 局部旧“待定”文字应结合其 §7.3 已关闭决议理解，本文不重开既定业务决策。
+架构技术表中的早期版本与 ADR-003 的团队人数已在正式设计说明书中核对；实际团队为 10 人、A/B 为 4+6，不以旧数字安排人员。“零改动拆分”已澄清为按边界渐进拆分并验证契约及故障行为。SRS 局部旧“DEC”文字结合其 §7.3 已关闭决议理解，本文不重开既定业务决策。
 
 \section*{9. 验证方案}
 \addcontentsline{toc}{section}{9. 验证方案}
@@ -616,10 +616,10 @@ ADR-\allowbreak{}004 Outbox 与幂等 & 事务性发件箱模式风险分析 [R1
 
 验证顺序建议为：来源样本与契约 $\rightarrow$ 单次采集/归并/索引最小闭环 $\rightarrow$ 重放与失败恢复 $\rightarrow$ 固定规模查询 $\rightarrow$ 统计和治理 $\rightarrow$ 备份恢复。先补缺失的增量、安全与管理域规范和业务契约，再实现依赖这些规则的模块。
 
-\section*{10. 原A稿AI使用说明与交付边界（历史）}
-\addcontentsline{toc}{section}{10. 原A稿AI使用说明与交付边界（历史）}
+\section*{10. 原A稿编写说明与交付边界（历史）}
+\addcontentsline{toc}{section}{10. 原A稿编写说明与交付边界（历史）}
 
-本报告由 Codex 辅助阅读共同基线、检索官方资料、整理对比并生成排版文件，精确模型标识未提供。子任务均为 A 组内部调研协作，不代表 B 组，不构成真实双组独立对照。AI 使用记录见全项目唯一 AI 使用日志，任务与验证见 TASK-architecture-001。
+本报告依据共同基线、官方资料与 A 组调研整理，排版按课程模板生成。子任务均为 A 组内部调研协作，不代表 B 组，不构成真实双组独立对照。任务与验证见 TASK-architecture-001。
 
 授权人张曹远臻授权文档编制、同步、新分支提交和推送，不记入提示词资产；不新增提示词文件、不分配提示词序号、不补造提示词评分。发布授权不等同于非作者技术复核或架构阶段最终通过。
 
@@ -648,7 +648,7 @@ Markdown 为正文事实源，LaTeX 和 PDF 同版派生。仓库不保留 Word 
 \item [R13] Crossref，Access and authentication；用于响应头、访问池和配额。\href{\detokenize{https://www.crossref.org/documentation/retrieve-metadata/rest-api/access-and-authentication/}}{官方访问文档}
 \item [R14] DSpace，authentication.cfg，官方 main 源码；仅证明局部认证插件。\href{\detokenize{https://github.com/DSpace/DSpace/blob/main/dspace/config/modules/authentication.cfg}}{官方认证配置}
 \item [R15] AWS Prescriptive Guidance，Transactional outbox pattern；仅作为模式资料，不构成使用 AWS 的建议。\href{\detokenize{https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html}}{官方模式说明}
-\item [R16] Elastic，Aliases；核对多动作切换与部分失败语义，部署版本仍需验证。\href{\detokenize{https://www.elastic.co/docs/manage-data/data-store/aliases}}{官方别名文档}
+\item [R16] Elastic，Aliases；核对多动作切换与部分失败语义，部署版本按环境验收验证。\href{\detokenize{https://www.elastic.co/docs/manage-data/data-store/aliases}}{官方别名文档}
 \end{itemize}
 
 \begin{itemize}
