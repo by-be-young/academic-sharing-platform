@@ -4,7 +4,7 @@ category: analysis
 purpose: 按已评审双组合并建议整合架构阶段分支到develop，保护历史归档与重名资产
 version: 1.0.0
 model: GPT-6（精确部署版本未提供）
-owner: TODO:待指派
+owner: 吴昌骏
 created: 2026-11-11
 lastEvaluated: 2026-11-11
 effectScore: 3/5
@@ -27,7 +27,7 @@ stage: 架构设计
 
 ## 执行约束
 
-以develop为基线，A阶段已为其祖先；整合B阶段，按已评审建议分存同名逻辑说明、组合ADR入口、映射提示词编号并逐项保留日志。需求分析等历史归档按develop保留。只按既有规范校正文档，部署采购与契约事项保留TODO。不直推develop，按integration PR流程办理。新留痕先提供具体结果人工评审，再提交。
+以develop为基线，A阶段已为其祖先；整合B阶段，按已评审建议分存同名逻辑说明、组合ADR入口、映射提示词编号并逐项保留日志。需求分析等历史归档按develop保留。只按既有规范校正文档，部署采购与契约事项保留未决项。不直推develop，按integration PR流程办理。新留痕先提供具体结果人工评审，再提交。
 
 ## 同任务复核指令（2026-11-11）
 

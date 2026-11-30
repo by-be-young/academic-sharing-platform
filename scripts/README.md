@@ -45,8 +45,8 @@ GitHub 工作流 docs.yml 调用同样命令；当前课程 CodeArts 流水线�
 ### 提交文档排版
 
 当前流程见[课程资料](../docs/00-课程要求/README.md#模板与历史材料)与根 [AGENTS.md](../AGENTS.md) §8：
-Markdown → LaTeX → PDF → 人工转 Word。使用仓库课程报告模板，在对应源文件目录用 `xelatex` 编译两遍。
-封面人员信息需由实际人员确认；目录域与打包命名按对应交付清单核对。
+Markdown → LaTeX → PDF。使用仓库课程报告模板，在对应源文件目录用 `xelatex` 编译两遍。
+封面人员信息需由实际人员确认；目录页码与打包命名按对应交付清单核对，仓库不保留 Word。
 
 `build-submission-docs.py` 是旧版 pandoc 直出 Word 脚本；其引用的学校 Word 模板已移除，
 输入/输出路径也仍为目录迁移前的位置，当前不可作为再生成入口。历史依赖与替代模板见上述课程资料。
@@ -101,14 +101,14 @@ python scripts/build-system-architecture.py
 
 ### 需求分析成果打包
 
-`package-analysis-submission.py` 严格读取三份可编辑 Word、四张 PNG 与综合 PPT；缺项、空文件或损坏的 Office 容器返回失败，不以 PDF 或旧单组汇报代替。只在仓库内写压缩包，不递归清空暂存目录；组号与团队名不接受路径片段。
+`package-analysis-submission.py` 严格读取三份 PDF、四张 PNG 与综合 PPT；缺项、空文件、PDF 文件头或损坏的 Office 容器返回失败，不以旧单组汇报代替。只在仓库内写压缩包，不递归清空暂存目录；组号与团队名不接受路径片段。
 
 ```bash
 python scripts/package-analysis-submission.py --validate-only
 python scripts/package-analysis-submission.py
 ```
 
-默认输出 `dist/第十七组-格物志-需求分析成果.zip`，包含课程八项材料；`dist/` 不纳入版本库，源文档与独立产物保留。此脚本仅校验文件和容器，不能代替 Word/PPT 视觉检查、CodeArts 平台验收或真实人工审核。本次自动 Word 生成和 CodeArts 检查跳过经明确授权，例外范围记在需求分析交付清单，不修改全项目通用流程。
+默认输出 `dist/第十七组-格物志-需求分析成果.zip`，包含课程八项材料；`dist/` 不纳入版本库，源文档与独立产物保留。此脚本仅校验文件、PDF 头与容器，不能代替 PDF/PPT 视觉检查、CodeArts 平台验收或真实人工审核。CodeArts 检查跳过经明确授权，例外范围记在需求分析交付清单，不修改全项目通用流程。
 
 ### 前端
 

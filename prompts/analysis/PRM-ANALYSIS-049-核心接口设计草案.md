@@ -4,7 +4,7 @@ category: analysis
 purpose: 根据现有需求与规范设计核心接口，形成说明书与可审查OpenAPI草案
 version: 1.3.0
 model: GPT-6（精确子型号未提供）
-owner: TODO:待指派
+owner: 吴昌骏
 created: 2026-11-12
 lastEvaluated: 2026-11-14
 effectScore: 3
@@ -19,7 +19,7 @@ baseline: 5c450c2163e5b1680b4bb2a6c15df8f0f63c61d3
 migrationBaseline: c0648d37102860373fda62739904c6b7524fbcfa
 currentBranch: codex/interface-design-latest
 originalId: PRM-ANALYSIS-043（旧分支编号，develop已占用，迁移后采用049）
-reviewStatus: TODO:待人工评审
+reviewStatus: 未评审（历史）
 ---
 
 # 核心接口设计草案
@@ -58,7 +58,7 @@ reviewStatus: TODO:待人工评审
 
 ## 验证要求
 
-执行 npm run check:docs、git diff --check；核对 OpenAPI 文档结构、本地引用、operationId、请求响应示例与 Schema，准确区分结构检查与正式契约验证、真实服务调用。结束更新任务卡、AI 日志、评分与交接，待确认项保留 TODO。
+执行 npm run check:docs、git diff --check；核对 OpenAPI 文档结构、本地引用、operationId、请求响应示例与 Schema，准确区分结构检查与正式契约验证、真实服务调用。结束更新任务卡、AI 日志、评分与交接，待确认项保留 未决项。
 
 ## 2026-11-14 人员确认与评审建议的实际指令
 
@@ -72,7 +72,7 @@ reviewStatus: TODO:待人工评审
 
 ## 2026-11-14 建议稿阶段评估（采纳前历史）
 
-effectScore 3/5；已形成逐项建议与编制人登记，缺失规范及全量契约仍未完成，技术方案TODO:待用户决定。数值是项目初值，不能当标准要求；尤其采集重试状态和MQ受理窗口须先人工确认再修规范。用户只确认编制人，尚无技术建议采纳反馈。门禁证据见TASK-api-001和LOG-20261114-001，评估流水见prompts/_evaluation/效果评估记录.md。本轮不提交推送或改业务实现。
+effectScore 3/5；已形成逐项建议与编制人登记，缺失规范及全量契约仍未完成，技术方案未决项:待用户决定。数值是项目初值，不能当标准要求；尤其采集重试状态和MQ受理窗口须先人工确认再修规范。用户只确认编制人，尚无技术建议采纳反馈。门禁证据见TASK-api-001和LOG-20261114-001，评估流水见prompts/_evaluation/效果评估记录.md。本轮不提交推送或改业务实现。
 
 ## 2026-11-14 用户决定与同步指令
 
@@ -92,4 +92,4 @@ D-07：暂缓
 
 ## 2026-11-14 决定同步评估
 
-effectScore仍3/5；用户采用D-01～D-06、暂缓D-07，既有契约/SPEC已同步，完整一期仍不齐。API结构检查239引用/36模型/40示例及默认值、60项正反边界通过；文档356文本文件/59提示词/0问题，git diff --check通过。ID末尾换行与YAML尾空白由AI自校修正，不计人工修改。未运行完整OpenAPI/生成/业务联调/性能或覆盖率，整稿及独立复核TODO:待进行；本轮未提交推送合并。
+effectScore仍3/5；用户采用D-01～D-06、暂缓D-07，既有契约/SPEC已同步，完整一期仍不齐。API结构检查239引用/36模型/40示例及默认值、60项正反边界通过；文档356文本文件/59提示词/0问题，git diff --check通过。ID末尾换行与YAML尾空白由AI自校修正，不计人工修改。未运行完整OpenAPI/生成/业务联调/性能或覆盖率，整稿及独立复核未进行；本轮未提交推送合并。

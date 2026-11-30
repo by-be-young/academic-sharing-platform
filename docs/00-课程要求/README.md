@@ -38,7 +38,7 @@
 
 ## 模板与历史材料
 
-课程提交文档按根 [AGENTS.md](../../AGENTS.md) §8 执行：Markdown → LaTeX → PDF → 人工转 Word。
+课程提交文档按根 [AGENTS.md](../../AGENTS.md) §8 执行：Markdown → LaTeX → PDF；仓库不保留 Word 文档。
 复制 `课程报告模板.tex` 编写对应文档，在源文件目录用 `xelatex` 编译两遍，再检查 PDF 排版。
 
 学校下发的 `软件系统分析与设计-文档参考模板.doc` 及其 `.docx` 转换版已在目录整理时移除，

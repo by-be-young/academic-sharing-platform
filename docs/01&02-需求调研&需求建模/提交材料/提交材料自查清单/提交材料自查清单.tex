@@ -89,8 +89,8 @@
 小组编号： & 第 17 组 \\
 小组名称： & 点击输入文字 \\
 指导教师： & 谭火彬 \\
-提交日期： & 2026 年 11 月 05 日 \\
-版　　本： & v1.4 \\
+提交日期： & 2026 年 11 月 30 日 \\
+版　　本： & v1.5 \\
 \end{tabular}
 \end{flushright}
 
@@ -136,7 +136,7 @@
 % ========== 版本变更历史 ==========
 \section*{版本变更历史}
 \addcontentsline{toc}{section}{版本变更历史}
-\begin{longtable}{|p{0.08\linewidth}|p{0.15\linewidth}|p{0.23\linewidth}|p{0.43\linewidth}|}
+\begin{longtable}{|p{0.08\linewidth}|p{0.15\linewidth}|p{0.26\linewidth}|p{0.40\linewidth}|}
 \hline
 \textbf{版本} & \textbf{提交日期} & \textbf{主要编制人/审核人} & \textbf{版本说明} \\
 \hline
@@ -155,6 +155,8 @@ v1.2 & 2026-10-18 & 刘凯文 / 吴昌骏 & 优化文档格式与内容 \\
 v1.3 & 2026-10-20 & 雷俊杰 & 按确认完成表 D.2 补充自查并更新关联材料版本信息 \\
 \hline
 v1.4 & 2026-11-05 & 林绍宁 / 吴昌骏 & 汇报 PPT 由 08-交付与答辩移入本阶段提交材料目录，路径同步 \\
+\hline
+v1.5 & 2026-11-30 & 吴昌骏 & 按仓库无 Word 口径改为 PDF；SRS 当前基线 v2.5；SPEC 当前索引 v1.1；补齐表 D.1 十一项自查结论 \\
 \hline
 \end{longtable}
 
@@ -188,6 +190,8 @@ v1.4 & 2026-11-05 & 林绍宁 / 吴昌骏 & 汇报 PPT 由 08-交付与答辩移
 \hline
 \centering 2026-\allowbreak{}11-\allowbreak{}05 & \centering 林绍宁 & 汇报 PPT 移入本阶段提交材料目录并更新路径；吴昌骏审核 \arraybackslash \\
 \hline
+\centering 2026-\allowbreak{}11-\allowbreak{}30 & \centering 吴昌骏 & 按仓库无 Word 口径更新 PDF 提交说明；SRS 当前基线 v2.5、SPEC 当前索引 v1.1 \arraybackslash \\
+\hline
 \end{tabularx}
 \end{table}
 
@@ -197,41 +201,41 @@ v1.4 & 2026-11-05 & 林绍宁 / 吴昌骏 & 汇报 PPT 由 08-交付与答辩移
 \addcontentsline{toc}{section}{表 D.1 提交材料自查清单（全部通过方可提交）}
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-10\tabcolsep-6\arrayrulewidth\relax}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{0.148991\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.190790\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.148991\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.148991\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.362236\tablecontentwidth}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.148991\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.190161\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.148991\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.148991\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.362866\tablecontentwidth}|}
 \hline
-\centering \textbf{序号} & \textbf{材料} & \centering \textbf{是否完成} & \centering \textbf{自查人} & \textbf{备注（截至 2026-\allowbreak{}10-\allowbreak{}20 的客观现状与证据路径）\allowbreak{}} \arraybackslash \\
+\centering \textbf{序号} & \textbf{材料} & \centering \textbf{是否完成} & \centering \textbf{自查人} & \textbf{备注（截至 2026-\allowbreak{}11-\allowbreak{}30 的客观现状与证据路径）\allowbreak{}} \arraybackslash \\
 \hline
 \endfirsthead
 \multicolumn{5}{r}{\small（续表）}\\
 \hline
-\centering \textbf{序号} & \textbf{材料} & \centering \textbf{是否完成} & \centering \textbf{自查人} & \textbf{备注（截至 2026-\allowbreak{}10-\allowbreak{}20 的客观现状与证据路径）\allowbreak{}} \arraybackslash \\
+\centering \textbf{序号} & \textbf{材料} & \centering \textbf{是否完成} & \centering \textbf{自查人} & \textbf{备注（截至 2026-\allowbreak{}11-\allowbreak{}30 的客观现状与证据路径）\allowbreak{}} \arraybackslash \\
 \hline
 \endhead
 \hline
 \endfoot
 \hline
 \endlastfoot
-\centering 1 & 需求调研报告（Word）\allowbreak{} & \centering 待确认 & \centering 待填写 & 源：\allowbreak{}\texttt{docs/\allowbreak{}\allowbreak{}01\&02-\allowbreak{}需求调研\&需求建模/\allowbreak{}\allowbreak{}01-\allowbreak{}需求调研/\allowbreak{}\allowbreak{}提交材料/\allowbreak{}\allowbreak{}需求调研报告/\allowbreak{}\allowbreak{}需求调研报告.md}；提交时由 LaTeX 导出 PDF 后人工转 Word，提交完成后删除，仓库不保留 \texttt{.docx} \arraybackslash \\
+\centering 1 & 需求调研报告（PDF）\allowbreak{} & \centering 是 & \centering 吴昌骏 & 源：\allowbreak{}\texttt{docs/\allowbreak{}\allowbreak{}01\&02-\allowbreak{}需求调研\&需求建模/\allowbreak{}\allowbreak{}01-\allowbreak{}需求调研/\allowbreak{}\allowbreak{}提交材料/\allowbreak{}\allowbreak{}需求调研报告/\allowbreak{}\allowbreak{}需求调研报告.\allowbreak{}md}；调研报告 v1.3，PDF 13 页；PDF 由 LaTeX 编译，仓库不保留 \texttt{.\allowbreak{}docx} \arraybackslash \\
 \hline
-\centering 2 & 需求调研汇报PPT & \centering 待确认 & \centering 待填写 & 已入库：\allowbreak{}\texttt{docs/\allowbreak{}\allowbreak{}01\&02-\allowbreak{}需求调研\&需求建模/\allowbreak{}\allowbreak{}提交材料/\allowbreak{}\allowbreak{}格物志\textperiodcentered{}学术成果分享平台-\allowbreak{}需求调研与需求建模阶段展示报告.pptx}（28 页，作业1与作业2共用合并汇报）\allowbreak{} \arraybackslash \\
+\centering 2 & 需求调研汇报PPT & \centering 是 & \centering 吴昌骏 & 已入库：\allowbreak{}\texttt{docs/\allowbreak{}\allowbreak{}01\&02-\allowbreak{}需求调研\&需求建模/\allowbreak{}\allowbreak{}提交材料/\allowbreak{}\allowbreak{}格物志\textperiodcentered{}学术成果分享平台-\allowbreak{}需求调研与需求建模阶段展示报告.\allowbreak{}pptx}（28 页，作业1与作业2共用合并汇报）\allowbreak{} \arraybackslash \\
 \hline
-\centering 3 & 调研材料（访谈提纲、访谈/\allowbreak{}问卷记录、数据源清单等）\allowbreak{} & \centering 待确认 & \centering 待填写 & 已入库：\allowbreak{}数据源调研记录表、同类平台分析报告、问卷统计结果、合规评估报告、领域分类方案、\textbf{用户访谈记录}（三类用户共 5 人，提纲见 \texttt{docs/\allowbreak{}\allowbreak{}01\&02-\allowbreak{}需求调研\&需求建模/\allowbreak{}\allowbreak{}01-\allowbreak{}需求调研/\allowbreak{}\allowbreak{}用户访谈记录.md} §1 与调研方案附录 A）\allowbreak{} \arraybackslash \\
+\centering 3 & 调研材料（访谈提纲、访谈/\allowbreak{}问卷记录、数据源清单等）\allowbreak{} & \centering 是 & \centering 吴昌骏 & 已入库：\allowbreak{}数据源调研记录表、同类平台分析报告、问卷统计结果、合规评估报告、领域分类方案、\textbf{用户访谈记录}（三类用户共 5 人，提纲见 \texttt{docs/\allowbreak{}\allowbreak{}01\&02-\allowbreak{}需求调研\&需求建模/\allowbreak{}\allowbreak{}01-\allowbreak{}需求调研/\allowbreak{}\allowbreak{}用户访谈记录.\allowbreak{}md} §1 与调研方案附录 A）\allowbreak{} \arraybackslash \\
 \hline
-\centering 4 & 系统需求规格说明书 SRS（Word）\allowbreak{} & \centering 待确认 & \centering 待填写 & 源：\allowbreak{}\texttt{docs/\allowbreak{}\allowbreak{}01\&02-\allowbreak{}需求调研\&需求建模/\allowbreak{}\allowbreak{}02-\allowbreak{}需求建模/\allowbreak{}\allowbreak{}提交材料/\allowbreak{}\allowbreak{}软件需求规格说明书（SRS）\allowbreak{}/\allowbreak{}\allowbreak{}软件需求规格说明书-\allowbreak{}SRS.md}；提交时导出 Word，提交后删除；§7.1 的 TBD-\allowbreak{}01～13 待人工裁决 \arraybackslash \\
+\centering 4 & 系统需求规格说明书 SRS（PDF）\allowbreak{} & \centering 是 & \centering 吴昌骏 & 源：\allowbreak{}\texttt{docs/\allowbreak{}\allowbreak{}01\&02-\allowbreak{}需求调研\&需求建模/\allowbreak{}\allowbreak{}02-\allowbreak{}需求建模/\allowbreak{}\allowbreak{}提交材料/\allowbreak{}\allowbreak{}软件需求规格说明书（SRS）\allowbreak{}/\allowbreak{}\allowbreak{}软件需求规格说明书-\allowbreak{}SRS.\allowbreak{}md}；PDF 由 LaTeX 编译，仓库不保留 \texttt{.\allowbreak{}docx}；SRS v2.5，PDF 53 页；SRS v2.2 的 TBD-\allowbreak{}01～13 已全部关闭 \arraybackslash \\
 \hline
-\centering 5 & 核心模块开发规范 SPEC（Word）\allowbreak{} & \centering 待确认 & \centering 待填写 & 源：\allowbreak{}\texttt{docs/\allowbreak{}\allowbreak{}01\&02-\allowbreak{}需求调研\&需求建模/\allowbreak{}\allowbreak{}02-\allowbreak{}需求建模/\allowbreak{}\allowbreak{}提交材料/\allowbreak{}\allowbreak{}核心模块开发规范（SPEC）\allowbreak{}/\allowbreak{}\allowbreak{}核心模块开发规范（SPEC）\allowbreak{}.md}（6 份已生效 v0.1：\allowbreak{}ETL-\allowbreak{}001/\allowbreak{}002、SRCH-\allowbreak{}002、COLL-\allowbreak{}001/\allowbreak{}002、PORT-\allowbreak{}001）\allowbreak{}；提交时导出 Word，提交后删除 \arraybackslash \\
+\centering 5 & 核心模块开发规范 SPEC（PDF）\allowbreak{} & \centering 是 & \centering 吴昌骏 & 源：\allowbreak{}\texttt{docs/\allowbreak{}\allowbreak{}01\&02-\allowbreak{}需求调研\&需求建模/\allowbreak{}\allowbreak{}02-\allowbreak{}需求建模/\allowbreak{}\allowbreak{}提交材料/\allowbreak{}\allowbreak{}核心模块开发规范（SPEC）\allowbreak{}/\allowbreak{}\allowbreak{}核心模块开发规范（SPEC）\allowbreak{}.\allowbreak{}md}（提交时 6 份生效 v0.1：\allowbreak{}ETL-\allowbreak{}001/\allowbreak{}002、SRCH-\allowbreak{}002、COLL-\allowbreak{}001/\allowbreak{}002、PORT-\allowbreak{}001）\allowbreak{}；当前规范索引 v1.1，12 份 SPEC 文档评审通过；本包 SPEC 合稿 v1.3，PDF 44 页；PDF 由 LaTeX 编译，仓库不保留 \texttt{.\allowbreak{}docx} \arraybackslash \\
 \hline
-\centering 6 & 用例图（CodeArts Modeling 源文件 + 导出图）\allowbreak{} & \centering 待确认 & \centering 待填写 & 导出图：\allowbreak{}\texttt{docs/\allowbreak{}\allowbreak{}01\&02-\allowbreak{}需求调研\&需求建模/\allowbreak{}\allowbreak{}02-\allowbreak{}需求建模/\allowbreak{}\allowbreak{}figures/\allowbreak{}\allowbreak{}系统用例图.png}（三类参与者：\allowbreak{}访客、学者、管理员）\allowbreak{}；源文件：\allowbreak{}\texttt{docs/\allowbreak{}\allowbreak{}01\&02-\allowbreak{}需求调研\&需求建模/\allowbreak{}\allowbreak{}02-\allowbreak{}需求建模/\allowbreak{}\allowbreak{}sources/\allowbreak{}\allowbreak{}需求建模\_\allowbreak{}master\_\allowbreak{}20261020\allowbreak{}005949.zip}。终稿若修改模型须在 CodeArts Modeling 中更新并重新导出 \arraybackslash \\
+\centering 6 & 用例图（CodeArts Modeling 源文件 + 导出图）\allowbreak{} & \centering 是 & \centering 吴昌骏 & 导出图：\allowbreak{}\texttt{docs/\allowbreak{}\allowbreak{}01\&02-\allowbreak{}需求调研\&需求建模/\allowbreak{}\allowbreak{}02-\allowbreak{}需求建模/\allowbreak{}\allowbreak{}figures/\allowbreak{}\allowbreak{}系统用例图.\allowbreak{}png}（三类参与者：\allowbreak{}访客、学者、管理员）\allowbreak{}；源文件：\allowbreak{}\texttt{docs/\allowbreak{}\allowbreak{}01\&02-\allowbreak{}需求调研\&需求建模/\allowbreak{}\allowbreak{}02-\allowbreak{}需求建模/\allowbreak{}\allowbreak{}sources/\allowbreak{}\allowbreak{}需求建模\_\allowbreak{}master\_\allowbreak{}20261020\allowbreak{}005949.\allowbreak{}zip}。终稿若修改模型须在 CodeArts Modeling 中更新并重新导出 \arraybackslash \\
 \hline
-\centering 7 & 活动图（源文件 + 导出图）\allowbreak{} & \centering 待确认 & \centering 待填写 & 导出图：\allowbreak{}\texttt{docs/\allowbreak{}\allowbreak{}01\&02-\allowbreak{}需求调研\&需求建模/\allowbreak{}\allowbreak{}02-\allowbreak{}需求建模/\allowbreak{}\allowbreak{}figures/\allowbreak{}\allowbreak{}活动图.png}（门户认领审核流程）\allowbreak{}；源文件同上 \arraybackslash \\
+\centering 7 & 活动图（源文件 + 导出图）\allowbreak{} & \centering 是 & \centering 吴昌骏 & 导出图：\allowbreak{}\texttt{docs/\allowbreak{}\allowbreak{}01\&02-\allowbreak{}需求调研\&需求建模/\allowbreak{}\allowbreak{}02-\allowbreak{}需求建模/\allowbreak{}\allowbreak{}figures/\allowbreak{}\allowbreak{}活动图.\allowbreak{}png}（门户认领审核流程）\allowbreak{}；源文件同上 \arraybackslash \\
 \hline
-\centering 8 & 状态图（源文件 + 导出图）\allowbreak{} & \centering 待确认 & \centering 待填写 & 导出图：\allowbreak{}\texttt{docs/\allowbreak{}\allowbreak{}01\&02-\allowbreak{}需求调研\&需求建模/\allowbreak{}\allowbreak{}02-\allowbreak{}需求建模/\allowbreak{}\allowbreak{}figures/\allowbreak{}\allowbreak{}数据采集任务状态机.png}、\texttt{docs/\allowbreak{}\allowbreak{}01\&02-\allowbreak{}需求调研\&需求建模/\allowbreak{}\allowbreak{}02-\allowbreak{}需求建模/\allowbreak{}\allowbreak{}figures/\allowbreak{}\allowbreak{}认领申请状态机图.png}；源文件：\allowbreak{}\texttt{docs/\allowbreak{}\allowbreak{}01\&02-\allowbreak{}需求调研\&需求建模/\allowbreak{}\allowbreak{}02-\allowbreak{}需求建模/\allowbreak{}\allowbreak{}sources/\allowbreak{}\allowbreak{}需求建模\_\allowbreak{}master\_\allowbreak{}20261020\allowbreak{}005949.zip}（对应工程内图名「数据采集任务状态机」\texttt{d7ceec77\allowbreak{}3cfb44fe\allowbreak{}90e4602c\allowbreak{}5a3df9ec.xml} 与「认领申请状态机图」\texttt{1d1c8fdc\allowbreak{}6a2d427b\allowbreak{}8b48bc8a\allowbreak{}392b7632.xml}）\allowbreak{}。\textbf{2026-\allowbreak{}10-\allowbreak{}16 已按 SPEC 裁决改图并重新导出}：\allowbreak{}采集图补 \texttt{失败 $\rightarrow$ 待执行（人工重开(\allowbreak{}reopen)\allowbreak{}）\allowbreak{}} 与 \texttt{重试 $\rightarrow$ 失败}；认领图删 \texttt{验证中 $\rightarrow$ 已驳回}，并补 \texttt{pending\_\allowbreak{}conditions}、\texttt{expired} 及其迁移。残留差异（不影响迁移结构）\allowbreak{}见 \texttt{docs/\allowbreak{}\allowbreak{}01\&02-\allowbreak{}需求调研\&需求建模/\allowbreak{}\allowbreak{}02-\allowbreak{}需求建模/\allowbreak{}\allowbreak{}README.md} 图 2-\allowbreak{}3/\allowbreak{}图 2-\allowbreak{}4 的「残留差异」说明 \arraybackslash \\
+\centering 8 & 状态图（源文件 + 导出图）\allowbreak{} & \centering 是 & \centering 吴昌骏 & 导出图：\allowbreak{}\texttt{docs/\allowbreak{}\allowbreak{}01\&02-\allowbreak{}需求调研\&需求建模/\allowbreak{}\allowbreak{}02-\allowbreak{}需求建模/\allowbreak{}\allowbreak{}figures/\allowbreak{}\allowbreak{}数据采集任务状态机.\allowbreak{}png}、\texttt{docs/\allowbreak{}\allowbreak{}01\&02-\allowbreak{}需求调研\&需求建模/\allowbreak{}\allowbreak{}02-\allowbreak{}需求建模/\allowbreak{}\allowbreak{}figures/\allowbreak{}\allowbreak{}认领申请状态机图.\allowbreak{}png}；源文件：\allowbreak{}\texttt{docs/\allowbreak{}\allowbreak{}01\&02-\allowbreak{}需求调研\&需求建模/\allowbreak{}\allowbreak{}02-\allowbreak{}需求建模/\allowbreak{}\allowbreak{}sources/\allowbreak{}\allowbreak{}需求建模\_\allowbreak{}master\_\allowbreak{}20261020\allowbreak{}005949.\allowbreak{}zip}（对应工程内图名「数据采集任务状态机」\texttt{d7ceec77\allowbreak{}3cfb44fe\allowbreak{}90e4602c\allowbreak{}5a3df9ec.\allowbreak{}xml} 与「认领申请状态机图」\texttt{1d1c8fdc\allowbreak{}6a2d427b\allowbreak{}8b48bc8a\allowbreak{}392b7632.\allowbreak{}xml}）\allowbreak{}。\textbf{2026-\allowbreak{}10-\allowbreak{}16 已按 SPEC 裁决改图并重新导出}：\allowbreak{}采集图补 \texttt{失败 $\rightarrow$ 待执行（人工重开(\allowbreak{}reopen)\allowbreak{}）\allowbreak{}} 与 \texttt{重试 $\rightarrow$ 失败}；认领图删 \texttt{验证中 $\rightarrow$ 已驳回}，并补 \texttt{pending\_\allowbreak{}conditions}、\texttt{expired} 及其迁移。残留差异（不影响迁移结构）\allowbreak{}见 \texttt{docs/\allowbreak{}\allowbreak{}01\&02-\allowbreak{}需求调研\&需求建模/\allowbreak{}\allowbreak{}02-\allowbreak{}需求建模/\allowbreak{}\allowbreak{}README.\allowbreak{}md} 图 2-\allowbreak{}3/\allowbreak{}图 2-\allowbreak{}4 的「残留差异」说明 \arraybackslash \\
 \hline
-\centering 9 & 需求建模汇报PPT及支撑材料 & \centering 待确认 & \centering 待填写 & 已入库：\allowbreak{}同 \texttt{docs/\allowbreak{}\allowbreak{}01\&02-\allowbreak{}需求调研\&需求建模/\allowbreak{}\allowbreak{}提交材料/\allowbreak{}\allowbreak{}格物志\textperiodcentered{}学术成果分享平台-\allowbreak{}需求调研与需求建模阶段展示报告.pptx} 的需求建模部分；支撑材料见 \texttt{docs/\allowbreak{}\allowbreak{}01\&02-\allowbreak{}需求调研\&需求建模/\allowbreak{}\allowbreak{}02-\allowbreak{}需求建模/\allowbreak{}\allowbreak{}} \arraybackslash \\
+\centering 9 & 需求建模汇报PPT及支撑材料 & \centering 是 & \centering 吴昌骏 & 已入库：\allowbreak{}同 \texttt{docs/\allowbreak{}\allowbreak{}01\&02-\allowbreak{}需求调研\&需求建模/\allowbreak{}\allowbreak{}提交材料/\allowbreak{}\allowbreak{}格物志\textperiodcentered{}学术成果分享平台-\allowbreak{}需求调研与需求建模阶段展示报告.\allowbreak{}pptx} 的需求建模部分；支撑材料见 \texttt{docs/\allowbreak{}\allowbreak{}01\&02-\allowbreak{}需求调研\&需求建模/\allowbreak{}\allowbreak{}02-\allowbreak{}需求建模/\allowbreak{}\allowbreak{}} \arraybackslash \\
 \hline
-\centering 10 & 修改说明与版本记录表 & \centering 待确认 & \centering 待填写 & 教师三条建议已录入，导出稿待重生成：\allowbreak{}\texttt{docs/\allowbreak{}\allowbreak{}08-\allowbreak{}交付与答辩/\allowbreak{}\allowbreak{}修改说明与版本记录表/\allowbreak{}\allowbreak{}修改说明与版本记录表.md}；表 C.1 已依据既有三条教师建议填写，修改人与签署待人工确认 \arraybackslash \\
+\centering 10 & 修改说明与版本记录表 & \centering 是 & \centering 吴昌骏 & 教师三条建议已录入，导出稿待重生成：\allowbreak{}\texttt{docs/\allowbreak{}\allowbreak{}08-\allowbreak{}交付与答辩/\allowbreak{}\allowbreak{}修改说明与版本记录表/\allowbreak{}\allowbreak{}修改说明与版本记录表.\allowbreak{}md}；修改说明 v1.6，PDF 22 页；表 C.1 已登记三条教师建议与实际修改人 \arraybackslash \\
 \hline
-\centering 11 & AI 使用声明 & \centering 待确认 & \centering 待填写 & 导出稿：\allowbreak{}\texttt{docs/\allowbreak{}\allowbreak{}08-\allowbreak{}交付与答辩/\allowbreak{}\allowbreak{}AI使用声明/\allowbreak{}\allowbreak{}AI使用声明.md}；待组长与团队核对并签署 \arraybackslash \\
+\centering 11 & AI 使用声明 & \centering 是 & \centering 吴昌骏 & 导出稿：\allowbreak{}\texttt{docs/\allowbreak{}\allowbreak{}08-\allowbreak{}交付与答辩/\allowbreak{}\allowbreak{}AI使用声明/\allowbreak{}\allowbreak{}AI使用声明.\allowbreak{}md}；AI 使用声明 v1.7，PDF 9 页；已由吴昌骏核对 \arraybackslash \\
 \hline
 \end{longtable}
 
@@ -257,13 +261,13 @@ v1.4 & 2026-11-05 & 林绍宁 / 吴昌骏 & 汇报 PPT 由 08-交付与答辩移
 \hline
 \centering 2 & SRS、SPEC 与建模图一致性 & \centering 完成 & \centering 雷俊杰 & 已核对 SRS、六份核心 SPEC 与建模图；对应版本记录已更新 \arraybackslash \\
 \hline
-\centering 3 & AI 使用日志 & \centering 完成 & \centering 雷俊杰 & 本阶段日志项完整；以现有 \texttt{docs/\allowbreak{}\allowbreak{}10-\allowbreak{}过程记录/\allowbreak{}\allowbreak{}AI使用日志.md} 为准 \arraybackslash \\
+\centering 3 & AI 使用日志 & \centering 完成 & \centering 雷俊杰 & 本阶段日志项完整；以现有 \texttt{docs/\allowbreak{}\allowbreak{}10-\allowbreak{}过程记录/\allowbreak{}\allowbreak{}AI使用日志.\allowbreak{}md} 为准 \arraybackslash \\
 \hline
-\centering 4 & 提示词资产清单（用途、版本、效果评估）\allowbreak{} & \centering 完成 & \centering 雷俊杰 & 已核对 \texttt{prompts/\allowbreak{}\allowbreak{}README.md} §4 与 \texttt{prompts/\allowbreak{}\allowbreak{}\_\allowbreak{}evaluation/\allowbreak{}\allowbreak{}效果评估记录.md}；提示词评估中的「待人工评分」为评分状态，不影响本项自查结论 \arraybackslash \\
+\centering 4 & 提示词资产清单（用途、版本、效果评估）\allowbreak{} & \centering 完成 & \centering 雷俊杰 & 已核对 \texttt{prompts/\allowbreak{}\allowbreak{}README.\allowbreak{}md} §4 与 \texttt{prompts/\allowbreak{}\allowbreak{}\_\allowbreak{}evaluation/\allowbreak{}\allowbreak{}效果评估记录.\allowbreak{}md}；提示词评估中的「待人工评分」为评分状态，不影响本项自查结论 \arraybackslash \\
 \hline
 \centering 5 & 终稿打分材料的一致性（课堂展示初评 $\rightarrow$ 课后迭代 $\rightarrow$ 终稿）\allowbreak{} & \centering 完成 & \centering 雷俊杰 & 已核对课堂展示初稿、课后迭代与终稿及表 C.1 修改结果 \arraybackslash \\
 \hline
-\centering 6 & 核心需求模型元素（用户故事）\allowbreak{} & \centering 完成 & \centering 雷俊杰 & 已核对 \texttt{docs/\allowbreak{}\allowbreak{}01\&02-\allowbreak{}需求调研\&需求建模/\allowbreak{}\allowbreak{}02-\allowbreak{}需求建模/\allowbreak{}\allowbreak{}用户故事.md}：\allowbreak{}23 条故事覆盖 SRS §4.1 的 UC-\allowbreak{}01～UC-\allowbreak{}07，逐条追溯 SRS 需求 \arraybackslash \\
+\centering 6 & 核心需求模型元素（用户故事）\allowbreak{} & \centering 完成 & \centering 雷俊杰 & 已核对 \texttt{docs/\allowbreak{}\allowbreak{}01\&02-\allowbreak{}需求调研\&需求建模/\allowbreak{}\allowbreak{}02-\allowbreak{}需求建模/\allowbreak{}\allowbreak{}用户故事.\allowbreak{}md}：\allowbreak{}23 条故事覆盖 SRS §4.1 的 UC-\allowbreak{}01～UC-\allowbreak{}07，逐条追溯 SRS 需求 \arraybackslash \\
 \hline
 \end{longtable}
 

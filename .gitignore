@@ -16,6 +16,9 @@
 *.nav
 *.snm
 *.vrb
+# Word 文档不入库
+*.doc
+*.docx
 .DS_Store
 Thumbs.db
 # 课程提交包等本地构建产物，不入库

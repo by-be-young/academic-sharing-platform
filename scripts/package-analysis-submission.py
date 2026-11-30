@@ -2,8 +2,8 @@
 """按课程命名规范打包需求分析提交材料。
 
 只读取仓库内已存在的产物，复制为 `序号-文件名-团队名.扩展名` 后压缩到 `dist/`（已被 .gitignore 忽略），
-避免在版本库中重复保存二进制文件。严格要求三份可编辑 Word、四张 PNG 与综合 PPT；
-缺项即失败，不再以 PDF 或历史单组 PPT 代替。打包不代表 CodeArts 或课程平台验收。
+避免在版本库中重复保存二进制文件。严格要求三份 PDF、四张 PNG 与综合 PPT；
+缺项即失败，不再以 Word 或历史单组 PPT 代替。打包不代表 CodeArts 或课程平台验收。
 仅依赖 Python 3 标准库。
 """
 
@@ -18,14 +18,14 @@ SUBMISSION = ANALYSIS / "提交材料"
 
 # (包内序号与名称, 源文件, 首选扩展名)
 ITEMS = [
-    ("01-需求分析报告", SUBMISSION / "01-需求分析报告-格物志.docx", ".docx"),
+    ("01-需求分析报告", ANALYSIS / "03-需求分析报告.pdf", ".pdf"),
     ("02-核心业务类图", ANALYSIS / "figures" / "业务类图.png", ".png"),
     ("03-数据采集入库时序图", ANALYSIS / "figures" / "数据采集入库时序图.png", ".png"),
     ("04-门户认领审核时序图", ANALYSIS / "figures" / "门户认领审核时序图.png", ".png"),
     ("05-检索请求处理时序图", ANALYSIS / "figures" / "检索请求处理时序图.png", ".png"),
     ("06-汇报PPT", SUBMISSION / "格物志·学术成果分享平台-需求分析阶段成果汇报.pptx", ".pptx"),
-    ("07-修改说明与版本记录表", SUBMISSION / "07-修改说明与版本记录表-格物志.docx", ".docx"),
-    ("08-AI使用声明", SUBMISSION / "08-AI使用声明-格物志.docx", ".docx"),
+    ("07-修改说明与版本记录表", REPO / "docs" / "08-交付与答辩" / "修改说明与版本记录表" / "修改说明与版本记录表.pdf", ".pdf"),
+    ("08-AI使用声明", REPO / "docs" / "08-交付与答辩" / "AI使用声明" / "AI使用声明.pdf", ".pdf"),
 ]
 
 
@@ -33,11 +33,13 @@ def validate_source(source: Path, extension: str) -> None:
     """拒绝空文件、伪装格式及损坏的 Office 容器，不代替内容与视觉核验。"""
     if source.stat().st_size == 0:
         raise ValueError("源文件为空")
-    if extension in {".docx", ".pptx"}:
-        required = "word/document.xml" if extension == ".docx" else "ppt/presentation.xml"
+    if extension == ".pptx":
         with zipfile.ZipFile(source) as archive:
-            if required not in archive.namelist() or archive.testzip() is not None:
-                raise ValueError("Office 文件结构损坏或格式不符")
+            if "ppt/presentation.xml" not in archive.namelist() or archive.testzip() is not None:
+                raise ValueError("PPTX 文件结构损坏或格式不符")
+    elif extension == ".pdf":
+        if not source.read_bytes().startswith(b"%PDF-"):
+            raise ValueError("源文件不是 PDF")
     elif source.read_bytes()[:8] != b"\x89PNG\r\n\x1a\n":
         raise ValueError("源文件不是 PNG")
 

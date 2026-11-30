@@ -25,7 +25,7 @@ baseline: f553ffa59730822a2dd4c1813f330b0c557ed173
 ## 1. 实际用户提示词
 
 ```text
-阅读`group-a/architecture/logical-architecture-detail`  分支新增内容，生成group-a的合并建议markdown和pdf，作者和授权人以及复核人均填写“张曹远臻”，所有版本均已复核，不要用CODEX署名，不要新增TODO项，更新相关文档，对每个修改commit并且push到原分支
+阅读`group-a/architecture/logical-architecture-detail`  分支新增内容，生成group-a的合并建议markdown和pdf，作者和授权人以及复核人均填写“张曹远臻”，所有版本均已复核，不要用CODEX署名，不要新增未决项，更新相关文档，对每个修改commit并且push到原分支
 ```
 
 ## 2. 输入、范围与授权

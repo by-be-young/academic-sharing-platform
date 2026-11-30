@@ -46,7 +46,7 @@ const subText = computed(() => {
         @keydown.enter.prevent="emit('open', item.id)" @keydown.space.prevent="emit('open', item.id)">
         <div class="card-head">
             <span class="no">{{ code }}</span>
-            <!-- TODO(API-01)：契约 Output 无 isUnread，NEW 角标待字段确认后启用 -->
+            <!-- 契约 Output 无 isUnread 字段，NEW 角标未启用；启用条件为契约新增字段并通过评审 -->
         </div>
 
         <!-- 图区：契约暂无封面字段，用自制 SVG 占位（不复用游戏素材） -->

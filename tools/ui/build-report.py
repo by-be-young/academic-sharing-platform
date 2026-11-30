@@ -105,7 +105,7 @@ v1.3 & 2026-11-16 & 项目技术稿 / 未登记人工审核 & 同步品牌首屏
 \tableofcontents
 \newpage
 """
-    revision = r"\noindent 本稿为 A 组 UI 技术设计成果。实际编审人员、原型工具认可、人工转 Word 和课程提交依真实核验补全，技术发布不代表审批通过。" + "\n"
+    revision = r"\noindent 本稿为 A 组 UI 技术设计成果。实际编审人员、原型工具认可、PDF 提交和课程提交依真实核验补全，技术发布不代表审批通过。" + "\n"
     final = preamble + cover + members + history + revision + "".join(out) + "\n"+r"\end{document}"+"\n"
     (FOLDER/"UI设计说明书.tex").write_text(final, encoding="utf-8")
     print(f"Generated LaTeX: {idx} tables, 9 figures, version v1.3")

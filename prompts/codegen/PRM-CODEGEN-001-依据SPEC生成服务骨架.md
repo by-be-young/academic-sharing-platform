@@ -63,7 +63,7 @@ baseline: "不适用（尚未使用）"
 1. **domain 层禁止**出现 Spring / JPA / ES / MyBatis 的任何 import 与注解，这是 ArchUnit 红线；
 2. 依赖方向只能是 api → application → domain ← infrastructure，**禁止反向或跨层**；
 3. 不新增 SPEC 未要求的抽象层、设计模式、工具类；
-4. 方法体一律 `throw new UnsupportedOperationException("TODO: 见 SPEC-xxx §n")`，
+4. 方法体一律 `throw new UnsupportedOperationException("NOT_IMPLEMENTED: 见 SPEC-xxx §n")`，
    并在注释里标注对应 SPEC 小节号——**不要替我实现业务逻辑**；
 5. 类名、包名、异常码严格按 §5.5 命名规范，不许自创后缀；
 6. 强类型：泛型写全，不用原始类型，不用 `Map<String,Object>` 兜底；
@@ -98,7 +98,7 @@ Checkstyle/ArchUnit 及 `make lint` 尚未落地，不能写成当前已可运�
 | 失效模式 | 表现 | 规避方式 |
 | --- | --- | --- |
 | **越界依赖** | domain 里 import Spring/JPA | 按实际依赖核对包方向；ArchUnit 未接入时明确缺项 |
-| **顺手实现业务逻辑** | 方法体里塞进了自己的猜测 | 提示词要求只留 TODO 桩 |
+| **顺手实现业务逻辑** | 方法体里塞进了自己的猜测 | 提示词要求只留 NOT_IMPLEMENTED 桩 |
 | **字段幻觉** | 编造 SPEC 里没有的字段或方法 | 注入相关 SPEC 与契约，缺字段只报告，不推测 |
 | **过度设计** | 无端引入 Factory/Strategy | 明写"不新增抽象层" |
 

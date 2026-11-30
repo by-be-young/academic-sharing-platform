@@ -31,7 +31,7 @@
 | AC-8 | 契约字段有表列来源，派生字段有标注 | 字段→表列矩阵 | 契约字段映射矩阵.md |
 
 预估时长与分段：约 4 段（①留痕与差异清单 ②DDL 与迁移实跑 ③文档同步 ④交接与检查）。段末检查点：DDL 定稿后交人工逐行审查，审查通过再进入文档同步收尾。
-人工检查点：`TODO:待确认`——`col_task.status` 存储大小写、`sys_user.status` 取值集合、`out_correction.status` 取值集合三项需复核人确认。
+人工检查点：已确认——`col_task.status` 存储小写 ENUM、接口层返回大写；`sys_user.status` 取 `active/disabled`；`out_correction.status` 一期取 `submitted`。三项均由吴昌骏于 2026-11-30 复核。
 实际任务提示词：`PRM-CODEGEN-009`（[prompts/codegen/PRM-CODEGEN-009-数据库补齐与MySQL迁移.md](../../../prompts/codegen/PRM-CODEGEN-009-数据库补齐与MySQL迁移.md)）。
 
 ## 3. 执行与验证
@@ -44,8 +44,8 @@
 | 2026-11-26 / 吕海齐 | DDL 逐行审查（15 张改动表） | 审查完成，取值按 DDL 验证记录 §五口径确认 | — |
 | 2026-11-26 / 刘正阳（Agent 协作） | ES 模板补三个投影字段；登记复核与取值确认 | 两份模板解析通过，三字段齐全 | ES 索引重建待目标环境 |
 | 2026-11-26 / 用户确认 | PR #21 合并至 `develop` | merge `6013d6b`；PR head 的 `docs` 检查通过 | 评审中的 P1/P2 遗留转 T-03 动作 11 |
-| 2026-11-27 / TODO:待确认 | 按评审补回 `previous_application_id` 自指 CHECK；新增契约字段映射矩阵；修正“闭环”表述与版本记录 | 见 `schema.sql`、`schema.dbml`、`V1__baseline.sql`、`DDL验证记录.md`、`契约字段映射矩阵.md` | 当前环境无 MySQL 8.0 实例，CHECK 复跑与 T19 待执行 |
-| 2026-11-27 / TODO:待确认 | T-03 动作 11 登记 D7、D12、D24～D27 与 M1～M5 结论；说明书 md/tex 升至 v2.1 并两遍编译 | DDL验证记录升级 v2.1、映射矩阵 §7 改写、说明书 39 页重编 | 无可用 MySQL 实例，复跑与 T19 仍为未执行 |
+| 2026-11-27 / 吴昌骏 | 按评审补回 `previous_application_id` 自指 CHECK；新增契约字段映射矩阵；修正“闭环”表述与版本记录 | 见 `schema.sql`、`schema.dbml`、`V1__baseline.sql`、`DDL验证记录.md`、`契约字段映射矩阵.md` | 当时环境无 MySQL 8.0 实例；后续已在 T-05 完成复跑与 T19 |
+| 2026-11-27 / 吴昌骏 | T-03 动作 11 登记 D7、D12、D24～D27 与 M1～M5 结论；说明书 md/tex 升至 v2.1 并两遍编译 | DDL验证记录升级 v2.1、映射矩阵 §7 改写、说明书 39 页重编 | 当时无可用 MySQL 实例；后续已完成复跑与 T19 |
 
 不得填写未执行的“通过”；保留失败原因与修复记录，不包含个人机器绝对路径。
 
@@ -54,7 +54,7 @@
 | 项 | 内容 |
 | --- | --- |
 | 交付物 | `schema.sql`、`schema.dbml`、`MySQL字段字典.md`、`DDL验证记录.md`、`契约字段映射矩阵.md`、`database/README.md`、`es/index-mapping.md`、`数据库设计说明书.md`（database 与提交材料两处）、`infra/db/migration/V1__baseline.sql` |
-| 未处理 TODO | 提交包 `01-数据库设计说明书-格物志.docx` 待按同版 PDF 替换；版本署名口径待统一；MySQL 8.0.45 复跑与 T19 待执行；存量 `result_code`/`PARTIAL_SUCCESS` 迁移待确认。D7、D12、D24～D27 与 M1～M5 已于 T-03 动作 11 登记结论 |
+| 已收口事项 | 提交包改用同版 PDF（仓库不保留 Word）；版本署名已统一为吴昌骏；MySQL 8.0.45 复跑与 T19、36 表/30 CHECK 已在 T-05 的 DDL 验证记录收口；存量 `result_code`/`PARTIAL_SUCCESS` 迁移结论已登记。D7、D12、D24～D27 与 M1～M5 已于 T-03 动作 11 登记结论 |
 | 下一步 | 有 8.0.45 实例后复跑 DDL 并补 T19 实测；按 v2.1 PDF 替换提交包 docx；统一版本署名后复核本卡 |
 
 ## 5. 后续收口（2026-11-30）

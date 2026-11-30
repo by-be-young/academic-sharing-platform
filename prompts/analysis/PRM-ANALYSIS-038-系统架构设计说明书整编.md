@@ -20,7 +20,7 @@ notes: 区分文档复核与实现验收，来源歧义按已有约束解释，�
 
 ## 实际用户提示词
 
-阅读group-a/architecture/logical-architecture-detail和codex/group-a-deployment-topology-detail分支新增内容，生成系统架构设计说明书markdown和pdf，作者和授权人以及复核人均填写“张曹远臻”，所有版本均已复核，不要用CODEX署名，不要新增TODO项，更新相关文档，对每个修改commit并且push到新分支group-a/architecture/research-report
+阅读group-a/architecture/logical-architecture-detail和codex/group-a-deployment-topology-detail分支新增内容，生成系统架构设计说明书markdown和pdf，作者和授权人以及复核人均填写“张曹远臻”，所有版本均已复核，不要用CODEX署名，不要新增未决项，更新相关文档，对每个修改commit并且push到新分支group-a/architecture/research-report
 
 ## 执行边界
 

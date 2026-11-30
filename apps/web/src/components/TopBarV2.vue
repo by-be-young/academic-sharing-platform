@@ -3,7 +3,7 @@
 
   结构：左 `// 拉丁面包屑 + 中文页名`、中部胶囊搜索框、右侧状态数字 + 圆形图标按钮。
   说明：现有 `AppHeader.vue` 仍是 v1.0 横向导航，本组件按 C4 裁决（保留 v2.0 工具栏样式）
-        先行提供；首页迁移到本组件后即可下线 AppHeader（见 TODO-1）。
+        作为迁移候选；当前 `App.vue` 仍使用 AppHeader，替换完成前保留两套组件。
 -->
 <script setup lang="ts">
 import { RouterLink, useRoute } from 'vue-router'

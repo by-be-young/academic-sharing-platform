@@ -40,7 +40,7 @@ const citeText = computed(() =>
         <span class="glyph" aria-hidden="true">{{ glyph }}</span>
         <span class="main">
             <span class="t">
-                <!-- TODO(API-01)：契约 Output 无 isUnread，NEW 标记待字段确认 -->{{ item.title }}
+                <!-- 契约 Output 无 isUnread 字段，NEW 标记未启用 -->{{ item.title }}
             </span>
             <span class="d">{{ subText }}</span>
         </span>
@@ -148,8 +148,8 @@ const citeText = computed(() =>
 
 .row:hover .r,
 .row:focus-visible .r {
-    /* TODO(对比度)：v2.0 要求反相时数字变黄，但暗色主题反相块为浅底、黄字对比不足；
-       暂用继承色加粗，待视觉负责人确认主题反相下的强调色取值 */
+    /* 视觉规范 v2.2 未定义暗色主题反相块的黄色强调值；当前采用继承色加粗，
+       避免在浅底上使用低对比黄色。规范更新后按新令牌调整。 */
     color: inherit;
     font-weight: 700;
 }

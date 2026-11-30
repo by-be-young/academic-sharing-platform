@@ -13,7 +13,7 @@
 | 架构决策记录 ADR | [四条独立记录](./adr/README.md)与[汇总 Markdown](./架构决策记录ADR.md)；已整编入说明书第 10 章 |
 | 正式逻辑图及模型 | [逻辑架构图](./model-source/逻辑架构图.png)、[CodeArts 原生包](./model-source/第一小组_master_20261109170530.zip)；导出时间 2026-11-09 17:05:30 |
 | 正式部署图及模型 | [部署架构拓扑图](./figures/部署架构拓扑图.png)、[CodeArts 原生包](./sources/第一小组_master_20261109022747.zip)；导出时间 2026-11-09 02:27:47 |
-| 课程提交稿 | [提交材料目录](./提交材料/README.md)：调研报告、系统说明书、ADR、组内过程记录、修改说明、AI 使用声明的 Word 稿与自查清单 |
+| 课程提交稿 | [提交材料目录](./提交材料/README.md)：调研报告、系统说明书、ADR、组内过程记录、修改说明、AI 使用声明的 PDF 稿与自查清单 |
 | 来源与对照 | [A 冻结清单](../10-过程记录/版本对照/架构设计阶段/A/README.md)、[B 冻结清单](../10-过程记录/版本对照/架构设计阶段/B/README.md)、[双组真实输入与来源](../10-过程记录/版本对照/架构设计阶段/README.md) |
 | 阶段过程记录 | [A/B 合并记录](../10-过程记录/合并记录/架构设计阶段-合并记录.md)、[差异对照表](../10-过程记录/差异对照/20261112-架构设计-差异对照表.md)、[合并记录台账](../10-过程记录/合并记录.md) |
 | 阶段任务与交接 | [TASK-architecture-007](../10-过程记录/任务/TASK-architecture-007-双组架构阶段整合.md)、[交接](../10-过程记录/交接/TASK-architecture-007-20261111-交接.md) |
@@ -47,14 +47,13 @@ B 组图不进入正式正文，原因是其图面标签存在“别名读写”
 
 ## 构建命令
 
-正文以 Markdown 为事实源；LaTeX 与 PDF 为同版派生物，Word 稿由脚本生成。中间编译文件不提交。
+正文以 Markdown 为事实源；LaTeX 与 PDF 为同版派生物。Word 生成已停用，仓库不产出、不保留 Word 文档。中间编译文件不提交。
 
 ```bash
 python scripts/build-architecture-research.py
 python scripts/build-system-architecture.py --tex-only
 python scripts/build-logical-architecture.py
 python scripts/build-ab-architecture-merge-advice.py
-python scripts/build-architecture-submission-docx.py
 ```
 
 在 `docs/04-架构设计` 执行两遍编译（以系统说明书为例，其余同理）：
@@ -79,3 +78,4 @@ xelatex -interaction=nonstopmode -halt-on-error 系统架构设计说明书.tex
 | 2026-11-10 | 张曹远臻 | 登记 A 组单组建议与双组阶段建议，锁定双组输入 |
 | 2026-11-11 | 吕海齐 / 吴昌骏 | 按 D01～D08、C01～C08 回写综合正文，归档 B 组正文与 ADR，建立阶段合并记录 |
 | 2026-11-12 | 吕海齐 / 吴昌骏 | 重整本入口：清除重复修订记录与滞后表述；正式图定为 A 组 CodeArts 模型；新增冻结清单、差异对照表与课程提交材料入口 |
+| 2026-11-30 | 吴昌骏 | 按仓库无 Word 口径删除 Word 稿引用与生成命令；提交稿统一为 PDF；Word 生成脚本退出当前流程 |

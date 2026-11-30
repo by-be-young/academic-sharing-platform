@@ -66,7 +66,7 @@ export interface OutputItem {
     sourceUrls: string[]
 }
 
-/** FacetBucket：契约只有 value + count，**不含显示名**（分面名称缺口见 TODO-API-01） */
+/** FacetBucket：契约 v1.5 只有 value + count，不含显示名；名称由结果集反查补偿。 */
 export interface FacetBucket {
     value: string
     count: number
@@ -243,8 +243,8 @@ export const SAMPLE_ITEMS: OutputItem[] = [
 /**
  * 由样例条目实时统计分面（契约要求计数与结果集一致，故不写死常量）。
  *
- * ⚠️ TODO-API-01：`FacetBucket` 只有 value/count，**没有显示名**，而 value 是不透明 ID，
- * 故界面只能靠结果集反查名称。已向接口方提出「分面 bucket 需带 name」的需求。
+ * ⚠️ 契约 v1.5 的 `FacetBucket` 只有 value/count，没有显示名，而 value 是不透明 ID，
+ * 故界面只能靠结果集反查名称；该补偿逻辑保留到契约新增 name 字段为止。
  */
 export function buildFacetsFrom(items: OutputItem[]): Facets {
     const typeMap = new Map<string, number>()
@@ -275,7 +275,7 @@ export function buildFacetsFrom(items: OutputItem[]): Facets {
 /** 样例分面：由 SAMPLE_ITEMS 实时统计 */
 export const SAMPLE_FACETS: Facets = buildFacetsFrom(SAMPLE_ITEMS)
 
-/** 由结果集建立「不透明 ID → 显示名」映射（补偿 FacetBucket 无 name，TODO-API-01） */
+/** 由结果集建立「不透明 ID → 显示名」映射，补偿 FacetBucket 无 name */
 export function buildNameIndex(items: OutputItem[]): Map<string, string> {
     const index = new Map<string, string>()
     for (const item of items) {

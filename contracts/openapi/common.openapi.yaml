@@ -460,7 +460,8 @@ components:
             type: string
             pattern: ^[0-9]+$
 x-review-status:
-  reviewer: TODO
+  reviewer: 吴昌骏
+  reviewedAt: 2026-11-30
 x-auth-policy:
   decision: D-01
   permissions:

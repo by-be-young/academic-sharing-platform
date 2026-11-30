@@ -90,7 +90,7 @@
 小组名称： & 点击输入文字 \\
 指导教师： & 谭火彬 \\
 提交日期： & 2026 年 11 月 13 日 \\
-版　　本： & v1.7 \\
+版　　本： & v1.8 \\
 \end{tabular}
 \end{flushright}
 
@@ -180,6 +180,8 @@ v1.6 & 2026-11-05 & 林绍宁 / 吴昌骏 & 图目录只保留最终提交图件
 \hline
 v1.7 & 2026-11-13 & 林绍宁 & 同步业务对象清单的署名机构基数 \\
 \hline
+v1.8 & 2026-11-30 & 吴昌骏 & 标注 SRS 编制基线 v2.2 与当前基线 v2.5；不改分析结论，重编译 PDF \\
+\hline
 \end{longtable}
 
 \newpage
@@ -198,7 +200,7 @@ v1.7 & 2026-11-13 & 林绍宁 & 同步业务对象清单的署名机构基数 \\
 
 \begin{quote}
 \small\sloppy
-\textbf{上游依据}：SRS v2.2；共同基线与输入索引；统一业务对象清单；SPEC 的当前版本与适用状态以规范索引为准；需求分析成果分组汇报研讨要求。\par
+\textbf{上游依据}：SRS 编制基线 v2.2、当前基线 v2.5；共同基线与输入索引；统一业务对象清单；SPEC 的当前版本与适用状态以规范索引为准；需求分析成果分组汇报研讨要求。\par
 \textbf{下游文档}：课堂展示 PPT、课程提交包、02-一致性检查清单.md。\par
 \end{quote}
 
@@ -256,6 +258,8 @@ v1.7 & 2026-11-13 & 林绍宁 & 同步业务对象清单的署名机构基数 \\
 \hline
 \centering 2026-\allowbreak{}11-\allowbreak{}13 & \centering 林绍宁 & 将每条署名的机构基数明确为零到多个 \arraybackslash \\
 \hline
+\centering 2026-\allowbreak{}11-\allowbreak{}30 & \centering 吴昌骏 & 标注 SRS 编制基线 v2.2 与当前基线 v2.5；不改分析结论，重编译 PDF \arraybackslash \\
+\hline
 \end{tabularx}
 \end{table}
 
@@ -281,7 +285,7 @@ v1.7 & 2026-11-13 & 林绍宁 & 同步业务对象清单的署名机构基数 \\
 \hline
 \centering 原始输入 & A \texttt{f9779149\allowbreak{}96edf251\allowbreak{}c12485d6\allowbreak{}a4f6994f\allowbreak{}c97f525c}、B \texttt{c8e8784c\allowbreak{}82dfc2b0\allowbreak{}8eacf9a4\allowbreak{}e59f7325\allowbreak{}17618fb9}；Git 共同祖先 \texttt{2bab3d43\allowbreak{}0f55279b\allowbreak{}554d79c6\allowbreak{}d64e4029\allowbreak{}065b82fb} 仅为版本事实，不代替人工共同基线/\allowbreak{}冻结确认 \arraybackslash \\
 \hline
-\centering 需求基线 & 当前 SRS v2.2、UC-\allowbreak{}01～UC-\allowbreak{}16、SRS-\allowbreak{}OPT-\allowbreak{}001～009；B 组 v2.1 资料保留为历史来源，不回退当前既定需求。已生效规则与未生效版本边界见基线索引 \arraybackslash \\
+\centering 需求基线 & 编制基线 SRS v2.2，当前基线 v2.5；UC-\allowbreak{}01～UC-\allowbreak{}16、SRS-\allowbreak{}OPT-\allowbreak{}001～009；B 组 v2.1 资料保留为历史来源，不回退当前既定需求。已生效规则与未生效版本边界见基线索引 \arraybackslash \\
 \hline
 \centering 综合方法 & A 组 25 对象、10 值对象、20 类骨架；B 组学术信息/\allowbreak{}数据生产/\allowbreak{}认领管理三条业务链和异常分析；统一编号与未采用方案见交叉映射 \arraybackslash \\
 \hline
@@ -859,7 +863,7 @@ v1.7 & 2026-11-13 & 林绍宁 & 同步业务对象清单的署名机构基数 \\
 \hline
 \centering 对象与交互 & A 主流程与综合说明解释对象职责；B 异常分析加入综合说明并追至生效 SPEC & 新说明尚未重导出为统一平台 PNG；既有流程记录载明跳过该平台模型检查，不写平台同版通过 \arraybackslash \\
 \hline
-\centering SRS 与用例 & SRS v2.2 覆盖 UC-\allowbreak{}01～16、OPT-\allowbreak{}001～009；三图仅为三条关键流程 & B 的 OPT-\allowbreak{}006～009 专项分析缺口保留；对象追溯不等于实施或验收 \arraybackslash \\
+\centering SRS 与用例 & SRS 编制基线 v2.2、当前 v2.5 覆盖 UC-\allowbreak{}01～16、OPT-\allowbreak{}001～009；三图仅为三条关键流程 & B 的 OPT-\allowbreak{}006～009 专项分析缺口保留；对象追溯不等于实施或验收 \arraybackslash \\
 \hline
 \centering 图源与证据 & 包内图名、更新时间、CRC/\allowbreak{}JSON 可核；PNG 哈希独立登记 & 包内无 PNG/\allowbreak{}哈希映射，不能证明同次导出；完整结论见一致性清单 \arraybackslash \\
 \hline
@@ -919,7 +923,7 @@ CodeArts 平台复验 & 当前完整模型包已归档；平台重新导入检�
 \hline
 课堂与双组过程 & 使用仓库原有课堂反馈记录、输入记录合并意见及实际修订证据 & 未提供的新课堂原始意见、正式冻结与会议细节不编造；需实名或日期的位置按实际记录补填 \arraybackslash \\
 \hline
-创新项分析 & 统一对象与值对象承接 OPT-\allowbreak{}001～009，方法与评价条件引用 SRS v2.2 §7.3.8 & 当前分析覆盖不等于实施或实测；B 原专项分析可作为后续完善输入 \arraybackslash \\
+创新项分析 & 统一对象与值对象承接 OPT-\allowbreak{}001～009，方法与评价条件引用 SRS 编制基线 v2.2、当前 v2.5 §7.3.8 & 当前分析覆盖不等于实施或实测；B 原专项分析可作为后续完善输入 \arraybackslash \\
 \hline
 Word 交付 & 保留可编辑 Word，封面、成员表、版本历史、正文表格和图件按同一内容源同步 & 对应文件与验证结果见本地交付清单 \arraybackslash \\
 \hline
