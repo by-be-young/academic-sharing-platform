@@ -1,8 +1,19 @@
 # SPEC-ADM-001：数据治理与审计
 
-> **版本** v1.1　|　**日期** 2026-11-29　|　**审核人** TODO　|　**状态** 设计修订，业务实现未验收
 > **上游依据**：任务书 二·（一）2、二·（五）1；[SRS](../../docs/01&02-需求调研&需求建模/02-需求建模/提交材料/软件需求规格说明书（SRS）/软件需求规格说明书-SRS.md) SRS-ADM-001、SRS-ADM-002、SRS-COL-001、SRS-ETL-004、SRS-ETL-005、SRS-OPT-009、§7.3.7 TBD-11；[架构设计 §3.4/§6.2/§8.4](../../docs/01-项目框架与架构设计.md)；`contracts/openapi/admin.openapi.yaml` v1.0 的治理、审计、权限与数据源操作；`contracts/openapi/output.openapi.yaml` 的 `submitOutputCorrection`；`docs/05-构件设计/database/schema.sql` 的 `gov_governance_item`、`gov_governance_action`、`sys_audit_log`、`out_correction`、`col_source`
 > **下游文档**：[SPEC-SEC-001](../security/SPEC-SEC-001-认证鉴权与权限模型.md) §2.2 H 权限码与对象授权；[SPEC-COLL-001](../collector/SPEC-COLL-001-数据源接入与合规准入.md) §2.2 数据源登记；[SPEC-ETL-002](../etl/SPEC-ETL-002-去重与学者消歧算法.md) §2.4 治理合并与纠正；[specs/README.md](../README.md)；页面 09 治理工作台、10 审计日志、07 采集任务管理
+
+## 版本变更历史
+
+| 版本 | 提交日期 | 主要编制人/审核人 | 版本说明 |
+| --- | --- | --- | --- |
+| v1.1 | 2026-11-29 | 邹恒洲 / TODO | 治理依据与执行请求对齐 |
+
+## 修订记录
+
+| 日期 | 修改人 | 说明 |
+| --- | --- | --- |
+| 2026-11-29 | 邹恒洲 | 治理依据与执行请求对齐 |
 
 | 项 | 内容 |
 | --- | --- |
@@ -158,15 +169,3 @@
 ## 治理依据与执行请求对齐
 
 治理队列 evidence 为结构化依据或 null：kind 为 source_record/correction/snapshot，referenceId 为不透明引用，summary 为脱敏摘要。服务解析 evidence_ref 并按 data:govern 和对象范围授权后返回；缺依据为 null，执行前必须满足对应治理动作的依据校验。预览提交 version/action/reason/targetId，执行提交 previewId/version 与 Idempotency-Key；执行从已保存预览取得动作和目标，版本过期返回 409，重新预览。
-
-## 版本变更历史
-
-| 版本 | 提交日期 | 主要编制人/审核人 | 版本说明 |
-| --- | --- | --- | --- |
-| v1.1 | 2026-11-29 | 邹恒洲 / TODO | 治理依据与执行请求对齐 |
-
-## 修订记录补充
-
-| 日期 | 修改人/审核人 | 说明 |
-| --- | --- | --- |
-| 2026-11-29 | 邹恒洲 / TODO | 治理依据与执行请求对齐 |

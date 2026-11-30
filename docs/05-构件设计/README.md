@@ -18,7 +18,7 @@
 
 | 项 | 确定值 | 事实源 |
 | --- | --- | --- |
-| 数据库 | **36 表**（29 表 + 7 表） | [database/README.md](database/README.md) 过渡阶段基线 v2.1 |
+| 数据库 | **36 表**（29 表 + 7 表） | [database/README.md](database/README.md) 过渡阶段基线 v2.2 |
 | 规范 | **12 份 SPEC** | [specs/README.md](../../specs/README.md) |
 | 接口 | **54 个业务操作 + 2 个探针**，六份业务分域 + `core` + 聚合 | [contracts/README.md](../../contracts/README.md) OpenAPI 1.0.0 |
 | 页面 | **页面 00～10**（11 份） | [ui/README.md](ui/README.md) |
@@ -43,7 +43,7 @@
 ## 4. 合并与验证
 
 - 合并提交：`6dffbc5`（A/B 阶段分支合并，19 个冲突逐路径处置）；署名整治 `92957bf`。
-- 文档门禁：`npm run check:docs` 检查结果见 [文档冻结记录](../10-过程记录/文档冻结记录-2026-11-30.md)。
+- 文档门禁：`npm run check:docs` 检查结果见 [文档冻结记录](../10-过程记录/文档冻结记录-2026-11-22.md)。
 - 前端：`npm run typecheck` 0 错误，`npm run build` 通过。
 - 契约：`contracts/openapi/scholaris.openapi.yaml` 经 `openapi-spec-validator` 校验通过。
 - DDL：`infra/db/migration/V1__baseline.sql` 在 MySQL 8.0.45 实跑 36 表 0 错误。

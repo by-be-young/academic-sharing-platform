@@ -90,7 +90,7 @@
 小组名称： & 点击输入文字 \\
 指导教师： & 谭火彬 \\
 提交日期： & 2026 年 11 月 24 日 \\
-版　　本： & v1.1 \\
+版　　本： & v1.2 \\
 \end{tabular}
 \end{flushright}
 
@@ -149,6 +149,8 @@
 v1.0 & 2026-11-17 & 吴昌骏 / 张曹远臻 & 汇总构件设计阶段各环节 AI 工具、生成内容、人工验证与责任边界，形成阶段声明 \\
 \hline
 v1.1 & 2026-11-24 & 吴昌骏 / 张曹远臻 & 明确总结 PPT 已生成，作为补充展示材料放入提交包；提交稿以 PDF 为准 \\
+\hline
+v1.2 & 2026-11-30 & 吴昌骏 / TODO & T-07 收口：已知限制改为当前 36 表、v2.2 与 SPEC P3/P7 口径 \\
 \hline
 \end{longtable}
 
@@ -235,11 +237,11 @@ Codex & GPT-\allowbreak{}6（精确子型号未提供）\allowbreak{} & A 组接
 \hline
 数据库设计（B 组）\allowbreak{} & 生成 24 表 DBML/\allowbreak{}DDL、字段字典、三份 ES 模板、CodeArts SVG 整理与说明书草稿 & 人工统一 \texttt{VARCHAR} 长度、确认 E-\allowbreak{}R 与模型一致；MySQL 9.4 实跑 217 字段/\allowbreak{}68 索引；吴文轩复核并归档 & \texttt{B组-\allowbreak{}数据库设计-\allowbreak{}AI使用记录.\allowbreak{}md}、\texttt{DDL验证记录.\allowbreak{}md} \arraybackslash \\
 \hline
-UI 设计（A 组）\allowbreak{} & 页面结构草稿、视觉规范条目整理、原型截图归档说明 & 人工确定 16 页清单与导航；\texttt{npm run typecheck}/\allowbreak{}\texttt{build} 验证 Vue 原型可编译；逐页核对截图与说明书 & UI 说明书 v1.3、视觉规范 v2.2 \arraybackslash \\
+UI 设计（A 组）\allowbreak{} & 页面结构草稿、视觉规范条目整理、原型截图归档说明 & 人工确定 16 页清单与导航；\texttt{npm run typecheck}/\allowbreak{}\texttt{build} 验证 Vue 原型可编译；逐页核对截图与说明书 & UI 说明书 v1.6、视觉规范 v2.2 \arraybackslash \\
 \hline
 UI 设计（B 组）\allowbreak{} & 10 份页面文档草稿、字段级说明、状态矩阵整理 & 人工按路由核对页面与接口；未实现页面改为“待补”而非宣称完成 & \texttt{LOG-\allowbreak{}20261114-\allowbreak{}001/\allowbreak{}\allowbreak{}002}、\texttt{LOG-\allowbreak{}20261116-\allowbreak{}001} \arraybackslash \\
 \hline
-接口设计（A 组）\allowbreak{} & RESTful 条款整理、7 份分域 YAML 草稿、评审建议逐条初值 & 人工采纳 D-\allowbreak{}01～D-\allowbreak{}06、暂缓 D-\allowbreak{}07；静态检查 26 个操作；合并单文件经 \texttt{openapi-\allowbreak{}spec-\allowbreak{}validator} 校验 & \texttt{LOG-\allowbreak{}20261113-\allowbreak{}001}、\texttt{LOG-\allowbreak{}20261114-\allowbreak{}001/\allowbreak{}\allowbreak{}002} \arraybackslash \\
+接口设计（A 组）\allowbreak{} & RESTful 条款整理、六份分域 YAML 草稿、评审建议逐条初值 & 人工采纳 D-\allowbreak{}01～D-\allowbreak{}06、暂缓 D-\allowbreak{}07；静态检查 54 个业务操作 + 2 个探针；合并单文件经 \texttt{openapi-\allowbreak{}spec-\allowbreak{}validator} 校验 & \texttt{LOG-\allowbreak{}20261113-\allowbreak{}001}、\texttt{LOG-\allowbreak{}20261114-\allowbreak{}001/\allowbreak{}\allowbreak{}002} \arraybackslash \\
 \hline
 接口设计（B 组）\allowbreak{} & 6 份 JSON＋bundle、错误码表、采集统计草案与对接记录 & 人工核对 22 path/\allowbreak{}68 schema/\allowbreak{}23 项 API；与 A 版逐项对照，冲突处保留两套口径待决 & B 组接口说明书、对接记录 \arraybackslash \\
 \hline
@@ -301,11 +303,11 @@ UI 设计（B 组）\allowbreak{} & 10 份页面文档草稿、字段级说明�
 \addcontentsline{toc}{subsection}{3.3 已知限制}
 
 \begin{enumerate}
-\item 七项表结构/命名取舍仍未拍板，主稿与 B 对照稿并存说明。
-\item 视觉规范 v2.3 未完成 UI 评审，提交口径为 v2.2。
-\item 熔断双条件与 1 小时重叠窗口未回写 \texttt{SPEC-\allowbreak{}COLL-\allowbreak{}002}、\texttt{SPEC-\allowbreak{}ETL-\allowbreak{}003}，标注“待生效”。
-\item 接口终稿归属与材料上传接口取舍未定；B 独有采集源选择接口未并入合并 YAML。
-\item 本阶段总结 PPT 见 \texttt{10-\allowbreak{}构件设计总结与展示-\allowbreak{}格物志.pptx}，作为补充展示材料放入提交包；提交稿以 PDF 为准，未执行 PDF 转 Word。
+\item 表结构/命名取舍以 T-02 的 36 表基线为准；A/B 对照稿保留用于追溯。
+\item 视觉规范以 v2.2 为提交口径。
+\item 熔断双条件与 1 小时重叠窗口已回写 \texttt{SPEC-\allowbreak{}ETL-\allowbreak{}003} P3/P7，以规范参数表为唯一来源。
+\item 接口终稿以 T-01/T-05 的六份业务分域 + \texttt{core} + 聚合为准；B 独有采集源选择接口作为对照保留。
+\item 本阶段总结 PPT 见 \texttt{10-\allowbreak{}构件设计总结与展示-\allowbreak{}格物志.pptx}，作为补充展示材料放入提交包；提交稿以 PDF 为准，Word 由提交负责人从同版 PDF 转换。
 \end{enumerate}
 
 \end{document}

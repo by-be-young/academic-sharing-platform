@@ -90,7 +90,7 @@
 小组名称： & 点击输入文字 \\
 指导教师： & 谭火彬 \\
 提交日期： & 2026 年 11 月 24 日 \\
-版　　本： & v1.2 \\
+版　　本： & v1.3 \\
 \end{tabular}
 \end{flushright}
 
@@ -151,6 +151,8 @@ v1.0 & 2026-11-17 & 吴昌骏 / 张曹远臻 & 汇总 A/B 独立成果、差异�
 v1.1 & 2026-11-17 & 吴昌骏 / 张曹远臻 & 按课程报告模板补项目组成员学号、分工与阶段权重；同步 Markdown、LaTeX、PDF \\
 \hline
 v1.2 & 2026-11-24 & 吴昌骏 / 张曹远臻 & 明确总结 PPT 已生成，作为补充展示材料放入提交包；提交稿以 PDF 为准 \\
+\hline
+v1.3 & 2026-11-30 & 吴昌骏 / TODO & T-07 收口：视觉基线统一 v2.2，表数与参数口径按 T-02/T-05 收口 \\
 \hline
 \end{longtable}
 
@@ -222,11 +224,11 @@ AI 工具与模型 & 其他构件用 Copilot SDK in VS Code；接口共享分支
 \hline
 数据库 & MySQL 8.0 口径；DBML 物理模型＋\texttt{schema.\allowbreak{}sql}，29 表、35 处物理外键、11 处 ENUM；ES 成果索引模板 1 份；缓存 4 类键 & MySQL 9.4 实跑；24 表、217 字段、68 索引、0 物理外键、0 ENUM；ES 三索引模板＋映射文档；缓存 6 类键；Flyway 版本与回滚 & 取 A 的表覆盖与约束，B 的三索引、容量/\allowbreak{}迁移与逐表追溯作为补强候选；表数量、外键、ENUM 仍为人工决定项 \arraybackslash \\
 \hline
-UI & 说明书＋可运行 Vue 工程＋29 张原型截图、9 张线框 SVG；16 个具名页面；视觉规范 v2.1$\rightarrow$v2.2 & 11 个路由、10 份页面设计文档；视觉规范 v2.0（按钮三族、四态、35 张实机采样）\allowbreak{} & 以 A 的实现与图为交付主体，B 的页面字段级说明并入逐页文档；视觉规范合并为 v2.3 仍需 UI 评审 \arraybackslash \\
+UI & 说明书＋可运行 Vue 工程＋29 张原型截图、9 张线框 SVG；16 个具名页面；视觉规范 v2.1$\rightarrow$v2.2 & 11 个路由、10 份页面设计文档；视觉规范 v2.0（按钮三族、四态、35 张实机采样）\allowbreak{} & 以 A 的实现与图为交付主体，B 的页面字段级说明并入逐页文档；视觉规范以 v2.2 为合并基线 \arraybackslash \\
 \hline
 接口 & 接口设计说明书 v1.3＋35 条评审建议＋7 份分域 YAML（26 个操作，含 2 个 \texttt{ping}）\allowbreak{} & 说明书＋6 份 JSON＋bundle（22 path /\allowbreak{} 68 schema /\allowbreak{} 23 项 API）\allowbreak{}＋4 份对接记录 & 以 A 的 YAML 与说明书为主稿，B 的错误码、示例与采集源选择作为对照；两份说明书择一已按 A 主稿落地 \arraybackslash \\
 \hline
-其他构件 & 7 章＋附录 A/\allowbreak{}B/\allowbreak{}C，约 54 KB，5 张 Mermaid 图、38 张表，20 项参数总表 & 8 节，约 16 KB，结构更轻 & 取 A 的结构，吸收 B 的熔断双条件与 1 小时重叠窗口；参数回写 SPEC 前不生效 \arraybackslash \\
+其他构件 & 7 章＋附录 A/\allowbreak{}B/\allowbreak{}C，约 54 KB，5 张 Mermaid 图、38 张表，20 项参数总表 & 8 节，约 16 KB，结构更轻 & 取 A 的结构，吸收 B 的熔断双条件与 1 小时重叠窗口；参数已回写 SPEC-ETL-003 P3/P7 \arraybackslash \\
 \hline
 过程证据 & 任务卡、交接单、差异对照、合并记录 & 任务卡、交付归档、AI 使用记录、DDL 验证记录 & 两套均保留，B 原稿归档到 \texttt{docs/\allowbreak{}\allowbreak{}10-\allowbreak{}过程记录/\allowbreak{}\allowbreak{}差异对照/\allowbreak{}\allowbreak{}group-\allowbreak{}b/\allowbreak{}\allowbreak{}} \arraybackslash \\
 \hline
@@ -302,8 +304,8 @@ UI & 说明书＋可运行 Vue 工程＋29 张原型截图、9 张线框 SVG；1
 \begin{itemize}
 \item 数据库：以 A 组 29 表为骨架；B 组的 \texttt{sys\_\allowbreak{}role}/\texttt{sys\_\allowbreak{}user\_\allowbreak{}role}、\texttt{out\_\allowbreak{}update\_\allowbreak{}record} 作为候选并入，B 的容量估算、迁移规则与逐表需求追溯作为补强材料保留在对照稿。
 \item UI：以 A 组说明书、视觉规范 v2.2、Vue 原型与截图为交付主体；B 组 10 份页面文档的字段级说明并入 \texttt{ui/\allowbreak{}pages/\allowbreak{}}，B 的“学者检索”“消歧工作台”“审计日志”独立文档保留。
-\item 接口：以 A 组说明书 v1.3 与 7 份 YAML 为主稿；B 组的错误码表、示例与 \texttt{GET /\allowbreak{}admin/\allowbreak{}collection/\allowbreak{}sources} 作为对照登记，暂不并入 YAML（终稿归属与材料上传接口仍待人工决定）。
-\item 其他构件：以 A 组 7 章结构为主，吸收 B 的熔断双条件（连续失败分片 $\geq$ 5 且失败率 $\geq$ 50\%、样本下限 10）与 1 小时重叠窗口；两参数标注“待回写 SPEC 后生效”。
+\item 接口：以 A 组说明书 v1.3 与 7 份 YAML 为主稿；B 组的错误码表、示例与 \texttt{GET /\allowbreak{}admin/\allowbreak{}collection/\allowbreak{}sources} 作为对照登记；终稿已按 T-01/T-05 收口为六份业务分域 + \texttt{core} + 聚合，B 独有采集源选择接口不进入本期契约。
+\item 其他构件：以 A 组 7 章结构为主，吸收 B 的熔断双条件（连续失败分片 $\geq$ 5 且失败率 $\geq$ 50\%、样本下限 10）与 1 小时重叠窗口；两参数已回写 \texttt{SPEC-\allowbreak{}ETL-\allowbreak{}003} P3/P7。
 \item 过程材料：A/B 各自说明书、AI 记录、任务卡均保留；B 原稿归档到 \texttt{docs/\allowbreak{}10-\allowbreak{}过程记录/\allowbreak{}差异对照/\allowbreak{}group-\allowbreak{}b/\allowbreak{}}，不删除、不改写。
 \end{itemize}
 
@@ -395,14 +397,14 @@ AI 使用日志 & \texttt{docs/\allowbreak{}\allowbreak{}10-\allowbreak{}过程�
 \hline
 \end{longtable}
 
-\section*{8. 未完成事项与限制}
-\addcontentsline{toc}{section}{8. 未完成事项与限制}
+\section*{8. 边界与限制}
+\addcontentsline{toc}{section}{8. 边界与限制}
 
 \begin{enumerate}
-\item 七项表结构/命名取舍未拍板，数据库主稿与 B 对照稿仍并存说明。
-\item 接口终稿归属、材料上传接口是否保留未定；B 独有采集源选择接口未并入合并 YAML。
-\item 视觉规范 v2.3 尚未完成 UI 评审，当前以 v2.2 为提交口径。
-\item 两参数（熔断双条件、1 小时重叠）未回写 \texttt{SPEC-\allowbreak{}COLL-\allowbreak{}002}、\texttt{SPEC-\allowbreak{}ETL-\allowbreak{}003}，标注“待生效”。
+\item 表结构/命名取舍以 T-02 的 36 表基线为准；A/B 对照稿保留为历史证据，不作为迁移或提交口径。
+\item 接口终稿以 T-01/T-05 的六份业务分域 + \texttt{core} + 聚合为准；B 独有采集源选择接口作为对照保留，不进入本期契约。
+\item 视觉规范以 v2.2 为提交口径。
+\item 熔断双条件与 1 小时重叠窗口已回写 \texttt{SPEC-\allowbreak{}ETL-\allowbreak{}003} P3/P7，以规范参数表为唯一来源。
 \item 本阶段总结 PPT 见 \texttt{10-\allowbreak{}构件设计总结与展示-\allowbreak{}格物志.pptx}，作为补充展示材料放入提交包；提交稿以 PDF 为准。
 \end{enumerate}
 
