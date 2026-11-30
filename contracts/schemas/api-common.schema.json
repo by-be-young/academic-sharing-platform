@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "B组API共享DTO草案",
+  "title": "历史版本API共享DTO草案",
   "description": "审核人 吴昌骏（2026-11-30）；语义约束见 contracts/README.md。",
   "$defs": {
     "Error": {
@@ -2967,7 +2967,7 @@
         "details"
       ],
       "additionalProperties": false,
-      "description": "B组详情字段映射草案，依据吴文轩字段字典v0.1；详情与列表分离。字段为null表示未知/未收录，不填造默认值。",
+      "description": "历史版本详情字段映射草案，依据吴文轩字段字典v0.1；详情与列表分离。字段为null表示未知/未收录，不填造默认值。",
       "allOf": [
         {
           "if": {

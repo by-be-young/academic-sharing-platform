@@ -8,7 +8,7 @@ owner: 张曹远臻
 created: 2026-10-13
 lastEvaluated: 2026-11-03
 effectScore: 4
-inputs: ["docs/00-任务书/01&02-需求调研与需求建模成果分组汇报研讨要求.md（表3 序号 8～9、附录C、附录D、§四 命名规范、§五 诚信与合规）", "prompts/README.md §4 提示词资产清单与 prompts/_evaluation/效果评估记录.md", "docs/10-过程记录/AI使用日志.md", "docs/01-需求调研/ 与 docs/02-需求建模/ 现有交付物及提交材料目录", "docs/09-协作规范/00-课程分组与双小组合并机制.md、07-AI-Agent使用规范.md"]
+inputs: ["docs/00-任务书/01&02-需求调研与需求建模成果分组汇报研讨要求.md（表3 序号 8～9、附录C、附录D、§四 命名规范、§五 诚信与合规）", "prompts/README.md §4 提示词资产清单与 prompts/_evaluation/效果评估记录.md", "docs/10-过程记录/AI使用日志.md", "docs/01-需求调研/ 与 docs/02-需求建模/ 现有交付物及提交材料目录", "docs/09-协作规范/00-团队协作与阶段合并机制.md、07-AI-Agent使用规范.md"]
 outputs: ["docs/11-提交材料/AI使用声明.md 与 .docx", "docs/11-提交材料/修改说明与版本记录表.md 与 .docx", "docs/11-提交材料/提交材料自查清单（附录D）.md 与 .docx", "docs/11-提交材料/README.md"]
 relatedSpec: specs/README.md（6 份 SPEC 已生效 v0.1）；docs/02-需求建模/提交材料/核心模块开发规范（SPEC）.md
 notes: 已知失效模式：① 把 AI 使用日志直接当 AI 使用声明（日志是过程流水，声明是提交稿，须按“声明/理解/责任”重组）；② 预填教师或互评意见（尚未发生，属编造证据）；③ 代签自查人/声明人（必须以真实人员签署）；④ 填写未被采集的数字（模型版本、覆盖率、一次通过率）；⑤ 把“待人工评审”改写成“已通过”。

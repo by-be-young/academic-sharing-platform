@@ -1,11 +1,11 @@
 // 格物志 SCHOLARIS · 数据库模型（dbml）
-// B 组构件设计阶段 · 数据库设计 · v0.1（2026-11-15）
+// 构件设计阶段 · 数据库设计 · v0.1（2026-11-15）
 // 约定：MySQL 8.0 / InnoDB / utf8mb4；时间一律存 UTC（DATETIME(3)）
 // 通用字段：id 雪花主键、created_at/updated_at、created_by、deleted 逻辑删除、version 乐观锁
 
 Project asp_scholaris {
   database_type: 'MySQL'
-  Note: 'B 组数据库设计 v0.1；依据 SRS v2.2 表 3-1、架构 §6.2、SPEC-COLL/ETL/PORT/SRCH/STAT'
+  Note: '构件设计阶段数据库设计 v0.1；依据 SRS v2.2 表 3-1、架构 §6.2、SPEC-COLL/ETL/PORT/SRCH/STAT'
 }
 
 // ============ 主数据：机构 / 领域 / 学者 ============

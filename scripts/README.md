@@ -48,18 +48,15 @@ GitHub 工作流 docs.yml 调用同样命令；当前课程 CodeArts 流水线�
 Markdown → LaTeX → PDF。使用仓库课程报告模板，在对应源文件目录用 `xelatex` 编译两遍。
 封面人员信息需由实际人员确认；目录页码与打包命名按对应交付清单核对，仓库不保留 Word。
 
-`build-submission-docs.py` 是旧版 pandoc 直出 Word 脚本；其引用的学校 Word 模板已移除，
-输入/输出路径也仍为目录迁移前的位置，当前不可作为再生成入口。历史依赖与替代模板见上述课程资料。
-
 `build-submission-tex.py` 是当前 LaTeX 转换入口：读取 Markdown 事实源，按课程模板生成同名 `.tex`
 （封面、成员表、版本变更历史、目录、全边框表格、长表「（续表）」），再由 `xelatex` 编译两遍出 PDF。
 内容以 Markdown 为准，`.tex` 为生成物，不手改。
 
 `build-logical-architecture.py` 复用上述转换器，为 [逻辑架构图详细说明](../docs/04-架构设计/逻辑架构图详细说明.md)
-生成同版 LaTeX；沿用课程模板的 A 组成员条目，岗位不当作本次贡献，作业占比记为未单独核算。作者、授权人、复核人均为张曹远臻，所有版本已复核，依据 2026-11-09 确认登记。
+生成同版 LaTeX；沿用课程模板的项目组成员条目，岗位不当作本次贡献，作业占比记为未单独核算。作者、授权人、复核人均为张曹远臻，所有版本已复核，依据 2026-11-09 确认登记。
 在仓库根执行 `python scripts/build-logical-architecture.py`，再按[架构入口](../docs/04-架构设计/README.md)编译两遍并检查 PDF。
 
-`build-architecture-merge-advice.py` 复用逻辑架构说明生成器的课程模板函数，将[A 组逻辑架构分支合并建议](../docs/04-架构设计/A组逻辑架构分支合并建议.md)派生为同名 LaTeX。在仓库根执行 `python scripts/build-architecture-merge-advice.py`，随后在 `docs/04-架构设计` 对同名 `.tex` 用 XeLaTeX 编译两遍；中间文件不提交。
+`build-architecture-merge-advice.py` 复用逻辑架构说明生成器的课程模板函数，将[逻辑架构分支合并建议](../docs/10-过程记录/合并建议/逻辑架构分支合并建议/逻辑架构分支合并建议.md)派生为同名 LaTeX。在仓库根执行 `python scripts/build-architecture-merge-advice.py`，随后在 `docs/10-过程记录/合并建议/逻辑架构分支合并建议` 对同名 `.tex` 用 XeLaTeX 编译两遍；中间文件不提交。
 
 ```bash
 # 仓库根执行；产物与源文件同目录
@@ -75,13 +72,9 @@ xelatex -interaction=nonstopmode "核心模块开发规范（SPEC）.tex"
 图片同时限制版心宽度和正文高度并保持比例；版本历史及内容密集的短表允许跨页，续页重复表头。
 表格保持正文同字号，长哈希和路径可断行。生成后仍须两遍编译并检查 PDF 页面，不以退出码代替版面检查。
 
-旧脚本维护注意：正文分页符与目录域以 raw OpenXML 注入，输入方言必须支持
-`raw_attribute`（用 `gfm+raw_attribute`，`gfm` 不含该扩展，会把这段 XML 当普通文本写进 docx）；
-相对图片需显式 `--resource-path` 指向源目录，否则不会被嵌入文档。
-
 ### 架构调研报告排版
 
-`build-architecture-research.py` 复用课程 LaTeX 转换器，将[架构调研 Markdown](../docs/04-架构设计/架构调研报告.md)生成同名 `.tex`，保留本报告参考资料的外部链接。封面使用十一月编制日期，成员表只列 A 组既有岗位，占比记为未单独核算，不沿用需求分析阶段贡献数值。
+`build-architecture-research.py` 复用课程 LaTeX 转换器，将[架构调研 Markdown](../docs/04-架构设计/架构调研报告.md)生成同名 `.tex`，保留本报告参考资料的外部链接。封面使用十一月编制日期，成员表按现有岗位列示，占比记为未单独核算，不沿用需求分析阶段贡献数值。
 
 ```bash
 python scripts/build-architecture-research.py
@@ -91,7 +84,7 @@ python scripts/build-architecture-research.py
 
 ### 系统架构设计说明书排版
 
-`build-system-architecture.py` 复用课程模板转换器，读取[系统架构设计说明书](../docs/04-架构设计/系统架构设计说明书.md)，生成同名 LaTeX；四列版本表与修订记录取自 Markdown，版本表后另页。成员表沿用 A 组四人的既有岗位，作业占比写“本稿不核算”；作者、授权人、复核人均为张曹远臻，各版本均已复核。
+`build-system-architecture.py` 复用课程模板转换器，读取[系统架构设计说明书](../docs/04-架构设计/系统架构设计说明书.md)，生成同名 LaTeX；四列版本表与修订记录取自 Markdown，版本表后另页。成员表按现有岗位列示，作业占比写“本稿不核算”；作者、授权人、复核人均为张曹远臻，各版本均已复核。
 
 ```bash
 python scripts/build-system-architecture.py
@@ -140,15 +133,15 @@ Node 版本要求 ≥ 20，见根目录 `.nvmrc`；版本不符时 `.npmrc` 的 
 - 破坏性操作（清库、重建索引）必须要求显式确认参数（如 `-Force`）；
 - `make` 目标是脚本的薄封装，两者保持同步。
 
-### 历史 A 单组逻辑建议
+### 历史逻辑架构建议
 
-`build-architecture-merge-advice.py` 保留并发 A 远端的历史逻辑建议生成实现及原审核信息；旧文档和 PDF 按原来源归档。当前双组稿使用下方独立入口，不通过该旧脚本更新。
+`build-architecture-merge-advice.py` 保留历史逻辑建议生成实现及原审核信息；旧文档和 PDF 按原来源归档。当前阶段稿使用下方独立入口，不通过该旧脚本更新。
 
-### A+B 双组架构合并建议
+### 阶段架构合并建议
 
-`build-ab-architecture-merge-advice.py` 独立复用公共课程转换器并使用双组成员表，将 [A+B 建议](../docs/04-架构设计/A+B组架构阶段合并建议.md)派生为同名 LaTeX。新稿直接嵌入 A/B 各两张正式原图，B纵向逻辑图保留竖向页，其他图单页横向排版；来源外链在PDF中可点击。旧单组脚本保留并发远端实现，不自动改写旧单组PDF。
+`build-ab-architecture-merge-advice.py` 独立复用公共课程转换器并使用阶段成员表，将 [架构阶段合并建议](../docs/10-过程记录/合并建议/架构阶段合并建议/架构阶段合并建议.md)派生为同名 LaTeX。新稿直接嵌入各阶段两张正式原图，历史纵向逻辑图保留竖向页，其他图单页横向排版；来源外链在 PDF 中可点击。历史独立稿脚本保留原实现，不自动改写旧 PDF。
 
-仓库根执行 `python scripts/build-ab-architecture-merge-advice.py`，随后在 `docs/04-架构设计` 对 `A+B组架构阶段合并建议.tex` 执行两遍 `xelatex -interaction=nonstopmode -halt-on-error`。仅复用Python标准库及已有XeLaTeX；实际结果见TASK-architecture-006交接。
+仓库根执行 `python scripts/build-ab-architecture-merge-advice.py`，随后在 `docs/10-过程记录/合并建议/架构阶段合并建议` 对 `架构阶段合并建议.tex` 执行两遍 `xelatex -interaction=nonstopmode -halt-on-error`。仅复用Python标准库及已有XeLaTeX；实际结果见TASK-architecture-006交接。
 
 ## 兼容接口检查入口
 

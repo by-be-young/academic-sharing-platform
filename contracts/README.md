@@ -39,7 +39,7 @@ OpenAPI 1.0.0 契约包含 54 个业务操作和 2 个 HTTP 连通性探针。�
 - [共享 Schema、错误响应与策略](openapi/common.openapi.yaml)。
 - [OpenAPI 单文件 YAML](openapi/scholaris.openapi.yaml)、[聚合 JSON](openapi/bundle.openapi.json)、[认证 JSON](openapi/auth.openapi.json)。
 - [AsyncAPI 领域事件](events/scholaris.asyncapi.yaml)。
-- 原 B 组分域 JSON 及共享 JSON Schema 用于追溯构件阶段方案。当前字段和示例维护在分域 YAML。
+- 原 历史版本分域 JSON 及共享 JSON Schema 用于追溯构件阶段方案。当前字段和示例维护在分域 YAML。
 
 ## 2. 契约约定
 

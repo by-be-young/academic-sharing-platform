@@ -209,7 +209,7 @@ v2.2 & 2026-11-29 & 邹恒洲 / 吴昌骏 & 补申请快照、门户可见性及
 \hline
 \textbf{表名} & \textbf{职责} & \textbf{关键约束} \\ \hline
 \endhead
-out\_\allowbreak{}source\_\allowbreak{}record & 来源级采集记录，保留内容指纹、版本与采集时间 & 数据源、源内标识与版本组合唯一；指纹索引供去重与变更判定 \\ \hline
+out\_\allowbreak{}source\_\allowbreak{}record & 来源级采集记录，保留内容指纹、版本与采集时间 & 数据源、源内标识与版本阶段合唯一；指纹索引供去重与变更判定 \\ \hline
 out\_\allowbreak{}correction & 成果纠错受理单 & 关联成果与提交账号；佐证来源以 JSON 保存 \\ \hline
 gov\_\allowbreak{}governance\_\allowbreak{}item & 数据治理问题项 & 状态取待处理、已应用、已驳回；已处理必须记录处理时间 \\ \hline
 gov\_\allowbreak{}governance\_\allowbreak{}action & 治理动作的影响预览、幂等键、前后值与执行结果 & 幂等键唯一；关联治理项与审计日志 \\ \hline

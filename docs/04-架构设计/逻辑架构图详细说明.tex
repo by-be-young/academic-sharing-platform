@@ -110,17 +110,17 @@
 \hline
 \textbf{学号} & \textbf{姓名} & \textbf{主要承担工作} & \textbf{作业占比} \\
 \hline
-24371379 & 吴昌骏 & A 组前端与 PR 协调（既有岗位） & 未单独核算 \\
+24371379 & 吴昌骏 & 项目组前端与 PR 协调（既有岗位） & 未单独核算 \\
 \hline
-24373150 & 雷俊杰 & A 组采集（既有岗位） & 未单独核算 \\
+24373150 & 雷俊杰 & 项目组采集（既有岗位） & 未单独核算 \\
 \hline
-24373146 & 林绍宁 & A 组测试（既有岗位） & 未单独核算 \\
+24373146 & 林绍宁 & 项目组测试（既有岗位） & 未单独核算 \\
 \hline
-24371078 & 张曹远臻 & A 组后端（既有岗位） & 未单独核算 \\
+24371078 & 张曹远臻 & 项目组后端（既有岗位） & 未单独核算 \\
 \hline
 \end{tabularx}
 \end{table}
-\noindent 本表沿用A组既有岗位，贡献占比未单独核算。本稿作者、授权人、复核人均为张曹远臻。
+\noindent 本表沿用项目组既有岗位，贡献占比未单独核算。本稿作者、授权人、复核人均为张曹远臻。
 
 % ========== 版本变更历史 ==========
 \section*{版本变更历史}
@@ -151,9 +151,9 @@ v1.2 & 2026-11-07 & 张曹远臻 / 吴昌骏 & 形成课程模板 LaTeX/PDF；�
 
 \begin{quote}
 \small\sloppy
-\textbf{上游依据}：A 组架构调研报告 v1.2；共同架构基线 §3.2、§3.4、§5.3、§6.3、§8、§11；SRS v2.2；SPEC 索引；契约入口；课程架构研讨要求 二\textperiodcentered{}（二）2/3/6。\par
+\textbf{上游依据}：项目组架构调研报告 v1.2；共同架构基线 §3.2、§3.4、§5.3、§6.3、§8、§11；SRS v2.2；SPEC 索引；契约入口；课程架构研讨要求 二\textperiodcentered{}（二）2/3/6。\par
 \textbf{下游文档}：系统架构设计说明书逻辑架构章节、CodeArts Modeling 逻辑架构图、架构阶段汇报。\par
-\textbf{状态与范围}：本稿作者、授权人张曹远臻，审核人吴昌骏。CodeArts 逻辑架构模型与图稿已归档；本文解释目标设计，不含业务实现或双组综合。\par
+\textbf{状态与范围}：本稿作者、授权人张曹远臻，审核人吴昌骏。CodeArts 逻辑架构模型与图稿已归档；本文解释目标设计，不含业务实现或综合。\par
 \end{quote}
 
 \section*{修订记录}
@@ -165,9 +165,9 @@ v1.2 & 2026-11-07 & 张曹远臻 / 吴昌骏 & 形成课程模板 LaTeX/PDF；�
 \hline
 \centering \textbf{日期} & \centering \textbf{修改人} & \textbf{说明} \arraybackslash \\
 \hline
-\centering 2026-\allowbreak{}11-\allowbreak{}07 & \centering 张曹远臻 & 依据当前 A 组分支与共同基线编写五层说明 \arraybackslash \\
+\centering 2026-\allowbreak{}11-\allowbreak{}07 & \centering 张曹远臻 & 依据当前 项目组分支与共同基线编写五层说明 \arraybackslash \\
 \hline
-\centering 2026-\allowbreak{}11-\allowbreak{}07 & \centering 张曹远臻 & 按“参考调研报告”要求完善说明；仅引用本组调研，不把外部经验当新批准规则 \arraybackslash \\
+\centering 2026-\allowbreak{}11-\allowbreak{}07 & \centering 张曹远臻 & 按“参考调研报告”要求完善说明；仅引用本阶段调研，不把外部经验当新批准规则 \arraybackslash \\
 \hline
 \centering 2026-\allowbreak{}11-\allowbreak{}07 & \centering 张曹远臻 & 完成课程模板排版与核验；三行版本为同日编制迭代 \arraybackslash \\
 \hline
@@ -771,12 +771,12 @@ SRS-\allowbreak{}SEC-\allowbreak{}001/\allowbreak{}002；SRS-\allowbreak{}NFR-\a
 \hline
 CodeArts 逻辑架构图源及导出图已归档 & 原始 PNG、ZIP 和解包内容已保存；见架构设计入口，实际含 22 个 XML & 文档与模型已归档；CodeArts 重导入与课程提交见课程记录 \arraybackslash \\
 \hline
-本文和关联留痕所有版本均已复核 & 作者、授权人为张曹远臻，审核人为吴昌骏，依据 2026-\allowbreak{}11-\allowbreak{}09 确认登记 & 不据此编造双组冻结、讨论、实际合并或业务实现验收 \arraybackslash \\
+本文和关联留痕所有版本均已复核 & 作者、授权人为张曹远臻，审核人为吴昌骏，依据 2026-\allowbreak{}11-\allowbreak{}09 确认登记 & 不据此编造阶段冻结、讨论、实际合并或业务实现验收 \arraybackslash \\
 \hline
 \end{tabularx}
 \end{table}
 
-已归档模型包含五层、七类服务及网关、成果、离线分析边界，明确 Outbox、读别名查询、版本化索引写入及统计受控供给。图像和原生导出包见架构入口。节点“消岐”和外部来源中的字面换行标记属于图稿完善建议，详见A 组合并建议，原图保留。
+已归档模型包含五层、七类服务及网关、成果、离线分析边界，明确 Outbox、读别名查询、版本化索引写入及统计受控供给。图像和原生导出包见架构入口。节点“消岐”和外部来源中的字面换行标记属于图稿完善建议，详见逻辑架构合并建议，原图保留。
 
 \section*{9. 实现状态与交付核验}
 \addcontentsline{toc}{section}{9. 实现状态与交付核验}
@@ -809,7 +809,7 @@ Python 采集/\allowbreak{}ETL/\allowbreak{}分析 & 目录与职责规划，无
 \hline
 规范与契约边界 & 业务 OpenAPI 与事件契约见 \texttt{contracts/\allowbreak{}\allowbreak{}}；ETL-\allowbreak{}003、SEC-\allowbreak{}001 与管理域规则见 \texttt{specs/\allowbreak{}\allowbreak{}} 索引与 \texttt{admin.openapi.yaml} & 按现行规范实现依赖规则的代码 \arraybackslash \\
 \hline
-正式模型、双组综合、课程提交 & 正式逻辑图及原生模型已归档；双组综合与课程提交见阶段材料 & 本文为 A 组详细说明，不等于完整设计说明书或整个阶段完成 \arraybackslash \\
+正式模型、综合、课程提交 & 正式逻辑图及原生模型已归档；综合与课程提交见阶段材料 & 本文为 本文详细说明，不等于完整设计说明书或整个阶段完成 \arraybackslash \\
 \hline
 \end{longtable}
 

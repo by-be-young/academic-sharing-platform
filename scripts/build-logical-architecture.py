@@ -9,10 +9,10 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "docs/04-架构设计/逻辑架构图详细说明.md"
 TEMPLATE = ROOT / "docs/00-课程要求/02-文档模板/课程报告模板.tex"
 ROLES = {
-    "吴昌骏": "A 组前端与 PR 协调（既有岗位）",
-    "雷俊杰": "A 组采集（既有岗位）",
-    "林绍宁": "A 组测试（既有岗位）",
-    "张曹远臻": "A 组后端（既有岗位）",
+    "吴昌骏": "前端与 PR 协调",
+    "雷俊杰": "采集",
+    "林绍宁": "测试",
+    "张曹远臻": "后端",
 }
 
 
@@ -31,7 +31,7 @@ def build_document(source: Path, title: str) -> None:
         for student_id, name in members if name.strip() in ROLES
     ]
     if len(renderer.MEMBERS) != len(ROLES):
-        raise RuntimeError("课程模板缺少 A 组成员条目，请核对名单与模板")
+        raise RuntimeError("课程模板缺少项目组成员条目，请核对名单与模板")
 
     tex = renderer.build_tex(
         str(source), title, title, None, None, None
@@ -48,7 +48,7 @@ def build_document(source: Path, title: str) -> None:
     )
     member_part = member_part.replace(
         r"\end{table}",
-        r"\end{table}" + "\n" + r"\noindent 本表沿用A组既有岗位，贡献占比未单独核算。本稿作者、授权人、复核人均为张曹远臻。AI仅辅助编写与校核。",
+        r"\end{table}" + "\n" + r"\noindent 本表按现有岗位列示，贡献占比未单独核算。本稿作者、授权人、复核人均为张曹远臻。AI仅辅助编写与校核。",
     )
     tex = tex[:member_start] + member_part + tex[history_start:]
     # 三行版本史按课程要求使用短表 tabularx；长正文表仍由转换器自动跨页。

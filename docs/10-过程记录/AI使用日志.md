@@ -887,7 +887,7 @@ SPEC-SRCH-002 为仓库首个**已生效**核心业务 SPEC；其代码与契约
 | 实际请求 | 依据课程要求、B组调研报告、共同架构基线、SRS 与协作守则，形成至少 3 条有真实依据、论证完整、与现有架构一致的 ADR，供团队评审并纳入《系统架构设计说明书》 |
 | 输入 | 任务书 二·（四）、架构研讨要求、共同基线 §3/§6/§7/§11、B组调研报告 §1/§4/§5/§7、SRS §7.3.7/§7.3.9、SPEC-SRCH-001/002、SPEC-COLL-002、SPEC-ETL-001/002、SPEC-PORT-001、根 AGENTS 与协作规范 06/07/08 |
 | 实际处理 | 从 B组报告 §7 的三类候选出发，拆分为 4 条 ADR：存储分离、采集/ETL 异步化、服务边界与部署渐进、Outbox 一致性；每条补齐背景、约束、决策、后果、替代方案、失效场景与验证方式、一致性核对。验证章节不设“现状”列，改为“场景—预期行为—验证方式与通过条件”，并增加“重新评估条件”；ADR 正文不列未来阶段已确定占位，统一由任务卡与交接单跟踪。ADR-003 按共享 SRS §7.3.7/§7.3.9 对齐 Linux 单节点 ECS 与统计读取边界。 |
-| 产出 | [ADR 索引](../04-架构设计/adr/README.md) 与 [ADR-001](../04-架构设计/comparison/group-b/adr/B组-ADR-001-主存储与检索存储分离.md)、[ADR-002](../04-架构设计/comparison/group-b/adr/B组-ADR-002-采集与处理异步化.md)、[ADR-003](../04-架构设计/comparison/group-b/adr/B组-ADR-003-服务边界先行与部署渐进.md)、[ADR-004](../04-架构设计/comparison/group-b/adr/B组-ADR-004-数据双写一致性.md)；[任务卡](./任务/TASK-architecture-b-002-B组架构决策记录.md)；[交接单](./交接/TASK-architecture-b-002-20261107-交接.md)；提示词、清单与效果评估 |
+| 产出 | [ADR 索引](../04-架构设计/adr/README.md) 与 [ADR-001](版本对照/架构设计阶段/历史资料/adr/B组-ADR-001-主存储与检索存储分离.md)、[ADR-002](版本对照/架构设计阶段/历史资料/adr/B组-ADR-002-采集与处理异步化.md)、[ADR-003](版本对照/架构设计阶段/历史资料/adr/B组-ADR-003-服务边界先行与部署渐进.md)、[ADR-004](版本对照/架构设计阶段/历史资料/adr/B组-ADR-004-数据双写一致性.md)；[任务卡](./任务/TASK-architecture-b-002-B组架构决策记录.md)；[交接单](./交接/TASK-architecture-b-002-20261107-交接.md)；提示词、清单与效果评估 |
 | 分支 / 发布 | `group-b/architecture/adr`，从 `origin/group-b/architecture/research-report` 的 `98cd7a4` 建；已推送到 `origin`；PR 目标为 `group-b/architecture/research-report`，未创建 PR |
 | 验证 | `npm run check:docs` 检查 220 个文本文件、41 份提示词，0 个问题；`npm run test:docs` 3/3 通过；`git diff --check` 退出 0；新增文件尾随空白扫描无匹配；未运行业务/性能测试 |
 | 关键边界 | 未修改共同基线、SRS、已生效 SPEC、契约和 B组调研报告结论；未读取 A组未冻结成果；未新增业务规则；未声称实现、测试或性能已验收 |

@@ -17,10 +17,10 @@ def main() -> None:
     renderer = module_from_spec(spec)
     spec.loader.exec_module(renderer)
     renderer.MEMBERS = [
-        ("24371379", "吴昌骏", "A组前端与PR协调（既有岗位）", "未单独核算"),
-        ("24373150", "雷俊杰", "A组采集（既有岗位）", "未单独核算"),
-        ("24373146", "林绍宁", "A组测试（既有岗位）", "未单独核算"),
-        ("24371078", "张曹远臻", "A组后端；文档编制与发布授权人", "未单独核算"),
+        ("24371379", "吴昌骏", "前端与PR协调", "未单独核算"),
+        ("24373150", "雷俊杰", "采集", "未单独核算"),
+        ("24373146", "林绍宁", "测试", "未单独核算"),
+        ("24371078", "张曹远臻", "后端；文档编制与发布授权人", "未单独核算"),
     ]
     base_inline = renderer.inline
 
@@ -57,7 +57,7 @@ def main() -> None:
     )
     member_part = member_part.replace(
         r"\end{table}",
-        r"\end{table}" + "\n" + r"\noindent 本表保留A组既有岗位，贡献占比未单独核算；原A稿调研与综合修订来源见正文。",
+        r"\end{table}" + "\n" + r"\noindent 本表按现有岗位列示，贡献占比未单独核算；原独立稿调研与综合修订来源见正文。",
     )
     tex = tex[:member_start] + member_part + tex[history_start:]
     # 参考条目保持段落完整，防止链接末字被拆到下一页。

@@ -1,5 +1,5 @@
 -- 格物志 SCHOLARIS · 数据库 DDL（MySQL 8.0）
--- B 组构件设计阶段 · 数据库设计 · v0.1（2026-11-15）
+-- 构件设计阶段 · 数据库设计 · v0.1（2026-11-15）
 -- 约定：InnoDB / utf8mb4 / UTC 时间用 DATETIME(3)；Flyway 版本号 V1__init_schema.sql
 -- 依据：SRS v2.2 表 3-1、架构 §6.2、SPEC-COLL/ETL/PORT/SRCH/STAT、ADR-001/004
 

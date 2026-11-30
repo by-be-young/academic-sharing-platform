@@ -1,4 +1,4 @@
-"""从 A 组合并建议 Markdown 派生课程模板 LaTeX，不改写源文档。"""
+"""从逻辑架构合并建议 Markdown 派生课程模板 LaTeX，不改写源文档。"""
 
 from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
@@ -15,7 +15,7 @@ def main() -> None:
     renderer = module_from_spec(spec)
     spec.loader.exec_module(renderer)
     renderer.build_document(
-        ROOT / "docs/04-架构设计/A组逻辑架构分支合并建议.md", "A组逻辑架构合并建议"
+        ROOT / "docs/10-过程记录/合并建议/逻辑架构分支合并建议/逻辑架构分支合并建议.md", "逻辑架构分支合并建议"
     )
 
 

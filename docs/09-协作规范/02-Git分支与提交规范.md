@@ -24,10 +24,7 @@
 
 ```mermaid
 flowchart LR
-    A[个人 group-a/类型/短名] --> AS[group-a/stage-阶段]
-    B[个人 group-b/类型/短名] --> BS[group-b/stage-阶段]
-    AS --> I[integration/阶段]
-    BS --> I
+    F[个人 feature/类型/短名] --> I[integration/阶段]
     I --> D[develop 集成]
     D --> R[release/版本]
     R --> M[master 可发布]
@@ -35,10 +32,10 @@ flowchart LR
 
 | 分支 | 从哪里建 | 合到哪里 / 谁负责 |
 | --- | --- | --- |
-| group-a/stage-阶段、group-b/stage-阶段 | 同一已确认 develop 基线提交 | 各组组长冻结后，整合人按讨论结论整合 |
-| group-a/作用域/短名、group-b/作用域/短名 | 本组阶段分支 | PR 到本组分支（group-a 或 group-b），非作者组员评审 |
-| integration/阶段 | 阶段共同基线；整合人创建 | PR 到 develop，A/B 各一名非作者复核 |
-| integration/共同维护短名 | 当前 develop | 共同规范/环境维护，双方复核；不计独立对照 |
+| integration/阶段 | 同一已确认 develop 基线提交 | 整合人按阶段讨论结论整合 |
+| feature/作用域/短名 | integration/阶段 | PR 到 integration，至少 1 名非作者评审 |
+| integration/阶段 | 阶段共同基线；整合人创建 | PR 到 develop，两名非作者复核 |
+| integration/共同维护短名 | 当前 develop | 共同规范/环境维护，两名非作者复核 |
 | release/版本 | 验证通过的 develop 提交 | PR 到 master；发布修改需回到集成流程 |
 | hotfix/短名 | 对应待修复的受保护基线 | 仍经 integration 与评审，不直推受保护分支 |
 
@@ -96,11 +93,11 @@ git push backup <已在 GitHub 合并的分支>
 | 提交/推送 | 可使用 Git CLI 或 VS Code 内置 Git，提交前先看 `git status` 与 `git diff`；Agent 仍须获得授权并遵守分支与 PR 评审规则 |
 | 禁止 | 直接在 GitHub 网页编辑并提交（绕过本地检查与评审，易产生冲突） |
 
-## 2. 阶段启动与独立期
+## 2. 阶段启动与冻结
 
-组长从同一个已确认提交创建两组阶段分支，任务卡记录完整提交号。阶段/分支名使用小写英文与连字符，如 architecture-design；命令不混用中文分支名。
+整合人从同一个已确认提交创建 `integration/<阶段>`，任务卡记录完整提交号。阶段/分支名使用小写英文与连字符，如 architecture-design；命令不混用中文分支名。
 
-独立期固定共同基线，不能每日把 develop 上另一组的新独立成果合入本组。共同基线修复须由整合人声明影响、记录基线升级与是否重做对照；已合并且不影响独立范围的更新可按任务记录同步。
+冻结前固定共同基线，不把其他模块未冻结的成果合入当前分支。共同基线修复须由整合人声明影响、记录基线升级与是否重做对照；已合并且不影响当前范围的更新可按任务记录同步。
 
 ## 3. 个人工作流
 
@@ -109,22 +106,22 @@ git push backup <已在 GitHub 合并的分支>
 ```bash
 git status --short
 git fetch origin
-git switch group-a/stage-architecture-design
+git switch integration/architecture-design
 git pull --ff-only
-git switch -c group-a/spec/search-facet-rules
+git switch -c feature/spec/search-facet-rules
 # 开发前登记任务提示词；完成后执行相关检查
 npm run check:docs
 git diff --check
 git add <本任务文件>
 git diff --cached --stat
 git commit -m "spec(search-a): 明确机构分面验收规则"
-git push -u origin group-a/spec/search-facet-rules
+git push -u origin feature/spec/search-facet-rules
 ```
 
-PR 目标为本组阶段分支；填写 SPEC/契约、任务、提示词、实际验证和影响。前端代码另跑 typecheck/build；后端/数据面只执行已建立的检查。不能把未落地 make 命令写成全绿。
+PR 目标为 integration/<阶段>；填写 SPEC/契约、任务、提示词、实际验证和影响。前端代码另跑 typecheck/build；后端/数据面只执行已建立的检查。不能把未落地 make 命令写成全绿。
 
 每次开工前先 `git switch develop && git pull --ff-only`，确认拿到最新基线再切回个人分支；
-工作结束后向本组分支（`group-a` 或 `group-b`）创建 PR，不直接向 `develop`/`master` 提交（组长明确同意除外）。
+工作结束后向 `integration/<阶段>` 创建 PR，不直接向 `develop`/`master` 提交（组长明确同意除外）。
 最终如何合入 `develop` 由小组讨论后决定，不由个人直接推送。
 
 ## 4. 提交与粒度
@@ -139,7 +136,7 @@ PR 目标为本组阶段分支；填写 SPEC/契约、任务、提示词、实�
 
 ## 5. 整合、冻结与保留
 
-1. A/B 组长各自冻结阶段提交，原始清单记录提交号、文件、提示词与自测。
+1. 各模块责任人冻结阶段提交，原始清单记录提交号、文件、提示词与自测。
 2. 差异表与真实讨论决定来源及修改；整合人从共同基线创建 integration。
 3. 对相容模块按依赖顺序 merge/cherry-pick；互斥方案按决策取舍，不同时拼入两套实现。记录来源提交与改写点。
 4. 综合稿验证后提 PR 到 develop；A/B 非作者评审，评审人完成仓库合并，整合人负责课程提交。
@@ -155,7 +152,7 @@ PR 目标为本组阶段分支；填写 SPEC/契约、任务、提示词、实�
 
 ## 7. 提交前检查
 
-- [ ] 分支/目标符合个人 → 本组 → integration → develop 流程。
+- [ ] 分支/目标符合个人 feature → integration → develop 流程。
 - [ ] 提示词已落盘登记；任务/验证/AI 日志/交接完整。
 - [ ] 核心模块有已批准 SPEC，契约变化有负责人确认。
 - [ ] 无密钥、.env、原始数据、node_modules/target 或个人绝对路径。

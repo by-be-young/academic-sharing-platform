@@ -74,7 +74,7 @@
 | 成果修改 | `updateOutput` | `PATCH /api/v1/scholars/{id}/outputs/{outputId}` | 同 `createOutput`，附对象版本 | 03 学者门户页 §3.3 |
 | 解除关联 | `unlinkScholarOutput` | `DELETE /api/v1/scholars/{id}/outputs/{outputId}` | `out_output_author`、`sys_audit_log` | 03 学者门户页 §3.3 |
 
-- **事件**（`contracts/events/scholaris.asyncapi.yaml`）：`claim.submitted`（scholar → admin）、`claim.reviewed`、`claim.approved`、`claim.revoked`（scholar → output/search）、`output.ingested`、`output.corrected`（output → search/stats）；幂等键为事件标识与业务对象版本组合。
+- **事件**（`contracts/events/scholaris.asyncapi.yaml`）：`claim.submitted`（scholar → admin）、`claim.reviewed`、`claim.approved`、`claim.revoked`（scholar → output/search）、`output.ingested`、`output.corrected`（output → search/stats）；幂等键为事件标识与业务对象版本阶段合。
 - **数据**：申请表 `clm_claim_request`（含 `request_kind`、`parent_claim_id`、`queue_state`、`missing_conditions`）、材料表 `clm_claim_material`、审核表 `clm_claim_review`、授权表 `clm_portal_grant`；全部变更写 `sys_audit_log`。
 - **冲突处理**：与 `contracts/` 不一致时引用条款报告，不自行覆盖字段语义。
 
@@ -287,9 +287,9 @@
 
 本次评审吴昌骏明确“D-01～D-06采用、D-07本期不纳入”；本规范仅同步D-03/D-04/D-06：幂等并发、材料字节/权限/保留、原单补件及局部成功。原负责人及历史评审人记录保留，不自动成为本次复核人；本次接口负责人确认、整稿/非作者复核由吴昌骏完成。依据见[接口评审建议](../../docs/05-构件设计/api/接口评审建议.md)，编制人为雷俊杰，未进行业务实现或运行验收。
 
-## B组共同规则接续
+## 历史版本共同规则接续
 
-2026-11-15，邹恒洲确认D-01～D-06为团队共同规则，本组据此同步来源b276cce的对应规范。当前JSON契约及尚未实现范围见[接口说明书](../../docs/05-构件设计/api/B组-接口设计说明书.md)；本次确认不代替实现验收。
+2026-11-15，邹恒洲确认D-01～D-06为团队共同规则，本阶段据此同步来源b276cce的对应规范。当前JSON契约及尚未实现范围见[接口说明书](../../docs/05-构件设计/api/接口设计说明书.md)；本次确认不代替实现验收。
 
 ## 申请快照与可见性持久化
 
