@@ -2,7 +2,7 @@ asyncapi: 3.0.0
 info:
   title: SCHOLARIS 领域事件
   version: 1.0.0
-  description: 通过消息代理交换版本化业务事件。审核人 TODO。
+  description: 通过消息代理交换版本化业务事件。审核人 吴昌骏（2026-11-30）。
 defaultContentType: application/json
 channels:
   collection.shard.reported:

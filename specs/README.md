@@ -7,7 +7,8 @@
 
 | 版本 | 提交日期 | 主要编制人/审核人 | 版本说明 |
 | --- | --- | --- | --- |
-| v1.0 | 2026-11-30 | 刘凯文 / TODO | T-07 收口：补版本变更历史与修订记录；规范清单保持 12 份并指向 SPEC-ADM-001 |
+| v1.0 | 2026-11-30 | 刘凯文 / 吴昌骏 | T-07 收口：补版本变更历史与修订记录；规范清单保持 12 份并指向 SPEC-ADM-001 |
+| v1.1 | 2026-11-30 | 吴昌骏 / 吴昌骏 | 审核通过：12 份 SPEC 统一审核人署名；确认规范可用于代码阶段 |
 
 ## 修订记录
 
@@ -21,6 +22,7 @@
 | 2026-11-27 | 王立斌 | 清单扩为 12 份并统一状态表述；新增 SPEC-SEC-001、SPEC-ADM-001 |
 | 2026-11-29 | 邹恒洲 | 同步四份前置规范修订版本，不将历史评审作为新增修订的审核结论 |
 | 2026-11-30 | 刘凯文 | 按 T-07 动作 6 补两张模板表，规范数量口径不变 |
+| 2026-11-30 | 吴昌骏 | 完成 12 份 SPEC 审核；统一审核人署名，确认规范可进入代码阶段 |
 
 ## 规范目录
 
@@ -39,22 +41,22 @@
 
 ## 规范清单
 
-12 份规范全部成文。状态统一表述为「文档评审通过 vX」或「新建 v1.0」，两类均附「整稿完成；审核人 TODO；实现与测试未验收」，实现验收以实际代码与测试报告为准。
+12 份规范全部成文。状态统一表述为「文档评审通过 vX」或「新建 v1.0」，两类均附「整稿完成；审核人 吴昌骏（2026-11-30）；实现与测试未验收」，实现验收以实际代码与测试报告为准。正文中保留的 `SRS v2.2` 引用是评审时点记录；当前需求基线为 SRS v2.5。
 
 | 编号 | 名称 | 所属域 | 状态 | 覆盖模块 | 关联测试 |
 | --- | --- | --- | --- | --- | --- |
-| SPEC-ETL-001 | [数据清洗与字段归一规则](./etl/SPEC-ETL-001-数据清洗与字段归一规则.md) | etl | 文档评审通过 v0.5；整稿完成；审核人 TODO；实现与测试未验收 | `data-plane/etl/clean` | `tests/unit/etl/test_clean.py` |
-| SPEC-ETL-002 | [去重与学者消歧算法](./etl/SPEC-ETL-002-去重与学者消歧算法.md) | etl | 文档评审通过 v0.5；整稿完成；审核人 TODO；实现与测试未验收 | `data-plane/etl/dedup`, `disambig` | `tests/unit/etl/test_dedup.py` |
-| SPEC-ETL-003 | [增量更新与变更检测](./etl/SPEC-ETL-003-增量更新与变更检测.md) | etl | 文档评审通过 v0.2；整稿完成；审核人 TODO；实现与测试未验收 | `data-plane/etl/incremental` | `tests/unit/etl/test_incremental.py` |
-| SPEC-COLL-001 | [数据源接入与合规准入](./collector/SPEC-COLL-001-数据源接入与合规准入.md) | collector | 设计修订 v0.5；整稿完成；审核人 TODO；实现与测试未验收 | `data-plane/collector/sources` | `tests/unit/collector/test_source_registry.py` |
-| SPEC-COLL-002 | [采集任务状态机与限速重试](./collector/SPEC-COLL-002-采集任务状态机与限速重试.md) | collector | 文档评审通过 v0.5；整稿完成；审核人 TODO；实现与测试未验收 | `data-plane/collector/scheduler` | `tests/unit/collector/test_state_machine.py` |
-| SPEC-SRCH-001 | [ES 索引映射与分词策略](./search/SPEC-SRCH-001-ES索引映射与分词策略.md) | search | 文档评审通过 v0.6；整稿完成；审核人 TODO；实现与测试未验收 | `data-plane/etl/index` | 契约测试（Mapping/模板） |
-| SPEC-SRCH-002 | [检索排序与分面规则](./search/SPEC-SRCH-002-检索排序与分面规则.md) | search | 文档评审通过 v0.7；整稿完成；审核人 TODO；实现与测试未验收 | `services/search-service` | `tests/unit/search/test_rank.py` |
-| SPEC-PORT-001 | [门户认领与审核流程](./portal/SPEC-PORT-001-门户认领与审核流程.md) | portal | 设计修订 v0.10；整稿完成；审核人 TODO；实现与测试未验收 | `services/scholar-service` | `tests/unit/scholar/test_claim.py`、`test_portal.py`、`test_appeal.py` |
-| SPEC-STAT-001 | [统计指标口径与共现网络](./stats/SPEC-STAT-001-统计指标口径与共现网络.md) | stats | 设计修订 v0.10；整稿完成；审核人 TODO；实现与测试未验收 | `data-plane/analytics` | `tests/unit/stats/test_metrics.py` |
-| SPEC-SEC-001 | [认证鉴权与权限模型](./security/SPEC-SEC-001-认证鉴权与权限模型.md) | security | 新建 v1.0；审核人 TODO；实现与测试未验收 | `services/auth-service`, `services/gateway` | `tests/integration/auth/**` |
-| SPEC-ADM-001 | [数据治理与审计](./admin/SPEC-ADM-001-数据治理与审计.md) | admin | 设计修订 v1.1；审核人 TODO；实现与测试未验收 | `services/admin-service` | `tests/unit/admin/**` |
-| SPEC-INN-001 | [创新项能力与验收规则](./innovation/SPEC-INN-001-创新项能力与验收规则.md) | innovation | 文档评审通过 v0.5；整稿完成；审核人 TODO；实现与测试未验收 | `services/**`、`data-plane/analytics`（规划） | `tests/unit/innovation/**` |
+| SPEC-ETL-001 | [数据清洗与字段归一规则](./etl/SPEC-ETL-001-数据清洗与字段归一规则.md) | etl | 文档评审通过 v0.5；整稿完成；审核人 吴昌骏（2026-11-30）；实现与测试未验收 | `data-plane/etl/clean` | `tests/unit/etl/test_clean.py` |
+| SPEC-ETL-002 | [去重与学者消歧算法](./etl/SPEC-ETL-002-去重与学者消歧算法.md) | etl | 文档评审通过 v0.5；整稿完成；审核人 吴昌骏（2026-11-30）；实现与测试未验收 | `data-plane/etl/dedup`, `disambig` | `tests/unit/etl/test_dedup.py` |
+| SPEC-ETL-003 | [增量更新与变更检测](./etl/SPEC-ETL-003-增量更新与变更检测.md) | etl | 文档评审通过 v0.2；整稿完成；审核人 吴昌骏（2026-11-30）；实现与测试未验收 | `data-plane/etl/incremental` | `tests/unit/etl/test_incremental.py` |
+| SPEC-COLL-001 | [数据源接入与合规准入](./collector/SPEC-COLL-001-数据源接入与合规准入.md) | collector | 设计修订 v0.5；整稿完成；审核人 吴昌骏（2026-11-30）；实现与测试未验收 | `data-plane/collector/sources` | `tests/unit/collector/test_source_registry.py` |
+| SPEC-COLL-002 | [采集任务状态机与限速重试](./collector/SPEC-COLL-002-采集任务状态机与限速重试.md) | collector | 文档评审通过 v0.5；整稿完成；审核人 吴昌骏（2026-11-30）；实现与测试未验收 | `data-plane/collector/scheduler` | `tests/unit/collector/test_state_machine.py` |
+| SPEC-SRCH-001 | [ES 索引映射与分词策略](./search/SPEC-SRCH-001-ES索引映射与分词策略.md) | search | 文档评审通过 v0.6；整稿完成；审核人 吴昌骏（2026-11-30）；实现与测试未验收 | `data-plane/etl/index` | 契约测试（Mapping/模板） |
+| SPEC-SRCH-002 | [检索排序与分面规则](./search/SPEC-SRCH-002-检索排序与分面规则.md) | search | 文档评审通过 v0.7；整稿完成；审核人 吴昌骏（2026-11-30）；实现与测试未验收 | `services/search-service` | `tests/unit/search/test_rank.py` |
+| SPEC-PORT-001 | [门户认领与审核流程](./portal/SPEC-PORT-001-门户认领与审核流程.md) | portal | 设计修订 v0.10；整稿完成；审核人 吴昌骏（2026-11-30）；实现与测试未验收 | `services/scholar-service` | `tests/unit/scholar/test_claim.py`、`test_portal.py`、`test_appeal.py` |
+| SPEC-STAT-001 | [统计指标口径与共现网络](./stats/SPEC-STAT-001-统计指标口径与共现网络.md) | stats | 设计修订 v0.10；整稿完成；审核人 吴昌骏（2026-11-30）；实现与测试未验收 | `data-plane/analytics` | `tests/unit/stats/test_metrics.py` |
+| SPEC-SEC-001 | [认证鉴权与权限模型](./security/SPEC-SEC-001-认证鉴权与权限模型.md) | security | 新建 v1.0；审核人 吴昌骏（2026-11-30）；实现与测试未验收 | `services/auth-service`, `services/gateway` | `tests/integration/auth/**` |
+| SPEC-ADM-001 | [数据治理与审计](./admin/SPEC-ADM-001-数据治理与审计.md) | admin | 设计修订 v1.1；审核人 吴昌骏（2026-11-30）；实现与测试未验收 | `services/admin-service` | `tests/unit/admin/**` |
+| SPEC-INN-001 | [创新项能力与验收规则](./innovation/SPEC-INN-001-创新项能力与验收规则.md) | innovation | 文档评审通过 v0.5；整稿完成；审核人 吴昌骏（2026-11-30）；实现与测试未验收 | `services/**`、`data-plane/analytics`（规划） | `tests/unit/innovation/**` |
 
 ## 规范—代码—测试对应关系表
 
@@ -98,7 +100,7 @@
 
 | 项 | 现状 | 处理方式 |
 | --- | --- | --- |
-| 两份新增 SPEC 人工评审 | SPEC-SEC-001、SPEC-ADM-001 为新建稿 | 评审人与审核人签署后方可用于编码 |
-| 整稿与非作者复核 | 十份修订稿已按当前基线完成整稿；非作者复核记录见各文件 §6 | 各文件审核人 TODO 按组长统一填写 |
+| 两份新增 SPEC 人工评审 | SPEC-SEC-001、SPEC-ADM-001 已由吴昌骏审核（2026-11-30） | 可进入编码 |
+| 整稿与非作者复核 | 十份修订稿已按当前基线完成整稿；非作者复核记录见各文件 §6 | 各文件审核人吴昌骏（2026-11-30） |
 | 实现与覆盖率 | 除门户首页、UI 令牌与 Java ping 骨架外未实现 | 不填造覆盖率，验收以实际报告为据 |
 | 采集前门禁 | 四源表登记、别名首批条目、权重校准、高频低频划分 | 门禁责任人为数据负责人、采集负责人、测试负责人，登记后启动真实采集 |

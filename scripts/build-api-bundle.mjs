@@ -30,10 +30,10 @@ function localize(value, source) {
 function build(names, title) {
   const bundle = {
     openapi: '3.1.0',
-    info: { title, version: '1.0.0', description: '审核人 TODO。' },
+    info: { title, version: '1.0.0', description: '审核人 吴昌骏（2026-11-30）。' },
     paths: {},
     components: {},
-    'x-review-status': { reviewer: 'TODO' },
+    'x-review-status': { reviewer: '吴昌骏', reviewedAt: '2026-11-30' },
     'x-auth-policy': sources.get('common')['x-auth-policy'],
     'x-idempotency-policy': sources.get('common')['x-idempotency-policy'],
     'x-pagination-policy': sources.get('common')['x-pagination-policy'],

@@ -3,7 +3,7 @@
   "info": {
     "title": "SCHOLARIS 认证接口",
     "version": "1.0.0",
-    "description": "审核人 TODO。"
+    "description": "审核人 吴昌骏（2026-11-30）。"
   },
   "paths": {
     "/api/v1/auth/login": {
@@ -1312,7 +1312,8 @@
     }
   },
   "x-review-status": {
-    "reviewer": "TODO"
+    "reviewer": "吴昌骏",
+    "reviewedAt": "2026-11-30"
   },
   "x-auth-policy": {
     "decision": "D-01",

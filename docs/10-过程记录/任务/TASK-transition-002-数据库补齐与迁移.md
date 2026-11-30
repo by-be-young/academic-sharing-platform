@@ -56,3 +56,9 @@
 | 交付物 | `schema.sql`、`schema.dbml`、`MySQL字段字典.md`、`DDL验证记录.md`、`契约字段映射矩阵.md`、`database/README.md`、`es/index-mapping.md`、`数据库设计说明书.md`（database 与提交材料两处）、`infra/db/migration/V1__baseline.sql` |
 | 未处理 TODO | 提交包 `01-数据库设计说明书-格物志.docx` 待按同版 PDF 替换；版本署名口径待统一；MySQL 8.0.45 复跑与 T19 待执行；存量 `result_code`/`PARTIAL_SUCCESS` 迁移待确认。D7、D12、D24～D27 与 M1～M5 已于 T-03 动作 11 登记结论 |
 | 下一步 | 有 8.0.45 实例后复跑 DDL 并补 T19 实测；按 v2.1 PDF 替换提交包 docx；统一版本署名后复核本卡 |
+
+## 5. 后续收口（2026-11-30）
+
+- 三项取值已按 DDL v2.3 确认：`col_task.status` 为小写 ENUM、接口层返回大写；`sys_user.status` 为 `active/disabled`；`out_correction.status` 一期仅 `submitted`。
+- MySQL 8.0.45 复跑、T19 与 36 表/30 CHECK 已在 T-05 的 DDL 验证记录收口。
+- 版本署名已统一为吴昌骏；提交包 docx 仍由同版 PDF 人工转换，不阻断代码阶段。

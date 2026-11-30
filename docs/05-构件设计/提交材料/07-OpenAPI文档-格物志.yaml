@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   title: SCHOLARIS 接口契约
   version: 1.0.0
-  description: 审核人 TODO。
+  description: 审核人 吴昌骏（2026-11-30）。
 paths:
   /ping:
     get:
@@ -8039,7 +8039,8 @@ components:
       name: X-CSRF-Token
       description: 与会话绑定的 CSRF 值，同时检查 Origin。
 x-review-status:
-  reviewer: TODO
+  reviewer: 吴昌骏
+  reviewedAt: '2026-11-30'
 x-auth-policy:
   decision: D-01
   permissions:
