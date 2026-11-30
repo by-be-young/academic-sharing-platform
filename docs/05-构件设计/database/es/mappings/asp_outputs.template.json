@@ -18,7 +18,7 @@
           "asp_ik_index": {
             "type": "custom",
             "tokenizer": "ik_max_word",
-            "filter": ["lowercase", "cn_synonym"]
+            "filter": ["lowercase"]
           },
           "asp_ik_search": {
             "type": "custom",

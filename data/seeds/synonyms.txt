@@ -1,0 +1,26 @@
+# SCHOLARIS 初始同义词种子
+# 格式：逗号分隔的同义词组，每组一行；ES synonym_graph 在查询期展开。
+# 维护：数据治理负责人；变更按 SPEC-SRCH-001 §2.2 D 处理，不在代码中硬编码。
+# 说明：本文件是初始种子，新增/删除同义词须经数据治理评审并记录变更依据。
+
+# 学术成果类型
+论文, 学术论文, 期刊论文, paper
+专利, 发明专利, 实用新型专利, patent
+科研项目, 研究项目, 项目, research project
+获奖, 奖项, 科研成果奖, award
+
+# 学术角色与机构
+学者, 科研人员, 研究人员, researcher
+机构, 所属机构, 单位, institution
+北京航空航天大学, 北航, buaa
+中国科学院, 中科院, cas
+计算机科学与技术, 计算机科学, 计算机专业
+软件工程, 软件工程专业, software engineering
+人工智能, ai, artificial intelligence
+数据科学, 数据科学专业, data science
+
+# 检索与统计术语
+引用, 被引, citation
+共现, 合作, co-occurrence
+关键词, 关键字, keyword
+摘要, 概要, abstract

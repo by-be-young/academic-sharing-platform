@@ -9,6 +9,8 @@
 | --- | --- | --- | --- |
 | v1.0 | 2026-11-30 | 刘凯文 / 吴昌骏 | T-07 收口：补版本变更历史与修订记录；规范清单保持 12 份并指向 SPEC-ADM-001 |
 | v1.1 | 2026-11-30 | 吴昌骏 / 吴昌骏 | 审核通过：12 份 SPEC 统一审核人署名；确认规范可用于代码阶段 |
+| v1.2 | 2026-11-30 | 吴昌骏 / 吴昌骏 | SPEC-SRCH-001 升 v0.7：同义词种子由规划改为已建立；同步规范索引版本 |
+| v1.3 | 2026-11-30 | 吴昌骏 / 吴昌骏 | SPEC-SRCH-001 升 v0.8：同义词仅查询期生效；补 Pinyin 与本地 ES 实跑验证 |
 
 ## 修订记录
 
@@ -23,6 +25,8 @@
 | 2026-11-29 | 邹恒洲 | 同步四份前置规范修订版本，不将历史评审作为新增修订的审核结论 |
 | 2026-11-30 | 刘凯文 | 按 T-07 动作 6 补两张模板表，规范数量口径不变 |
 | 2026-11-30 | 吴昌骏 | 完成 12 份 SPEC 审核；统一审核人署名，确认规范可进入代码阶段 |
+| 2026-11-30 | 吴昌骏 | SPEC-SRCH-001 同义词种子改为已建立并升 v0.7；同步索引 |
+| 2026-11-30 | 吴昌骏 | SPEC-SRCH-001 同义词改为仅查询期生效并升 v0.8；同步索引 |
 
 ## 规范目录
 
@@ -50,7 +54,7 @@
 | SPEC-ETL-003 | [增量更新与变更检测](./etl/SPEC-ETL-003-增量更新与变更检测.md) | etl | 文档评审通过 v0.2；整稿完成；审核人 吴昌骏（2026-11-30）；实现与测试未验收 | `data-plane/etl/incremental` | `tests/unit/etl/test_incremental.py` |
 | SPEC-COLL-001 | [数据源接入与合规准入](./collector/SPEC-COLL-001-数据源接入与合规准入.md) | collector | 设计修订 v0.5；整稿完成；审核人 吴昌骏（2026-11-30）；实现与测试未验收 | `data-plane/collector/sources` | `tests/unit/collector/test_source_registry.py` |
 | SPEC-COLL-002 | [采集任务状态机与限速重试](./collector/SPEC-COLL-002-采集任务状态机与限速重试.md) | collector | 文档评审通过 v0.5；整稿完成；审核人 吴昌骏（2026-11-30）；实现与测试未验收 | `data-plane/collector/scheduler` | `tests/unit/collector/test_state_machine.py` |
-| SPEC-SRCH-001 | [ES 索引映射与分词策略](./search/SPEC-SRCH-001-ES索引映射与分词策略.md) | search | 文档评审通过 v0.6；整稿完成；审核人 吴昌骏（2026-11-30）；实现与测试未验收 | `data-plane/etl/index` | 契约测试（Mapping/模板） |
+| SPEC-SRCH-001 | [ES 索引映射与分词策略](./search/SPEC-SRCH-001-ES索引映射与分词策略.md) | search | 文档评审通过 v0.8；同义词仅查询期生效；审核人 吴昌骏（2026-11-30）；实现与测试未验收 | `data-plane/etl/index` | 契约测试（Mapping/模板） |
 | SPEC-SRCH-002 | [检索排序与分面规则](./search/SPEC-SRCH-002-检索排序与分面规则.md) | search | 文档评审通过 v0.7；整稿完成；审核人 吴昌骏（2026-11-30）；实现与测试未验收 | `services/search-service` | `tests/unit/search/test_rank.py` |
 | SPEC-PORT-001 | [门户认领与审核流程](./portal/SPEC-PORT-001-门户认领与审核流程.md) | portal | 设计修订 v0.10；整稿完成；审核人 吴昌骏（2026-11-30）；实现与测试未验收 | `services/scholar-service` | `tests/unit/scholar/test_claim.py`、`test_portal.py`、`test_appeal.py` |
 | SPEC-STAT-001 | [统计指标口径与共现网络](./stats/SPEC-STAT-001-统计指标口径与共现网络.md) | stats | 设计修订 v0.10；整稿完成；审核人 吴昌骏（2026-11-30）；实现与测试未验收 | `data-plane/analytics` | `tests/unit/stats/test_metrics.py` |
@@ -69,7 +73,7 @@
 | SPEC-ETL-003 | v0.2 | `data-plane/etl/incremental/**`（规划） | `tests/unit/etl/test_incremental.py`（规划） | 未验收 | 2026-11-27 T-03 定值 P1～P7 |
 | SPEC-COLL-001 | v0.5 | `data-plane/collector/sources/**`（规划） | `tests/unit/collector/test_source_registry.py`（规划） | 未验收 | 2026-11-27 T-03 对齐契约与 DDL |
 | SPEC-COLL-002 | v0.5 | `data-plane/collector/scheduler/**`（规划） | `tests/unit/collector/test_state_machine.py`（规划） | 未验收 | 2026-11-27 T-03 对齐契约与 DDL |
-| SPEC-SRCH-001 | v0.6 | `data-plane/etl/index/**`（规划） | 契约测试（Mapping/模板） | 未验收 | 2026-11-27 T-03 对齐契约与 DDL |
+| SPEC-SRCH-001 | v0.8 | `data-plane/etl/index/**`（规划） | 契约测试（Mapping/模板） | 未验收 | 2026-11-30 同义词查询期生效、Pinyin 实跑 |
 | SPEC-SRCH-002 | v0.7 | `services/search-service/**`（规划） | `tests/unit/search/test_rank.py`（规划） | 未验收 | 2026-11-27 T-03 对齐契约与 DDL |
 | SPEC-PORT-001 | v0.10 | `services/scholar-service/**`（规划） | `tests/unit/scholar/test_claim.py` 等（规划） | 未验收 | 2026-11-27 T-03 对齐契约与 DDL；按 M1、M2 结论补版本与可见性来源 |
 | SPEC-STAT-001 | v0.10 | `data-plane/analytics/**`（规划） | `tests/unit/stats/test_metrics.py`（规划） | 未验收 | 2026-11-27 T-03 对齐契约与 DDL |

@@ -1332,3 +1332,18 @@ LOG-20261112-B-API-001 UI v3接续：依据本地最新答复更新对接记录�
 | 人工采纳 / 修正量 | 复核人审查结论由吕海齐提供；ES 字段命名与类型由本任务给出，待检索负责人确认 |
 | 检查点 | ① 未改 `dynamic: strict` 与既有字段，只做新增；② 两份模板按各自格式（紧凑/多行）分别插入，未整篇重排；③ `content_hash` 设为 `index: false`，只用于重建校验，不参与检索与聚合 |
 | 未执行 | ES 模板 PUT 与真实索引重建（需带 IK 插件的目标环境）、Word 图片清晰度返工 |
+
+## LOG-20261130-001 · 开工前缺口审计、文档补齐与本地环境验证
+
+| 项 | 内容 |
+| --- | --- |
+| 日期 / 任务 | 2026-11-30 / 共享任务台账“开工前审计”条目（具体编号未提供） |
+| 使用者 / 小组 | 吴昌骏 / 共同维护 |
+| 工具 / 模型 | 豆包桌面 Agent；精确部署版本未提供 |
+| 提示词 | PRM-ANALYSIS-053 v1.0.0（本次新增，已登记于 `prompts/README.md`） |
+| 依据 | `AGENTS.md`、`docs/README.md`、`docs/项目现状与开发导航.md`、架构 v1.10、SPEC-SRCH-001 v0.8、数据库设计说明书 v2.3、部署与运维 v1.1、测试计划 v1.1 |
+| 产出 | ① 新建/补齐 `docs/00-课程要求/术语表.md`、`docs/06-测试` 验收/覆盖率/AI 修正/README、`docs/07-部署与运维` README/部署验证记录、`docs/08-交付与答辩` README/答辩稿/验收自检/交付物清单；② 统一认领制口径：仓库不再新建任务卡，5 份 `TASK-impl-*` 只作实现范围参照；③ 新增 `infra/compose/docker-compose.dev.yml`、ES Dockerfile、`data/seeds/synonyms.txt`、`infra/db/migration/README.md`；④ 三份 ES 模板改为同义词仅查询期生效，索引分析器只用 IK；⑤ 数据库说明书升 v2.3，TeX/PDF 与提交包 PDF 重编；⑥ 新增 `PRM-ANALYSIS-053` 提示词资产 |
+| 验证 | `npm run check:docs`：497 个文本文件、67 份提示词、0 问题；`npm run test:docs` 3/3；`npm run typecheck`、`npm run build` 通过（Vite 86 modules，13.10s）；`node scripts/build-api-bundle.mjs --check` 56 个 HTTP 操作；`python scripts/check-api-drafts.py` 54 businessOperations／69 schemas／16 eventChannels／1443 refs／227 examples；`python scripts/check-api-decisions.py` 101 boundaryCases；`services` Maven `verify` 通过；MySQL `healthy`，36 表／267 列／30 CHECK，`flyway_schema_history` BASELINE 1；ES `green`，IK/Pinyin 8.15.3，三份模板、三个 `_v1` 索引与读别名，`论文`→`paper` 查询命中；Redis `PONG`、RabbitMQ ping、S3Mock 桶列表与 PUT/GET；`xelatex` 两遍 40 页、0 Overfull、0 缺字 |
+| 人工采纳 / 修正量 | 用户两次纠偏：① 采用认领制，任务发布/认领走共享文档；② 已有且填写完整的任务卡保留、不再新建。其余文档与环境改动待人工复核 |
+| 检查点 | ① 本机 MySQL80 的 root 与 `asp` 账号均不可登录，未重置用户实例，改用 Compose 3307；② MinIO 社区镜像不可用，本地改用 S3Mock，云端 OBS 不变；③ Kibana 放入 `observability` profile，默认 `up` 不拉取大镜像；④ 同义词 `synonym_graph` 只能在查询期，三份模板索引分析器已去除；⑤ S3Mock 无持久化，重启丢对象，仅本地开发；⑥ 未提交、未推送、未合并 |
+| 未执行 | 八条业务链路、HTTP 联调、业务测试与覆盖率、性能、恢复演练、Kibana 启动、答辩 PPT、课程平台提交 |

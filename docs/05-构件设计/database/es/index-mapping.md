@@ -10,6 +10,8 @@
 | v0.1 | 2026-11-15 | 吴文轩 / 待检索负责人复核 | 首版：三个索引的字段映射、分词、分面、别名与重建校验；映射文件见 `mappings/` |
 | v0.2 | 2026-11-26 | 刘正阳 / 吴昌骏 | 按 T-02 补 `merged_into`、`is_deleted`、`content_hash` 三个成果投影字段；`title_norm` 不投影；`is_deleted` 与源列 `deleted` 命名不同 |
 | v0.3 | 2026-11-27 | 王立斌 / 吴昌骏 | 按 D27 结论固定 `is_deleted` 为唯一投影名，源列 `deleted` 只在写入时映射一次，模板、映射文档与重建脚本统一读投影名 |
+| v0.4 | 2026-11-30 | 吴昌骏 / 吴昌骏 | 统一 Pinyin 口径：模板已启用 `pinyin` 分析器，部署必须安装 `analysis-pinyin`；同义词种子改为已建立；同步 v0.7 SPEC |
+| v0.5 | 2026-11-30 | 吴昌骏 / 吴昌骏 | 同义词改为仅查询期生效：索引分析器只用 IK，`synonym_graph` 仅用于搜索分析器，避免索引期不支持导致建索引失败 |
 
 ## 修订记录
 
@@ -19,6 +21,8 @@
 | 2026-11-17 | 吕海齐 | 授权阶段设计归档审核；已确认共同规则优先，剩余实施/验证项由吕海齐跟进，详见阶段审核任务卡 TASK-component-b-review-001 |
 | 2026-11-26 | 刘正阳 | 按 T-02 补 `merged_into`、`is_deleted`、`content_hash` 三个投影字段并更新模板；`is_deleted` 与源列 `deleted` 命名不同 |
 | 2026-11-27 | 王立斌 | 按 D27 结论统一投影字段名与查询排除规则；版本升至 v0.3 |
+| 2026-11-30 | 吴昌骏 | 统一 Pinyin 口径为启用；模板与本地 ES 镜像均安装 `analysis-pinyin`；同义词种子已建立；版本升至 v0.4 |
+| 2026-11-30 | 吴昌骏 | 同义词改为仅查询期生效，三份模板索引分析器去除 `synonym_graph`；版本升至 v0.5 |
 
 ## 1. 范围
 
@@ -89,8 +93,8 @@ T-02 基线在 `out_output` 增加的四个列中，三个参与投影、一个�
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
 | `scholar_id` | keyword | |
-| `name` | text（ik_max_word）+ `name_raw` keyword | 姓名匹配 |
-| `name_pinyin` | text（pinyin analyzer） | **默认不启用**：该字段依赖 pinyin 插件，模板中不写入；若部署环境已装插件，作为**兼容扩展**追加（需重建索引） |
+| `name` | text（ik_max_word）+ `name.raw` keyword | 姓名匹配 |
+| `name_pinyin` | text（pinyin analyzer） | 拼音检索；模板已启用，部署环境必须安装 `analysis-pinyin`，缺失时索引创建失败 |
 | `institution_id` / `institution_name` | keyword / text | 机构过滤与展示 |
 | `field_codes` | keyword 数组 | 领域 |
 | `output_count` | integer | 派生指标 |
@@ -131,7 +135,7 @@ T-02 基线在 `out_output` 增加的四个列中，三个参与投影、一个�
 | 人名、机构名 | `ik_max_word` | `ik_smart` | 启用自定义词典与同义词 |
 | 领域代码、类型、标识 | 不分词（keyword） | term 查询 | — |
 
-词典：种子文件 `data/seeds/synonyms.txt`（规划），由数据治理维护，不硬编码；变更走重建流程。
+同义词过滤器 `cn_synonym` 使用 `synonym_graph`，只挂在查询分析器 `asp_ik_search`；索引分析器 `asp_ik_index` 只用 IK，不挂同义词。`synonym_graph` 在 Elasticsearch 中仅支持查询期，挂到索引期会导致索引创建失败。词典：种子文件 `data/seeds/synonyms.txt`（已建立，见 `data/seeds/README.md`），由数据治理维护，不硬编码；变更走重建流程。
 
 ## 7. 重建与切换校验（SPEC-SRCH-001 §2.2 G）
 
@@ -160,8 +164,8 @@ T-02 基线在 `out_output` 增加的四个列中，三个参与投影、一个�
 | # | 事项 | 找谁 |
 | --- | --- | --- |
 | 1 | ~~`authors` 用 nested 还是 object~~ **已定：nested** | 检索负责人知会即可 |
-| 2 | ~~pinyin 插件是否可用~~ **已定：默认不启用**，装插件后再开 | 部署负责人知会即可 |
-| 3 | 同义词维护负责人吕海齐；种子文件为 `data/seeds/synonyms.txt`，词典内容由数据治理维护，变更按 SPEC-SRCH-001 v0.6 A.3 处理 | 数据治理 |
+| 2 | ~~pinyin 插件是否可用~~ **已定：启用**；`infra/compose/elasticsearch/Dockerfile` 安装 `analysis-pinyin`，启动时 `_cat/plugins` 校验 | 部署负责人 |
+| 3 | 同义词维护负责人吕海齐；种子文件为 `data/seeds/synonyms.txt`，词典内容由数据治理维护，变更按 SPEC-SRCH-001 v0.7 A.3 处理 | 数据治理 |
 | 4 | 缺失不写索引字段，不使用 -1 伪造计数；HTTP 契约可返回 null | 排序负责人 |
 | 5 | 对外字段以 `contracts/schemas/` 为事实源；ES 物理映射由本目录维护 | B-1 |
 | 6 | `is_deleted` 为唯一投影字段名，源列 `deleted` 仅在写索引时映射一次；查询默认排除 `is_deleted=true` 与 `merged_into` 非空文档 | 见 DDL验证记录 §五 D27 |

@@ -37,7 +37,7 @@ api  →  application  →  domain  ←  infrastructure
 
 - 表名前缀按服务域隔离：`sch_` `out_` `clm_` `col_` `sys_` `sta_`，**禁止跨服务直接访问对方表**
 - 服务间只通过 `contracts/` 契约通信，禁止共享 `infrastructure` 代码
-- 数据库变更一律走 Flyway 迁移脚本（`src/main/resources/db/migration/`）
+- 数据库变更分层执行：`infra/db/migration` 是全库基线（当前 `V1__baseline.sql`）；服务只在自己的 `src/main/resources/db/migration/` 追加本域前缀表的增量，不重复创建基线表
 - 每个服务必须提供 `README.md`（职责、依赖、启动方式、环境变量）与 `Dockerfile`
 - 一致性：写业务表与 `msg_outbox` 在同一本地事务内（见设计文档 ADR-004）
 

@@ -1,12 +1,12 @@
 # 数据库设计（构件设计阶段）
 
-> 本目录当前的主稿是**过渡阶段基线 v2.2（36 表）**，见下节。项目组 v1.0（29 表）与 历史版本 v0.2（24 表）作为阶段成果保留，用于追溯与对照，不再作为提交或迁移基线。
+> 本目录当前的主稿是**过渡阶段基线 v2.3（36 表）**，见下节。项目组 v1.0（29 表）与 历史版本 v0.2（24 表）作为阶段成果保留，用于追溯与对照，不再作为提交或迁移基线。
 >
 > **提交口径（2026-11-29）**：课程提交包使用本目录的 `schema.sql`（DDL）、`schema.dbml`（物理模型）、`MySQL字段字典.md`（字段字典）与 [数据库设计说明书](../../05-构件设计/提交材料/数据库设计说明书/数据库设计说明书.md)；`infra/db/migration/V1__baseline.sql` 是同一事实源的迁移脚本。`model/`、`sql/`、`字段字典.md` 属 历史版本对照稿，保留并标注已被取代。
 
 ## 版本变更历史
 
-当前主稿为过渡阶段基线 v2.2（36 表）。
+当前主稿为过渡阶段基线 v2.3（36 表）。
 
 过渡阶段按 [分工安排 §T-02](../../00-课程要求/04-代码编写/01-过渡阶段分工安排.md) 把表数从 29 补齐到 36，并与 `contracts/openapi/` v1.0 逐字段对齐。
 
@@ -15,6 +15,7 @@
 | v2.0 | 2026-11-26 | 刘正阳 / 吴昌骏 | 补 6 表字段与 `col_source` 登记字段，新增 7 表到 36 表；生成 `infra/db/migration/V1__baseline.sql`，在 MySQL 8.0.45 实跑 0 错误；同步 DBML、字段字典、验证记录、契约字段映射矩阵与说明书 |
 | v2.1 | 2026-11-27 | 林绍宁、刘正阳 / 吴昌骏 | 表基线不变；登记 D7/D12/D24～D27 与 M1～M5 结论，说明书与 ES 映射说明同版更新；提交包 PDF 与 docx 同步为 39 页 36 表版 |
 | v2.2 | 2026-11-29 | 邹恒洲 / 吴昌骏 | 表基线保持 36 表；补申请快照、可见性持久化与缺项登记约束，同步 DDL、字段字典、契约映射、说明书与提交版 PDF |
+| v2.3 | 2026-11-30 | 吴昌骏 / 吴昌骏 | 补记 ES 模板在 Elasticsearch 8.15.3 + IK/Pinyin 环境的实跑验证；说明书、TeX 与提交版 PDF 同版更新 |
 
 ## 修订记录
 
@@ -23,6 +24,7 @@
 | 2026-11-29 | 邹恒洲 | 提交版同步 v2.2；补申请快照、可见性持久化与缺项登记约束 |
 | 2026-11-30 | 刘凯文 | 按 T-07 动作 6 统一为模板四列表头并补审核人吴昌骏（2026-11-30）、新增修订记录；同步当前基线为 v2.2 |
 | 2026-11-30 | 吴昌骏 | 审核通过；确认 36 表、267 列、30 CHECK 与迁移脚本和契约一致 |
+| 2026-11-30 | 吴昌骏 | 补记 ES 模板实跑验证；当前基线升至 v2.3，提交版 PDF 同步重编 |
 
 新增 7 表：`out_source_record`（来源级记录与指纹）、`out_correction`（纠错受理）、`gov_governance_item` / `gov_governance_action`（治理项与治理动作，含预览、幂等键、前后值）、`sys_role` / `sys_user_role` / `sys_role_permission`（角色与四类权限码）；按分工要求不建 `out_update_record`。
 
@@ -34,7 +36,8 @@
 - [迁移脚本](../../../infra/db/migration/V1__baseline.sql)
 - [数据库设计说明书](数据库设计说明书.md) · [提交版](../../05-构件设计/提交材料/数据库设计说明书/数据库设计说明书.md)
 - [概念 E-R 图](概念ER图.png) · [LogicFlow JSON](概念ER图.logicflow.json) · [编辑页](概念ER图.html)
-- [Elasticsearch 索引映射](es/index-mapping.md) · [成果索引模板](asp_outputs.template.json)
+- [Elasticsearch 索引映射](es/index-mapping.md) · [成果索引模板](es/mappings/asp_outputs.template.json)
+- 根目录 `asp_outputs.template.json` 为 A 组历史稿，不作为当前模板；当前三份模板以 `es/mappings/` 为准。
 
 ### 校验口径
 
@@ -55,7 +58,7 @@
 - [数据库设计说明书](数据库设计说明书.md) · [LaTeX](数据库设计说明书.tex) · [PDF](数据库设计说明书.pdf)
 - [概念 E-R 图](概念ER图.png) · [LogicFlow JSON](概念ER图.logicflow.json) · [编辑页](概念ER图.html)
 - [MySQL 字段字典](MySQL字段字典.md) · [DBML 物理模型](schema.dbml) · [MySQL DDL](schema.sql)
-- [Elasticsearch 成果索引模板](asp_outputs.template.json)。分面与 Redis 策略见说明书。
+- [Elasticsearch 成果索引模板](es/mappings/asp_outputs.template.json)。分面与 Redis 策略见说明书。
 
 在浏览器打开编辑页，选择同目录的 LogicFlow JSON，修改后点击「保存 JSON」。编辑页联网加载固定版本 LogicFlow 2.2.5。物理模型可用支持 DBML v2 的编辑器打开。DDL 在空的 MySQL 8.0.16 及以上数据库中执行，数据库字符集用 utf8mb4。MySQL 生成列以 DDL 为准，DBML 在列注释中保留生成表达式。
 
@@ -129,4 +132,4 @@
 | 说明书 | md／tex／pdf／docx | md／tex／pdf | 提交版已落到 [提交材料/数据库设计说明书](../../05-构件设计/提交材料/数据库设计说明书/数据库设计说明书.md)；本目录版本作为内部工作稿保留 |
 | ES 映射 | 1 份 outputs 模板 | 3 份模板 + 字段口径文档 | 已按 B 的三索引结构补 A 的字段，见 [es/index-mapping.md](es/index-mapping.md) |
 
-PDF 已按 v2.2 正文重编译（40 页，附录含 36 表字段字典，Overfull 0）；仓库不保留 Word 文档，提交包使用同版 PDF；版本署名口径见 [T-03 动作 11](../../00-课程要求/04-代码编写/01-过渡阶段分工安排.md)。
+PDF 已按 v2.3 正文重编译（40 页，附录含 36 表字段字典，Overfull 0）；仓库不保留 Word 文档，提交包使用同版 PDF；版本署名口径见 [T-03 动作 11](../../00-课程要求/04-代码编写/01-过渡阶段分工安排.md)。

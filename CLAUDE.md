@@ -1,6 +1,6 @@
 # Claude 工作入口
 
-先读取根 `AGENTS.md`、`docs/09-协作规范/07-AI-Agent使用规范.md` 与当前任务卡，
+先读取根 `AGENTS.md`、`docs/09-协作规范/07-AI-Agent使用规范.md` 与共享任务台账中的当前任务条目，
 再按任务读取目标目录 AGENTS/README、SPEC 和契约。
 
 本文件只提供兼容入口，不复制另一套规则。任务与交接路径均相对仓库根，
