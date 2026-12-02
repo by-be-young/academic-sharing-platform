@@ -18,15 +18,17 @@ docker compose -f infra/compose/docker-compose.dev.yml ps
 
 | 服务 | 宿主端口 | 用途 | 健康检查 |
 | --- | --- | --- | --- |
-| MySQL 8.0.45 | 3307 | 业务事实库 | `mysqladmin ping` |
+| MySQL 8.0.45 | 3307 | 业务事实库 | 应用账号通过 TCP 执行 `SELECT 1` |
 | Flyway 10.22 | — | 一次性基线历史 | `flyway_schema_history` |
-| Elasticsearch 8.15.3 + IK + Pinyin | 9200 | 检索与分词 | `/_cluster/health` |
+| Elasticsearch 8.15.3 + IK + Pinyin | 9200 | 检索与分词 | `/_cluster/health` 至少为 yellow |
 | Kibana 8.15.3 | 5601 | 索引与查询调试；`observability` profile | `api/status` |
 | Redis 7 | 6379 | 缓存、限流、幂等 | `redis-cli ping` |
 | RabbitMQ 3.13 | 5672 / 15672 | 事件与任务消息 | `rabbitmq-diagnostics ping` |
 | S3Mock | 9000 / 9001 | 原始快照、S3 兼容对象存储 | `http://localhost:9000/` |
 
 ## 初始化检查
+
+Web、网关与存储的联合启动和冒烟检查见 [services README](../../services/README.md)。
 
 ```powershell
 docker compose -f infra/compose/docker-compose.dev.yml ps

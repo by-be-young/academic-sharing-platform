@@ -1,0 +1,5 @@
+$ npm run check:docs
+npm notice run academic-sharing-platform@0.1.0 check:docs
+npm notice run node scripts/check-docs.mjs
+检查 535 个文本文件、69 份提示词；发现 0 个问题。
+Exit code: 0

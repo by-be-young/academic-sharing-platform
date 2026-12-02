@@ -1,0 +1,41 @@
+
+$ docker compose --progress plain -f infra/compose/docker-compose.dev.yml config --quiet
+Exit code: 0
+$ docker compose --progress plain -f infra/compose/docker-compose.dev.yml up -d --wait --wait-timeout 240 mysql elasticsearch redis rabbitmq s3mock
+ Container scholaris-redis Running
+ Container scholaris-rabbitmq Running
+ Container scholaris-s3mock Running
+ Container scholaris-elasticsearch Running
+ Container scholaris-mysql Running
+ Container scholaris-elasticsearch Waiting
+ Container scholaris-mysql Waiting
+ Container scholaris-redis Waiting
+ Container scholaris-rabbitmq Waiting
+ Container scholaris-s3mock Waiting
+ Container scholaris-redis Healthy
+ Container scholaris-rabbitmq Healthy
+ Container scholaris-s3mock Healthy
+ Container scholaris-mysql Healthy
+ Container scholaris-elasticsearch Healthy
+Exit code: 0
+$ docker compose --progress plain -f infra/compose/docker-compose.dev.yml run --rm flyway
+ Container scholaris-mysql Running
+ Container scholaris-mysql Waiting
+ Container scholaris-mysql Healthy
+ Container scholaris-dev-flyway-run-967db5f71c5c Creating
+ Container scholaris-dev-flyway-run-967db5f71c5c Created
+Flyway OSS Edition 10.22.0 by Redgate
+
+See release notes here: https://rd.gt/416ObMi
+Database: jdbc:mysql://mysql:3306/asp?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC (MySQL 8.0)
+Successfully validated 2 migrations (execution time 00:00.044s)
+Current version of schema `asp`: 1
+Schema `asp` is up to date. No migration necessary.
+Exit code: 0
+$ docker compose -f infra/compose/docker-compose.dev.yml ps --format '{{.Service}} {{.Health}}'
+elasticsearch healthy
+mysql healthy
+rabbitmq healthy
+redis healthy
+s3mock healthy
+Exit code: 0

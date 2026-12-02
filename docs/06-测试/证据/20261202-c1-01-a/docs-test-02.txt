@@ -1,0 +1,15 @@
+$ npm run test:docs
+npm notice run academic-sharing-platform@0.1.0 test:docs
+npm notice run node --test scripts/check-docs.test.mjs
+✔ 拒绝盘符、UNC、Unix 家目录与文件 URI；允许 URL/API 与相对路径 (1.4898ms)
+✔ 真实相对链接可解析，断链与越界失败，示例链接/URL/锚点跳过 (1.5554ms)
+✔ 提示词必须有完整元信息、唯一 ID 和准确登记 (1.11ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 156.6896
+Exit code: 0
