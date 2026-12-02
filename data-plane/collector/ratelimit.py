@@ -68,12 +68,12 @@ class DomainRateLimiter:
 
     def acquire(self, domain: str) -> float:
         """占用一次请求配额；返回 0 表示已占用，>0 表示应等待该秒数后重试。"""
-        wait = self.reserve(domain)
-        if wait > 0:
-            return wait
         state = self._state(domain)
         if state.in_flight >= state.concurrency:
             raise RateLimitError(f"{domain} 并发已达上限 {state.concurrency}")
+        wait = self.reserve(domain)
+        if wait > 0:
+            return wait
         state.in_flight += 1
         state.last_start = self.clock()
         return 0.0

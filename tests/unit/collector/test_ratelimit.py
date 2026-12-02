@@ -54,11 +54,13 @@ def test_concurrency_limit_per_domain() -> None:
     limiter = DomainRateLimiter(default_interval=0.0, clock=clock)
 
     limiter.acquire("b.example")
+    clock.advance(2.0)
     limiter.acquire("b.example")
     with pytest.raises(RateLimitError):
         limiter.acquire("b.example")
 
     limiter.release("b.example")
+    clock.advance(2.0)
     assert limiter.acquire("b.example") == 0.0
 
 
