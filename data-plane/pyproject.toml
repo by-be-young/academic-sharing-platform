@@ -14,4 +14,4 @@ dependencies = []
 test = ["pytest>=8.0"]
 
 [tool.setuptools]
-packages = ["collector", "commons"]
+packages = ["collector"]
