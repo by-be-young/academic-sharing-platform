@@ -1,0 +1,14 @@
+server:
+  address: ${ASP_AUTH_BIND:127.0.0.1}
+  port: ${ASP_AUTH_PORT:8081}
+spring:
+  application:
+    name: auth-service
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never

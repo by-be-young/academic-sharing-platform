@@ -1,0 +1,24 @@
+server:
+  address: ${ASP_SCHOLAR_BIND:127.0.0.1}
+  port: ${ASP_SCHOLAR_PORT:8082}
+spring:
+  application:
+    name: scholar-service
+  datasource:
+    url: "${ASP_DB_URL:jdbc:mysql://127.0.0.1:3307/asp?serverTimezone=UTC}"
+    username: ${ASP_DB_USER:asp}
+    password: ${ASP_DB_PASSWORD:asp_dev_password}
+    hikari:
+      connection-timeout: 2000
+      initialization-fail-timeout: -1
+asp:
+  elasticsearch-url: ${ASP_ES_ENDPOINT:http://127.0.0.1:9200}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+      show-components: always
