@@ -19,13 +19,5 @@
     </properties>
     <modules>
         <module>asp-core</module>
-        <module>commons</module>
-        <module>gateway</module>
-        <module>auth-service</module>
-        <module>scholar-service</module>
-        <module>search-service</module>
-        <module>output-service</module>
-        <module>admin-service</module>
-        <module>stats-service</module>
     </modules>
 </project>

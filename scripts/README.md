@@ -5,8 +5,6 @@
 
 ## 现状（当前可用）
 
-`node scripts/check-c1-01.mjs` 验证本地 Web、网关和学者服务。启动命令见 [Java 服务说明](../services/README.md)。只验证 HTTP 路由时可加 `--http-only`。
-
 ### 文档与 Agent 规范检查
 
 在仓库根执行，Git + Node ≥ 20 即可，不依赖 node_modules：

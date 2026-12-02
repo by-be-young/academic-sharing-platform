@@ -1,53 +1,15 @@
 # services/ — Java 业务服务（Maven 多模块）
 
-七个服务模块均提供独立启动入口和健康检查。各业务域的职责见下表。
+> 当前已有 `asp-core` 最小启动工程，仅提供 HTTP ping；下表业务模块仍为规划。
+> ArchUnit、数据库与全栈部署入口在代码阶段落地。先读本目录 AGENTS 与根现状导航。
 
 ## 当前可运行入口
 
-需要 JDK 25、Node.js 20 或更新版本及 Docker Compose。先在仓库根启动中间件。
-```sh
-docker compose -f infra/compose/docker-compose.dev.yml build elasticsearch
-docker compose -f infra/compose/docker-compose.dev.yml up -d --no-build --wait --wait-timeout 180
-docker compose -f infra/compose/docker-compose.dev.yml ps -a
-```
-
-MySQL、Elasticsearch、Redis、RabbitMQ、S3Mock 均应显示 healthy。Flyway 执行基线迁移后正常退出。
-如果本机 Docker 镜像源对 S3Mock 返回 403，可用官方注册表下载，再使用 Compose 中的镜像名。
-
-```sh
-docker pull registry-1.docker.io/adobe/s3mock:latest
-docker tag registry-1.docker.io/adobe/s3mock:latest adobe/s3mock:latest
-```
-
-进入 `services`，执行 `./mvnw.cmd -B verify`。macOS/Linux 使用 `sh mvnw -B verify`。
-构建成功后，在两个终端分别从 `services` 启动。
-
-```sh
-java -jar scholar-service/target/scholar-service-0.1.0-SNAPSHOT.jar
-java -jar gateway/target/gateway-0.1.0-SNAPSHOT.jar
-```
-
-从仓库根执行 `npm ci` 和 `npm run dev`，再开一个终端运行 `node scripts/check-c1-01.mjs`。
-脚本通过 Vite 开发代理验证网关路由、HTTP 200、统一错误和追踪 ID，并检查学者服务对 MySQL、Elasticsearch 的实际连接。
-`GET /api/v1/ping` 默认返回 `pong`，指定 `Accept: application/json` 可获得含 `traceId` 的统一 JSON 响应。
-
-| 模块 | 默认端口 | 网关路径 |
-| --- | ---: | --- |
-| gateway | 8080 | Web 统一入口 |
-| auth-service | 8081 | `/api/v1/auth/**` |
-| scholar-service | 8082 | 探针、学者、认领、申诉和认领材料 |
-| search-service | 8083 | `/api/v1/search/**` |
-| output-service | 8084 | `/api/v1/outputs/**` |
-| admin-service | 8085 | `/api/v1/admin/**` 中除认领及申诉以外的路径 |
-| stats-service | 8086 | `/api/v1/stats/**` |
-
-七个服务均可通过各自可执行 JAR 独立运行，默认监听回环地址，健康入口是 `/actuator/health`。
-默认端口被占用时，可设置对应的 `ASP_<服务>_PORT`，并在网关的启动终端设置 `ASP_<服务>_URL` 指向新端口。
-Vite 的网关地址由 `ASP_GATEWAY_URL` 覆盖，验收脚本可通过 `ASP_WEB_URL` 和 `ASP_SCHOLAR_URL` 指定实际入口。
-Vite 可用 `npm run dev --workspace @asp/web -- --host 127.0.0.1 --port 15173 --strictPort` 指定端口。
-
-网关返回 502 时，检查路由地址及下游健康入口。学者服务的 `db` 为 DOWN 时，检查 `ASP_DB_URL`、`ASP_DB_USER`、`ASP_DB_PASSWORD` 与 Compose 配置是否匹配。
-`elasticsearch` 为 DOWN 时，检查 `ASP_ES_ENDPOINT` 和 ES 集群健康状态。独立运行原有 `asp-core` 时同样默认占用 8080。参见 [asp-core 启动说明](./asp-core/README.md)。
+需要 JDK 25。在仓库根执行 `cd services`，Windows 用 `./mvnw.cmd -pl asp-core spring-boot:run`，
+macOS/Linux 用 `sh mvnw -pl asp-core spring-boot:run`。默认端口 8080。
+访问 `http://localhost:8080/ping` 返回 `pong`。打包使用 `./mvnw.cmd verify`。
+详细说明与验证范围见 [asp-core/README.md](./asp-core/README.md)。
+Maven 聚合目前仅包含 asp-core；其他业务目录不参与构建，不提供数据库迁移或业务测试。
 
 | 模块 | 职责 | 依赖的存储 |
 | --- | --- | --- |
@@ -60,7 +22,7 @@ Vite 可用 `npm run dev --workspace @asp/web -- --host 127.0.0.1 --port 15173 -
 | `stats-service/` | 排行榜、机构/领域统计、合作网络、热点时序、推荐 | ES, MySQL（只读） |
 | `admin-service/` | 采集任务管理、数据源配置、治理工作台、审计日志 | MySQL, Redis |
 
-## 分层与依赖
+## 分层与依赖（ArchUnit 强制校验）
 
 ```text
 api  →  application  →  domain  ←  infrastructure
@@ -78,3 +40,7 @@ api  →  application  →  domain  ←  infrastructure
 - 数据库变更分层执行：`infra/db/migration` 是全库基线（当前 `V1__baseline.sql`）；服务只在自己的 `src/main/resources/db/migration/` 追加本域前缀表的增量，不重复创建基线表
 - 每个服务必须提供 `README.md`（职责、依赖、启动方式、环境变量）与 `Dockerfile`
 - 一致性：写业务表与 `msg_outbox` 在同一本地事务内（见设计文档 ADR-004）
+
+## 部署节奏
+
+一期按 [ADR-003](../docs/01-项目框架与架构设计.md#adr-003-服务划分粒度逻辑微服务--渐进拆分) 计划部署为 `asp-gateway` + `asp-core`（上述业务模块聚合）两个进程；二期按模块边界拆分为独立 Deployment。
