@@ -1,0 +1,11 @@
+spring:
+  application:
+    name: search-service
+server:
+  address: ${ASP_SERVER_ADDRESS:127.0.0.1}
+  port: ${ASP_SERVER_PORT:8083}
+asp:
+  elasticsearch:
+    endpoint: "${ASP_ES_ENDPOINT:http://127.0.0.1:9200}"
+    user: "${ASP_ES_USER:}"
+    password: "${ASP_ES_PASSWORD:}"

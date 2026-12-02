@@ -23,7 +23,12 @@ services:
       - scholaris-mysql-data:/var/lib/mysql
       - ../db/migration/V1__baseline.sql:/docker-entrypoint-initdb.d/V1__baseline.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      test:
+        - CMD-SHELL
+        - >-
+          mysql --protocol=TCP --host=127.0.0.1 --user="$${MYSQL_USER}"
+          --password="$${MYSQL_PASSWORD}" --database="$${MYSQL_DATABASE}"
+          --execute='SELECT 1' >/dev/null 2>&1
       interval: 10s
       timeout: 5s
       retries: 12
@@ -117,7 +122,11 @@ services:
       - scholaris-es-data:/usr/share/elasticsearch/data
       - ../../data/seeds/synonyms.txt:/usr/share/elasticsearch/config/analysis/synonyms.txt:ro
     healthcheck:
-      test: ["CMD-SHELL", "curl -fsS http://localhost:9200/_cluster/health >/dev/null"]
+      test:
+        - CMD-SHELL
+        - >-
+          curl -fsS 'http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=5s'
+          | grep -q '"timed_out":false'
       interval: 15s
       timeout: 10s
       retries: 12

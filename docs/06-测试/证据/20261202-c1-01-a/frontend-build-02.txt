@@ -1,0 +1,33 @@
+$ npm run build
+npm notice run academic-sharing-platform@0.1.0 build
+npm notice run npm run build --workspace @asp/web
+npm notice run @asp/web@0.1.0 build
+npm notice run vue-tsc --noEmit && vite build
+vite v6.4.3 building for production...
+transforming...
+✓ 86 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                         1.26 kB │ gzip:  0.76 kB
+dist/assets/logo-DQhREnxT.png                                          60.47 kB
+dist/assets/index-BU5kjqPl.css                                         62.19 kB │ gzip: 11.14 kB
+dist/assets/PlaceholderView-5lvc0Js0.js                                 0.75 kB │ gzip:  0.60 kB
+dist/assets/AdminNav.vue_vue_type_script_setup_true_lang-fH1l5bvy.js    0.76 kB │ gzip:  0.54 kB
+dist/assets/DocsView-DNgmd0H-.js                                        1.53 kB │ gzip:  1.11 kB
+dist/assets/AccessView-Epqb61ac.js                                      2.21 kB │ gzip:  1.40 kB
+dist/assets/ScholarsView-CiiLvgPa.js                                    2.66 kB │ gzip:  1.53 kB
+dist/assets/LoginView-CUo6Qfpw.js                                       2.71 kB │ gzip:  1.67 kB
+dist/assets/ScholarView-D9mjzeJq.js                                     3.36 kB │ gzip:  1.81 kB
+dist/assets/ProfileManageView-lT7g8P3B.js                               3.47 kB │ gzip:  2.02 kB
+dist/assets/AuditView-EZe7xEHF.js                                       4.13 kB │ gzip:  2.10 kB
+dist/assets/GovernanceView-Bvzigwd3.js                                  4.28 kB │ gzip:  2.30 kB
+dist/assets/ClaimStatusView-CA5Bnb_2.js                                 4.28 kB │ gzip:  2.22 kB
+dist/assets/OutputView-CE28Xj3I.js                                      5.87 kB │ gzip:  3.04 kB
+dist/assets/ReviewView-Byxd3Jpm.js                                      6.48 kB │ gzip:  3.11 kB
+dist/assets/SearchView-DlgPnYjh.js                                      7.05 kB │ gzip:  3.17 kB
+dist/assets/CollectionView-Co_maWjw.js                                  7.70 kB │ gzip:  3.26 kB
+dist/assets/ClaimView-AsgEgy1I.js                                       7.89 kB │ gzip:  3.81 kB
+dist/assets/StatsView-DhwvFmil.js                                      12.23 kB │ gzip:  5.16 kB
+dist/assets/index-ClAa8gUe.js                                         118.57 kB │ gzip: 46.93 kB
+✓ built in 1.67s
+Exit code: 0

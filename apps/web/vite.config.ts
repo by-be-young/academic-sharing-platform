@@ -3,6 +3,11 @@ import { fileURLToPath, URL } from 'node:url'
 import vue from '@vitejs/plugin-vue'
 import { defineConfig } from 'vite'
 
+const gatewayProxy = {
+    target: process.env.ASP_GATEWAY_URL ?? 'http://127.0.0.1:8080',
+    changeOrigin: true,
+}
+
 export default defineConfig({
     plugins: [vue()],
     resolve: {
@@ -16,10 +21,8 @@ export default defineConfig({
         fs: { allow: ['..'] },
         proxy: {
             // 开发期通过网关访问后端，与生产环境同构
-            '/api': {
-                target: 'http://localhost:8080',
-                changeOrigin: true,
-            },
+            '^/api(?:/|$)': gatewayProxy,
+            '^/health/ready(?:\\?|$)': gatewayProxy,
         },
     },
 })

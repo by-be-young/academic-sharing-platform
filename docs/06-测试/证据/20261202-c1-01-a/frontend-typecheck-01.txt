@@ -1,0 +1,6 @@
+$ npm run typecheck
+npm notice run academic-sharing-platform@0.1.0 typecheck
+npm notice run npm run typecheck --workspace @asp/web
+npm notice run @asp/web@0.1.0 typecheck
+npm notice run vue-tsc --noEmit
+Exit code: 0

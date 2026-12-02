@@ -1,0 +1,16 @@
+$ .\mvnw.cmd -pl gateway,auth-service,scholar-service -am verify
+
+[INFO] Reactor Summary for SCHOLARIS Services 0.1.0-SNAPSHOT:
+[INFO]
+[INFO] SCHOLARIS Services ................................. SUCCESS [  0.003 s]
+[INFO] SCHOLARIS Commons .................................. SUCCESS [  1.498 s]
+[INFO] SCHOLARIS Gateway .................................. SUCCESS [  0.691 s]
+[INFO] SCHOLARIS Auth ..................................... SUCCESS [  0.173 s]
+[INFO] SCHOLARIS Scholar .................................. SUCCESS [  0.184 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  3.120 s
+[INFO] Finished at: 2026-12-02T17:12:25+08:00
+[INFO] ------------------------------------------------------------------------
+Exit code: 0
