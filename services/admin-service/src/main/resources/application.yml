@@ -1,0 +1,14 @@
+server:
+  address: ${ASP_ADMIN_BIND:127.0.0.1}
+  port: ${ASP_ADMIN_PORT:8085}
+spring:
+  application:
+    name: admin-service
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
