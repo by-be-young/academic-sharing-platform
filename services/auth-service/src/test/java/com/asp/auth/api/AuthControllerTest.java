@@ -1,0 +1,52 @@
+package com.asp.auth.api;
+
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import com.asp.auth.application.AuthService;
+import com.asp.commons.security.*;
+import java.util.Set;
+import org.junit.jupiter.api.Test;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+
+/** 四操作的 JSON 字段、安全 Cookie、Origin/CSRF 传递及撤销回执。 */
+class AuthControllerTest {
+    @Test void fourOperationsRespectFrozenContract() throws Exception {
+        AuthService auth = mock(AuthService.class);
+        Identity identity = new Identity("1", "sample", Set.of(), null);
+        var result = new AuthService.Result("synthetic-access", "synthetic-refresh", "synthetic-csrf", identity);
+        when(auth.login(eq("sample"), eq("synthetic-password"), anyString(), nullable(String.class))).thenReturn(result);
+        when(auth.refresh("synthetic-refresh", "synthetic-csrf", "https://example.test")).thenReturn(result);
+        when(auth.identity("synthetic-access")).thenReturn(identity);
+        var mvc = MockMvcBuilders.standaloneSetup(new AuthController(auth, "synthetic-service-secret"))
+            .setControllerAdvice(new AuthErrors()).build();
+        mvc.perform(post("/api/v1/auth/login").contentType(MediaType.APPLICATION_JSON)
+            .content("{\"username\":\"sample\",\"password\":\"synthetic-password\"}"))
+            .andExpect(status().isOk()).andExpect(header().string("Cache-Control", "no-store"))
+            .andExpect(cookie().httpOnly("refresh_token", true)).andExpect(cookie().secure("refresh_token", true))
+            .andExpect(jsonPath("$.data.expiresIn").value(900))
+            .andExpect(jsonPath("$.data.identity.accountId").value("1"))
+            .andExpect(jsonPath("$.data.refreshToken").doesNotExist());
+        mvc.perform(post("/api/v1/auth/refresh").cookie(new jakarta.servlet.http.Cookie("refresh_token", "synthetic-refresh"))
+            .header("Origin", "https://example.test").header("X-CSRF-Token", "synthetic-csrf"))
+            .andExpect(status().isOk());
+        mvc.perform(get("/api/v1/auth/me").header("Authorization", "Bearer synthetic-access"))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.data.username").value("sample"));
+        mvc.perform(post("/api/v1/auth/logout").cookie(new jakarta.servlet.http.Cookie("refresh_token", "synthetic-refresh"))
+            .header("Origin", "https://example.test").header("X-CSRF-Token", "synthetic-csrf"))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.data.revoked").value(true))
+            .andExpect(cookie().maxAge("refresh_token", 0));
+        verify(auth).logout(eq("synthetic-refresh"), eq("synthetic-csrf"), eq("https://example.test"), nullable(String.class));
+    }
+
+    @Test void internalEndpointRequiresServiceCredential() throws Exception {
+        AuthService auth = mock(AuthService.class);
+        var mvc = MockMvcBuilders.standaloneSetup(new AuthController(auth, "synthetic-service-secret"))
+            .setControllerAdvice(new AuthErrors()).build();
+        mvc.perform(post("/internal/auth/verify").header("Authorization", "Bearer synthetic"))
+            .andExpect(status().isForbidden());
+        verifyNoInteractions(auth);
+    }
+}
