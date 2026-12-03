@@ -1,0 +1,25 @@
+C1-02 A 组 · JDK 25 Maven 全量构建
+环境：maven:3.9.11-eclipse-temurin-25
+命令：在 services 中执行 mvn -B -ntp -o verify
+退出码：0
+
+[INFO] Compiling 13 source files with javac [debug parameters release 25] to target/classes
+[INFO] Compiling 5 source files with javac [debug parameters release 25] to target/classes
+[INFO] Compiling 6 source files with javac [debug parameters release 25] to target/classes
+[INFO] Compiling 3 source files with javac [debug parameters release 25] to target/classes
+[INFO] Compiling 2 source files with javac [debug parameters release 25] to target/classes
+[INFO] Compiling 1 source file with javac [debug parameters release 25] to target/classes
+[INFO] Compiling 1 source file with javac [debug parameters release 25] to target/classes
+[INFO] Compiling 1 source file with javac [debug parameters release 25] to target/classes
+[INFO] SCHOLARIS Services ................................. SUCCESS [  0.002 s]
+[INFO] SCHOLARIS Core ..................................... SUCCESS [ 18.300 s]
+[INFO] SCHOLARIS Commons .................................. SUCCESS [  6.525 s]
+[INFO] SCHOLARIS Gateway .................................. SUCCESS [  9.068 s]
+[INFO] SCHOLARIS Auth ..................................... SUCCESS [ 15.108 s]
+[INFO] SCHOLARIS Scholar .................................. SUCCESS [  8.460 s]
+[INFO] SCHOLARIS Search ................................... SUCCESS [  6.391 s]
+[INFO] SCHOLARIS Output ................................... SUCCESS [  6.649 s]
+[INFO] SCHOLARIS Admin .................................... SUCCESS [  6.556 s]
+[INFO] SCHOLARIS Stats .................................... SUCCESS [  6.193 s]
+[INFO] BUILD SUCCESS
+[INFO] Total time:  01:26 min
