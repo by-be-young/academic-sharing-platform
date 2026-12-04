@@ -1,6 +1,6 @@
 # tests/ — 跨服务测试
 
-> C1-03 已建立 `unit/collector/` 单元测试和 `collector/` 离线采集闭环测试；其他业务测试与下表门禁仍为规划。
+> C1-03 已建立 `unit/collector/` 单元测试和 `collector/` 离线采集闭环测试；C1-04 已建立 `unit/etl/`、`etl/`、`events/` 清洗/归并/Outbox 与重放测试；下表其他门禁仍为规划。
 > 已实现的文档门禁测试位于 scripts/check-docs.test.mjs，用 npm run test:docs 执行。
 
 单服务内的单元测试与集成测试通常就近存放（`services/*/src/test`、`apps/*/tests`）；采集任务按冻结 SPEC 约定存放在本目录 `unit/collector/` 与 `collector/`。
@@ -14,6 +14,8 @@
 | `performance/` | 性能测试 | k6 / JMeter | 检索 P95 < 500ms、分面聚合 < 800ms、深分页 | 达阈值 |
 
 ## 覆盖率要求（任务书硬指标）
+
+C1-04 从仓库根执行 `python -m pytest tests/unit/etl tests/etl tests/events`。可选原生数据库测试需要 PyMySQL、PATH 中的 `mysqld` 和 `ASP_ETL_NATIVE_MYSQL=1`；它使用自己的临时实例，不连接共享库。真实结果与覆盖率见 [覆盖率报告](../docs/06-测试/覆盖率报告.md)和[C1-04 交接](../docs/10-过程记录/交接/C1-04-20261204-交接.md)。
 
 清洗规则、消歧算法、检索排序、统计计算四类核心模块中，**至少 3 个行覆盖率 ≥ 80%**。覆盖率报告产出到 `docs/06-测试/`，并由 CI 门禁阻塞。
 

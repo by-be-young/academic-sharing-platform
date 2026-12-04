@@ -1,6 +1,6 @@
 # Python 数据面
 
-C1-03 已实现可安装的合成采集工程：六态执行状态机、分片日志及游标、同域跨进程共享配额、退避重试、停止确认、失败重开和离线回执重放。仅从本地合成 JSON 读取，不执行网络请求。ETL、业务写库、生产 MQ/OBS 适配及调度平台由后续任务交付。
+C1-03 已实现可安装的合成采集工程：六态执行状态机、分片日志及游标、同域跨进程共享配额、退避重试、停止确认、失败重开和离线回执重放。采集器仅从本地合成 JSON 读取，不执行网络请求。C1-04 增加清洗/去重/分流、MySQL 事务归并与 Outbox 发布适配，运行方式见本文末节；生产 OBS 适配与调度平台仍由后续任务交付。
 
 依据：[COLL-001](../specs/collector/SPEC-COLL-001-数据源接入与合规准入.md)、[COLL-002](../specs/collector/SPEC-COLL-002-采集任务状态机与限速重试.md)、[冻结事件契约](../contracts/events/scholaris.asyncapi.yaml)。本次结果与前置依赖实测见 [C1-03 交接](../docs/10-过程记录/交接/C1-03-20261204-交接.md)。
 
@@ -60,4 +60,26 @@ python -m collector replay data-plane/samples/synthetic-receipts.jsonl --db buil
 - Shard.seq 为本地分片序号；冻结分片回执不含 seq，因此回执保持契约原样。任务回执按 attempt/taskVersion 排序；分片按成功业务键及 eventId 去重，异内容拒绝并记录。事件与本地执行状态同事务保存，导出保留原 eventId，后续 MQ 发布可据此重放。
 - 非法迁移被拒绝并记录；重试为 RUNNING→RETRYING→RUNNING，指数退避 base 2 秒、抖动及 300 秒上限；耗尽后 FAILED。进度以 30 秒或 10% 变化触发。
 
-数据面写业务库的唯一入口仍是 etl/merge。本地 SQLite 为执行日志和演示消费者夹具，快照为本地文件，生产 OBS、MQ 和业务事务验证不在本次完成范围内。
+数据面写业务库的唯一入口是 etl/merge。采集执行日志和合成 ETL 闭环使用隔离 SQLite 文件。
+
+## C1-04 成果清洗、归并与 Outbox
+
+`etl/clean` 依据 SPEC-ETL-001 对论文、专利、项目、获奖字段做纯函数归一；`etl/dedup` 实现精确主键、候选标题 Jaro-Winkler 与固定 v1 SHA-256 内容指纹；`etl/disambig` 按配置权重对作者匹配或送审；`etl/merge` 是唯一事实写入口。低置信度、缺失来源身份、ORCID/标识冲突与主领域冲突持久进入 `gov_governance_item`，不自动合并。
+
+从仓库根执行：
+
+```powershell
+python -m pip install -e "./data-plane[mysql,mq]"
+python -m etl demo --db build/etl/demo.sqlite3
+python -m pytest tests/unit/etl tests/etl tests/events --cov=etl --cov-fail-under=80 --cov-report=term-missing --cov-report=xml:build/reports/etl-coverage.xml --junitxml=build/reports/etl-junit.xml
+python -m pytest tests/etl/test_mysql.py -q
+python -m etl publish
+```
+
+- demo 只读 [四类合成样本](./samples/etl-four-types.json) 并写显式隔离文件。重复执行复用 `taskId + shardId`，不增加事实或 Outbox。
+- 生产数据库连接凭证仅从 `ASP_ETL_MYSQL_*` 环境读取；只访问已存在的 MySQL 8.0 基线，不创建数据库、DDL 或迁移。事实、扩展/关联、来源、审计、治理、幂等标记与 Outbox 同事务提交。
+- `etl publish` 从已提交的 Outbox 逐条发布到部署预设 RabbitMQ 路由，等待 publisher confirm 后标记 `published_at`；确认前故障保留记录供相同 eventId 重投。凭证来自 `ASP_ETL_MQ_*`。`tests/events` 用持久本地投影视图验证事件幂等和旧版本拒绝，不冒充搜索服务。
+- `tests/etl/test_mysql.py` 默认跳过。设置 `ASP_ETL_NATIVE_MYSQL=1` 后，它启动临时原生 MySQL 实例、加载既有 `infra/db/migration/V1__baseline.sql` 并关闭临时实例，不连接共享数据库。
+- 新增成果和后续更新均沿用当前契约允许的 `output.ingested`，更新使用 `change=updated`。ETL-003 §2.5 P2 要求发 `output.corrected`，但现有 AsyncAPI 限定该事件 producer 为 `output-service`；本次按已选定口径登记冲突并沿用 `output.ingested`，未改契约。
+- 基线未建专利类型、卷期、页码、项目分类和获奖颁奖单位列；其来源原值保留在归一审计快照，按缺失语义置空，不擅自扩列。没有发布的领域字典对应记录回滚并明确失败，未知领域入事实并创建治理通知。
+- 本次完成四类最小事务与离线幂等分流；MinHash/LSH 百万级候选召回、授权来源的 OBS 执行编排、RabbitMQ 真实路由联通与 ETL 性能门槛需在相应基础设施可用时继续实测。
