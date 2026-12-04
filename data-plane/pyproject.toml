@@ -5,13 +5,13 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "asp-dataplane"
 version = "0.1.0"
-description = "格物志 SCHOLARIS 数据面：采集状态机、限速与分片回执"
+description = "格物志 SCHOLARIS 数据面：采集状态机、清洗、去重消歧与唯一写入口"
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = ["pydantic>=2.0,<3"]
 
 [project.optional-dependencies]
-test = ["pytest>=8.0"]
+test = ["pytest>=8.0", "pytest-cov>=5.0"]
 
 [tool.setuptools]
-packages = ["collector"]
+packages = ["collector", "commons", "etl"]
