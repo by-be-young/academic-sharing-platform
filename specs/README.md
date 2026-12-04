@@ -49,7 +49,7 @@
 
 | 编号 | 名称 | 所属域 | 状态 | 覆盖模块 | 关联测试 |
 | --- | --- | --- | --- | --- | --- |
-| SPEC-ETL-001 | [数据清洗与字段归一规则](./etl/SPEC-ETL-001-数据清洗与字段归一规则.md) | etl | 文档评审通过 v0.5；整稿完成；审核人 吴昌骏（2026-11-30）；实现与测试未验收 | `data-plane/etl/clean` | `tests/unit/etl/test_clean.py` |
+| SPEC-ETL-001 | [数据清洗与字段归一规则](./etl/SPEC-ETL-001-数据清洗与字段归一规则.md) | etl | 文档评审通过 v0.6；专利日期回退顺序由王立斌于 2026-12-04 确认；数据库字段 GAP 待决 | `data-plane/etl/clean` | `tests/unit/etl/test_clean.py` |
 | SPEC-ETL-002 | [去重与学者消歧算法](./etl/SPEC-ETL-002-去重与学者消歧算法.md) | etl | 文档评审通过 v0.5；整稿完成；审核人 吴昌骏（2026-11-30）；实现与测试未验收 | `data-plane/etl/dedup`, `disambig` | `tests/unit/etl/test_dedup.py` |
 | SPEC-ETL-003 | [增量更新与变更检测](./etl/SPEC-ETL-003-增量更新与变更检测.md) | etl | 文档评审通过 v0.2；整稿完成；审核人 吴昌骏（2026-11-30）；实现与测试未验收 | `data-plane/etl/incremental` | `tests/unit/etl/test_incremental.py` |
 | SPEC-COLL-001 | [数据源接入与合规准入](./collector/SPEC-COLL-001-数据源接入与合规准入.md) | collector | 设计修订 v0.5；整稿完成；审核人 吴昌骏（2026-11-30）；实现与测试未验收 | `data-plane/collector/sources` | `tests/unit/collector/test_source_registry.py` |
@@ -68,7 +68,7 @@
 
 | SPEC 编号 | 规范版本 | 代码路径 | 测试路径 | 覆盖率 | 最后校验 |
 | --- | --- | --- | --- | --- | --- |
-| SPEC-ETL-001 | v0.5 | `data-plane/etl/clean/**`（规划，未实现） | `tests/unit/etl/test_clean.py`（规划） | 未验收 | 2026-11-27 T-03 对齐契约与 DDL |
+| SPEC-ETL-001 | v0.6 | `data-plane/etl/clean/**`（C1-04 最小闭环） | `tests/unit/etl/test_clean.py` | 部分验收；DDL 字段 GAP 待决 | 2026-12-04 专利日期口径修订 |
 | SPEC-ETL-002 | v0.5 | `data-plane/etl/dedup/**`、`disambig/**`（规划） | `tests/unit/etl/test_dedup.py`（规划） | 未验收 | 2026-11-27 T-03 对齐契约与 DDL |
 | SPEC-ETL-003 | v0.2 | `data-plane/etl/incremental/**`（规划） | `tests/unit/etl/test_incremental.py`（规划） | 未验收 | 2026-11-27 T-03 定值 P1～P7 |
 | SPEC-COLL-001 | v0.5 | `data-plane/collector/sources/**`（规划） | `tests/unit/collector/test_source_registry.py`（规划） | 未验收 | 2026-11-27 T-03 对齐契约与 DDL |
