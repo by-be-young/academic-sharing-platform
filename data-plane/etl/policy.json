@@ -1,0 +1,11 @@
+{
+  "version": "etl-002-v0.5",
+  "fingerprint_version": "v1",
+  "fingerprint_fields": ["output_type", "title_norm", "doi_norm", "patent_no", "related_year", "related_month", "related_date", "date_precision", "venue", "authors", "fields", "citation_count", "legal_status", "source_code", "abstract", "keywords", "details", "primary_field", "taxonomy_version", "institution_ids"],
+  "fuzzy_review": 0.88,
+  "fuzzy_match": 0.92,
+  "year_gap": 1,
+  "scholar_review": 0.60,
+  "scholar_match": 0.85,
+  "weights": {"name": 0.35, "institution": 0.25, "collaborator": 0.25, "field": 0.15}
+}

@@ -1,0 +1,10 @@
+{
+  "source": {"source_id": 9001, "source_code": "synthetic-etl", "robots_allowed": true, "license": "CC0 synthetic metadata", "rate_limit": 1, "approved": true, "synthetic": true, "taxonomy_version": "synthetic-v1", "institution_aliases": {}, "field_mapping": {}, "field_keywords": {}},
+  "receipt": {"event_id": "synthetic-etl-input", "task_id": "synthetic-etl-task", "shard_id": "page-1", "trace_id": "synthetic-etl-trace"},
+  "records": [
+    {"synthetic": true, "external_id": "synthetic-paper", "source_version": 1, "type": "paper", "title": "SYNTHETIC paper 独立成果", "date": "2026", "authors": [{"name": "甲乙", "order": 1}], "source_url": "https://scholaris.invalid/paper/1", "fetched_at": "2026-12-04T00:00:00Z", "doi": "https://doi.org/10.9999/synthetic"},
+    {"synthetic": true, "external_id": "synthetic-patent", "source_version": 1, "type": "patent", "title": "SYNTHETIC patent 独立成果", "date": "2026-11", "authors": [{"name": "丙丁", "order": 1}], "source_url": "https://scholaris.invalid/patent/1", "fetched_at": "2026-12-04T00:00:00Z", "patentNo": "CN-123456789-A"},
+    {"synthetic": true, "external_id": "synthetic-project", "source_version": 1, "type": "project", "title": "SYNTHETIC project 独立成果", "date": "2026-11-20", "authors": [{"name": "戊己", "order": 1}], "source_url": "https://scholaris.invalid/project/1", "fetched_at": "2026-12-04T00:00:00Z", "details": {"projectNo": "SYNTHETIC-P1", "leaderName": "戊己"}},
+    {"synthetic": true, "external_id": "synthetic-award", "source_version": 1, "type": "award", "title": "SYNTHETIC award 独立成果", "date": "bad", "authors": [{"name": "庚辛", "order": 1}], "source_url": "https://scholaris.invalid/award/1", "fetched_at": "2026-12-04T00:00:00Z", "details": {"awardName": "SYNTHETIC 合成奖项"}}
+  ]
+}
