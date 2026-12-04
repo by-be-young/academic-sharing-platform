@@ -14,7 +14,7 @@ outputs: ["data-plane/", "tests/unit/collector/", "tests/collector/", "C1-03 交
 relatedSpec: "specs/collector/SPEC-COLL-001-数据源接入与合规准入.md；specs/collector/SPEC-COLL-002-采集任务状态机与限速重试.md"
 notes: "安装成功，80 个测试通过，总行覆盖率 97%；补充同版本异内容及成功终态非法重开拒绝。生产 MQ/OBS 与跨主机配额另行集成。"
 taskId: C1-03
-group: 共同维护
+group: A
 stage: 代码编写第一阶段
 baseline: 85eaa176bce98dff3a13ba71e364bd2c21c98496
 ---
@@ -43,7 +43,15 @@ baseline: 85eaa176bce98dff3a13ba71e364bd2c21c98496
 请帮我将本次修改提交并推送
 ```
 
-本次实现、测试、样本和记录一起提交，并推送当前分支 `codex/c1-03-dataplane-collector` 至 origin。审核人仍为 TODO，审核状态保持待非作者审核；此次授权不包含合并。
+本次实现、测试、样本和记录一起提交，并推送当前分支 `codex/c1-03-dataplane-collector` 至 origin。审核人仍为 TODO，审核状态保持待非作者审核。已提交并推送 `acf79cce04ddb089edd5ad33dbb326120d92dfa9`。
+
+## 合入 A 组基线授权
+
+```text
+请帮我合并至A组基线分支
+```
+
+目标为 `origin/group-a/stage-code`，通过 PR 保留合并记录。本次授权涵盖合并前记录更新、提交与推送；人工审核仍为 TODO，不编造审核人或审核结论。合并时保留来源分支与原提交，实际结果以 PR 与远端引用为准。
 
 ## 执行边界与检查点
 
