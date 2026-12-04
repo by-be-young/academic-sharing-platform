@@ -1,7 +1,7 @@
 # Python 数据面 Agent 约束
 
 先读根 `AGENTS.md`、`data-plane/README.md`、相关 collector/etl/stats SPEC 与架构 §8。
-路径相对仓库根；当前尚无 Python 工程，不能把模块导入/pytest 命令写成已验证。
+路径相对仓库根；C1-03 已建立 Python 合成采集工程，安装、测试及回放命令见 README；真实来源与生产 MQ/OBS 仍需独立验收。
 
 - 数据源必须注册 robots_allowed/license/rate_limit，准入由人确认；不能实际绕过登录/验证码。
 - 单域名 ≤ 1 req/s、并发 ≤ 2，遵守 Crawl-delay；任务幂等键 taskId + shardId。
