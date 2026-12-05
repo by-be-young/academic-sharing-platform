@@ -1,5 +1,13 @@
 # search-service · 检索服务（C1-05）
 
+| 项 | 内容 |
+| --- | --- |
+| 版本 | v0.1 |
+| 日期 | 2026-12-05 |
+| 编制人 | 吴文轩 |
+| **审核人** | **TODO**（按过渡阶段分工安排第 4 条，由组长统一填写） |
+| 对应任务 | C1-05 索引投影与检索查询 |
+
 > **契约**：`contracts/openapi/search.openapi.yaml`（`searchOutputs` / `searchScholars` / `suggestSearch`）
 > **规范**：`specs/search/SPEC-SRCH-001`（索引映射与分词）、`SPEC-SRCH-002`（排序与分面）
 
