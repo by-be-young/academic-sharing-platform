@@ -1,15 +1,8 @@
 <#
 .SYNOPSIS
-    索引别名切换（重建完成后的原子切换）。
-.DESCRIPTION
-    对应 C1-05 交付物「别名切换脚本」。执行前应已完成：新索引全量写入 + 抽样校验。
-    失败时脚本以非零码退出，别名保持不变；可用 rollback-alias.ps1 回滚。
-.PARAMETER EsUri
-    ES 地址，例如 http://localhost:9200
-.PARAMETER Alias
-    逻辑别名，默认 asp_outputs
+    Switch the read alias to a rebuilt physical index (atomic _aliases call).
 .PARAMETER Target
-    目标物理索引，须匹配 asp_outputs_v<数字>
+    Physical index name, must match asp_outputs_v<number>.
 #>
 param(
     [string]$EsUri = "http://localhost:9200",
@@ -19,20 +12,21 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-if ($Target -notmatch '^asp_outputs_v\d+$') {
-    Write-Error "非法物理索引名：$Target（应形如 asp_outputs_v2）"
+if ($Target -notmatch "^asp_outputs_v[0-9]+$") {
+    Write-Error "Illegal physical index name: $Target"
     exit 2
 }
 
-$head = Invoke-WebRequest -Uri "$EsUri/$Target" -Method Head -UseBasicParsing -ErrorAction SilentlyContinue
-if (-not $head -or $head.StatusCode -ne 200) {
-    Write-Error "目标索引不存在：$Target"
+try {
+    Invoke-WebRequest -Uri "$EsUri/$Target" -Method Head -UseBasicParsing | Out-Null
+} catch {
+    Write-Error "Target index not found: $Target"
     exit 3
 }
 
-$current = (Invoke-RestMethod -Uri "$EsUri/_alias/$Alias" -Method Get -ErrorAction SilentlyContinue)
+$current = Invoke-RestMethod -Uri "$EsUri/_alias/$Alias" -Method Get -ErrorAction SilentlyContinue
 $from = @()
-if ($current) { $from = $current.PSObject.Properties.Name }
+if ($current) { $from = @($current.PSObject.Properties.Name) }
 
 $actions = @()
 foreach ($idx in $from) {
@@ -43,7 +37,9 @@ foreach ($idx in $from) {
 $actions += @{ add = @{ index = $Target; alias = $Alias } }
 
 $body = @{ actions = $actions } | ConvertTo-Json -Depth 6
-$resp = Invoke-RestMethod -Uri "$EsUri/_aliases" -Method Post -Body $body -ContentType "application/json"
+Invoke-RestMethod -Uri "$EsUri/_aliases" -Method Post -Body $body -ContentType "application/json" | Out-Null
 
-Write-Host "别名 $Alias -> $Target 切换完成（原：$($from -join ',')）"
-Write-Host "回滚命令：.\rollback-alias.ps1 -EsUri $EsUri -Alias $Alias -Target $($from -join ',')"
+Write-Host "Alias $Alias -> $Target done. Previous: $($from -join ',')"
+if ($from.Count -gt 0) {
+    Write-Host "Rollback: scripts/rollback-alias.ps1 -EsUri $EsUri -Alias $Alias -Target $($from[0])"
+}
