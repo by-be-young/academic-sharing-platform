@@ -19,5 +19,6 @@
     </properties>
     <modules>
         <module>asp-core</module>
+        <module>search-service</module>
     </modules>
 </project>
