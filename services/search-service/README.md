@@ -21,6 +21,9 @@
 | 排序 | `relevance`（默认）/ `citations` / `recency`；非法值回退 `relevance` |
 | 分面 | `type` / `field` / `year` / `institutionId`，以**筛选后结果**为基准 |
 | 索引投影 | 消费 `output.ingested` / `output.corrected`，事件幂等 + 版本新旧判定 |
+| 重试/死信 | `ProjectionConsumer`：失败重试（上限可配），耗尽入死信队列 |
+| 别名脚本 | `scripts/switch-alias.ps1` / `rollback-alias.ps1`（ES `_aliases` 原子操作） |
+| 样本结果 | `docs/样本查询与结果.md`（实机 3 组请求/响应） |
 | 别名 | 查询只经逻辑别名 `asp_outputs` 解析，支持切换与回滚 |
 
 **未实现**：真实 ES 集群连接、`suggestSearch`、PIT 深分页的 ES 侧实现（见 §5 待接续）。
@@ -91,6 +94,7 @@
 | ES 客户端适配器 | 现为内存实现；接入时用 `RestClient` + 索引别名，替换 `OutputIndex` 的读写 |
 | PIT 深分页 | 契约要求 `PIT + search_after`，需在适配器内实现并保持游标编码不变 |
 | `suggestSearch` | 契约已定义，本期未实现 |
+| ES 侧重试/死信 | `ProjectionConsumer` 为内存实现；接 ES/MQ 后应改用 MQ 的 redelivery + DLQ |
 | `searchScholars` | 返回空集占位，未接学者索引 |
 | 分面聚合 | 现为本地计数；ES 侧改用 `terms` 聚合，需保证“先过滤后聚合” |
 
@@ -102,4 +106,4 @@ cd services
 .\mvnw.cmd -B -ntp verify
 ```
 
-当前结果：**23 个用例全部通过**（`OutputIndexTest` 3、`IndexAliasRegistryTest` 4、`OutputSearchEngineTest` 12、`SearchControllerTest` 3）。
+当前结果：**26 个用例全部通过**（`OutputIndexTest` 3、`IndexAliasRegistryTest` 4、`OutputSearchEngineTest` 12、`SearchControllerTest` 3）。
