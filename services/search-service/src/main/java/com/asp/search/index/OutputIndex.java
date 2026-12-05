@@ -10,11 +10,10 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * 内存投影实现：把 output.ingested 事件落到可检索文档。
+ * 内存投影：把 output.ingested 事件落到可检索文档。
  *
- * <p>幂等边界：同一 eventId 只生效一次；同一 outputId 的旧 version 不覆盖新 version。
- * 生产环境由 ES 侧 external version + 事件去重表承担，本类为同语义的本地实现，
- * 便于无中间件环境下验证语义（见 README）。
+ * <p>幂等边界：同一 eventId 只生效一次；同一 outputId 的旧 outputVersion 不覆盖新版本。
+ * 生产环境由 ES 的 {@code _id=outputId} + {@code version_type=external_gte} 与事件去重表承担。
  */
 public class OutputIndex {
 
@@ -22,17 +21,25 @@ public class OutputIndex {
     private final Map<String, Long> appliedEventIds = new ConcurrentHashMap<>();
 
     public ApplyResult apply(OutputIngestedEvent event) {
-        if (event.eventId() != null && appliedEventIds.putIfAbsent(event.eventId(), event.version()) != null) {
+        if (event.eventId() != null && appliedEventIds.putIfAbsent(event.eventId(), event.outputVersion()) != null) {
             return ApplyResult.IGNORED_DUPLICATE;
+        }
+        if ("removed".equals(event.change())) {
+            docs.remove(event.outputId());
+            return ApplyResult.APPLIED;
         }
         OutputDoc incoming = new OutputDoc(
                 event.outputId(), event.type(), event.title(),
-                event.fields() == null ? Set.of() : Set.copyOf(event.fields()),
+                event.fieldCodes() == null ? Set.of() : Set.copyOf(event.fieldCodes()),
                 event.institutionIds() == null ? Set.of() : Set.copyOf(event.institutionIds()),
-                event.year(), event.citationCount(), event.version());
+                event.publishYear(),
+                event.datePrecision() == null ? "year" : event.datePrecision(),
+                event.citationCount(),
+                java.util.List.of(),
+                event.outputVersion());
         final ApplyResult[] result = {ApplyResult.APPLIED};
         docs.compute(event.outputId(), (id, existing) -> {
-            if (existing != null && existing.version() >= incoming.version()) {
+            if (existing != null && existing.outputVersion() >= incoming.outputVersion()) {
                 result[0] = ApplyResult.IGNORED_STALE;
                 return existing;
             }

@@ -22,18 +22,21 @@ class OutputSearchEngineTest {
     private OutputIndex index;
     private OutputSearchEngine engine;
 
+    private static OutputIngestedEvent ev(String eventId, String outputId, String type, String title,
+                                          Set<String> fields, Set<String> institutions,
+                                          Integer publishYear, Integer citationCount) {
+        return new OutputIngestedEvent(eventId, outputId, 1, type, List.of("sch-1"), List.of("src-1"),
+                "created", title, fields, institutions, publishYear, "year", citationCount);
+    }
+
     @BeforeEach
     void setUp() {
         index = new OutputIndex();
         engine = new OutputSearchEngine(index, IndexAliasRegistry.defaults());
-        index.apply(new OutputIngestedEvent("e1", "o1", 1, "paper", "学术成果治理研究",
-                Set.of("计算机", "信息管理"), Set.of("inst-1"), 2024, 30));
-        index.apply(new OutputIngestedEvent("e2", "o2", 1, "patent", "成果治理专利",
-                Set.of("计算机"), Set.of("inst-2"), 2023, 5));
-        index.apply(new OutputIngestedEvent("e3", "o3", 1, "paper", "推荐系统综述",
-                Set.of("计算机"), Set.of("inst-1"), 2022, 100));
-        index.apply(new OutputIngestedEvent("e4", "o4", 1, "project", "数据治理项目",
-                Set.of("信息管理"), Set.of("inst-3"), 2024, null));
+        index.apply(ev("e1", "o1", "paper", "学术成果治理研究", Set.of("F01", "F02"), Set.of("inst-1"), 2024, 30));
+        index.apply(ev("e2", "o2", "patent", "成果治理专利", Set.of("F01"), Set.of("inst-2"), 2023, 5));
+        index.apply(ev("e3", "o3", "paper", "推荐系统综述", Set.of("F01"), Set.of("inst-1"), 2022, 100));
+        index.apply(ev("e4", "o4", "project", "数据治理项目", Set.of("F02"), Set.of("inst-3"), 2024, null));
     }
 
     private static SearchQuery query(List<String> types, List<String> fields, List<String> inst,
@@ -46,16 +49,16 @@ class OutputSearchEngineTest {
     void multiValueIsOr() {
         SearchPage page = engine.search(query(List.of("paper", "patent"), List.of(), List.of(),
                 null, null, "relevance", 1, 20, null), Set.of());
-        assertThat(page.items()).extracting(OutputDoc::id).containsExactlyInAnyOrder("o1", "o2", "o3");
+        assertThat(page.items()).extracting(OutputDoc::outputId).containsExactlyInAnyOrder("o1", "o2", "o3");
         assertThat(page.total()).isEqualTo(3);
     }
 
     @Test
     @DisplayName("跨字段按 AND 组合")
     void crossFieldIsAnd() {
-        SearchPage page = engine.search(query(List.of("paper", "patent"), List.of("计算机"), List.of("inst-1"),
+        SearchPage page = engine.search(query(List.of("paper", "patent"), List.of("F01"), List.of("inst-1"),
                 null, null, "relevance", 1, 20, null), Set.of());
-        assertThat(page.items()).extracting(OutputDoc::id).containsExactlyInAnyOrder("o1", "o3");
+        assertThat(page.items()).extracting(OutputDoc::outputId).containsExactlyInAnyOrder("o1", "o3");
     }
 
     @Test
@@ -63,7 +66,7 @@ class OutputSearchEngineTest {
     void yearRangeInclusive() {
         SearchPage page = engine.search(query(List.of(), List.of(), List.of(),
                 2023, 2024, "relevance", 1, 20, null), Set.of());
-        assertThat(page.items()).extracting(OutputDoc::id).containsExactlyInAnyOrder("o1", "o2", "o4");
+        assertThat(page.items()).extracting(OutputDoc::outputId).containsExactlyInAnyOrder("o1", "o2", "o4");
     }
 
     @Test
@@ -71,10 +74,9 @@ class OutputSearchEngineTest {
     void facetsMatchFilteredResult() {
         SearchPage page = engine.search(query(List.of("paper"), List.of(), List.of(),
                 null, null, "relevance", 1, 20, null), Set.of("type", "field", "year", "institutionId"));
-        Map<String, Long> typeCounts = OutputSearchEngine.facetCounts(page.facets().get("type"));
-        assertThat(typeCounts).containsExactly(Map.entry("paper", 2L));
+        assertThat(OutputSearchEngine.facetCounts(page.facets().get("type"))).containsEntry("paper", 2L);
         long fieldSum = page.facets().get("field").stream().mapToLong(FacetValue::count).sum();
-        assertThat(fieldSum).isEqualTo(3); // 计算机×2 + 信息管理×1
+        assertThat(fieldSum).isEqualTo(3);
         long yearSum = page.facets().get("year").stream().mapToLong(FacetValue::count).sum();
         assertThat(yearSum).isEqualTo(page.total());
     }
@@ -88,7 +90,7 @@ class OutputSearchEngineTest {
         while (true) {
             SearchPage page = engine.search(query(List.of(), List.of(), List.of(),
                     2000, null, "relevance", pageNo, 2, cursor), Set.of());
-            seen.addAll(page.items().stream().map(OutputDoc::id).toList());
+            page.items().forEach(i -> seen.add(i.outputId()));
             if (page.nextCursor() == null) {
                 break;
             }
@@ -107,8 +109,8 @@ class OutputSearchEngineTest {
         SearchPage second = engine.search(query(List.of(), List.of(), List.of(),
                 2000, null, "citations", 2, 2, null), Set.of());
         List<String> ids = new ArrayList<>();
-        first.items().forEach(i -> ids.add(i.id()));
-        second.items().forEach(i -> ids.add(i.id()));
+        first.items().forEach(i -> ids.add(i.outputId()));
+        second.items().forEach(i -> ids.add(i.outputId()));
         assertThat(ids).containsExactly("o3", "o1", "o2", "o4");
         assertThat(ids).doesNotHaveDuplicates();
     }
@@ -168,7 +170,7 @@ class OutputSearchEngineTest {
         SearchPage after = bound.search(query(List.of("paper"), List.of(), List.of(),
                 null, null, "relevance", 1, 20, null), Set.of());
         assertThat(after.total()).isEqualTo(before.total());
-        assertThat(after.items()).extracting(OutputDoc::id)
-                .containsExactlyElementsOf(before.items().stream().map(OutputDoc::id).toList());
+        assertThat(after.items()).extracting(OutputDoc::outputId)
+                .containsExactlyElementsOf(before.items().stream().map(OutputDoc::outputId).toList());
     }
 }

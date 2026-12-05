@@ -1,15 +1,29 @@
 package com.asp.search.model;
 
+import java.util.List;
 import java.util.Set;
 
-/** 检索侧成果文档（投影后的可检索形态）。 */
+/**
+ * 索引侧文档。字段名对齐 ES 模板（asp_outputs）：output_id / output_type /
+ * publish_year / date_precision / citation_count；对外响应再由 OutputSummary 转换。
+ */
 public record OutputDoc(
-        String id,
-        String type,
+        String outputId,
+        String outputType,
         String title,
-        Set<String> fields,
+        Set<String> fieldCodes,
         Set<String> institutionIds,
-        Integer year,
+        Integer publishYear,
+        String datePrecision,
         Integer citationCount,
-        long version) {
+        List<AuthorCard> authors,
+        long outputVersion) {
+
+    public OutputSummary toSummary() {
+        String value = publishYear == null ? null : String.valueOf(publishYear);
+        return new OutputSummary(outputId, outputType, title,
+                authors == null ? List.of() : authors,
+                new RelatedDate(value, datePrecision == null ? "year" : datePrecision),
+                citationCount);
+    }
 }

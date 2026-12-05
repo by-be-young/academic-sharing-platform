@@ -25,6 +25,29 @@
 
 **未实现**：真实 ES 集群连接、`suggestSearch`、PIT 深分页的 ES 侧实现（见 §5 待接续）。
 
+## 1.1 命名词典（与其他部分一致）
+
+| 语义 | 契约 JSON（camelCase） | 本模块内部（对齐 ES/DDL） | ES 模板 / DDL |
+| --- | --- | --- | --- |
+| 成果标识 | `id` | `outputId` | `output_id` |
+| 成果类型 | `type` | `outputType` | `output_type` |
+| 标题 | `title` | `title` | `title` |
+| 作者卡片 | `authors[].{id,name,institutionNames,claimState}` | `authors`（`AuthorCard`） | `authors`（nested） |
+| 相关日期 | `relatedDate.{value,precision}` | `publishYear` + `datePrecision` | `publish_year` / `publish_date` / `date_precision` |
+| 被引数 | `citationCount` | `citationCount` | `citation_count` |
+| 版本 | —（事件载荷 `outputVersion`） | `outputVersion` | `version` |
+| 领域码 | —（过滤参数 `field`） | `fieldCodes` | `field_codes` |
+| 机构 | —（过滤参数 `institutionId`） | `institutionIds` | `institution_ids` |
+| 分面桶 | `FacetBucket.{value,count}` | `FacetValue`（`value`/`count`） | — |
+| 错误码 | `40001`（参数不合法，唯一 400 码） | 内部区分 40001～40005，对外统一映射 40001 | — |
+
+**约定**：
+
+1. 对外响应一律用契约的 camelCase 名（`OutputSummary` 由 `OutputDoc.toSummary()` 转换）；
+2. 内部文档用 ES/DDL 的 snake_case 语义（`output_id`、`publish_year`、`citation_count`），便于投影实现直接映射；
+3. 事件载荷字段名与 `contracts/events/scholaris.asyncapi.yaml#OutputIngestedPayload` 一致（`outputId` / `outputVersion` / `scholarIds` / `type` / `sourceIds` / `change`）；
+4. 分面键与契约一致：`type` / `field` / `year` / `institutionId`。
+
 ## 2. 多值匹配与分页语义
 
 | 场景 | 行为 | 用例 |
@@ -79,4 +102,4 @@ cd services
 .\mvnw.cmd -B -ntp verify
 ```
 
-当前结果：**22 个用例全部通过**（`OutputIndexTest` 3、`IndexAliasRegistryTest` 4、`OutputSearchEngineTest` 12、`SearchControllerTest` 3）。
+当前结果：**23 个用例全部通过**（`OutputIndexTest` 3、`IndexAliasRegistryTest` 4、`OutputSearchEngineTest` 12、`SearchControllerTest` 3）。

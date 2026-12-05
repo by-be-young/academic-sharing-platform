@@ -16,13 +16,12 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.Function;
-import java.util.stream.Collectors;
 
 /**
- * 成果检索：多值 OR、跨字段 AND、稳定分页（页码 + 游标）、分面统计。
+ * 成果检索：同字段多值 OR、跨字段 AND、稳定分页（页码 + 游标）、分面统计。
  *
- * <p>分页不重复的保证：排序键最后追加 id，排序在全量结果上一次性完成，
- * 游标携带排序键偏移与查询指纹，指纹不符即视为失效，避免跨查询串页。
+ * <p>字段命名对齐 ES 模板 asp_outputs：output_type / fieldCodes / institutionIds /
+ * publish_year / date_precision / citation_count。
  */
 public class OutputSearchEngine {
 
@@ -50,50 +49,48 @@ public class OutputSearchEngine {
         }
 
         String effectiveSort = normalizeSort(query.sort());
-        // 查询只经别名解析，不直接引用物理索引名
         aliases.resolveForQuery();
+
         List<OutputDoc> filtered = index.snapshot().stream()
                 .filter(doc -> matchesKeyword(doc, query.q()))
-                .filter(doc -> matchesAny(doc.type(), query.types()))
-                .filter(doc -> doc.fields() != null && !query.fields().isEmpty()
-                        ? doc.fields().stream().anyMatch(query.fields()::contains) : true)
-                .filter(doc -> doc.institutionIds() != null && !query.institutionIds().isEmpty()
-                        ? doc.institutionIds().stream().anyMatch(query.institutionIds()::contains) : true)
-                .filter(doc -> query.yearFrom() == null || (doc.year() != null && doc.year() >= query.yearFrom()))
-                .filter(doc -> query.yearTo() == null || (doc.year() != null && doc.year() <= query.yearTo()))
+                .filter(doc -> matchesAny(doc.outputType(), query.types()))
+                .filter(doc -> query.fields().isEmpty() || (doc.fieldCodes() != null
+                        && doc.fieldCodes().stream().anyMatch(query.fields()::contains)))
+                .filter(doc -> query.institutionIds().isEmpty() || (doc.institutionIds() != null
+                        && doc.institutionIds().stream().anyMatch(query.institutionIds()::contains)))
+                .filter(doc -> query.yearFrom() == null
+                        || (doc.publishYear() != null && doc.publishYear() >= query.yearFrom()))
+                .filter(doc -> query.yearTo() == null
+                        || (doc.publishYear() != null && doc.publishYear() <= query.yearTo()))
                 .sorted(comparator(effectiveSort, query.q()))
                 .toList();
 
+        boolean usingCursor = query.cursor() != null && !query.cursor().isBlank();
         long total = filtered.size();
-        int offset = resolveOffset(query, size, effectiveSort, total);
+        int offset = usingCursor ? resolveCursorOffset(query, size, effectiveSort) : (query.page() - 1) * size;
         int end = Math.min(offset + size, filtered.size());
         List<OutputDoc> items = offset >= filtered.size() ? List.of() : filtered.subList(offset, end);
 
-        String nextCursor = end < filtered.size()
-                ? encodeCursor(effectiveSort, end, fingerprint(query))
-                : null;
+        String nextCursor = end < filtered.size() ? encodeCursor(effectiveSort, end, fingerprint(query)) : null;
 
         Map<String, List<FacetValue>> facets = new LinkedHashMap<>();
-        Set<String> facetsRequested = requestedFacets == null ? Set.of() : requestedFacets;
+        Set<String> requested = requestedFacets == null ? Set.of() : requestedFacets;
         for (String facet : List.of("type", "field", "year", "institutionId")) {
-            if (!facetsRequested.isEmpty() && !facetsRequested.contains(facet)) {
+            if (!requested.isEmpty() && !requested.contains(facet)) {
                 continue;
             }
             facets.put(facet, facetValues(filtered, facet));
         }
 
-        return new SearchPage(items, total, query.page(), size, nextCursor, effectiveSort, facets);
+        return new SearchPage(items, total, usingCursor ? null : query.page(), size, nextCursor, effectiveSort, facets);
     }
 
-    private int resolveOffset(SearchQuery query, int size, String sort, long total) {
-        if (query.cursor() != null && !query.cursor().isBlank()) {
-            Cursor decoded = decodeCursor(query.cursor());
-            if (!decoded.sort().equals(sort) || !decoded.fingerprint().equals(fingerprint(query))) {
-                throw new IllegalArgumentException("40005");
-            }
-            return decoded.offset();
+    private int resolveCursorOffset(SearchQuery query, int size, String sort) {
+        Cursor decoded = decodeCursor(query.cursor());
+        if (!decoded.sort().equals(sort) || !decoded.fingerprint().equals(fingerprint(query))) {
+            throw new IllegalArgumentException("40005");
         }
-        return (query.page() - 1) * size;
+        return decoded.offset();
     }
 
     private static boolean matchesKeyword(OutputDoc doc, String q) {
@@ -114,13 +111,13 @@ public class OutputSearchEngine {
     }
 
     private static Comparator<OutputDoc> comparator(String sort, String q) {
-        Comparator<OutputDoc> byId = Comparator.comparing(OutputDoc::id);
+        Comparator<OutputDoc> byId = Comparator.comparing(OutputDoc::outputId);
         return switch (sort) {
             case "citations" -> Comparator
                     .comparing((OutputDoc d) -> d.citationCount() == null ? -1 : d.citationCount())
                     .reversed().thenComparing(byId);
             case "recency" -> Comparator
-                    .comparing((OutputDoc d) -> d.year() == null ? 0 : d.year())
+                    .comparing((OutputDoc d) -> d.publishYear() == null ? 0 : d.publishYear())
                     .reversed().thenComparing(byId);
             default -> {
                 Function<OutputDoc, Long> score = doc -> {
@@ -146,13 +143,13 @@ public class OutputSearchEngine {
         for (OutputDoc doc : docs) {
             switch (facet) {
                 case "type" -> {
-                    if (doc.type() != null) {
-                        counter.merge(doc.type(), 1L, Long::sum);
+                    if (doc.outputType() != null) {
+                        counter.merge(doc.outputType(), 1L, Long::sum);
                     }
                 }
                 case "field" -> {
-                    if (doc.fields() != null) {
-                        doc.fields().forEach(f -> counter.merge(f, 1L, Long::sum));
+                    if (doc.fieldCodes() != null) {
+                        doc.fieldCodes().forEach(f -> counter.merge(f, 1L, Long::sum));
                     }
                 }
                 case "institutionId" -> {
@@ -161,8 +158,8 @@ public class OutputSearchEngine {
                     }
                 }
                 case "year" -> {
-                    if (doc.year() != null) {
-                        counter.merge(String.valueOf(doc.year()), 1L, Long::sum);
+                    if (doc.publishYear() != null) {
+                        counter.merge(String.valueOf(doc.publishYear()), 1L, Long::sum);
                     }
                 }
                 default -> { }
@@ -178,24 +175,18 @@ public class OutputSearchEngine {
         if (sort == null || sort.isBlank()) {
             return "relevance";
         }
-        String s = sort.trim().toLowerCase(Locale.ROOT);
-        return switch (s) {
-            case "citations", "recency", "relevance" -> s;
+        return switch (sort.trim().toLowerCase(Locale.ROOT)) {
+            case "citations", "recency", "relevance" -> sort.trim().toLowerCase(Locale.ROOT);
             default -> "relevance";
         };
     }
 
     private static String fingerprint(SearchQuery q) {
-        String raw = String.join("|",
-                String.valueOf(q.q()),
-                String.join(",", q.types()),
-                String.join(",", q.fields()),
-                String.join(",", q.institutionIds()),
-                String.valueOf(q.yearFrom()),
-                String.valueOf(q.yearTo()));
+        String raw = String.join("|", String.valueOf(q.q()), String.join(",", q.types()),
+                String.join(",", q.fields()), String.join(",", q.institutionIds()),
+                String.valueOf(q.yearFrom()), String.valueOf(q.yearTo()));
         try {
-            byte[] digest = MessageDigest.getInstance("SHA-256")
-                    .digest(raw.getBytes(StandardCharsets.UTF_8));
+            byte[] digest = MessageDigest.getInstance("SHA-256").digest(raw.getBytes(StandardCharsets.UTF_8));
             return Base64.getUrlEncoder().withoutPadding().encodeToString(digest).substring(0, 16);
         } catch (Exception e) {
             throw new IllegalStateException(e);
@@ -204,8 +195,7 @@ public class OutputSearchEngine {
 
     private static String encodeCursor(String sort, int offset, String fingerprint) {
         String raw = sort + "|" + offset + "|" + fingerprint;
-        return Base64.getUrlEncoder().withoutPadding()
-                .encodeToString(raw.getBytes(StandardCharsets.UTF_8));
+        return Base64.getUrlEncoder().withoutPadding().encodeToString(raw.getBytes(StandardCharsets.UTF_8));
     }
 
     private static Cursor decodeCursor(String cursor) {
@@ -222,7 +212,8 @@ public class OutputSearchEngine {
     }
 
     public static Map<String, Long> facetCounts(List<FacetValue> values) {
-        return values.stream().collect(Collectors.toMap(FacetValue::value, FacetValue::count,
-                Long::sum, LinkedHashMap::new));
+        Map<String, Long> out = new LinkedHashMap<>();
+        values.forEach(v -> out.merge(v.value(), v.count(), Long::sum));
+        return out;
     }
 }

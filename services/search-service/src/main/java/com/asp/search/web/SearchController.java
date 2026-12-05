@@ -2,6 +2,7 @@ package com.asp.search.web;
 
 import com.asp.search.index.IndexAliasRegistry;
 import com.asp.search.index.OutputIndex;
+import com.asp.search.model.OutputSummary;
 import com.asp.search.query.OutputSearchEngine;
 import com.asp.search.query.SearchPage;
 import com.asp.search.query.SearchQuery;
@@ -17,6 +18,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
+/** 契约 search.openapi.yaml：/api/v1/search/outputs、/api/v1/search/scholars。 */
 @RestController
 @RequestMapping("/api/v1/search")
 public class SearchController {
@@ -43,11 +45,11 @@ public class SearchController {
 
         String traceId = "trace-" + UUID.randomUUID();
         try {
-            SearchQuery query = new SearchQuery(q, type, field, institutionId,
-                    yearFrom, yearTo, sort, page, size, cursor);
-            SearchPage result = engine.search(query, facets == null ? Set.of() : Set.copyOf(facets));
+            SearchPage result = engine.search(new SearchQuery(q, type, field, institutionId,
+                    yearFrom, yearTo, sort, page, size, cursor), facets == null ? Set.of() : Set.copyOf(facets));
+            List<OutputSummary> items = result.items().stream().map(doc -> doc.toSummary()).toList();
             Map<String, Object> data = new LinkedHashMap<>();
-            data.put("items", result.items());
+            data.put("items", items);
             data.put("total", result.total());
             data.put("page", result.page());
             data.put("size", result.size());
