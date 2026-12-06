@@ -43,6 +43,8 @@ def live_es():
     es = Elasticsearch(endpoint)
     assert es.active() is None and not es.request("GET", "/_resolve/index/asp_outputs_v*")["indices"], (
         "此用例需要全新隔离索引空间")
+    scholars = es.request("GET", "/_resolve/index/asp_scholars*")
+    assert not scholars["indices"] and not scholars["aliases"], "此用例需要独立的学者索引空间"
     return es
 
 
@@ -74,14 +76,15 @@ def search_http(tmp_path, live_es):
             process.wait(timeout=10)
 
 
-def add_sample(db, key, output_type, fields, institutions, *, public=True, year=2024):
+def add_sample(db, key, output_type, fields, institutions, *, public=True, year=2024, scholar_id=1):
     db.execute("""INSERT INTO out_output
                (id,output_type,title,related_year,date_precision,is_public,is_simulated,version)
                VALUES (?,?,?,?,?,?,1,1)""",
                (key, output_type, f"合成样本 {key}", year, "year" if year else "unknown", int(public)))
     if output_type == "paper":
         db.execute("INSERT INTO out_paper (output_id,citation_count) VALUES (?,?)", (key, 5))
-    db.execute("INSERT INTO out_output_author (id,output_id,scholar_id,author_order) VALUES (?,?,1,1)", (key, key))
+    db.execute("INSERT INTO out_output_author (id,output_id,scholar_id,author_order) VALUES (?,?,?,1)",
+               (key, key, scholar_id))
     for institution in institutions:
         db.execute("INSERT INTO out_output_author_institution VALUES (?,?)", (key, institution))
     for pos, field in enumerate(fields):
@@ -158,15 +161,24 @@ def test_live_search_projection_switch_and_rollback(live_es, search_http, etl_da
     assert unavailable.value.code == 503
     assert json.load(unavailable.value)["code"] == 50301
     index.rebuild("asp_outputs_v1", ROOT / TEMPLATE, 2)
+    scholar_template = (ROOT / TEMPLATE).with_name("asp_scholars.template.json")
+    live_es.request("PUT", "/_index_template/asp_scholars",
+                    json.loads(scholar_template.read_text(encoding="utf-8")))
+    live_es.request("PUT", "/asp_scholars_v1", {})
+    for scholar_id, state in ((1, "claimed"), (2, "unclaimed")):
+        live_es.request("PUT", f"/asp_scholars_v1/_doc/{scholar_id}", {
+            "scholar_id": str(scholar_id), "claim_status": state})
+    live_es.request("POST", "/asp_scholars_v1/_refresh")
     with etl_database.transaction() as db:
         db.execute("INSERT INTO sch_scholar (id,display_name,name_norm) VALUES (1,'样本作者','样本作者')")
+        db.execute("INSERT INTO sch_scholar (id,display_name,name_norm) VALUES (2,'作者乙','作者乙')")
         for field, code in enumerate("ABC", 1):
             db.execute("INSERT INTO sch_field VALUES (?,?,'fixture')", (field, code))
         for institution in range(11, 14):
             db.execute("INSERT INTO sch_institution VALUES (?,?,?)",
                        (institution, f"样本机构{institution}", f"样本机构{institution}"))
         add_sample(db, 101, "paper", [1, 2], [11, 12])
-        add_sample(db, 102, "patent", [2], [12])
+        add_sample(db, 102, "patent", [2], [12], scholar_id=2)
         add_sample(db, 103, "paper", [1], [11])
         add_sample(db, 104, "paper", [1], [13])
         add_sample(db, 105, "patent", [3], [11])
@@ -188,6 +200,11 @@ def test_live_search_projection_switch_and_rollback(live_es, search_http, etl_da
     assert first["items"][0]["id"] == "101"
     assert first["items"][0]["relatedDate"] == {"value": "2024", "precision": "year"}
     assert first["items"][0]["authors"][0]["institutionNames"] == ["样本机构11", "样本机构12"]
+    assert first["items"][0]["authors"][0]["claimState"] == "claimed"
+    assert search_http(params + [("page", 2)])["items"][0]["authors"][0]["claimState"] == "unclaimed"
+    with_unknown_date = search_http([("type", "paper"), ("size", 20)])
+    unknown = next(item for item in with_unknown_date["items"] if item["id"] == "108")
+    assert unknown["relatedDate"] == {"value": None, "precision": "unknown"}
     assert {name: {b["value"]: b["count"] for b in buckets}
             for name, buckets in first["facets"].items()} == {
                 "type": {"paper": 2, "patent": 1}, "field": {"A": 2, "B": 2},

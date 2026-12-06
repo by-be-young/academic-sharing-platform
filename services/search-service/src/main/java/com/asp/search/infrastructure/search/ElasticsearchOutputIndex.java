@@ -15,13 +15,16 @@ import org.springframework.web.client.RestClientResponseException;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /** Elasticsearch 查询入口。只从读别名打开 PIT，后续请求沿用原快照。 */
 @Component
 class ElasticsearchOutputIndex implements SearchOutputs.Index {
     private static final String READ_ALIAS = "asp_outputs";
+    private static final String SCHOLAR_ALIAS = "asp_scholars";
     private static final String KEEP_ALIVE = "2m";
     private static final int FACET_BATCH = 500;
     private static final Logger LOG = LoggerFactory.getLogger(ElasticsearchOutputIndex.class);
@@ -69,10 +72,12 @@ class ElasticsearchOutputIndex implements SearchOutputs.Index {
         var result = execute(pit, body, after != null);
         pit = result.required("pit_id").asText();
         var hits = result.required("hits");
+        var outputHits = hits.required("hits");
+        var claimStates = claimStates(outputHits);
         List<Item> items = new ArrayList<>();
         JsonNode lastSort = null;
-        for (var hit : hits.required("hits")) {
-            items.add(item(hit.required("_source")));
+        for (var hit : outputHits) {
+            items.add(item(hit.required("_source"), claimStates));
             lastSort = hit.required("sort");
         }
         long total = hits.required("total").required("value").asLong();
@@ -191,12 +196,52 @@ class ElasticsearchOutputIndex implements SearchOutputs.Index {
         return Map.of("composite", composite);
     }
 
-    private static Item item(JsonNode source) {
+    /** 通过现有学者读别名批量补齐展示状态，避免伪造状态或跨域逐个取详情。 */
+    private Map<String, String> claimStates(JsonNode outputHits) {
+        Set<String> scholarIds = new LinkedHashSet<>();
+        for (var hit : outputHits) {
+            for (var author : hit.required("_source").path("authors")) {
+                scholarIds.add(author.required("scholar_id").asText());
+            }
+        }
+        if (scholarIds.isEmpty()) {
+            return Map.of();
+        }
+
+        try {
+            var result = client.post().uri("/{alias}/_search?allow_partial_search_results=false", SCHOLAR_ALIAS)
+                    .body(Map.of("query", Map.of("terms", Map.of("scholar_id", scholarIds)),
+                            "size", scholarIds.size(), "track_total_hits", true,
+                            "_source", List.of("scholar_id", "claim_status")))
+                    .retrieve().body(JsonNode.class);
+            if (result == null || result.path("timed_out").asBoolean() || result.path("_shards").path("failed").asInt() != 0
+                    || result.path("hits").path("total").path("value").asLong() != scholarIds.size()) {
+                throw new Unavailable("学者认领状态投影不完整");
+            }
+            var states = new LinkedHashMap<String, String>();
+            for (var hit : result.path("hits").path("hits")) {
+                var source = hit.path("_source");
+                String id = source.path("scholar_id").asText();
+                String state = source.path("claim_status").asText();
+                if ((!state.equals("claimed") && !state.equals("unclaimed")) || states.putIfAbsent(id, state) != null) {
+                    throw new Unavailable("学者认领状态投影无效");
+                }
+            }
+            if (!states.keySet().equals(scholarIds)) {
+                throw new Unavailable("学者认领状态投影不完整");
+            }
+            return states;
+        } catch (RestClientException failure) {
+            throw new Unavailable("无法读取学者认领状态投影", failure);
+        }
+    }
+
+    private static Item item(JsonNode source, Map<String, String> claimStates) {
         var authors = new LinkedHashMap<String, Author>();
         for (var row : source.path("authors")) {
             String id = row.required("scholar_id").asText();
             var author = authors.computeIfAbsent(id, key -> new Author(key, row.required("name").asText(),
-                    new ArrayList<>(), "unclaimed"));
+                    new ArrayList<>(), claimStates.get(key)));
             var institution = row.path("affiliation_raw").asText("");
             if (!institution.isEmpty() && !author.institutionNames().contains(institution)) {
                 author.institutionNames().add(institution);
@@ -207,7 +252,7 @@ class ElasticsearchOutputIndex implements SearchOutputs.Index {
         int sources = source.path("source_ids").size();
         return new Item(source.required("output_id").asText(), source.required("output_type").asText(),
                 source.required("title").asText(), List.copyOf(authors.values()),
-                date.isMissingNode() || date.isNull() ? null : new RelatedDate(date.asText(),
+                date.isMissingNode() || date.isNull() ? new RelatedDate(null, "unknown") : new RelatedDate(date.asText(),
                         source.required("date_precision").asText()),
                 citations.isIntegralNumber() && citations.asInt() >= 0 ? citations.asInt() : null, sources,
                 sources == 0 ? "none" : sources == 1 ? "single" : "multi");

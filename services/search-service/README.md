@@ -22,6 +22,8 @@ curl.exe 'http://127.0.0.1:8083/api/v1/search/outputs?type=paper&type=patent&fie
 
 响应的 `nextCursor` 用于后续页。追加 `cursor` 时省略 `page`，并保留原关键词、过滤条件及排序模式。读别名 `asp_outputs` 只用于打开 PIT，已有游标在别名切换后继续用原快照。PIT 空闲保活 2 分钟，游标最长有效 15 分钟。多实例部署时为各实例配置相同的高熵 `ASP_SEARCH_CURSOR_KEY`，使游标可跨实例验证。单实例未配置时使用进程随机密钥，重启后旧游标失效。
 
+日期未知时，`relatedDate` 返回 `{"value":null,"precision":"unknown"}`。作者认领状态通过 `asp_scholars` 读别名按当前页去重、批量读取，使用已发布的 `claim_status`。部署时应先初始化该别名并发布公开成果作者的学者投影。投影缺失时，带作者的检索结果返回 `50301`。认领状态只用于展示，成果筛选、排序、分面和翻页仍使用原成果快照。
+
 C1-05 的相关性采用标题加权的 Elasticsearch 文本匹配。引用量与时间排序分别使用对应字段，再按相关性和唯一成果标识打破并列。
 
 索引初始化、消费、切换和本地联调命令见 [数据面 C1-05](../../data-plane/README.md#c1-05-成果索引投影)。
