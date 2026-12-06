@@ -1,31 +1,17 @@
 package com.asp.search.infrastructure.search;
 
 import com.asp.commons.http.ReadinessCheck;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
-
-import java.time.Duration;
 
 /** 通过 Elasticsearch 的集群健康 API 检查搜索依赖。 */
 @Component("elasticsearch")
 public class ElasticsearchReadiness implements ReadinessCheck {
     private final RestClient client;
 
-    public ElasticsearchReadiness(@Value("${asp.elasticsearch.endpoint}") String endpoint,
-                                  @Value("${asp.elasticsearch.user}") String user,
-                                  @Value("${asp.elasticsearch.password}") String password) {
-        var transport = new SimpleClientHttpRequestFactory();
-        transport.setConnectTimeout(Duration.ofSeconds(2));
-        transport.setReadTimeout(Duration.ofSeconds(2));
-        client = RestClient.builder().baseUrl(endpoint).requestFactory(transport)
-                .defaultHeaders(headers -> {
-                    if (!user.isBlank()) {
-                        headers.setBasicAuth(user, password);
-                    }
-                }).build();
+    public ElasticsearchReadiness(RestClient elasticsearchClient) {
+        client = elasticsearchClient;
     }
 
     @Override
