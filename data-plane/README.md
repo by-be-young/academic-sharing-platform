@@ -83,3 +83,32 @@ python -m etl publish
 - 新增成果和后续更新均沿用当前契约允许的 `output.ingested`，更新使用 `change=updated`。ETL-003 §2.5 P2 要求发 `output.corrected`，但现有 AsyncAPI 限定该事件 producer 为 `output-service`；本次按已选定口径登记冲突并沿用 `output.ingested`，未改契约。
 - 基线未建专利类型、卷期、页码、项目分类和获奖颁奖单位列；其来源原值保留在归一审计快照，按缺失语义置空，不擅自扩列。没有发布的领域字典对应记录回滚并明确失败，未知领域入事实并创建治理通知。
 - 本次完成四类最小事务与离线幂等分流；MinHash/LSH 百万级候选召回、授权来源的 OBS 执行编排、RabbitMQ 真实路由联通与 ETL 性能门槛需在相应基础设施可用时继续实测。
+
+## C1-05 成果索引投影
+
+从仓库根执行。使用现有 MySQL 基线和包含 IK 插件、种子词典的 Elasticsearch 8.15.3。连接配置沿用 `ASP_ETL_MYSQL_*`、`ASP_ETL_MQ_*` 与 `ASP_ES_*`，RabbitMQ 使用部署提供的 exchange。
+
+```powershell
+python -m pip install -e "./data-plane[test,mysql,mq]"
+python -m etl.index rebuild --version 1
+python -m etl.index consume
+```
+
+在另一个进程运行 `python -m etl publish` 投递已提交的 Outbox。消费队列是 `asp.search.output.ingested`，永久失败和重试耗尽进入 `asp.search.output.ingested.dead`。消费者用事实版本作为 ES 外部版本，成果标识作为文档 ID。事实授权公开后才投影详情，私有和已删除成果只保留用于版本比较的隐藏标记。已有 C1-04 归并默认不将 `is_public` 置为真，验收时使用明确标记可公开的合成事实。
+
+```powershell
+python -m etl.index rebuild --version 2
+python -m etl.index rollback --from-version 2 --to-version 1
+```
+
+重建复用冻结模板的 Mapping 和分析器。模板注册时由运维入口单独管理别名，防止新索引一建立即对外可读。新版本逐条对账并核对计数后原子切换，已建版本保留。若验证失败，查明原因后使用大于已建版本的新编号重试。切换响应不确定时读取真实指向并恢复原别名。回退前将切换之后的事实变化补到旧索引，再核对并切回。
+
+回填和切换期间复用 ETL merge 锁，暂停事实归并与增量投影，线上读请求仍使用当前别名或已有 PIT。这是 C1-05 的小样本重建方式。保留旧索引至少 7 天以支持回退，清理前考虑活动 PIT。
+
+执行隔离联调前，用 Maven `verify` 生成 search-service JAR，再将 `ASP_SEARCH_TEST_ES` 指向全新的独立 ES 实例。设置 `ASP_SEARCH_TEST_RABBIT=1` 并配置独立 RabbitMQ 的 `ASP_ETL_MQ_*`，可追加真实 Outbox 确认与死信验证。
+
+```powershell
+python -m pytest tests/etl/test_output_index.py tests/etl/test_output_search_live.py -q
+```
+
+同一份固定样本匹配成果 `101、102、103`。分面手算为类型 paper 2、patent 1，领域 A 2、B 2，机构 11 与 12 各 2，年份 2024 为 3。合成事实由测试创建在隔离 SQLite 中。测试保留独立 ES 的索引以便核查，复测使用新的隔离实例。

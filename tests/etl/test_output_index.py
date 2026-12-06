@@ -1,0 +1,62 @@
+"""验证成果公开投影、版本处理和消息失败决策。"""
+from unittest.mock import Mock
+
+import pytest
+
+from etl.events import OutputEvent
+from etl.index.consumer import deliver
+from etl.index.elasticsearch import EsError
+from etl.index.facts import load
+from etl.index.operations import InvalidEvent, OutputIndex
+
+
+def event(key: int = 101, version: int = 1, output_type: str = "paper",
+          change: str = "created") -> OutputEvent:
+    return OutputEvent.model_validate({
+        "eventId": f"fixture-{key}-{version}", "eventType": "output.ingested",
+        "occurredAt": "2026-12-05T00:00:00Z", "version": 1, "producer": "etl-merge", "traceId": "fixture",
+        "payload": {"outputId": str(key), "outputVersion": version, "type": output_type,
+                    "sourceIds": [], "scholarIds": [], "change": change},
+    })
+
+
+def test_private_and_deleted_facts_preserve_version_without_public_fields(etl_database):
+    with etl_database.transaction() as db:
+        db.execute("INSERT INTO out_output (id,output_type,title,version) VALUES (101,'paper','私有标题',2)")
+        projection = load(db, 101)
+        assert projection.version == 2
+        assert projection.document == {"output_id": "101", "output_type": "paper", "is_deleted": True}
+    es = Mock()
+    es.active.return_value = "asp_outputs_v1"
+    index = OutputIndex(etl_database, es)
+    index.consume(event())
+    es.write.assert_not_called()
+    with pytest.raises(InvalidEvent, match="类型"):
+        index.consume(event(version=2, output_type="patent"))
+    index.consume(event(version=2, change="removed"))
+    es.write.assert_called_once_with("asp_outputs_v1", projection)
+
+
+def test_retry_then_ack_and_dead_letter_decisions():
+    body = event().model_dump_json().encode()
+    index = Mock()
+    sleep = Mock()
+    index.consume.side_effect = [EsError(503, {}), EsError(429, {}), None]
+    assert deliver(index.consume, body, sleep)
+    assert [call.args[0] for call in sleep.call_args_list] == [1, 2]
+
+    index.reset_mock()
+    sleep.reset_mock()
+    index.consume.side_effect = EsError(503, {})
+    assert not deliver(index.consume, body, sleep)
+    assert index.consume.call_count == 6
+    assert [call.args[0] for call in sleep.call_args_list] == [1, 2, 4, 8, 16]
+
+    index.reset_mock()
+    sleep.reset_mock()
+    assert not deliver(index.consume, body.replace(b'"version":1', b'"version":2'), sleep)
+    index.consume.assert_not_called()
+    index.consume.side_effect = EsError(400, {})
+    assert not deliver(index.consume, body, sleep)
+    index.consume.assert_called_once()
+    sleep.assert_not_called()
