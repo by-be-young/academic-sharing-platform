@@ -1,0 +1,13 @@
+{
+  "code" : 0,
+  "data" : {
+    "previewId" : "fe800716-07cf-48da-bbc6-af81a3dcbd28",
+    "version" : 1,
+    "affectedOutputs" : 1,
+    "affectedScholars" : 0,
+    "affectedSearch" : 1,
+    "affectedIds" : [ "output-1" ]
+  },
+  "traceId" : "407c2d19-bc22-446b-9b9b-145942303c3c",
+  "message" : "ok"
+}

@@ -62,6 +62,18 @@ python -m collector replay data-plane/samples/synthetic-receipts.jsonl --db buil
 
 数据面写业务库的唯一入口是 etl/merge。采集执行日志和合成 ETL 闭环使用隔离 SQLite 文件。
 
+## C1-09 管理命令与回执适配
+
+`collector.admin_adapter.AdminCommandAdapter` 消费冻结 `collection.task.requested/stop`，校验来源配置版本、持久保存命令幂等记录、对齐 admin attempt/version 并保留其 operationId。仅用于当前合成来源，分片为已登记的两个页面；不直接访问 admin 私有状态或业务库。自动重试发 `collection.task.failed(retryable=true)`，重试耗尽或不可重试发 false；回放与管理端分别映射到 RETRYING/FAILED。
+
+仓库根执行 `python -m pytest tests/collector/test_admin_adapter.py tests/collector/test_admin_contract_examples.py -q`。先按 [admin-service](../services/admin-service/README.md) 完成 Maven verify，设置 `ASP_ADMIN_LIVE=1` 后执行 `python -m pytest tests/collector/test_admin_live.py -q --basetemp=build/admin-live`，可运行 Java HTTP→离线命令→Python 执行→回执→HTTP 的六态实进程验证。认证为契约替身，消息为离线文件；真实 JWT、MQ 与治理事实写入另行集成。详见 [C1-09 交接](../docs/10-过程记录/交接/C1-09-20261207-交接.md)。
+
+修订：2026-12-07，雷俊杰，新增 C1-09 管理命令与重试回执协议对齐，未评审。
+
+署名修订：2026-12-07，雷俊杰，按用户补充指令明确 C1-09 本阶段负责人为雷俊杰、审核人 TODO；原默认署名记录保留，当前署名以本条为准，未评审。
+
+发布修订：2026-12-07，雷俊杰，已确认完成 C1-09 提交前检查，留痕评审已通过并授权提交推送；非作者审核人仍为 TODO，实际发布结果见交接记录。
+
 ## C1-04 成果清洗、归并与 Outbox
 
 `etl/clean` 依据 SPEC-ETL-001 对论文、专利、项目、获奖字段做纯函数归一；`etl/dedup` 实现精确主键、候选标题 Jaro-Winkler 与固定 v1 SHA-256 内容指纹；`etl/disambig` 按配置权重对作者匹配或送审；`etl/merge` 是唯一事实写入口。低置信度、缺失来源身份、ORCID/标识冲突与主领域冲突持久进入 `gov_governance_item`，不自动合并。

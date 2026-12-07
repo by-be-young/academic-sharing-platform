@@ -65,7 +65,7 @@ class Replay:
                 state.update(status="SUCCESS", fetched=payload["fetched"], failed=payload["failed"],
                              resultStatus=payload["resultStatus"], snapshotPaths=payload["snapshotPaths"])
             elif event.eventType == "collection.task.failed":
-                state.update(status="FAILED", reasonCode=payload["reasonCode"])
+                state.update(status="RETRYING" if payload["retryable"] else "FAILED", reasonCode=payload["reasonCode"])
             elif event.eventType == "collection.task.stop.ack":
                 state.update(status="STOPPED", stoppedAt=payload["stoppedAt"])
             elif event.eventType == "collection.task.progress":
