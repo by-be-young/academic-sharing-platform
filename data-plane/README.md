@@ -96,6 +96,8 @@ python -m etl.index consume
 
 在另一个进程运行 `python -m etl publish` 投递已提交的 Outbox。消费队列是 `asp.search.output.ingested`，永久失败和重试耗尽进入 `asp.search.output.ingested.dead`。消费者用事实版本作为 ES 外部版本，成果标识作为文档 ID。事实授权公开后才投影详情，私有和已删除成果只保留用于版本比较的隐藏标记。已有 C1-04 归并默认不将 `is_public` 置为真，验收时使用明确标记可公开的合成事实。
 
+C1-06 部署在 `etl.index` 和成果服务配置同一 `ASP_OUTPUT_REFERENCES` 文件。父目录由部署创建，数据面可写，成果服务只读。重建、回退及读取到同版本增量事件时，先原子发布参考快照，再开放索引切换或写入的结果。门户计数使用冻结 Mapping 中的 `updated_at` 取得发布事实的时间水位。独立刷新参考数据可用 `python -m etl.index.references --output <快照文件>`。
+
 ```powershell
 python -m etl.index rebuild --version 2
 python -m etl.index rollback --from-version 2 --to-version 1

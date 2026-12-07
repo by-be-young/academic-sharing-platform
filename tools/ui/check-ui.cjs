@@ -25,9 +25,40 @@ fs.mkdirSync(outputDir, { recursive: true })
     })
     const errors = []
     const requests = []
+    const fixtures = require('../../tests/e2e/fixtures/c1-06-responses.json')
+    const unexpected = []
     page.on('pageerror', (e) => errors.push(e.message))
     page.on('request', (r) => {
-        if (r.url().includes('/api/')) requests.push(r.url())
+        if (new URL(r.url()).pathname.startsWith('/api/v1/')) requests.push(r.url())
+    })
+    // 布局验收注入固定契约响应，与真实联调使用同一份可公开样本。
+    await page.route('**/api/v1/**', async (route) => {
+        const url = new URL(route.request().url())
+        const entries = {
+            '/api/v1/search/suggest': { code: 0, message: 'ok', traceId: 'ui-layout', data: [] },
+            '/api/v1/scholars/1': fixtures.page03.getScholarPortal,
+            '/api/v1/scholars/1/outputs': fixtures.page03.listScholarOutputs,
+            '/api/v1/outputs/101': fixtures.page04.getOutput.paper,
+            '/api/v1/outputs/101/related': fixtures.page04.getRelatedOutputs,
+            '/api/v1/outputs/101/supplement': fixtures.page04.getOutputSupplement,
+            '/api/v1/outputs/101/source-completeness': fixtures.page04.getSourceCompleteness,
+        }
+        if (url.pathname === '/api/v1/search/outputs') {
+            const empty = url.searchParams.get('q') === '一个不存在的研究关键词'
+            const data = {
+                items: empty ? [] : [fixtures.page04.getOutput.paper.data.summary],
+                total: empty ? 0 : 21,
+                page: Number(url.searchParams.get('page')) || 1,
+                size: 20, nextCursor: null, effectiveSort: 'relevance',
+                facets: { type: [], institutionId: [], year: [], field: [{ value: '0812', count: 21 }] },
+            }
+            await route.fulfill({ json: { code: 0, message: 'ok', traceId: 'ui-layout', data } })
+        } else if (entries[url.pathname]) {
+            await route.fulfill({ json: entries[url.pathname] })
+        } else {
+            if (url.pathname !== '/api/v1/outputs/unknown') unexpected.push(url.pathname)
+            await route.fulfill({ status: 404, json: { code: 40401, message: 'Not Found', traceId: 'ui-layout', details: [] } })
+        }
     })
     async function capture(options) {
         await page.evaluate(() => {
@@ -40,6 +71,12 @@ fs.mkdirSync(outputDir, { recursive: true })
         await page.screenshot(options)
     }
     const base = process.env.ASP_UI_BASE_URL || 'http://127.0.0.1:5173'
+    async function openLayout(route) {
+        await page.goto(base + route)
+        if (route === '/search?type=paper') await page.locator('.output-row').first().waitFor()
+        if (route === '/scholars/1') await page.getByRole('heading', { name: '张示例的学者门户' }).waitFor()
+        if (route === '/outputs/101') await page.locator('.record-title').waitFor()
+    }
     const checks = []
     for (const width of [360, 768, 1280, 1920, 2560]) {
         await page.setViewportSize({ width, height: 900 })
@@ -47,8 +84,8 @@ fs.mkdirSync(outputDir, { recursive: true })
             '/',
             '/search?type=paper',
             '/scholars',
-            '/scholars/S002',
-            '/outputs/DEMO-0001',
+            '/scholars/1',
+            '/outputs/101',
             '/claim',
             '/admin/collection',
             '/admin/claims',
@@ -61,7 +98,7 @@ fs.mkdirSync(outputDir, { recursive: true })
             '/login',
             '/docs',
         ]) {
-            await page.goto(base + route)
+            await openLayout(route)
             await page.locator('h1').waitFor()
             const overflow = await page.evaluate(() => ({
                 scroll: document.documentElement.scrollWidth,
@@ -76,18 +113,16 @@ fs.mkdirSync(outputDir, { recursive: true })
     }
     await page.setViewportSize({ width: 1280, height: 900 })
     await page.goto(base + '/search?type=paper')
-    assert.equal(await page.locator('.output-row').count(), 4)
-    await page.getByRole('button', { name: '第 2 页', exact: true }).click()
+    await page.locator('.output-row').first().waitFor()
+    await page.getByRole('button', { name: '下一页', exact: true }).click()
     await page.waitForURL('**page=2')
-    assert.equal(await page.locator('.output-row').count(), 3)
-    await page.getByLabel('学科方向').selectOption('0812')
+    await page.getByRole('checkbox', { name: /0812/ }).check()
     await page.waitForURL((url) => url.searchParams.get('field') === '0812' && !url.searchParams.has('page'))
-    assert.equal(await page.locator('.output-row').count(), 3)
     await page.goBack()
-    assert.equal(await page.locator('.pagination [aria-current="page"]').textContent(), '02')
+    await page.waitForURL('**page=2')
     await page.getByRole('searchbox', { name: '检索关键词' }).fill('一个不存在的研究关键词')
     await page.getByRole('button', { name: '检索成果', exact: true }).click()
-    await page.getByRole('heading', { name: '没有找到匹配的成果' }).waitFor()
+    await page.getByRole('heading', { name: '没有匹配的成果' }).waitFor()
     await page.goto(base + '/search')
     await page.getByRole('heading', { name: '你想探索什么？' }).waitFor()
     await page.goto(base + '/outputs/unknown')
@@ -161,11 +196,11 @@ fs.mkdirSync(outputDir, { recursive: true })
     await page.getByRole('button', { name: '预览驳回', exact: true }).click()
     assert.ok((await page.locator('.queue-detail').innerText()).includes('已驳回'))
     for (const state of ['loading', 'error', 'forbidden', 'empty']) {
-        await page.goto(base + '/search?type=paper&uiState=' + state)
+        await page.goto(base + '/claim?uiState=' + state)
         await capture({ path: outputDir + '/state-' + state + '.png' })
         if (state === 'error') {
             await page.getByRole('button', { name: '重试', exact: true }).click()
-            await page.locator('.output-row').first().waitFor()
+            await page.waitForURL((url) => !url.searchParams.has('uiState'))
         }
     }
     await page.goto(base + '/')
@@ -199,9 +234,9 @@ fs.mkdirSync(outputDir, { recursive: true })
         ['/search?type=paper', 'search-desktop'],
         ['/claim?scholar=S002', 'claim-desktop'],
         ['/admin/claims', 'review-desktop'],
-        ['/outputs/DEMO-0001', 'output-desktop'],
+        ['/outputs/101', 'output-desktop'],
     ]) {
-        await page.goto(base + route)
+        await openLayout(route)
         await capture({ path: outputDir + '/' + file + '.png', fullPage: true })
     }
     await page.goto(base + '/')
@@ -240,11 +275,8 @@ fs.mkdirSync(outputDir, { recursive: true })
     assert.ok((await page.getByRole('status').innerText()).includes('未找到合作路径'))
     await page.getByLabel('路径结果样张').selectOption('same')
     assert.ok((await page.getByRole('status').innerText()).includes('路径长度为 0'))
-    await page.goto(base + '/outputs/DEMO-0001')
-    for (const state of ['cold','empty','error']) {
-        await page.getByLabel('推荐状态样张').selectOption(state)
-        await page.locator('.related-section .notice').waitFor()
-    }
+    await page.goto(base + '/outputs/101')
+    await page.getByRole('region', { name: '相关成果推荐' }).locator('.output-row').first().waitFor()
     await page.goto(base + '/stats')
     await page.getByRole('button', { name: '领域热点', exact: true }).click()
     await page.getByRole('heading', { name: '主题演变 · 固定样张' }).waitFor()
@@ -290,10 +322,7 @@ fs.mkdirSync(outputDir, { recursive: true })
     await page.reload()
     assert.ok((await page.getByLabel('研究简介').inputValue()).includes('多源异构'))
     await page.goto(base + '/login')
-    assert.equal(await page.getByLabel('演示密码').getAttribute('readonly'), '')
-    await page.getByLabel('查看角色界面').selectOption('scholar')
-    await page.getByRole('button', { name: '预览登录反馈' }).click()
-    assert.ok((await page.getByRole('status').innerText()).includes('未创建登录会话'))
+    assert.equal(await page.getByLabel('密码', { exact: true }).getAttribute('autocomplete'), 'current-password')
     await page.goto(base + '/admin/access')
     await page.getByRole('button', { name: /认领审核/ }).click()
     assert.ok((await page.locator('.queue-detail').innerText()).includes('申请人不得自审'))
@@ -303,8 +332,8 @@ fs.mkdirSync(outputDir, { recursive: true })
         '/',
         '/search?type=paper',
         '/scholars',
-        '/scholars/S002',
-        '/outputs/DEMO-0001',
+        '/scholars/1',
+        '/outputs/101',
         '/claim',
         '/admin/collection',
         '/admin/claims',
@@ -330,8 +359,8 @@ fs.mkdirSync(outputDir, { recursive: true })
         ['/', '01-home'],
         ['/search?type=paper', '02-search'],
         ['/scholars', '03-scholars'],
-        ['/scholars/S002', '04-scholar'],
-        ['/outputs/DEMO-0001', '05-output'],
+        ['/scholars/1', '04-scholar'],
+        ['/outputs/101', '05-output'],
         ['/claim?scholar=S002', '06-claim'],
         ['/admin/collection', '07-collection'],
         ['/admin/claims', '08-review'],
@@ -366,7 +395,7 @@ fs.mkdirSync(outputDir, { recursive: true })
     await page.getByRole('button', { name: '切换亮色模式' }).click()
 
     assert.deepEqual(errors, [])
-    assert.deepEqual(requests, [])
+    assert.deepEqual(unexpected, [])
     const report = {
         browser: await browser.version(),
         layoutChecks: checks.length,
@@ -383,12 +412,12 @@ fs.mkdirSync(outputDir, { recursive: true })
             'self-review',
             'review-conflict',
             'snapshot-states',
-            'network-selection', 'network-filter', 'path-states', 'recommendation-states',
+            'network-selection', 'network-filter', 'path-states', 'recommendation-fixture',
             'governance-preview',
             'audit-query',
             'claim-feedback',
             'profile-maintenance',
-            'login-preview',
+            'login-form',
             'access-scope',
             'state-preview',
             'keyboard',
@@ -396,7 +425,7 @@ fs.mkdirSync(outputDir, { recursive: true })
             'mobile-menu',
         ],
         consoleErrors: errors,
-        businessRequests: requests,
+        fixtureRequests: requests.length,
     }
     fs.writeFileSync(path.join(outputDir, 'report.json'), JSON.stringify(report, null, 2) + '\n')
     console.log(JSON.stringify(report))

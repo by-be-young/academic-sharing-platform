@@ -1,10 +1,14 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { useTheme } from '@/composables/useTheme'
 import ActionButton from '@/components/ActionButton.vue'
+import { gateway } from '@/api/gateway'
 import logoUrl from '@/assets/brand/logo.png'
 const route = useRoute()
+const identity = gateway.identity
+const accountTarget = computed(() => route.path === '/login' ? route.fullPath
+    : '/login?returnTo=' + encodeURIComponent(route.fullPath))
 const { theme, toggleTheme } = useTheme()
 const menuOpen = ref(false)
 const menuButton = ref<HTMLButtonElement | null>(null)
@@ -60,7 +64,8 @@ watch(
                     ><small>{{ item.en }}</small><span>{{ item.label }}</span></RouterLink
                 >
             </nav>
-            <div class="header-tools"><ActionButton class="header-login" text="登录" to="/login" size="xs" :rail="false" />
+            <div class="header-tools"><ActionButton class="header-login" :text="identity ? '账号' : '登录'"
+                :to="accountTarget" size="xs" :rail="false" />
                 <button
                     class="icon-button theme-button"
                     type="button"
@@ -81,7 +86,7 @@ watch(
             </div>
         </div>
     </header>
-    <div class="demo-banner">
+    <div v-if="!route.meta.api" class="demo-banner">
         <div class="wrap">
             <span class="demo-label">UI PREVIEW</span
             ><span>界面演示 · 全部人物与成果均为虚构样例，操作仅在当前页面预览</span

@@ -2,10 +2,18 @@
 import { ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import ActionButton from '@/components/ActionButton.vue'
+import ApiFeedback from '@/components/ApiFeedback.vue'
 import OutputList from '@/components/OutputList.vue'
+import { gateway } from '@/api/gateway'
+import { useGatewayResource } from '@/composables/useGatewayResource'
 import { fields, outputs, scholars } from '@/data/demo'
 const query = ref('')
 const router = useRouter()
+// 最近归档与成果检索走同一索引，首页展示的署名和详情都能在检索页查看。
+const { data: recent, loading: recentLoading, error: recentError, reload: reloadRecent } =
+    useGatewayResource(() => (signal) => gateway.searchOutputs({ type: ['paper'], sort: 'recency', size: 3 }, signal)
+        .then(({ data }) => data.items))
+
 function search(): void {
     router.push({ path: '/search', query: query.value.trim() ? { q: query.value.trim() } : {} })
 }
@@ -22,7 +30,7 @@ function search(): void {
                 <input id="home-query" v-model="query" type="search" placeholder="检索成果标题、作者或研究关键词" />
                 <ActionButton text="检索" variant="signal" type="submit" />
             </form>
-            <div class="restored-summary"><p>汇聚论文、专利、科研项目与获奖信息，沿着成果与学者的关联，发现研究方向，整理学术足迹。</p><div><span class="eyebrow">ARCHIVE / UI PREVIEW</span><p>当前展示虚构样例</p><small>浏览档案，体验检索与认领流程。</small></div></div>
+            <div class="restored-summary"><p>汇聚论文、专利、科研项目与获奖信息，沿着成果与学者的关联，发现研究方向，整理学术足迹。</p><div><span class="eyebrow">ARCHIVE / UI PREVIEW</span><p>目录概况为静态样例</p><small>最近归档来自成果检索服务。</small></div></div>
         </section>
         <section class="overview-band" aria-label="本地样例数据概况">
             <div class="overview-label">
@@ -72,11 +80,11 @@ function search(): void {
                 >
             </div>
         </section>
-        <section class="home-section home-latest">
+        <section class="home-section home-latest" aria-labelledby="home-recent-heading">
             <div class="section-heading">
                 <div>
                     <span class="eyebrow">02 / RECENT ADDITIONS</span>
-                    <h2>最近归档</h2>
+                    <h2 id="home-recent-heading">最近归档</h2>
                 </div>
                 <RouterLink
                     class="text-link"
@@ -91,7 +99,10 @@ function search(): void {
                     <p>在成果之间建立连接，让研究的脉络更加清晰。</p>
                     <span class="mono">SCHOLARIS — 001</span>
                 </div>
-                <OutputList :items="outputs.slice(0, 3)" compact />
+                <ApiFeedback v-if="recentLoading || recentError" :loading="recentLoading" :error="recentError"
+                    compact @retry="reloadRecent" />
+                <OutputList v-else-if="recent?.length" :items="recent" return-to="/" compact />
+                <p v-else class="empty-state" role="status">暂无公开论文。</p>
             </div>
         </section>
         <section class="claim-banner">

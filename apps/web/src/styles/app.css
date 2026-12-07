@@ -878,6 +878,84 @@ fieldset {
 .rail-fields select {
     font-size: var(--asp-fs-body);
 }
+.archive-facets {
+    min-width: 0;
+    margin: var(--asp-space-2) 0;
+    padding: var(--asp-space-1) 0;
+    border: 0;
+    border-top: 1px solid var(--asp-line);
+}
+.archive-facets label {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--asp-space-1);
+    overflow-wrap: anywhere;
+}
+.archive-facets input {
+    width: auto;
+    accent-color: var(--asp-ink);
+}
+.archive-facets .mono {
+    justify-self: end;
+    color: var(--asp-ink-muted);
+}
+.archive-years,
+.portal-counts,
+.api-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
+    gap: var(--asp-space-1) var(--asp-space-2);
+}
+.archive-years {
+    grid-template-columns: 1fr;
+}
+.archive-suggestions {
+    display: grid;
+    gap: var(--asp-space-1);
+    margin: 0 0 var(--asp-space-3);
+    padding: var(--asp-space-2);
+    list-style: none;
+    border: 1px solid var(--asp-line);
+}
+.archive-year-facet > div {
+    display: flex;
+    justify-content: space-between;
+}
+.archive-year-facet dd,
+.api-detail-grid dd,
+.portal-counts dd {
+    margin: 0;
+}
+.api-detail-grid dt {
+    color: var(--asp-ink-muted);
+    font-size: var(--asp-fs-meta);
+}
+.archive-api-pager {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--asp-space-2);
+    margin-block: var(--asp-space-3);
+}
+.archive-api-pager button {
+    background: var(--asp-sunken);
+    border: 1px solid var(--asp-line);
+    padding: var(--asp-space-1) var(--asp-space-2);
+}
+.archive-api-pager button:disabled {
+    opacity: 0.5;
+}
+.api-author-list {
+    padding-inline-start: var(--asp-space-3);
+}
+.api-author-list a,
+.record-section a {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    overflow-wrap: anywhere;
+}
 .rail-note {
     border-top: 1px solid var(--asp-line);
     margin-top: var(--asp-space-4);
@@ -1934,6 +2012,19 @@ fieldset {
     }
     .rail-heading {
         grid-column: 1/-1;
+    }
+    .archive-facets,
+    .archive-years,
+    .archive-year-facet {
+        grid-column: 1 / -1;
+    }
+    .archive-years {
+        grid-template-columns: auto minmax(0, 1fr);
+        align-items: center;
+    }
+    .archive-years button {
+        grid-column: 1 / -1;
+        justify-self: start;
     }
     .category-item {
         flex-wrap: wrap;
