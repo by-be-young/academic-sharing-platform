@@ -20,9 +20,11 @@ docker tag registry-1.docker.io/adobe/s3mock:latest adobe/s3mock:latest
 ```
 
 进入 `services`，执行 `./mvnw.cmd -B verify`。macOS/Linux 使用 `sh mvnw -B verify`。
-构建成功后，在两个终端分别从 `services` 启动。
+构建成功后，先在各启动终端配置相同的 `ASP_AUTH_JWT_SECRET` 与 `ASP_SERVICE_TOKEN`。认证终端另设 `ASP_AUTH_ALLOWED_ORIGINS`，详见 [认证配置](./auth-service/README.md)。密钥取独立生成的至少 32 字节随机值。
+在三个终端分别从 `services` 启动。
 
 ```sh
+java -jar auth-service/target/auth-service-0.1.0-SNAPSHOT.jar
 java -jar scholar-service/target/scholar-service-0.1.0-SNAPSHOT.jar
 java -jar gateway/target/gateway-0.1.0-SNAPSHOT.jar
 ```
@@ -52,8 +54,8 @@ Vite 可用 `npm run dev --workspace @asp/web -- --host 127.0.0.1 --port 15173 -
 | 模块 | 职责 | 依赖的存储 |
 | --- | --- | --- |
 | `commons/` | 共享内核：统一响应、异常体系、TraceId、审计、工具类 | — |
-| `gateway/` | 统一入口：路由、鉴权校验、限流、CORS、TraceId 注入 | Redis |
-| `auth-service/` | 用户、角色、权限、JWT 签发与刷新、令牌黑名单 | MySQL, Redis |
+| `gateway/` | 统一入口：路由、鉴权校验、可信身份与 TraceId 注入 | 认证服务 HTTP |
+| `auth-service/` | 账号、有效角色与权限聚合、JWT、刷新会话、限流与审计 | MySQL, Redis |
 | `scholar-service/` | 学者档案、机构、门户、**认领申请与审核** | MySQL, Redis |
 | `output-service/` | 学术成果（论文/专利/项目/获奖）、成果-学者关系、纠错 | MySQL |
 | `search-service/` | 检索、分面过滤、排序打分、搜索联想、检索日志 | ES, Redis |

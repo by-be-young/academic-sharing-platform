@@ -7,7 +7,7 @@ import org.springframework.context.annotation.Import;
 
 /** admin-service 的独立启动入口。 */
 @SpringBootApplication
-@Import(HttpBaseline.class)
+@Import({HttpBaseline.class, com.asp.commons.security.ServiceSecurity.class})
 public class AdminApplication {
     public static void main(String[] args) {
         SpringApplication.run(AdminApplication.class, args);

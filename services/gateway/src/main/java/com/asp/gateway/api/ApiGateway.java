@@ -2,6 +2,8 @@ package com.asp.gateway.api;
 
 import com.asp.commons.web.ApiResponse;
 import com.asp.commons.web.HttpBaseline;
+import com.asp.commons.security.Identity;
+import com.asp.commons.security.IdentityFilter;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -25,7 +27,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class ApiGateway {
     private static final List<String> REQUEST_HEADERS = List.of(
         "Accept", "Content-Type", "Authorization", "Cookie", "Idempotency-Key",
-        "If-Match", "If-None-Match", "Origin", "Range");
+        "If-Match", "If-None-Match", "Origin", "Range", "X-CSRF-Token");
     private static final Set<String> RESPONSE_HEADERS = Set.of(
         "content-type", "content-disposition", "cache-control", "set-cookie", "location",
         "etag", "retry-after", "www-authenticate", "vary", "content-range", "accept-ranges");
@@ -34,6 +36,7 @@ public class ApiGateway {
         .connectTimeout(Duration.ofSeconds(2)).build();
     private final ObjectMapper json;
     private final Map<String, String> routes;
+    private final String serviceToken;
 
     public ApiGateway(ObjectMapper json,
                       @Value("${asp.routes.auth}") String auth,
@@ -41,8 +44,10 @@ public class ApiGateway {
                       @Value("${asp.routes.search}") String search,
                       @Value("${asp.routes.output}") String output,
                       @Value("${asp.routes.admin}") String admin,
-                      @Value("${asp.routes.stats}") String stats) {
+                      @Value("${asp.routes.stats}") String stats,
+                      @Value("${ASP_SERVICE_TOKEN}") String serviceToken) {
         this.json = json;
+        this.serviceToken = serviceToken;
         routes = Map.ofEntries(
             Map.entry("ping", scholar), Map.entry("scholars", scholar),
             Map.entry("claims", scholar), Map.entry("claim-appeals", scholar),
@@ -71,6 +76,13 @@ public class ApiGateway {
             .header(HttpBaseline.TRACE_HEADER, HttpBaseline.traceId(request));
         for (String header : REQUEST_HEADERS) {
             request.getHeaders(header).asIterator().forEachRemaining(value -> outbound.header(header, value));
+        }
+        outbound.header("X-ASP-Service-Token", serviceToken);
+        outbound.header("X-ASP-Client-IP", request.getRemoteAddr());
+        Identity identity = (Identity) request.getAttribute(IdentityFilter.IDENTITY);
+        if (identity != null) {
+            outbound.header("X-ASP-Account-Id", identity.accountId());
+            outbound.header("X-ASP-Permissions", String.join(",", identity.permissions()));
         }
         InputStream body = request.getInputStream();
         HttpRequest.BodyPublisher publisher = request.getContentLengthLong() > 0
