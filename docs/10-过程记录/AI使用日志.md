@@ -1456,3 +1456,9 @@ LOG-20261112-B-API-001 UI v3接续：依据本地最新答复更新对接记录�
 | 自审 | 已核对输入、改动文件、实际命令输出与边界；未填写正式评分，未冒充人工评审 |
 | 审核人 | 待非作者复核（TODO） |
 
+
+### 真实 ES 与容器联调补充（2026-12-07）
+
+五容器就绪后按交付物实跑，发现检索别名脚本两处缺陷并修复：① 集群无 `asp_outputs` 别名时首次切换直接退出（`$ErrorActionPreference=Stop` 下 `-ErrorAction SilentlyContinue` 未吞掉 404）；② `Write-Error` 在 `Stop` 偏好下先抛终止错误，声明退出码 2/3 实际恒为 1。改为 `try/catch` + `[Console]::Error.WriteLine` + `exit 2/3`。
+
+修复后真实 ES 实测：首次切换到 `asp_outputs_v1` 成功，再切 `asp_outputs_v2` 后经别名读到 v2 文档，`rollback-alias` 回到 v1 后读到 v1 文档；目标索引不存在 exit 3、非法物理名 exit 2、回滚目标不存在 exit 3，三种失败路径别名均保持不变；测试索引与别名已清理。

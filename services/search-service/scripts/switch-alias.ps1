@@ -13,18 +13,24 @@ param(
 $ErrorActionPreference = "Stop"
 
 if ($Target -notmatch "^asp_outputs_v[0-9]+$") {
-    Write-Error "Illegal physical index name: $Target"
+    [Console]::Error.WriteLine("Illegal physical index name: $Target")
     exit 2
 }
 
 try {
     Invoke-WebRequest -Uri "$EsUri/$Target" -Method Head -UseBasicParsing | Out-Null
 } catch {
-    Write-Error "Target index not found: $Target"
+    [Console]::Error.WriteLine("Target index not found: $Target")
     exit 3
 }
 
-$current = Invoke-RestMethod -Uri "$EsUri/_alias/$Alias" -Method Get -ErrorAction SilentlyContinue
+$current = $null
+try {
+    $current = Invoke-RestMethod -Uri "$EsUri/_alias/$Alias" -Method Get -ErrorAction Stop
+} catch {
+    # 别名尚不存在属正常情况：首次切换直接新建，不视为失败。
+    $current = $null
+}
 $from = @()
 if ($current) { $from = @($current.PSObject.Properties.Name) }
 

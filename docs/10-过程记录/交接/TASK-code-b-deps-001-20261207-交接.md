@@ -50,3 +50,29 @@ GET /api/v1/search/outputs              X-Trace-Id: c1-05-sample-002
 1. 推送 `fix/backend/c1-06-deps`，向 `group-b/stage-code` 开 PR；
 2. 审核人核对 `git diff --diff-filter=D --name-only origin/group-b/stage-code HEAD` 为空（本次无删除）；
 3. 合入后再从 `group-b/stage-code` 拉 C1-06 分支开工。
+
+## 第二轮：真实 ES 下发现并修复的别名脚本缺陷
+
+五容器起来后按 C1-05 交付物实际执行 `scripts/switch-alias.ps1` 与 `scripts/rollback-alias.ps1`，发现两个缺陷：
+
+| 缺陷 | 现象 | 修复 |
+| --- | --- | --- |
+| 首次切换失败 | 集群上尚无 `asp_outputs` 别名时，`Invoke-RestMethod /_alias/asp_outputs` 返回 404；脚本顶部的 `$ErrorActionPreference = "Stop"` 使其成为终止错误，`-ErrorAction SilentlyContinue` 无法吞掉，脚本直接退出，别名建不出来 | 改为 `try/catch` 并显式 `-ErrorAction Stop`，把 404 视为“别名尚不存在” |
+| 退出码与契约不符 | 非法物理名、目标索引缺失时用 `Write-Error` 报错，在 `Stop` 偏好下先抛终止错误，实际退出码恒为 1，声明的 2/3 从未生效 | 改用 `[Console]::Error.WriteLine` + `exit 2/3`，与脚本头部约定一致 |
+
+修复后在真实 ES 上的执行记录：
+
+```text
+首次切换  switch-alias -Target asp_outputs_v1   → Alias asp_outputs -> asp_outputs_v1 done. Previous:
+切换      switch-alias -Target asp_outputs_v2   → done. Previous: asp_outputs_v1
+别名查询  GET /asp_outputs/_doc/1               → v2 doc
+回滚      rollback-alias -Target asp_outputs_v1 → Alias asp_outputs rolled back to asp_outputs_v1
+回滚校验  GET /asp_outputs/_doc/1               → v1 doc
+失败路径  switch-alias -Target asp_outputs_v9   → exit 3，别名仍指向 asp_outputs_v1
+失败路径  switch-alias -Target bad_name         → exit 2，别名不变
+失败路径  rollback-alias -Target asp_outputs_v9 → exit 3，别名不变
+```
+
+测试索引与别名在验证后已删除，ES 恢复为空集群。
+
+注意：`services/search-service/scripts/*.ps1` 默认受执行策略限制，需 `powershell -ExecutionPolicy Bypass -File ...` 或先 `Set-ExecutionPolicy -Scope Process Bypass`。
