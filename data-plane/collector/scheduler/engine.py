@@ -213,10 +213,12 @@ class Engine:
                 task.retries += 1
                 task.retry_at = self.clock() + delay
                 self._move(task, State.RETRYING)
+                self._emit(db, task, "collection.task.failed", {**self._base(task), "reasonCode": reason,
+                           "retryable": True})
                 return delay
             self._move(task, State.FAILED)
             self._emit(db, task, "collection.task.failed", {**self._base(task), "reasonCode": reason,
-                       "retryable": retryable})
+                       "retryable": False})  # 此处已耗尽或不可重试，admin 必须进入 FAILED。
             return 0
 
     def action(self, task_id: str, action: str, key: str, version: int, actor: str) -> str:
