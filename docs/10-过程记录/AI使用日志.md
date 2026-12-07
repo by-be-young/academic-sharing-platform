@@ -1441,3 +1441,16 @@ LOG-20261112-B-API-001 UI v3接续：依据本地最新答复更新对接记录�
 ### B组成果整合 · 远端结果补记
 
 用户明确回复“直接推送”，授权本次跳过PR直接更新 group-b/stage-code。推送成功，远端提交 24325052e10e5b6b27379215f408c69ef23dc889，五项原始来源的祖先检查均成功。AI留痕自审完成，未冒充人工评审；业务验收缺口和正式审核人占位保持不变。详细命令与结果见本次交接。
+
+## 2026-12-07 · B 组 C1-06 门户与成果详情读接口
+
+| 项 | 内容 |
+| --- | --- |
+| 使用者 | 刘正阳 / B 组 |
+| 工具 / 模型 | 未提供精确模型标识 |
+| 提示词 | PRM-CODEGEN-014 v1.0.0（本记录由 AI 自审，任务审核人由组长填写） |
+| 基线与范围 | a9c8057；只做只读接口：`GET /api/v1/scholars/{id}`、`GET /api/v1/outputs/{id}`、`/related`、`/source-completeness`；不改契约、DDL、检索与 ETL 行为 |
+| 产出 | scholar-service 门户读用例（板块独立降级、ready/stale/unavailable、基础档案 404）；output-service 四类详情、对象权限（公开/署名学者/治理与审核角色）、相关成果与来源完整度；commons 增加 `ApiException` 与统一错误处理 |
+| 实测 | `mvnw -B -pl scholar-service,output-service -am verify` BUILD SUCCESS，两模块 19 用例全过（门户 6、成果 8，另 commons 5）；全仓 `mvnw -B verify` 10 模块 60 用例全过；`node scripts/check-c1-06.mjs` 在真实 MySQL 样本上 6 条 PASS；人工样本见 `services/scholar-service/docs/页面03-…`、`services/output-service/docs/页面04-…` |
+| 缺口 | 门户 `version` 为只读基线值 1（写接口在 C1-08 引入，已标注 GAP）；来源完整度 `ruleVersion=SRC-COMP-1` 为最小规则，待 SPEC-ETL-001 细化；403 的真实令牌路径由 C1-10 联调覆盖，本任务以单测与真实数据匿名为证据 |
+| 自审 | 已核对改动文件、命令输出、契约字段与边界；未填写正式评分，未冒充人工评审，审核人一栏留给组长 |
