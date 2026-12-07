@@ -44,6 +44,18 @@ java -jar gateway/target/gateway-0.1.0-SNAPSHOT.jar
 | stats-service | 8086 | `/api/v1/stats/**` |
 
 七个服务均可通过各自可执行 JAR 独立运行，默认监听回环地址，健康入口是 `/actuator/health`。
+
+## 已实现的只读接口
+
+| 接口 | 服务 | 说明 |
+| --- | --- | --- |
+| `GET /api/v1/scholars/{id}` | scholar-service | 学者门户：档案、研究领域、四类成果计数与 `panelStatus`；样例见 [页面 03](./scholar-service/docs/页面03-学者门户-接口说明.md) |
+| `GET /api/v1/outputs/{id}` | output-service | 四类成果详情（论文/专利/项目/获奖）与署名、机构、领域、公开来源；样例见 [页面 04](./output-service/docs/页面04-成果详情-接口说明.md) |
+| `GET /api/v1/outputs/{id}/related` | output-service | 相关成果，最多 10 条，`basis=publicTitleAndKeywords` |
+| `GET /api/v1/outputs/{id}/source-completeness` | output-service | 来源数量与缺失字段，`ruleVersion` 标识口径版本 |
+
+样本数据脚本：`services/output-service/docs/sample-data.sql`（标识取 900xxx 段，可重复执行）。
+
 默认端口被占用时，可设置对应的 `ASP_<服务>_PORT`，并在网关的启动终端设置 `ASP_<服务>_URL` 指向新端口。
 Vite 的网关地址由 `ASP_GATEWAY_URL` 覆盖，验收脚本可通过 `ASP_WEB_URL` 和 `ASP_SCHOLAR_URL` 指定实际入口。
 Vite 可用 `npm run dev --workspace @asp/web -- --host 127.0.0.1 --port 15173 --strictPort` 指定端口。
