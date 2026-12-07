@@ -1,0 +1,60 @@
+{
+  "note": "C1-03 采集回执与 C1-04 ETL 联动的端到端可重放样本",
+  "task_id": "t-e2e-c104-1",
+  "shard_id": "s-001",
+  "trace_id": "trace_c104_e2e_001",
+  "shards": [
+    { "shard_id": "s-001", "fetched": 2, "failed": 0, "status": "SUCCESS" }
+  ],
+  "source": {
+    "source_id": 2,
+    "source_code": "synthetic_replay",
+    "source_name": "合成采集回放源",
+    "robots_allowed": true,
+    "license": "CC0",
+    "rate_limit": 0.5,
+    "supports_diff": false
+  },
+  "records": [
+    {
+      "external_id": "e2e_paper_1",
+      "output_type": "paper",
+      "title": "Scholarly Metadata Normalization Pipeline",
+      "publish_date": "2026-03-10",
+      "doi": "10.1000/scholaris.e2e.1",
+      "venue": "Journal of Scholarly Systems",
+      "fields": ["Software Engineering"],
+      "keywords": ["ETL", "Metadata"],
+      "source_url": "https://synthetic.local/e2e/1",
+      "fetched_at": "2026-12-04T06:10:00Z",
+      "authors": [
+        {
+          "name": "Alice Chen",
+          "author_order": 1,
+          "author_role": "author",
+          "raw_affiliation": "Tsinghua University"
+        }
+      ]
+    },
+    {
+      "external_id": "e2e_paper_2",
+      "output_type": "paper",
+      "title": "Scholarly Metadata Normalization Pipeline!",
+      "publish_date": "2026",
+      "doi": "https://doi.org/10.1000/scholaris.e2e.1",
+      "venue": "J. Scholarly Systems",
+      "fields": ["Software Engineering"],
+      "keywords": ["Deduplication"],
+      "source_url": "https://synthetic.local/e2e/2",
+      "fetched_at": "2026-12-04T06:10:05Z",
+      "authors": [
+        {
+          "name": "Chen, Alice",
+          "author_order": 1,
+          "author_role": "author",
+          "raw_affiliation": "清华大学"
+        }
+      ]
+    }
+  ]
+}
