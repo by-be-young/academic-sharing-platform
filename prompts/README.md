@@ -127,6 +127,7 @@ notes: 已知失效模式与规避方式（首次评估后必填）
 | [`PRM-CODEGEN-012`](./codegen/PRM-CODEGEN-012-B组检索服务依赖对齐.md) | B 组检索服务合入后的产物名与追踪/错误信封对齐 | 1.0.0 | 3/5（Agent 自评） | 待评审 | 刘正阳 |
 | [`PRM-CODEGEN-013`](./codegen/PRM-CODEGEN-013-B组前端测试基线.md) | B 组 C1-07 前置：Vitest 组件与路由冒烟基线 | 1.0.0 | 3/5（Agent 自评） | 待评审 | 刘正阳 |
 | [`PRM-CODEGEN-014`](./codegen/PRM-CODEGEN-014-B组门户与成果详情读接口.md) | B 组 C1-06 门户与四类成果详情只读接口、对象权限与局部失败 | 1.0.0 | 3/5（Agent 自评） | 待评审 | 刘正阳 |
+| [`PRM-CODEGEN-015`](./codegen/PRM-CODEGEN-015-B组前端检索与详情页接入.md) | B 组 C1-07 类型化客户端、页面 01～04 接入与状态测试 | 1.0.0 | 3/5（Agent 自评） | 待评审 | 刘正阳 |
 | [`PRM-REVIEW-001`](./review/PRM-REVIEW-001-代码审查GoldZone.md) | 代码审查（仅 AI 能力区内的问题） | 1.0.0 | 4/5 | 未统计 | 吴昌骏、林绍宁 |
 | [`PRM-REVIEW-005`](./review/PRM-REVIEW-005-B组首阶段成果合入.md) | B组C1-01～05成果合入与集成验证 | 1.0.0 | 3/5（Agent自评） | 未统计 | 未提供 |
 | [`PRM-REVIEW-004`](./review/PRM-REVIEW-004-C1-04数据面问题修正.md) | C1-04 数据面审查问题修正与验证 | 1.0.0 | 待评审 | 本次未统计 | 王立斌 |

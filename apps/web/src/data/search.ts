@@ -1,6 +1,9 @@
 /**
  * 成果检索页静态样例数据与类型定义。
  *
+ * **状态说明（C1-07）**：页面 01～04 已改为消费 `src/api/contract.ts`（口径为 `contracts/openapi/*.yaml`），
+ * 本文件只服务于尚未接入接口的静态演示页（05～10），不得再作为页面 01～04 的字段依据。
+ *
  * **字段口径以契约为唯一事实源**：
  *   `contracts/schemas/api-common.schema.json` @ 83c452d（$defs: Output / Author / EntityRef /
  *   FacetBucket / PageMeta / SearchResult / SearchResultResponse）。

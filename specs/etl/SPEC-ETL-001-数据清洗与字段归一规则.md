@@ -9,6 +9,7 @@
 | --- | --- | --- | --- |
 | v0.5 | 2026-11-27 | 林绍宁 / 吴昌骏 | 按 T-03 补齐列宽定值与下游输出字段，整稿完成；实现与测试未验收 |
 | v0.6 | 2026-12-04 | 王立斌 | 按确认口径明确专利日期回退次序；其它成果字段优先级不变 |
+| v0.7 | 2026-12-07 | 刘正阳 / 吴昌骏 | 新增 §2.7 来源完整度判定（SRC-COMP-1）：固定 7 项缺失字段与契约字段名，供页面 04 展示 |
 
 ## 修订记录
 
@@ -16,17 +17,18 @@
 | --- | --- | --- |
 | 2026-11-27 | 林绍宁 | 按 T-03 补齐列宽定值与下游输出字段，整稿完成；实现与测试未验收 |
 | 2026-12-04 | 王立斌 | 按用户确认的授权日优先口径补充专利日期回退顺序 |
+| 2026-12-07 | 刘正阳 | 按组长确认口径补 §2.7 来源完整度判定 7 项，字段名对齐契约，版本升至 v0.7 |
 
 | 项 | 内容 |
 | --- | --- |
 | 规范编号 | SPEC-ETL-001 |
-| 版本 | v0.6 |
-| 状态 | 文档评审通过（2026-11-03授权）；v0.6 专利日期顺序由王立斌于 2026-12-04 确认；实现测试与数据库字段 GAP 仍待核验 |
+| 版本 | v0.7 |
+| 状态 | 文档评审通过（2026-11-03授权）；v0.6 专利日期顺序由王立斌于 2026-12-04 确认；v0.7 来源完整度 7 项由刘正阳按组长 2026-12-07 裁决补入；实现测试与数据库字段 GAP 仍待核验 |
 | 负责人 | 林绍宁 |
 | 创建日期 | 2026-10-13 |
 | 上游依据 | 任务书三·（一）；架构设计 §8.1/§8.3 |
-| 对应代码 | `data-plane/etl/clean/**`（规划） |
-| 对应测试 | `tests/unit/etl/test_clean.py`（规划） |
+| 对应代码 | `data-plane/etl/clean/**`（规划）；来源完整度读模型 `services/output-service/src/main/java/com/asp/output/application/OutputReadService.java` |
+| 对应测试 | `tests/unit/etl/test_clean.py`（规划）；`services/output-service/src/test/java/com/asp/output/application/OutputReadServiceTest.java` |
 
 ---
 
@@ -115,6 +117,30 @@
 | 关键词检索 | 标题、摘要、关键词原样与关键词文本字段 | 关键词缺失时置空，不臆造 |
 | 来源完整度 | 来源标识数组、来源数量 | 单源与多源由归并结果决定，清洗阶段按 R10 保留来源追溯 |
 | 排序与时间分面 | 相关时间、时间精度、引用量 | 时间不可解析置 `UNKNOWN` 并保留精度标记；引用量缺失置空，不写 0 |
+
+---
+
+### 2.7 来源完整度判定（SRC-COMP-1）
+
+来源完整度由只读接口 `GET /api/v1/outputs/{id}/source-completeness` 返回，供页面 04 展示“缺哪些字段”，
+不参与学术质量评价。判定口径固定为下表 7 项，缺失项使用 `contracts/openapi/output.openapi.yaml` 的字段名报告：
+
+| 序号 | 缺失字段标识 | 判定依据 | 契约来源 |
+| --- | --- | --- | --- |
+| 1 | `summary.title` | 标题为空或全空白 | `OutputSummary.title` |
+| 2 | `summary.relatedDate` | `relatedDate.precision = unknown` | `RelatedDate` |
+| 3 | `authorships` | 署名关系为空 | `OutputDetail.authorships` |
+| 4 | `institutions` | 成果级机构清单为空 | `OutputDetail.institutions` |
+| 5 | `fields` | 领域代码为空 | `OutputDetail.fields` |
+| 6 | `abstract` | 摘要为空或全空白 | `OutputDetail.abstract` |
+| 7 | `sources` | 公开来源引用为空 | `OutputDetail.sources` |
+
+字段计数与口径：
+
+- `sourceCount` 为挂接的公开来源条数；`registeredSourceCount` 只计 `col_source.permission_status='approved'` 的来源。
+- `ruleVersion` 固定回显判定口径版本，当前为 `SRC-COMP-1`；口径调整必须升版本号，并由组长确认后同步页面与测试。
+- 缺失项顺序固定按上表 1～7 输出，便于前端稳定渲染与回归比对。
+- 该字段只表达“来源与著录是否齐全”，不得作为排序、推荐或评价依据（见 §3）。
 
 ---
 
