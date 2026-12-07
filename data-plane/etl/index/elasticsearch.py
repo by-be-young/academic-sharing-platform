@@ -16,6 +16,13 @@ INDEX_NAME = re.compile(r"asp_outputs_v([1-9][0-9]*)")
 LOG = logging.getLogger(__name__)
 
 
+def same_projection(stored: dict[str, Any], expected: dict[str, Any]) -> bool:
+    """接纳旧物理索引缺少可选时间字段，继续严格比较所有业务字段。"""
+    if "updated_at" not in stored and "updated_at" in expected:
+        return stored == {key: value for key, value in expected.items() if key != "updated_at"}
+    return stored == expected
+
+
 class EsError(RuntimeError):
     def __init__(self, status: int, body: dict[str, Any]):
         self.status, self.body = status, body
@@ -87,7 +94,7 @@ class Elasticsearch:
             if error.status != 409:
                 raise
             stored = self.request("GET", path)
-            if stored["_version"] == projection.version and stored["_source"] != projection.document:
+            if stored["_version"] == projection.version and not same_projection(stored["_source"], projection.document):
                 LOG.warning("成果同版本投影内容不一致 index=%s outputId=%s version=%s",
                             index, projection.output_id, projection.version)
 
@@ -95,7 +102,8 @@ class Elasticsearch:
         """逐条核对版本和源字段，覆盖按类型、来源、领域统计所依赖的值。"""
         result = self.request("POST", f"/{index}/_mget", {"ids": [item.output_id for item in expected]})
         for actual, item in zip(result["docs"], expected, strict=True):
-            if not actual.get("found") or actual["_version"] != item.version or actual["_source"] != item.document:
+            if (not actual.get("found") or actual["_version"] != item.version
+                    or not same_projection(actual["_source"], item.document)):
                 raise RuntimeError(f"索引对账失败 index={index} outputId={item.output_id} version={item.version}")
 
     def verify_count(self, index: str, total: int) -> None:

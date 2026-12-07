@@ -1,0 +1,260 @@
+package com.asp.output.infrastructure.persistence;
+
+import static com.asp.output.domain.OutputRead.*;
+
+import com.asp.output.application.ReadOutputs.Store;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.math.BigDecimal;
+import java.math.BigInteger;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Properties;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Repository;
+
+/** 成果服务仅查询自身 out_* 事实，机构、领域和来源许可的名称由发布投影提供。 */
+@Repository
+class JdbcOutputs implements Store {
+    private static final BigInteger MAX_ID = new BigInteger("18446744073709551615");
+    // 引用列名可避免 Connector/J 将 merged_into 的后缀误判为 SELECT INTO。
+    private static final String HEAD = """
+            SELECT o.id, o.output_type, o.title, o.related_year, o.related_month, o.related_date,
+                   o.date_precision, o.version, o.is_public, p.citation_count
+              FROM out_output o LEFT JOIN out_paper p ON p.output_id=o.id
+             WHERE o.deleted=0 AND o.`merged_into` IS NULL
+            """;
+    private final String url;
+    private final Properties properties = new Properties();
+    private final ObjectMapper json;
+
+    JdbcOutputs(@Value("${asp.mysql.url}") String url, @Value("${asp.mysql.user}") String user,
+                @Value("${asp.mysql.password}") String password, ObjectMapper json) {
+        this.url = url;
+        properties.setProperty("user", user);
+        properties.setProperty("password", password);
+        properties.setProperty("connectTimeout", "2000");
+        properties.setProperty("socketTimeout", "3000");
+        this.json = json;
+    }
+
+    @Override
+    public Details detail(String id) {
+        return read(db -> {
+            var head = requirePublic(db, id);
+            var facts = cores(db, List.of(head)).getFirst();
+            var ownKey = key(id);
+            var fields = query(db, """
+                    SELECT field_id FROM out_output_field WHERE output_id=? ORDER BY is_primary DESC,field_id
+                    """, List.of(ownKey), row -> row.getString(1));
+            var extension = extension(db, head);
+            var sources = sources(db, id);
+            var recipients = head.head().type().equals("award") ? query(db, """
+                    SELECT recipient_name FROM out_award_recipient WHERE award_id=? ORDER BY id
+                    """, List.of(ownKey), row -> row.getString(1)) : List.<String>of();
+            var linked = query(db, HEAD + """
+                     AND o.is_public=TRUE
+                     AND EXISTS (SELECT 1 FROM out_award_output a
+                         WHERE (a.award_id=? AND a.output_id=o.id) OR (a.output_id=? AND a.award_id=o.id))
+                     ORDER BY o.id
+                    """, List.of(ownKey, ownKey), JdbcOutputs::head);
+            return new Details(facts, extension, fields, sources, recipients, cores(db, linked));
+        });
+    }
+
+    @Override
+    public List<Core> related(String id) {
+        return read(db -> {
+            var head = requirePublic(db, id);
+            var entries = query(db, "SELECT keywords FROM out_paper WHERE output_id=?",
+                    List.of(key(id)), row -> row.getString(1));
+            String keywords = entries.isEmpty() || entries.getFirst() == null ? "[]" : entries.getFirst();
+            // 公开标题与关键词组合参与相关度，关键词交集与标题精确匹配优先。
+            var match = """
+                     AND o.is_public=TRUE AND o.id<>?
+                     AND (LOWER(TRIM(o.title))=LOWER(TRIM(?))
+                          OR JSON_OVERLAPS(COALESCE(p.keywords, JSON_ARRAY()),CAST(? AS JSON)))
+                     ORDER BY LOWER(TRIM(o.title))=LOWER(TRIM(?)) DESC, o.id
+                     LIMIT 10
+                    """;
+            String title = head.head().title();
+            var heads = query(db, HEAD + match, List.of(key(id), title, keywords, title), JdbcOutputs::head);
+            return cores(db, heads);
+        });
+    }
+
+    @Override
+    public List<SourceFact> sources(String id) {
+        return read(db -> {
+            requirePublic(db, id);
+            return sources(db, id);
+        });
+    }
+
+    /** 在同一个数据库读事务中核对可见性与读取详情，来源和署名不会跨事实版本拼接。 */
+    private <T> T read(SqlRead<T> task) {
+        try (Connection db = DriverManager.getConnection(url, properties)) {
+            db.setReadOnly(true);
+            db.setTransactionIsolation(Connection.TRANSACTION_REPEATABLE_READ);
+            db.setAutoCommit(false);
+            T result = task.read(db);
+            db.commit();
+            return result;
+        } catch (SQLException failure) {
+            throw new Unavailable("成果事实读取失败", failure);
+        }
+    }
+
+    private static Core requirePublic(Connection db, String id) throws SQLException {
+        BigDecimal target = key(id);
+        if (target == null) {
+            throw new Missing();
+        }
+        var rows = query(db, HEAD + " AND o.id=?", List.of(target), JdbcOutputs::head);
+        if (rows.isEmpty()) {
+            throw new Missing();
+        }
+        var result = rows.getFirst();
+        if (!result.head().published()) {
+            throw new Forbidden();
+        }
+        return result;
+    }
+
+    private static Core head(ResultSet row) throws SQLException {
+        String precision = row.getString("date_precision");
+        var rawYear = row.getObject("related_year", Integer.class);
+        String year = rawYear == null ? null : String.format(Locale.ROOT, "%04d", rawYear);
+        String day = switch (precision) {
+            case "day" -> row.getString("related_date");
+            case "month" -> String.format(Locale.ROOT, "%s-%02d", year, row.getInt("related_month"));
+            case "year" -> year;
+            default -> null;
+        };
+        var head = new Head(row.getString("id"), row.getString("output_type"), row.getString("title"),
+                new RelatedDate(day, precision), year, row.getString("version"), row.getBoolean("is_public"));
+        return new Core(head, List.of(), row.getObject("citation_count", Long.class));
+    }
+
+    private static List<Core> cores(Connection db, List<Core> heads) throws SQLException {
+        if (heads.isEmpty()) {
+            return List.of();
+        }
+        var ids = heads.stream().map(core -> key(core.head().id())).toList();
+        var marks = String.join(",", Collections.nCopies(ids.size(), "?"));
+        var rows = query(db, """
+                SELECT a.output_id, a.id, a.scholar_id, a.author_order, a.author_role, ai.institution_id
+                  FROM out_output_author a
+                  LEFT JOIN out_output_author_institution ai ON ai.author_id=a.id
+                 WHERE a.output_id IN (%s)
+                 ORDER BY a.output_id, a.author_order IS NULL, a.author_order, a.id, ai.institution_id
+                """.formatted(marks), ids, row -> new Signed(row.getString("output_id"), row.getString("id"),
+                row.getString("scholar_id"), row.getObject("author_order", Long.class), row.getString("author_role"),
+                row.getString("institution_id")));
+        Map<String, Map<String, Signature>> byOutput = new LinkedHashMap<>();
+        for (var row : rows) {
+            var bySignature = byOutput.computeIfAbsent(row.outputId(), unused -> new LinkedHashMap<>());
+            var signature = bySignature.computeIfAbsent(row.id(), unused ->
+                    new Signature(row.scholarId(), row.order(), row.role(), new ArrayList<>()));
+            if (row.institutionId() != null) {
+                signature.institutionIds().add(row.institutionId());
+            }
+        }
+        return heads.stream().map(core -> new Core(core.head(),
+                List.copyOf(byOutput.getOrDefault(core.head().id(), Map.of()).values()), core.citations())).toList();
+    }
+
+    private Map<String, Object> extension(Connection db, Core core) throws SQLException {
+        String sql = switch (core.head().type()) {
+            case "paper" -> "SELECT doi, venue, abstract, keywords FROM out_paper WHERE output_id=?";
+            case "patent" -> """
+                    SELECT patent_no AS number, applicants, application_date AS startDate,
+                           grant_date AS endDate, legal_status AS legalStatus FROM out_patent WHERE output_id=?
+                    """;
+            case "project" -> """
+                    SELECT project_no AS number, principal_id AS principalId, institution_id AS institutionId,
+                           category, starts_on AS startDate, ends_on AS endDate FROM out_project WHERE output_id=?
+                    """;
+            case "award" -> """
+                    SELECT award_name AS name, award_level AS level, institution_id AS institutionId
+                      FROM out_award WHERE output_id=?
+                    """;
+            default -> throw new Unavailable("成果类型无效");
+        };
+        var rows = query(db, sql, List.of(key(core.head().id())), row -> {
+            var result = new LinkedHashMap<String, Object>();
+            var columns = row.getMetaData();
+            for (int pos = 1; pos <= columns.getColumnCount(); pos++) {
+                String field = columns.getColumnLabel(pos);
+                String value = row.getString(pos);
+                result.put(field, field.equals("applicants") || field.equals("keywords") ? readStrings(value) : value);
+            }
+            return result;
+        });
+        if (rows.isEmpty()) {
+            throw new Unavailable("成果类型扩展缺失");
+        }
+        return rows.getFirst();
+    }
+
+    private List<String> readStrings(String value) {
+        try {
+            if (value == null) {
+                return List.of();
+            }
+            var decoded = json.readValue(value, new TypeReference<List<String>>() {});
+            return decoded == null ? List.of() : decoded;
+        } catch (JsonProcessingException invalid) {
+            throw new Unavailable("成果扩展 JSON 无法读取", invalid);
+        }
+    }
+
+    private static List<SourceFact> sources(Connection db, String id) throws SQLException {
+        return query(db, """
+                SELECT r.source_id, r.source_url, r.collected_at, r.external_id, r.attribution
+                  FROM out_output_source os JOIN out_source_ref r ON r.id=os.source_ref_id
+                 WHERE os.output_id=? ORDER BY r.collected_at DESC,r.id
+                """, List.of(key(id)), row -> new SourceFact(row.getString("source_id"), row.getString("source_url"),
+                row.getObject("collected_at", LocalDateTime.class).toInstant(ZoneOffset.UTC).toString(),
+                row.getString("external_id"), row.getString("attribution")));
+    }
+
+    private static BigDecimal key(String id) {
+        return id.matches("[1-9][0-9]{0,19}") && new BigInteger(id).compareTo(MAX_ID) <= 0 ? new BigDecimal(id) : null;
+    }
+
+    private static <T> List<T> query(Connection db, String sql, List<?> parameters, RowMapper<T> mapper)
+            throws SQLException {
+        try (var statement = db.prepareStatement(sql)) {
+            for (int pos = 0; pos < parameters.size(); pos++) {
+                statement.setObject(pos + 1, parameters.get(pos));
+            }
+            try (var result = statement.executeQuery()) {
+                List<T> rows = new ArrayList<>();
+                while (result.next()) {
+                    rows.add(mapper.map(result));
+                }
+                return rows;
+            }
+        }
+    }
+
+    @FunctionalInterface
+    private interface SqlRead<T> { T read(Connection db) throws SQLException; }
+
+    @FunctionalInterface
+    private interface RowMapper<T> { T map(ResultSet row) throws SQLException; }
+
+    private record Signed(String outputId, String id, String scholarId, Long order, String role, String institutionId) {}
+}

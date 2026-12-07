@@ -1,6 +1,7 @@
 """在 ETL 事实事务中生成符合冻结 Mapping 的公开成果文档。"""
 import json
 from dataclasses import dataclass
+from datetime import datetime, timezone
 from typing import Any, Iterator
 
 from etl.merge.database import Session
@@ -13,9 +14,12 @@ class Projection:
     document: dict[str, Any]
 
 
-def tombstone(output_id: str, version: int, output_type: str) -> Projection:
+def tombstone(output_id: str, version: int, output_type: str, updated_at: str | None = None) -> Projection:
     """保留版本水位，避免 Elasticsearch 删除版本过期后旧事件重建文档。"""
-    return Projection(output_id, version, {"output_id": output_id, "output_type": output_type, "is_deleted": True})
+    document = {"output_id": output_id, "output_type": output_type, "is_deleted": True}
+    if updated_at is not None:
+        document["updated_at"] = updated_at
+    return Projection(output_id, version, document)
 
 
 def load(db: Session, output_id: int) -> Projection | None:
@@ -24,12 +28,16 @@ def load(db: Session, output_id: int) -> Projection | None:
         return None
     key = str(output_id)
     output_type, version = fact["output_type"], fact["version"]
+    updated = fact.get("updated_at")
+    updated_at = updated.replace(tzinfo=timezone.utc).isoformat() if isinstance(updated, datetime) else updated
     if not fact["is_public"] or fact["deleted"]:
-        return tombstone(key, version, output_type)
+        return tombstone(key, version, output_type, updated_at)
 
     if fact["merged_into"] is not None:
-        return Projection(key, version, {"output_id": key, "output_type": output_type,
-                                        "merged_into": str(fact["merged_into"])})
+        merged = {"output_id": key, "output_type": output_type, "merged_into": str(fact["merged_into"])}
+        if updated_at is not None:
+            merged["updated_at"] = updated_at
+        return Projection(key, version, merged)
     authors = db.all("""
         SELECT a.scholar_id,s.display_name,a.author_order,i.id AS institution_id,i.name AS institution_name
           FROM out_output_author a JOIN sch_scholar s ON s.id=a.scholar_id
@@ -76,6 +84,8 @@ def load(db: Session, output_id: int) -> Projection | None:
         "source_ids": sorted({str(source["source_id"]) for source in sources}),
         "source_urls": sorted({source["source_url"] for source in sources if source["source_url"]}),
     }
+    if updated_at is not None:
+        doc["updated_at"] = updated_at
     if output_type == "paper":
         paper = db.one("SELECT venue,abstract,keywords,citation_count FROM out_paper WHERE output_id=?", (output_id,))
         if paper is None:

@@ -1,6 +1,7 @@
 """启动持续投影，或执行一次版本化索引重建与回退。"""
 import argparse
 import logging
+import os
 from pathlib import Path
 
 from etl.index.consumer import run
@@ -33,7 +34,8 @@ def main() -> None:
     args = parser.parse_args()
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
-    index = OutputIndex(Database.from_env(), Elasticsearch.from_env())
+    references = os.environ.get("ASP_OUTPUT_REFERENCES")
+    index = OutputIndex(Database.from_env(), Elasticsearch.from_env(), Path(references) if references else None)
     if args.action == "consume":
         run(index)
     elif args.action == "rebuild":

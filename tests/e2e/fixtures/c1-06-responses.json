@@ -1,0 +1,600 @@
+{
+  "page03": {
+    "getScholarPortal": {
+      "code": 0,
+      "message": "ok",
+      "data": {
+        "scholar": {
+          "id": "1",
+          "name": "张示例",
+          "institutionNames": [
+            "示例大学",
+            "示例研究所"
+          ],
+          "claimState": "claimed",
+          "orcid": "0000-0001-2345-678X"
+        },
+        "researchFields": [
+          "0812"
+        ],
+        "outputCounts": {
+          "paper": 2,
+          "patent": 1,
+          "project": 1,
+          "award": 1
+        },
+        "panelStatus": {
+          "researchFields": {
+            "state": "ready",
+            "dataAsOf": "2026-12-06T01:00:00.000001Z"
+          },
+          "outputCounts": {
+            "state": "ready",
+            "dataAsOf": "2026-12-06T04:00:00Z"
+          }
+        },
+        "version": 1796518800000001
+      },
+      "traceId": "c106-page-sample"
+    },
+    "listScholarOutputs": {
+      "code": 0,
+      "message": "ok",
+      "data": {
+        "items": [
+          {
+            "id": "101",
+            "type": "paper",
+            "title": "数据治理与数字馆藏",
+            "authors": [
+              {
+                "id": "1",
+                "name": "张示例",
+                "institutionNames": [
+                  "示例大学",
+                  "示例研究所"
+                ],
+                "claimState": "claimed"
+              },
+              {
+                "id": "3",
+                "name": "李示例",
+                "institutionNames": [
+                  "示例研究所"
+                ],
+                "claimState": "unclaimed"
+              }
+            ],
+            "relatedDate": {
+              "value": "2024",
+              "precision": "year"
+            },
+            "citationCount": 7
+          },
+          {
+            "id": "110",
+            "type": "paper",
+            "title": "新增成果参考验证",
+            "authors": [
+              {
+                "id": "1",
+                "name": "张示例",
+                "institutionNames": [
+                  "新发布机构"
+                ],
+                "claimState": "claimed"
+              }
+            ],
+            "relatedDate": {
+              "value": null,
+              "precision": "unknown"
+            },
+            "citationCount": null
+          }
+        ],
+        "total": 2,
+        "page": 1,
+        "size": 20,
+        "nextCursor": null
+      },
+      "traceId": "c106-page-sample"
+    },
+    "getScholarTimeline": {
+      "code": 0,
+      "message": "ok",
+      "data": {
+        "items": [
+          {
+            "id": "104",
+            "type": "award",
+            "title": "示例科技奖",
+            "authors": [
+              {
+                "id": "1",
+                "name": "张示例",
+                "institutionNames": [],
+                "claimState": "claimed"
+              }
+            ],
+            "relatedDate": {
+              "value": "2026",
+              "precision": "year"
+            },
+            "citationCount": null
+          },
+          {
+            "id": "102",
+            "type": "patent",
+            "title": "数据溯源方法",
+            "authors": [
+              {
+                "id": "1",
+                "name": "张示例",
+                "institutionNames": [],
+                "claimState": "claimed"
+              }
+            ],
+            "relatedDate": {
+              "value": "2025-02",
+              "precision": "month"
+            },
+            "citationCount": null
+          },
+          {
+            "id": "101",
+            "type": "paper",
+            "title": "数据治理与数字馆藏",
+            "authors": [
+              {
+                "id": "1",
+                "name": "张示例",
+                "institutionNames": [
+                  "示例大学",
+                  "示例研究所"
+                ],
+                "claimState": "claimed"
+              },
+              {
+                "id": "3",
+                "name": "李示例",
+                "institutionNames": [
+                  "示例研究所"
+                ],
+                "claimState": "unclaimed"
+              }
+            ],
+            "relatedDate": {
+              "value": "2024",
+              "precision": "year"
+            },
+            "citationCount": 7
+          },
+          {
+            "id": "103",
+            "type": "project",
+            "title": "机构档案研究",
+            "authors": [
+              {
+                "id": "1",
+                "name": "张示例",
+                "institutionNames": [],
+                "claimState": "claimed"
+              }
+            ],
+            "relatedDate": {
+              "value": null,
+              "precision": "unknown"
+            },
+            "citationCount": null
+          },
+          {
+            "id": "110",
+            "type": "paper",
+            "title": "新增成果参考验证",
+            "authors": [
+              {
+                "id": "1",
+                "name": "张示例",
+                "institutionNames": [
+                  "新发布机构"
+                ],
+                "claimState": "claimed"
+              }
+            ],
+            "relatedDate": {
+              "value": null,
+              "precision": "unknown"
+            },
+            "citationCount": null
+          }
+        ],
+        "total": 5,
+        "page": 1,
+        "size": 20
+      },
+      "traceId": "c106-page-sample"
+    }
+  },
+  "page04": {
+    "getOutput": {
+      "paper": {
+        "code": 0,
+        "message": "ok",
+        "data": {
+          "summary": {
+            "id": "101",
+            "type": "paper",
+            "title": "数据治理与数字馆藏",
+            "authors": [
+              {
+                "id": "1",
+                "name": "张示例",
+                "institutionNames": [
+                  "示例大学",
+                  "示例研究所"
+                ],
+                "claimState": "claimed"
+              },
+              {
+                "id": "3",
+                "name": "李示例",
+                "institutionNames": [
+                  "示例研究所"
+                ],
+                "claimState": "unclaimed"
+              }
+            ],
+            "relatedDate": {
+              "value": "2024",
+              "precision": "year"
+            },
+            "citationCount": 7
+          },
+          "abstract": "样本摘要",
+          "sources": [
+            {
+              "sourceId": "51",
+              "url": "https://example.org/paper/101",
+              "collectedAt": "2026-12-03T00:00:00Z",
+              "externalId": "item-101",
+              "license": "CC BY 4.0",
+              "attribution": "示例目录"
+            }
+          ],
+          "typeDetails": {
+            "type": "paper",
+            "doi": "10.1234/demo",
+            "venue": "示例期刊",
+            "citationCount": 7,
+            "keywords": [
+              "数据治理",
+              "数字馆藏"
+            ]
+          },
+          "authorships": [
+            {
+              "scholarId": "1",
+              "name": "张示例",
+              "authorOrder": 1,
+              "role": "作者",
+              "institutionIds": [
+                "11",
+                "12"
+              ]
+            },
+            {
+              "scholarId": "3",
+              "name": "李示例",
+              "authorOrder": 2,
+              "role": "作者",
+              "institutionIds": [
+                "12"
+              ]
+            }
+          ],
+          "institutions": [
+            {
+              "id": "11",
+              "name": "示例大学"
+            },
+            {
+              "id": "12",
+              "name": "示例研究所"
+            }
+          ],
+          "fields": [
+            "计算机科学与技术"
+          ],
+          "keywords": [
+            "数据治理",
+            "数字馆藏"
+          ],
+          "relatedOutputs": [
+            {
+              "id": "104",
+              "type": "award",
+              "title": "示例科技奖",
+              "authors": [
+                {
+                  "id": "1",
+                  "name": "张示例",
+                  "institutionNames": [],
+                  "claimState": "claimed"
+                }
+              ],
+              "relatedDate": {
+                "value": "2026",
+                "precision": "year"
+              },
+              "citationCount": null
+            }
+          ]
+        },
+        "traceId": "c106-page-sample"
+      },
+      "patent": {
+        "code": 0,
+        "message": "ok",
+        "data": {
+          "summary": {
+            "id": "102",
+            "type": "patent",
+            "title": "数据溯源方法",
+            "authors": [
+              {
+                "id": "1",
+                "name": "张示例",
+                "institutionNames": [],
+                "claimState": "claimed"
+              }
+            ],
+            "relatedDate": {
+              "value": "2025-02",
+              "precision": "month"
+            },
+            "citationCount": null
+          },
+          "abstract": null,
+          "sources": [],
+          "typeDetails": {
+            "type": "patent",
+            "patentNumber": "CN-DEMO-01",
+            "inventors": [
+              "张示例"
+            ],
+            "applicants": [
+              "示例大学"
+            ],
+            "applicationDate": {
+              "value": "2025-02-14",
+              "precision": "day"
+            },
+            "grantDate": {
+              "value": null,
+              "precision": "unknown"
+            },
+            "legalStatus": "有效"
+          },
+          "authorships": [
+            {
+              "scholarId": "1",
+              "name": "张示例",
+              "authorOrder": 1,
+              "role": "发明人",
+              "institutionIds": []
+            }
+          ],
+          "institutions": [],
+          "fields": [],
+          "keywords": [],
+          "relatedOutputs": []
+        },
+        "traceId": "c106-page-sample"
+      },
+      "project": {
+        "code": 0,
+        "message": "ok",
+        "data": {
+          "summary": {
+            "id": "103",
+            "type": "project",
+            "title": "机构档案研究",
+            "authors": [
+              {
+                "id": "1",
+                "name": "张示例",
+                "institutionNames": [],
+                "claimState": "claimed"
+              }
+            ],
+            "relatedDate": {
+              "value": null,
+              "precision": "unknown"
+            },
+            "citationCount": null
+          },
+          "abstract": null,
+          "sources": [],
+          "typeDetails": {
+            "type": "project",
+            "projectNumber": "PROJECT-DEMO-01",
+            "principal": "李示例",
+            "institution": {
+              "id": "13",
+              "name": "依托机构"
+            },
+            "category": "样本项目",
+            "startDate": {
+              "value": "2024-03-01",
+              "precision": "day"
+            },
+            "endDate": {
+              "value": null,
+              "precision": "unknown"
+            }
+          },
+          "authorships": [
+            {
+              "scholarId": "1",
+              "name": "张示例",
+              "authorOrder": null,
+              "role": "参与者",
+              "institutionIds": []
+            }
+          ],
+          "institutions": [],
+          "fields": [],
+          "keywords": [],
+          "relatedOutputs": []
+        },
+        "traceId": "c106-page-sample"
+      },
+      "award": {
+        "code": 0,
+        "message": "ok",
+        "data": {
+          "summary": {
+            "id": "104",
+            "type": "award",
+            "title": "示例科技奖",
+            "authors": [
+              {
+                "id": "1",
+                "name": "张示例",
+                "institutionNames": [],
+                "claimState": "claimed"
+              }
+            ],
+            "relatedDate": {
+              "value": "2026",
+              "precision": "year"
+            },
+            "citationCount": null
+          },
+          "abstract": null,
+          "sources": [],
+          "typeDetails": {
+            "type": "award",
+            "awardName": "示例科技奖",
+            "level": "一等奖",
+            "awardYear": 2026,
+            "recipients": [
+              "张示例",
+              "李示例"
+            ],
+            "institution": {
+              "id": "13",
+              "name": "依托机构"
+            },
+            "relatedOutputIds": [
+              "101"
+            ]
+          },
+          "authorships": [
+            {
+              "scholarId": "1",
+              "name": "张示例",
+              "authorOrder": 1,
+              "role": "获奖人",
+              "institutionIds": []
+            }
+          ],
+          "institutions": [],
+          "fields": [],
+          "keywords": [],
+          "relatedOutputs": [
+            {
+              "id": "101",
+              "type": "paper",
+              "title": "数据治理与数字馆藏",
+              "authors": [
+                {
+                  "id": "1",
+                  "name": "张示例",
+                  "institutionNames": [
+                    "示例大学",
+                    "示例研究所"
+                  ],
+                  "claimState": "claimed"
+                },
+                {
+                  "id": "3",
+                  "name": "李示例",
+                  "institutionNames": [
+                    "示例研究所"
+                  ],
+                  "claimState": "unclaimed"
+                }
+              ],
+              "relatedDate": {
+                "value": "2024",
+                "precision": "year"
+              },
+              "citationCount": 7
+            }
+          ]
+        },
+        "traceId": "c106-page-sample"
+      }
+    },
+    "getRelatedOutputs": {
+      "code": 0,
+      "message": "ok",
+      "data": {
+        "items": [
+          {
+            "id": "105",
+            "type": "paper",
+            "title": "数字研究与治理",
+            "authors": [
+              {
+                "id": "3",
+                "name": "李示例",
+                "institutionNames": [],
+                "claimState": "unclaimed"
+              }
+            ],
+            "relatedDate": {
+              "value": "2023",
+              "precision": "year"
+            },
+            "citationCount": null
+          }
+        ],
+        "basis": "publicTitleAndKeywords"
+      },
+      "traceId": "c106-page-sample"
+    },
+    "getOutputSupplement": {
+      "code": 0,
+      "message": "ok",
+      "data": {
+        "questions": [],
+        "contributions": [],
+        "links": [
+          {
+            "kind": "source",
+            "url": "https://example.org/paper/101"
+          }
+        ],
+        "generated": false
+      },
+      "traceId": "c106-page-sample"
+    },
+    "getSourceCompleteness": {
+      "code": 0,
+      "message": "ok",
+      "data": {
+        "sourceCount": 2,
+        "registeredSourceCount": 2,
+        "missingFields": [
+          "url",
+          "license",
+          "attribution"
+        ],
+        "ruleVersion": "1"
+      },
+      "traceId": "c106-page-sample"
+    }
+  }
+}

@@ -5,6 +5,7 @@ from pathlib import Path
 from etl.events import OutputEvent
 from etl.index.elasticsearch import Elasticsearch, require_index
 from etl.index.facts import batches, load, tombstone
+from etl.index.references import publish_snapshot
 from etl.merge.database import Database, Session
 
 LOG = logging.getLogger(__name__)
@@ -19,8 +20,9 @@ class FactUnavailable(RuntimeError):
 
 
 class OutputIndex:
-    def __init__(self, database: Database, es: Elasticsearch):
+    def __init__(self, database: Database, es: Elasticsearch, references: Path | None = None):
         self.database, self.es = database, es
+        self.references = references
 
     def consume(self, event: OutputEvent) -> None:
         payload = event.payload
@@ -38,7 +40,7 @@ class OutputIndex:
             if projection is None:
                 if payload.change != "removed":
                     raise FactUnavailable("成果事实尚不可读")
-                projection = tombstone(payload.outputId, payload.outputVersion, payload.type)
+                projection = tombstone(payload.outputId, payload.outputVersion, payload.type, event.occurredAt.isoformat())
             if projection.version > payload.outputVersion:
                 return  # 较新事务的 Outbox 负责自己的版本。
             if projection.version < payload.outputVersion:
@@ -48,6 +50,7 @@ class OutputIndex:
             if payload.change == "removed" and not (
                     projection.document.get("is_deleted") or projection.document.get("merged_into")):
                 raise InvalidEvent("移除事件对应的同版本事实仍为公开")
+            self._publish_references(db)
             self.es.write(index, projection)
 
     def rebuild(self, target: str, template: Path, batch_size: int) -> None:
@@ -55,6 +58,7 @@ class OutputIndex:
             previous = self.es.active()
             self.es.create(target, template)
             self._fill(db, target, batch_size)
+            self._publish_references(db)
             self._switch(previous, target)
 
     def rollback(self, previous: str, target: str, batch_size: int) -> None:
@@ -67,7 +71,16 @@ class OutputIndex:
             # 检查物理索引存在，避免 ES 自动建出同名索引作为回退目标。
             self.es.request("GET", f"/{target}/_mapping")
             self._fill(db, target, batch_size)
+            self._publish_references(db)
             self._switch(previous, target)
+
+    def _publish_references(self, db: Session) -> None:
+        if self.references is None:
+            return
+        try:
+            publish_snapshot(db, self.references)
+        except OSError as failure:
+            raise FactUnavailable("成果公开参考快照暂不可发布") from failure
 
     def _fill(self, db: Session, target: str, batch_size: int) -> None:
         count = 0
