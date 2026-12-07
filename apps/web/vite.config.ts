@@ -1,7 +1,7 @@
 import { fileURLToPath, URL } from 'node:url'
 
 import vue from '@vitejs/plugin-vue'
-import { defineConfig } from 'vite'
+import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
     plugins: [vue()],
@@ -9,6 +9,12 @@ export default defineConfig({
         alias: {
             '@': fileURLToPath(new URL('./src', import.meta.url)),
         },
+    },
+    // 组件与路由冒烟测试：C1-07 接入前先固定“路由存在、页面能挂载”这条底线。
+    test: {
+        environment: 'jsdom',
+        include: ['src/**/*.spec.ts'],
+        restoreMocks: true,
     },
     server: {
         port: 5173,

@@ -1442,12 +1442,41 @@ LOG-20261112-B-API-001 UI v3接续：依据本地最新答复更新对接记录�
 
 用户明确回复“直接推送”，授权本次跳过PR直接更新 group-b/stage-code。推送成功，远端提交 24325052e10e5b6b27379215f408c69ef23dc889，五项原始来源的祖先检查均成功。AI留痕自审完成，未冒充人工评审；业务验收缺口和正式审核人占位保持不变。详细命令与结果见本次交接。
 
+## 2026-12-07 · B 组检索服务依赖残余修复
 ## 2026-12-07 · B 组 C1-06 门户与成果详情读接口
 
 | 项 | 内容 |
 | --- | --- |
 | 使用者 | 刘正阳 / B 组 |
 | 工具 / 模型 | 未提供精确模型标识 |
+| 提示词 | PRM-CODEGEN-012 v1.0.0（待评审） |
+| 基线与范围 | a9c8057；仅修 search-service 产物名与统一响应/追踪接入，不改检索语义、排序、分面与索引映射 |
+| 产出 | `artifactId` 改回 `search-service`，与 `Dockerfile` 的 COPY 路径一致；`SearchController` 改用 `HttpBaseline.traceId(request)` 与 `ApiResponse` 信封；补「沿用 X-Trace-Id」「400 含 details」用例；同步模块 README 与样本查询文档 |
+| 实测 | `mvnw -B -pl search-service -am verify` BUILD SUCCESS，search-service 29 用例全过；本机 scholar/search/gateway 三进程，`X-Trace-Id: c1-05-sample-001` 在响应头与响应体均原样返回，空查询返回 `{"code":40001,"message":"参数不合法: 40001","details":[],"traceId":"c1-05-sample-002"}` |
+| 缺口 | 真实 ES 与 MySQL 未接，沿用 C1-05/C1-04 既有缺口；Docker 守护进程未启动，容器构建未实跑，仅核对产物名与 Dockerfile 一致 |
+| 自审 | 已核对输入、改动文件、实际命令输出与边界；未填写正式评分，未冒充人工评审 |
+| 审核人 | 待非作者复核（TODO） |
+
+
+### 真实 ES 与容器联调补充（2026-12-07）
+
+五容器就绪后按交付物实跑，发现检索别名脚本两处缺陷并修复：① 集群无 `asp_outputs` 别名时首次切换直接退出（`$ErrorActionPreference=Stop` 下 `-ErrorAction SilentlyContinue` 未吞掉 404）；② `Write-Error` 在 `Stop` 偏好下先抛终止错误，声明退出码 2/3 实际恒为 1。改为 `try/catch` + `[Console]::Error.WriteLine` + `exit 2/3`。
+
+修复后真实 ES 实测：首次切换到 `asp_outputs_v1` 成功，再切 `asp_outputs_v2` 后经别名读到 v2 文档，`rollback-alias` 回到 v1 后读到 v1 文档；目标索引不存在 exit 3、非法物理名 exit 2、回滚目标不存在 exit 3，三种失败路径别名均保持不变；测试索引与别名已清理。
+
+## 2026-12-07 · B 组前端测试基线（Vitest 冒烟）
+
+| 项 | 内容 |
+| --- | --- |
+| 使用者 | 刘正阳 / B 组 |
+| 工具 / 模型 | 未提供精确模型标识 |
+| 提示词 | PRM-CODEGEN-013 v1.0.0（待评审） |
+| 基线与范围 | a9c8057；只补 C1-07 前置的测试基线，不改页面字段与交互 |
+| 产出 | `apps/web` 增加 `vitest`、`@vue/test-utils`、`jsdom`；`vite.config.ts` 改用 `vitest/config` 并声明 jsdom 与用例范围；新增路由冒烟（五条核心路由 name/path + not-found 兜底）与 `ResultCard` 冒烟（编号、标题、作者机构、类型、被引、完整度、点击事件、缺失字段不伪造） |
+| 实测 | `npm run test --workspace @asp/web -- --run` 2 个文件 5 个用例全过；`npm run typecheck` exit 0；`npm run build` exit 0 |
+| 缺口 | 冒烟测试不覆盖 C1-07 要求的成功/空态/403/局部失败四类状态，页面接入与类型化客户端仍未实现；真实接口验收留给 C1-10 |
+| 自审 | 已核对改动文件、依赖版本与命令输出；未填写正式评分，未冒充人工评审 |
+| 审核人 | 待非作者复核（TODO） |
 | 提示词 | PRM-CODEGEN-014 v1.0.0（本记录由 AI 自审，任务审核人由组长填写） |
 | 基线与范围 | a9c8057；只做只读接口：`GET /api/v1/scholars/{id}`、`GET /api/v1/outputs/{id}`、`/related`、`/source-completeness`；不改契约、DDL、检索与 ETL 行为 |
 | 产出 | scholar-service 门户读用例（板块独立降级、ready/stale/unavailable、基础档案 404）；output-service 四类详情、对象权限（公开/署名学者/治理与审核角色）、相关成果与来源完整度；commons 增加 `ApiException` 与统一错误处理 |

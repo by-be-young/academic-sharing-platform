@@ -8,7 +8,7 @@
         <artifactId>asp-services</artifactId>
         <version>0.1.0-SNAPSHOT</version>
     </parent>
-    <artifactId>asp-search-service</artifactId>
+    <artifactId>search-service</artifactId>
     <name>SCHOLARIS Search Service</name>
     <dependencies>
         <dependency>
