@@ -1462,3 +1462,17 @@ LOG-20261112-B-API-001 UI v3接续：依据本地最新答复更新对接记录�
 五容器就绪后按交付物实跑，发现检索别名脚本两处缺陷并修复：① 集群无 `asp_outputs` 别名时首次切换直接退出（`$ErrorActionPreference=Stop` 下 `-ErrorAction SilentlyContinue` 未吞掉 404）；② `Write-Error` 在 `Stop` 偏好下先抛终止错误，声明退出码 2/3 实际恒为 1。改为 `try/catch` + `[Console]::Error.WriteLine` + `exit 2/3`。
 
 修复后真实 ES 实测：首次切换到 `asp_outputs_v1` 成功，再切 `asp_outputs_v2` 后经别名读到 v2 文档，`rollback-alias` 回到 v1 后读到 v1 文档；目标索引不存在 exit 3、非法物理名 exit 2、回滚目标不存在 exit 3，三种失败路径别名均保持不变；测试索引与别名已清理。
+
+## 2026-12-07 · B 组前端测试基线（Vitest 冒烟）
+
+| 项 | 内容 |
+| --- | --- |
+| 使用者 | 刘正阳 / B 组 |
+| 工具 / 模型 | 未提供精确模型标识 |
+| 提示词 | PRM-CODEGEN-013 v1.0.0（待评审） |
+| 基线与范围 | a9c8057；只补 C1-07 前置的测试基线，不改页面字段与交互 |
+| 产出 | `apps/web` 增加 `vitest`、`@vue/test-utils`、`jsdom`；`vite.config.ts` 改用 `vitest/config` 并声明 jsdom 与用例范围；新增路由冒烟（五条核心路由 name/path + not-found 兜底）与 `ResultCard` 冒烟（编号、标题、作者机构、类型、被引、完整度、点击事件、缺失字段不伪造） |
+| 实测 | `npm run test --workspace @asp/web -- --run` 2 个文件 5 个用例全过；`npm run typecheck` exit 0；`npm run build` exit 0 |
+| 缺口 | 冒烟测试不覆盖 C1-07 要求的成功/空态/403/局部失败四类状态，页面接入与类型化客户端仍未实现；真实接口验收留给 C1-10 |
+| 自审 | 已核对改动文件、依赖版本与命令输出；未填写正式评分，未冒充人工评审 |
+| 审核人 | 待非作者复核（TODO） |
