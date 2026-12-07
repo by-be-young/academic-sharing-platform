@@ -106,4 +106,4 @@ cd services
 .\mvnw.cmd -B -ntp verify
 ```
 
-当前结果：**26 个用例全部通过**（`OutputIndexTest` 3、`IndexAliasRegistryTest` 4、`OutputSearchEngineTest` 12、`SearchControllerTest` 3）。
+当前结果：**29 个用例全部通过**（`OutputIndexTest` 4、`IndexAliasRegistryTest` 4、`ProjectionConsumerTest` 3、`OutputSearchEngineTest` 12、`SearchControllerTest` 6）。

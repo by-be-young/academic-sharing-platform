@@ -9,6 +9,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -36,7 +37,9 @@ class SearchControllerTest {
     void emptyQueryReturns400() throws Exception {
         mockMvc.perform(get("/api/v1/search/outputs"))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.code").value(40001));
+                .andExpect(jsonPath("$.code").value(40001))
+                .andExpect(jsonPath("$.details").isArray())
+                .andExpect(jsonPath("$.details").isEmpty());
     }
 
     @Test
@@ -47,6 +50,24 @@ class SearchControllerTest {
                 .andExpect(jsonPath("$.code").value(0))
                 .andExpect(jsonPath("$.data.effectiveSort").value("relevance"))
                 .andExpect(jsonPath("$.traceId").exists());
+    }
+
+    @Test
+    @DisplayName("沿用网关透传的 X-Trace-Id，不本地另造")
+    void traceIdIsPropagatedFromHeader() throws Exception {
+        mockMvc.perform(get("/api/v1/search/outputs").param("type", "paper")
+                        .header("X-Trace-Id", "c1-06-trace-001"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("X-Trace-Id", "c1-06-trace-001"))
+                .andExpect(jsonPath("$.traceId").value("c1-06-trace-001"));
+    }
+
+    @Test
+    @DisplayName("缺失 X-Trace-Id 时由过滤器补一个非空值")
+    void traceIdGeneratedWhenHeaderMissing() throws Exception {
+        mockMvc.perform(get("/api/v1/search/outputs").param("type", "paper"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.traceId").isNotEmpty());
     }
 
     @Test
