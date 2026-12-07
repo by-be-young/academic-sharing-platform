@@ -124,6 +124,7 @@ notes: 已知失效模式与规避方式（首次评估后必填）
 | [`PRM-CODEGEN-009`](./codegen/PRM-CODEGEN-009-数据库补齐与MySQL迁移.md) | 依据 T-02 分工与 T-01 契约把 29 表补齐到 36 表，生成 MySQL 8.0 基线迁移并同步字段字典与验证记录 | 1.0.0 | 3/5（Agent 评估） | 已完成文档评估（2026-11-30） | 刘正阳 |
 | [`PRM-CODEGEN-010`](./codegen/PRM-CODEGEN-010-B组工程骨架与本地启动.md) | B 组 C1-01 工程骨架、网关和本地链路 | 1.0.0 | 3/5 | 待评审 | 邹恒洲 |
 | [`PRM-CODEGEN-011`](./codegen/PRM-CODEGEN-011-B组认证网关与权限骨架.md) | B 组 C1-02 认证、会话与权限校验 | 1.0.0 | 3/5 | 待评审 | 邹恒洲 |
+| [`PRM-CODEGEN-012`](./codegen/PRM-CODEGEN-012-B组检索服务依赖对齐.md) | B 组检索服务合入后的产物名与追踪/错误信封对齐 | 1.0.0 | 3/5（Agent 自评） | 待评审 | 刘正阳 |
 | [`PRM-REVIEW-001`](./review/PRM-REVIEW-001-代码审查GoldZone.md) | 代码审查（仅 AI 能力区内的问题） | 1.0.0 | 4/5 | 未统计 | 吴昌骏、林绍宁 |
 | [`PRM-REVIEW-005`](./review/PRM-REVIEW-005-B组首阶段成果合入.md) | B组C1-01～05成果合入与集成验证 | 1.0.0 | 3/5（Agent自评） | 未统计 | 未提供 |
 | [`PRM-REVIEW-004`](./review/PRM-REVIEW-004-C1-04数据面问题修正.md) | C1-04 数据面审查问题修正与验证 | 1.0.0 | 待评审 | 本次未统计 | 王立斌 |

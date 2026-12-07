@@ -1441,3 +1441,18 @@ LOG-20261112-B-API-001 UI v3接续：依据本地最新答复更新对接记录�
 ### B组成果整合 · 远端结果补记
 
 用户明确回复“直接推送”，授权本次跳过PR直接更新 group-b/stage-code。推送成功，远端提交 24325052e10e5b6b27379215f408c69ef23dc889，五项原始来源的祖先检查均成功。AI留痕自审完成，未冒充人工评审；业务验收缺口和正式审核人占位保持不变。详细命令与结果见本次交接。
+
+## 2026-12-07 · B 组检索服务依赖残余修复
+
+| 项 | 内容 |
+| --- | --- |
+| 使用者 | 刘正阳 / B 组 |
+| 工具 / 模型 | 未提供精确模型标识 |
+| 提示词 | PRM-CODEGEN-012 v1.0.0（待评审） |
+| 基线与范围 | a9c8057；仅修 search-service 产物名与统一响应/追踪接入，不改检索语义、排序、分面与索引映射 |
+| 产出 | `artifactId` 改回 `search-service`，与 `Dockerfile` 的 COPY 路径一致；`SearchController` 改用 `HttpBaseline.traceId(request)` 与 `ApiResponse` 信封；补「沿用 X-Trace-Id」「400 含 details」用例；同步模块 README 与样本查询文档 |
+| 实测 | `mvnw -B -pl search-service -am verify` BUILD SUCCESS，search-service 29 用例全过；本机 scholar/search/gateway 三进程，`X-Trace-Id: c1-05-sample-001` 在响应头与响应体均原样返回，空查询返回 `{"code":40001,"message":"参数不合法: 40001","details":[],"traceId":"c1-05-sample-002"}` |
+| 缺口 | 真实 ES 与 MySQL 未接，沿用 C1-05/C1-04 既有缺口；Docker 守护进程未启动，容器构建未实跑，仅核对产物名与 Dockerfile 一致 |
+| 自审 | 已核对输入、改动文件、实际命令输出与边界；未填写正式评分，未冒充人工评审 |
+| 审核人 | 待非作者复核（TODO） |
+
