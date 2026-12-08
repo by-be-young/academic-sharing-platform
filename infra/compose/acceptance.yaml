@@ -1,0 +1,224 @@
+# 首阶段 A 组验收。使用 scripts/c110.ps1 创建独占项目及输入目录。
+name: c110-unconfigured
+
+x-db: &db
+  ASP_DB_URL: jdbc:mysql://mysql:3306/c110_acceptance?connectionTimeZone=UTC&allowPublicKeyRetrieval=true&sslMode=DISABLED
+  ASP_DB_USER: c110
+  ASP_DB_PASSWORD: ${C110_DB_PASSWORD:?run scripts/c110.ps1 up}
+x-es: &es
+  ASP_ES_ENDPOINT: http://elasticsearch:9200
+x-java: &java
+  dockerfile: ${C110_JAVA_DOCKERFILE:?run scripts/c110.ps1 up}
+  context: ${C110_BUILD_DIR:?run scripts/c110.ps1 up}/jars
+x-python: &python
+  build:
+    context: ../..
+    dockerfile: infra/compose/acceptance/python.Dockerfile
+  working_dir: /work
+  environment: &python-env
+    ASP_C110_PROJECT: ${COMPOSE_PROJECT_NAME}
+    ASP_ETL_MYSQL_HOST: mysql
+    ASP_ETL_MYSQL_PORT: "3306"
+    ASP_ETL_MYSQL_DATABASE: c110_acceptance
+    ASP_ETL_MYSQL_USER: c110
+    ASP_ETL_MYSQL_PASSWORD: ${C110_DB_PASSWORD}
+    ASP_ETL_MQ_HOST: rabbitmq
+    ASP_ETL_MQ_PORT: "5672"
+    ASP_ETL_MQ_USER: c110
+    ASP_ETL_MQ_PASSWORD: ${C110_MQ_PASSWORD}
+    ASP_ETL_MQ_VHOST: c110
+    ASP_ETL_MQ_EXCHANGE: scholaris.events
+    ASP_C110_ACCOUNT_PASSWORD: ${C110_ACCOUNT_PASSWORD}
+    ASP_C110_OSS_PASSWORD: ${C110_OSS_PASSWORD}
+    ASP_ES_ENDPOINT: http://elasticsearch:9200
+
+services:
+  mysql:
+    image: mysql:8.0.45@sha256:4af1f8815716546f5b12410f7621f37f93db8dd11a184706ef59111930b8c2ff
+    environment:
+      MYSQL_DATABASE: c110_acceptance
+      MYSQL_USER: c110
+      MYSQL_PASSWORD: ${C110_DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${C110_DB_ROOT_PASSWORD}
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_ai_ci", "--default-time-zone=+00:00"]
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ${C110_BUILD_DIR}/db:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$${MYSQL_PASSWORD} mysql --protocol=TCP -h 127.0.0.1 -u c110 c110_acceptance -e 'SELECT 1 FROM sys_user LIMIT 1'"]
+      interval: 3s
+      timeout: 4s
+      retries: 30
+      start_period: 20s
+
+  redis:
+    image: redis:7-alpine@sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 4s
+      retries: 20
+
+  rabbitmq:
+    image: rabbitmq:3.13-management@sha256:e582c0bc7766f3342496d8485efb5a1df782b5ce3886ad017e2eaae442311f69
+    hostname: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: c110
+      RABBITMQ_DEFAULT_PASS: ${C110_MQ_PASSWORD}
+      RABBITMQ_DEFAULT_VHOST: c110
+    volumes:
+      - rabbit-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "check_running"]
+      interval: 4s
+      timeout: 6s
+      retries: 25
+      start_period: 20s
+
+  minio:
+    build:
+      context: ./acceptance
+      dockerfile: minio.Dockerfile
+    command: ["server", "/data"]
+    environment:
+      MINIO_ROOT_USER: c110-storage
+      MINIO_ROOT_PASSWORD: ${C110_OSS_PASSWORD}
+    volumes:
+      - object-data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:9000/minio/health/ready', timeout=3)"]
+      interval: 4s
+      timeout: 5s
+      retries: 20
+
+  elasticsearch:
+    build: ./elasticsearch
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      ES_JAVA_OPTS: "-Xms512m -Xmx512m"
+    volumes:
+      - es-data:/usr/share/elasticsearch/data
+      - ../../data/seeds/synonyms.txt:/usr/share/elasticsearch/config/analysis/synonyms.txt:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS 'http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=3s' | grep -q '\"timed_out\":false'"]
+      interval: 5s
+      timeout: 6s
+      retries: 25
+      start_period: 20s
+
+  auth:
+    build:
+      <<: *java
+      args: { MODULE: auth-service }
+    environment:
+      <<: *db
+      ASP_SERVER_PORT: "8081"
+      ASP_AUTH_JWT_PRIVATE_KEY: ${C110_AUTH_PRIVATE}
+      ASP_AUTH_JWT_PUBLIC_KEY: ${C110_AUTH_PUBLIC}
+      ASP_AUTH_SERVICE_KEY: ${C110_AUTH_SERVICE_KEY}
+      ASP_AUTH_ALLOWED_ORIGINS: https://c110.invalid
+      ASP_REDIS_HOST: redis
+    depends_on:
+      mysql: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
+  scholar:
+    build:
+      <<: *java
+      args: { MODULE: scholar-service }
+    environment:
+      <<: [*db, *es]
+      ASP_SERVER_PORT: "8082"
+      ASP_AUTH_SERVICE_URL: http://auth:8081
+      ASP_OUTPUT_SERVICE_URL: http://output:8084
+      ASP_CLAIM_PRIVATE_DIR: ./data/claim-private
+      ASP_CLAIM_PRIVATE_KEY: ${C110_CLAIM_KEY}
+    volumes:
+      - claim-data:/app/data
+    depends_on:
+      mysql: { condition: service_healthy }
+
+  search:
+    build:
+      <<: *java
+      args: { MODULE: search-service }
+    environment:
+      <<: *es
+      ASP_SERVER_PORT: "8083"
+    depends_on:
+      elasticsearch: { condition: service_healthy }
+
+  output:
+    build:
+      <<: *java
+      args: { MODULE: output-service }
+    environment:
+      <<: [*db, *es]
+      ASP_SERVER_PORT: "8084"
+      ASP_AUTH_SERVICE_URL: http://auth:8081
+      ASP_OUTPUT_REFERENCES: /references/public.json
+    volumes:
+      - references-data:/references:ro
+    depends_on:
+      mysql: { condition: service_healthy }
+
+  admin:
+    build:
+      <<: *java
+      args: { MODULE: admin-service }
+    environment:
+      ASP_SERVER_PORT: "8085"
+      ASP_AUTH_BASE_URL: http://auth:8081
+      ASP_ADMIN_STATE: ./data/admin-state.json
+      ASP_ADMIN_FIXTURE: /run/c110/admin-fixture.json
+      ASP_ADMIN_TRANSPORT: rabbit
+      ASP_ADMIN_MQ_HOST: rabbitmq
+      ASP_ADMIN_MQ_PORT: "5672"
+      ASP_ADMIN_MQ_USERNAME: c110
+      ASP_ADMIN_MQ_PASSWORD: ${C110_MQ_PASSWORD}
+      ASP_ADMIN_MQ_VHOST: c110
+      ASP_ADMIN_MQ_EXCHANGE: scholaris.events
+      ASP_ADMIN_MQ_RECEIPTS_QUEUE: c110.admin.receipts
+    volumes:
+      - ${C110_BUILD_DIR}/admin-fixture.json:/run/c110/admin-fixture.json:ro
+      - admin-data:/app/data
+    depends_on:
+      rabbitmq: { condition: service_healthy }
+
+  gateway:
+    build:
+      <<: *java
+      args: { MODULE: gateway }
+    environment:
+      ASP_SERVER_PORT: "8080"
+      ASP_AUTH_JWT_PUBLIC_KEY: ${C110_AUTH_PUBLIC}
+      ASP_AUTH_SERVICE_KEY: ${C110_AUTH_SERVICE_KEY}
+      ASP_AUTH_SERVICE_URL: http://auth:8081
+      ASP_SCHOLAR_SERVICE_URL: http://scholar:8082
+      ASP_SEARCH_SERVICE_URL: http://search:8083
+      ASP_OUTPUT_SERVICE_URL: http://output:8084
+      ASP_ADMIN_SERVICE_URL: http://admin:8085
+    depends_on: [auth, scholar, search, output, admin]
+
+  acceptance:
+    <<: *python
+    profiles: ["runner"]
+    command: ["python", "-m", "pytest", "-p", "integration.fixtures", "-p", "integration.workflow", "-q", "tests/integration", "tests/e2e", "--junitxml=/evidence/junit.xml"]
+    volumes:
+      - ${C110_BUILD_DIR}/evidence:/evidence
+      - ${C110_BUILD_DIR}/source/data-plane/etl/index/references.py:/run/c110/publish-references.py:ro
+      - references-data:/references
+
+volumes:
+  mysql-data:
+  redis-data:
+  rabbit-data:
+  es-data:
+  object-data:
+  references-data:
+  claim-data:
+  admin-data:

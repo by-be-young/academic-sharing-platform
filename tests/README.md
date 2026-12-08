@@ -1,7 +1,13 @@
 # tests/ — 跨服务测试
 
-> C1-03 已建立 `unit/collector/` 单元测试和 `collector/` 离线采集闭环测试；C1-04 已建立 `unit/etl/`、`etl/`、`events/` 清洗/归并/Outbox 与重放测试；下表其他门禁仍为规划。
+> C1-03 已建立 `unit/collector/` 单元测试和 `collector/` 离线采集闭环测试。C1-04 已建立 `unit/etl/`、`etl/`、`events/` 清洗、归并、Outbox 与重放测试。C1-10 提供首阶段隔离验收入口。
 > 已实现的文档门禁测试位于 scripts/check-docs.test.mjs，用 npm run test:docs 执行。
+
+## 首阶段隔离验收
+
+`tests/integration` 覆盖认证、采集六态、ETL 事实/Outbox 和检索投影。`tests/e2e` 从检索结果经网关访问门户、成果详情及认领审核。通过 [隔离运行手册](../infra/compose/acceptance/README.md) 的 `scripts/c110.ps1` 启动并运行。测试工厂仅接收独占 Compose 项目环境，需要复测时先重置该项目的数据卷。
+
+执行与缺陷证据见 [代码第一阶段验收报告](../docs/06-测试/验收报告-代码第一阶段.md)。
 
 单服务内的单元测试与集成测试通常就近存放（`services/*/src/test`、`apps/*/tests`）；采集任务按冻结 SPEC 约定存放在本目录 `unit/collector/` 与 `collector/`。
 
@@ -9,7 +15,8 @@
 
 | 目录 | 类型 | 工具 | 覆盖内容 | 门禁 |
 | --- | --- | --- | --- | --- |
-| `e2e/` | 端到端 | Playwright | 采集→入库→检索→统计全链路演示脚本；检索过滤分页；认领提交与审核 | 冒烟用例全绿 |
+| `integration/` | 集成 | pytest、Docker Compose | 认证、采集、ETL 与检索投影 | 首阶段联调验收 |
+| `e2e/` | 端到端 | pytest、Docker Compose | 检索成果经网关进入门户、详情与认领审核 | 首阶段联调验收 |
 | `contract/` | 契约测试 | schemathesis / AsyncAPI validator | 后端实现 ↔ OpenAPI 一致；事件 Schema ↔ 消费者一致 | 不一致即失败 |
 | `performance/` | 性能测试 | k6 / JMeter | 检索 P95 < 500ms、分面聚合 < 800ms、深分页 | 达阈值 |
 

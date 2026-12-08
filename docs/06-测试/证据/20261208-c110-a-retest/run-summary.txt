@@ -1,0 +1,14 @@
+test-references 7 passed, 2 warnings in 21.12s
+test-references-reset 7 passed, 2 warnings in 21.05s
+
+references-data before 2026-12-08T09:30:18Z
+references-data after 2026-12-08T09:31:56Z
+c110-6f2d4c8a1b70_references-data /references writable=false
+
+Shared Compose volumes before and after, identical
+scholaris-dev_scholaris-es-data 2026-12-02T05:18:10Z
+scholaris-dev_scholaris-mysql-data 2026-12-02T05:18:10Z
+scholaris-dev_scholaris-rabbitmq-data 2026-12-02T05:18:10Z
+scholaris-dev_scholaris-redis-data 2026-12-02T05:18:10Z
+
+No acceptance containers remained after down.

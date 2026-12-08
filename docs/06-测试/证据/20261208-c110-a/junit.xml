@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="7" time="21.548" timestamp="2026-12-08T07:32:58.554094+00:00" hostname="c33ca035d29a"><testcase classname="tests.integration.test_services" name="test_isolated_dependencies" time="1.614" /><testcase classname="tests.integration.test_services" name="test_auth_login_refresh_logout_and_authorization" time="1.132" /><testcase classname="tests.integration.test_services" name="test_collection_six_states" time="10.864" /><testcase classname="tests.integration.test_services" name="test_etl_facts_and_transactional_outbox" time="1.095" /><testcase classname="tests.integration.test_services" name="test_index_projection_via_gateway" time="4.977" /><testcase classname="tests.e2e.test_portal_claim" name="test_portal_and_output_detail" time="0.544"><failure message="AssertionError: HTTP 503，预期 200，业务码 50301，traceId=c110-406de167f14243a9b1d5d1da428873b5&#10;assert 503 == 200&#10; +  where 503 = &lt;integration.fixtures.Reply object at 0x727fd87e2ed0&gt;.status">gateway = &lt;integration.fixtures.Gateway object at 0x727fd862c980&gt;
+projected = {'authors': [{'claimState': 'unclaimed', 'id': '2001', 'institutionNames': [], 'name': '验收学者'}], 'citationCount': None, 'id': '529636519142710348', 'relatedDate': {'precision': 'year', 'value': '2026'}, ...}
+
+    def test_portal_and_output_detail(gateway, projected):
+        assert projected["id"] == OUTPUT
+        portal = gateway.request("public-portal", f"/api/v1/scholars/{SCHOLAR}").require(200)
+        assert portal["scholar"]["id"] == SCHOLAR and portal["scholar"]["claimState"] == "unclaimed"
+        assert portal["outputCounts"]["paper"] &gt;= 1
+        items = gateway.request("portal-outputs", f"/api/v1/scholars/{SCHOLAR}/outputs").require(200)["items"]
+        assert any(item["id"] == OUTPUT and item["title"] == EXPECTED_TITLE for item in items)
+&gt;       detail = gateway.request("public-output-detail", f"/api/v1/outputs/{OUTPUT}").require(200)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/e2e/test_portal_claim.py:14:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;integration.fixtures.Reply object at 0x727fd87e2ed0&gt;, status = 200
+
+    def require(self, status: int):
+        code = self.body.get("code") if isinstance(self.body, dict) else None
+&gt;       assert self.status == status, f"HTTP {self.status}，预期 {status}，业务码 {code}，traceId={self.trace}"
+E       AssertionError: HTTP 503，预期 200，业务码 50301，traceId=c110-406de167f14243a9b1d5d1da428873b5
+E       assert 503 == 200
+E        +  where 503 = &lt;integration.fixtures.Reply object at 0x727fd87e2ed0&gt;.status
+
+tests/integration/fixtures.py:77: AssertionError</failure></testcase><testcase classname="tests.e2e.test_portal_claim" name="test_claim_workflow_and_permission_boundary" time="1.263" /></testsuite></testsuites>

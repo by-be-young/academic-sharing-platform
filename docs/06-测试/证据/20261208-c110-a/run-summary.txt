@@ -1,0 +1,10 @@
+test-02 3 passed, 1 warning, 4 errors in 13.89s
+test-03 3 passed, 1 warning, 4 errors in 14.76s
+test-04 4 passed, 2 warnings, 3 errors in 15.74s
+test-05 1 failed, 6 passed, 2 warnings in 21.55s
+
+Shared Compose volumes before and after, identical
+scholaris-dev_scholaris-es-data 2026-12-02T05:18:10Z
+scholaris-dev_scholaris-mysql-data 2026-12-02T05:18:10Z
+scholaris-dev_scholaris-rabbitmq-data 2026-12-02T05:18:10Z
+scholaris-dev_scholaris-redis-data 2026-12-02T05:18:10Z
