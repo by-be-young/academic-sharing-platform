@@ -100,9 +100,4 @@ public class AdminController {
         return ApiResponse.success(admin.revoke(id, body.permission()), trace(request));
     }
 
-    /** 便于本地自检：返回服务已登记的治理项数量。 */
-    @GetMapping("/api/v1/admin/governance/summary")
-    ApiResponse.Success<Map<String, Integer>> summary(HttpServletRequest request) {
-        return ApiResponse.success(Map.of("items", admin.listGovernance().size()), trace(request));
-    }
 }
