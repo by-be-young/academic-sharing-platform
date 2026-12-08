@@ -1,0 +1,32 @@
+{
+  "code": 0,
+  "message": "ok",
+  "data": {
+    "id": "5101",
+    "scholarId": "10",
+    "status": "pending_review",
+    "queueState": "normal",
+    "missingConditions": [],
+    "reviewReason": null,
+    "version": 2,
+    "submittedAt": "2026-12-08T06:00:00Z",
+    "reviewedAt": null,
+    "applicantId": "1001",
+    "evidence": [
+      {
+        "id": "6101",
+        "mediaType": "application/pdf",
+        "sizeBytes": 1024
+      }
+    ],
+    "previousApplicationId": null,
+    "applicantName": "示例申请人",
+    "institution": null,
+    "contactEmail": "applicant@example.org",
+    "statement": "以公开成果和材料提供身份佐证。",
+    "selectedOutputIds": [
+      "3101"
+    ]
+  },
+  "traceId": "example-05-detail"
+}

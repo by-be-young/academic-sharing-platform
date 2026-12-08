@@ -1,0 +1,16 @@
+{
+  "code": 0,
+  "message": "ok",
+  "data": {
+    "id": "5101",
+    "scholarId": "10",
+    "status": "pending_review",
+    "queueState": "normal",
+    "missingConditions": [],
+    "reviewReason": null,
+    "version": 2,
+    "submittedAt": "2026-12-08T06:00:00Z",
+    "reviewedAt": null
+  },
+  "traceId": "example-05-supplement"
+}

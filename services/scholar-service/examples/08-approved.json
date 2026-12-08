@@ -1,0 +1,16 @@
+{
+  "code": 0,
+  "message": "ok",
+  "data": {
+    "id": "5101",
+    "scholarId": "10",
+    "status": "approved",
+    "queueState": "normal",
+    "missingConditions": [],
+    "reviewReason": "材料清晰、有效并与目标学者一致。",
+    "version": 3,
+    "submittedAt": "2026-12-08T06:00:00Z",
+    "reviewedAt": "2026-12-08T06:30:00Z"
+  },
+  "traceId": "example-08-approved"
+}

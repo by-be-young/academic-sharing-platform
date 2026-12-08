@@ -1,0 +1,6 @@
+{
+  "code": 41301,
+  "message": "材料单件不得超过 5000000 字节",
+  "details": [],
+  "traceId": "example-05-limit"
+}

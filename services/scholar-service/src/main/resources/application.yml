@@ -1,11 +1,23 @@
 spring:
   application:
     name: scholar-service
+  servlet:
+    multipart:
+      max-file-size: 5000000B
+      max-request-size: 6000000B
+      file-size-threshold: 6000000B
+      resolve-lazily: true
 server:
   address: ${ASP_SERVER_ADDRESS:127.0.0.1}
   port: ${ASP_SERVER_PORT:8082}
+  tomcat:
+    max-swallow-size: 6000000B
 asp:
   mysql:
     url: "${ASP_DB_URL:jdbc:mysql://127.0.0.1:3307/asp?serverTimezone=UTC}"
     user: "${ASP_DB_USER:asp}"
     password: "${ASP_DB_PASSWORD:asp_dev_password}"
+  claim:
+    auth-url: "${ASP_AUTH_SERVICE_URL:http://127.0.0.1:8081}"
+    private-dir: "${ASP_CLAIM_PRIVATE_DIR:./claim-evidence.local}"
+    private-key: "${ASP_CLAIM_PRIVATE_KEY:}"
