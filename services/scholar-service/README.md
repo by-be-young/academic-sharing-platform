@@ -27,6 +27,7 @@
 | 日志脱敏 | `Redactor` | 邮箱、`Bearer` 令牌、长数字串脱敏；事件日志只含 id/动作/状态 |
 | 受控存储适配器 | `ObjectStorage` / `LocalObjectStorage` | 材料落私有目录，对外只给 `local://<uuid>` 引用；拒绝外部伪造引用（防路径穿越） |
 | 审核队列 | `GET /api/v1/admin/claims` | 按状态过滤 + 分页，页面 08 直接可用 |
+| **持久化** | `repo/*`（JDBC） | 申请/材料元数据/资格/幂等键落库；重启不丢；资格唯一由数据库唯一约束保证 |
 
 ## 2. 状态机
 
@@ -53,6 +54,27 @@ pending_review → rejected →（新建申请，previousApplicationId 关联）
 
 **认证**：演示态用 `X-Account-Id` 请求头代表认证主体；生产环境由网关注入的令牌主体取代，代码中未硬编码任何账号。
 
+## 3.1 数据存储
+
+| 表 | 内容 | 约束 |
+| --- | --- | --- |
+| `clm_claim_request` | 申请快照、状态、版本、驳回理由、前序申请 | 乐观锁 `version` |
+| `clm_claim_material` | 材料元数据（类型、字节数、storage_ref） | 内容在对象存储 |
+| `clm_grant` | 门户资格 | **`UNIQUE(account_id)`** 保证一账号一资格 |
+| `clm_idempotency` | 提交幂等键 | 主键 `(account_id, idem_key)` |
+
+建表脚本：[`src/main/resources/db/claim-schema.sql`](src/main/resources/db/claim-schema.sql)（MySQL 8.0 与 H2 兼容；启动时自动执行）。
+
+**切换 MySQL**：
+
+```powershell
+$env:ASP_DB_URL="jdbc:mysql://localhost:3306/asp?useSSL=false&serverTimezone=UTC"
+$env:ASP_DB_USER="root"; $env:ASP_DB_PASSWORD="***"; $env:ASP_DB_DRIVER="com.mysql.cj.jdbc.Driver"
+java -jar asp-scholar-service-0.1.0-SNAPSHOT.jar
+```
+
+> 该脚本未并入 `docs/05-构件设计/database/schema.sql`（避免直接改数据库交付物），合入总 schema 请由数据库负责人处理。
+
 ## 4. 验证
 
 ```powershell
@@ -61,13 +83,13 @@ cd services
 .\mvnw.cmd -B -ntp verify
 ```
 
-结果：**20 个用例全绿**，`verify` BUILD SUCCESS。实机样例见 [`docs/页面05-08响应样例.md`](docs/页面05-08响应样例.md)。
+结果：**21 个用例全绿**（含重启后数据保留用例），`verify` BUILD SUCCESS。实机样例见 [`docs/页面05-08响应样例.md`](docs/页面05-08响应样例.md)。
 
 ## 5. 未实现 / 待接续
 
 | 项 | 说明 |
 | --- | --- |
-| 持久化 | 申请/资格/材料元数据仍为内存实现；接 MySQL 时把 `ClaimService`/`GrantRegistry` 换成仓储接口 |
+| 生产库切换 | 本地默认 H2 文件库；生产设 `ASP_DB_URL/ASP_DB_USER/ASP_DB_PASSWORD/ASP_DB_DRIVER` 指向 MySQL 8.0 即可 |
 | OBS 落盘 | `LocalObjectStorage` 落本机私有目录；接云 OBS 时实现同一 `ObjectStorage` 接口即可，调用方无需改动 |
 | 认证与权限码 | `claim:review` 等权限校验由网关/认证服务负责，本服务只做领域校验 |
 | 列表的检索条件 | 队列列表支持状态过滤与分页；关键词、时间范围等过滤未做 |

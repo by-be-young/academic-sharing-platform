@@ -2,25 +2,38 @@ package com.asp.scholar.config;
 
 import com.asp.scholar.claim.ClaimService;
 import com.asp.scholar.evidence.EvidenceService;
+import com.asp.scholar.evidence.LocalObjectStorage;
+import com.asp.scholar.evidence.ObjectStorage;
 import com.asp.scholar.grant.GrantRegistry;
+import com.asp.scholar.repo.ClaimRepository;
+import com.asp.scholar.repo.EvidenceRepository;
+import com.asp.scholar.repo.GrantRepository;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+
+import java.nio.file.Path;
 
 @Configuration
 public class ScholarConfig {
 
     @Bean
-    public EvidenceService evidenceService() {
-        return new EvidenceService();
+    public ObjectStorage objectStorage(@Value("${asp.storage.root:${java.io.tmpdir}/asp-evidence}") String root) {
+        return new LocalObjectStorage(Path.of(root));
     }
 
     @Bean
-    public GrantRegistry grantRegistry() {
-        return new GrantRegistry();
+    public EvidenceService evidenceService(EvidenceRepository repository, ObjectStorage storage) {
+        return new EvidenceService(repository, storage);
     }
 
     @Bean
-    public ClaimService claimService(EvidenceService evidence, GrantRegistry grants) {
-        return new ClaimService(evidence, grants);
+    public GrantRegistry grantRegistry(GrantRepository repository) {
+        return new GrantRegistry(repository);
+    }
+
+    @Bean
+    public ClaimService claimService(ClaimRepository repository, GrantRegistry grants, EvidenceService evidence) {
+        return new ClaimService(repository, grants, evidence);
     }
 }

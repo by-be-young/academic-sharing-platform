@@ -1,39 +1,33 @@
 package com.asp.scholar.evidence;
 
 import com.asp.scholar.claim.DomainException;
+import com.asp.scholar.repo.EvidenceRepository;
 
-import java.nio.file.Path;
 import java.time.Instant;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 
 /**
  * 材料上传与绑定（SPEC-PORT-001 §2.2 I / 契约 uploadClaimEvidence）。
  *
- * <p>规则：仅 PDF/JPG/PNG（按魔数判定，不信文件名）；单件 ≤ 5,000,000 字节；
- * 绑定到同一申请时关联总量 ≤ 20,000,000 字节。超限 41301，格式不符 41501。
+ * <p>元数据表 clm_claim_material，内容由 {@link ObjectStorage} 受控保存；
+ * 单件 ≤ 5,000,000 字节；同申请关联总量 ≤ 20,000,000 字节。
  */
 public class EvidenceService {
 
     public static final long MAX_SINGLE_BYTES = 5_000_000L;
     public static final long MAX_TOTAL_BYTES = 20_000_000L;
 
-    private final Map<String, Evidence> store = new LinkedHashMap<>();
-    private final Map<String, String> refs = new LinkedHashMap<>();
+    private final EvidenceRepository repository;
     private final ObjectStorage storage;
 
-    public EvidenceService() {
-        this(new LocalObjectStorage(Path.of(System.getProperty("java.io.tmpdir"), "asp-evidence")));
-    }
-
-    public EvidenceService(ObjectStorage storage) {
+    public EvidenceService(EvidenceRepository repository, ObjectStorage storage) {
+        this.repository = repository;
         this.storage = storage;
     }
 
-    public synchronized Evidence upload(String ownerAccountId, String fileName, byte[] bytes) {
+    public Evidence upload(String ownerAccountId, String fileName, byte[] bytes) {
         if (bytes == null || bytes.length == 0) {
             throw DomainException.badRequest("材料为空");
         }
@@ -46,56 +40,42 @@ public class EvidenceService {
         }
         String id = "evidence-" + UUID.randomUUID();
         Evidence e = new Evidence(id, ownerAccountId, type, bytes.length, Instant.now(), null);
-        store.put(id, e);
-        refs.put(id, storage.put(id, bytes));
+        String ref = storage.put(id, bytes);
+        repository.insert(e, ref);
         return e;
     }
 
     /** 绑定到申请时校验关联总量；超限抛 41301，且不写入绑定。 */
-    public synchronized void bindAll(String claimId, List<String> evidenceIds) {
+    public void bindAll(String claimId, List<String> evidenceIds) {
         if (evidenceIds == null || evidenceIds.isEmpty()) {
             return;
         }
-        long total = 0;
-        for (String id : evidenceIds) {
-            Evidence e = store.get(id);
-            if (e == null) {
-                throw DomainException.badRequest("材料不存在: " + id);
-            }
-            total += e.bytes();
-        }
+        long total = repository.sumBytes(evidenceIds);
         if (total > MAX_TOTAL_BYTES) {
             throw DomainException.tooLarge("申请关联材料总量超过 20000000 字节");
         }
-        for (String id : evidenceIds) {
-            Evidence e = store.get(id);
-            store.put(id, new Evidence(e.id(), e.ownerAccountId(), e.contentType(), e.bytes(),
-                    e.createdAt(), claimId));
-        }
+        repository.bind(claimId, evidenceIds);
     }
 
-    public synchronized List<Evidence> ofClaim(String claimId) {
-        List<Evidence> out = new ArrayList<>();
-        store.values().stream().filter(e -> claimId.equals(e.boundClaimId())).forEach(out::add);
-        return out;
+    public List<Evidence> ofClaim(String claimId) {
+        return new ArrayList<>(repository.findByClaim(claimId));
     }
 
-    public synchronized Evidence get(String id) {
-        return store.get(id);
+    public Evidence get(String id) {
+        return repository.findById(id).orElse(null);
     }
 
-    public synchronized byte[] read(String id, String requesterAccountId) {
-        Evidence e = store.get(id);
+    public byte[] read(String id, String requesterAccountId) {
+        Evidence e = get(id);
         if (e == null) {
             throw DomainException.badRequest("材料不存在: " + id);
         }
         if (!e.ownerAccountId().equals(requesterAccountId) && !e.isBound()) {
             throw DomainException.selfReview();
         }
-        return storage.get(refs.get(id));
+        return storage.get(repository.storageRef(id));
     }
 
-    /** 按魔数判定真实类型，避免仅凭扩展名或 Content-Type 放行。 */
     static String detect(byte[] b) {
         if (b.length >= 4 && b[0] == 0x25 && b[1] == 0x50 && b[2] == 0x44 && b[3] == 0x46) {
             return "application/pdf";

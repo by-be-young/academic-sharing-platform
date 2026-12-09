@@ -1,5 +1,6 @@
 package com.asp.scholar.evidence;
 
+import com.asp.scholar.TestSupport;
 import com.asp.scholar.claim.DomainException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -37,12 +38,12 @@ class LocalObjectStorageTest {
     }
 
     @Test
-    @DisplayName("EvidenceService 走存储适配器，响应不暴露路径")
-    void evidenceUsesStorage(@TempDir Path dir) {
-        EvidenceService service = new EvidenceService(new LocalObjectStorage(dir));
-        Evidence e = service.upload("acc-1", "a.pdf", "%PDF-1.4 x".getBytes());
+    @DisplayName("EvidenceService 落库 + 落盘，响应不暴露路径")
+    void evidenceUsesStorageAndDb(@TempDir Path dir) {
+        TestSupport.Services svc = TestSupport.services(TestSupport.jdbc(), dir);
+        Evidence e = svc.evidence().upload("acc-1", "a.pdf", "%PDF-1.4 x".getBytes());
         assertThat(e.contentType()).isEqualTo("application/pdf");
-        assertThat(service.read(e.id(), "acc-1")).isEqualTo("%PDF-1.4 x".getBytes());
+        assertThat(svc.evidence().read(e.id(), "acc-1")).isEqualTo("%PDF-1.4 x".getBytes());
         assertThat(e.toString()).doesNotContain(dir.toString());
     }
 }
