@@ -46,3 +46,17 @@ CREATE TABLE IF NOT EXISTS clm_idempotency (
     created_at  TIMESTAMP   NOT NULL,
     CONSTRAINT pk_idem PRIMARY KEY (account_id, idem_key)
 );
+
+CREATE TABLE IF NOT EXISTS clm_claim_appeal (
+    id                    VARCHAR(64)  NOT NULL PRIMARY KEY,
+    claim_id              VARCHAR(64)  NOT NULL,
+    applicant_account_id  VARCHAR(64)  NOT NULL,
+    status                VARCHAR(32)  NOT NULL,
+    reason                VARCHAR(1024) NOT NULL,
+    evidence_ids          VARCHAR(1024) NOT NULL DEFAULT '',
+    review_reason         VARCHAR(1024) NULL,
+    version               BIGINT       NOT NULL DEFAULT 1,
+    submitted_at          TIMESTAMP    NOT NULL,
+    reviewed_at           TIMESTAMP    NULL,
+    CONSTRAINT uk_appeal_claim UNIQUE (claim_id)
+);

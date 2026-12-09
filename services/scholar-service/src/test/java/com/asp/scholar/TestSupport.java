@@ -1,10 +1,12 @@
 package com.asp.scholar;
 
+import com.asp.scholar.appeal.AppealService;
 import com.asp.scholar.claim.ClaimService;
 import com.asp.scholar.evidence.EvidenceService;
 import com.asp.scholar.evidence.LocalObjectStorage;
 import com.asp.scholar.evidence.ObjectStorage;
 import com.asp.scholar.grant.GrantRegistry;
+import com.asp.scholar.repo.AppealRepository;
 import com.asp.scholar.repo.ClaimRepository;
 import com.asp.scholar.repo.EvidenceRepository;
 import com.asp.scholar.repo.GrantRepository;
@@ -34,9 +36,11 @@ public final class TestSupport {
         EvidenceService evidence = new EvidenceService(new EvidenceRepository(jdbc), storage);
         GrantRegistry grants = new GrantRegistry(new GrantRepository(jdbc));
         ClaimService claims = new ClaimService(new ClaimRepository(jdbc), grants, evidence);
-        return new Services(claims, evidence, grants);
+        AppealService appeals = new AppealService(new AppealRepository(jdbc), claims, evidence, grants);
+        return new Services(claims, evidence, grants, appeals);
     }
 
-    public record Services(ClaimService claims, EvidenceService evidence, GrantRegistry grants) {
+    public record Services(ClaimService claims, EvidenceService evidence, GrantRegistry grants,
+                           AppealService appeals) {
     }
 }
