@@ -19,5 +19,6 @@
     </properties>
     <modules>
         <module>asp-core</module>
+        <module>scholar-service</module>
     </modules>
 </project>
