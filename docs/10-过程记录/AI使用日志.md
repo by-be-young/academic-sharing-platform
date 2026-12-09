@@ -1483,3 +1483,16 @@ LOG-20261112-B-API-001 UI v3接续：依据本地最新答复更新对接记录�
 | 实测 | `mvnw -B -pl scholar-service,output-service -am verify` BUILD SUCCESS，两模块 19 用例全过（门户 6、成果 8，另 commons 5）；全仓 `mvnw -B verify` 10 模块 60 用例全过；`node scripts/check-c1-06.mjs` 在真实 MySQL 样本上 6 条 PASS；人工样本见 `services/scholar-service/docs/页面03-…`、`services/output-service/docs/页面04-…` |
 | 缺口 | 门户 `version` 为只读基线值 1（写接口在 C1-08 引入，已标注 GAP）；来源完整度 `ruleVersion=SRC-COMP-1` 为最小规则，待 SPEC-ETL-001 细化；403 的真实令牌路径由 C1-10 联调覆盖，本任务以单测与真实数据匿名为证据 |
 | 自审 | 已核对改动文件、命令输出、契约字段与边界；未填写正式评分，未冒充人工评审，审核人一栏留给组长 |
+
+## 2026-12-07 · B 组前端检索与详情页接入（C1-07）
+
+| 项 | 内容 |
+| --- | --- |
+| 使用者 | 刘正阳 / B 组 |
+| 工具 / 模型 | 未提供精确模型标识 |
+| 提示词 | PRM-CODEGEN-015 v1.0.0（本记录由 AI 自审，任务审核人由组长填写） |
+| 基线与范围 | 0fe515d（组分支 + C1-06 + 检索依赖修复）；页面 01～04 接入契约客户端，不改契约、不改后端 |
+| 产出 | `src/api/contract.ts` 契约类型、`src/api/client.ts` 统一客户端（信封/错误码/traceId/401 单次刷新/CSRF/内存令牌）、`format.ts`、`StatePanel` 与 `SummaryList` 组件；四个页面改为消费接口；`apps/web/docs/C1-07-接入与测试报告.md`；SPEC-ETL-001 §2.7 来源完整度 7 项（v0.7） |
+| 实测 | `npm run typecheck` exit 0；`npm run build` exit 0；`npm run test --workspace @asp/web -- --run` 5 个文件 17 用例全过（客户端 4、检索页 4、详情/门户 4、冒烟 5）；覆盖成功/空态/403/局部失败/输入保留/令牌不落持久存储 |
+| 缺口 | 真实接口联调留给 C1-10；检索页的版本冲突提示不适用（读接口无 409）；页面 05～10 仍为静态样例；失败态截图待补（Chromium 安装在当前环境超时，先用状态组件与用例输出作为证据） |
+| 自审 | 已核对改动文件、命令输出与契约字段；未填写正式评分，未冒充人工评审，审核人一栏留给组长 |

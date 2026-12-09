@@ -1,159 +1,212 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+/**
+ * 页面 04 成果详情：详情、来源追溯、来源完整度与相关成果。
+ * 详情失败按状态整页处理：403 整页无权限、404 未找到；相关成果与完整度失败只降级局部。
+ */
+import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
-import PageHeading from '@/components/PageHeading.vue'
 import ActionButton from '@/components/ActionButton.vue'
-import OutputList from '@/components/OutputList.vue'
-import { outputs, scholars, fieldName, typeName } from '@/data/demo'
+import PageHeading from '@/components/PageHeading.vue'
+import StatePanel from '@/components/StatePanel.vue'
+import SummaryList from '@/components/SummaryList.vue'
+import { ApiError, api } from '@/api/client'
+import type { OutputDetail, RelatedResults, SourceCompleteness, TypeDetails } from '@/api/contract'
+import { formatRelatedDate, typeLabel } from '@/api/format'
+
 const route = useRoute()
-const output = computed(() => outputs.find((o) => o.id === route.params.id))
-const related = computed(() =>
-    outputs.filter((o) => o.field === output.value?.field && o.id !== output.value?.id).slice(0, 2),
-)
-const feedback = ref('')
-const recommendationState = ref('ready')
-/** 复制只操作当前浏览器剪贴板，不调用任何业务接口。 */
-async function copyCitation(): Promise<void> {
-    if (!output.value) return
-    const o = output.value
-    const text = `${o.authors.map((id) => scholars.find((s) => s.id === id)?.name).join(', ')}. ${o.title}. ${o.venue}, ${o.year}. [虚构样例]`
+const status = ref<'loading' | 'ready' | 'forbidden' | 'notFound' | 'error'>('loading')
+const detail = ref<OutputDetail | null>(null)
+const related = ref<RelatedResults | null>(null)
+const completeness = ref<SourceCompleteness | null>(null)
+const relatedFailed = ref(false)
+const completenessFailed = ref(false)
+const failure = ref<ApiError | null>(null)
+
+const outputId = computed(() => String(route.params.id ?? ''))
+const details = computed<TypeDetails | null>(() => detail.value?.typeDetails ?? null)
+
+async function load(): Promise<void> {
+    status.value = 'loading'
+    failure.value = null
+    relatedFailed.value = false
+    completenessFailed.value = false
     try {
-        await navigator.clipboard.writeText(text)
-        feedback.value = '已复制样例引用，内容包含“虚构样例”标记。'
-    } catch {
-        feedback.value = '无法访问剪贴板，请手动复制下方档案信息。'
+        detail.value = await api.getOutput(outputId.value)
+        status.value = 'ready'
+    } catch (error) {
+        const apiError = error instanceof ApiError ? error : new ApiError(0, 50001, '详情读取失败')
+        failure.value = apiError
+        status.value = apiError.isForbidden ? 'forbidden' : apiError.isNotFound ? 'notFound' : 'error'
+        return
     }
+    // 两个辅助面板独立加载：失败只降级自身，不影响正文。
+    const [relatedResult, completenessResult] = await Promise.allSettled([
+        api.getRelated(outputId.value),
+        api.getSourceCompleteness(outputId.value),
+    ])
+    if (relatedResult.status === 'fulfilled') related.value = relatedResult.value
+    else relatedFailed.value = true
+    if (completenessResult.status === 'fulfilled') completeness.value = completenessResult.value
+    else completenessFailed.value = true
 }
+
+watch(outputId, () => void load(), { immediate: true })
 </script>
 <template>
     <div class="workspace wrap">
-        <PageHeading code="RECORD / 04" en="OUTPUT RECORD" title="成果详情"
-            ><RouterLink class="text-link" :to="{ path: '/search', query: { type: 'paper' } }"
-                >← 浏览档案</RouterLink
-            ></PageHeading
-        >
-        <template v-if="output"
-            ><div class="detail-layout">
+        <PageHeading code="RECORD / 04" en="OUTPUT RECORD" title="成果详情">
+            <RouterLink class="text-link" :to="{ path: '/search', query: { type: 'paper' } }">← 浏览档案</RouterLink>
+        </PageHeading>
+
+        <StatePanel v-if="status === 'loading'" kind="loading" title="正在读取成果" message="正在从网关读取成果详情与来源。" />
+        <StatePanel v-else-if="status === 'forbidden'" kind="forbidden" title="无权查看这项成果"
+            message="该成果未公开，当前身份不是署名学者，也没有数据治理或认领审核权限。">
+            <ActionButton to="/search" text="返回成果档案" size="sm" />
+        </StatePanel>
+        <StatePanel v-else-if="status === 'notFound'" kind="empty" title="未找到这项成果"
+            message="成果可能已归并、删除或链接有误。">
+            <ActionButton to="/search" text="返回成果档案" size="sm" />
+        </StatePanel>
+        <StatePanel v-else-if="status === 'error'" kind="error" title="成果暂时不可用"
+            :message="`${failure?.message ?? '请求失败'}（traceId: ${failure?.traceId ?? '—'}）`">
+            <ActionButton text="重试" size="sm" @click="load" />
+        </StatePanel>
+
+        <template v-else-if="detail">
+            <div class="detail-layout">
                 <aside class="record-panel dark-panel">
                     <div class="record-meta">
-                        <span class="mono">{{ output.id }}</span><span class="tag">{{
-                            typeName(output.type)
-                        }}</span>
-                    </div>
-                    <div class="record-emblem" aria-hidden="true">
-                        <svg viewBox="0 0 200 160">
-                            <path
-                                d="M45 20H155V140H45ZM65 50H135M65 70H135M65 90H115M65 115H95M30 10H20V30M170 10H180V30M20 130V150H40M180 130V150H160"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="2"
-                            />
-                        </svg>
+                        <span class="mono">{{ detail.summary.id }}</span>
+                        <span class="tag">{{ typeLabel(detail.summary.type) }}</span>
                     </div>
                     <span class="eyebrow">ARCHIVE METADATA</span>
                     <dl class="metadata">
+                        <div><dt>成果类型</dt><dd>{{ typeLabel(detail.summary.type) }}</dd></div>
                         <div>
-                            <dt>成果类型</dt>
-                            <dd>{{ typeName(output.type) }}</dd>
+                            <dt>来源日期</dt>
+                            <dd class="mono">{{ formatRelatedDate(detail.summary.relatedDate) }}</dd>
                         </div>
                         <div>
-                            <dt>发表年份</dt>
-                            <dd class="mono">{{ output.year }}</dd>
+                            <dt>被引</dt>
+                            <dd class="mono">{{ detail.summary.citationCount ?? '未知' }}</dd>
                         </div>
                         <div>
-                            <dt>学科领域</dt>
-                            <dd>{{ fieldName(output.field) }}</dd>
-                        </div>
-                        <div>
-                            <dt>样例引用</dt>
-                            <dd class="mono">{{ output.type === 'paper' ? output.citations : '不适用' }}</dd>
-                        </div>
-                        <div>
-                            <dt>来源状态</dt>
-                            <dd>虚构样例 · 无真实来源</dd>
+                            <dt>领域</dt>
+                            <dd>{{ detail.fields.join('、') || '未分类' }}</dd>
                         </div>
                     </dl>
-                    <ActionButton text="复制样例引用" size="sm" variant="signal" @click="copyCitation" />
-                    <p v-if="feedback" class="inline-feedback" role="status">{{ feedback }}</p>
+
+                    <span class="eyebrow">TYPE DETAILS</span>
+                    <dl class="metadata">
+                        <template v-if="details?.type === 'paper'">
+                            <div><dt>期刊 / 会议</dt><dd>{{ details.venue ?? '未收录' }}</dd></div>
+                            <div><dt>DOI</dt><dd class="mono">{{ details.doi ?? '未收录' }}</dd></div>
+                        </template>
+                        <template v-else-if="details?.type === 'patent'">
+                            <div><dt>专利号</dt><dd class="mono">{{ details.patentNumber ?? '未收录' }}</dd></div>
+                            <div><dt>申请日</dt><dd class="mono">{{ formatRelatedDate(details.applicationDate) }}</dd></div>
+                            <div><dt>授权日</dt><dd class="mono">{{ formatRelatedDate(details.grantDate) }}</dd></div>
+                            <div><dt>法律状态</dt><dd>{{ details.legalStatus ?? '未收录' }}</dd></div>
+                            <div><dt>发明人</dt><dd>{{ details.inventors.join('、') || '未收录' }}</dd></div>
+                            <div><dt>申请人</dt><dd>{{ details.applicants.join('、') || '未收录' }}</dd></div>
+                        </template>
+                        <template v-else-if="details?.type === 'project'">
+                            <div><dt>项目编号</dt><dd class="mono">{{ details.projectNumber ?? '未收录' }}</dd></div>
+                            <div><dt>负责人</dt><dd>{{ details.principal ?? '未收录' }}</dd></div>
+                            <div><dt>依托机构</dt><dd>{{ details.institution?.name ?? '未收录' }}</dd></div>
+                            <div><dt>起止</dt><dd class="mono">{{ formatRelatedDate(details.startDate) }} – {{ formatRelatedDate(details.endDate) }}</dd></div>
+                        </template>
+                        <template v-else-if="details?.type === 'award'">
+                            <div><dt>奖项</dt><dd>{{ details.awardName ?? '未收录' }}</dd></div>
+                            <div><dt>等级</dt><dd>{{ details.level ?? '未收录' }}</dd></div>
+                            <div><dt>年度</dt><dd class="mono">{{ details.awardYear ?? '未收录' }}</dd></div>
+                            <div><dt>获奖者</dt><dd>{{ details.recipients.join('、') || '未收录' }}</dd></div>
+                        </template>
+                    </dl>
                 </aside>
+
                 <article class="record-body">
-                    <div class="eyebrow">RESEARCH OUTPUT / {{ output.year }}</div>
-                    <h2 class="record-title">{{ output.title }}</h2>
-                    <p class="record-subtitle">{{ output.englishTitle }}</p>
+                    <div class="eyebrow">RESEARCH OUTPUT / {{ formatRelatedDate(detail.summary.relatedDate) }}</div>
+                    <h2 class="record-title">{{ detail.summary.title }}</h2>
                     <div class="author-links">
-                        <RouterLink v-for="id in output.authors" :key="id" :to="`/scholars/${id}`"
-                            >{{ scholars.find((s) => s.id === id)?.name
-                            }}<span v-if="!scholars.find((s) => s.id === id)?.claimed" class="muted"
-                                >（未认领）</span
-                            >
-                            ↗</RouterLink
-                        >
+                        <RouterLink v-for="author in detail.summary.authors" :key="author.id"
+                            :to="`/scholars/${author.id}`">
+                            {{ author.name }}<span v-if="author.claimState === 'unclaimed'" class="muted">（未认领）</span> ↗
+                        </RouterLink>
                     </div>
-                    <p class="muted">{{ output.venue }} · {{ output.date }}</p>
+                    <p class="muted">
+                        {{ detail.institutions.map((institution) => institution.name).join('、') || '机构未详' }}
+                    </p>
+
                     <section class="record-section">
                         <span class="eyebrow">01 / ABSTRACT</span>
                         <h3>摘要</h3>
-                        <p>{{ output.abstract }}</p>
+                        <p v-if="detail.abstract">{{ detail.abstract }}</p>
+                        <p v-else class="muted">来源未提供摘要，本页不生成摘要。</p>
                     </section>
+
                     <section class="record-section">
-                        <span class="eyebrow">02 / KEYWORDS</span>
+                        <span class="eyebrow">02 / AUTHORSHIPS</span>
+                        <h3>署名顺序</h3>
+                        <ol class="year-trail">
+                            <li v-for="author in detail.authorships" :key="author.scholarId">
+                                <strong>{{ author.authorOrder ?? '—' }}</strong>
+                                <span>{{ author.name }}<template v-if="author.role"> · {{ author.role }}</template></span>
+                            </li>
+                        </ol>
+                    </section>
+
+                    <section class="record-section">
+                        <span class="eyebrow">03 / KEYWORDS</span>
                         <h3>关键词</h3>
-                        <div class="keyword-links">
-                            <RouterLink
-                                v-for="word in output.keywords"
-                                :key="word"
-                                :to="{ path: '/search', query: { q: word } }"
-                                >{{ word }} ↗</RouterLink
-                            >
+                        <div v-if="detail.keywords.length" class="keyword-links">
+                            <RouterLink v-for="word in detail.keywords" :key="word"
+                                :to="{ path: '/search', query: { q: word } }">{{ word }} ↗</RouterLink>
                         </div>
+                        <p v-else class="muted">来源未提供关键词。</p>
                     </section>
+
                     <section class="record-section">
-                        <span class="eyebrow">03 / RESEARCH CONTEXT</span>
-                        <h3>研究问题与开放资源</h3>
-                        <p>研究问题、创新点与代码 / 数据集关联尚无来源支持，当前不生成或推测这些内容。</p>
+                        <span class="eyebrow">04 / SOURCES</span>
+                        <h3>来源追溯</h3>
+                        <ul v-if="detail.sources.length" class="year-trail">
+                            <li v-for="source in detail.sources" :key="source.sourceId">
+                                <strong class="mono">{{ source.sourceId }}</strong>
+                                <span>
+                                    <a :href="source.url" rel="noreferrer noopener" target="_blank">{{ source.url }}</a>
+                                    · 采集 {{ source.collectedAt }}<template v-if="source.license"> · {{ source.license }}</template>
+                                </span>
+                            </li>
+                        </ul>
+                        <p v-else class="muted">该成果尚无公开来源记录。</p>
                     </section>
+
                     <div class="notice">
-                        <strong>来源信息完整度 · 无真实来源</strong>
-                        <p>
-                            此记录用于界面演示，没有真实 DOI、原文或可下载附件。独立来源数为
-                            0；准入状态不适用，字段完整情况待来源核验。此标识不是学术质量评分。
+                        <strong>来源完整度</strong>
+                        <p v-if="completenessFailed">完整度暂时无法读取，成果正文与来源仍可查看。</p>
+                        <p v-else-if="completeness">
+                            已挂接 {{ completeness.sourceCount }} 条来源，其中已准入
+                            {{ completeness.registeredSourceCount }} 条；缺失字段：{{
+                                completeness.missingFields.length ? completeness.missingFields.join('、') : '无'
+                            }}（口径 {{ completeness.ruleVersion }}）。此标识不是学术质量评分。
                         </p>
+                        <p v-else>正在读取完整度…</p>
                     </div>
                 </article>
             </div>
-            <section v-if="related.length" class="related-section">
+
+            <section class="related-section">
                 <div class="section-heading">
                     <div>
-                        <span class="eyebrow">IN THE SAME DISCIPLINE</span>
-                        <h2>相关发现 · 推荐展示样张</h2>
+                        <span class="eyebrow">RELATED / PUBLIC TITLE & KEYWORDS</span>
+                        <h2>相关成果</h2>
                     </div>
+                    <span class="mono">{{ related?.basis ?? 'publicTitleAndKeywords' }}</span>
                 </div>
-                <label for="recommendation-state">推荐状态样张</label
-                ><select id="recommendation-state" v-model="recommendationState">
-                    <option value="ready">固定公开样例</option>
-                    <option value="cold">缺少标题或关键词</option>
-                    <option value="empty">无合适候选</option>
-                    <option value="error">暂时无法加载</option>
-                </select>
-                <p class="fine-print">
-                    仅使用公开标题与关键词的设计范围；下面仍是同领域固定样例，不代表推荐算法已发布或对学术质量的评价。
-                </p>
-                <OutputList v-if="recommendationState === 'ready'" :items="related" compact />
-                <div v-else class="notice" :role="recommendationState === 'error' ? 'alert' : 'status'">
-                    {{
-                        recommendationState === 'cold'
-                            ? '信息不足，暂时不能生成推荐。补充标题或关键词后再查看。'
-                            : recommendationState === 'empty'
-                              ? '当前范围没有合适的推荐候选，可继续按学科浏览。'
-                              : '推荐暂时无法加载，成果正文和现有检索仍可使用。'
-                    }}
-                </div>
-            </section></template
-        >
-        <div v-else class="empty-state">
-            <h2>未找到这项成果</h2>
-            <p>该样例档案不存在，请返回成果档案重新选择。</p>
-            <ActionButton to="/search" text="返回成果档案" />
-        </div>
+                <p v-if="relatedFailed" class="muted">相关成果暂时无法读取；正文与来源不受影响。</p>
+                <SummaryList v-else-if="related && related.items.length" :items="related.items" compact />
+                <p v-else class="muted">当前范围没有可公开的相关成果。</p>
+            </section>
+        </template>
     </div>
 </template>
