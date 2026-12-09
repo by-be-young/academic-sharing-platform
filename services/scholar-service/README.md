@@ -25,6 +25,8 @@
 | 驳回重提 | `submit(previousApplicationId)` | 前序必须为 `rejected`；驳回必须给理由 |
 | 超期 | `expireStale` | `pending_conditions` 超过 7 天转 `expired` |
 | 日志脱敏 | `Redactor` | 邮箱、`Bearer` 令牌、长数字串脱敏；事件日志只含 id/动作/状态 |
+| 受控存储适配器 | `ObjectStorage` / `LocalObjectStorage` | 材料落私有目录，对外只给 `local://<uuid>` 引用；拒绝外部伪造引用（防路径穿越） |
+| 审核队列 | `GET /api/v1/admin/claims` | 按状态过滤 + 分页，页面 08 直接可用 |
 
 ## 2. 状态机
 
@@ -46,6 +48,7 @@ pending_review → rejected →（新建申请，previousApplicationId 关联）
 | GET | `/api/v1/claims/mine` | 我的申请 |
 | POST | `/api/v1/claims/{id}/evidence` | 补件 |
 | POST | `/api/v1/claim-evidence` | 上传材料（multipart） |
+| GET | `/api/v1/admin/claims?status=&page=&size=` | 审核队列（页面 08） |
 | POST | `/api/v1/admin/claims/{id}/review` | 人工审核 |
 
 **认证**：演示态用 `X-Account-Id` 请求头代表认证主体；生产环境由网关注入的令牌主体取代，代码中未硬编码任何账号。
@@ -58,14 +61,14 @@ cd services
 .\mvnw.cmd -B -ntp verify
 ```
 
-结果：**16 个用例全绿**，`verify` BUILD SUCCESS。实机样例见 [`docs/页面05-08响应样例.md`](docs/页面05-08响应样例.md)。
+结果：**20 个用例全绿**，`verify` BUILD SUCCESS。实机样例见 [`docs/页面05-08响应样例.md`](docs/页面05-08响应样例.md)。
 
 ## 5. 未实现 / 待接续
 
 | 项 | 说明 |
 | --- | --- |
-| 持久化 | 现为内存实现；接 MySQL 时把 `ClaimService`/`EvidenceService`/`GrantRegistry` 换成仓储接口 |
-| 受控存储适配器 | 材料内容当前存内存；生产应落私有 OBS，返回引用而非地址 |
+| 持久化 | 申请/资格/材料元数据仍为内存实现；接 MySQL 时把 `ClaimService`/`GrantRegistry` 换成仓储接口 |
+| OBS 落盘 | `LocalObjectStorage` 落本机私有目录；接云 OBS 时实现同一 `ObjectStorage` 接口即可，调用方无需改动 |
 | 认证与权限码 | `claim:review` 等权限校验由网关/认证服务负责，本服务只做领域校验 |
-| 分页与列表 | `listClaimsForReview` 等列表接口未实现 |
+| 列表的检索条件 | 队列列表支持状态过滤与分页；关键词、时间范围等过滤未做 |
 | 申诉 | `requestClaimAppeal` 契约已定义，本期未实现 |

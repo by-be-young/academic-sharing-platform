@@ -2,6 +2,7 @@ package com.asp.scholar.evidence;
 
 import com.asp.scholar.claim.DomainException;
 
+import java.nio.file.Path;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -21,7 +22,16 @@ public class EvidenceService {
     public static final long MAX_TOTAL_BYTES = 20_000_000L;
 
     private final Map<String, Evidence> store = new LinkedHashMap<>();
-    private final Map<String, byte[]> content = new LinkedHashMap<>();
+    private final Map<String, String> refs = new LinkedHashMap<>();
+    private final ObjectStorage storage;
+
+    public EvidenceService() {
+        this(new LocalObjectStorage(Path.of(System.getProperty("java.io.tmpdir"), "asp-evidence")));
+    }
+
+    public EvidenceService(ObjectStorage storage) {
+        this.storage = storage;
+    }
 
     public synchronized Evidence upload(String ownerAccountId, String fileName, byte[] bytes) {
         if (bytes == null || bytes.length == 0) {
@@ -37,7 +47,7 @@ public class EvidenceService {
         String id = "evidence-" + UUID.randomUUID();
         Evidence e = new Evidence(id, ownerAccountId, type, bytes.length, Instant.now(), null);
         store.put(id, e);
-        content.put(id, bytes.clone());
+        refs.put(id, storage.put(id, bytes));
         return e;
     }
 
@@ -82,7 +92,7 @@ public class EvidenceService {
         if (!e.ownerAccountId().equals(requesterAccountId) && !e.isBound()) {
             throw DomainException.selfReview();
         }
-        return content.get(id);
+        return storage.get(refs.get(id));
     }
 
     /** 按魔数判定真实类型，避免仅凭扩展名或 Content-Type 放行。 */

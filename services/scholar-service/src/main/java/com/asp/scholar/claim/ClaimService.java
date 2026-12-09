@@ -152,6 +152,22 @@ public class ClaimService {
         return c;
     }
 
+    /** 审核队列：按状态过滤 + 页码分页（页面 08 用）。 */
+    public synchronized List<Claim> listForReview(ClaimStatus status, int page, int size) {
+        int safePage = Math.max(1, page);
+        int safeSize = Math.min(Math.max(1, size), 100);
+        List<Claim> filtered = claims.values().stream()
+                .filter(c -> status == null || c.status() == status)
+                .toList();
+        int from = Math.min((safePage - 1) * safeSize, filtered.size());
+        int to = Math.min(from + safeSize, filtered.size());
+        return List.copyOf(filtered.subList(from, to));
+    }
+
+    public synchronized long countForReview(ClaimStatus status) {
+        return claims.values().stream().filter(c -> status == null || c.status() == status).count();
+    }
+
     public synchronized List<Claim> ofApplicant(String accountId) {
         return claims.values().stream().filter(c -> c.applicantAccountId().equals(accountId)).toList();
     }
