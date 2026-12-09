@@ -6,6 +6,7 @@ import com.asp.admin.domain.AdminDomain.GovernanceItem;
 import com.asp.admin.domain.AdminDomain.PermissionChange;
 import com.asp.admin.domain.AdminDomain.PreviewToken;
 import com.asp.admin.domain.AdminDomain.SourceRegistration;
+import com.asp.admin.infrastructure.AdminPersistence;
 import com.asp.commons.security.Permission;
 import com.asp.commons.web.ApiException;
 import java.time.Clock;
@@ -19,19 +20,21 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicLong;
-import org.springframework.stereotype.Service;
 
 /**
  * 管理域应用服务：采集任务、数据源登记、治理预览/执行、审计与权限变更。
- * 数据放在内存结构里，事务边界留待接库时在 application 层实现。
+ *
+ * <p>默认内存模式（单测与本地演示）；配置 asp.admin.persistence=jdbc 后，
+ * 采集任务六态、创建幂等与审计经 {@link AdminPersistence} 落 MySQL，
+ * collector 回执由 MQ 监听器调用 {@link #applyCollectorEvent} 推进。
  */
-@Service
 public class AdminService {
     private static final Duration PREVIEW_TTL = Duration.ofMinutes(5);
     private static final Set<String> STOPPABLE = Set.of("PENDING", "RUNNING", "RETRYING");
     private static final int MAX_REOPEN = 3;
 
     private final Clock clock;
+    private final AdminPersistence persistence;
     private final AtomicLong seq = new AtomicLong();
     private final Map<String, CollectionTask> tasks = new LinkedHashMap<>();
     private final Map<String, String> idempotency = new LinkedHashMap<>();
@@ -46,7 +49,12 @@ public class AdminService {
     }
 
     public AdminService(Clock clock) {
+        this(clock, null);
+    }
+
+    public AdminService(Clock clock, AdminPersistence persistence) {
         this.clock = clock;
+        this.persistence = persistence;
         sources.put("src-openalex", new SourceRegistration("src-openalex", "openalex", "REGISTERED", "robots_allowed=true"));
         sources.put("src-dblp", new SourceRegistration("src-dblp", "dblp", "REGISTERED", "robots_allowed=true"));
         governance.put("gov-1", new GovernanceItem("gov-1", "PENDING", 1, "低置信度成果待复核", "待执行"));
@@ -57,6 +65,9 @@ public class AdminService {
 
     /** 创建采集任务；同一 Idempotency-Key 重复提交返回同一任务。 */
     public CollectionTask createTask(String idempotencyKey, String sourceCode, String traceId) {
+        if (persistence != null) {
+            return persistence.createTask(idempotencyKey, sourceCode, traceId);
+        }
         if (idempotencyKey == null || idempotencyKey.isBlank()) {
             throw new ApiException(400, "Idempotency-Key required");
         }
@@ -76,10 +87,16 @@ public class AdminService {
     }
 
     public List<CollectionTask> listTasks() {
+        if (persistence != null) {
+            return persistence.listTasks();
+        }
         return new ArrayList<>(tasks.values());
     }
 
     public CollectionTask getTask(String taskId) {
+        if (persistence != null) {
+            return persistence.getTask(taskId);
+        }
         CollectionTask task = tasks.get(taskId);
         if (task == null) {
             throw ApiException.notFound("Task not found");
@@ -89,6 +106,9 @@ public class AdminService {
 
     /** 停止/重开：停止仅限未进终态，重开仅限 FAILED 且未达 3 次。 */
     public CollectionTask actTask(String taskId, String action) {
+        if (persistence != null) {
+            return persistence.actTask(taskId, action);
+        }
         CollectionTask task = getTask(taskId);
         String status = task.status();
         if ("stop".equals(action)) {
@@ -185,9 +205,20 @@ public class AdminService {
     // ---------- 审计 ----------
 
     public List<AuditEvent> listAudit() {
+        if (persistence != null) {
+            return persistence.listAudit();
+        }
         List<AuditEvent> copy = new ArrayList<>(audit);
         copy.sort(Comparator.comparing(AuditEvent::at).reversed());
         return copy;
+    }
+
+    /** MQ 监听器入口：collector 回执推进持久化六态（仅 jdbc 模式）。 */
+    public void applyCollectorEvent(Map<String, Object> envelope) {
+        if (persistence == null) {
+            throw new IllegalStateException("内存模式不消费 collector 事件");
+        }
+        persistence.applyEvent(envelope);
     }
 
     // ---------- 权限 ----------
@@ -223,6 +254,12 @@ public class AdminService {
 
     private void record(String actor, String action, String resourceId, String before, String after) {
         audit.add(new AuditEvent("a-" + seq.incrementAndGet(), actor, action, resourceId, before, after, Clock.systemUTC().instant()));
+        if (persistence != null) {
+            String objectType = action.startsWith("governance.") ? "governance_item"
+                    : action.startsWith("permission.") ? "account"
+                    : action.startsWith("collection.source.") ? "collection_source" : "collection_task";
+            persistence.auditGeneric(null, action, objectType, resourceId, before, after);
+        }
     }
 
     /** 供测试断言使用：当前时间。 */
