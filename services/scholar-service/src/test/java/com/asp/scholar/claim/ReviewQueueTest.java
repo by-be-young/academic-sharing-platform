@@ -27,10 +27,11 @@ class ReviewQueueTest {
     void filterAndPaginate() {
         TestSupport.Services svc = TestSupport.services(TestSupport.jdbc(), dir);
         for (int i = 0; i < 3; i++) {
-            svc.claims().submit("acc-" + i, UUID.randomUUID().toString(),
-                    req("sch-" + i, List.of(svc.evidence().upload("acc-" + i, "a.pdf", PDF).id())));
+            String acc = String.valueOf(3001 + i);
+            svc.claims().submit(acc, UUID.randomUUID().toString(),
+                    req(String.valueOf(4001 + i), List.of(svc.evidence().upload(acc, "a.pdf", PDF).id())));
         }
-        svc.claims().submit("acc-x", UUID.randomUUID().toString(), req("sch-x", List.of()));
+        svc.claims().submit("3010", UUID.randomUUID().toString(), req("4010", List.of()));
 
         List<Claim> pending = svc.claims().listForReview(ClaimStatus.PENDING_REVIEW, 1, 10);
         assertThat(pending).hasSize(3);
@@ -38,7 +39,6 @@ class ReviewQueueTest {
 
         assertThat(svc.claims().listForReview(ClaimStatus.PENDING_CONDITIONS, 1, 10)).hasSize(1);
         assertThat(svc.claims().countForReview(ClaimStatus.PENDING_CONDITIONS)).isEqualTo(1);
-
         assertThat(svc.claims().listForReview(ClaimStatus.PENDING_REVIEW, 1, 2)).hasSize(2);
         assertThat(svc.claims().listForReview(ClaimStatus.PENDING_REVIEW, 2, 2)).hasSize(1);
         assertThat(svc.claims().listForReview(null, 1, 100)).hasSize(4);

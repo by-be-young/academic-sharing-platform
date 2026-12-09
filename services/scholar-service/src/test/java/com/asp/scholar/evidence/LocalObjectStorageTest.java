@@ -41,9 +41,9 @@ class LocalObjectStorageTest {
     @DisplayName("EvidenceService 落库 + 落盘，响应不暴露路径")
     void evidenceUsesStorageAndDb(@TempDir Path dir) {
         TestSupport.Services svc = TestSupport.services(TestSupport.jdbc(), dir);
-        Evidence e = svc.evidence().upload("acc-1", "a.pdf", "%PDF-1.4 x".getBytes());
-        assertThat(e.contentType()).isEqualTo("application/pdf");
-        assertThat(svc.evidence().read(e.id(), "acc-1")).isEqualTo("%PDF-1.4 x".getBytes());
+        Evidence e = svc.evidence().upload("7005", "a.pdf", "%PDF-1.4 x".getBytes());
+        assertThat(e.fileType()).isEqualTo("pdf");
+        assertThat(svc.evidence().read(e.id(), "7005")).isEqualTo("%PDF-1.4 x".getBytes());
         assertThat(e.toString()).doesNotContain(dir.toString());
     }
 }

@@ -5,10 +5,11 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
-/** 材料元数据仓储；内容在对象存储，库里只存 storage_ref。 */
+/** 材料元数据仓储（表 clm_claim_material）。 */
 @Repository
 public class EvidenceRepository {
 
@@ -18,36 +19,42 @@ public class EvidenceRepository {
         this.jdbc = jdbc;
     }
 
-    public void insert(Evidence e, String storageRef) {
+    public void insert(Evidence e, String objectKey, Instant deleteAfter) {
         jdbc.update("""
-                INSERT INTO clm_claim_material(id, claim_id, owner_account_id, content_type, bytes, storage_ref, created_at)
-                VALUES (?,?,?,?,?,?,?)""",
-                e.id(), e.boundClaimId(), e.ownerAccountId(), e.contentType(), e.bytes(), storageRef,
-                Timestamp.from(e.createdAt()));
+                INSERT INTO clm_claim_material(id, claim_id, uploader_id, object_key, file_type, byte_size,
+                    created_at, bound_at, delete_after)
+                VALUES (?,?,?,?,?,?,?,?,?)""",
+                Long.parseLong(e.id()), e.claimId() == null ? null : Long.parseLong(e.claimId()),
+                Long.parseLong(e.uploaderId()), objectKey, e.fileType(), e.byteSize(),
+                Timestamp.from(e.createdAt()), null, Timestamp.from(deleteAfter));
     }
 
-    public void bind(String claimId, List<String> ids) {
+    public void bind(String claimId, List<String> ids, Instant boundAt) {
         for (String id : ids) {
-            jdbc.update("UPDATE clm_claim_material SET claim_id=? WHERE id=?", claimId, id);
+            jdbc.update("UPDATE clm_claim_material SET claim_id=?, bound_at=? WHERE id=?",
+                    Long.parseLong(claimId), Timestamp.from(boundAt), Long.parseLong(id));
         }
     }
 
     public List<Evidence> findByClaim(String claimId) {
-        return jdbc.query("SELECT * FROM clm_claim_material WHERE claim_id=?", this::map, claimId);
+        return jdbc.query("SELECT * FROM clm_claim_material WHERE claim_id=?", this::map, Long.parseLong(claimId));
     }
 
     public Optional<Evidence> findById(String id) {
-        return jdbc.query("SELECT * FROM clm_claim_material WHERE id=?", this::map, id).stream().findFirst();
+        return jdbc.query("SELECT * FROM clm_claim_material WHERE id=?", this::map, Long.parseLong(id))
+                .stream().findFirst();
     }
 
-    public String storageRef(String id) {
-        return jdbc.queryForObject("SELECT storage_ref FROM clm_claim_material WHERE id=?", String.class, id);
+    public String objectKey(String id) {
+        return jdbc.queryForObject("SELECT object_key FROM clm_claim_material WHERE id=?",
+                String.class, Long.parseLong(id));
     }
 
     public long sumBytes(List<String> ids) {
         long total = 0;
         for (String id : ids) {
-            Long b = jdbc.queryForObject("SELECT bytes FROM clm_claim_material WHERE id=?", Long.class, id);
+            Long b = jdbc.queryForObject("SELECT byte_size FROM clm_claim_material WHERE id=?",
+                    Long.class, Long.parseLong(id));
             if (b == null) {
                 throw new IllegalArgumentException("材料不存在: " + id);
             }
@@ -57,7 +64,12 @@ public class EvidenceRepository {
     }
 
     private Evidence map(java.sql.ResultSet rs, int i) throws java.sql.SQLException {
-        return new Evidence(rs.getString("id"), rs.getString("owner_account_id"), rs.getString("content_type"),
-                rs.getLong("bytes"), rs.getTimestamp("created_at").toInstant(), rs.getString("claim_id"));
+        return new Evidence(String.valueOf(rs.getLong("id")),
+                String.valueOf(rs.getLong("uploader_id")),
+                rs.getString("file_type"),
+                rs.getLong("byte_size"),
+                rs.getTimestamp("created_at").toInstant(),
+                rs.getObject("claim_id") == null ? null : String.valueOf(rs.getLong("claim_id")),
+                rs.getTimestamp("bound_at") == null ? null : rs.getTimestamp("bound_at").toInstant());
     }
 }

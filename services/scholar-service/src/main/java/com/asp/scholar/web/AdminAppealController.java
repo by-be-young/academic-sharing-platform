@@ -1,10 +1,9 @@
 package com.asp.scholar.web;
 
 import com.asp.scholar.appeal.AppealService;
-import com.asp.scholar.appeal.AppealStatus;
-import com.asp.scholar.appeal.ClaimAppeal;
 import com.asp.scholar.appeal.ClaimAppealView;
 import com.asp.scholar.claim.ClaimReview;
+import com.asp.scholar.claim.ClaimStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -37,17 +36,16 @@ public class AdminAppealController {
             @RequestParam(required = false, defaultValue = "1") int page,
             @RequestParam(required = false, defaultValue = "20") int size) {
         String traceId = ApiSupport.newTraceId();
-        AppealStatus filter = null;
+        ClaimStatus filter = null;
         if (status != null && !status.isBlank()) {
             try {
-                filter = AppealStatus.valueOf(status.trim().toUpperCase(Locale.ROOT));
+                filter = ClaimStatus.valueOf(status.trim().toUpperCase(Locale.ROOT));
             } catch (IllegalArgumentException e) {
                 return ResponseEntity.badRequest()
                         .body(ApiSupport.envelope(40001, "未知状态: " + status, null, traceId));
             }
         }
-        List<ClaimAppealView> items = service.listForReview(filter, page, size).stream()
-                .map(ClaimAppealView::of).toList();
+        List<ClaimAppealView> items = service.listForReview(filter, page, size);
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("items", items);
         data.put("total", service.countForReview(filter));
@@ -62,7 +60,7 @@ public class AdminAppealController {
             @PathVariable("id") String id,
             @RequestBody ClaimReview review) {
         String traceId = ApiSupport.newTraceId();
-        ClaimAppeal appeal = service.review(id, reviewerAccountId, review);
-        return ResponseEntity.ok(ApiSupport.envelope(0, "ok", ClaimAppealView.of(appeal), traceId));
+        ClaimAppealView view = service.review(id, reviewerAccountId, review);
+        return ResponseEntity.ok(ApiSupport.envelope(0, "ok", view, traceId));
     }
 }

@@ -63,13 +63,16 @@ pending_review → rejected →（新建申请，previousApplicationId 关联）
 
 | 表 | 内容 | 约束 |
 | --- | --- | --- |
-| `clm_claim_request` | 申请快照、状态、版本、驳回理由、前序申请 | 乐观锁 `version` |
-| `clm_claim_material` | 材料元数据（类型、字节数、storage_ref） | 内容在对象存储 |
-| `clm_grant` | 门户资格 | **`UNIQUE(account_id)`** 保证一账号一资格 |
-| `clm_idempotency` | 提交幂等键 | 主键 `(account_id, idem_key)` |
-| `clm_claim_appeal` | 申诉记录 | **`UNIQUE(claim_id)`** 保证每申请一次 |
+| `clm_claim_request` | 申请/申诉快照、状态、版本、前序申请 | 乐观锁 `version`；`request_kind` 区分 claim/appeal |
+| `clm_claim_material` | 材料元数据（file_type、byte_size、object_key） | 内容在对象存储；`bound_at` 表达绑定 |
+| `clm_portal_grant` | 门户授权（含撤销历史） | `UNIQUE(account_id, active_marker)` 保证一账号一有效资格 |
+| `clm_idempotency` | 提交幂等键（辅助表） | 主键 `(account_id, idem_key)`；待确认是否并入主 schema |
+| （申诉不单独建表） | 申诉写入 `clm_claim_request`，`request_kind='appeal'` + `parent_claim_id` | 应用层校验每申请一次 |
 
-建表脚本：[`src/main/resources/db/claim-schema.sql`](src/main/resources/db/claim-schema.sql)（MySQL 8.0 与 H2 兼容；启动时自动执行）。
+建表脚本：[`src/main/resources/db/claim-schema.sql`](src/main/resources/db/claim-schema.sql)（**列名与 `database/schema.sql` 一致**；启动时自动执行）。
+
+> 与 `database/schema.sql` 的关系：四张正式表结构完全对齐；**申诉不单独建表**（用 `request_kind='appeal'`）；
+> 仅 `clm_idempotency`（提交幂等键）是辅助表，schema 里暂无，是否并入待数据库负责人确认。
 
 **切换 MySQL**：
 

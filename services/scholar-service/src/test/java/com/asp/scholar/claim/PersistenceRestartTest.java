@@ -25,18 +25,17 @@ class PersistenceRestartTest {
     void dataSurvivesRestart() {
         JdbcTemplate jdbc = TestSupport.jdbc();
         TestSupport.Services first = TestSupport.services(jdbc, dir);
-        String evId = first.evidence().upload("acc-1", "a.pdf", PDF).id();
-        ClaimService.Submission s = first.claims().submit("acc-1", UUID.randomUUID().toString(),
-                new ClaimRequest("sch-1", List.of(evId), null, "n", "i", "e@x.org", "s", List.of()));
-        first.claims().review(s.claim().id(), "rev", new ClaimReview("approve", "ok",
+        String evId = first.evidence().upload("5001", "a.pdf", PDF).id();
+        ClaimService.Submission s = first.claims().submit("5001", UUID.randomUUID().toString(),
+                new ClaimRequest("6001", List.of(evId), null, "n", "i", "e@x.org", "s", List.of()));
+        first.claims().review(s.claim().id(), "9501", new ClaimReview("approve", "ok",
                 s.claim().version(), true, true, true));
 
-        // 用同一数据库重建服务，等价于进程重启
         TestSupport.Services restarted = TestSupport.services(jdbc, dir);
         Claim reloaded = restarted.claims().require(s.claim().id());
         assertThat(reloaded.status()).isEqualTo(ClaimStatus.APPROVED);
-        assertThat(reloaded.applicantAccountId()).isEqualTo("acc-1");
-        assertThat(restarted.grants().has("acc-1")).isTrue();
-        assertThat(restarted.claims().ofApplicant("acc-1")).hasSize(1);
+        assertThat(reloaded.applicantAccountId()).isEqualTo("5001");
+        assertThat(restarted.grants().has("5001")).isTrue();
+        assertThat(restarted.claims().ofApplicant("5001")).hasSize(1);
     }
 }

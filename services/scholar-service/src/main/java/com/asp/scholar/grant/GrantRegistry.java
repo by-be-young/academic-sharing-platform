@@ -2,16 +2,10 @@ package com.asp.scholar.grant;
 
 import com.asp.scholar.claim.DomainException;
 import com.asp.scholar.repo.GrantRepository;
-import org.springframework.dao.DuplicateKeyException;
-
-import java.time.Instant;
-import java.util.UUID;
 
 /**
- * 资格授予与基数约束（一个账号至多一个有效学者资格）。
- *
- * <p>持久化实现：唯一性由数据库唯一约束 uk_grant_account 保证，冲突转 409；
- * 这样多实例部署下也不会出现双资格。
+ * 资格授予（表 clm_portal_grant）：一个账号至多一个未撤销授权；
+ * 生效性以 revoked_at IS NULL 表达，撤销即回滚。
  */
 public class GrantRegistry {
 
@@ -21,17 +15,20 @@ public class GrantRegistry {
         this.repository = repository;
     }
 
-    public Grant grant(String accountId, String scholarId) {
-        Grant g = new Grant("grant-" + UUID.randomUUID(), accountId, scholarId, Instant.now());
+    public Grant grant(String claimId, String accountId, String scholarId) {
+        if (repository.exists(accountId)) {
+            throw DomainException.conflict("该账号已有有效门户资格");
+        }
         try {
-            return repository.insert(g);
-        } catch (DuplicateKeyException e) {
+            return repository.insert(claimId, accountId, scholarId);
+        } catch (org.springframework.dao.DuplicateKeyException e) {
+            // 并发竞争：唯一索引（account_id + 有效标记）兜底
             throw DomainException.conflict("该账号已有有效门户资格");
         }
     }
 
     public Grant find(String accountId) {
-        return repository.findByAccount(accountId).orElse(null);
+        return repository.findActive(accountId).orElse(null);
     }
 
     public boolean has(String accountId) {
@@ -39,6 +36,6 @@ public class GrantRegistry {
     }
 
     public void revoke(String accountId) {
-        repository.delete(accountId);
+        repository.revoke(accountId);
     }
 }

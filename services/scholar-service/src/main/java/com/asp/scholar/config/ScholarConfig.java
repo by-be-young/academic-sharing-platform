@@ -6,7 +6,6 @@ import com.asp.scholar.evidence.EvidenceService;
 import com.asp.scholar.evidence.LocalObjectStorage;
 import com.asp.scholar.evidence.ObjectStorage;
 import com.asp.scholar.grant.GrantRegistry;
-import com.asp.scholar.repo.AppealRepository;
 import com.asp.scholar.repo.ClaimRepository;
 import com.asp.scholar.repo.EvidenceRepository;
 import com.asp.scholar.repo.GrantRepository;
@@ -35,9 +34,9 @@ public class ScholarConfig {
     }
 
     @Bean
-    public AppealService appealService(AppealRepository repository, ClaimService claims,
-                                       EvidenceService evidence, GrantRegistry grants) {
-        return new AppealService(repository, claims, evidence, grants);
+    public AppealService appealService(ClaimService claims, ClaimRepository repository,
+                                       EvidenceService evidence) {
+        return new AppealService(claims, repository, evidence);
     }
 
     @Bean

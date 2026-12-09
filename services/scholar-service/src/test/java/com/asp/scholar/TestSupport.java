@@ -6,7 +6,6 @@ import com.asp.scholar.evidence.EvidenceService;
 import com.asp.scholar.evidence.LocalObjectStorage;
 import com.asp.scholar.evidence.ObjectStorage;
 import com.asp.scholar.grant.GrantRegistry;
-import com.asp.scholar.repo.AppealRepository;
 import com.asp.scholar.repo.ClaimRepository;
 import com.asp.scholar.repo.EvidenceRepository;
 import com.asp.scholar.repo.GrantRepository;
@@ -35,8 +34,9 @@ public final class TestSupport {
         ObjectStorage storage = new LocalObjectStorage(storageRoot);
         EvidenceService evidence = new EvidenceService(new EvidenceRepository(jdbc), storage);
         GrantRegistry grants = new GrantRegistry(new GrantRepository(jdbc));
-        ClaimService claims = new ClaimService(new ClaimRepository(jdbc), grants, evidence);
-        AppealService appeals = new AppealService(new AppealRepository(jdbc), claims, evidence, grants);
+        ClaimRepository claimsRepo = new ClaimRepository(jdbc);
+        ClaimService claims = new ClaimService(claimsRepo, grants, evidence);
+        AppealService appeals = new AppealService(claims, claimsRepo, evidence);
         return new Services(claims, evidence, grants, appeals);
     }
 

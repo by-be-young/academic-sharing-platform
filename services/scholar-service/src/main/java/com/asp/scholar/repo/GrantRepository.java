@@ -1,14 +1,16 @@
 package com.asp.scholar.repo;
 
 import com.asp.scholar.grant.Grant;
+import com.asp.scholar.util.Ids;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
 import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
-/** 资格仓储：唯一约束 uk_grant_account 保证“一账号至多一个有效资格”。 */
+/** 授权仓储（表 clm_portal_grant）：撤销用 revoked_at，活跃唯一性由服务/唯一索引保证。 */
 @Repository
 public class GrantRepository {
 
@@ -18,27 +20,33 @@ public class GrantRepository {
         this.jdbc = jdbc;
     }
 
-    /** 依赖数据库唯一约束；冲突抛 DuplicateKeyException，由上层转 409。 */
-    public Grant insert(Grant g) {
-        jdbc.update("INSERT INTO clm_grant(id, account_id, scholar_id, granted_at) VALUES (?,?,?,?)",
-                g.id(), g.accountId(), g.scholarId(), Timestamp.from(g.grantedAt()));
+    public Grant insert(String claimId, String accountId, String scholarId) {
+        Grant g = new Grant(String.valueOf(Ids.next()), claimId, accountId, scholarId, Instant.now(), null);
+        jdbc.update("INSERT INTO clm_portal_grant(id, claim_id, account_id, scholar_id, granted_at, revoked_at) "
+                        + "VALUES (?,?,?,?,?,NULL)",
+                Long.parseLong(g.id()), Long.parseLong(claimId), Long.parseLong(accountId),
+                Long.parseLong(scholarId), Timestamp.from(g.grantedAt()));
         return g;
     }
 
-    public Optional<Grant> findByAccount(String accountId) {
-        List<Grant> list = jdbc.query("SELECT * FROM clm_grant WHERE account_id=?",
-                (rs, i) -> new Grant(rs.getString("id"), rs.getString("account_id"),
-                        rs.getString("scholar_id"), rs.getTimestamp("granted_at").toInstant()),
-                accountId);
+    public Optional<Grant> findActive(String accountId) {
+        List<Grant> list = jdbc.query("SELECT * FROM clm_portal_grant WHERE account_id=? AND revoked_at IS NULL",
+                (rs, i) -> new Grant(String.valueOf(rs.getLong("id")),
+                        String.valueOf(rs.getLong("claim_id")),
+                        String.valueOf(rs.getLong("account_id")),
+                        String.valueOf(rs.getLong("scholar_id")),
+                        rs.getTimestamp("granted_at").toInstant(),
+                        rs.getTimestamp("revoked_at") == null ? null : rs.getTimestamp("revoked_at").toInstant()),
+                Long.parseLong(accountId));
         return list.stream().findFirst();
     }
 
     public boolean exists(String accountId) {
-        Long n = jdbc.queryForObject("SELECT COUNT(*) FROM clm_grant WHERE account_id=?", Long.class, accountId);
-        return n != null && n > 0;
+        return findActive(accountId).isPresent();
     }
 
-    public void delete(String accountId) {
-        jdbc.update("DELETE FROM clm_grant WHERE account_id=?", accountId);
+    public void revoke(String accountId) {
+        jdbc.update("UPDATE clm_portal_grant SET revoked_at=? WHERE account_id=? AND revoked_at IS NULL",
+                Timestamp.from(Instant.now()), Long.parseLong(accountId));
     }
 }

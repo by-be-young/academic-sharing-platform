@@ -30,7 +30,7 @@ class EvidenceBoundaryTest {
     @DisplayName("单件超过 5,000,000 字节返回 41301")
     void singleFileTooLarge() {
         EvidenceService service = TestSupport.services(TestSupport.jdbc(), dir).evidence();
-        assertThatThrownBy(() -> service.upload("acc", "a.pdf", pdf(5_000_001)))
+        assertThatThrownBy(() -> service.upload("7001", "a.pdf", pdf(5_000_001)))
                 .isInstanceOf(DomainException.class)
                 .satisfies(e -> assertThat(((DomainException) e).code()).isEqualTo(41301));
     }
@@ -39,7 +39,7 @@ class EvidenceBoundaryTest {
     @DisplayName("非 PDF/JPG/PNG 返回 41501")
     void unsupportedType() {
         EvidenceService service = TestSupport.services(TestSupport.jdbc(), dir).evidence();
-        assertThatThrownBy(() -> service.upload("acc", "a.pdf", "hello".getBytes()))
+        assertThatThrownBy(() -> service.upload("7002", "a.pdf", "hello".getBytes()))
                 .isInstanceOf(DomainException.class)
                 .satisfies(e -> assertThat(((DomainException) e).code()).isEqualTo(41501));
     }
@@ -48,11 +48,11 @@ class EvidenceBoundaryTest {
     @DisplayName("三种允许格式可上传")
     void allowedTypes() {
         EvidenceService service = TestSupport.services(TestSupport.jdbc(), dir).evidence();
-        assertThat(service.upload("acc", "a.pdf", pdf(10)).contentType()).isEqualTo("application/pdf");
+        assertThat(service.upload("7003", "a.pdf", pdf(10)).fileType()).isEqualTo("pdf");
         byte[] jpg = new byte[]{(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, 0x01};
-        assertThat(service.upload("acc", "a.jpg", jpg).contentType()).isEqualTo("image/jpeg");
+        assertThat(service.upload("7003", "a.jpg", jpg).fileType()).isEqualTo("jpg");
         byte[] png = new byte[]{(byte) 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A};
-        assertThat(service.upload("acc", "a.png", png).contentType()).isEqualTo("image/png");
+        assertThat(service.upload("7003", "a.png", png).fileType()).isEqualTo("png");
     }
 
     @Test
@@ -61,10 +61,10 @@ class EvidenceBoundaryTest {
         TestSupport.Services svc = TestSupport.services(TestSupport.jdbc(), dir);
         List<String> ids = new ArrayList<>();
         for (int i = 0; i < 5; i++) {
-            ids.add(svc.evidence().upload("acc", "a.pdf", pdf(4_999_000)).id());
+            ids.add(svc.evidence().upload("7004", "a.pdf", pdf(4_999_000)).id());
         }
-        assertThatThrownBy(() -> svc.claims().submit("acc", UUID.randomUUID().toString(),
-                new ClaimRequest("sch", ids, null, "n", "i", "e@x.org", "s", List.of())))
+        assertThatThrownBy(() -> svc.claims().submit("7004", UUID.randomUUID().toString(),
+                new ClaimRequest("8004", ids, null, "n", "i", "e@x.org", "s", List.of())))
                 .isInstanceOf(DomainException.class)
                 .satisfies(e -> assertThat(((DomainException) e).code()).isEqualTo(41301));
     }
