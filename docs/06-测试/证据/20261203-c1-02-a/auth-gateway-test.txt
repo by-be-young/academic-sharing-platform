@@ -1,0 +1,29 @@
+C1-02 A 组 · 隔离集成验收
+命令：node --test --test-reporter=tap tests/integration/auth/c1-02.test.mjs
+退出码：0
+
+TAP version 13
+# JDK 25，mysql:8.0.45，redis:7.4-alpine，数据库由仓库 V1 基线初始化
+# 会话证据：401/403、JWT 到期、轮换与重用撤销、退出撤销、认证审计均通过
+# Subtest: 证据一 · 登录、JWT、当前身份、刷新轮换、重用、退出和审计
+ok 1 - 证据一 · 登录、JWT、当前身份、刷新轮换、重用、退出和审计
+  ---
+  duration_ms: 33498.8459
+  type: 'test'
+  ...
+# 授权证据：四类网关权限含审计查询，服务侧角色与对象归属、实时撤权、版本校验、限流和依赖故障均通过
+# Subtest: 证据二 · 网关权限、服务侧对象授权与动态撤权
+ok 2 - 证据二 · 网关权限、服务侧对象授权与动态撤权
+  ---
+  duration_ms: 4008.9516
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 40996.3679

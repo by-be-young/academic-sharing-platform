@@ -28,6 +28,8 @@ python scripts/check-api-decisions.py
 
 C1-01 从仓库根运行 `node services/smoke-local.mjs` 验证 Web、网关和存储就绪。命令顺序见[服务启动说明](../../services/README.md)，实测结果见[复测证据](./证据/20261202-c1-01-a/README.md)。业务测试和覆盖率验收随各实现任务推进。
 
+C1-02 从仓库根运行 `node --test tests/integration/auth/c1-02.test.mjs`，验证认证会话和网关权限。启动配置见[认证服务说明](../../services/auth-service/README.md)，两条验证链路见[验收证据](./证据/20261203-c1-02-a/README.md)。
+
 ## 证据命名
 
 `证据/<批次日期>-<范围>/<命令或页面>-<序号>.<扩展名>`，同目录附 `README.md` 写明命令、环境、数据版本、期望、实际与执行人。报告中的每个通过项必须能指向证据文件。

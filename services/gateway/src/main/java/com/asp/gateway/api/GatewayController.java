@@ -35,16 +35,19 @@ public class GatewayController {
     private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(10);
 
     private final GatewayRoutes routes;
+    private final GatewayAuthorization authorization;
     private final HttpClient client = HttpClient.newBuilder()
             .connectTimeout(CONNECT_TIMEOUT).version(HttpClient.Version.HTTP_1_1).build();
 
-    public GatewayController(GatewayRoutes routes) {
+    public GatewayController(GatewayRoutes routes, GatewayAuthorization authorization) {
         this.routes = routes;
+        this.authorization = authorization;
     }
 
     @RequestMapping("/api/v1/**")
     public void route(HttpServletRequest request, HttpServletResponse response) throws IOException {
-        URI origin = routes.target(ServletRequestPathUtils.getParsedRequestPath(request).pathWithinApplication());
+        var path = ServletRequestPathUtils.getParsedRequestPath(request).pathWithinApplication();
+        URI origin = routes.target(path);
         if (origin == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
@@ -53,6 +56,7 @@ public class GatewayController {
         var upstreamRequest = HttpRequest.newBuilder(target).timeout(REQUEST_TIMEOUT);
         copyRequestHeaders(request, upstreamRequest);
         upstreamRequest.setHeader(TraceFilter.HEADER, TraceFilter.traceId(request));
+        authorization.apply(request, upstreamRequest, path);
         var upstream = exchange(upstreamRequest.method(request.getMethod(), requestBody(request)).build());
         try (InputStream upstreamBody = upstream.body()) {
             response.setStatus(upstream.statusCode());
