@@ -20,8 +20,8 @@ public final class ClaimSchema {
 
     static void migrate(Connection connection, boolean mysql) throws Exception {
         try (Statement run = connection.createStatement()) {
-            String baseline = Files.readString(BASELINE);
-            String migration = Files.readString(MIGRATION);
+            String baseline = Files.readString(BASELINE).replace("\r\n", "\n");
+            String migration = Files.readString(MIGRATION).replace("\r\n", "\n");
             if (mysql) {
                 String schema = connection.getCatalog();
                 if (schema == null || !schema.startsWith("c108_test_")

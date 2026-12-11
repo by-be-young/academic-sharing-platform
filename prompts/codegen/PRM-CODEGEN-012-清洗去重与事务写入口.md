@@ -5,14 +5,14 @@ purpose: C1-04 四类清洗、指纹去重、低置信度分流及 merge Outbox 
 version: "1.0.0"
 model: "Codex / GPT-6"
 owner: 雷俊杰
-reviewer: TODO
+reviewer: 吴昌骏
 created: "2026-12-04"
 lastEvaluated: "2026-12-04"
 effectScore: 4
 inputs: ["specs/etl/SPEC-ETL-001-数据清洗与字段归一规则.md", "specs/etl/SPEC-ETL-002-去重与学者消歧算法.md", "specs/etl/SPEC-ETL-003-增量更新与变更检测.md", "contracts/events/scholaris.asyncapi.yaml", "docs/05-构件设计/database/schema.sql"]
 outputs: ["data-plane/etl", "tests/unit/etl", "tests/etl", "tests/events", "C1-04 交接与覆盖率报告"]
 relatedSpec: specs/etl/SPEC-ETL-001-数据清洗与字段归一规则.md
-notes: "已按 72 项 pytest 与清洗/去重/消歧 100% 覆盖率评估，分数是 Agent 评估、不表示人工通过。真实 RabbitMQ 路由、OBS、百万级候选召回和吞吐尚未验证。用户明确本次执行者为雷俊杰、审核人填 TODO，待非作者审核。"
+notes: "已按 72 项 pytest 与清洗/去重/消歧 100% 覆盖率评估，分数是 Agent 评估、不表示人工通过。真实 RabbitMQ 路由、OBS、百万级候选召回和吞吐尚未验证。用户明确本次执行者为雷俊杰、审核人吴昌骏，待审核。"
 taskId: C1-04
 group: A
 stage: 代码编写第一阶段
@@ -31,10 +31,10 @@ baseline: f4c4272
 ## 本次署名补充指令
 
 ```text
-本次任务执行者是姓名为雷俊杰，审核人请安装仓库要求填写为TODO，并告知哪些地方需要审核
+本次任务执行者是姓名为雷俊杰，审核人按仓库要求登记为吴昌骏，并告知哪些地方需要审核
 ```
 
-执行者：雷俊杰。审核人：TODO。审核状态：待非作者审核；本次按用户明确要求保留 TODO。具体审核范围见 [C1-04 交接清单](../../docs/10-过程记录/交接/C1-04-20261204-交接.md#6-待审核清单)。
+执行者：雷俊杰。审核人：吴昌骏。审核状态：待审核。具体审核范围见 [C1-04 交接清单](../../docs/10-过程记录/交接/C1-04-20261204-交接.md#6-待审核清单)。
 
 ## 提交与推送授权
 
@@ -50,7 +50,7 @@ baseline: f4c4272
 请帮我合并该分支至a组基线
 ```
 
-2026-12-04 用户明确授权将本次 C1-04 分支经 PR 合入 `group-a/stage-code`。该基线已包含 C1-03，当前基线提交 `c28ef96` 与本任务起点 `f4c4272` 的文件树一致。本次保留待非作者审核清单与 TODO，不将合并操作记为技术审核通过；不修改 develop/master，不删除源分支。
+2026-12-04 用户明确授权将本次 C1-04 分支经 PR 合入 `group-a/stage-code`。该基线已包含 C1-03，当前基线提交 `c28ef96` 与本任务起点 `f4c4272` 的文件树一致。本次保留待审核清单与吴昌骏审核人，不将合并操作记为技术审核通过；不修改 develop/master，不删除源分支。
 
 ## 范围与验证
 
