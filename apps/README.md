@@ -3,16 +3,14 @@
 工作区根在**仓库根目录**（见 `package.json` 的 `workspaces`），每个应用/包可独立构建，
 共享依赖上提到根 `node_modules`。
 
-> 当前只有 web 与 ui-tokens；下表其余包为规划。web 已有 16 个具名页面的本地交互原型，包含门户、申请反馈、统计、维护与管理工作台。
-> 全部业务数据为明确标记的虚构样例，尚未接入真实认证与业务服务；
-> api-client 和 Vitest/Playwright 项目依赖尚未接入；已有使用环境 Playwright 的浏览器验证脚本，见 tools/ui/README.md。修改前读 apps/AGENTS.md 与现状导航。
+> 当前工作区包含 web 与 ui-tokens。Web 页面 01～04 通过类型化网关客户端读取检索、门户和成果详情数据。Vitest 和 Playwright 用于验证真实页面行为及固定契约响应。其他原型入口按各页面的样例提示使用。
 
 | 应用/包 | 说明 | 主要使用者 |
 | --- | --- | --- |
 | `web/` | 学术门户：首页、成果检索、学者检索、学者门户、成果详情、认领申请、统计分析 | 访客、科研人员 |
 | `admin-web/` | 管理后台：采集任务管理、认领审核、消歧工作台、审计日志、字典维护 | 平台管理员 |
 | `packages/ui-tokens/` | **设计令牌唯一来源**（档案工业风 v2.1：纸墨中性色、信号黄、直角容器与胶囊按钮，见 UI 视觉规范） | 全部前端应用 |
-| `packages/api-client/` | 由 `contracts/openapi/` 生成的类型安全客户端 | 全部前端应用 |
+| `web/src/api/` | 对齐 `contracts/openapi/` 的类型化网关客户端 | 学术门户 |
 | `packages/shared-utils/` | 日期、格式化、校验等通用工具 | 全部前端应用 |
 
 ## 快速开始（仓库根目录执行）

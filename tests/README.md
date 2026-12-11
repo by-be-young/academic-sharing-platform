@@ -13,6 +13,8 @@
 
 采集测试从仓库根先运行 `python -m pip install -e "./data-plane[test]"`，再运行 `python -m pytest tests/unit/collector tests/collector`。样本、配置、覆盖率和回放说明见 [Python 数据面](../data-plane/README.md)。测试只读取本地合成来源，包含同域跨进程配额与 AsyncAPI 校验；生产中间件集成由后续任务验证。
 
+A 组 C1-06 已有 [门户与成果 HTTP 验收](./e2e/test_c1_06_reads.py)。它从网关验证门户到四类成果的只读路径，从隔离服务验证对象权限与撤权，使用冻结 OpenAPI YAML 校验返回。测试库、索引、快照及调用命令见 [C1-06 交接](../docs/10-过程记录/交接/C1-06-20261206-交接.md)。
+
 | 目录 | 类型 | 工具 | 覆盖内容 | 门禁 |
 | --- | --- | --- | --- | --- |
 | `integration/` | 集成 | pytest、Docker Compose | 认证、采集、ETL 与检索投影 | 首阶段联调验收 |

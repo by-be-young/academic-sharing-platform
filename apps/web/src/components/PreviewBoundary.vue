@@ -7,7 +7,7 @@ import PageHeading from '@/components/PageHeading.vue'
 const route = useRoute()
 const router = useRouter()
 const state = computed(() =>
-    typeof route.query.uiState === 'string' &&
+    !route.meta.api && typeof route.query.uiState === 'string' &&
     ['loading', 'error', 'forbidden', 'empty'].includes(route.query.uiState)
         ? route.query.uiState
         : '',

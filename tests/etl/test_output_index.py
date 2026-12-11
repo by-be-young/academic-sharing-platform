@@ -5,7 +5,7 @@ import pytest
 
 from etl.events import OutputEvent
 from etl.index.consumer import deliver
-from etl.index.elasticsearch import EsError
+from etl.index.elasticsearch import EsError, same_projection
 from etl.index.facts import load
 from etl.index.operations import InvalidEvent, OutputIndex
 
@@ -18,6 +18,13 @@ def event(key: int = 101, version: int = 1, output_type: str = "paper",
         "payload": {"outputId": str(key), "outputVersion": version, "type": output_type,
                     "sourceIds": [], "scholarIds": [], "change": change},
     })
+
+
+def test_old_index_documents_can_be_reconciled_without_optional_watermark():
+    published = {"output_id": "101", "title": "已发布", "updated_at": "2026-12-06T00:00:00Z"}
+    assert same_projection({"output_id": "101", "title": "已发布"}, published)
+    assert not same_projection({"output_id": "101", "title": "其他名称"}, published)
+    assert not same_projection({**published, "updated_at": "2026-12-05T00:00:00Z"}, published)
 
 
 def test_private_and_deleted_facts_preserve_version_without_public_fields(etl_database):

@@ -4,7 +4,7 @@ import HomeView from '@/views/HomeView.vue'
 
 /**
  * 路由表与 UI 设计说明书的信息架构一致。
- * 核心页面为本地交互原型，业务契约接入前不发起业务请求。
+ * api 标记用于区分真实请求页面和本地状态预览页面。
  */
 const placeholder = () => import('@/views/PlaceholderView.vue')
 
@@ -14,25 +14,25 @@ const routes: RouteRecordRaw[] = [
         path: '/search',
         name: 'search',
         component: () => import('@/views/SearchView.vue'),
-        meta: { title: '成果检索' },
+        meta: { title: '成果检索', api: true },
     },
     {
         path: '/scholars',
         name: 'scholars',
         component: () => import('@/views/ScholarsView.vue'),
-        meta: { title: '学者检索' },
+        meta: { title: '学者检索', api: true },
     },
     {
         path: '/scholars/:id',
         name: 'scholar-detail',
         component: () => import('@/views/ScholarView.vue'),
-        meta: { title: '学者门户' },
+        meta: { title: '学者门户', api: true },
     },
     {
         path: '/outputs/:id',
         name: 'output-detail',
         component: () => import('@/views/OutputView.vue'),
-        meta: { title: '成果详情' },
+        meta: { title: '成果详情', api: true },
     },
     {
         path: '/claim',
@@ -98,7 +98,7 @@ const routes: RouteRecordRaw[] = [
         path: '/login',
         name: 'login',
         component: () => import('@/views/LoginView.vue'),
-        meta: { title: '登录' },
+        meta: { title: '登录', api: true },
     },
     { path: '/:pathMatch(.*)*', name: 'not-found', component: placeholder, meta: { title: '页面不存在' } },
 ]

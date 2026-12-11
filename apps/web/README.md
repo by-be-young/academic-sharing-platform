@@ -1,4 +1,4 @@
-# apps/web — 格物志 · 学术门户 UI 原型
+# apps/web — 格物志 · 学术门户
 
 Vue 3 + TypeScript strict + Vite，使用 Vue Router、Pinia 与 npm workspaces。
 采用档案工业风，取值唯一来源为 @asp/ui-tokens；见[设计说明书](../../docs/05-构件设计/ui/UI设计说明书.md)和[视觉规范](../../docs/05-构件设计/ui/视觉规范.md)。
@@ -19,11 +19,11 @@ npm run preview 预览构建产物。正式静态部署须配置 Vue Router hist
 
 | 页面 | 路由 | 本地交互 |
 | --- | --- | --- |
-| 首页 | / | 关键词入口、领域与最新档案 |
-| 成果档案 | /search | 查询、类型/学科/年份、排序、分页、URL 恢复及无效条件 |
-| 学者目录 | /scholars | 姓名、机构与领域查询 |
-| 学者门户 | /scholars/S002 | 未认领标识、四类成果筛选与研究足迹 |
-| 成果详情 | /outputs/DEMO-0001 | 元信息、作者、关键词、复制引用、来源缺失与推荐状态样张 |
+| 首页 | / | 关键词入口、领域与最近归档。最近归档与成果检索共用网关数据 |
+| 成果档案 | /search | 网关关键词、类型/领域/机构多选、年份区间、排序、分面与分页 |
+| 学者目录 | /scholars | 网关姓名、机构与领域查询，A 组阶段基线尚缺后端学者检索 |
+| 学者门户 | /scholars/:id | 基础档案、面板状态、成果筛选、时间线与独立辅助区域 |
+| 成果详情 | /outputs/:id | 四类详情、署名、关键词、来源、推荐及局部失败重试 |
 | 认领申请 | /claim | 三步表单、材料元信息校验、申请预览 |
 | 申请反馈 | /claim/status | 已提交、验证中、补件、过期、挂起、待审、通过、驳回、撤销 |
 | 门户维护 | /profile/manage | 信息与关联维护样张、本地预览与刷新恢复 |
@@ -33,11 +33,10 @@ npm run preview 预览构建产物。正式静态部署须配置 Vue Router hist
 | 数据治理 | /admin/governance | 候选比较、影响与处理意见预览 |
 | 审计记录 | /admin/audit | 固定操作样张过滤与详情 |
 | 权限范围 | /admin/access | 四类逻辑权限只读说明 |
-| 登录样张 | /login | 只读演示账号、角色入口与登录结果样张 |
+| 登录 | /login | 网关登录、退出和站内回跳，实际认证联调依赖 C1-02 |
 | 能力目录 | /docs | 对应页面与能力范围，未发布业务 API |
 
-未知路径、未知学者和未知成果均有缺失反馈。
-全部人物、机构、成果和操作均为明确标记的虚构样例；没有登录会话、对象权限、网关业务客户端或真实持久化。
+未知路径、学者和成果均有缺失反馈。真实请求页面显示网关结果和追踪 ID。其他原型页面保留虚构样例横幅。
 认领文件只保留名称与大小，不读取或上传内容。审核、采集和治理预览不更改公开档案，也不生成真实授权或审计。
 大部分操作在离开页面或刷新后清空；检索条件和申请反馈样张状态保存在 URL，主题偏好保存在本地。
 统计机构表、路径和热点为独立固定设计样张，页面明确区分其数据范围；不要混入真实统计。
@@ -50,14 +49,14 @@ npm run preview 预览构建产物。正式静态部署须配置 Vue Router hist
 - src/styles/app.css：消费项目令牌的响应式布局。
 - src/composables/useTheme.ts：主题持久化、圆环揭示与减少动效降级。
 
+## C1-07 验收
+
+在仓库根执行 `npm run test --workspace @asp/web -- --run`。浏览器测试执行 `npm run test:e2e --workspace @asp/web`，可通过 `ASP_CHROME_EXECUTABLE` 指向已安装的 Chrome，也可为 Playwright 安装 Chromium。连接隔离网关时设置 `ASP_C107_LIVE=1` 和 `ASP_GATEWAY_URL`。开发期由 Vite 代理，部署默认使用同源 API，可在前端模块加载前注入 `window.__SCHOLARIS_RUNTIME__.gatewayBase`。
+
+服务、复现命令和交付证据见 [C1-07 交接](../../docs/10-过程记录/交接/C1-07-20261207-交接.md)。
+
 ## 原型验收
 
-同业务路径可附加 uiState=loading、error、forbidden、empty 检查公共状态。
-这些参数只切换样张，不是服务响应或权限控制；错误重试移除 uiState 并保留查询。
-成果检索以 /search?type=paper 开始，确认分页、过滤回第一页、刷新、前进后退和非法参数。
-认领反馈用 status 参数，如 /claim/status?status=rejected；真实审核历史与业务状态尚未接入。
-
-运行 npm run check:ui 前提供环境可用的 Playwright 和 Chrome，说明见 [UI 验证工具](../../tools/ui/README.md)。
-项目没有安装 Playwright/Vitest 依赖；可复现浏览器脚本已存在，不能将本地样例验收称为完整业务 E2E。
+样例页面支持 `uiState` 状态预览。认领反馈可用 `/claim/status?status=rejected` 检查样例。运行 `npm run check:ui` 前启动 Vite，见 [UI 验证工具](../../tools/ui/README.md)。
 截图与机器报告默认输出 build/ui；已归档证据见 [UI 原型验证报告](../../docs/06-测试/UI原型验证报告.md)。
 完整设计交付见 [UI 设计入口](../../docs/05-构件设计/ui/README.md)，可直接打开离线截图浏览。

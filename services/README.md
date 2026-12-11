@@ -51,7 +51,8 @@ java -jar gateway/target/gateway-0.1.0-SNAPSHOT.jar
 | `ASP_SERVER_ADDRESS`、`ASP_SERVER_PORT` | 对应 Java 进程的监听地址与端口 |
 | `ASP_AUTH_SERVICE_URL`、`ASP_SCHOLAR_SERVICE_URL`、`ASP_SEARCH_SERVICE_URL`、`ASP_OUTPUT_SERVICE_URL`、`ASP_ADMIN_SERVICE_URL`、`ASP_STATS_SERVICE_URL` | 网关使用的完整上游 origin，默认按表连接本机 |
 | `ASP_DB_URL`、`ASP_DB_USER`、`ASP_DB_PASSWORD` | 学者服务的 JDBC 地址及应用账号，默认匹配本地 Compose |
-| `ASP_ES_ENDPOINT`、`ASP_ES_USER`、`ASP_ES_PASSWORD` | 检索服务的 ES 地址及可选基本认证，默认连接本地 9200 |
+| `ASP_ES_ENDPOINT`、`ASP_ES_USER`、`ASP_ES_PASSWORD` | 检索与门户读取公开 ES 投影的地址及可选基本认证，默认连接本地 9200 |
+| `ASP_OUTPUT_REFERENCES`、`ASP_OUTPUT_COMPLETENESS_RULE_VERSION` | 成果服务使用的公开参考快照路径及来源完整度规则版本 |
 | `ASP_GATEWAY_URL`、`ASP_WEB_URL` | 分别为 Vite 的网关地址、冒烟脚本的 Web 地址 |
 
 网关去除请求中的 `X-User-*` 与转发身份头，请求日志包含方法、HTTP 状态、耗时和 `traceId`。`X-Trace-Id` 接受 1～64 位 ASCII 字母、数字、短横线、下划线；空值或不合法时生成新值。框架错误提供 `code/message/details/traceId`，连接失败映射 HTTP 502，网关等待上游响应超时映射 HTTP 503。路由表为后续鉴权与限流保留统一入口，本阶段业务操作由后续任务实现。
