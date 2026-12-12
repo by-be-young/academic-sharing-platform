@@ -18,6 +18,8 @@ stage: "代码编写第一阶段"
 baseline: "a9c8057"
 ---
 
+> 当前审核人：吕海齐（待复核）。历史提示词原文见下。
+
 # B 组前端测试基线（Vitest 冒烟）
 
 C1-07 的完成标志要求 `npm run test --workspace @asp/web -- --run` 通过，但 `apps/web` 只有 `vitest run` 脚本，没有安装 `vitest`，命令直接报 `'vitest' is not recognized`。本次只补齐测试基线，不实现页面接入。

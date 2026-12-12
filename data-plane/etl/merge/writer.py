@@ -84,8 +84,12 @@ class MergeRepository:
     """ETL 唯一事务写仓储；围绕事务连接管理事实、治理、审计与 Outbox。"""
 
     def __init__(self, conn: sqlite3.Connection | None = None) -> None:
-        self.conn = conn if conn is not None else sqlite3.connect(":memory:")
-        init_sqlite_schema(self.conn)
+        if conn is None:
+            conn = sqlite3.connect(":memory:")
+        self.conn = conn
+        # 仅 SQLite 连接初始化本地测试 schema；MySQL 兼容包装连接使用冻结基线 + 隔离库辅助表。
+        if isinstance(conn, sqlite3.Connection):
+            init_sqlite_schema(self.conn)
 
     def load_scholar_profiles(self) -> list[ScholarProfile]:
         """读取已有学者档案及机构/领域特征供消歧使用。"""

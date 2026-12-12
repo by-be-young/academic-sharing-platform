@@ -8,11 +8,18 @@ spring:
     url: "${ASP_DB_URL:jdbc:mysql://127.0.0.1:3307/asp?serverTimezone=UTC}"
     username: ${ASP_DB_USER:asp}
     password: ${ASP_DB_PASSWORD:asp_dev_password}
+    driver-class-name: ${ASP_DB_DRIVER:com.mysql.cj.jdbc.Driver}
     hikari:
       connection-timeout: 2000
       initialization-fail-timeout: -1
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 20MB
 asp:
   elasticsearch-url: ${ASP_ES_ENDPOINT:http://127.0.0.1:9200}
+  storage:
+    root: ${ASP_STORAGE_ROOT:${java.io.tmpdir}/asp-evidence}
 management:
   endpoints:
     web:
