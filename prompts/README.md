@@ -130,6 +130,7 @@ notes: 已知失效模式与规避方式（首次评估后必填）
 | [`PRM-CODEGEN-015`](./codegen/PRM-CODEGEN-015-B组前端检索与详情页接入.md) | B 组 C1-07 类型化客户端、页面 01～04 接入与状态测试 | 1.0.0 | 3/5（Agent 自评） | 待评审 | 刘正阳 |
 | [`PRM-REVIEW-001`](./review/PRM-REVIEW-001-代码审查GoldZone.md) | 代码审查（仅 AI 能力区内的问题） | 1.0.0 | 4/5 | 未统计 | 吴昌骏、林绍宁 |
 | [`PRM-REVIEW-005`](./review/PRM-REVIEW-005-B组首阶段成果合入.md) | B组C1-01～05成果合入与集成验证 | 1.0.0 | 3/5（Agent自评） | 未统计 | 未提供 |
+| [`PRM-REVIEW-007`](./review/PRM-REVIEW-007-B组首阶段审查与审核人补录.md) | B 组首阶段审查与审核人补录 | 1.0.0 | 4/5（Agent自评） | 已通过（用户确认） | 吴昌骏 |
 | [`PRM-REVIEW-004`](./review/PRM-REVIEW-004-C1-04数据面问题修正.md) | C1-04 数据面审查问题修正与验证 | 1.0.0 | 待评审 | 本次未统计 | 王立斌 |
 | [`PRM-TEST-001`](./test/PRM-TEST-001-依据验收标准生成单测.md) | 验收标准 → 失败优先的单元测试 | 1.0.0 | 4/5 | 未统计 | 吴昌骏、林绍宁 |
 | [`PRM-TEST-002`](./test/PRM-TEST-002-覆盖率缺口补齐.md) | 覆盖率报告 → 补测清单与用例 | 1.0.0 | 4/5 | 未统计 | 吴昌骏、林绍宁 |
@@ -212,3 +213,5 @@ git add prompts/ && git commit -m "feat(prompts): 新增 PRM-CODEGEN-001 服务�
 | [`PRM-ANALYSIS-050`](./analysis/PRM-ANALYSIS-050-B组接口设计初稿.md) | B组核心接口契约及说明书 | 1.0.0 | 3 / 5（Agent评估） | 邹恒洲 |
 | [`PRM-REVIEW-002`](./review/PRM-REVIEW-002-B组构件设计非作者复核.md) | B组旧快照非作者复核 | 1.0.0 | 3/5 | 已完成非作者复核（2026-11-30） | 王立斌 |
 | [`PRM-REVIEW-003`](./review/PRM-REVIEW-003-B组构件阶段合并审核.md) | B组构件阶段合并审核 | 1.0.0 | 4/5（Agent评估） | 未统计 | 吕海齐 |
+
+| [`PRM-REVIEW-006`](./review/PRM-REVIEW-006-B组代码阶段分支归并.md) | B组代码阶段分支归并与来源验证 | 1.0.0 | 4/5（Agent自评） | 已通过（用户确认） | 吴昌骏 |

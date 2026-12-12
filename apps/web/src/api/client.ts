@@ -200,4 +200,3 @@ export const api = {
     getSourceCompleteness: (id: string) =>
         request<import('./contract').SourceCompleteness>(`/api/v1/outputs/${id}/source-completeness`),
 }
-

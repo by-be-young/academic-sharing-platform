@@ -18,6 +18,8 @@ stage: "代码编写第一阶段"
 baseline: "a9c8057"
 ---
 
+> 当前审核人：吕海齐（待复核）。历史提示词原文见下。
+
 # B 组检索服务依赖残余修复
 
 B 组 C1-01～05 成果合入 `group-b/stage-code` 后，检索域仍有两处与 C1-01 基线不对接：模块 `artifactId` 为 `asp-search-service`，产物名与 `Dockerfile` 中 `COPY search-service/target/search-service-0.1.0-SNAPSHOT.jar` 不一致，容器构建会失败；`SearchController` 自行生成 `trace-<uuid>`，不读取网关透传的 `X-Trace-Id`，错误体也缺少统一信封的 `details` 字段。
