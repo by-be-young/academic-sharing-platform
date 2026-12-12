@@ -1,0 +1,130 @@
+% 基于 docs/00-课程要求/02-文档模板/课程报告模板.tex
+\documentclass[12pt,a4paper]{ctexart}
+\usepackage[top=2.5cm,bottom=2.5cm,left=2.8cm,right=2.8cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\setlength{\parskip}{0.3em}
+\setlength{\parindent}{2em}
+\setlength{\emergencystretch}{2em}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{14pt}
+\fancyhead[L]{\small 软件系统分析与设计}
+\fancyhead[R]{\small 代码编写第一阶段合并建议}
+\fancyfoot[C]{\thepage}
+\usepackage{titlesec}
+\titleformat{\section}{\centering\bfseries\Large\heiti}{第\,\chinese{section}\,章}{0.5em}{}
+\titleformat{\subsection}{\bfseries\large\heiti}{\thesubsection}{0.5em}{}
+\usepackage{array,longtable,tabularx,float,graphicx}
+\usepackage[hidelinks]{hyperref}
+\renewcommand{\arraystretch}{1.3}
+\setlength{\tabcolsep}{4pt}
+\begin{document}
+
+\begin{titlepage}
+\thispagestyle{empty}
+\vspace*{2cm}
+\begin{center}
+{\heiti\zihao{1} 软件系统分析与设计\par}
+\vspace{0.8cm}
+{\heiti\zihao{2} 课程作业\par}
+\vspace{2cm}
+{\bfseries\zihao{2} 学术成果分享平台——格物志\par}
+\vspace{0.5cm}
+{\bfseries\zihao{2} 代码编写第一阶段合并建议\par}
+\vspace{3cm}
+\begin{flushright}\zihao{3}
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{ll}
+课程名称： & 软件系统分析与设计 \\
+小组编号： & 第 17 组 \\
+小组名称： & 点击输入文字 \\
+指导教师： & 谭火彬 \\
+提交日期： & 2026 年 12 月 12 日 \\
+版　　本： & v1.0 \\
+\end{tabular}
+\end{flushright}
+\vfill
+{\zihao{4} 二〇二六年十二月}
+\end{center}
+\end{titlepage}
+
+\section*{项目组成员}
+\addcontentsline{toc}{section}{项目组成员}
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|c|c|X|X|}\hline
+\textbf{分组} & \textbf{姓名} & \textbf{主要工作} & \textbf{岗位依据} \\\hline
+A & 吴昌骏 & 前端、PR 协调 & 分组名单 \\\hline
+A & 张曹远臻 & 后端 & 分组名单 \\\hline
+A & 雷俊杰 & 爬虫 & 分组名单 \\\hline
+A & 林绍宁 & 测试 & 分组名单 \\\hline
+B & 吕海齐 & 前端、PR 协调 & 分组名单 \\\hline
+B & 邹恒洲 & 测试 & 分组名单 \\\hline
+B & 刘正阳 & 前端 & 分组名单 \\\hline
+B & 吴文轩 & 后端 & 分组名单 \\\hline
+B & 王立斌 & 爬虫 & 分组名单 \\\hline
+B & 刘凯文 & 爬虫 & 分组名单 \\\hline
+\end{tabularx}
+\end{table}
+
+\section*{版本变更历史}
+\addcontentsline{toc}{section}{版本变更历史}
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|c|c|X|X|}\hline
+\textbf{版本} & \textbf{提交日期} & \textbf{主要编制人/审核人} & \textbf{版本说明} \\\hline
+v1.0 & 2026-12-12 & 吴昌骏 & 完成 A/B 第一阶段代码差异分析与合并建议 \\\hline
+\end{tabularx}
+\end{table}
+
+\newpage
+\tableofcontents
+\newpage
+
+\section{比较范围与判断}
+比较 A 组 \texttt{origin/group-a/}\allowbreak\texttt{stage-code}（\texttt{0b84bbf}）和 B 组 \texttt{origin/group-b/}\allowbreak\texttt{stage-code}（\texttt{ed0f5bc}），共同祖先为 \texttt{88c622a}。A 新增 279 个文件、修改 36 个；B 新增 250 个、修改 20 个。新增路径去重后 469 个，其中 60 个路径两组均新增。75 个同路径变更中，仅 \texttt{services/pom.xml} 内容完全相同；其余路径内容不同。统计对应本地跟踪提交，未更新远端。
+
+两组均形成认证、采集、ETL、检索、门户、认领和管理代码。建议以 B 的阶段整合树作为实现起点，吸收 A 的服务边界、索引运维和隔离验证成果；MySQL 基线、OpenAPI、SPEC 和阶段实际证据决定最终实现。该建议不等于两组代码已合并或整合树已验收。
+
+\section{同功能实现的取舍}
+\begin{longtable}{|p{0.19\textwidth}|p{0.36\textwidth}|p{0.35\textwidth}|}\hline
+\textbf{功能} & \textbf{观察} & \textbf{建议} \\\hline
+\endfirsthead
+\hline
+\multicolumn{3}{|l|}{同功能实现的取舍（续表）} \\\hline
+\textbf{功能} & \textbf{观察} & \textbf{建议} \\\hline
+\endhead
+\hline
+\endfoot
+\hline
+\endlastfoot
+公共工程骨架 & 两组服务 POM、启动类、配置与 Docker 文件大多职责相同；公共响应/身份组件拆分不同。 & 每个模块仅留一份；统一到一个 commons 响应、trace 和安全方案。POM 不重复注册。 \\\hline
+采集执行 & A 将状态迁移、回执、审计和调度集中在 engine；B 拆为状态机、限速器和 worker。 & 合并 A 的迁移守卫与回执幂等语义，采用清楚的模块边界；补测共享限速及 RETRYING。 \\\hline
+ETL 写库 & A 的批次事务与合并规则以 SQLite 接口为中心；B 提供 MySQL 适配、worker、Outbox 及 SQLite 测试 schema。 & MySQL 作为生产事实源采用 B 的持久化链路；移植 A 中有测试支撑的合并/回滚规则。正式辅助表先审迁移。 \\\hline
+管理 API & A 显式传身份、trace、分页和异步响应，但来源校验误用 GET；契约要求 POST。B 用 POST，部分输入缺幂等键或条件版本。 & 保留 A 的分页/异步响应表达及 B 的 POST 路由；接入 B 的持久化/MQ，逐 operationId 复核。 \\\hline
+检索 & B 保留内存索引并新增 ES 投影；配置默认 backend 为 memory。A 有真实 ES 检索证据及 alias 运维脚本。 & 生产强制 ES，内存实现只用于测试；保留版本化物理索引、读 alias、幂等投影和回退脚本。 \\\hline
+前端 & 同名页面目标一致；A 拆 API/display/feedback/pager，B 有 client、格式化与静态样例。 & 统一类型化客户端和页面状态；仅 demo/test 用静态数据，合并加载、空态、错误及权限测试。 \\\hline
+\end{longtable}
+
+\section{功能差异与缺陷风险}
+\begin{itemize}
+\item B 阶段验收记录认领提交曾先绑定材料、后插入申请。MySQL 外键要求先建申请；已修为先插申请再绑定材料并通过两轮认领链路。保留该顺序，增加 MySQL 外键回归测试。
+\item B 阶段将 ETL SQLite/MySQL 表差异通过兼容层接入真实 MySQL/Outbox。采纳生产适配和测试证据；SQLite 只作为单测适配器，不能代替事实库。
+\item B 阶段将内存索引补成 ES 投影、MySQL 回查与事件幂等；A 报告也记录真实 ES 检索通过。合并这两侧能力后，在整合树复测，不继承旧报告的通过结论。
+\item B 验收报告明确 admin API 字段存在差异，例如 taskId 与 id；A 控制器的来源校验用 GET，而 admin OpenAPI 定义 POST。保留 A 的分页/异步响应表达、B 的 POST 路由，逐条对照契约修复字段、权限、幂等、条件版本和状态码。
+\item B 的 clm\_idempotency 仅在隔离库先行，正式迁移待数据库负责人确认。不得将隔离 DDL 直接复制进正式迁移。
+\item B 搜索配置默认 memory；未设置 \texttt{ASP\_SEARCH\_BACKEND=es} 时可能静默使用非持久索引。生产应启动失败关闭并由 readiness 验证 ES。
+\item B 的集合式游标/排序可用于小样本测试，不等价于契约要求的 PIT + search\_after。生产分页需按 SPEC-SRCH-002 实现快照游标和失效规则。
+\end{itemize}
+
+\section{单组独有内容}
+建议吸收 A 的 scheduler/source adapter、快照和回执样例、HTTP/安全公共组件、Search REST/别名脚本、真实阶段证据与检查脚本；与 B 的 collector worker/state machine 合并为一个实现。建议吸收 B 的限速器、MySQL 兼容层、ETL worker、增量指纹、ES/MQ 投影、认领/采集端到端用例；审查辅助表及 schema 旁路列。两组提示词、AI 日志等过程材料不作为运行时代码重复合并，保留各自来源记录。
+
+\section{整合顺序与验收边界}
+先合并 Maven 公共模块与服务边界，再依采集、ETL、MySQL/Outbox、ES 投影、检索与前端顺序整合。Scholar 服务按门户读取与认领子域合并，确认正式迁移后再验收数据库。最终整合提交需重新执行文档检查、前端 typecheck/build、JDK 25 Maven verify、数据面 pytest、MySQL/ES/MQ 六链路和安全负向测试。
+
+两组阶段报告的测试结果来自不同提交和环境，不能替代合并树复测。尚需闭合 admin 契约字段差异、正式迁移确认、生产 ES 默认配置、采集重试/停止语义和 PIT 深分页。未闭合项需列明场景与证据，不宣称完整 SPEC 全部验收。
+
+\end{document}
