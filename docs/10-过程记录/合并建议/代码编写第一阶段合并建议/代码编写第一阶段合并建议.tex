@@ -1,0 +1,1266 @@
+% !TEX program = xelatex
+% ============================================================
+%  课程报告通用模板 —— 软件系统分析与设计
+%  格物志 SCHOLARIS 点击输入文字
+% ============================================================
+\documentclass[12pt,a4paper]{ctexart}
+
+% ========== 页面与边距 ==========
+\usepackage[top=2.5cm,bottom=2.5cm,left=2.8cm,right=2.8cm]{geometry}
+
+% ========== 行距与段落 ==========
+\usepackage{setspace}
+\onehalfspacing
+\setlength{\parskip}{0.3em}
+\setlength{\parindent}{2em}
+\setlength{\emergencystretch}{2em}
+
+% ========== 页眉页脚 ==========
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{14pt}
+\fancyhead[L]{\small 软件系统分析与设计}
+\fancyhead[R]{\small 代码第一阶段合并建议}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% ========== 标题样式 ==========
+\usepackage{titlesec}
+\titleformat{\section}{\centering\bfseries\Large\heiti}{第\,\chinese{section}\,章}{0.5em}{}
+\titleformat{\subsection}{\bfseries\large\heiti}{\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}{\bfseries\normalsize\heiti}{\thesubsubsection}{0.5em}{}
+\titlespacing{\section}{0pt}{1.5ex plus 1ex minus .2ex}{1.5ex plus .2ex}
+\titlespacing{\subsection}{0pt}{1.2ex plus 1ex minus .2ex}{1ex plus .2ex}
+
+% ========== 表格 ==========
+\usepackage{etoolbox}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{float}
+\renewcommand{\arraystretch}{1.3}
+\setlength{\tabcolsep}{4pt}
+\AtBeginEnvironment{table}{\normalsize}
+
+% ========== 图表与目录 ==========
+\usepackage{graphicx}
+\usepackage{caption}
+\captionsetup{font={small},labelfont={bf}}
+\usepackage{tocloft}
+\renewcommand{\cftsecfont}{\bfseries}
+\renewcommand{\cftsecpagefont}{\bfseries}
+\setlength{\cftparskip}{2pt}
+
+% ========== 超链接 ==========
+\usepackage[hidelinks]{hyperref}
+
+% ============================================================
+
+\AtBeginEnvironment{tabularx}{\xeCJKsetup{PunctStyle=plain}}
+\AtBeginEnvironment{longtable}{\xeCJKsetup{PunctStyle=plain}}
+
+
+\usepackage{xurl}
+\usepackage{listings}
+\setCJKfamilyfont{zhhei}[AutoFakeBold=2]{SimHei}
+\lstset{basicstyle=\ttfamily\normalsize,columns=fullflexible,breaklines=true,frame=single,showstringspaces=false,keepspaces=true}
+\Urlmuskip=0mu plus 1mu
+\hypersetup{pdftitle={代码编写第一阶段合并建议},pdfauthor={雷俊杰}}
+
+\begin{document}
+\begin{titlepage}
+\thispagestyle{empty}
+\vspace*{1.6cm}
+\begin{center}
+{\heiti\zihao{1} 软件系统分析与设计\par}
+\vspace{0.8cm}
+{\heiti\zihao{2} 课程作业\par}
+\vspace{1.6cm}
+{\bfseries\zihao{2} 学术成果分享平台——格物志\par}
+\vspace{0.6cm}
+{\bfseries\zihao{2} 代码编写第一阶段合并建议\par}
+\vspace{1.6cm}
+\begin{tabularx}{0.92\textwidth}{|l|X|}\hline
+课程名称 & 软件系统分析与设计 \\ \hline
+小组编号 & 第 17 组 \\ \hline
+小组名称 & 点击输入文字 \\ \hline
+指导教师 & 谭火彬 \\ \hline
+编制人 & 雷俊杰 \\ \hline
+提交日期 & 2026 年 12 月 12 日 \\ \hline
+版本 & v1.2 \\ \hline
+\end{tabularx}
+\vfill
+二〇二六年十二月
+\end{center}
+\end{titlepage}
+\section*{项目组成员}
+\addcontentsline{toc}{section}{项目组成员}
+本报告由雷俊杰编制。表中作业占比指本份个人报告，“—”表示无本报告编制份额；主要工作保留项目岗位。
+
+\begin{table}[H]\centering
+\begin{tabularx}{\textwidth}{|l|c|X|c|}
+\hline
+\textbf{学号} & \textbf{姓名} & \textbf{主要承担工作} & \textbf{作业占比} \\ \hline
+2437137\allowbreak{}9 & 吴昌骏 & 项目协调、前端 & — \\ \hline
+2437315\allowbreak{}0 & 雷俊杰 & 本报告编制与代码对比 & 100\% \\ \hline
+2437314\allowbreak{}6 & 林绍宁 & 测试 & — \\ \hline
+2437107\allowbreak{}8 & 张曹远臻 & 后端 & — \\ \hline
+2237620\allowbreak{}4 & 王立斌 & 采集 & — \\ \hline
+2437319\allowbreak{}2 & 吕海齐 & PR 协调、前端 & — \\ \hline
+2437135\allowbreak{}5 & 邹恒洲 & 测试 & — \\ \hline
+2437352\allowbreak{}6 & 吴文轩 & 后端 & — \\ \hline
+2437138\allowbreak{}0 & 刘凯文 & 采集 & — \\ \hline
+2437334\allowbreak{}3 & 刘正阳 & 前端 & — \\ \hline
+\end{tabularx}
+\end{table}
+
+\section*{版本变更历史}\addcontentsline{toc}{section}{版本变更历史}
+\begin{table}[H]\centering
+\begin{tabularx}{\textwidth}{|l|l|X|X|}
+\hline
+\textbf{版本} & \textbf{提交日期} & \textbf{主要编制人/\allowbreak{}审核人} & \textbf{版本说明} \\ \hline
+v1.\allowbreak{}0 & 2026-\allowbreak{}12-\allowbreak{}12 & 雷俊杰 & 建立冻结输入与全量清单 \\ \hline
+v1.\allowbreak{}1 & 2026-\allowbreak{}12-\allowbreak{}12 & 雷俊杰 & 补齐差异证据与采纳条件 \\ \hline
+v1.\allowbreak{}2 & 2026-\allowbreak{}12-\allowbreak{}12 & 雷俊杰 & 完成验证与提交版排版 \\ \hline
+\end{tabularx}
+\end{table}
+
+\newpage\tableofcontents\newpage
+\section{比较范围与总体建议}
+建议以 A 组的数据面事务链、ES 原生检索、门户权限与认领材料流程为综合主线，吸收 B 组的领域端口、模块拆分、JDBC/\allowbreak{}MQ 适配和细粒度测试。两组都有可保留的实现，也都有必须修复或明确适用范围的部分；按功能整合，不整枝覆盖。
+
+
+\subsection{冻结输入与全量范围}
+A 组固定提交：
+
+
+0b84bbf\allowbreak{}0f359a4\allowbreak{}55121f4\allowbreak{}bf874f0\allowbreak{}18ad3d6\allowbreak{}55bb7\par
+B 组固定提交：
+
+
+ed0f5bc\allowbreak{}b49ebfd\allowbreak{}2595f97\allowbreak{}fbc6b7f\allowbreak{}398fe40\allowbreak{}c5e4e\par
+共同祖先固定提交：
+
+
+88c622a\allowbreak{}198cc3b\allowbreak{}2986b85\allowbreak{}35626ba\allowbreak{}7a6ff01\allowbreak{}0c43e\par
+比较相对共同祖先的全部新增路径，并核对受影响的基线修改。A 新增 279、修改 36；B 新增 250、修改 20；新增并集 469，其中同路径新增 60、A 独有 219、B 独有 190。另有 41 个基线修改路径，全部变化并集为 510。异路径同功能按第一阶段十项任务对应。
+
+
+两组同路径新增文件没有整文件完全相同者。service\allowbreak{}s/\allowbreak{}pom.\allowbreak{}xml 是两组完全相同的基线修改文件。文件数量只描述输入规模；采纳依据是行为、架构边界、可读性与验证证据。
+
+
+\subsection{判定依据}
+按第一阶段最小闭环范围组织工程、认证、采集、ETL、检索、门户、前端、认领、管理和联调。行为对照 COLL、ETL、SRCH、PORT、SEC、ADM 系列 SPEC，接口与事件字段对照 contrac\allowbreak{}ts。服务间通过契约通信，数据面事实合并经 etl/\allowbreak{}merge，ES 为派生视图。
+
+
+\section{相同与近似等价片段}
+\subsection{E01 完全相同的基线修改文件}
+位置：service\allowbreak{}s/\allowbreak{}pom.\allowbreak{}xml
+
+
+两组文件 blob 相同；均相对祖先修改。
+
+
+采纳：保留一次；它不属于 469 个新增路径。新增同路径的 60 个文件中，没有整文件 blob 相同者。
+
+
+\subsection{E02 完全相同的新增片段}
+位置：7 个服务的 *Applica\allowbreak{}tion.\allowbreak{}java main 方法
+
+
+Admin/\allowbreak{}Auth/\allowbreak{}Gateway\allowbreak{}/\allowbreak{}Output/\allowbreak{}Scholar\allowbreak{}/\allowbreak{}Search/\allowbreak{}Stats 的 5 行 public class/\allowbreak{}main/\allowbreak{}SpringA\allowbreak{}pplicat\allowbreak{}ion.\allowbreak{}run 类体相同。
+
+
+采纳：保留一套入口；imports\allowbreak{}、扫描及安全注解另行审阅，整文件不同。
+
+
+\subsection{E03 仅变量/\allowbreak{}枚举命名不同的片段}
+位置：service\allowbreak{}s/\allowbreak{}commons\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}commons\allowbreak{}/\allowbreak{}securit\allowbreak{}y/\allowbreak{}Permiss\allowbreak{}ion.\allowbreak{}java
+
+
+四个 code 都是 collect\allowbreak{}ion:\allowbreak{}manage、claim:\allowbreak{}review、data:\allowbreak{}govern、permiss\allowbreak{}ion:\allowbreak{}configu\allowbreak{}re；fromCod\allowbreak{}e 的 stream/\allowbreak{}filter 查找仅 permiss\allowbreak{}ion/\allowbreak{}value 命名不同。
+
+
+采纳：统一命名并保留全部调用点；A 有 JSON 注解，序列化不能按此片段直接判等。
+
+
+\subsection{E04 等价写法的局部片段}
+位置：A etl/\allowbreak{}dedup/\allowbreak{}\_\allowbreak{}\_\allowbreak{}init\_\allowbreak{}\_\allowbreak{}.\allowbreak{}py:\allowbreak{}50–61；B etl/\allowbreak{}dedup/\allowbreak{}jaro\_\allowbreak{}winkler\allowbreak{}.\allowbreak{}py:\allowbreak{}6–49
+
+
+Jaro 匹配窗口与字符命中均逐字符扫描；换位计数使用列表 zip 或索引遍历。相同字符序列/\allowbreak{}空值输入与匹配窗口内该计数结果一致，最坏 O(nm)。
+
+
+采纳：性能及可读性无决定性差异，可采用 B 拆出的 jaro\_\allowbreak{}similar\allowbreak{}ity。Winkler\allowbreak{} 外层 A >0.\allowbreak{}7、B >=0.\allowbreak{}7 的边界另验，不把整算法认定完全等价。
+
+
+\subsection{E05 运行入口近似，构建语义不同}
+位置：各服务 Dockerf\allowbreak{}ile
+
+
+Temurin\allowbreak{} 25、非 root UID 10001、8080 暴露与 java -\allowbreak{}jar 是同功能片段。A 从本模块 target 复制，B 从 service\allowbreak{}s 上下文下的模块 target 复制。
+
+
+采纳：保留一套 JAR 启动命令；Dockerf\allowbreak{}ile 必须和 compose\allowbreak{} build.\allowbreak{}context\allowbreak{} 成套选择，不能仅改 app.\allowbreak{}jar/\allowbreak{}service\allowbreak{}.\allowbreak{}jar 名称后混用。
+
+
+\begin{lstlisting}[language=Java]
+public class AdminApplication {
+    public static void main(String[] args) {
+        SpringApplication.run(AdminApplication.class, args);
+    }
+}
+\end{lstlisting}
+该入口类体可直接去重；各服务的扫描、安全与配置注解随对应业务主线保留。
+
+
+\section{相同功能下的性能与可读性}
+\subsection{P01 相同精确身份判断下的候选读取}
+A：A etl/\allowbreak{}merge/\allowbreak{}\_\allowbreak{}\_\allowbreak{}init\_\allowbreak{}\_\allowbreak{}.\allowbreak{}py:\allowbreak{}87–103；B：B etl/\allowbreak{}disambi\allowbreak{}g/\allowbreak{}scholar\allowbreak{}\_\allowbreak{}disambi\allowbreak{}g.\allowbreak{}py。
+
+
+A \_\allowbreak{}authors\allowbreak{} 对每条记录加载全部学者，并逐候选读取机构，形成 N+1 SQL；B 将候选资料整理为内存画像后执行消歧。对于相同完整画像及 ORCID 精确命中，两者可保持同一结果，但访问次数差异明显。
+
+
+采纳：在 A 事务/\allowbreak{}版本框架中批量预取候选与机构，复用 B 纯函数。B shingle\allowbreak{} 召回还可能改变候选集合，需单独做召回率与决策一致性回归，不能把整个算法当成性能等价替换。
+
+
+\subsection{P02 相同归一规则的组织方式}
+A：A etl/\allowbreak{}clean/\allowbreak{}\_\allowbreak{}\_\allowbreak{}init\_\allowbreak{}\_\allowbreak{}.\allowbreak{}py；B：B etl/\allowbreak{}clean/\allowbreak{}normali\allowbreak{}zer.\allowbreak{}py 与 diction\allowbreak{}aries.\allowbreak{}py。
+
+
+相同 DOI 去前缀、空白/\allowbreak{}Unicode\allowbreak{} 归一规则可以产生相同规范值；A 主要集中在 \_\allowbreak{}\_\allowbreak{}init\_\allowbreak{}\_\allowbreak{}，B 将词典和归一职责拆分，便于单独替换词典及审查规则。组织差异大于局部循环差异。
+
+
+采纳：保留 A 已验证的输入校验与缺失值决策，把规则迁入 B 式具名模块；逐字段固定输入/\allowbreak{}输出，不将不同专利日期回退规则混作单纯重构。
+
+
+\subsection{P03 相同账号/\allowbreak{}会话行为的接口边界}
+A：A auth/\allowbreak{}applica\allowbreak{}tion/\allowbreak{}Authent\allowbreak{}ication\allowbreak{}.\allowbreak{}java:\allowbreak{}3–6；B：B auth/\allowbreak{}domain/\allowbreak{}Account\allowbreak{}s.\allowbreak{}java、Session\allowbreak{}s.\allowbreak{}java。
+
+
+应用对账号和会话提供者的调用可保持相同行为，A 引用具体设施，B 接口依赖更清楚，存储替换及独立测试更直接。该差异关乎可读性和维护性，不主张运行吞吐更高。
+
+
+采纳：采用 B 端口、A 应用的已核对安全行为，统一测试替身与异常映射，见 F17。
+
+
+\subsection{P04 相同公共错误响应的维护范围}
+A：A commons\allowbreak{}/\allowbreak{}http/\allowbreak{}Service\allowbreak{}ErrorCo\allowbreak{}ntrolle\allowbreak{}r.\allowbreak{}java、TraceFi\allowbreak{}lter.\allowbreak{}java；B：B commons\allowbreak{}/\allowbreak{}web/\allowbreak{}ApiExce\allowbreak{}ptionHa\allowbreak{}ndler.\allowbreak{}java、HttpBas\allowbreak{}eline.\allowbreak{}java。
+
+
+已声明的同类业务异常可映射相同状态/\allowbreak{}错误字段；A 就绪检查、追踪和通用错误集中在公共模块，B 更容易逐服务引入不同映射。框架缺省错误和鉴权失败仍需逐路由核对。
+
+
+采纳：采用 A 集中映射，吸收 B 业务异常封装与测试。固定 traceId\allowbreak{}、401/\allowbreak{}403/\allowbreak{}404/\allowbreak{}405/\allowbreak{}参数错误响应后删除重复处理器，避免通过优先级偶然选择其中一套。
+
+
+\section{功能差异与错误处置}
+P1 项在综合业务链验收前处理，P2 项完善结构与维护性。实测项给出实际触发结果；静态项描述代码路径和验证条件。
+
+
+\subsection{F01 失败重开与旧回执隔离}
+任务：C1-\allowbreak{}03；优先级：P1；证据类型：实测。
+
+
+B Python 模型允许 FAILED$\rightarrow$RETRYIN\allowbreak{}G；reopen 只递增 reopen\_\allowbreak{}count，attempt\allowbreak{} 保持 1。该模型失败后重开并接收 attempt\allowbreak{}=1 的旧分片，实测返回 applied\allowbreak{} 且 fetched\allowbreak{} 增加到 1。B 默认内存管理分支也沿用旧 attempt\allowbreak{}；其 JDBC AdminPe\allowbreak{}rsisten\allowbreak{}ce.\allowbreak{}action 已递增 attempt\allowbreak{}，不能将该模型问题直接等同于 JDBC 重开路径。A 状态表将 FAILED 后继限制为 PENDING\allowbreak{}，并在持久化任务中隔离执行轮次。
+
+
+依据：COLL-\allowbreak{}002 §2.\allowbreak{}7 和 admin 契约要求失败终态只经重开回 PENDING\allowbreak{}，重开递增 attempt\allowbreak{}；任务/\allowbreak{}分片幂等键与轮次校验分别承担不同职责。
+
+
+采纳与验证：采用 A 调度状态与存储；B 状态机先修正 FAILED 后继及重开清理/\allowbreak{}轮次，再迁入旧回执拒收和重启恢复用例。验收：旧 attempt\allowbreak{} 不改变计数，重开与回执并发仍只有一套有效状态。
+
+
+证据位置：B，data-\allowbreak{}plane/\allowbreak{}collect\allowbreak{}or/\allowbreak{}state\_\allowbreak{}machine\allowbreak{}.\allowbreak{}py，第 39 至 45 行。
+
+
+证据位置：B，data-\allowbreak{}plane/\allowbreak{}collect\allowbreak{}or/\allowbreak{}state\_\allowbreak{}machine\allowbreak{}.\allowbreak{}py，第 142 至 151 行。
+
+
+\begin{lstlisting}[language=Python]
+# B
+State.FAILED: {State.RETRYING, State.PENDING}
+
+def reopen(self):
+    self._to(State.PENDING)
+    self.reopen_count += 1
+    self.result_status = None
+\end{lstlisting}
+\subsection{F02 同域限速被后一次配置放宽}
+任务：C1-\allowbreak{}03；优先级：P1；证据类型：实测。
+
+
+B 先配置 Crawl-\allowbreak{}delay=30，再对同域按默认配置，实测 interva\allowbreak{}l 从 30 变为 10。状态保存在 limiter\allowbreak{} 实例内，多个实例/\allowbreak{}进程各持一份额度。A 在共享 SQLite 事务中取 MAX(interva\allowbreak{}l)、MIN(concurr\allowbreak{}ency)，并统一域名大小写和末尾点。
+
+
+依据：COLL-\allowbreak{}001/\allowbreak{}002 要求按域汇总并遵守更严 Crawl-\allowbreak{}delay；根约束为单域名至多 1 req/\allowbreak{}s、并发至多 2，源特定限制可以更严。
+
+
+采纳与验证：采用 A 的共享配额；所有执行进程使用同一存储。A leases 仅保存 token/\allowbreak{}domain，缺少崩溃过期回收，两个执行者异常退出可能耗尽并发；补租约期限与恢复策略后验证。跨主机扩展须另选共享协调设施。
+
+
+证据位置：B，data-\allowbreak{}plane/\allowbreak{}collect\allowbreak{}or/\allowbreak{}ratelim\allowbreak{}it.\allowbreak{}py，第 42 至 58 行。
+
+
+证据位置：A，data-\allowbreak{}plane/\allowbreak{}collect\allowbreak{}or/\allowbreak{}schedul\allowbreak{}er/\allowbreak{}limiter\allowbreak{}.\allowbreak{}py，第 20 至 49 行。
+
+
+\subsection{F03 缺失年份被当作满足年份差条件}
+任务：C1-\allowbreak{}04；优先级：P1；证据类型：实测。
+
+
+B \_\allowbreak{}year\_\allowbreak{}compati\allowbreak{}ble 在任一年份缺失时返回 True。无强标识、同标题、年份分别为空与 2025 的两个有效清洗记录，实测聚为 1 簇、2 成员。A 对缺失年份的高相似候选返回 review。
+
+
+依据：ETL-\allowbreak{}002 模糊自动合并同时受标题阈值和年份差限制。未知年份无法证明年份差满足条件；应保留候选与证据，而不是把未知值视为差值为零。
+
+
+采纳与验证：采用 A 的保守决策；复用 B 候选召回时保留缺失值、强标识冲突与类型边界，补“未知+已知年份不自动模糊合并”回归。若团队希望放宽，先记录算法决策与 SPEC 变更。
+
+
+证据位置：B，data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}dedup/\allowbreak{}dedupli\allowbreak{}cator.\allowbreak{}py，第 83 至 86 行。
+
+
+证据位置：A，data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}dedup/\allowbreak{}\_\allowbreak{}\_\allowbreak{}init\_\allowbreak{}\_\allowbreak{}.\allowbreak{}py，第 70 至 92 行。
+
+
+\subsection{F04 源码运行成功但安装包缺失子模块}
+任务：C1-\allowbreak{}04；优先级：P1；证据类型：实测。
+
+
+B setupto\allowbreak{}ols 显式只打包 collect\allowbreak{}or、commons\allowbreak{}、etl，未列 etl.\allowbreak{}clean/\allowbreak{}dedup/\allowbreak{}disambi\allowbreak{}g/\allowbreak{}merge/\allowbreak{}increme\allowbreak{}ntal。离线构建 wheel 成功，但检查归档无 etl/\allowbreak{}merge/\allowbreak{}writer.\allowbreak{}py；pipelin\allowbreak{}e 却导入这些子模块。源码目录下 pytest 通过不能覆盖已安装产物导入。
+
+
+依据：C1-\allowbreak{}01/\allowbreak{}C1-\allowbreak{}04 要求工程可启动、模块入口可运行；打包配置必须覆盖实际运行依赖。
+
+
+采纳与验证：采用 A 包发现规则或改为 find/\allowbreak{}include\allowbreak{} 全部子包；声明运行依赖与资源文件。验收从新虚拟环境安装 wheel 后导入 pipelin\allowbreak{}e/\allowbreak{}worker，使用最小合成样例执行，不依靠源码 PYTHONP\allowbreak{}ATH。
+
+
+证据位置：B，data-\allowbreak{}plane/\allowbreak{}pyproje\allowbreak{}ct.\allowbreak{}toml，第 13 至 17 行。
+
+
+证据位置：B，data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}pipelin\allowbreak{}e.\allowbreak{}py，第 1 至 28 行。
+
+
+\subsection{F05 Outbox 标记成功缺少 broker 确认}
+任务：C1-\allowbreak{}04；优先级：P1；证据类型：静态。
+
+
+B relay 创建通道后未启用 publish\allowbreak{}er confirm\allowbreak{}s，publish\allowbreak{}\_\allowbreak{}pending\allowbreak{} 在 sink 正常返回后标记 publish\allowbreak{}ed。mandato\allowbreak{}ry 只约束路由，不等同 broker 持久化确认。A RabbitM\allowbreak{}Q sink 调用 confirm\allowbreak{}\_\allowbreak{}deliver\allowbreak{}y，再按投递结果推进。
+
+
+依据：ADR-\allowbreak{}004 与事件契约采用事务性 Outbox、至少一次投递和消费者幂等。待发布状态与 broker 已确认状态须有清晰边界。
+
+
+采纳与验证：采用 A 确认流程，整合 B MQ 拓扑封装；仅 broker ack 后更新状态，nack/\allowbreak{}断连保留重试。补“已发送但尚未标记即崩溃”的重复消费测试。此项为静态投递窗口分析，本次未启动 RabbitM\allowbreak{}Q 注入故障。
+
+
+证据位置：B，data-\allowbreak{}plane/\allowbreak{}commons\allowbreak{}/\allowbreak{}outbox\_\allowbreak{}relay.\allowbreak{}py，第 25 至 45 行。
+
+
+证据位置：B，data-\allowbreak{}plane/\allowbreak{}commons\allowbreak{}/\allowbreak{}mq.\allowbreak{}py，第 70 至 110 行。
+
+
+\subsection{F06 检索上限与快照分页语义不同}
+任务：C1-\allowbreak{}05；优先级：P1；证据类型：静态。
+
+
+B 每次从构造时确定的物理索引拉取 match\_\allowbreak{}all、size=10000，再在 Java 内存过滤/\allowbreak{}排序；游标保存偏移。超过首批窗口的匹配结果不可见，数据更新时偏移页会漂移，别名切换后存活实例仍读旧物理索引。标题 contain\allowbreak{}s 计数也与 ES 相关性排序不同。A 使用 ES 查询、PIT 与可校验 search\_\allowbreak{}after 游标。
+
+
+依据：SRCH-\allowbreak{}001 §2.\allowbreak{}7、SRCH-\allowbreak{}002 和 common x-\allowbreak{}paginat\allowbreak{}ion-\allowbreak{}policy 要求查询经读别名、深分页绑定 PIT/\allowbreak{}查询/\allowbreak{}排序/\allowbreak{}可见范围，页码窗口与游标分页分别处理。
+
+
+采纳与验证：采用 A 检索主链。B 内存引擎可用于固定小夹具的对照测试，生产 ES 适配器移除整表 snapsho\allowbreak{}t 搜索。验收需覆盖超过 10000 条、同分稳定排序、权限变化、游标过期及索引切换。复杂度差异明确，实际延迟由基准测量。
+
+
+证据位置：B，service\allowbreak{}s/\allowbreak{}search-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}search/\allowbreak{}index/\allowbreak{}EsOutpu\allowbreak{}tIndex.\allowbreak{}java，第 140 至 172 行。
+
+
+证据位置：B，service\allowbreak{}s/\allowbreak{}search-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}search/\allowbreak{}query/\allowbreak{}OutputS\allowbreak{}earchEn\allowbreak{}gine.\allowbreak{}java，第 45 至 115 行。
+
+
+\subsection{F07 乱序删除可覆盖较新索引状态}
+任务：C1-\allowbreak{}05；优先级：P1；证据类型：静态。
+
+
+B ES delete 请求未携带对象版本约束。即使服务内部曾见过较新事件，重启后状态或并发实例仍可能使旧删除请求删除新版本文档。A 将事实版本、删除/\allowbreak{}合并墓碑交给持久化事实投影流程处理。
+
+
+依据：ETL-\allowbreak{}003、SRCH-\allowbreak{}001 与事件契约分别要求 eventId\allowbreak{} 去重和对象版本拒绝旧写；两者不可互相替代。
+
+
+采纳与验证：采用 A 版本投影，统一 upsert、delete、merge 和重建的版本语义；保留 B OutputI\allowbreak{}ndexTes\allowbreak{}t 的乱序场景并扩展为真实 ES 适配器与重启后的测试。
+
+
+证据位置：B，service\allowbreak{}s/\allowbreak{}search-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}search/\allowbreak{}index/\allowbreak{}EsOutpu\allowbreak{}tIndex.\allowbreak{}java，第 85 至 105 行。
+
+
+证据位置：A，data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}index/\allowbreak{}facts.\allowbreak{}py，第 1 至 107 行。
+
+
+\subsection{F08 材料绑定缺少上传者及已有绑定校验}
+任务：C1-\allowbreak{}08；优先级：P1；证据类型：静态。
+
+
+B bindAll\allowbreak{} 统计本次 ID 列表大小后直接 UPDATE 材料 claim\_\allowbreak{}id，仓储条件只含材料 ID。该调用链没有要求材料属于申请人、未绑定其他申请或仍在可绑定期限内。提交他人材料 ID 或已绑定材料 ID 会进入同一更新路径。A checked\allowbreak{}Materia\allowbreak{}ls 校验上传主体、已有归属、保留期限与最终列表总量。
+
+
+依据：PORT-\allowbreak{}001 §2.\allowbreak{}7 D-\allowbreak{}04 与 scholar\allowbreak{} 契约要求绑定本人上传且未绑定其他申请的材料，归属和最终总量原子校验。
+
+
+采纳与验证：采用 A 校验与事务；B 材料 DTO/\allowbreak{}存储接口可复用。补不同账号引用、复用已绑定材料、过期临时材料、并发绑定及精确字节边界测试。
+
+
+证据位置：B，service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}evidenc\allowbreak{}e/\allowbreak{}Evidenc\allowbreak{}eServic\allowbreak{}e.\allowbreak{}java，第 40 至 65 行。
+
+
+证据位置：B，service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}repo/\allowbreak{}Evidenc\allowbreak{}eReposi\allowbreak{}tory.\allowbreak{}java，第 25 至 40 行。
+
+
+\subsection{F09 补件没有条件版本且跳过条件重检}
+任务：C1-\allowbreak{}08；优先级：P1；证据类型：静态。
+
+
+B supplem\allowbreak{}ent 方法只有账号、申请 ID 和材料列表，无请求 version\allowbreak{} 条件；绑定后直接写 PENDING\allowbreak{}\_\allowbreak{}REVIEW 并清空 missing\allowbreak{}Conditi\allowbreak{}ons。空列表也走该路径，且未执行最终列表替换/\allowbreak{}条件重检。A 路径按请求版本检查，并以最终材料清单重新验证。
+
+
+依据：PORT-\allowbreak{}001 §2.\allowbreak{}7 D-\allowbreak{}04：仅 pending\allowbreak{}\_\allowbreak{}conditi\allowbreak{}ons 可补件，提交最终材料列表及 version\allowbreak{}，原子复核归属/\allowbreak{}总量，重跑条件，不重置期限。
+
+
+采纳与验证：采用 A 原单补件流程；移植 B 测试时把空材料结果改成仍缺条件，并补旧版本冲突与并发补件场景。
+
+
+证据位置：B，service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}claim/\allowbreak{}ClaimSe\allowbreak{}rvice.\allowbreak{}java，第 103 至 117 行。
+
+
+证据位置：A，service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}applica\allowbreak{}tion/\allowbreak{}ClaimSe\allowbreak{}rvice.\allowbreak{}java，第 100 至 155 行。
+
+
+\subsection{F10 申诉新增记录与材料归属不一致}
+任务：C1-\allowbreak{}08；优先级：P1；证据类型：静态。
+
+
+B 创建 appeal 新对象后调用 evidenc\allowbreak{}e.\allowbreak{}bindAll\allowbreak{}(parent.\allowbreak{}id(), evidenc\allowbreak{}eIds)，随后 insertA\allowbreak{}ppeal(appeal, reason)。新增材料归到父申请，按申诉 ID 查询材料会缺失。该业务链的仓储调用未形成统一事务边界。
+
+
+依据：PORT-\allowbreak{}001 §2.\allowbreak{}2 H 要求申诉形成独立流程并关联原申请；首阶段分工明确申诉全流程不属于必做范围。
+
+
+采纳与验证：保留 B 申诉类和边界用例作为后续增益，修成绑定 appeal.\allowbreak{}id 并同事务插入；通过归属/\allowbreak{}撤销/\allowbreak{}一次申诉测试后单独采纳，不扩大本阶段验收完成率。
+
+
+证据位置：B，service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}claim/\allowbreak{}ClaimSe\allowbreak{}rvice.\allowbreak{}java，第 77 至 100 行。
+
+
+\begin{lstlisting}[language=Java]
+Claim appeal = new Claim(...);
+evidence.bindAll(parent.id(), evidenceIds);
+repository.insertAppeal(appeal, reason);
+\end{lstlisting}
+应将新材料归属新申诉标识，并将记录建立与材料绑定置于同一事务。
+
+
+\subsection{F11 材料隐私存储方案不同}
+任务：C1-\allowbreak{}08；优先级：P1；证据类型：静态。
+
+
+B 本地存储直接把上传 bytes 写文件，当前配置没有材料加密环节。A 使用 AES/\allowbreak{}GCM 的 Private\allowbreak{}Cipher 并将其接入私有文件读写。证明材料可能承载隐私字段，单纯私有目录权限无法提供字段/\allowbreak{}内容加密。
+
+
+依据：PORT-\allowbreak{}001 §2.\allowbreak{}2/\allowbreak{}§2.\allowbreak{}4 明确隐私字段加密存储、脱敏展示，材料读取还受授权限制。
+
+
+采纳与验证：采用 A 私有存储和加密边界；密钥按环境注入，不复制真实凭证。补加密后重启读取、篡改失败、越权读取和保留期清理验证，生产对象存储适配与本地样例分别说明。
+
+
+证据位置：B，service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}evidenc\allowbreak{}e/\allowbreak{}LocalOb\allowbreak{}jectSto\allowbreak{}rage.\allowbreak{}java，第 20 至 55 行。
+
+
+证据位置：A，service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}infrast\allowbreak{}ructure\allowbreak{}/\allowbreak{}Private\allowbreak{}Cipher.\allowbreak{}java，第 1 至 69 行。
+
+
+\subsection{F12 只读服务跨域直接联表}
+任务：C1-\allowbreak{}06；优先级：P1；证据类型：静态。
+
+
+B 成果读取 SQL 联接 col\_\allowbreak{}source 取得来源状态/\allowbreak{}许可，作者卡又联接 sch\_\allowbreak{}scholar\allowbreak{} 及学者机构/\allowbreak{}领域。功能字段虽较直接，运行依赖跨越服务数据库所有权。A 从 out\_\allowbreak{}* 与已发布引用读取，可独立维护本域读模型。
+
+
+依据：架构分层与根 AGENTS §4：服务只经契约通信，不跨服务读写数据库表；MySQL 为事实源并不意味着所有服务共享表访问。
+
+
+采纳与验证：采用 A 查询边界，整合 B DTO 和字段完整性测试；来源/\allowbreak{}学者资料经所有方发布快照或事件进入本域视图。事务与更新延迟通过联调验证，避免为兼容 SQL 改调用方掩盖边界冲突。
+
+
+证据位置：B，service\allowbreak{}s/\allowbreak{}output-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}output/\allowbreak{}infrast\allowbreak{}ructure\allowbreak{}/\allowbreak{}JdbcOut\allowbreak{}putRead\allowbreak{}Adapter\allowbreak{}.\allowbreak{}java，第 30 至 80 行。
+
+
+证据位置：B，service\allowbreak{}s/\allowbreak{}output-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}output/\allowbreak{}infrast\allowbreak{}ructure\allowbreak{}/\allowbreak{}JdbcOut\allowbreak{}putRead\allowbreak{}Adapter\allowbreak{}.\allowbreak{}java，第 170 至 225 行。
+
+
+\subsection{F13 门户对象版本被常量替代}
+任务：C1-\allowbreak{}06；优先级：P1；证据类型：静态。
+
+
+B READ\_\allowbreak{}MODEL\_\allowbreak{}VERSION\allowbreak{} 固定为 1，无法反映学者展示信息改变；B 同时用数据时间判断板块 stale，表达较清楚。A 查询实际档案版本并在维护权限上下文中输出门户数据。
+
+
+依据：PORT-\allowbreak{}001 §2.\allowbreak{}8 V 规定门户展示并发版本取 sch\_\allowbreak{}scholar\allowbreak{}.\allowbreak{}updated\allowbreak{}\_\allowbreak{}at 微秒时间戳，并与成果对象版本分开；板块状态按 D-\allowbreak{}06 ready/\allowbreak{}stale/\allowbreak{}unavail\allowbreak{}able。
+
+
+采纳与验证：采用 A 实际版本来源，迁入 B 新鲜度判断与测试；分别维护对象并发版本、读模型快照及板块时间，避免一个常量兼任三者。
+
+
+证据位置：B，service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}applica\allowbreak{}tion/\allowbreak{}Scholar\allowbreak{}PortalS\allowbreak{}ervice.\allowbreak{}java，第 18 至 62 行。
+
+
+证据位置：A，service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}infrast\allowbreak{}ructure\allowbreak{}/\allowbreak{}persist\allowbreak{}ence/\allowbreak{}JdbcPro\allowbreak{}files.\allowbreak{}java，第 1 至 110 行。
+
+
+\subsection{F14 来源完整度出现两种业务口径}
+任务：C1-\allowbreak{}06；优先级：P1；证据类型：文档冲突。
+
+
+A 完整度偏向来源 URL/\allowbreak{}许可/\allowbreak{}署名缺口，默认 ruleVer\allowbreak{}sion=1；B 按 SRC-\allowbreak{}COMP-\allowbreak{}1 返回 title、related\allowbreak{}Date、authors\allowbreak{}hips、institu\allowbreak{}tions、fields、abstrac\allowbreak{}t、sources\allowbreak{} 七项缺失。B 分支 SPEC v0.\allowbreak{}7 有新增口径及确认来源记录，但 specs/\allowbreak{}README 仍索引 v0.\allowbreak{}6。相同响应字段不能承载两个定义。
+
+
+依据：行为以对应 SPEC、字段以契约为准；阶段安排原定不改 SPEC。B 变更的既有确认记录可作为证据，跨组合并仍应核对负责人和契约含义，不能用新测试替代口径裁决。
+
+
+采纳与验证：建议以 B 已记录的七字段 SRC-\allowbreak{}COMP-\allowbreak{}1 作为对齐方案，A 来源追溯检查保留为独立维护提示。由整合人与相关负责人确认后同步 SPEC 索引、契约描述、两端实现及样例；本报告仅提出建议，不直接修改规则。
+
+
+证据位置：A，service\allowbreak{}s/\allowbreak{}output-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}output/\allowbreak{}applica\allowbreak{}tion/\allowbreak{}ReadOut\allowbreak{}puts.\allowbreak{}java，第 85 至 135 行。
+
+
+证据位置：B，service\allowbreak{}s/\allowbreak{}output-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}output/\allowbreak{}applica\allowbreak{}tion/\allowbreak{}OutputR\allowbreak{}eadServ\allowbreak{}ice.\allowbreak{}java，第 45 至 90 行。
+
+
+\subsection{F15 前端契约类型存在两个手写入口}
+任务：C1-\allowbreak{}07；优先级：P2；证据类型：静态。
+
+
+两组均声明本地 TypeScr\allowbreak{}ipt DTO，再用请求封装调用网关，文件缺少可复现的生成命令/\allowbreak{}产物约束。A 资源层含请求生命周期和登录轮次控制，B 有独立 api-\allowbreak{}client 与视图单测。直接并入两套 DTO 会产生字段漂移与不同错误处理。
+
+
+依据：C1-\allowbreak{}07 和根架构要求客户端按契约生成，未就绪时用明确静态样例；类型检查成功仅证明本地 DTO 内部一致。
+
+
+采纳与验证：采用 A 资源/\allowbreak{}请求入口，整合 B 单元测试及 StatePa\allowbreak{}nel；补从 OpenAPI\allowbreak{} 生成的唯一类型入口或经负责人确认的生成计划与漂移检查。调用 refresh\allowbreak{} 时验证单次刷新、旧请求不覆盖新登录。
+
+
+证据位置：A，apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}api/\allowbreak{}contrac\allowbreak{}ts.\allowbreak{}ts，第 1 至 55 行。
+
+
+证据位置：B，apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}api/\allowbreak{}contrac\allowbreak{}t.\allowbreak{}ts，第 1 至 55 行。
+
+
+\subsection{F16 管理演示状态与事实执行边界}
+任务：C1-\allowbreak{}09；优先级：P1；证据类型：静态。
+
+
+A 权限、条件版本、预览和回执校验更完整，但默认 FileSto\allowbreak{}re 属隔离文件状态。B 为任务/\allowbreak{}审计提供 JDBC 和 MQ 适配，治理队列、预览等仍以 Map 保存；执行结果更新演示状态不能证明事实数据已按治理决定改变。B 可重试失败回执还须对齐 RETRYIN\allowbreak{}G 语义。
+
+
+依据：ADM-\allowbreak{}001、COLL-\allowbreak{}002 和 ADR-\allowbreak{}004 要求权威状态、可靠受理、治理执行回执与审计一致；C1-\allowbreak{}09 只交付最小治理闭环。
+
+
+采纳与验证：以 A 应用规则接 B 持久化/\allowbreak{}MQ 端口；治理成功依据数据面事实回执。把内存/\allowbreak{}文件设施限制在明确隔离验收配置，补重启、重复指令、乱序回执与回滚测试后再标记生产持久化完成。
+
+
+证据位置：A，service\allowbreak{}s/\allowbreak{}admin-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}admin/\allowbreak{}infrast\allowbreak{}ructure\allowbreak{}/\allowbreak{}FileSto\allowbreak{}re.\allowbreak{}java，第 1 至 42 行。
+
+
+证据位置：A，service\allowbreak{}s/\allowbreak{}admin-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}admin/\allowbreak{}applica\allowbreak{}tion/\allowbreak{}Receipt\allowbreak{}Adapter\allowbreak{}.\allowbreak{}java，第 40 至 110 行。
+
+
+\subsection{F17 A 认证应用依赖方向需调整}
+任务：C1-\allowbreak{}02；优先级：P2；证据类型：静态。
+
+
+A 应用层直接 import infrast\allowbreak{}ructure\allowbreak{}.\allowbreak{}Account\allowbreak{}s/\allowbreak{}Session\allowbreak{}s，应用规则与 JDBC/\allowbreak{}Redis 具体设施耦合。B 把 Account\allowbreak{}s/\allowbreak{}Session\allowbreak{}s 端口放 domain，基础设施实现接口，依赖方向更符合约束。两者都可实现相同账号查询与会话轮换行为。
+
+
+依据：Java 分层 api$\rightarrow$applica\allowbreak{}tion$\rightarrow$domain←infrast\allowbreak{}ructure\allowbreak{}，应用以领域端口表达存储需求。SEC-\allowbreak{}001 未强制指定 RS256/\allowbreak{}HS256，不能仅按签名算法名称判 B 违约。
+
+
+采纳与验证：采用 A 非对称签名边界以减少验证方持有签发秘密的范围，吸收 B 端口结构及 Nimbus 库封装；先用契约用例锁定 TTL、轮换、撤销、CSRF 与权限行为，再调整类依赖。
+
+
+证据位置：A，service\allowbreak{}s/\allowbreak{}auth-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}auth/\allowbreak{}applica\allowbreak{}tion/\allowbreak{}Authent\allowbreak{}ication\allowbreak{}.\allowbreak{}java，第 1 至 35 行。
+
+
+证据位置：B，service\allowbreak{}s/\allowbreak{}auth-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}auth/\allowbreak{}domain/\allowbreak{}Account\allowbreak{}s.\allowbreak{}java，第 1 至 15 行。
+
+
+\section{单组独有成果的采用范围}
+\subsection{A：etl/\allowbreak{}index/\allowbreak{}\{facts,consume\allowbreak{}r,referen\allowbreak{}ces,operati\allowbreak{}ons\}.\allowbreak{}py}
+具备事实快照、版本投影、引用发布及重建操作，补足从入库到检索的链路。
+
+
+采纳：采纳，连接唯一投影写入者；验证删除/\allowbreak{}合并传播和活动 PIT 兼容。
+
+
+\subsection{A：infra/\allowbreak{}compose\allowbreak{}/\allowbreak{}accepta\allowbreak{}nce*、scripts\allowbreak{}/\allowbreak{}c110.\allowbreak{}ps1、tests/\allowbreak{}integra\allowbreak{}tion/\allowbreak{}*}
+隔离验收环境、端口/\allowbreak{}状态/\allowbreak{}夹具可复现，适合综合版本回归。
+
+
+采纳：采纳环境与脚本；历史日志保持原提交归属，综合运行另建证据。
+
+
+\subsection{A：apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}composa\allowbreak{}bles/\allowbreak{}useGate\allowbreak{}wayReso\allowbreak{}urce.\allowbreak{}ts、tests/\allowbreak{}browser\allowbreak{}/\allowbreak{}*}
+明确资源取消、过期请求及实际浏览器链路。
+
+
+采纳：采纳，与 B 细粒度单测合并并核对依赖及锁文件。
+
+
+\subsection{A：scholar\allowbreak{} 私有加密存储、迁移与 example\allowbreak{}s/\allowbreak{}*}
+增强材料隐私、事务迁移与错误/\allowbreak{}冲突样例。
+
+
+采纳：采纳设计和样例；迁移须逐行审查并在目标 MySQL 实跑。
+
+
+\subsection{B：etl/\allowbreak{}increme\allowbreak{}ntal/\allowbreak{}fingerp\allowbreak{}rint.\allowbreak{}py、clean/\allowbreak{}diction\allowbreak{}aries.\allowbreak{}py、dedup/\allowbreak{}jaro\_\allowbreak{}winkler\allowbreak{}.\allowbreak{}py}
+职责独立，指纹及词典测试方便，shingle\allowbreak{} 候选召回可减少全量比对。
+
+
+采纳：条件采纳；统一 A 指纹版本/\allowbreak{}字段集与空值语义，保证候选不漏召回。
+
+
+\subsection{B：search-\allowbreak{}service\allowbreak{}/\allowbreak{}scripts\allowbreak{}/\allowbreak{}\{switch-\allowbreak{}alias,rollbac\allowbreak{}k-\allowbreak{}alias\}.\allowbreak{}ps1}
+提供读别名切换/\allowbreak{}回退运维入口。
+
+
+采纳：条件采纳；对齐架构原子切换、校验和旧索引/\allowbreak{}PIT 保留时序。
+
+
+\subsection{B：scholar\allowbreak{}/\allowbreak{}appeal、claim/\allowbreak{}evidenc\allowbreak{}e 边界测试}
+补充单次申诉、自审、竞争和持久化边界场景。
+
+
+采纳：测试采纳；申诉代码先修 F10，再按后续范围纳入。
+
+
+\subsection{B：admin/\allowbreak{}infrast\allowbreak{}ructure\allowbreak{}/\allowbreak{}AdminPe\allowbreak{}rsisten\allowbreak{}ce、AdminMq\allowbreak{}Config}
+为任务、审计及消息适配提供 JDBC/\allowbreak{}MQ 路径。
+
+
+采纳：条件采纳；接 A 端口并校验事务、可靠投递、权限与重启恢复。
+
+
+\subsection{B：apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}\_\allowbreak{}\_\allowbreak{}tests\_\allowbreak{}\_\allowbreak{}/\allowbreak{}*、StatePa\allowbreak{}nel.\allowbreak{}vue}
+视图、路由、错误状态与客户端行为单测粒度较细。
+
+
+采纳：采纳场景与通用状态展示，转换到唯一请求入口，保留测试真实断言。
+
+
+\subsection{B：tests/\allowbreak{}e2e/\allowbreak{}\{ClaimCh\allowbreak{}ain,Collect\allowbreak{}ionChai\allowbreak{}n\}.\allowbreak{}java、check-\allowbreak{}c1-\allowbreak{}*.\allowbreak{}mjs}
+从外部入口验证链路及工程边界，能补充 A Python 流程测试。
+
+
+采纳：采纳场景；先统一启动配置/\allowbreak{}合成夹具，报告新运行结果。
+
+
+两组 stats-\allowbreak{}service\allowbreak{} 的工程入口构成启动骨架，符合本阶段范围；统计网络与预测采用独立后续验收。样例 SQL、SQLite 辅助结构与正式迁移分别按目标环境使用。
+
+
+\section{综合方案与验收顺序}
+\subsection{C1-\allowbreak{}01 工程骨架与公共设施}
+A 公共 HTTP/\allowbreak{}就绪检查为主，统一构建上下文。
+
+
+commons\allowbreak{}/\allowbreak{}http、commons\allowbreak{}/\allowbreak{}web、各服务 Applica\allowbreak{}tion/\allowbreak{}Dockerf\allowbreak{}ile/\allowbreak{}pom；A accepta\allowbreak{}nce Compose\allowbreak{}；B check-\allowbreak{}c1-\allowbreak{}01。两套公共响应与异常映射择一，避免重复 Bean 和过滤器。
+
+
+\subsection{C1-\allowbreak{}02 认证、网关与权限}
+A 密钥边界 + B 领域端口与测试。
+
+
+A Authent\allowbreak{}ication\allowbreak{}/\allowbreak{}Account\allowbreak{}s/\allowbreak{}Session\allowbreak{}s、Gateway\allowbreak{}Authori\allowbreak{}zation；B AuthSer\allowbreak{}vice、domain/\allowbreak{}Account\allowbreak{}s/\allowbreak{}Session\allowbreak{}s、ApiGate\allowbreak{}way。保留刷新轮换、CSRF、对象权限及直连服务鉴权；选定一套安全上下文后适配调用点。
+
+
+\subsection{C1-\allowbreak{}03 采集与调度}
+采用 A 持久化调度，吸收 B 小型纯函数测试。
+
+
+A schedul\allowbreak{}er/\allowbreak{}engine、limiter\allowbreak{}、worker、sources\allowbreak{}；B state\_\allowbreak{}machine\allowbreak{}、ratelim\allowbreak{}it、MQ worker/\allowbreak{}replay。B 的轮次与共享限速问题修复前只保留作测试素材；真实源准入沿用 COLL-\allowbreak{}001。
+
+
+\subsection{C1-\allowbreak{}04 清洗、去重、消歧与合并}
+A 事务合并/\allowbreak{}版本与 Outbox 为主，整合 B 模块拆分及候选召回。
+
+
+A etl/\allowbreak{}clean、dedup、disambi\allowbreak{}g、merge；B normali\allowbreak{}zer、diction\allowbreak{}aries、dedupli\allowbreak{}cator、scholar\allowbreak{}\_\allowbreak{}disambi\allowbreak{}g、increme\allowbreak{}ntal/\allowbreak{}fingerp\allowbreak{}rint、merge/\allowbreak{}writer。保留标识冲突治理、来源版本单调与唯一入库口。
+
+
+\subsection{C1-\allowbreak{}05 索引与检索}
+采用 A 物理索引投影与 ES 原生查询，整合 B 运维脚本。
+
+
+A etl/\allowbreak{}index 与 SearchO\allowbreak{}utputs/\allowbreak{}SearchC\allowbreak{}ursor/\allowbreak{}Elastic\allowbreak{}searchO\allowbreak{}utputIn\allowbreak{}dex；B Project\allowbreak{}ionServ\allowbreak{}ice/\allowbreak{}EsOutpu\allowbreak{}tIndex/\allowbreak{}OutputS\allowbreak{}earchEn\allowbreak{}gine。同一投影只选一个写入者；切换/\allowbreak{}回退脚本统一到架构别名流程。
+
+
+\subsection{C1-\allowbreak{}06 学者门户与成果只读}
+A 自有视图与授权为主，整合 B 板块新鲜度与七字段口径。
+
+
+A ReadSch\allowbreak{}olarPor\allowbreak{}tal/\allowbreak{}ReadOut\allowbreak{}puts、Publish\allowbreak{}edRefer\allowbreak{}ences；B Scholar\allowbreak{}PortalS\allowbreak{}ervice/\allowbreak{}OutputR\allowbreak{}eadServ\allowbreak{}ice、领域 DTO 与测试。B 跨域 SQL 需改为发布视图/\allowbreak{}契约；完整度口径单独登记确认。
+
+
+\subsection{C1-\allowbreak{}07 前端读取与交互}
+A 请求/\allowbreak{}资源生命周期为主，整合 B 组件单测。
+
+
+A gateway\allowbreak{}.\allowbreak{}ts/\allowbreak{}useGate\allowbreak{}wayReso\allowbreak{}urce、分页分面与 Playwri\allowbreak{}ght；B client.\allowbreak{}ts/\allowbreak{}StatePa\allowbreak{}nel、Vitest。统一契约类型入口，保留空态、错误、局部失败、过期登录与竞态取消测试。
+
+
+\subsection{C1-\allowbreak{}08 认领、材料与审核}
+采用 A 事务、材料校验与加密，条件整合 B 申诉边界测试。
+
+
+A ClaimSe\allowbreak{}rvice/\allowbreak{}ClaimRu\allowbreak{}les/\allowbreak{}JdbcCla\allowbreak{}imSessi\allowbreak{}on/\allowbreak{}Private\allowbreak{}Cipher；B claim/\allowbreak{}evidenc\allowbreak{}e/\allowbreak{}grant/\allowbreak{}appeal/\allowbreak{}web/\allowbreak{}repo。申诉非首阶段必做，修正材料关联与事务后单独纳入。两套同路由控制器不可同时装配。
+
+
+\subsection{C1-\allowbreak{}09 管理与治理}
+A 权限/\allowbreak{}预览/\allowbreak{}幂等逻辑 + B JDBC/\allowbreak{}MQ 适配。
+
+
+A AdminPo\allowbreak{}rts/\allowbreak{}AdminSe\allowbreak{}rvice/\allowbreak{}Receipt\allowbreak{}Adapter\allowbreak{}/\allowbreak{}FileSto\allowbreak{}re；B AdminPe\allowbreak{}rsisten\allowbreak{}ce/\allowbreak{}AdminMq\allowbreak{}Config。FileSto\allowbreak{}re 是隔离验证设施；持久化业务事务与 MQ 投递确认另验收，治理执行以数据面事实回执为准。
+
+
+\subsection{C1-\allowbreak{}10 联调、证据与交付}
+A 隔离验收脚本 + B Java 链路场景，分别保留原证据。
+
+
+A c110.\allowbreak{}ps1、tests/\allowbreak{}integra\allowbreak{}tion、tests/\allowbreak{}e2e Python；B ClaimCh\allowbreak{}ain.\allowbreak{}java/\allowbreak{}Collect\allowbreak{}ionChai\allowbreak{}n.\allowbreak{}java。先统一端口、变量、夹具及状态码，历史日志与新综合运行分开归档。
+
+
+\subsection{文档口径对齐}
+来源完整度建议对齐 SRC-\allowbreak{}COMP-\allowbreak{}1 七字段，来源追溯缺口独立表达；同步 ETL-\allowbreak{}001 正文与索引版本、契约字段说明和接口样例。专利日期回退沿版本记录逐字段复核。业务规则取舍由对应负责人记录后进入综合实现。
+
+
+验收标明合成数据、隔离设施和真实中间件的适用环境；综合运行生成独立日志，并保留原冻结成果的来源。
+
+
+\section{验证结果与适用范围}
+\begin{table}[H]\centering
+\begin{tabularx}{\textwidth}{|X|X|X|}
+\hline
+\textbf{检查} & \textbf{结果} & \textbf{覆盖范围} \\ \hline
+A Python 定向测试 & 148 项通过，10.\allowbreak{}49 秒 & 采集、清洗、去重、消歧、merge、Outbox \\ \hline
+B Python 定向测试 & 46 项通过，0.\allowbreak{}72 秒 & 对应离线测试目录，范围与 A 不同 \\ \hline
+B 状态与限速复现 & 旧轮次回执 applied\allowbreak{}；间隔 30$\rightarrow$10 秒 & F01、F02 的具体调用路径 \\ \hline
+B 去重复现 & 空年份与 2025 年聚为一簇 & F03 的模糊合并边界 \\ \hline
+B wheel 构建 & 构建成功，归档缺少 merge 等子包 & F04 安装产物范围 \\ \hline
+\end{tabularx}
+\end{table}
+
+本次运行范围为离线单元/\allowbreak{}合成链测试、包归档检查及最小复现。真实 MySQL 迁移、RabbitM\allowbreak{}Q 断连、ES 超窗口分页和切换、全栈权限及性能在综合环境分别验收。覆盖率以综合代码的实际报告核算。
+
+
+\section{新增文件的功能范围索引}
+469 个新增路径中，运行、配置、样例、测试等技术交付物为 397 个，支持材料为 72 个。下表按技术主用途归类；跨模块设施只计一次。独有路径包含另一组在不同路径下实现的同功能代码，采用时按对应章节的方法和边界整合。
+
+
+\begin{table}[H]\centering
+\begin{tabularx}{\textwidth}{|X|r|X|}
+\hline
+\textbf{用途} & \textbf{路径数} & \textbf{采用方向} \\ \hline
+C1-\allowbreak{}01 工程骨架与公共设施 & 25 & A 公共 HTTP/\allowbreak{}就绪检查为主，统一构建上下文 \\ \hline
+C1-\allowbreak{}02 认证、网关与权限 & 47 & A 密钥边界 + B 领域端口与测试 \\ \hline
+C1-\allowbreak{}03 采集与调度 & 26 & 采用 A 持久化调度，吸收 B 小型纯函数测试 \\ \hline
+C1-\allowbreak{}04 清洗、去重、消歧与合并 & 50 & A 事务合并/\allowbreak{}版本与 Outbox 为主，整合 B 模块拆分及候选召回 \\ \hline
+C1-\allowbreak{}05 索引与检索 & 52 & 采用 A 物理索引投影与 ES 原生查询，整合 B 运维脚本 \\ \hline
+C1-\allowbreak{}06 学者门户与成果只读 & 42 & A 自有视图与授权为主，整合 B 板块新鲜度与七字段口径 \\ \hline
+C1-\allowbreak{}07 前端读取与交互 & 24 & A 请求/\allowbreak{}资源生命周期为主，整合 B 组件单测 \\ \hline
+C1-\allowbreak{}08 认领、材料与审核 & 80 & 采用 A 事务、材料校验与加密，条件整合 B 申诉边界测试 \\ \hline
+C1-\allowbreak{}09 管理与治理 & 33 & A 权限/\allowbreak{}预览/\allowbreak{}幂等逻辑 + B JDBC/\allowbreak{}MQ 适配 \\ \hline
+C1-\allowbreak{}10 联调、证据与交付 & 18 & A 隔离验收脚本 + B Java 链路场景，分别保留原证据 \\ \hline
+\end{tabularx}
+\end{table}
+
+\appendix\titleformat{\section}{\centering\bfseries\Large\heiti}{附录\,\thesection}{0.5em}{}\section{运行与验证新增路径}
+本附录列出 397 个技术交付物路径，均相对仓库根。双表示双方同路径新增；A、B 表示该组独有新增路径。采用方向按正文用途索引执行。
+
+
+\subsection{C1-\allowbreak{}01 工程骨架与公共设施}
+\begin{longtable}{|p{0.07\textwidth}|p{0.76\textwidth}|p{0.08\textwidth}|}
+\hline 序号 & 路径 & 来源 \\ \hline\endfirsthead
+\multicolumn{3}{c}{（续表）}\\\hline 序号 & 路径 & 来源 \\ \hline\endhead
+\hline\endfoot
+142 & infra/\allowbreak{}compose\allowbreak{}/\allowbreak{}accepta\allowbreak{}nce.\allowbreak{}yaml & A \\ \hline
+143 & infra/\allowbreak{}compose\allowbreak{}/\allowbreak{}accepta\allowbreak{}nce/\allowbreak{}README.\allowbreak{}md & A \\ \hline
+144 & infra/\allowbreak{}compose\allowbreak{}/\allowbreak{}accepta\allowbreak{}nce/\allowbreak{}java.\allowbreak{}Dockerf\allowbreak{}ile & A \\ \hline
+145 & infra/\allowbreak{}compose\allowbreak{}/\allowbreak{}accepta\allowbreak{}nce/\allowbreak{}minio.\allowbreak{}Dockerf\allowbreak{}ile & A \\ \hline
+146 & infra/\allowbreak{}compose\allowbreak{}/\allowbreak{}accepta\allowbreak{}nce/\allowbreak{}python.\allowbreak{}Dockerf\allowbreak{}ile & A \\ \hline
+147 & infra/\allowbreak{}compose\allowbreak{}/\allowbreak{}accepta\allowbreak{}nce/\allowbreak{}python.\allowbreak{}Dockerf\allowbreak{}ile.\allowbreak{}dockeri\allowbreak{}gnore & A \\ \hline
+168 & scripts\allowbreak{}/\allowbreak{}check-\allowbreak{}c1-\allowbreak{}01.\allowbreak{}mjs & B \\ \hline
+224 & service\allowbreak{}s/\allowbreak{}commons\allowbreak{}/\allowbreak{}pom.\allowbreak{}xml & 双 \\ \hline
+225 & service\allowbreak{}s/\allowbreak{}commons\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}commons\allowbreak{}/\allowbreak{}http/\allowbreak{}ApiErro\allowbreak{}r.\allowbreak{}java & A \\ \hline
+226 & service\allowbreak{}s/\allowbreak{}commons\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}commons\allowbreak{}/\allowbreak{}http/\allowbreak{}HealthC\allowbreak{}ontroll\allowbreak{}er.\allowbreak{}java & A \\ \hline
+227 & service\allowbreak{}s/\allowbreak{}commons\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}commons\allowbreak{}/\allowbreak{}http/\allowbreak{}PublicS\allowbreak{}ourceUr\allowbreak{}l.\allowbreak{}java & A \\ \hline
+228 & service\allowbreak{}s/\allowbreak{}commons\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}commons\allowbreak{}/\allowbreak{}http/\allowbreak{}Readine\allowbreak{}ssCheck\allowbreak{}.\allowbreak{}java & A \\ \hline
+229 & service\allowbreak{}s/\allowbreak{}commons\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}commons\allowbreak{}/\allowbreak{}http/\allowbreak{}Service\allowbreak{}ErrorCo\allowbreak{}ntrolle\allowbreak{}r.\allowbreak{}java & A \\ \hline
+230 & service\allowbreak{}s/\allowbreak{}commons\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}commons\allowbreak{}/\allowbreak{}http/\allowbreak{}Service\allowbreak{}HttpCon\allowbreak{}figurat\allowbreak{}ion.\allowbreak{}java & A \\ \hline
+231 & service\allowbreak{}s/\allowbreak{}commons\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}commons\allowbreak{}/\allowbreak{}http/\allowbreak{}TraceFi\allowbreak{}lter.\allowbreak{}java & A \\ \hline
+246 & service\allowbreak{}s/\allowbreak{}commons\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}commons\allowbreak{}/\allowbreak{}web/\allowbreak{}ApiExce\allowbreak{}ption.\allowbreak{}java & B \\ \hline
+247 & service\allowbreak{}s/\allowbreak{}commons\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}commons\allowbreak{}/\allowbreak{}web/\allowbreak{}ApiExce\allowbreak{}ptionHa\allowbreak{}ndler.\allowbreak{}java & B \\ \hline
+248 & service\allowbreak{}s/\allowbreak{}commons\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}commons\allowbreak{}/\allowbreak{}web/\allowbreak{}ApiResp\allowbreak{}onse.\allowbreak{}java & B \\ \hline
+249 & service\allowbreak{}s/\allowbreak{}commons\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}commons\allowbreak{}/\allowbreak{}web/\allowbreak{}HttpBas\allowbreak{}eline.\allowbreak{}java & B \\ \hline
+425 & service\allowbreak{}s/\allowbreak{}smoke-\allowbreak{}local.\allowbreak{}mjs & A \\ \hline
+426 & service\allowbreak{}s/\allowbreak{}stats-\allowbreak{}service\allowbreak{}/\allowbreak{}Dockerf\allowbreak{}ile & 双 \\ \hline
+427 & service\allowbreak{}s/\allowbreak{}stats-\allowbreak{}service\allowbreak{}/\allowbreak{}README.\allowbreak{}md & 双 \\ \hline
+428 & service\allowbreak{}s/\allowbreak{}stats-\allowbreak{}service\allowbreak{}/\allowbreak{}pom.\allowbreak{}xml & 双 \\ \hline
+429 & service\allowbreak{}s/\allowbreak{}stats-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}stats/\allowbreak{}StatsAp\allowbreak{}plicati\allowbreak{}on.\allowbreak{}java & 双 \\ \hline
+430 & service\allowbreak{}s/\allowbreak{}stats-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}resourc\allowbreak{}es/\allowbreak{}applica\allowbreak{}tion.\allowbreak{}yml & 双 \\ \hline
+\end{longtable}
+\subsection{C1-\allowbreak{}02 认证、网关与权限}
+\begin{longtable}{|p{0.07\textwidth}|p{0.76\textwidth}|p{0.08\textwidth}|}
+\hline 序号 & 路径 & 来源 \\ \hline\endfirsthead
+\multicolumn{3}{c}{（续表）}\\\hline 序号 & 路径 & 来源 \\ \hline\endhead
+\hline\endfoot
+169 & scripts\allowbreak{}/\allowbreak{}check-\allowbreak{}c1-\allowbreak{}02.\allowbreak{}mjs & B \\ \hline
+204 & service\allowbreak{}s/\allowbreak{}auth-\allowbreak{}service\allowbreak{}/\allowbreak{}Dockerf\allowbreak{}ile & 双 \\ \hline
+205 & service\allowbreak{}s/\allowbreak{}auth-\allowbreak{}service\allowbreak{}/\allowbreak{}README.\allowbreak{}md & 双 \\ \hline
+206 & service\allowbreak{}s/\allowbreak{}auth-\allowbreak{}service\allowbreak{}/\allowbreak{}pom.\allowbreak{}xml & 双 \\ \hline
+207 & service\allowbreak{}s/\allowbreak{}auth-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}auth/\allowbreak{}AuthApp\allowbreak{}licatio\allowbreak{}n.\allowbreak{}java & 双 \\ \hline
+208 & service\allowbreak{}s/\allowbreak{}auth-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}auth/\allowbreak{}AuthCon\allowbreak{}figurat\allowbreak{}ion.\allowbreak{}java & A \\ \hline
+209 & service\allowbreak{}s/\allowbreak{}auth-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}auth/\allowbreak{}api/\allowbreak{}AuthCon\allowbreak{}troller\allowbreak{}.\allowbreak{}java & 双 \\ \hline
+210 & service\allowbreak{}s/\allowbreak{}auth-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}auth/\allowbreak{}api/\allowbreak{}AuthErr\allowbreak{}ors.\allowbreak{}java & B \\ \hline
+211 & service\allowbreak{}s/\allowbreak{}auth-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}auth/\allowbreak{}applica\allowbreak{}tion/\allowbreak{}AuthSer\allowbreak{}vice.\allowbreak{}java & B \\ \hline
+212 & service\allowbreak{}s/\allowbreak{}auth-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}auth/\allowbreak{}applica\allowbreak{}tion/\allowbreak{}Authent\allowbreak{}ication\allowbreak{}.\allowbreak{}java & A \\ \hline
+213 & service\allowbreak{}s/\allowbreak{}auth-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}auth/\allowbreak{}domain/\allowbreak{}Account\allowbreak{}s.\allowbreak{}java & B \\ \hline
+214 & service\allowbreak{}s/\allowbreak{}auth-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}auth/\allowbreak{}domain/\allowbreak{}Session\allowbreak{}s.\allowbreak{}java & B \\ \hline
+215 & service\allowbreak{}s/\allowbreak{}auth-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}auth/\allowbreak{}infrast\allowbreak{}ructure\allowbreak{}/\allowbreak{}Account\allowbreak{}s.\allowbreak{}java & A \\ \hline
+216 & service\allowbreak{}s/\allowbreak{}auth-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}auth/\allowbreak{}infrast\allowbreak{}ructure\allowbreak{}/\allowbreak{}AuthCon\allowbreak{}figurat\allowbreak{}ion.\allowbreak{}java & B \\ \hline
+217 & service\allowbreak{}s/\allowbreak{}auth-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}auth/\allowbreak{}infrast\allowbreak{}ructure\allowbreak{}/\allowbreak{}Bootstr\allowbreak{}apAccou\allowbreak{}nt.\allowbreak{}java & B \\ \hline
+218 & service\allowbreak{}s/\allowbreak{}auth-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}auth/\allowbreak{}infrast\allowbreak{}ructure\allowbreak{}/\allowbreak{}JdbcAcc\allowbreak{}ounts.\allowbreak{}java & B \\ \hline
+219 & service\allowbreak{}s/\allowbreak{}auth-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}auth/\allowbreak{}infrast\allowbreak{}ructure\allowbreak{}/\allowbreak{}RedisSe\allowbreak{}ssions.\allowbreak{}java & B \\ \hline
+220 & service\allowbreak{}s/\allowbreak{}auth-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}auth/\allowbreak{}infrast\allowbreak{}ructure\allowbreak{}/\allowbreak{}Session\allowbreak{}s.\allowbreak{}java & A \\ \hline
+221 & service\allowbreak{}s/\allowbreak{}auth-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}resourc\allowbreak{}es/\allowbreak{}applica\allowbreak{}tion.\allowbreak{}yml & 双 \\ \hline
+222 & service\allowbreak{}s/\allowbreak{}auth-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}auth/\allowbreak{}api/\allowbreak{}AuthCon\allowbreak{}troller\allowbreak{}Test.\allowbreak{}java & B \\ \hline
+223 & service\allowbreak{}s/\allowbreak{}auth-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}auth/\allowbreak{}applica\allowbreak{}tion/\allowbreak{}AuthSer\allowbreak{}viceTes\allowbreak{}t.\allowbreak{}java & B \\ \hline
+232 & service\allowbreak{}s/\allowbreak{}commons\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}commons\allowbreak{}/\allowbreak{}securit\allowbreak{}y/\allowbreak{}AccessP\allowbreak{}olicy.\allowbreak{}java & B \\ \hline
+233 & service\allowbreak{}s/\allowbreak{}commons\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}commons\allowbreak{}/\allowbreak{}securit\allowbreak{}y/\allowbreak{}AuthFai\allowbreak{}lure.\allowbreak{}java & B \\ \hline
+234 & service\allowbreak{}s/\allowbreak{}commons\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}commons\allowbreak{}/\allowbreak{}securit\allowbreak{}y/\allowbreak{}Authori\allowbreak{}tyClien\allowbreak{}t.\allowbreak{}java & A \\ \hline
+235 & service\allowbreak{}s/\allowbreak{}commons\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}commons\allowbreak{}/\allowbreak{}securit\allowbreak{}y/\allowbreak{}Caller.\allowbreak{}java & A \\ \hline
+236 & service\allowbreak{}s/\allowbreak{}commons\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}commons\allowbreak{}/\allowbreak{}securit\allowbreak{}y/\allowbreak{}Identit\allowbreak{}y.\allowbreak{}java & B \\ \hline
+237 & service\allowbreak{}s/\allowbreak{}commons\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}commons\allowbreak{}/\allowbreak{}securit\allowbreak{}y/\allowbreak{}Identit\allowbreak{}yFilter\allowbreak{}.\allowbreak{}java & B \\ \hline
+238 & service\allowbreak{}s/\allowbreak{}commons\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}commons\allowbreak{}/\allowbreak{}securit\allowbreak{}y/\allowbreak{}Identit\allowbreak{}yVerifi\allowbreak{}er.\allowbreak{}java & B \\ \hline
+239 & service\allowbreak{}s/\allowbreak{}commons\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}commons\allowbreak{}/\allowbreak{}securit\allowbreak{}y/\allowbreak{}JwtToke\allowbreak{}ns.\allowbreak{}java & 双 \\ \hline
+240 & service\allowbreak{}s/\allowbreak{}commons\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}commons\allowbreak{}/\allowbreak{}securit\allowbreak{}y/\allowbreak{}Permiss\allowbreak{}ion.\allowbreak{}java & 双 \\ \hline
+241 & service\allowbreak{}s/\allowbreak{}commons\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}commons\allowbreak{}/\allowbreak{}securit\allowbreak{}y/\allowbreak{}RemoteI\allowbreak{}dentity\allowbreak{}Verifie\allowbreak{}r.\allowbreak{}java & B \\ \hline
+242 & service\allowbreak{}s/\allowbreak{}commons\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}commons\allowbreak{}/\allowbreak{}securit\allowbreak{}y/\allowbreak{}Require\allowbreak{}sAccess\allowbreak{}.\allowbreak{}java & A \\ \hline
+243 & service\allowbreak{}s/\allowbreak{}commons\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}commons\allowbreak{}/\allowbreak{}securit\allowbreak{}y/\allowbreak{}Service\allowbreak{}AccessI\allowbreak{}ntercep\allowbreak{}tor.\allowbreak{}java & A \\ \hline
+244 & service\allowbreak{}s/\allowbreak{}commons\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}commons\allowbreak{}/\allowbreak{}securit\allowbreak{}y/\allowbreak{}Service\allowbreak{}Authori\allowbreak{}zationC\allowbreak{}onfigur\allowbreak{}ation.\allowbreak{}java & A \\ \hline
+245 & service\allowbreak{}s/\allowbreak{}commons\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}commons\allowbreak{}/\allowbreak{}securit\allowbreak{}y/\allowbreak{}Service\allowbreak{}Securit\allowbreak{}y.\allowbreak{}java & B \\ \hline
+250 & service\allowbreak{}s/\allowbreak{}commons\allowbreak{}/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}commons\allowbreak{}/\allowbreak{}securit\allowbreak{}y/\allowbreak{}JwtToke\allowbreak{}nsTest.\allowbreak{}java & B \\ \hline
+251 & service\allowbreak{}s/\allowbreak{}gateway\allowbreak{}/\allowbreak{}Dockerf\allowbreak{}ile & 双 \\ \hline
+252 & service\allowbreak{}s/\allowbreak{}gateway\allowbreak{}/\allowbreak{}README.\allowbreak{}md & 双 \\ \hline
+253 & service\allowbreak{}s/\allowbreak{}gateway\allowbreak{}/\allowbreak{}pom.\allowbreak{}xml & 双 \\ \hline
+254 & service\allowbreak{}s/\allowbreak{}gateway\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}gateway\allowbreak{}/\allowbreak{}Gateway\allowbreak{}Applica\allowbreak{}tion.\allowbreak{}java & 双 \\ \hline
+255 & service\allowbreak{}s/\allowbreak{}gateway\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}gateway\allowbreak{}/\allowbreak{}Gateway\allowbreak{}Readine\allowbreak{}ssConfi\allowbreak{}guratio\allowbreak{}n.\allowbreak{}java & A \\ \hline
+256 & service\allowbreak{}s/\allowbreak{}gateway\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}gateway\allowbreak{}/\allowbreak{}api/\allowbreak{}ApiGate\allowbreak{}way.\allowbreak{}java & B \\ \hline
+257 & service\allowbreak{}s/\allowbreak{}gateway\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}gateway\allowbreak{}/\allowbreak{}api/\allowbreak{}Gateway\allowbreak{}Authori\allowbreak{}zation.\allowbreak{}java & A \\ \hline
+258 & service\allowbreak{}s/\allowbreak{}gateway\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}gateway\allowbreak{}/\allowbreak{}api/\allowbreak{}Gateway\allowbreak{}Control\allowbreak{}ler.\allowbreak{}java & A \\ \hline
+259 & service\allowbreak{}s/\allowbreak{}gateway\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}gateway\allowbreak{}/\allowbreak{}api/\allowbreak{}Gateway\allowbreak{}Routes.\allowbreak{}java & A \\ \hline
+260 & service\allowbreak{}s/\allowbreak{}gateway\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}resourc\allowbreak{}es/\allowbreak{}applica\allowbreak{}tion.\allowbreak{}yml & 双 \\ \hline
+261 & service\allowbreak{}s/\allowbreak{}gateway\allowbreak{}/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}gateway\allowbreak{}/\allowbreak{}api/\allowbreak{}Gateway\allowbreak{}Securit\allowbreak{}yTest.\allowbreak{}java & B \\ \hline
+\end{longtable}
+\subsection{C1-\allowbreak{}03 采集与调度}
+\begin{longtable}{|p{0.07\textwidth}|p{0.76\textwidth}|p{0.08\textwidth}|}
+\hline 序号 & 路径 & 来源 \\ \hline\endfirsthead
+\multicolumn{3}{c}{（续表）}\\\hline 序号 & 路径 & 来源 \\ \hline\endhead
+\hline\endfoot
+26 & data-\allowbreak{}plane/\allowbreak{}collect\allowbreak{}or/\allowbreak{}\_\allowbreak{}\_\allowbreak{}init\_\allowbreak{}\_\allowbreak{}.\allowbreak{}py & 双 \\ \hline
+27 & data-\allowbreak{}plane/\allowbreak{}collect\allowbreak{}or/\allowbreak{}\_\allowbreak{}\_\allowbreak{}main\_\allowbreak{}\_\allowbreak{}.\allowbreak{}py & A \\ \hline
+28 & data-\allowbreak{}plane/\allowbreak{}collect\allowbreak{}or/\allowbreak{}admin\_\allowbreak{}adapter\allowbreak{}.\allowbreak{}py & A \\ \hline
+29 & data-\allowbreak{}plane/\allowbreak{}collect\allowbreak{}or/\allowbreak{}models.\allowbreak{}py & A \\ \hline
+30 & data-\allowbreak{}plane/\allowbreak{}collect\allowbreak{}or/\allowbreak{}ratelim\allowbreak{}it.\allowbreak{}py & B \\ \hline
+31 & data-\allowbreak{}plane/\allowbreak{}collect\allowbreak{}or/\allowbreak{}replay.\allowbreak{}py & 双 \\ \hline
+32 & data-\allowbreak{}plane/\allowbreak{}collect\allowbreak{}or/\allowbreak{}schedul\allowbreak{}er/\allowbreak{}\_\allowbreak{}\_\allowbreak{}init\_\allowbreak{}\_\allowbreak{}.\allowbreak{}py & A \\ \hline
+33 & data-\allowbreak{}plane/\allowbreak{}collect\allowbreak{}or/\allowbreak{}schedul\allowbreak{}er/\allowbreak{}engine.\allowbreak{}py & A \\ \hline
+34 & data-\allowbreak{}plane/\allowbreak{}collect\allowbreak{}or/\allowbreak{}schedul\allowbreak{}er/\allowbreak{}limiter\allowbreak{}.\allowbreak{}py & A \\ \hline
+35 & data-\allowbreak{}plane/\allowbreak{}collect\allowbreak{}or/\allowbreak{}schedul\allowbreak{}er/\allowbreak{}worker.\allowbreak{}py & A \\ \hline
+36 & data-\allowbreak{}plane/\allowbreak{}collect\allowbreak{}or/\allowbreak{}sources\allowbreak{}/\allowbreak{}\_\allowbreak{}\_\allowbreak{}init\_\allowbreak{}\_\allowbreak{}.\allowbreak{}py & A \\ \hline
+37 & data-\allowbreak{}plane/\allowbreak{}collect\allowbreak{}or/\allowbreak{}sources\allowbreak{}/\allowbreak{}synthet\allowbreak{}ic.\allowbreak{}py & A \\ \hline
+38 & data-\allowbreak{}plane/\allowbreak{}collect\allowbreak{}or/\allowbreak{}state\_\allowbreak{}machine\allowbreak{}.\allowbreak{}py & B \\ \hline
+39 & data-\allowbreak{}plane/\allowbreak{}collect\allowbreak{}or/\allowbreak{}worker.\allowbreak{}py & B \\ \hline
+47 & data-\allowbreak{}plane/\allowbreak{}config/\allowbreak{}synthet\allowbreak{}ic-\allowbreak{}pages.\allowbreak{}json & A \\ \hline
+48 & data-\allowbreak{}plane/\allowbreak{}config/\allowbreak{}synthet\allowbreak{}ic-\allowbreak{}sources\allowbreak{}.\allowbreak{}json & A \\ \hline
+49 & data-\allowbreak{}plane/\allowbreak{}data/\allowbreak{}synthet\allowbreak{}ic/\allowbreak{}collect\allowbreak{}or\_\allowbreak{}seed.\allowbreak{}json & B \\ \hline
+431 & tests/\allowbreak{}collect\allowbreak{}or/\allowbreak{}test\_\allowbreak{}admin\_\allowbreak{}adapter\allowbreak{}.\allowbreak{}py & A \\ \hline
+432 & tests/\allowbreak{}collect\allowbreak{}or/\allowbreak{}test\_\allowbreak{}admin\_\allowbreak{}contrac\allowbreak{}t\_\allowbreak{}example\allowbreak{}s.\allowbreak{}py & A \\ \hline
+433 & tests/\allowbreak{}collect\allowbreak{}or/\allowbreak{}test\_\allowbreak{}admin\_\allowbreak{}live.\allowbreak{}py & A \\ \hline
+434 & tests/\allowbreak{}collect\allowbreak{}or/\allowbreak{}test\_\allowbreak{}replay.\allowbreak{}py & B \\ \hline
+435 & tests/\allowbreak{}collect\allowbreak{}or/\allowbreak{}test\_\allowbreak{}synthet\allowbreak{}ic\_\allowbreak{}pipelin\allowbreak{}e.\allowbreak{}py & A \\ \hline
+460 & tests/\allowbreak{}unit/\allowbreak{}collect\allowbreak{}or/\allowbreak{}test\_\allowbreak{}limiter\allowbreak{}.\allowbreak{}py & A \\ \hline
+461 & tests/\allowbreak{}unit/\allowbreak{}collect\allowbreak{}or/\allowbreak{}test\_\allowbreak{}ratelim\allowbreak{}it.\allowbreak{}py & B \\ \hline
+462 & tests/\allowbreak{}unit/\allowbreak{}collect\allowbreak{}or/\allowbreak{}test\_\allowbreak{}source\_\allowbreak{}registr\allowbreak{}y.\allowbreak{}py & A \\ \hline
+463 & tests/\allowbreak{}unit/\allowbreak{}collect\allowbreak{}or/\allowbreak{}test\_\allowbreak{}state\_\allowbreak{}machine\allowbreak{}.\allowbreak{}py & 双 \\ \hline
+\end{longtable}
+\subsection{C1-\allowbreak{}04 清洗、去重、消歧与合并}
+\begin{longtable}{|p{0.07\textwidth}|p{0.76\textwidth}|p{0.08\textwidth}|}
+\hline 序号 & 路径 & 来源 \\ \hline\endfirsthead
+\multicolumn{3}{c}{（续表）}\\\hline 序号 & 路径 & 来源 \\ \hline\endhead
+\hline\endfoot
+25 & data-\allowbreak{}plane/\allowbreak{}.\allowbreak{}env.\allowbreak{}example\allowbreak{} & A \\ \hline
+40 & data-\allowbreak{}plane/\allowbreak{}commons\allowbreak{}/\allowbreak{}\_\allowbreak{}\_\allowbreak{}init\_\allowbreak{}\_\allowbreak{}.\allowbreak{}py & 双 \\ \hline
+41 & data-\allowbreak{}plane/\allowbreak{}commons\allowbreak{}/\allowbreak{}config.\allowbreak{}py & 双 \\ \hline
+42 & data-\allowbreak{}plane/\allowbreak{}commons\allowbreak{}/\allowbreak{}models.\allowbreak{}py & B \\ \hline
+43 & data-\allowbreak{}plane/\allowbreak{}commons\allowbreak{}/\allowbreak{}mq.\allowbreak{}py & B \\ \hline
+44 & data-\allowbreak{}plane/\allowbreak{}commons\allowbreak{}/\allowbreak{}mysql\_\allowbreak{}compat.\allowbreak{}py & B \\ \hline
+45 & data-\allowbreak{}plane/\allowbreak{}commons\allowbreak{}/\allowbreak{}outbox\_\allowbreak{}relay.\allowbreak{}py & B \\ \hline
+46 & data-\allowbreak{}plane/\allowbreak{}commons\allowbreak{}/\allowbreak{}storage\allowbreak{}.\allowbreak{}py & A \\ \hline
+50 & data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}\_\allowbreak{}\_\allowbreak{}init\_\allowbreak{}\_\allowbreak{}.\allowbreak{}py & 双 \\ \hline
+51 & data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}\_\allowbreak{}\_\allowbreak{}main\_\allowbreak{}\_\allowbreak{}.\allowbreak{}py & A \\ \hline
+52 & data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}clean/\allowbreak{}\_\allowbreak{}\_\allowbreak{}init\_\allowbreak{}\_\allowbreak{}.\allowbreak{}py & 双 \\ \hline
+53 & data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}clean/\allowbreak{}diction\allowbreak{}aries.\allowbreak{}py & B \\ \hline
+54 & data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}clean/\allowbreak{}normali\allowbreak{}zer.\allowbreak{}py & B \\ \hline
+55 & data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}config.\allowbreak{}py & A \\ \hline
+56 & data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}dedup/\allowbreak{}\_\allowbreak{}\_\allowbreak{}init\_\allowbreak{}\_\allowbreak{}.\allowbreak{}py & 双 \\ \hline
+57 & data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}dedup/\allowbreak{}dedupli\allowbreak{}cator.\allowbreak{}py & B \\ \hline
+58 & data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}dedup/\allowbreak{}jaro\_\allowbreak{}winkler\allowbreak{}.\allowbreak{}py & B \\ \hline
+59 & data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}disambi\allowbreak{}g/\allowbreak{}\_\allowbreak{}\_\allowbreak{}init\_\allowbreak{}\_\allowbreak{}.\allowbreak{}py & 双 \\ \hline
+60 & data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}disambi\allowbreak{}g/\allowbreak{}scholar\allowbreak{}\_\allowbreak{}disambi\allowbreak{}g.\allowbreak{}py & B \\ \hline
+61 & data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}events.\allowbreak{}py & A \\ \hline
+62 & data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}increme\allowbreak{}ntal/\allowbreak{}\_\allowbreak{}\_\allowbreak{}init\_\allowbreak{}\_\allowbreak{}.\allowbreak{}py & B \\ \hline
+63 & data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}increme\allowbreak{}ntal/\allowbreak{}fingerp\allowbreak{}rint.\allowbreak{}py & B \\ \hline
+71 & data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}merge/\allowbreak{}\_\allowbreak{}\_\allowbreak{}init\_\allowbreak{}\_\allowbreak{}.\allowbreak{}py & 双 \\ \hline
+72 & data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}merge/\allowbreak{}databas\allowbreak{}e.\allowbreak{}py & A \\ \hline
+73 & data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}merge/\allowbreak{}outbox.\allowbreak{}py & 双 \\ \hline
+74 & data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}merge/\allowbreak{}schema\_\allowbreak{}mysql\_\allowbreak{}aux.\allowbreak{}py & B \\ \hline
+75 & data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}merge/\allowbreak{}schema\_\allowbreak{}sqlite.\allowbreak{}py & B \\ \hline
+76 & data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}merge/\allowbreak{}sqlite.\allowbreak{}sql & A \\ \hline
+77 & data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}merge/\allowbreak{}worker.\allowbreak{}py & B \\ \hline
+78 & data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}merge/\allowbreak{}writer.\allowbreak{}py & B \\ \hline
+79 & data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}models.\allowbreak{}py & A \\ \hline
+80 & data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}pipelin\allowbreak{}e.\allowbreak{}py & B \\ \hline
+81 & data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}policy.\allowbreak{}json & A \\ \hline
+82 & data-\allowbreak{}plane/\allowbreak{}pyproje\allowbreak{}ct.\allowbreak{}toml & 双 \\ \hline
+83 & data-\allowbreak{}plane/\allowbreak{}samples\allowbreak{}/\allowbreak{}etl-\allowbreak{}four-\allowbreak{}types.\allowbreak{}json & A \\ \hline
+84 & data-\allowbreak{}plane/\allowbreak{}samples\allowbreak{}/\allowbreak{}synthet\allowbreak{}ic-\allowbreak{}receipt\allowbreak{}s.\allowbreak{}jsonl & A \\ \hline
+85 & data-\allowbreak{}plane/\allowbreak{}samples\allowbreak{}/\allowbreak{}synthet\allowbreak{}ic-\allowbreak{}snapsho\allowbreak{}ts/\allowbreak{}synthet\allowbreak{}ic-\allowbreak{}demo/\allowbreak{}synthet\allowbreak{}ic-\allowbreak{}page-\allowbreak{}1.\allowbreak{}json & A \\ \hline
+86 & data-\allowbreak{}plane/\allowbreak{}samples\allowbreak{}/\allowbreak{}synthet\allowbreak{}ic-\allowbreak{}snapsho\allowbreak{}ts/\allowbreak{}synthet\allowbreak{}ic-\allowbreak{}demo/\allowbreak{}synthet\allowbreak{}ic-\allowbreak{}page-\allowbreak{}2.\allowbreak{}json & A \\ \hline
+87 & data/\allowbreak{}samples\allowbreak{}/\allowbreak{}collect\allowbreak{}or\_\allowbreak{}to\_\allowbreak{}etl\_\allowbreak{}e2e.\allowbreak{}json & B \\ \hline
+88 & data/\allowbreak{}samples\allowbreak{}/\allowbreak{}etl\_\allowbreak{}mixed\_\allowbreak{}outputs\allowbreak{}.\allowbreak{}json & B \\ \hline
+445 & tests/\allowbreak{}etl/\allowbreak{}test\_\allowbreak{}merge.\allowbreak{}py & A \\ \hline
+446 & tests/\allowbreak{}etl/\allowbreak{}test\_\allowbreak{}merge\_\allowbreak{}outbox.\allowbreak{}py & B \\ \hline
+447 & tests/\allowbreak{}etl/\allowbreak{}test\_\allowbreak{}mysql.\allowbreak{}py & A \\ \hline
+450 & tests/\allowbreak{}events/\allowbreak{}test\_\allowbreak{}outbox.\allowbreak{}py & A \\ \hline
+464 & tests/\allowbreak{}unit/\allowbreak{}etl/\allowbreak{}conftes\allowbreak{}t.\allowbreak{}py & A \\ \hline
+465 & tests/\allowbreak{}unit/\allowbreak{}etl/\allowbreak{}test\_\allowbreak{}adapter\allowbreak{}s.\allowbreak{}py & A \\ \hline
+466 & tests/\allowbreak{}unit/\allowbreak{}etl/\allowbreak{}test\_\allowbreak{}clean.\allowbreak{}py & 双 \\ \hline
+467 & tests/\allowbreak{}unit/\allowbreak{}etl/\allowbreak{}test\_\allowbreak{}dedup.\allowbreak{}py & 双 \\ \hline
+468 & tests/\allowbreak{}unit/\allowbreak{}etl/\allowbreak{}test\_\allowbreak{}disambi\allowbreak{}g.\allowbreak{}py & 双 \\ \hline
+469 & tests/\allowbreak{}unit/\allowbreak{}etl/\allowbreak{}test\_\allowbreak{}increme\allowbreak{}ntal.\allowbreak{}py & B \\ \hline
+\end{longtable}
+\subsection{C1-\allowbreak{}05 索引与检索}
+\begin{longtable}{|p{0.07\textwidth}|p{0.76\textwidth}|p{0.08\textwidth}|}
+\hline 序号 & 路径 & 来源 \\ \hline\endfirsthead
+\multicolumn{3}{c}{（续表）}\\\hline 序号 & 路径 & 来源 \\ \hline\endhead
+\hline\endfoot
+64 & data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}index/\allowbreak{}\_\allowbreak{}\_\allowbreak{}init\_\allowbreak{}\_\allowbreak{}.\allowbreak{}py & A \\ \hline
+65 & data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}index/\allowbreak{}\_\allowbreak{}\_\allowbreak{}main\_\allowbreak{}\_\allowbreak{}.\allowbreak{}py & A \\ \hline
+66 & data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}index/\allowbreak{}consume\allowbreak{}r.\allowbreak{}py & A \\ \hline
+67 & data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}index/\allowbreak{}elastic\allowbreak{}search.\allowbreak{}py & A \\ \hline
+68 & data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}index/\allowbreak{}facts.\allowbreak{}py & A \\ \hline
+69 & data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}index/\allowbreak{}operati\allowbreak{}ons.\allowbreak{}py & A \\ \hline
+70 & data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}index/\allowbreak{}referen\allowbreak{}ces.\allowbreak{}py & A \\ \hline
+383 & service\allowbreak{}s/\allowbreak{}search-\allowbreak{}service\allowbreak{}/\allowbreak{}Dockerf\allowbreak{}ile & 双 \\ \hline
+384 & service\allowbreak{}s/\allowbreak{}search-\allowbreak{}service\allowbreak{}/\allowbreak{}README.\allowbreak{}md & 双 \\ \hline
+385 & service\allowbreak{}s/\allowbreak{}search-\allowbreak{}service\allowbreak{}/\allowbreak{}docs/\allowbreak{}样本查询与结果.\allowbreak{}md & B \\ \hline
+386 & service\allowbreak{}s/\allowbreak{}search-\allowbreak{}service\allowbreak{}/\allowbreak{}pom.\allowbreak{}xml & 双 \\ \hline
+387 & service\allowbreak{}s/\allowbreak{}search-\allowbreak{}service\allowbreak{}/\allowbreak{}scripts\allowbreak{}/\allowbreak{}rollbac\allowbreak{}k-\allowbreak{}alias.\allowbreak{}ps1 & B \\ \hline
+388 & service\allowbreak{}s/\allowbreak{}search-\allowbreak{}service\allowbreak{}/\allowbreak{}scripts\allowbreak{}/\allowbreak{}switch-\allowbreak{}alias.\allowbreak{}ps1 & B \\ \hline
+389 & service\allowbreak{}s/\allowbreak{}search-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}search/\allowbreak{}SearchA\allowbreak{}pplicat\allowbreak{}ion.\allowbreak{}java & 双 \\ \hline
+390 & service\allowbreak{}s/\allowbreak{}search-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}search/\allowbreak{}api/\allowbreak{}OutputS\allowbreak{}earchCo\allowbreak{}ntrolle\allowbreak{}r.\allowbreak{}java & A \\ \hline
+391 & service\allowbreak{}s/\allowbreak{}search-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}search/\allowbreak{}applica\allowbreak{}tion/\allowbreak{}SearchC\allowbreak{}ursor.\allowbreak{}java & A \\ \hline
+392 & service\allowbreak{}s/\allowbreak{}search-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}search/\allowbreak{}applica\allowbreak{}tion/\allowbreak{}SearchO\allowbreak{}utputs.\allowbreak{}java & A \\ \hline
+393 & service\allowbreak{}s/\allowbreak{}search-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}search/\allowbreak{}config/\allowbreak{}SearchC\allowbreak{}onfig.\allowbreak{}java & B \\ \hline
+394 & service\allowbreak{}s/\allowbreak{}search-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}search/\allowbreak{}config/\allowbreak{}SearchM\allowbreak{}qConfig\allowbreak{}.\allowbreak{}java & B \\ \hline
+395 & service\allowbreak{}s/\allowbreak{}search-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}search/\allowbreak{}domain/\allowbreak{}OutputS\allowbreak{}earch.\allowbreak{}java & A \\ \hline
+396 & service\allowbreak{}s/\allowbreak{}search-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}search/\allowbreak{}event/\allowbreak{}OutputI\allowbreak{}ngested\allowbreak{}Event.\allowbreak{}java & B \\ \hline
+397 & service\allowbreak{}s/\allowbreak{}search-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}search/\allowbreak{}index/\allowbreak{}ApplyRe\allowbreak{}sult.\allowbreak{}java & B \\ \hline
+398 & service\allowbreak{}s/\allowbreak{}search-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}search/\allowbreak{}index/\allowbreak{}EsOutpu\allowbreak{}tIndex.\allowbreak{}java & B \\ \hline
+399 & service\allowbreak{}s/\allowbreak{}search-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}search/\allowbreak{}index/\allowbreak{}IndexAl\allowbreak{}iasRegi\allowbreak{}stry.\allowbreak{}java & B \\ \hline
+400 & service\allowbreak{}s/\allowbreak{}search-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}search/\allowbreak{}index/\allowbreak{}OutputI\allowbreak{}ndex.\allowbreak{}java & B \\ \hline
+401 & service\allowbreak{}s/\allowbreak{}search-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}search/\allowbreak{}index/\allowbreak{}Project\allowbreak{}ionCons\allowbreak{}umer.\allowbreak{}java & B \\ \hline
+402 & service\allowbreak{}s/\allowbreak{}search-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}search/\allowbreak{}index/\allowbreak{}Project\allowbreak{}ionServ\allowbreak{}ice.\allowbreak{}java & B \\ \hline
+403 & service\allowbreak{}s/\allowbreak{}search-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}search/\allowbreak{}infrast\allowbreak{}ructure\allowbreak{}/\allowbreak{}search/\allowbreak{}Elastic\allowbreak{}searchC\allowbreak{}onfigur\allowbreak{}ation.\allowbreak{}java & A \\ \hline
+404 & service\allowbreak{}s/\allowbreak{}search-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}search/\allowbreak{}infrast\allowbreak{}ructure\allowbreak{}/\allowbreak{}search/\allowbreak{}Elastic\allowbreak{}searchO\allowbreak{}utputIn\allowbreak{}dex.\allowbreak{}java & A \\ \hline
+405 & service\allowbreak{}s/\allowbreak{}search-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}search/\allowbreak{}infrast\allowbreak{}ructure\allowbreak{}/\allowbreak{}search/\allowbreak{}Elastic\allowbreak{}searchR\allowbreak{}eadines\allowbreak{}s.\allowbreak{}java & A \\ \hline
+406 & service\allowbreak{}s/\allowbreak{}search-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}search/\allowbreak{}model/\allowbreak{}AuthorC\allowbreak{}ard.\allowbreak{}java & B \\ \hline
+407 & service\allowbreak{}s/\allowbreak{}search-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}search/\allowbreak{}model/\allowbreak{}OutputD\allowbreak{}oc.\allowbreak{}java & B \\ \hline
+408 & service\allowbreak{}s/\allowbreak{}search-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}search/\allowbreak{}model/\allowbreak{}OutputS\allowbreak{}ummary.\allowbreak{}java & B \\ \hline
+409 & service\allowbreak{}s/\allowbreak{}search-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}search/\allowbreak{}model/\allowbreak{}Related\allowbreak{}Date.\allowbreak{}java & B \\ \hline
+410 & service\allowbreak{}s/\allowbreak{}search-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}search/\allowbreak{}query/\allowbreak{}FacetVa\allowbreak{}lue.\allowbreak{}java & B \\ \hline
+411 & service\allowbreak{}s/\allowbreak{}search-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}search/\allowbreak{}query/\allowbreak{}OutputS\allowbreak{}earchEn\allowbreak{}gine.\allowbreak{}java & B \\ \hline
+412 & service\allowbreak{}s/\allowbreak{}search-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}search/\allowbreak{}query/\allowbreak{}SearchP\allowbreak{}age.\allowbreak{}java & B \\ \hline
+413 & service\allowbreak{}s/\allowbreak{}search-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}search/\allowbreak{}query/\allowbreak{}SearchQ\allowbreak{}uery.\allowbreak{}java & B \\ \hline
+414 & service\allowbreak{}s/\allowbreak{}search-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}search/\allowbreak{}web/\allowbreak{}SearchC\allowbreak{}ontroll\allowbreak{}er.\allowbreak{}java & B \\ \hline
+415 & service\allowbreak{}s/\allowbreak{}search-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}resourc\allowbreak{}es/\allowbreak{}applica\allowbreak{}tion.\allowbreak{}yml & 双 \\ \hline
+416 & service\allowbreak{}s/\allowbreak{}search-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}resourc\allowbreak{}es/\allowbreak{}es/\allowbreak{}asp\_\allowbreak{}outputs\allowbreak{}.\allowbreak{}templat\allowbreak{}e.\allowbreak{}json & B \\ \hline
+417 & service\allowbreak{}s/\allowbreak{}search-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}search/\allowbreak{}api/\allowbreak{}OutputS\allowbreak{}earchCo\allowbreak{}ntrolle\allowbreak{}rTest.\allowbreak{}java & A \\ \hline
+418 & service\allowbreak{}s/\allowbreak{}search-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}search/\allowbreak{}applica\allowbreak{}tion/\allowbreak{}SearchC\allowbreak{}ursorTe\allowbreak{}st.\allowbreak{}java & A \\ \hline
+419 & service\allowbreak{}s/\allowbreak{}search-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}search/\allowbreak{}index/\allowbreak{}IndexAl\allowbreak{}iasRegi\allowbreak{}stryTes\allowbreak{}t.\allowbreak{}java & B \\ \hline
+420 & service\allowbreak{}s/\allowbreak{}search-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}search/\allowbreak{}index/\allowbreak{}OutputI\allowbreak{}ndexTes\allowbreak{}t.\allowbreak{}java & B \\ \hline
+421 & service\allowbreak{}s/\allowbreak{}search-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}search/\allowbreak{}index/\allowbreak{}Project\allowbreak{}ionCons\allowbreak{}umerTes\allowbreak{}t.\allowbreak{}java & B \\ \hline
+422 & service\allowbreak{}s/\allowbreak{}search-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}search/\allowbreak{}infrast\allowbreak{}ructure\allowbreak{}/\allowbreak{}search/\allowbreak{}Elastic\allowbreak{}searchO\allowbreak{}utputIn\allowbreak{}dexTest\allowbreak{}.\allowbreak{}java & A \\ \hline
+423 & service\allowbreak{}s/\allowbreak{}search-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}search/\allowbreak{}query/\allowbreak{}OutputS\allowbreak{}earchEn\allowbreak{}gineTes\allowbreak{}t.\allowbreak{}java & B \\ \hline
+424 & service\allowbreak{}s/\allowbreak{}search-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}search/\allowbreak{}web/\allowbreak{}SearchC\allowbreak{}ontroll\allowbreak{}erTest.\allowbreak{}java & B \\ \hline
+448 & tests/\allowbreak{}etl/\allowbreak{}test\_\allowbreak{}output\_\allowbreak{}index.\allowbreak{}py & A \\ \hline
+449 & tests/\allowbreak{}etl/\allowbreak{}test\_\allowbreak{}output\_\allowbreak{}search\_\allowbreak{}live.\allowbreak{}py & A \\ \hline
+451 & tests/\allowbreak{}events/\allowbreak{}test\_\allowbreak{}output\_\allowbreak{}ingeste\allowbreak{}d.\allowbreak{}py & B \\ \hline
+\end{longtable}
+\subsection{C1-\allowbreak{}06 学者门户与成果只读}
+\begin{longtable}{|p{0.07\textwidth}|p{0.76\textwidth}|p{0.08\textwidth}|}
+\hline 序号 & 路径 & 来源 \\ \hline\endfirsthead
+\multicolumn{3}{c}{（续表）}\\\hline 序号 & 路径 & 来源 \\ \hline\endhead
+\hline\endfoot
+170 & scripts\allowbreak{}/\allowbreak{}check-\allowbreak{}c1-\allowbreak{}06.\allowbreak{}mjs & B \\ \hline
+262 & service\allowbreak{}s/\allowbreak{}output-\allowbreak{}service\allowbreak{}/\allowbreak{}Dockerf\allowbreak{}ile & 双 \\ \hline
+263 & service\allowbreak{}s/\allowbreak{}output-\allowbreak{}service\allowbreak{}/\allowbreak{}README.\allowbreak{}md & 双 \\ \hline
+264 & service\allowbreak{}s/\allowbreak{}output-\allowbreak{}service\allowbreak{}/\allowbreak{}docs/\allowbreak{}sample-\allowbreak{}data.\allowbreak{}sql & B \\ \hline
+265 & service\allowbreak{}s/\allowbreak{}output-\allowbreak{}service\allowbreak{}/\allowbreak{}docs/\allowbreak{}页面04-\allowbreak{}成果详情-\allowbreak{}接口说明.\allowbreak{}md & B \\ \hline
+266 & service\allowbreak{}s/\allowbreak{}output-\allowbreak{}service\allowbreak{}/\allowbreak{}pom.\allowbreak{}xml & 双 \\ \hline
+267 & service\allowbreak{}s/\allowbreak{}output-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}output/\allowbreak{}OutputA\allowbreak{}pplicat\allowbreak{}ion.\allowbreak{}java & 双 \\ \hline
+268 & service\allowbreak{}s/\allowbreak{}output-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}output/\allowbreak{}api/\allowbreak{}OutputC\allowbreak{}ontroll\allowbreak{}er.\allowbreak{}java & B \\ \hline
+269 & service\allowbreak{}s/\allowbreak{}output-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}output/\allowbreak{}api/\allowbreak{}OutputR\allowbreak{}eadCont\allowbreak{}roller.\allowbreak{}java & A \\ \hline
+270 & service\allowbreak{}s/\allowbreak{}output-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}output/\allowbreak{}applica\allowbreak{}tion/\allowbreak{}OutputR\allowbreak{}eadPort\allowbreak{}.\allowbreak{}java & B \\ \hline
+271 & service\allowbreak{}s/\allowbreak{}output-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}output/\allowbreak{}applica\allowbreak{}tion/\allowbreak{}OutputR\allowbreak{}eadServ\allowbreak{}ice.\allowbreak{}java & B \\ \hline
+272 & service\allowbreak{}s/\allowbreak{}output-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}output/\allowbreak{}applica\allowbreak{}tion/\allowbreak{}ReadOut\allowbreak{}puts.\allowbreak{}java & A \\ \hline
+273 & service\allowbreak{}s/\allowbreak{}output-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}output/\allowbreak{}domain/\allowbreak{}OutputA\allowbreak{}ccess.\allowbreak{}java & B \\ \hline
+274 & service\allowbreak{}s/\allowbreak{}output-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}output/\allowbreak{}domain/\allowbreak{}OutputD\allowbreak{}etail.\allowbreak{}java & B \\ \hline
+275 & service\allowbreak{}s/\allowbreak{}output-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}output/\allowbreak{}domain/\allowbreak{}OutputR\allowbreak{}ead.\allowbreak{}java & A \\ \hline
+276 & service\allowbreak{}s/\allowbreak{}output-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}output/\allowbreak{}domain/\allowbreak{}OutputS\allowbreak{}napshot\allowbreak{}.\allowbreak{}java & B \\ \hline
+277 & service\allowbreak{}s/\allowbreak{}output-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}output/\allowbreak{}domain/\allowbreak{}OutputT\allowbreak{}ype.\allowbreak{}java & B \\ \hline
+278 & service\allowbreak{}s/\allowbreak{}output-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}output/\allowbreak{}domain/\allowbreak{}Related\allowbreak{}Results\allowbreak{}.\allowbreak{}java & B \\ \hline
+279 & service\allowbreak{}s/\allowbreak{}output-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}output/\allowbreak{}domain/\allowbreak{}SourceC\allowbreak{}omplete\allowbreak{}ness.\allowbreak{}java & B \\ \hline
+280 & service\allowbreak{}s/\allowbreak{}output-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}output/\allowbreak{}infrast\allowbreak{}ructure\allowbreak{}/\allowbreak{}JdbcOut\allowbreak{}putRead\allowbreak{}Adapter\allowbreak{}.\allowbreak{}java & B \\ \hline
+281 & service\allowbreak{}s/\allowbreak{}output-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}output/\allowbreak{}infrast\allowbreak{}ructure\allowbreak{}/\allowbreak{}OutputR\allowbreak{}eadConf\allowbreak{}igurati\allowbreak{}on.\allowbreak{}java & B \\ \hline
+282 & service\allowbreak{}s/\allowbreak{}output-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}output/\allowbreak{}infrast\allowbreak{}ructure\allowbreak{}/\allowbreak{}persist\allowbreak{}ence/\allowbreak{}JdbcOut\allowbreak{}puts.\allowbreak{}java & A \\ \hline
+283 & service\allowbreak{}s/\allowbreak{}output-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}output/\allowbreak{}infrast\allowbreak{}ructure\allowbreak{}/\allowbreak{}referen\allowbreak{}ces/\allowbreak{}Publish\allowbreak{}edRefer\allowbreak{}ences.\allowbreak{}java & A \\ \hline
+284 & service\allowbreak{}s/\allowbreak{}output-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}resourc\allowbreak{}es/\allowbreak{}applica\allowbreak{}tion.\allowbreak{}yml & 双 \\ \hline
+285 & service\allowbreak{}s/\allowbreak{}output-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}output/\allowbreak{}api/\allowbreak{}OutputC\allowbreak{}ontroll\allowbreak{}erTest.\allowbreak{}java & B \\ \hline
+286 & service\allowbreak{}s/\allowbreak{}output-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}output/\allowbreak{}applica\allowbreak{}tion/\allowbreak{}OutputR\allowbreak{}eadServ\allowbreak{}iceTest\allowbreak{}.\allowbreak{}java & B \\ \hline
+287 & service\allowbreak{}s/\allowbreak{}output-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}output/\allowbreak{}applica\allowbreak{}tion/\allowbreak{}ReadOut\allowbreak{}putsTes\allowbreak{}t.\allowbreak{}java & A \\ \hline
+309 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}api/\allowbreak{}Scholar\allowbreak{}PortalC\allowbreak{}ontroll\allowbreak{}er.\allowbreak{}java & B \\ \hline
+317 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}applica\allowbreak{}tion/\allowbreak{}Dated.\allowbreak{}java & B \\ \hline
+318 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}applica\allowbreak{}tion/\allowbreak{}ReadSch\allowbreak{}olarPor\allowbreak{}tal.\allowbreak{}java & A \\ \hline
+319 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}applica\allowbreak{}tion/\allowbreak{}Scholar\allowbreak{}PortalS\allowbreak{}ervice.\allowbreak{}java & B \\ \hline
+331 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}domain/\allowbreak{}OutputC\allowbreak{}ounts.\allowbreak{}java & B \\ \hline
+332 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}domain/\allowbreak{}PanelSt\allowbreak{}ate.\allowbreak{}java & B \\ \hline
+333 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}domain/\allowbreak{}Scholar\allowbreak{}Portal.\allowbreak{}java & 双 \\ \hline
+334 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}domain/\allowbreak{}Scholar\allowbreak{}Profile\allowbreak{}.\allowbreak{}java & B \\ \hline
+344 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}infrast\allowbreak{}ructure\allowbreak{}/\allowbreak{}JdbcSch\allowbreak{}olarRea\allowbreak{}dAdapte\allowbreak{}r.\allowbreak{}java & B \\ \hline
+345 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}infrast\allowbreak{}ructure\allowbreak{}/\allowbreak{}PortalR\allowbreak{}eadConf\allowbreak{}igurati\allowbreak{}on.\allowbreak{}java & B \\ \hline
+350 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}infrast\allowbreak{}ructure\allowbreak{}/\allowbreak{}persist\allowbreak{}ence/\allowbreak{}JdbcPro\allowbreak{}files.\allowbreak{}java & A \\ \hline
+352 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}infrast\allowbreak{}ructure\allowbreak{}/\allowbreak{}search/\allowbreak{}Publish\allowbreak{}edOutpu\allowbreak{}tIndex.\allowbreak{}java & A \\ \hline
+371 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}api/\allowbreak{}Scholar\allowbreak{}PortalC\allowbreak{}ontroll\allowbreak{}erTest.\allowbreak{}java & B \\ \hline
+373 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}applica\allowbreak{}tion/\allowbreak{}ReadSch\allowbreak{}olarPor\allowbreak{}talTest\allowbreak{}.\allowbreak{}java & A \\ \hline
+374 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}applica\allowbreak{}tion/\allowbreak{}Scholar\allowbreak{}PortalS\allowbreak{}erviceT\allowbreak{}est.\allowbreak{}java & B \\ \hline
+\end{longtable}
+\subsection{C1-\allowbreak{}07 前端读取与交互}
+\begin{longtable}{|p{0.07\textwidth}|p{0.76\textwidth}|p{0.08\textwidth}|}
+\hline 序号 & 路径 & 来源 \\ \hline\endfirsthead
+\multicolumn{3}{c}{（续表）}\\\hline 序号 & 路径 & 来源 \\ \hline\endhead
+\hline\endfoot
+1 & apps/\allowbreak{}web/\allowbreak{}docs/\allowbreak{}C1-\allowbreak{}07-\allowbreak{}接入与测试报告.\allowbreak{}md & B \\ \hline
+2 & apps/\allowbreak{}web/\allowbreak{}playwri\allowbreak{}ght.\allowbreak{}config.\allowbreak{}ts & A \\ \hline
+3 & apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}\_\allowbreak{}\_\allowbreak{}tests\_\allowbreak{}\_\allowbreak{}/\allowbreak{}api-\allowbreak{}client.\allowbreak{}spec.\allowbreak{}ts & B \\ \hline
+4 & apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}\_\allowbreak{}\_\allowbreak{}tests\_\allowbreak{}\_\allowbreak{}/\allowbreak{}detail-\allowbreak{}views.\allowbreak{}spec.\allowbreak{}ts & B \\ \hline
+5 & apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}\_\allowbreak{}\_\allowbreak{}tests\_\allowbreak{}\_\allowbreak{}/\allowbreak{}result-\allowbreak{}card.\allowbreak{}smoke.\allowbreak{}spec.\allowbreak{}ts & B \\ \hline
+6 & apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}\_\allowbreak{}\_\allowbreak{}tests\_\allowbreak{}\_\allowbreak{}/\allowbreak{}routes.\allowbreak{}smoke.\allowbreak{}spec.\allowbreak{}ts & B \\ \hline
+7 & apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}\_\allowbreak{}\_\allowbreak{}tests\_\allowbreak{}\_\allowbreak{}/\allowbreak{}search-\allowbreak{}view.\allowbreak{}spec.\allowbreak{}ts & B \\ \hline
+8 & apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}api/\allowbreak{}client.\allowbreak{}ts & B \\ \hline
+9 & apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}api/\allowbreak{}contrac\allowbreak{}t.\allowbreak{}ts & B \\ \hline
+10 & apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}api/\allowbreak{}contrac\allowbreak{}ts.\allowbreak{}ts & A \\ \hline
+11 & apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}api/\allowbreak{}display\allowbreak{}.\allowbreak{}ts & A \\ \hline
+12 & apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}api/\allowbreak{}format.\allowbreak{}ts & B \\ \hline
+13 & apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}api/\allowbreak{}gateway\allowbreak{}.\allowbreak{}ts & A \\ \hline
+14 & apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}api/\allowbreak{}searchQ\allowbreak{}uery.\allowbreak{}ts & A \\ \hline
+15 & apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}compone\allowbreak{}nts/\allowbreak{}ApiFeed\allowbreak{}back.\allowbreak{}vue & A \\ \hline
+16 & apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}compone\allowbreak{}nts/\allowbreak{}ApiPage\allowbreak{}r.\allowbreak{}vue & A \\ \hline
+17 & apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}compone\allowbreak{}nts/\allowbreak{}FacetCh\allowbreak{}oices.\allowbreak{}vue & A \\ \hline
+18 & apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}compone\allowbreak{}nts/\allowbreak{}StatePa\allowbreak{}nel.\allowbreak{}vue & B \\ \hline
+19 & apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}compone\allowbreak{}nts/\allowbreak{}Summary\allowbreak{}List.\allowbreak{}vue & B \\ \hline
+20 & apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}composa\allowbreak{}bles/\allowbreak{}useGate\allowbreak{}wayReso\allowbreak{}urce.\allowbreak{}ts & A \\ \hline
+21 & apps/\allowbreak{}web/\allowbreak{}tests/\allowbreak{}browser\allowbreak{}/\allowbreak{}c1-\allowbreak{}07.\allowbreak{}spec.\allowbreak{}ts & A \\ \hline
+22 & apps/\allowbreak{}web/\allowbreak{}tests/\allowbreak{}unit/\allowbreak{}gateway\allowbreak{}.\allowbreak{}test.\allowbreak{}ts & A \\ \hline
+23 & apps/\allowbreak{}web/\allowbreak{}tests/\allowbreak{}unit/\allowbreak{}resourc\allowbreak{}e.\allowbreak{}test.\allowbreak{}ts & A \\ \hline
+24 & apps/\allowbreak{}web/\allowbreak{}tests/\allowbreak{}unit/\allowbreak{}search-\allowbreak{}query.\allowbreak{}test.\allowbreak{}ts & A \\ \hline
+\end{longtable}
+\subsection{C1-\allowbreak{}08 认领、材料与审核}
+\begin{longtable}{|p{0.07\textwidth}|p{0.76\textwidth}|p{0.08\textwidth}|}
+\hline 序号 & 路径 & 来源 \\ \hline\endfirsthead
+\multicolumn{3}{c}{（续表）}\\\hline 序号 & 路径 & 来源 \\ \hline\endhead
+\hline\endfoot
+288 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}Dockerf\allowbreak{}ile & 双 \\ \hline
+289 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}README.\allowbreak{}md & 双 \\ \hline
+290 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}db/\allowbreak{}migrati\allowbreak{}on/\allowbreak{}V2\_\allowbreak{}\_\allowbreak{}claim\_\allowbreak{}workflo\allowbreak{}w.\allowbreak{}sql & A \\ \hline
+291 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}docs/\allowbreak{}页面03-\allowbreak{}学者门户-\allowbreak{}接口说明.\allowbreak{}md & B \\ \hline
+292 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}docs/\allowbreak{}页面05-\allowbreak{}08响应样例.\allowbreak{}md & B \\ \hline
+293 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}example\allowbreak{}s/\allowbreak{}05-\allowbreak{}detail.\allowbreak{}json & A \\ \hline
+294 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}example\allowbreak{}s/\allowbreak{}05-\allowbreak{}file-\allowbreak{}too-\allowbreak{}large.\allowbreak{}json & A \\ \hline
+295 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}example\allowbreak{}s/\allowbreak{}05-\allowbreak{}submit.\allowbreak{}json & A \\ \hline
+296 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}example\allowbreak{}s/\allowbreak{}05-\allowbreak{}supplem\allowbreak{}ent.\allowbreak{}json & A \\ \hline
+297 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}example\allowbreak{}s/\allowbreak{}05-\allowbreak{}upload.\allowbreak{}json & A \\ \hline
+298 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}example\allowbreak{}s/\allowbreak{}08-\allowbreak{}approve\allowbreak{}d.\allowbreak{}json & A \\ \hline
+299 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}example\allowbreak{}s/\allowbreak{}08-\allowbreak{}detail.\allowbreak{}json & A \\ \hline
+300 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}example\allowbreak{}s/\allowbreak{}08-\allowbreak{}queue.\allowbreak{}json & A \\ \hline
+301 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}example\allowbreak{}s/\allowbreak{}08-\allowbreak{}version\allowbreak{}-\allowbreak{}conflic\allowbreak{}t.\allowbreak{}json & A \\ \hline
+302 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}example\allowbreak{}s/\allowbreak{}README.\allowbreak{}md & A \\ \hline
+303 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}pom.\allowbreak{}xml & 双 \\ \hline
+304 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}Scholar\allowbreak{}Applica\allowbreak{}tion.\allowbreak{}java & 双 \\ \hline
+305 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}api/\allowbreak{}ClaimCo\allowbreak{}ntrolle\allowbreak{}r.\allowbreak{}java & A \\ \hline
+306 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}api/\allowbreak{}ClaimEr\allowbreak{}rors.\allowbreak{}java & A \\ \hline
+307 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}api/\allowbreak{}ClaimIn\allowbreak{}puts.\allowbreak{}java & A \\ \hline
+308 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}api/\allowbreak{}PingCon\allowbreak{}troller\allowbreak{}.\allowbreak{}java & 双 \\ \hline
+310 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}api/\allowbreak{}Scholar\allowbreak{}ReadCon\allowbreak{}troller\allowbreak{}.\allowbreak{}java & A \\ \hline
+311 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}appeal/\allowbreak{}AppealS\allowbreak{}ervice.\allowbreak{}java & B \\ \hline
+312 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}appeal/\allowbreak{}ClaimAp\allowbreak{}pealReq\allowbreak{}uest.\allowbreak{}java & B \\ \hline
+313 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}appeal/\allowbreak{}ClaimAp\allowbreak{}pealVie\allowbreak{}w.\allowbreak{}java & B \\ \hline
+314 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}applica\allowbreak{}tion/\allowbreak{}ClaimDa\allowbreak{}ta.\allowbreak{}java & A \\ \hline
+315 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}applica\allowbreak{}tion/\allowbreak{}ClaimPo\allowbreak{}rts.\allowbreak{}java & A \\ \hline
+316 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}applica\allowbreak{}tion/\allowbreak{}ClaimSe\allowbreak{}rvice.\allowbreak{}java & A \\ \hline
+320 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}applica\allowbreak{}tion/\allowbreak{}Scholar\allowbreak{}ReadPor\allowbreak{}t.\allowbreak{}java & B \\ \hline
+321 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}claim/\allowbreak{}Claim.\allowbreak{}java & B \\ \hline
+322 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}claim/\allowbreak{}ClaimRe\allowbreak{}quest.\allowbreak{}java & B \\ \hline
+323 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}claim/\allowbreak{}ClaimRe\allowbreak{}view.\allowbreak{}java & B \\ \hline
+324 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}claim/\allowbreak{}ClaimSe\allowbreak{}rvice.\allowbreak{}java & B \\ \hline
+325 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}claim/\allowbreak{}ClaimSt\allowbreak{}atus.\allowbreak{}java & B \\ \hline
+326 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}claim/\allowbreak{}ClaimVi\allowbreak{}ew.\allowbreak{}java & B \\ \hline
+327 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}claim/\allowbreak{}DomainE\allowbreak{}xceptio\allowbreak{}n.\allowbreak{}java & B \\ \hline
+328 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}config/\allowbreak{}Scholar\allowbreak{}Config.\allowbreak{}java & B \\ \hline
+329 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}domain/\allowbreak{}ClaimPr\allowbreak{}oblem.\allowbreak{}java & A \\ \hline
+330 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}domain/\allowbreak{}ClaimRu\allowbreak{}les.\allowbreak{}java & A \\ \hline
+335 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}evidenc\allowbreak{}e/\allowbreak{}Evidenc\allowbreak{}e.\allowbreak{}java & B \\ \hline
+336 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}evidenc\allowbreak{}e/\allowbreak{}Evidenc\allowbreak{}eServic\allowbreak{}e.\allowbreak{}java & B \\ \hline
+337 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}evidenc\allowbreak{}e/\allowbreak{}LocalOb\allowbreak{}jectSto\allowbreak{}rage.\allowbreak{}java & B \\ \hline
+338 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}evidenc\allowbreak{}e/\allowbreak{}ObjectS\allowbreak{}torage.\allowbreak{}java & B \\ \hline
+339 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}grant/\allowbreak{}Grant.\allowbreak{}java & B \\ \hline
+340 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}grant/\allowbreak{}GrantRe\allowbreak{}gistry.\allowbreak{}java & B \\ \hline
+341 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}infrast\allowbreak{}ructure\allowbreak{}/\allowbreak{}AuthIde\allowbreak{}ntity.\allowbreak{}java & A \\ \hline
+342 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}infrast\allowbreak{}ructure\allowbreak{}/\allowbreak{}ClaimCo\allowbreak{}nfigura\allowbreak{}tion.\allowbreak{}java & A \\ \hline
+343 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}infrast\allowbreak{}ructure\allowbreak{}/\allowbreak{}Elastic\allowbreak{}searchH\allowbreak{}ealth.\allowbreak{}java & B \\ \hline
+346 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}infrast\allowbreak{}ructure\allowbreak{}/\allowbreak{}Private\allowbreak{}Cipher.\allowbreak{}java & A \\ \hline
+347 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}infrast\allowbreak{}ructure\allowbreak{}/\allowbreak{}Private\allowbreak{}FileSto\allowbreak{}re.\allowbreak{}java & A \\ \hline
+348 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}infrast\allowbreak{}ructure\allowbreak{}/\allowbreak{}persist\allowbreak{}ence/\allowbreak{}JdbcCla\allowbreak{}imDatab\allowbreak{}ase.\allowbreak{}java & A \\ \hline
+349 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}infrast\allowbreak{}ructure\allowbreak{}/\allowbreak{}persist\allowbreak{}ence/\allowbreak{}JdbcCla\allowbreak{}imSessi\allowbreak{}on.\allowbreak{}java & A \\ \hline
+351 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}infrast\allowbreak{}ructure\allowbreak{}/\allowbreak{}persist\allowbreak{}ence/\allowbreak{}MySqlRe\allowbreak{}adiness\allowbreak{}.\allowbreak{}java & A \\ \hline
+353 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}log/\allowbreak{}Redacto\allowbreak{}r.\allowbreak{}java & B \\ \hline
+354 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}repo/\allowbreak{}ClaimRe\allowbreak{}positor\allowbreak{}y.\allowbreak{}java & B \\ \hline
+355 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}repo/\allowbreak{}Evidenc\allowbreak{}eReposi\allowbreak{}tory.\allowbreak{}java & B \\ \hline
+356 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}repo/\allowbreak{}GrantRe\allowbreak{}positor\allowbreak{}y.\allowbreak{}java & B \\ \hline
+357 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}util/\allowbreak{}Ids.\allowbreak{}java & B \\ \hline
+358 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}web/\allowbreak{}AdminAp\allowbreak{}pealCon\allowbreak{}troller\allowbreak{}.\allowbreak{}java & B \\ \hline
+359 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}web/\allowbreak{}AdminCl\allowbreak{}aimCont\allowbreak{}roller.\allowbreak{}java & B \\ \hline
+360 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}web/\allowbreak{}ApiSupp\allowbreak{}ort.\allowbreak{}java & B \\ \hline
+361 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}web/\allowbreak{}AppealC\allowbreak{}ontroll\allowbreak{}er.\allowbreak{}java & B \\ \hline
+362 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}web/\allowbreak{}ClaimCo\allowbreak{}ntrolle\allowbreak{}r.\allowbreak{}java & B \\ \hline
+363 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}web/\allowbreak{}Evidenc\allowbreak{}eContro\allowbreak{}ller.\allowbreak{}java & B \\ \hline
+364 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}web/\allowbreak{}GlobalE\allowbreak{}xceptio\allowbreak{}nHandle\allowbreak{}r.\allowbreak{}java & B \\ \hline
+365 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}resourc\allowbreak{}es/\allowbreak{}applica\allowbreak{}tion.\allowbreak{}yml & 双 \\ \hline
+366 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}resourc\allowbreak{}es/\allowbreak{}db/\allowbreak{}claim-\allowbreak{}schema.\allowbreak{}sql & B \\ \hline
+367 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}ClaimHt\allowbreak{}tpFixtu\allowbreak{}re.\allowbreak{}java & A \\ \hline
+368 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}ClaimHt\allowbreak{}tpTest.\allowbreak{}java & A \\ \hline
+369 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}ClaimSc\allowbreak{}hema.\allowbreak{}java & A \\ \hline
+370 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}TestSup\allowbreak{}port.\allowbreak{}java & B \\ \hline
+372 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}appeal/\allowbreak{}AppealT\allowbreak{}est.\allowbreak{}java & B \\ \hline
+375 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}claim/\allowbreak{}ClaimFl\allowbreak{}owTest.\allowbreak{}java & B \\ \hline
+376 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}claim/\allowbreak{}Persist\allowbreak{}enceRes\allowbreak{}tartTes\allowbreak{}t.\allowbreak{}java & B \\ \hline
+377 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}claim/\allowbreak{}ReviewQ\allowbreak{}ueueTes\allowbreak{}t.\allowbreak{}java & B \\ \hline
+378 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}claim/\allowbreak{}SelfRev\allowbreak{}iewAndR\allowbreak{}aceTest\allowbreak{}.\allowbreak{}java & B \\ \hline
+379 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}evidenc\allowbreak{}e/\allowbreak{}Evidenc\allowbreak{}eBounda\allowbreak{}ryTest.\allowbreak{}java & B \\ \hline
+380 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}evidenc\allowbreak{}e/\allowbreak{}LocalOb\allowbreak{}jectSto\allowbreak{}rageTes\allowbreak{}t.\allowbreak{}java & B \\ \hline
+381 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}log/\allowbreak{}Redacto\allowbreak{}rTest.\allowbreak{}java & B \\ \hline
+382 & service\allowbreak{}s/\allowbreak{}scholar\allowbreak{}-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar\allowbreak{}/\allowbreak{}web/\allowbreak{}ApiSupp\allowbreak{}ortTest\allowbreak{}.\allowbreak{}java & B \\ \hline
+\end{longtable}
+\subsection{C1-\allowbreak{}09 管理与治理}
+\begin{longtable}{|p{0.07\textwidth}|p{0.76\textwidth}|p{0.08\textwidth}|}
+\hline 序号 & 路径 & 来源 \\ \hline\endfirsthead
+\multicolumn{3}{c}{（续表）}\\\hline 序号 & 路径 & 来源 \\ \hline\endhead
+\hline\endfoot
+171 & service\allowbreak{}s/\allowbreak{}admin-\allowbreak{}service\allowbreak{}/\allowbreak{}Dockerf\allowbreak{}ile & 双 \\ \hline
+172 & service\allowbreak{}s/\allowbreak{}admin-\allowbreak{}service\allowbreak{}/\allowbreak{}README.\allowbreak{}md & 双 \\ \hline
+173 & service\allowbreak{}s/\allowbreak{}admin-\allowbreak{}service\allowbreak{}/\allowbreak{}example\allowbreak{}s/\allowbreak{}07-\allowbreak{}create.\allowbreak{}json & A \\ \hline
+174 & service\allowbreak{}s/\allowbreak{}admin-\allowbreak{}service\allowbreak{}/\allowbreak{}example\allowbreak{}s/\allowbreak{}09-\allowbreak{}execute\allowbreak{}.\allowbreak{}json & A \\ \hline
+175 & service\allowbreak{}s/\allowbreak{}admin-\allowbreak{}service\allowbreak{}/\allowbreak{}example\allowbreak{}s/\allowbreak{}09-\allowbreak{}preview\allowbreak{}.\allowbreak{}json & A \\ \hline
+176 & service\allowbreak{}s/\allowbreak{}admin-\allowbreak{}service\allowbreak{}/\allowbreak{}example\allowbreak{}s/\allowbreak{}10-\allowbreak{}audit.\allowbreak{}json & A \\ \hline
+177 & service\allowbreak{}s/\allowbreak{}admin-\allowbreak{}service\allowbreak{}/\allowbreak{}example\allowbreak{}s/\allowbreak{}README.\allowbreak{}md & A \\ \hline
+178 & service\allowbreak{}s/\allowbreak{}admin-\allowbreak{}service\allowbreak{}/\allowbreak{}example\allowbreak{}s/\allowbreak{}synthet\allowbreak{}ic-\allowbreak{}state.\allowbreak{}json & A \\ \hline
+179 & service\allowbreak{}s/\allowbreak{}admin-\allowbreak{}service\allowbreak{}/\allowbreak{}pom.\allowbreak{}xml & 双 \\ \hline
+180 & service\allowbreak{}s/\allowbreak{}admin-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}admin/\allowbreak{}AdminAp\allowbreak{}plicati\allowbreak{}on.\allowbreak{}java & 双 \\ \hline
+181 & service\allowbreak{}s/\allowbreak{}admin-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}admin/\allowbreak{}api/\allowbreak{}AdminCo\allowbreak{}ntrolle\allowbreak{}r.\allowbreak{}java & 双 \\ \hline
+182 & service\allowbreak{}s/\allowbreak{}admin-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}admin/\allowbreak{}api/\allowbreak{}AdminEr\allowbreak{}rors.\allowbreak{}java & A \\ \hline
+183 & service\allowbreak{}s/\allowbreak{}admin-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}admin/\allowbreak{}applica\allowbreak{}tion/\allowbreak{}AdminPo\allowbreak{}rts.\allowbreak{}java & A \\ \hline
+184 & service\allowbreak{}s/\allowbreak{}admin-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}admin/\allowbreak{}applica\allowbreak{}tion/\allowbreak{}AdminSe\allowbreak{}rvice.\allowbreak{}java & 双 \\ \hline
+185 & service\allowbreak{}s/\allowbreak{}admin-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}admin/\allowbreak{}applica\allowbreak{}tion/\allowbreak{}AdminSt\allowbreak{}ate.\allowbreak{}java & A \\ \hline
+186 & service\allowbreak{}s/\allowbreak{}admin-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}admin/\allowbreak{}applica\allowbreak{}tion/\allowbreak{}Receipt\allowbreak{}Adapter\allowbreak{}.\allowbreak{}java & A \\ \hline
+187 & service\allowbreak{}s/\allowbreak{}admin-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}admin/\allowbreak{}applica\allowbreak{}tion/\allowbreak{}Redacto\allowbreak{}r.\allowbreak{}java & A \\ \hline
+188 & service\allowbreak{}s/\allowbreak{}admin-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}admin/\allowbreak{}config/\allowbreak{}AdminCo\allowbreak{}nfig.\allowbreak{}java & B \\ \hline
+189 & service\allowbreak{}s/\allowbreak{}admin-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}admin/\allowbreak{}config/\allowbreak{}AdminMq\allowbreak{}Config.\allowbreak{}java & B \\ \hline
+190 & service\allowbreak{}s/\allowbreak{}admin-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}admin/\allowbreak{}domain/\allowbreak{}AdminDo\allowbreak{}main.\allowbreak{}java & B \\ \hline
+191 & service\allowbreak{}s/\allowbreak{}admin-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}admin/\allowbreak{}domain/\allowbreak{}AdminPr\allowbreak{}oblem.\allowbreak{}java & A \\ \hline
+192 & service\allowbreak{}s/\allowbreak{}admin-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}admin/\allowbreak{}domain/\allowbreak{}Models.\allowbreak{}java & A \\ \hline
+193 & service\allowbreak{}s/\allowbreak{}admin-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}admin/\allowbreak{}infrast\allowbreak{}ructure\allowbreak{}/\allowbreak{}AdminCo\allowbreak{}nfigura\allowbreak{}tion.\allowbreak{}java & A \\ \hline
+194 & service\allowbreak{}s/\allowbreak{}admin-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}admin/\allowbreak{}infrast\allowbreak{}ructure\allowbreak{}/\allowbreak{}AdminPe\allowbreak{}rsisten\allowbreak{}ce.\allowbreak{}java & B \\ \hline
+195 & service\allowbreak{}s/\allowbreak{}admin-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}admin/\allowbreak{}infrast\allowbreak{}ructure\allowbreak{}/\allowbreak{}FileSto\allowbreak{}re.\allowbreak{}java & A \\ \hline
+196 & service\allowbreak{}s/\allowbreak{}admin-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}admin/\allowbreak{}infrast\allowbreak{}ructure\allowbreak{}/\allowbreak{}Identit\allowbreak{}yClient\allowbreak{}.\allowbreak{}java & A \\ \hline
+197 & service\allowbreak{}s/\allowbreak{}admin-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}admin/\allowbreak{}infrast\allowbreak{}ructure\allowbreak{}/\allowbreak{}Message\allowbreak{}Pump.\allowbreak{}java & A \\ \hline
+198 & service\allowbreak{}s/\allowbreak{}admin-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}admin/\allowbreak{}infrast\allowbreak{}ructure\allowbreak{}/\allowbreak{}Message\allowbreak{}Transpo\allowbreak{}rt.\allowbreak{}java & A \\ \hline
+199 & service\allowbreak{}s/\allowbreak{}admin-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}main/\allowbreak{}resourc\allowbreak{}es/\allowbreak{}applica\allowbreak{}tion.\allowbreak{}yml & 双 \\ \hline
+200 & service\allowbreak{}s/\allowbreak{}admin-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}admin/\allowbreak{}AdminHt\allowbreak{}tpTest.\allowbreak{}java & A \\ \hline
+201 & service\allowbreak{}s/\allowbreak{}admin-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}admin/\allowbreak{}AdminSe\allowbreak{}rviceTe\allowbreak{}st.\allowbreak{}java & 双 \\ \hline
+202 & service\allowbreak{}s/\allowbreak{}admin-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}admin/\allowbreak{}AdminTe\allowbreak{}stBase.\allowbreak{}java & A \\ \hline
+203 & service\allowbreak{}s/\allowbreak{}admin-\allowbreak{}service\allowbreak{}/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}admin/\allowbreak{}Receipt\allowbreak{}Adapter\allowbreak{}Test.\allowbreak{}java & A \\ \hline
+\end{longtable}
+\subsection{C1-\allowbreak{}10 联调、证据与交付}
+\begin{longtable}{|p{0.07\textwidth}|p{0.76\textwidth}|p{0.08\textwidth}|}
+\hline 序号 & 路径 & 来源 \\ \hline\endfirsthead
+\multicolumn{3}{c}{（续表）}\\\hline 序号 & 路径 & 来源 \\ \hline\endhead
+\hline\endfoot
+167 & scripts\allowbreak{}/\allowbreak{}c110.\allowbreak{}ps1 & A \\ \hline
+436 & tests/\allowbreak{}conftes\allowbreak{}t.\allowbreak{}py & A \\ \hline
+437 & tests/\allowbreak{}e2e/\allowbreak{}ClaimCh\allowbreak{}ain.\allowbreak{}java & B \\ \hline
+438 & tests/\allowbreak{}e2e/\allowbreak{}Collect\allowbreak{}ionChai\allowbreak{}n.\allowbreak{}java & B \\ \hline
+439 & tests/\allowbreak{}e2e/\allowbreak{}\_\allowbreak{}\_\allowbreak{}init\_\allowbreak{}\_\allowbreak{}.\allowbreak{}py & A \\ \hline
+440 & tests/\allowbreak{}e2e/\allowbreak{}c1\_\allowbreak{}06\_\allowbreak{}fixture\allowbreak{}.\allowbreak{}sql & A \\ \hline
+441 & tests/\allowbreak{}e2e/\allowbreak{}fixture\allowbreak{}s/\allowbreak{}c1-\allowbreak{}06-\allowbreak{}respons\allowbreak{}es.\allowbreak{}json & A \\ \hline
+442 & tests/\allowbreak{}e2e/\allowbreak{}seed\_\allowbreak{}c1\_\allowbreak{}06.\allowbreak{}py & A \\ \hline
+443 & tests/\allowbreak{}e2e/\allowbreak{}test\_\allowbreak{}c1\_\allowbreak{}06\_\allowbreak{}reads.\allowbreak{}py & A \\ \hline
+444 & tests/\allowbreak{}e2e/\allowbreak{}test\_\allowbreak{}portal\_\allowbreak{}claim.\allowbreak{}py & A \\ \hline
+452 & tests/\allowbreak{}integra\allowbreak{}tion/\allowbreak{}\_\allowbreak{}\_\allowbreak{}init\_\allowbreak{}\_\allowbreak{}.\allowbreak{}py & A \\ \hline
+453 & tests/\allowbreak{}integra\allowbreak{}tion/\allowbreak{}admin-\allowbreak{}fixture\allowbreak{}.\allowbreak{}json & A \\ \hline
+454 & tests/\allowbreak{}integra\allowbreak{}tion/\allowbreak{}auth/\allowbreak{}Identit\allowbreak{}yEcho.\allowbreak{}java & A \\ \hline
+455 & tests/\allowbreak{}integra\allowbreak{}tion/\allowbreak{}auth/\allowbreak{}c1-\allowbreak{}02.\allowbreak{}test.\allowbreak{}mjs & A \\ \hline
+456 & tests/\allowbreak{}integra\allowbreak{}tion/\allowbreak{}fixture\allowbreak{}s.\allowbreak{}py & A \\ \hline
+457 & tests/\allowbreak{}integra\allowbreak{}tion/\allowbreak{}test\_\allowbreak{}service\allowbreak{}s.\allowbreak{}py & A \\ \hline
+458 & tests/\allowbreak{}integra\allowbreak{}tion/\allowbreak{}workflo\allowbreak{}w.\allowbreak{}py & A \\ \hline
+459 & tests/\allowbreak{}require\allowbreak{}ments.\allowbreak{}txt & A \\ \hline
+\end{longtable}
+\section{参考资料}
+docs/\allowbreak{}00-\allowbreak{}课程要求/\allowbreak{}04-\allowbreak{}代码编写/\allowbreak{}02-\allowbreak{}代码编写第一阶段分工安排.\allowbreak{}md\par\medskip
+docs/\allowbreak{}01-\allowbreak{}项目框架与架构设计.\allowbreak{}md\par\medskip
+specs/\allowbreak{}collect\allowbreak{}or/\allowbreak{}SPEC-\allowbreak{}COLL-\allowbreak{}002-\allowbreak{}采集任务状态机与限速重试.\allowbreak{}md\par\medskip
+specs/\allowbreak{}etl/\allowbreak{}SPEC-\allowbreak{}ETL-\allowbreak{}001-\allowbreak{}数据清洗与字段归一规则.\allowbreak{}md\par\medskip
+specs/\allowbreak{}etl/\allowbreak{}SPEC-\allowbreak{}ETL-\allowbreak{}002-\allowbreak{}去重与学者消歧算法.\allowbreak{}md\par\medskip
+specs/\allowbreak{}etl/\allowbreak{}SPEC-\allowbreak{}ETL-\allowbreak{}003-\allowbreak{}增量更新与变更检测.\allowbreak{}md\par\medskip
+specs/\allowbreak{}search/\allowbreak{}SPEC-\allowbreak{}SRCH-\allowbreak{}001-\allowbreak{}ES索引映射与分词策略.\allowbreak{}md\par\medskip
+specs/\allowbreak{}search/\allowbreak{}SPEC-\allowbreak{}SRCH-\allowbreak{}002-\allowbreak{}检索排序与分面规则.\allowbreak{}md\par\medskip
+specs/\allowbreak{}portal/\allowbreak{}SPEC-\allowbreak{}PORT-\allowbreak{}001-\allowbreak{}门户认领与审核流程.\allowbreak{}md\par\medskip
+specs/\allowbreak{}securit\allowbreak{}y/\allowbreak{}SPEC-\allowbreak{}SEC-\allowbreak{}001-\allowbreak{}认证鉴权与权限模型.\allowbreak{}md\par\medskip
+specs/\allowbreak{}admin/\allowbreak{}SPEC-\allowbreak{}ADM-\allowbreak{}001-\allowbreak{}数据治理与审计.\allowbreak{}md\par\medskip
+contrac\allowbreak{}ts/\allowbreak{}openapi\allowbreak{}/\allowbreak{}scholar\allowbreak{}is.\allowbreak{}openapi\allowbreak{}.\allowbreak{}yaml\par\medskip
+contrac\allowbreak{}ts/\allowbreak{}events/\allowbreak{}scholar\allowbreak{}is.\allowbreak{}asyncap\allowbreak{}i.\allowbreak{}yaml\par\medskip
+\end{document}
