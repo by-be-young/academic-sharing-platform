@@ -1,0 +1,257 @@
+% !TEX program = xelatex
+% ============================================================
+%  课程报告通用模板 —— 软件系统分析与设计
+%  格物志 SCHOLARIS 点击输入文字
+% ============================================================
+\documentclass[12pt,a4paper]{ctexart}
+
+% ========== 页面与边距 ==========
+\usepackage[top=2.5cm,bottom=2.5cm,left=2.8cm,right=2.8cm]{geometry}
+
+% ========== 行距与段落 ==========
+\usepackage{setspace}
+\onehalfspacing
+\setlength{\parskip}{0.3em}
+\setlength{\parindent}{2em}
+\setlength{\emergencystretch}{2em}
+
+% ========== 页眉页脚 ==========
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{16pt}
+\fancyhead[L]{\small 软件系统分析与设计}
+\fancyhead[R]{\small 代码编写第一阶段合并建议}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% ========== 标题样式 ==========
+\usepackage{titlesec}
+\titleformat{\section}{\centering\bfseries\Large\heiti}{第\,\chinese{section}\,章}{0.5em}{}
+\titleformat{\subsection}{\bfseries\large\heiti}{\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}{\bfseries\normalsize\heiti}{\thesubsubsection}{0.5em}{}
+\titlespacing{\section}{0pt}{1.5ex plus 1ex minus .2ex}{1.5ex plus .2ex}
+\titlespacing{\subsection}{0pt}{1.2ex plus 1ex minus .2ex}{1ex plus .2ex}
+
+% ========== 表格 ==========
+\usepackage{etoolbox}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{float}
+\renewcommand{\arraystretch}{1.3}
+\setlength{\tabcolsep}{4pt}
+\AtBeginEnvironment{table}{\normalsize}
+
+% ========== 图表与目录 ==========
+\usepackage{graphicx}
+\usepackage{caption}
+\captionsetup{font={small},labelfont={bf}}
+\usepackage{tocloft}
+\renewcommand{\cftsecfont}{\bfseries}
+\renewcommand{\cftsecpagefont}{\bfseries}
+\setlength{\cftparskip}{2pt}
+
+% ========== 超链接 ==========
+\usepackage[hidelinks]{hyperref}
+
+% ============================================================
+
+\AtBeginEnvironment{tabularx}{\xeCJKsetup{PunctStyle=plain}}
+\AtBeginEnvironment{longtable}{\xeCJKsetup{PunctStyle=plain}}
+
+\begin{document}
+
+% ========== 封面 ==========
+\begin{titlepage}
+\thispagestyle{empty}
+\vspace*{2cm}
+\begin{center}
+{\heiti\zihao{1} 软件系统分析与设计\par}
+\vspace{0.8cm}
+{\heiti\zihao{2} 课程作业\par}
+\vspace{2cm}
+{\bfseries\zihao{2} 学术成果分享平台——格物志\par}
+\vspace{0.5cm}
+{\bfseries\zihao{2} 代码编写第一阶段合并建议\par}
+\vspace{3cm}
+
+\begin{flushright}\zihao{3}
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{ll}
+课程名称： & 软件系统分析与设计 \\
+小组编号： & 第 17 组 \\
+小组名称： & 点击输入文字 \\
+指导教师： & 谭火彬 \\
+提交日期： & 2026 年 12 月 13 日 \\
+版　　本： & v1.2 \\
+\end{tabular}
+\end{flushright}
+
+\vfill
+\begin{center}\zihao{4}
+二〇二六年十二月
+\end{center}
+\end{center}
+\end{titlepage}
+
+% ========== 项目组成员 ==========
+\section*{项目组成员}
+\addcontentsline{toc}{section}{项目组成员}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|c|c|X|c|}
+\hline
+\textbf{学号} & \textbf{姓名} & \textbf{主要承担工作} & \textbf{作业占比}  \\
+\hline
+24371379 & 吴昌骏 & 前端、总 PR 与 A 组协调 & 未单独核算  \\
+\hline
+24373150 & 雷俊杰 & 爬虫 & 未单独核算  \\
+\hline
+24373146 & 林绍宁 & 测试 & 未单独核算  \\
+\hline
+24371078 & 张曹远臻 & 后端 & 未单独核算  \\
+\hline
+22376204 & 王立斌 & 爬虫 & 未单独核算  \\
+\hline
+24373192 & 吕海齐 & 前端、B 组协调 & 未单独核算  \\
+\hline
+24371355 & 邹恒洲 & 测试 & 未单独核算  \\
+\hline
+24373526 & 吴文轩 & 后端 & 未单独核算  \\
+\hline
+24371380 & 刘凯文 & 爬虫 & 未单独核算  \\
+\hline
+24373343 & 刘正阳 & 前端 & 未单独核算  \\
+\hline
+\end{tabularx}
+\end{table}
+
+% ========== 版本变更历史 ==========
+% 版本号规则（详见 docs/09-协作规范/06-文档编写规范.md §3.5）：
+%   1. 全文档只用一个版本号，文首“版本”必须等于本表最后一行；
+%   2. Markdown / LaTeX / PDF / Word 同版本，不写“源版本/排版版本”；
+%   3. 编号为 v主.次：内容修订升次版本，结构调整或重新发布升主版本；
+%   4. 只追加行，不删改历史行。
+\section*{版本变更历史}
+\addcontentsline{toc}{section}{版本变更历史}
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|c|c|p{3.8cm}|X|}
+\hline
+\textbf{版本} & \textbf{提交日期} & \textbf{主要编制人/审核人} & \textbf{版本说明}  \\
+\hline
+v1.0 & 2026-12-13 & 张曹远臻 & 锁定两组分支并核对新增文件 \\ \hline
+v1.1 & 2026-12-13 & 张曹远臻 & 比较关键实现与接口约束 \\ \hline
+v1.2 & 2026-12-13 & 张曹远臻 & 补充边界验证和分批合并方案 \\ \hline
+\end{tabularx}
+\end{table}
+\newpage
+\setcounter{tocdepth}{1}\tableofcontents
+\newpage
+\setcounter{tocdepth}{1}
+\section{合并方案与范围}
+建议以 A 组的隔离环境串联采集、入库、检索、门户和认领，采用 B 组的令牌声明、管理任务持久化和专利日期回退。先统一令牌与事件格式，再接通各服务。治理执行单独验证事实写入，避免将管理页面的状态变化误判为业务完成。
+
+\subsection{比较对象}
+共同祖先为 88c622a，A 组提交为 0b84bbf0，B 组提交为 ed0f5bcb。按相对共同祖先新增的完整路径统计，已有页面与规范的修订用于核对调用和行为。
+
+\noindent\begin{tabularx}{\linewidth}{|l|r|r|X|}\hline
+范围 & A 组 & B 组 & 主要取舍 \\ \hline
+Java 服务 & 136 & 168 & 统一启动、身份与对象权限 \\ \hline
+数据面及数据样本 & 42 & 33 & 保留真实分片键及混合样本 \\ \hline
+网页 & 13 & 11 & 统一请求，复用展示与测试 \\ \hline
+测试、脚本及基础设施 & 39 & 14 & 复用隔离环境，补充链路断言 \\ \hline
+文档及提示词资产 & 49 & 24 & 分组保留原始证据 \\ \hline
+合计 & 279 & 250 & 两组共有 60 条同名同路径记录 \\ \hline
+\end{tabularx}
+
+\subsection{重复范围}
+两组合计 469 条不同路径，A 组独有 219 条，B 组独有 190 条。比较两组全部新增文件的 Git 内容标识，未发现整文件相同的情况。路径不同也可能承担同一职责，例如 A 组的数据面投影与 B 组的检索服务消费器。两者应共用一条投影链，避免重复写入和消费进度分离。
+
+\newpage
+\section{相同片段与等价实现}
+\subsection{可直接合并的片段}
+\noindent\begin{tabularx}{\linewidth}{|p{2.7cm}|X|X|}\hline
+类别 & 对照证据 & 合并处理 \\ \hline
+原文相同 & 两组 StatsApplication 第 12 至 14 行均调用相同的启动方法。 & 保留一个入口。安全配置导入另行核对。 \\ \hline
+原文相同 & A 组 engine.py 第 20 至 22 行与 B 组状态机第 40 至 42 行给出相同的三组后继状态。 & 统一迁移表，保留两组非法迁移和旧回执测试。 \\ \hline
+仅命名不同 & Permission 中筛选权限码的形参分别为 permission 和 value。 & 选 B 组完整枚举名，保留 A 组的 JSON 映射。 \\ \hline
+写法等价 & 字符串匹配半径分别通过最大值函数和条件分支截零。 & 采用 A 组的单表达式，保持单字符输入的零半径。 \\ \hline
+\end{tabularx}
+
+\subsection{相同功能的实现成本}
+计算 Jaro 换位数时，A 组先生成两个匹配字符列表，B 组用一个指针顺序遍历右侧匹配标记。两者线性扫描，选 B 组可省去两份临时列表。对字符集 a、b 上长度零至六的 16,129 对有序输入，两组相似度绝对差均在 $10^{-12}$ 内。基础分恰为 0.7 时，仅 B 组加权，应固定边界用例。
+
+对 JPEG 和 PNG，A 组将媒体类型和签名放入枚举，B 组逐字节比较。选 A 组，便于核对签名长度。PDF 文件头另有差异，A 组多校验连字符，能排除仅含前四字节的截断输入。
+
+对同一批有效材料，B 组逐项查大小后更新，A 组利用归属校验时已锁定的记录求和。采用 A 组，避免再发起逐项求和查询。
+
+\newpage
+\section{运行环境与数据写入}
+\subsection{启动与响应协商}
+两组 stats 镜像都使用 Temurin 25、非特权用户和 8086 端口。A 从模块目录复制 JAR，B 从 services 目录复制。统一采用 A 组的构建上下文并同步端口变量。A 组的 PingController 第 34–40 行比较媒体质量，B 第 19–24 行看到任意正权重 JSON 就选它。文本权重 1、JSON 权重 0.1 时应取文本，采用 A，补测两者均为零时的 406。
+
+\subsection{认证与网关}
+按 SPEC-SEC-001 第 2 章选 B 组的 JwtTokens 第 37、62 行。它签发并校验 token\_version，A 第 61 行写 ver，两套实现混用会拒绝合法请求。统一签发端、网关及服务解析器，保留 B 组的 IdentityFilter 和请求头白名单。A 组的 Sessions 与 B 组的 RedisSessions 都用 Lua 原子轮换，B 同时更新 CSRF，客户端须同步保存新值。用重用、退出、停用、伪造头和越权分别验证 401 与 403。
+
+\subsection{采集配额与回执}
+B 组的 ratelimit.py 第 40 行把配额存在实例字典，两进程会各自放行首个请求。A 组的 limiter.py 第 20 行起按规范化域名使用共享 SQLite 租约，适合同机多进程。采用 A 组的调度器和停止确认，保留 B 组的重放样本。按 SPEC-COLL-001 R4 验证缺省 10 秒、下限 2 秒、更严的 Crawl-delay 与并发上限 2。多机部署须先统一配额存储。重开后旧 attempt 回执应保持计数不变。
+
+\subsection{清洗与事务入库}
+A 组的 clean 包第 108 行仅从通用日期与年份取值，B 组的 normalizer.py 第 494–499 行还按授权日、申请日回退。采用 B 分支 SPEC-ETL-001 v0.6 已记录的专利规则并同步规范。A 组的 merge 包第 57、113、204 行贯通分片键、旧版本拦截和发件箱。B 组的 writer.py 支持复合键，但 worker.py 第 73–83 行合并快照后固定为 shard-1。保留 A 组的真实分片键，以同任务两片分别重放验证。
+
+\newpage
+\section{检索、门户与认领}
+\subsection{投影与检索}
+B 组的 EsOutputIndex 第 34、143 行取至多 10,000 条未过滤文档，OutputSearchEngine 第 54–72 行再筛选和排序。若唯一命中在窗口外，第一页和分面都会漏报。选 A 组的 ElasticsearchOutputIndex 第 55–108 行及 SearchOutputs 第 27–40 行，由 ES 过滤聚合，按 PIT 与 search\_after 翻页。保留 A 组的死信队列和版本化索引。用 10,001 条数据核对总数、分面、同分翻页和别名回退。
+
+\subsection{门户与成果详情}
+A 组的 ReadScholarPortal 第 48–50 行先检查访问者，再独立读取面板。B 组的 ScholarPortalService 只接收学者 ID，JdbcScholarReadAdapter 第 37–41 行仅按 ID 查档案，第 89 行直接读成果表。选 A 组的对象检查、已发布投影与公开参考快照，避免跨服务读表。吸收 B 组的 OutputReadPort、类型明细和相关成果上限测试。撤权后复读受限门户，缓存不得泄露旧内容。
+
+\subsection{网页请求与页面状态}
+采用 A 组的 searchQuery、FacetChoices 和 ApiPager 串联参数、分面与分页。useGatewayResource 第 28–41 行取消前次请求并阻止旧响应覆盖。B 组的 StatePanel 与 SummaryList 可复用显示逻辑，详情测试补充组件断言。统一由一个网关客户端处理刷新。快速切换关键词后只展示末次结果，分别测试空态、403、版本冲突和单面板失败时的输入保留。
+
+\subsection{认领与材料归属}
+B 组的 EvidenceService 第 48–56 行只汇总传入材料，EvidenceRepository 第 34 行按 ID 更新归属，缺少上传人和原绑定条件。另一个申请可能重新绑定已有材料。选 A 组的 ClaimService 第 287–301 行，按序锁行、核验上传者、有效期和原申请后累计字节。结合 A 组的快照与审核流程，移植 B 组的并发及重启测试。验证异主拒绝、原申请补件期限不变、自审拒绝和竞争后仅一份有效资格。
+
+\newpage
+\section{管理、验收与单侧增量}
+\subsection{管理任务与治理执行}
+B 组的 AdminPersistence 第 99–117 行将创建幂等键与任务落库，优于 A 组的单写进程 FileStore。采用 B 组的任务事务，配合 A 组的治理校验。B 组的 PreviewBody 只含 previewId，缺少调用方版本。A 组的 AdminService 第 176–188 行核验操作者、版本和影响范围，但非隔离执行返回 503。按 SPEC-ADM-001 持久化预览，经 ETL 唯一入口执行事实变更。复测版本过期返回 409、重放无二次写入、审计可追踪。
+
+\subsection{六链路复测}
+A 组的隔离编排与 c110.ps1 提供从建环境到重置的入口，原验收报告保留参考快照缺失及修复后 7/7 的记录，其中一项为基础设施。B 在 12 月 10 日的报告记录六链路通过，另有 ClaimChain、CollectionChain 和三个网关检查脚本。两份报告按提交分存。合并后从空卷重跑认证、采集、入库、检索、门户和认领，用同一 traceId 串起每条链路的请求、事件与数据库证据。
+
+\subsection{单侧文件的保留范围}
+\noindent\begin{tabularx}{\linewidth}{|p{2.6cm}|X|}\hline
+模块 & 建议 \\ \hline
+采集与清洗 & 保留 A 组合成来源和快照、B 组混合成果样本。采用 B 组分文件结构，保留 A 组强标识冲突分流。 \\ \hline
+消息与索引 & 保留 A 组死信处理，吸收 B 组别名切换和回退演练。统一发件箱发布循环。 \\ \hline
+门户与网页 & 保留 A 组公开参考快照，补入 B 组路由和结果卡测试。 \\ \hline
+认领与管理 & 保留 A 组私有对象加密及清理机制。B 组申诉流程单独接入。管理幂等表由管理服务维护迁移。 \\ \hline
+\end{tabularx}
+\newpage
+\section{合并次序与验收条件}
+\subsection{分批集成}
+\noindent\begin{tabularx}{\linewidth}{|p{2.2cm}|X|X|}\hline
+批次 & 复测输入 & 通过条件 \\ \hline
+工程与身份 & 相同账号跨服务请求、并发过期请求、退出后重放。 & 各端识别同一令牌版本。同会话并发只刷新一次。退出后旧令牌失效。 \\ \hline
+采集与入库 & 同域双进程、同任务两片、事务中断和旧事件重放。 & 配额共享，分片独立。失败时事实与发件箱同时回滚，旧版本无法覆盖新版本。 \\ \hline
+检索与门户 & 窗口外唯一命中、同分跨页、面板超时和资格撤销。 & 总数与分面一致，分页无遗漏或重复，受限信息随撤权失效。 \\ \hline
+认领与治理 & 材料异主、单件超出五百万字节、竞争审核、预览后版本变化。 & 拒绝错误绑定和超量上传。只产生一份资格。过期预览返回 409，审计可定位原请求。 \\ \hline
+\end{tabularx}
+
+\subsection{结果判定}
+在隔离环境完成六条链路后，重置隔离卷并复跑。每次保留候选提交、输入、预期、实际响应及关联事件。涉及权限、版本、幂等或事实一致性的失败应在对应批次修复后重新验证。
+
+\subsection{参考资料}
+《代码编写第一阶段分工安排》C1-01 至 C1-10，《项目框架与架构设计》及事务性发件箱决策 ADR-004。
+
+认证与权限规范 SPEC-SEC-001，采集规范 SPEC-COLL-001、002，清洗、去重与增量规范 SPEC-ETL-001 至 003，检索规范 SPEC-SRCH-001、002，门户与治理规范 SPEC-PORT-001、SPEC-ADM-001。
+
+两组第一阶段验收报告、分域 OpenAPI 与 Scholaris 事件契约。
+\end{document}
