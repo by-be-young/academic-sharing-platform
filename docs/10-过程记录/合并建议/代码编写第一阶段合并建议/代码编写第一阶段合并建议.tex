@@ -1,0 +1,618 @@
+% !TEX program = xelatex
+% ============================================================
+%  课程报告通用模板 —— 软件系统分析与设计
+%  格物志 SCHOLARIS 点击输入文字
+% ============================================================
+\documentclass[12pt,a4paper]{ctexart}
+
+% ========== 页面与边距 ==========
+\usepackage[top=2.5cm,bottom=2.5cm,left=2.8cm,right=2.8cm]{geometry}
+
+% ========== 行距与段落 ==========
+\usepackage{setspace}
+\onehalfspacing
+\setlength{\parskip}{0.3em}
+\setlength{\parindent}{2em}
+\setlength{\emergencystretch}{2em}
+
+% ========== 页眉页脚 ==========
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{14pt}
+\fancyhead[L]{\small 软件系统分析与设计}
+\fancyhead[R]{\small 代码第一阶段合并建议}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% ========== 标题样式 ==========
+\usepackage{titlesec}
+\titleformat{\section}{\centering\bfseries\Large\heiti}{第\,\chinese{section}\,章}{0.5em}{}
+\titleformat{\subsection}{\bfseries\large\heiti}{\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}{\bfseries\normalsize\heiti}{\thesubsubsection}{0.5em}{}
+\titlespacing{\section}{0pt}{1.5ex plus 1ex minus .2ex}{1.5ex plus .2ex}
+\titlespacing{\subsection}{0pt}{1.2ex plus 1ex minus .2ex}{1ex plus .2ex}
+
+% ========== 表格 ==========
+\usepackage{etoolbox}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{float}
+\renewcommand{\arraystretch}{1.3}
+\setlength{\tabcolsep}{4pt}
+\AtBeginEnvironment{table}{\normalsize}
+
+% ========== 图表与目录 ==========
+\usepackage{graphicx}
+\usepackage{caption}
+\captionsetup{font={small},labelfont={bf}}
+\usepackage{tocloft}
+\renewcommand{\cftsecfont}{\bfseries}
+\renewcommand{\cftsecpagefont}{\bfseries}
+\setlength{\cftparskip}{2pt}
+
+% ========== 超链接 ==========
+\usepackage[hidelinks]{hyperref}
+
+% ============================================================
+
+\AtBeginEnvironment{tabularx}{\xeCJKsetup{PunctStyle=plain}}
+\AtBeginEnvironment{longtable}{\xeCJKsetup{PunctStyle=plain}}
+
+\usepackage{xurl}
+\urlstyle{same}
+\usepackage{needspace}
+
+
+\begin{document}
+
+\begin{titlepage}\thispagestyle{empty}\vspace*{1.5cm}\begin{center}
+
+{\heiti\zihao{1} 软件系统分析与设计\par}\vspace{0.8cm}
+
+{\heiti\zihao{2} 课程作业\par}\vspace{1.6cm}
+
+{\bfseries\zihao{2} 学术成果分享平台——格物志\par}\vspace{0.8cm}
+
+{\bfseries\zihao{2} 代码编写第一阶段合并建议\par}\vspace{2cm}
+
+\noindent\begin{tabularx}{\textwidth}{|l|X|}\hline
+
+课程名称 & 软件系统分析与设计 \\\hline 小组编号 & 第17组 \\\hline 小组名称 & 点击输入文字 \\\hline 指导教师 & 谭火彬 \\\hline 提交日期 & 2026年12月13日 \\\hline 版本 & v1.0 \\\hline
+
+\end{tabularx}\vfill 二〇二六年十二月\end{center}\end{titlepage}
+
+\section*{项目组成员}\addcontentsline{toc}{section}{项目组成员}
+
+本报告由邹恒洲独立编写。项目组成员如下。
+
+\noindent\begin{tabularx}{\textwidth}{|c|c|X|c|}\hline 学号 & 姓名 & 本报告承担工作 & 作业占比 \\\hline
+
+24371379 & 吴昌骏 & 项目组成员 & — \\\hline
+
+24373150 & 雷俊杰 & 项目组成员 & — \\\hline
+
+24373146 & 林绍宁 & 项目组成员 & — \\\hline
+
+24371078 & 张曹远臻 & 项目组成员 & — \\\hline
+
+22376204 & 王立斌 & 项目组成员 & — \\\hline
+
+24373192 & 吕海齐 & 项目组成员 & — \\\hline
+
+24371355 & 邹恒洲 & 独立编写合并建议 & 100\% \\\hline
+
+24373526 & 吴文轩 & 项目组成员 & — \\\hline
+
+24371380 & 刘凯文 & 项目组成员 & — \\\hline
+
+24373343 & 刘正阳 & 项目组成员 & — \\\hline
+
+\end{tabularx}
+
+\section*{版本变更历史}\addcontentsline{toc}{section}{版本变更历史}
+
+\noindent\begin{tabularx}{\textwidth}{|l|l|X|X|}\hline 版本 & 提交日期 & 主要编制人 / 审核人 & 版本说明 \\\hline v1.0 & 2026-12-13 & 邹恒洲 / TODO & 冻结代码对比、逐模块取舍与整合验收 \\\hline\end{tabularx}
+
+\newpage\begingroup\singlespacing\setlength{\cftbeforesecskip}{4pt}\setlength{\cftparskip}{0pt}\tableofcontents\endgroup\newpage
+
+\Needspace{10\baselineskip}\section{比较范围与合并方案}
+
+本报告比较两组代码编写第一阶段总分支，围绕C1-01至C1-10提出模块取舍、整合修复与验收条件。共枚举510个变更路径，A组279个新增及36个修改，B组250个新增及20个修改。双方均改动75个路径，其中父POM字节相同。其余路径按单侧增量和同功能异路径分别归类。
+
+比较依据为冻结源码、阶段分工、行为规范和接口事件契约。关键结论来自运行入口与调用链静态对照，标题清洗和限流共享另有隔离实验支持；整合运行验收按各项条件执行。
+
+\noindent\begin{tabularx}{\textwidth}{|l|X|}\hline 对象 & 提交标识 \\\hline
+
+共同基线 & \path{88c622a198cc3b2986b8535626ba7a6ff010c43e} \\\hline
+
+A组 & \path{0b84bbf0f359a455121f4bf874f018ad3d655bb7} \\\hline
+
+B组 & \path{ed0f5bcb49ebfd2595f97fbc6b7f398fe40c5e4e} \\\hline
+
+\end{tabularx}
+
+\Needspace{6\baselineskip}\subsection{总体取舍}
+
+采用A组的ES查询与投影、认领事务、持久调度和前端会话主线；吸收B组的认证参数与脱敏、来源完整度规则、对象权限及有效反例。管理模块整合A组接口用例和B组采集持久化。各模块以行为符合度选取，目录命名和测试数量只提供定位信息。
+
+\Needspace{6\baselineskip}\subsection{覆盖统计}
+
+\noindent\begin{tabularx}{\textwidth}{|X|r|X|}\hline 分类 & 路径数 & 处置依据 \\\hline
+
+构建部署与验收 & 50 & M01/M22 \\\hline
+
+前端 & 41 & M16 \\\hline
+
+ETL & 54 & M08–M10 \\\hline
+
+采集 & 23 & M06–M07 \\\hline
+
+索引检索 & 49 & M11–M13 \\\hline
+
+规范与过程 & 81 & M14/M22 \\\hline
+
+管理 & 33 & M20–M21 \\\hline
+
+基础认证 & 58 & M01–M05 \\\hline
+
+成果门户 & 76 & M14–M15 \\\hline
+
+认领 & 45 & M17–M19 \\\hline
+
+\end{tabularx}
+
+每个变更路径已按所属模块登记处置依据；下列M01至M22给出关键代码差异与合并条件。单侧增量表示相对于共同基线的变化，同功能文件还需按调用职责对照。
+
+\Needspace{10\baselineskip}\section{基础工程与认证}
+
+\Needspace{6\baselineskip}\subsection{M01 父工程与启动入口}
+
+\textbf{差异类型：}完全相同 / 局部等价。
+
+两组 services/pom.xml 的字节内容一致。各最小服务入口均以 SpringApplication.run 启动；入口类相同并不意味着旁侧配置、依赖、控制器也相同。
+
+\textbf{推荐方案。}父 POM 保留一份；入口按采纳模块保留。七个服务模块与 commons、asp-core 的依赖关系一并核对，避免把两个扫描配置同时加载。
+
+\textbf{验收条件。}父 POM 哈希一致；整合后执行 services 下 mvnw -B verify，并从 Web 经网关访问 ping，断言统一结构与同一 traceId。
+
+\textbf{代码定位。}
+
+A组：\path{services/pom.xml}，第2行。\par
+
+B组：\path{services/pom.xml}，第2行。\par
+
+A组：\path{services/gateway/src/main/java/com/asp/gateway/GatewayApplication.java}，第16行。\par
+
+B组：\path{services/gateway/src/main/java/com/asp/gateway/GatewayApplication.java}，第13行。\par
+
+\Needspace{6\baselineskip}\subsection{M02 刷新 Cookie 的等价片段}
+
+\textbf{差异类型：}仅写法或命名差异。
+
+两个 AuthController 的 cookie 方法均通过 ResponseCookie 构造 refresh\_token，设置 HttpOnly、Secure、SameSite=Strict；A 用 REFRESH 常量，B 用字符串。此局部链式片段无显著性能差异，Cookie 生命周期计算仍随各自会话逻辑。
+
+\textbf{推荐方案。}保留 A 常量式命名，沿用相同安全属性；将 cookie 构造与会话存续期区分，合并时保留注销 Max-Age=0 的用例。
+
+\textbf{验收条件。}检查 Set-Cookie 的名称、路径、安全属性和注销失效值；刷新令牌仅通过 Cookie 传输。
+
+\textbf{代码定位。}
+
+A组：\path{services/auth-service/src/main/java/com/asp/auth/api/AuthController.java}，第117行。\par
+
+B组：\path{services/auth-service/src/main/java/com/asp/auth/api/AuthController.java}，第88行。\par
+
+\Needspace{6\baselineskip}\subsection{M03 JWT 信任边界与限流口径}
+
+\textbf{差异类型：}功能实现差异。
+
+A JwtTokens 使用 RS256，B 使用 Nimbus 的 HS256。对称或非对称签名并非现有 SPEC 判定合规的唯一条件，但共享 HMAC 密钥会让持有验证密钥的服务同时具备签发能力。A 登录默认窗口 60 秒，计数桶为账号与来源组合；B 默认 900 秒，分别处理账号与来源，BCrypt cost=12。
+
+\textbf{推荐方案。}推荐A的非对称签发/验证边界，并用成熟JWT库实现；吸收B的BCrypt12、失败5次/15分钟及账号/来源分别计数规则。整合时统一签发器、网关验证器、算法白名单与部署密钥，使整条链路使用同一令牌协议。
+
+\textbf{验收条件。}四项认证操作、刷新令牌重用撤销、注销撤销、来源轮换及账号轮换限流、Retry-After、token\_version 撤权即时生效分别验证。
+
+\textbf{代码定位。}
+
+A组：\path{services/commons/src/main/java/com/asp/commons/security/JwtTokens.java}，第21行。\par
+
+B组：\path{services/commons/src/main/java/com/asp/commons/security/JwtTokens.java}，第18行。\par
+
+A组：\path{services/auth-service/src/main/java/com/asp/auth/application/Authentication.java}，第50行。\par
+
+B组：\path{services/auth-service/src/main/java/com/asp/auth/infrastructure/AuthConfiguration.java}，第34行。\par
+
+\Needspace{6\baselineskip}\subsection{M04 敏感对象的可读性与日志防护}
+
+\textbf{差异类型：}可维护性差异。
+
+B 认证 DTO 对登录凭据和会话响应覆写 toString 进行脱敏；A 的部分 record 依赖默认字符串表示。默认表示可能在诊断或新增日志中泄露字段，这是潜在误用风险，静态读取未证明运行中已经发生泄漏。
+
+\textbf{推荐方案。}保留 B 的脱敏表示，合并到所选认证 DTO；日志采用事件类型、结果与 traceId。异常消息与测试失败输出一并排除原始令牌、密码、Cookie。
+
+\textbf{验收条件。}自动断言对象字符串不含测试口令和令牌，抽查认证失败、刷新重放、异常路径日志。
+
+\textbf{代码定位。}
+
+B组：\path{services/auth-service/src/main/java/com/asp/auth/api/AuthController.java}，第31行。\par
+
+A组：\path{services/auth-service/src/main/java/com/asp/auth/application/Authentication.java}，第151行。\par
+
+\Needspace{6\baselineskip}\subsection{M05 代理流式转发与伪造身份头}
+
+\textbf{差异类型：}性能 / 安全实现差异。
+
+两组网关均使用 JDK HttpClient，而非一组使用 WebClient。A 使用流式响应处理并过滤 hop-by-hop 和 Connection 声明头；B 的身份过滤器还集中识别多类伪造身份头。两套下游身份协议和 trace 存储位置有差异。
+
+\textbf{推荐方案。}采用 A 的流式转发与连接头处理，吸收 B 的身份头清理覆盖面；网关只从已校验身份生成内部头，下游统一读取协议。统一响应、TraceFilter、异常映射只留一套，避免两组 commons 实现重复注册。
+
+\textbf{验收条件。}大附件转发保持流式；伪造 x-user、x-asp 等头不改变身份；未授权管理请求返回403；上游失败及下游响应均保留 traceId。
+
+\textbf{代码定位。}
+
+A组：\path{services/gateway/src/main/java/com/asp/gateway/api/GatewayController.java}，第79行。\par
+
+B组：\path{services/gateway/src/main/java/com/asp/gateway/api/ApiGateway.java}，第13行。\par
+
+B组：\path{services/commons/src/main/java/com/asp/commons/security/IdentityFilter.java}，第30行。\par
+
+\Needspace{10\baselineskip}\section{采集与处理}
+
+\Needspace{6\baselineskip}\subsection{M06 域名限流的跨实例共享}
+
+\textbf{差异类型：}功能实现差异。
+
+A DomainLimiter 在共享 SQLite 事务中更新 domains 和 leases，并通过 MAX/MIN 保留更严规则。B DomainRateLimiter 状态存于实例字典，configure 还可能用较短间隔覆盖旧值。相同域名在不同实例中各获一份配额。
+
+\textbf{推荐方案。}采纳 A 的持久调度与共享配额，部署中令同机 worker 指向同一数据库。跨主机部署应另接共享租约服务；补充崩溃租约回收设计。B 的可注入时钟测试方式可保留。依据 SPEC-COLL-001 R4 与 C1-03 共享限流要求。
+
+\textbf{验收条件。}本次双实例实验：B 同时获取均返回0秒；A 两实例共用数据库时第二次等待10秒。整合验收增加进程重启、租约释放和更严 Crawl-delay 保留。
+
+\textbf{代码定位。}
+
+A组：\path{data-plane/collector/scheduler/limiter.py}，第15行。\par
+
+B组：\path{data-plane/collector/ratelimit.py}，第40行。\par
+
+\Needspace{6\baselineskip}\subsection{M07 真实 worker 与合成闭环的边界}
+
+\textbf{差异类型：}功能实现差异。
+
+A 调度器具备持久任务和配额基础设施。B worker 使用内存 \_seen 与合成记录完成 MQ 闭环，其 stop 分支发送确认；该路径未接入 DomainRateLimiter，也未展示持久任务中断。单元状态机存在并不意味着 MQ 执行入口具有相同行为。
+
+\textbf{推荐方案。}采用A调度实现作为运行入口，B合成数据worker保留为隔离验收夹具。统一attempt、事件顺序、停止确认与分片回执契约，运行状态由持久记录和实际执行回执共同推进；合成夹具用于验证消息连通。
+
+\textbf{验收条件。}运行中停止后不再产生新抓取；重启不重复消费同一执行；旧 attempt 回执不覆盖新状态；六态按实际消息和持久记录核验。
+
+\textbf{代码定位。}
+
+A组：\path{data-plane/collector/scheduler/engine.py}，第28行。\par
+
+B组：\path{data-plane/collector/worker.py}，第78行。\par
+
+\Needspace{6\baselineskip}\subsection{M08 标题清洗保留内部标点}
+
+\textbf{差异类型：}功能实现差异。
+
+SPEC-ETL-001 R4 指定去首尾标点。A 仅裁剪边缘标点，B normalize\_title 的正则把内部标点也换为空格。Graph-based learning 在 A 中为 graph-based learning，在 B 中为 graph based learning；该差异会改变匹配特征。
+
+\textbf{推荐方案。}采用A标题归一规则及对应测试，吸收B机构/领域字典和字段分模块结构。B清洗实现位于normalizer.py，导出层负责公开调用入口；整合时统一数据模型与函数签名，并保留字典版本。
+
+\textbf{验收条件。}本次提取原函数验证连字符、斜线及边缘空格标点三组输入；整合测试还覆盖 HTML、全角、控制符和展示标题保留。
+
+\textbf{代码定位。}
+
+A组：\path{data-plane/etl/clean/__init__.py}，第32行。\par
+
+B组：\path{data-plane/etl/clean/normalizer.py}，第268行。\par
+
+B组：\path{data-plane/etl/clean/dictionaries.py}，第14行。\par
+
+\Needspace{6\baselineskip}\subsection{M09 去重候选与强标识冲突}
+
+\textbf{差异类型：}功能 / 性能差异。
+
+A对近似标题的强标识冲突转治理，对不相似冲突按新成果处理；B使用shingle倒排候选结构，并在冲突路径跳过部分候选。两组采用不同的候选组织方式，均需按SPEC-ETL-002核验召回与阈值。MinHash/LSH的实现与规模测试纳入算法整合验收。
+
+\textbf{推荐方案。}以 A 的冲突分流规则为准，吸收 B 候选索引思路与分文件结构。明确保留原始标识、冲突理由和审计；将大规模候选召回实现列为整合验收项。Jaro-Winkler 的阈值边界按规范统一，而非视为等价函数。
+
+\textbf{验收条件。}相同 DOI、不同 DOI 但近似标题、无标识近似标题分别检查去重/治理结果；固定语料比对召回率、比较次数及0.7边界，性能结论由测量给出。
+
+\textbf{代码定位。}
+
+A组：\path{data-plane/etl/dedup/__init__.py}，第10行。\par
+
+B组：\path{data-plane/etl/dedup/deduplicator.py}，第25行。\par
+
+B组：\path{data-plane/etl/dedup/jaro_winkler.py}，第6行。\par
+
+\Needspace{6\baselineskip}\subsection{M10 事实写入、指纹与 Outbox}
+
+\textbf{差异类型：}结构与部署差异。
+
+A在ETL合并模块提供数据库会话适配；B在公共MySQL兼容层转换部分SQL，并使用辅助表。两组均具有指纹字段规范化，B实现包含排序与配置版本处理。整合以事实模型、事务范围和迁移兼容性共同选取。
+
+\textbf{推荐方案。}采用 A 的 ETL 事实写入和投影链路作为整合主线，保留 B 指纹/增量测试用于交叉验收；B 辅助表按用途迁入正式迁移或随被替换实现退出。数据面写业务库维持 etl/merge 唯一入口。
+
+\textbf{验收条件。}同输入重复消费只产生一次有效变更；字段变更递增版本；数据库回滚时 Outbox 同时回滚；迁移从空库和共同基线均可执行。
+
+\textbf{代码定位。}
+
+A组：\path{data-plane/etl/merge/database.py}，第28行。\par
+
+B组：\path{data-plane/commons/mysql_compat.py}，第156行。\par
+
+B组：\path{data-plane/etl/incremental/fingerprint.py}，第31行。\par
+
+\Needspace{10\baselineskip}\section{索引与检索}
+
+\Needspace{6\baselineskip}\subsection{M11 ES 查询与 Java 快照过滤}
+
+\textbf{差异类型：}功能 / 性能差异。
+
+A ElasticsearchOutputIndex 使用 ES multi\_match、过滤、PIT 与 search\_after，并做分面聚合。B EsOutputIndex.snapshot 固定 match\_all size=10000，OutputSearchEngine 再在 Java 过滤排序。超过截取范围时，总数、分面和命中可能遗漏；offset 游标也未冻结查询快照。
+
+\textbf{推荐方案。}采用A搜索应用、ES查询适配及游标链路。B内存引擎保留为小数据测试夹具。查询下推与PIT提供全量过滤、稳定分页所需语义；吞吐量与耗时使用同一数据集及部署参数测量。依据C1-05、SPEC-SRCH-002。
+
+\textbf{验收条件。}装入超过10000条且目标落在截取外的数据，验证检索与分面；翻页期间写入新文档，检查无重无漏；检验全文字段、年份过滤与稳定排序。
+
+\textbf{代码定位。}
+
+A组：\path{services/search-service/src/main/java/com/asp/search/infrastructure/search/ElasticsearchOutputIndex.java}，第63行。\par
+
+B组：\path{services/search-service/src/main/java/com/asp/search/index/EsOutputIndex.java}，第34行。\par
+
+B组：\path{services/search-service/src/main/java/com/asp/search/query/OutputSearchEngine.java}，第54行。\par
+
+\Needspace{6\baselineskip}\subsection{M12 别名切换与迟到删除事件}
+
+\textbf{差异类型：}功能实现差异。
+
+B 查询目标在构造时解析为 physicalIndex，别名脚本切换后该实例仍可能读取旧物理索引。其写入使用 external\_gte，删除分支却直接 DELETE、未附版本守卫；迟到移除事件存在删除较新文档的风险。A 事件投影核验事实版本并以墓碑表达移除。
+
+\textbf{推荐方案。}采用 A 事实版本校验、墓碑与查询别名/PIT 方案。保留 B switch-alias.ps1、rollback-alias.ps1 的运维用例和失败退出码测试，但脚本统一调用整合后的重建/回滚入口，避免两套流程并存。
+
+\textbf{验收条件。}运行中切换别名后新查询进入新版本；重放旧 removed 事件保留较新成果；重复事件、失败切换、回滚回填逐项验证。
+
+\textbf{代码定位。}
+
+B组：\path{services/search-service/src/main/java/com/asp/search/index/EsOutputIndex.java}，第44行。\par
+
+B组：\path{services/search-service/src/main/java/com/asp/search/index/EsOutputIndex.java}，第97行。\par
+
+A组：\path{data-plane/etl/index/operations.py}，第44行。\par
+
+A组：\path{data-plane/etl/index/facts.py}，第17行。\par
+
+\Needspace{6\baselineskip}\subsection{M13 作者投影与消息恢复}
+
+\textbf{差异类型：}功能实现差异 / 单侧能力。
+
+B ES 结果适配以空作者列表构造 OutputDoc，会令真实作者信息在检索列表缺失。A 从成果事实形成投影并结合学者参考视图补认领状态，投影消费者含退避、重试和死信处理。
+
+\textbf{推荐方案。}采用 A 投影与参考数据发布链路，并与搜索、门户、成果服务一起部署；避免只换查询类而遗漏参考数据生产者。B 消费幂等测试与事件样例按相同事件契约适配。
+
+\textbf{验收条件。}有署名成果在列表、详情显示一致作者；认领状态来自选定参考视图；MQ 重投、ES 暂时失败、非法事件进入对应恢复或隔离路径。
+
+\textbf{代码定位。}
+
+B组：\path{services/search-service/src/main/java/com/asp/search/index/EsOutputIndex.java}，第212行。\par
+
+A组：\path{data-plane/etl/index/consumer.py}，第25行。\par
+
+A组：\path{data-plane/etl/index/operations.py}，第53行。\par
+
+\Needspace{10\baselineskip}\section{门户与前端}
+
+\Needspace{6\baselineskip}\subsection{M14 成果来源完整度的跨分支规则}
+
+\textbf{差异类型：}功能口径差异。
+
+A ReadOutputs.completeness 检查 url、license、attribution，注册来源数按 sourceId 去重。B OutputReadService 按7个著录字段输出 missingFields、ruleVersion=SRC-COMP-1；B 分支 SPEC-ETL-001 v0.7 §2.7 已记录组长裁决，注册数只计 approved 来源。
+
+\textbf{推荐方案。}采用B的7项规则与规范增补，接到所选成果读模型。A的来源许可/署名检查用于来源合规校验，完整度接口保持SRC-COMP-1字段集合及固定顺序。发布统一规范版本，同步页面、SQL与测试。
+
+\textbf{验收条件。}构造标题、日期、作者、机构、领域、摘要、来源各缺一项的样例；检查固定顺序与版本，另核准 approved 来源计数。
+
+\textbf{代码定位。}
+
+A组：\path{services/output-service/src/main/java/com/asp/output/application/ReadOutputs.java}，第77行。\par
+
+B组：\path{services/output-service/src/main/java/com/asp/output/application/OutputReadService.java}，第21行。\par
+
+B组：\path{specs/etl/SPEC-ETL-001-}数据清洗与字段归一规则.md，第123行。\par
+
+\Needspace{6\baselineskip}\subsection{M15 门户/成果读模型及对象权限}
+
+\textbf{差异类型：}接口整合差异。
+
+两组均提供门户分块读取与成果详情，但类名、参考数据读取方式和错误封装不同。A ReadOutputs 组装四类扩展及发布参考数据，B 在应用层统一调用 OutputAccess 判定公开/署名/角色权限，且有细化只读测试。
+
+\textbf{推荐方案。}以A读模型及参考投影为主线，整合B对象级权限、完整度规则及测试，保留四类成果字段与日期精度。在服务应用层统一保护详情、相关成果、完整度入口，前端据响应呈现访问状态。
+
+\textbf{验收条件。}逐类成果字段样例、匿名公开读取、非公开越权403、归属学者读取、门户局部失败和基础档案404分别验收。
+
+\textbf{代码定位。}
+
+A组：\path{services/output-service/src/main/java/com/asp/output/application/ReadOutputs.java}，第60行。\par
+
+B组：\path{services/output-service/src/main/java/com/asp/output/application/OutputReadService.java}，第89行。\par
+
+A组：\path{services/scholar-service/src/main/java/com/asp/scholar/application/ReadScholarPortal.java}，第19行。\par
+
+B组：\path{services/scholar-service/src/main/java/com/asp/scholar/application/ScholarPortalService.java}，第18行。\par
+
+\Needspace{6\baselineskip}\subsection{M16 并发401刷新与登出竞态}
+
+\textbf{差异类型：}功能实现差异。
+
+A gateway.ts 复用 refreshing Promise，并以 sessionVersion 约束会话响应。B client.ts 每个401请求分别执行 refreshAccessToken；并发失败请求可能同时旋转同一刷新 Cookie，触发服务端重用撤销。单请求只重试一次并不解决并发刷新。
+
+\textbf{推荐方案。}采用 A 会话客户端与页面接入主线，吸收 B 类型声明、StatePanel 等组件及状态用例，统一接口类型后删除双客户端入口。B 文件存在乱码注释，吸收片段时按原意修复 UTF-8 文本。
+
+\textbf{验收条件。}两个并发401只发一次刷新；退出后迟到刷新不恢复会话；刷新失败统一回登录态；保留成功、空态、403、局部失败用例。
+
+\textbf{代码定位。}
+
+A组：\path{apps/web/src/api/gateway.ts}，第44行。\par
+
+A组：\path{apps/web/src/api/gateway.ts}，第45行。\par
+
+B组：\path{apps/web/src/api/client.ts}，第131行。\par
+
+\Needspace{10\baselineskip}\section{认领与审核}
+
+\Needspace{6\baselineskip}\subsection{M17 认领提交及审核的事务边界}
+
+\textbf{差异类型：}功能实现差异。
+
+A ClaimService 通过 database.transact 包住申请、材料绑定、幂等、审核授权等写入；JdbcClaimDatabase 显式提交/回滚。B 服务中 repository.insert、evidence.bindAll、saveIdempotent 为顺序独立调用；审核先 insertReview/grant，再做带 version 条件的更新。未见应用事务包围这些步骤，后一步失败可能残留先前写入。
+
+\textbf{推荐方案。}采用A ClaimService、端口、JDBC会话与迁移整套实现。将B HTTP及端到端样例适配为回归用例，事务同时覆盖申请、材料、审核、资格、审计与Outbox；异常统一回滚。
+
+\textbf{验收条件。}注入材料绑定、授权、版本更新失败，断言申请/材料/审核/资格/审计/Outbox 全部回滚；并发审核同一版本仅一次成功。
+
+\textbf{代码定位。}
+
+A组：\path{services/scholar-service/src/main/java/com/asp/scholar/application/ClaimService.java}，第53行。\par
+
+A组：\path{services/scholar-service/src/main/java/com/asp/scholar/infrastructure/persistence/JdbcClaimDatabase.java}，第39行。\par
+
+B组：\path{services/scholar-service/src/main/java/com/asp/scholar/claim/ClaimService.java}，第138行。\par
+
+\Needspace{6\baselineskip}\subsection{M18 材料归属、有效期与累计大小}
+
+\textbf{差异类型：}功能实现差异。
+
+A checkedMaterials 检查上传者、失效/删除、已有绑定，并对相关材料行加锁。B EvidenceService.bindAll 对给定 ID 汇总大小后绑定，Repository 更新按 id 执行，缺少同等归属/失效/绑定条件；补充材料的累计大小也应包含原申请材料。
+
+\textbf{推荐方案。}采用A材料生命周期与私有文件访问设计，吸收B上传大小/格式用例，增加跨账号绑定拒绝测试。绑定校验与存储访问按各自入口验证，保证材料所有权与申请归属一致。
+
+\textbf{验收条件。}账号甲材料交给账号乙提交应拒绝；过期、已删除、已绑定其他申请、累计超过20MB均拒绝，失败后绑定关系不变。
+
+\textbf{代码定位。}
+
+A组：\path{services/scholar-service/src/main/java/com/asp/scholar/application/ClaimService.java}，第95行。\par
+
+B组：\path{services/scholar-service/src/main/java/com/asp/scholar/evidence/EvidenceService.java}，第48行。\par
+
+B组：\path{services/scholar-service/src/main/java/com/asp/scholar/repo/EvidenceRepository.java}，第32行。\par
+
+\Needspace{6\baselineskip}\subsection{M19 快照、重提链与幂等内容校验}
+
+\textbf{差异类型：}功能实现差异。
+
+A 保留 applicantSnapshot、selectedOutputIds，并对幂等请求内容摘要校验。B ClaimRepository 插入对应快照字段为空；previousApplicationId 仅检查驳回状态，未同时核对申请人和学者；幂等记录以账号/键/申请定位，缺少相同键不同载荷的冲突判定。
+
+\textbf{推荐方案。}采用A快照与幂等方案，重提链限定同申请人、同学者。B补材料接口按统一版本、请求摘要与幂等语义适配，状态转换与材料写入同事务完成。
+
+\textbf{验收条件。}同键同载荷返回原结果，同键不同载荷返回409；引用他人驳回申请被拒绝；修改门户后历史申请快照保持；补材料版本冲突保留原记录。
+
+\textbf{代码定位。}
+
+A组：\path{services/scholar-service/src/main/java/com/asp/scholar/application/ClaimService.java}，第53行。\par
+
+B组：\path{services/scholar-service/src/main/java/com/asp/scholar/repo/ClaimRepository.java}，第53行。\par
+
+B组：\path{services/scholar-service/src/main/java/com/asp/scholar/claim/ClaimService.java}，第53行。\par
+
+\Needspace{10\baselineskip}\section{管理与交付}
+
+\Needspace{6\baselineskip}\subsection{M20 管理请求 DTO 与审计操作者}
+
+\textbf{差异类型：}功能实现差异。
+
+A TaskRequest 包含 sourceId、mode、windowStart、windowEnd，TaskAction 包含 action、version、reason，列表有分页并从身份服务取得 actor。B CreateTask 仅 sourceCode、Action 仅 action，列表直接返回集合，部分审计写固定 admin。
+
+\textbf{推荐方案。}采用A管理控制器、请求模型与应用用例，适配持久层时保留真实actor、traceId、幂等和版本。按admin.openapi.yaml逐接口对齐信封、分页和202响应语义，并同步前端请求类型。
+
+\textbf{验收条件。}创建/停止/重开覆盖版本冲突、重复请求、分页与真实操作者；提交契约中的完整字段能被处理，Location/Retry-After按契约返回。
+
+\textbf{代码定位。}
+
+A组：\path{services/admin-service/src/main/java/com/asp/admin/domain/Models.java}，第27行。\par
+
+B组：\path{services/admin-service/src/main/java/com/asp/admin/api/AdminController.java}，第25行。\par
+
+B组：\path{services/admin-service/src/main/java/com/asp/admin/application/AdminService.java}，第85行。\par
+
+\Needspace{6\baselineskip}\subsection{M21 管理持久化与权限变更生效}
+
+\textbf{差异类型：}功能实现差异。
+
+A FileStore 使用文件锁及原子替换，适合单写者运行；B AdminPersistence 将采集任务、审计、Outbox 落 MySQL，但治理/预览及 accountPermissions 仍在内存。B grant/revoke 修改本地映射，不等于认证服务持久权限或 token\_version 已更新。
+
+\textbf{推荐方案。}采用A Store端口和用例结构，将B采集事务持久化适配进去，补治理/预览正式持久化。权限变更通过认证域契约更新权限及失效版本。以重启恢复、真实撤权与事务一致性作为管理模块合并验收条件。
+
+\textbf{验收条件。}重启后任务/预览/审计一致；授权与撤权通过真实网关请求表现为权限变化；事务失败不遗留事件或虚假审计。
+
+\textbf{代码定位。}
+
+A组：\path{services/admin-service/src/main/java/com/asp/admin/infrastructure/FileStore.java}，第37行。\par
+
+B组：\path{services/admin-service/src/main/java/com/asp/admin/infrastructure/AdminPersistence.java}，第32行。\par
+
+B组：\path{services/admin-service/src/main/java/com/asp/admin/application/AdminService.java}，第45行。\par
+
+\Needspace{6\baselineskip}\subsection{M22 单侧文件、迁移与验收工具}
+
+\textbf{差异类型：}单侧新增 / 同功能异路径。
+
+A 提供 acceptance.yaml、c110.ps1、认领 V2 迁移及参考投影；B 有搜索 PowerShell 运维脚本、Java 端到端链路、字段字典和细分组件测试。文件只在一侧新增，仍可能与另一侧不同路径文件承担同一职责。
+
+\textbf{推荐方案。}采用A隔离Compose与执行入口，补入B有效反例和链路检查。按选定持久模型统一迁移编号、表结构及初始化顺序。B申诉代码保留来源归档，通过独立功能任务对齐契约后接入。文档和历史报告按原来源保存，运行说明按整合结果更新。
+
+\textbf{验收条件。}新库启动、升级迁移、端口/卷隔离、失败退出码验证；确保运行说明只有一组实际命令，验收报告保留来源和执行日期。
+
+\textbf{代码定位。}
+
+A组：\path{infra/compose/acceptance.yaml}，第35行。\par
+
+A组：\path{services/scholar-service/db/migration/V2__claim_workflow.sql}，第2行。\par
+
+B组：\path{services/search-service/scripts/switch-alias.ps1}，第7行。\par
+
+\Needspace{10\baselineskip}\section{整合顺序与验证}
+
+先统一认证、网关、公共响应和trace协议，再合入采集、ETL与迁移；随后接入ES查询及参考投影、门户与认领、管理持久化，最后统一前端入口和部署说明。各步以可运行链路提交，避免同时保留两套同域模型。
+
+合并修复优先处理认领事务与材料归属、检索截断与迟到删除、共享限流、管理权限真实生效。数据库迁移同时覆盖空库初始化和共同基线升级；运行文档与实际Compose参数一致。
+
+\Needspace{6\baselineskip}\subsection{隔离差异实验}
+
+标题实验直接提取冻结源码的归一函数，使用连字符、斜线和边缘空格标点三组输入。A保留内部标点，B替换为空格；边缘清理样例结果一致。该结果支持按SPEC-ETL-001 R4保留A规则。
+
+限流实验固定时钟100秒。B创建两个独立实例，同域请求均立即获准；A两个实例共用同一SQLite文件，间隔10秒，第二个实例受到10秒限制。该结果验证共享存储对于统一配额的作用，多进程压力与崩溃恢复纳入整合验收。
+
+\Needspace{6\baselineskip}\subsection{集成验收集合}
+
+执行Maven verify、Python模块测试和前端类型/构建/用例检查；基于隔离Compose执行Web至网关、服务、MySQL、ES和MQ的真实链路。增加超过10000条检索、并发401、审核回滚、跨账号材料、迟到删除、撤权与进程重启反例。
+
+原A组验收报告记录7条链路，原B组报告记录6条链路。保留原记录的日期、环境和样例；合并后产生新的运行证据，按场景覆盖情况判定结果。
+
+\Needspace{10\baselineskip}\newpage\section{参考资料}
+
+\begin{enumerate}
+
+\item 代码编写第一阶段分工安排，C1-01至C1-10。
+
+\item AGENTS.md、课程报告模板与项目架构设计。
+
+\item SPEC-SEC-001，认证与权限规则。
+
+\item SPEC-COLL-001、SPEC-COLL-002，采集合规、状态机与限速。
+
+\item SPEC-ETL-001、SPEC-ETL-002、SPEC-ETL-003，清洗、去重及增量更新。
+
+\item SPEC-SRCH-001、SPEC-SRCH-002，索引与检索排序。
+
+\item contracts目录的OpenAPI与事件契约。
+
+\item A、B两组冻结源码及代码第一阶段验收报告。
+
+\end{enumerate}
+
+\end{document}
