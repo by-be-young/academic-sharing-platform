@@ -1,0 +1,212 @@
+% !TEX program = xelatex
+\documentclass[12pt,a4paper]{ctexart}
+
+\usepackage[top=2.5cm,bottom=2.5cm,left=2.8cm,right=2.8cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\setlength{\parskip}{0.3em}
+\setlength{\parindent}{2em}
+
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{float}
+\renewcommand{\arraystretch}{1.3}
+\setlength{\tabcolsep}{4pt}
+
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+\vspace*{3.5cm}
+{\heiti\zihao{2} 代码编写第一阶段合并建议\par}
+\vspace{0.8cm}
+{\zihao{4} 格物志 SCHOLARIS 学术成果分享平台\par}
+\vspace{2.5cm}
+\begin{tabular}{|c|c|}
+\hline
+项目名称 & 格物志 SCHOLARIS 学术成果分享平台 \\
+\hline
+小组名称 & 点击输入文字 \\
+\hline
+编制日期 & 2026 年 12 月 14 日 \\
+\hline
+\end{tabular}
+\vfill
+\end{titlepage}
+
+\section*{版本变更历史}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|c|c|Y|Y|}
+\hline
+版本 & 提交日期 & 主要编制人·审核人 & 版本说明 \\
+\hline
+v1.0 & 2026-12-13 & 刘凯文·TODO & 建立两组代码第一阶段合并建议 \\
+\hline
+v1.1 & 2026-12-14 & 刘凯文·TODO & 细化采纳结论与口径调整建议 \\
+\hline
+\end{tabularx}
+\end{table}
+
+\newpage
+
+\section{对比范围}
+
+本建议比较 A、B 两组代码第一阶段总分支相对共同基线的新增内容。两组按同一批任务与同一套契约独立实现，差异主要体现在代码组织、抽象层次与完成度。
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|c|Y|}
+\hline
+项目 & 取值 \\
+\hline
+A 组阶段分支 & group-a/stage-code \\
+\hline
+B 组阶段分支 & group-b/stage-code \\
+\hline
+共同基线 & 88c622a1 \\
+\hline
+比较对象 & 相对基线新增的文件，按路径逐对比较同名文件 \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{总体差异画像}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|Y|c|c|}
+\hline
+指标 & A 组 & B 组 \\
+\hline
+相对基线新增文件 & 219 & 190 \\
+\hline
+同名文件 & \multicolumn{2}{c|}{60} \\
+\hline
+同名且内容完全相同 & \multicolumn{2}{c|}{0} \\
+\hline
+仅本组存在的文件 & 219 & 190 \\
+\hline
+\end{tabularx}
+\end{table}
+
+A 组独有文件集中在学者服务、测试与验收文档、管理服务；B 组独有文件集中在学者、检索、成果、认证四类服务实现。两组同名文件没有任何一份内容完全相同，说明实现相互独立，合并需要逐类判断而非整体择一。
+
+\section{同类文件的采纳建议}
+
+\subsection{写法差异、功能等价}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|c|Y|Y|Y|}
+\hline
+文件 & 差异 & 采纳 & 理由 \\
+\hline
+PingController & 严格解析 Accept 与简化判断 & A 的解析方式 & 内容协商完整，B 的注释风格保留 \\
+\hline
+Permission & A 增加 JSON 序列化注解 & A & 权限码统一序列化，各服务免写转换器 \\
+\hline
+网关配置 & 超时与日志项显式程度不同 & B & 超时显式声明，便于排障 \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection{功能相同、工程化程度不同}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|c|Y|Y|}
+\hline
+文件 & 差异 & 采纳 \\
+\hline
+工程配置 & A 含命令行入口、包数据、测试路径与可选依赖；B 为最小配置 & 采纳 A 的工程化配置 \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection{功能实现差异较大}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|c|Y|Y|}
+\hline
+文件 & 差异 & 采纳 \\
+\hline
+事件发件箱 & A 以传输协议抽象发布通道；B 含死信、重试计数与幂等守卫 & 以 B 为基线，吸收 A 的传输接口 \\
+\hline
+管理端控制器 & A 缺权限授予与回收两个端点，校验动作用只读方法 & B \\
+\hline
+认证控制器 & 内部校验路径与请求方法不同 & B 的写入语义 \\
+\hline
+回放脚本 & A 为离线消费夹具；B 覆盖六态、限速与旧回执隔离 & B \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{需要修正的实现项}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|c|Y|Y|}
+\hline
+项 & 问题 & 依据 \\
+\hline
+管理端权限端点 & 缺权限授予与权限回收两个操作 & 管理端契约共 12 个操作 \\
+\hline
+数据源校验动作 & 使用只读方法执行状态变更 & 契约定义为写入方法 \\
+\hline
+数据面包名 & 两组包名不一致 & 仓库模块统一前缀 \\
+\hline
+\end{tabularx}
+\end{table}
+
+三项均在合并时按契约与仓库约定修正，不保留两侧并行实现。
+
+\section{仅单侧存在的成果取舍}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|c|Y|Y|}
+\hline
+来源 & 成果 & 采纳意见 \\
+\hline
+A 组 & 测试与验收记录 32 份、本地冒烟脚本 & 采纳为验证文档基线 \\
+\hline
+B 组 & 检索、成果、认证三类服务实现 & 采纳为实现基线 \\
+\hline
+B 组 & 分任务校验脚本、按用途分层的提示词目录 & 采纳，与冒烟脚本合并为一套脚本入口 \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{文档口径调整}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|Y|Y|}
+\hline
+现况 & 调整建议 \\
+\hline
+两个数据面包名并存 & 统一为 asp-dataplane，包发现覆盖采集、公共与处理三个子包 \\
+\hline
+测试路径在命令中堆叠 & 在工程配置中声明测试目录，命令与持续集成保持一致 \\
+\hline
+测试文档分散 & 按任务建子目录并以任务号命名，便于验收条件回溯 \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section{结论}
+
+\begin{enumerate}
+\item 服务实现以 B 组为基线，其管理端、检索、成果与认证四类服务的契约覆盖更完整，权限与审计口径一致。
+\item 验证文档以 A 组为基线，其测试与验收记录可直接支撑需求验收条件的追溯。
+\item 工程配置以 A 组为基线，包声明、命令行入口与测试路径更完整，包名按统一约定调整。
+\item 管理端权限端点、数据源校验方法与包名三项按契约与仓库约定修正后合并。
+\item 合并完成后重新执行后端构建与数据面测试，以实际输出作为验收证据。
+\end{enumerate}
+
+\end{document}
