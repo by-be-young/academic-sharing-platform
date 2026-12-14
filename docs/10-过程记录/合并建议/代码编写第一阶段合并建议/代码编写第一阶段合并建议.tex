@@ -1,0 +1,99 @@
+\documentclass[11pt,a4paper,fontset=none]{ctexart}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\setCJKmainfont[Path=C:/Windows/Fonts/,Extension=.ttf]{simhei}
+\setCJKmonofont[Path=C:/Windows/Fonts/,Extension=.ttf]{simhei}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\renewcommand{\arraystretch}{1.2}
+\title{代码编写第一阶段 A/B 组合并决策建议}
+\author{吴文轩}
+\date{2026-12-14}
+\begin{document}
+\maketitle
+
+\section*{一、决策摘要}
+
+本文不复述 Markdown 版的逐文件清单，只给\emph{可执行决策}：以哪一组为基线、每类冲突如何裁决、按什么顺序合并、怎样验证。
+
+\begin{center}
+\begin{tabular}{p{0.26\linewidth}p{0.62\linewidth}}
+\toprule
+\textbf{决策项} & \textbf{结论} \\
+\midrule
+合并基线 & B 组 stage-code 分支（模块覆盖更全，认领表与主 schema 对齐） \\
+必吸收的 A 组增量 & 材料私有存储、认领工作流迁移脚本、前端契约层与分面分页组件、端到端测试 \\
+必保留的 B 组增量 & ETL 算法链（归一、去重、消歧、指纹）、前端组件单测 \\
+直接取用 & 60 个完全相同的代码文件 \\
+一次性抹平 & 10 个仅命名/格式化差异的文件 \\
+逐项裁决 & 33 个功能实现差异文件（见第三节） \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section*{二、比较口径与统计}
+
+比较对象为两组的阶段总分支：A 组提交 \texttt{0b84bbf}，B 组提交 \texttt{ed0f5bc}。A 组 1083 个文件（代码 217），B 组 1054 个文件（代码 236）。
+
+对两组同名代码文件取交集共 110 个，按文本相似度分级：完全相同 60 个；仅命名或写法不同 10 个；部分差异 7 个；功能实现差异较大 33 个。两组另有独占文件：A 组 136 个，B 组 153 个。
+
+需要说明的是，独占文件数量不能直接理解为完整度差异。A 组偏契约化前端与端到端测试，B 组偏 ETL 算法实现与前端单元测试，二者是互补关系而非替代关系。
+
+\section*{三、逐项裁决}
+
+\begin{longtable}{p{0.05\linewidth}p{0.22\linewidth}p{0.20\linewidth}p{0.42\linewidth}}
+\toprule
+\textbf{序} & \textbf{领域} & \textbf{代表文件} & \textbf{裁决与理由} \\
+\midrule
+\endhead
+1 & 管理域 & AdminService & 取 B 组。B 与网关、权限、审计口径一致；把 A 组“只按已保存预览执行”的不变量补成 B 的测试。 \\
+2 & 门户认领 & ScholarPortal / 认领服务 & B 为骨架，吸收 A 的私有材料存储与迁移脚本；A 的规则类并入 B 的认领包。 \\
+3 & 公共安全 & JwtTokens & 取 A 组（含刷新与时钟偏移，113 行）；权限常量仍用 B 组口径。 \\
+4 & 数据管线 & ETL 目录 & 两套不是替代关系：B 的算法链 + A 的 outbox 投影子包并列保留，按 SPEC-ETL-00x 分工。 \\
+5 & 前端视图 & 学者、成果、检索视图 & 取 B 组（有单测）；移植 A 的分面、分页、反馈组件补齐交互。 \\
+6 & 服务配置 & 各服务 application.yml & 取 B 组（环境变量占位），统一端口表与注入方式。 \\
+\bottomrule
+\end{longtable}
+
+\section*{四、合并顺序与冲突热点}
+
+\begin{enumerate}[leftmargin=1.4em]
+\item 以 B 组为基线建立合并分支。
+\item 合并契约目录，取 develop 现行版本，避免把两组各自的草稿带进来。
+\item 合并公共安全层：A 的令牌实现 + B 的权限常量。
+\item 合并数据管线：B 算法包与 A 的投影消费者子包并列。
+\item 合并服务层：B 为主，补 A 的私有存储与迁移脚本。
+\item 合并前端：B 视图 + A 契约层与组件；两套接口封装必须二选一。
+\item 合并测试：A 的端到端 + B 的单元测试。
+\item 全量构建与前端测试通过后提交合并记录。
+\end{enumerate}
+
+冲突预计集中在四处：服务聚合文件（模块顺序）、各服务配置文件（端口与数据源）、前端路由文件、根目录说明文件。建议每完成一步即构建一次，避免冲突叠加。
+
+\section*{五、风险与未决项}
+
+\begin{center}
+\begin{tabular}{p{0.28\linewidth}p{0.62\linewidth}}
+\toprule
+\textbf{风险} & \textbf{处置建议} \\
+\midrule
+两套 ETL 写入路径 & 合并前由数据方向负责人对表一次，明确清洗链与投影链的边界 \\
+迁移脚本与主 schema 差异 & 交由数据库负责人确认后再执行，不直接覆盖主建表脚本 \\
+前端双封装并存 & 第 6 步强制二选一，保留契约层，删除重复客户端 \\
+审阅深度 & 本文基于文件级相似度与 8 个代表文件抽检；其余文件建议在合并时按同法抽检 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section*{六、验证方式}
+
+合并完成后按以下顺序验证：服务层全量构建通过；前端单元测试与端到端测试通过；按契约抽查三个接口的响应结构；核对认领相关表结构与主建表脚本一致。以上均通过后，再更新阶段合并记录与差异对照。
+
+\vspace{1em}
+\noindent\footnotesize{说明：本文与同名 Markdown 文件内容侧重不同——Markdown 侧重逐文件清单与复现命令，本文侧重裁决结论、合并顺序与风险处置。}
+
+\end{document}
