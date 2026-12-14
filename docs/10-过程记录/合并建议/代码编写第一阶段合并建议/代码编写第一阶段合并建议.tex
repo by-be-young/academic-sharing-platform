@@ -1,0 +1,430 @@
+% !TEX program = xelatex
+% ============================================================
+%  代码编写第一阶段合并建议
+%  依据 Markdown 源文档整理，PDF 由本文件经 xelatex 编译生成
+% ============================================================
+\documentclass[12pt,a4paper]{ctexart}
+
+\usepackage[top=2.5cm,bottom=2.5cm,left=2.8cm,right=2.8cm]{geometry}
+
+\usepackage{setspace}
+\onehalfspacing
+\setlength{\parskip}{0.3em}
+\setlength{\parindent}{2em}
+\setlength{\emergencystretch}{2em}
+
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{14pt}
+\fancyhead[L]{\small 软件系统分析与设计}
+\fancyhead[R]{\small 代码编写第一阶段合并建议}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\usepackage{titlesec}
+\titleformat{\section}{\centering\bfseries\Large\heiti}{第\,\chinese{section}\,章}{0.5em}{}
+\titleformat{\subsection}{\bfseries\large\heiti}{\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}{\bfseries\normalsize\heiti}{\thesubsubsection}{0.5em}{}
+\titlespacing{\section}{0pt}{1.5ex plus 1ex minus .2ex}{1.5ex plus .2ex}
+\titlespacing{\subsection}{0pt}{1.2ex plus 1ex minus .2ex}{1ex plus .2ex}
+\titlespacing{\subsubsection}{0pt}{1.2ex plus 1ex minus .2ex}{1ex plus .2ex}
+
+\usepackage{etoolbox}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{listings}
+\setlist{nosep,leftmargin=2em}
+\renewcommand{\arraystretch}{1.3}
+\setlength{\tabcolsep}{4pt}
+\AtBeginEnvironment{table}{\normalsize}
+\AtBeginEnvironment{tabularx}{\xeCJKsetup{PunctStyle=plain}}
+\AtBeginEnvironment{longtable}{\xeCJKsetup{PunctStyle=plain}}
+\lstset{basicstyle=\ttfamily\small,frame=none,columns=fullflexible,
+  keepspaces=true,breaklines=true,aboveskip=0.6em,belowskip=0.6em}
+
+\usepackage{graphicx}
+\usepackage{caption}
+\captionsetup{font={small},labelfont={bf}}
+\usepackage{tocloft}
+\renewcommand{\cftsecfont}{\bfseries}
+\renewcommand{\cftsecpagefont}{\bfseries}
+\setlength{\cftparskip}{2pt}
+\setcounter{tocdepth}{2}
+
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdfauthor={吕海齐},pdftitle={代码编写第一阶段合并建议}}
+
+\newcommand{\code}[1]{\texttt{\small\detokenize{#1}}}
+
+\begin{document}
+
+% ========== 封面 ==========
+\begin{titlepage}
+\thispagestyle{empty}
+\vspace*{2cm}
+\begin{center}
+{\heiti\zihao{1} 软件系统分析与设计\par}
+\vspace{0.8cm}
+{\heiti\zihao{2} 课程作业\par}
+\vspace{2cm}
+{\bfseries\zihao{2} 学术成果分享平台——格物志\par}
+\vspace{0.5cm}
+{\bfseries\zihao{2} 代码编写第一阶段合并建议\par}
+\vspace{3cm}
+
+\begin{flushright}\zihao{3}
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{ll}
+课程名称： & 软件系统分析与设计 \\
+小组编号： & 第 17 组 \\
+小组名称： & 点击输入文字 \\
+指导教师： & 谭火彬 \\
+编制日期： & 2026 年 12 月 14 日 \\
+版　　本： & v1.0 \\
+\end{tabular}
+\end{flushright}
+
+\vfill
+\begin{center}\zihao{4}
+二〇二六年十二月
+\end{center}
+\end{center}
+\end{titlepage}
+
+% ========== 项目组成员 ==========
+\section*{项目组成员}
+\addcontentsline{toc}{section}{项目组成员}
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{|p{2cm}|p{1.8cm}|X|p{2.3cm}|}
+\hline
+\textbf{学号} & \textbf{姓名} & \textbf{主要承担工作} & \textbf{作业占比} \\
+\hline
+24371379 & 吴昌骏 & 前端、PR 协调 & 未单独核算 \\
+\hline
+24373150 & 雷俊杰 & 后端 & 未单独核算 \\
+\hline
+24373146 & 林绍宁 & 后端 & 未单独核算 \\
+\hline
+24371078 & 张曹远臻 & 后端、PR 协调 & 未单独核算 \\
+\hline
+22376204 & 王立斌 & 爬虫、后端 & 未单独核算 \\
+\hline
+24373192 & 吕海齐 & 前端、PR 协调 & 未单独核算 \\
+\hline
+24371355 & 邹恒洲 & 测试、后端 & 未单独核算 \\
+\hline
+24373526 & 吴文轩 & 后端、前端 & 未单独核算 \\
+\hline
+24371380 & 刘凯文 & 爬虫、机动 & 未单独核算 \\
+\hline
+24373343 & 刘正阳 & 前端、测试 & 未单独核算 \\
+\hline
+\end{tabularx}
+\end{table}
+
+% ========== 版本变更历史 ==========
+\section*{版本变更历史}
+\addcontentsline{toc}{section}{版本变更历史}
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{|c|c|X|X|}
+\hline
+\textbf{版本} & \textbf{提交日期} & \textbf{主要编制人/审核人} & \textbf{版本说明} \\
+\hline
+v1.0 & 2026-12-14 & 吕海齐 / TODO & 建立代码编写第一阶段合并建议 \\
+\hline
+\end{tabularx}
+\end{table}
+
+\newpage
+\tableofcontents
+\newpage
+
+% ============================================================
+%  正文
+% ============================================================
+
+\section*{1. 合并结论}
+\addcontentsline{toc}{section}{1. 合并结论}
+
+代码编写第一阶段建议形成“B 组 Java 公共服务、认证与门户读接口为骨架，A 组数据面、检索与管理闭环为业务主干”的综合版本。该组合按第一阶段任务边界选择实现完整、接口一致且可验证的版本，不把任一组的整条阶段分支直接覆盖另一组。
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{|>{\hsize=0.25\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.75\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{任务} & \textbf{合并采纳结论} \\
+\hline
+C1-01、C1-02 & 采用 B 的统一 HTTP 基线、安全过滤器、认证服务、网关白名单转发与权限策略；补入 A 的网关下游就绪聚合、请求耗时日志和统一健康检查入口。 \\
+\hline
+C1-03 & 采用 A 的执行投影、SQLite 同机共享限速、分片状态机、重试、停止与重开、管理命令适配；B 的状态机与限速纯逻辑不进入运行时。 \\
+\hline
+C1-04 & 采用 A 的清洗、去重、消歧与 MySQL 事务归并主干；移植 B 已确认的 SPEC-ETL-001 v0.6 专利日期回退顺序，B 的 SQLite-only 写入口不进入生产路径。 \\
+\hline
+C1-05 & 采用 A 的 Elasticsearch 版本化写入、读别名、PIT 查询、签名游标、Python RabbitMQ 投影和索引重建回滚；B 的内存投影与内存查询作为语义原型保留。 \\
+\hline
+C1-06 & 采用 B 的学者门户、四类成果详情、相关成果、来源完整度与对象权限实现。 \\
+\hline
+C1-07 & 采用 B 的 Vitest 组件与路由冒烟基线，恢复健康检查代理并保持生产构建配置独立。 \\
+\hline
+C1-09 & 采用 A 的管理接口、权限、治理预览执行、审计、采集任务与回执适配实现，接入 B 的认证和公共安全基线。 \\
+\hline
+C1-08、C1-10 & 属于下一阶段实现与验收范围，本建议不把分项成果合并写成整体验收结论。 \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section*{2. 分支拓扑与交付范围}
+\addcontentsline{toc}{section}{2. 分支拓扑与交付范围}
+
+\subsection*{2.1 阶段分支事实}
+\addcontentsline{toc}{subsection}{2.1 阶段分支事实}
+
+A 组阶段分支为 \code{group-a/stage-code}，阶段头为 \code{956fd1218059aa8ad70c8233aa99a6417cea1e49}；B 组阶段分支为 \code{group-b/stage-code}，阶段头为 \code{2684c05f09117f6662fe6b047e1f78a5daa7fa50}；共同祖先为 \code{88c622a198cc3b2986b8535626ba7a6ff010c43e}。B 分支包含 develop 的后续基点 \code{51e9c3e}，A 分支不包含该提交，因此比较以真实共同祖先为界。
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{|>{\hsize=0.30\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.35\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.35\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{比较项} & \textbf{A 组} & \textbf{B 组} \\
+\hline
+相对共同祖先独有提交 & 18 笔 & 32 笔 \\
+\hline
+相对共同祖先变动路径 & 179 个，其中新增 161、修改 18 & 186 个，其中新增 172、修改 14 \\
+\hline
+两边差异路径 & \multicolumn{2}{p{0.62\linewidth}|}{305 个；仅 A 存在 120 个，仅 B 存在 127 个，两边都存在但内容不同 58 个} \\
+\hline
+两边字节相同路径 & \multicolumn{2}{p{0.62\linewidth}|}{\code{services/pom.xml}} \\
+\hline
+共同冲突路径 & \multicolumn{2}{p{0.62\linewidth}|}{只读 merge-tree 检查显示 58 个内容冲突，集中于服务公共层、数据面、测试与过程文档} \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection*{2.2 任务交付覆盖}
+\addcontentsline{toc}{subsection}{2.2 任务交付覆盖}
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.18\linewidth}|>{\raggedright\arraybackslash}p{0.37\linewidth}|>{\raggedright\arraybackslash}p{0.37\linewidth}|}
+\hline
+\textbf{任务} & \textbf{A 组阶段分支} & \textbf{B 组阶段分支} \\
+\hline
+\endfirsthead
+\hline
+\textbf{任务} & \textbf{A 组阶段分支} & \textbf{B 组阶段分支} \\
+\hline
+\endhead
+\hline
+\endfoot
+C1-01 & 七模块启动、网关、公共 HTTP、健康聚合、冒烟脚本 & 七模块启动、Actuator、公共 HTTP、认证前置、冒烟脚本 \\
+\hline
+C1-02 & 认证服务启动骨架 & 认证、JWT、Redis 会话、刷新轮换、权限策略、网关白名单转发 \\
+\hline
+C1-03 & 可安装工程、执行投影、共享限速、六态与回放、管理适配 & 纯状态机、内存限速、合成回放、样本 \\
+\hline
+C1-04 & 清洗、去重、消歧、MySQL 事务、Outbox、RabbitMQ 发布、覆盖率证据 & 模块化清洗去重消歧、增量指纹、SQLite 事务、Outbox 测试 \\
+\hline
+C1-05 & ES PIT 查询、读别名、Python 投影、重建回滚、真实 ES 测试 & 内存投影、内存查询、别名脚本、单元测试 \\
+\hline
+C1-06 & 服务骨架与就绪探针 & 门户、四类详情、相关成果、来源完整度、对象权限、SQL 样本 \\
+\hline
+C1-07 & Vite 代理调整 & Vitest、路由与结果卡冒烟测试 \\
+\hline
+C1-08 & 无 & 无 \\
+\hline
+C1-09 & 管理接口、权限、治理预览执行、审计、回执适配、测试 & 管理服务启动骨架 \\
+\hline
+C1-10 & 既有验收基线与 C1-01 证据 & 分项验证与过程记录 \\
+\hline
+\end{longtable}
+
+\section*{3. 同名与同功能模块对照}
+\addcontentsline{toc}{section}{3. 同名与同功能模块对照}
+
+\subsection*{3.1 完全相同的文件}
+\addcontentsline{toc}{subsection}{3.1 完全相同的文件}
+
+两边字节相同的共享文件只有 \code{services/pom.xml}。该文件作为 Maven 聚合父工程保留，再分别合并 A 的管理模块 AMQP/JaCoCo 依赖与 B 的认证、Actuator 依赖。
+
+\subsection*{3.2 仅命名、位置或写法不同的文件}
+\addcontentsline{toc}{subsection}{3.2 仅命名、位置或写法不同的文件}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{|>{\hsize=0.22\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.39\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.39\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{文件或片段} & \textbf{A 组} & \textbf{B 组与建议} \\
+\hline
+服务 Dockerfile & 复制 \code{target/<module>-...jar}，使用通用 \code{ASP_SERVER_*} 变量 & 复制 \code{<module>/target/...jar}，使用模块级 \code{ASP_<MODULE>_BIND/PORT}；采用 B 的构建上下文与环境变量约定 \\
+\hline
+服务启动类 & 导入 \code{ServiceHttpConfiguration} & 导入 \code{HttpBaseline} 与安全配置；采用 B 的统一装配，保留各模块差异化导入 \\
+\hline
+学者服务 PingController & JSON 响应数据为字符串 \code{pong} & JSON 响应数据为对象 \code{\{"status":"pong"\}}；冻结契约只约束文本 \code{pong}，统一 B 的结构并同步脚本与说明 \\
+\hline
+公共 HTTP、错误与追踪 & \code{ApiError}、\code{TraceFilter}、\code{ServiceHttpConfiguration} & \code{ApiResponse}、\code{HttpBaseline}、\code{ApiExceptionHandler}，并含安全过滤器；采用 B 的统一信封与安全基线，迁入 A 的耗时日志与健康检查能力 \\
+\hline
+联调脚本 & \code{services/smoke-local.mjs} & \code{scripts/check-c1-01.mjs}；保留一个入口，统一存放于 scripts，合并两边的 ping、404、追踪与依赖就绪断言 \\
+\hline
+环境变量样例 & 旧式 \code{ASP_JWT_*} 与 \code{ASP_SERVER_*} & \code{ASP_AUTH_*}、\code{ASP_SERVICE_TOKEN} 与模块级端口变量；采用 B 的认证变量，保留 A 的 data-plane 采集变量样例 \\
+\hline
+\end{tabularx}
+\end{table}
+
+这些差异以命名、文件组织和公共类归属为主，性能差异可以忽略。合并时按“一个公共基线加模块差异配置”组织，避免同一服务装配两套 Trace Filter 或两个健康检查入口。
+
+\subsection*{3.3 功能相同但性能、可读性或验证方式差异较大}
+\addcontentsline{toc}{subsection}{3.3 功能相同但性能、可读性或验证方式差异较大}
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.20\linewidth}|>{\raggedright\arraybackslash}p{0.34\linewidth}|>{\raggedright\arraybackslash}p{0.36\linewidth}|}
+\hline
+\textbf{模块} & \textbf{主要差异} & \textbf{采纳建议} \\
+\hline
+\endfirsthead
+\hline
+\textbf{模块} & \textbf{主要差异} & \textbf{采纳建议} \\
+\hline
+\endhead
+\hline
+\endfoot
+采集状态与执行 & A 的调度引擎带执行投影、分片领取、租约、游标、退避、停止确认和审计；B 为纯 dataclass 状态机，易单测但不负责执行 & 以 A 为运行时，B 的迁移矩阵与边界用例作为 A 状态机测试补充 \\
+\hline
+采集限速 & A 以 SQLite 事务实现域名级原子配额与租约，支持同机多进程；B 为进程内字典，回放记录限速后继续执行 & B 不满足跨进程共享配额要求；采用 A，B 的纯逻辑限速器仅作参考 \\
+\hline
+采集回放 & 同路径的 \code{collector/replay.py}：A 消费事件流并持久去重；B 生成合成回执样本 & 同名不同功能；采用 A 的事件回放，B 的样本生成器如需保留则改名并同步测试 \\
+\hline
+ETL 清洗 & A 为 181 行单文件纯函数，依赖来源词典，v0.5；B 拆分 680 行清洗与 203 行词典，含隐私、缺失字段和 v0.6 专利日期回退 & 以 A 为合并主干，立即移植 B 的专利日期回退与缺失字段语义；词典与模块拆分作为后续增强 \\
+\hline
+去重与消歧 & A 与 merge 的逐条比较、内容指纹直接联动；B 提供候选索引、聚类、治理候选、ORCID 冲突和分歧报告 & 保留 A 的确定性比较与事务接口，移植 B 的候选召回与分歧报告作为性能增强 \\
+\hline
+唯一写入口 & A 支持 MySQL 与 SQLite，事务覆盖事实、扩展、来源、领域、审计、治理、幂等与 Outbox；B 功能细分但仅支持 SQLite，测试表与 V1 基线存在 GAP & 采用 A 的 MySQL 事务、幂等、锁和 RabbitMQ 确认；B 的 SQLite-only 入口保留为迁移参考 \\
+\hline
+检索查询 & A 使用真实 ES RestClient、读别名、PIT、search\_after、composite 分面、签名游标和外部版本；B 为内存哈希表与内存 stream 查询 & 以 A 作为 C1-05 交付；B 的 29 项语义测试迁移为 A 的适配器回归用例 \\
+\hline
+管理闭环 & A 有控制器、领域模型、文件事务、Outbox、认证回查、权限审计与测试；B 仅有启动骨架 & 采用 A，按 B 的认证与公共 HTTP 基线改造装配 \\
+\hline
+\end{longtable}
+
+\subsection*{3.4 功能差异与具体问题}
+\addcontentsline{toc}{subsection}{3.4 功能差异与具体问题}
+
+\subsubsection*{认证与网关}
+
+A 的认证服务只有启动入口，B 实现登录、刷新、退出、当前身份、JWT 校验、刷新令牌轮换、CSRF 与 Origin 校验、四类权限策略及网关白名单转发。认证与网关采用 B。B 网关只转发允许的业务头并重新注入服务凭据和校验后的身份；A 网关采用黑名单清理部分身份头，安全边界较窄。合并后统一采用 B 的白名单转发，同时补入 A 的路由表可配置能力与更完整的请求日志。
+
+\subsubsection*{采集限速与事件模型}
+
+B 的限速器把域名状态保存在进程内字典，跨进程工作进程各自计数；A 以 SQLite 事务登记域名间隔与租约，能够共享同机配额。B 的回放在等待分支只记录 \code{throttled} 后继续执行回执，限速语义与样本不一致。合并后采用 A 的持久化限速与执行模型。B 的状态机与 A 的调度器各自定义状态和回执字段，运行时保留 A 的 Pydantic 模型与 UTC 校验，避免同一数据面出现两套事件序列化入口。
+
+\subsubsection*{ETL 日期口径与数据库映射}
+
+B 已按 SPEC-ETL-001 v0.6 确认专利日期回退顺序：主日期与年份缺失时优先 \code{grant_date}，其次 \code{application_date}；B 的清洗实现已覆盖该顺序。A 的阶段分支仍为 v0.5，主日期仅尝试 \code{date}、\code{publishDate}、\code{year}。合并时保留 v0.6，并把回退逻辑补入 A 的清洗入口。
+
+B 的 SQLite 测试表包含 \code{volume}、\code{issue}、\code{pages}、\code{patent_type}、\code{output_status}、\code{fingerprint_version}、\code{etl_shard_idempotency} 与 \code{etl_merge_history} 等 V1 基线不存在的字段和表，B 的写入口依赖 SQLite 的 \code{ON CONFLICT} 与 \code{INSERT OR IGNORE} 语法。A 的写入口以原生 MySQL 临时实例验证了 V1 基线事务、事实与 Outbox 同事务、乐观锁和发布确认，并保留基线缺列时的缺失语义。生产写入口采用 A，B 的 GAP 文档保留为迁移依据。
+
+B 的增量指纹模块中，\code{determine_event_type} 在统计影响字段变化时返回 \code{output.corrected}，而 B 的写入口固定写 \code{output.ingested}，且事件契约把 \code{output.corrected} 的生产者限定为 \code{output}。该能力在并入前应统一为 \code{output.ingested}，或先完成事件契约评审。
+
+\subsubsection*{检索投影与结果契约}
+
+A 的 Python 投影消费者从 RabbitMQ 消费 \code{output.ingested}，按事实版本以 ES 外部版本写入；索引操作在重建期间复用归并锁、核对事实版本、校验物理索引并原子切换读别名；Java 检索服务通过 PIT 查询真实 ES，并批量补齐作者认领状态。B 的 \code{OutputIndex} 为进程内哈希表，\code{ProjectionConsumer} 为内存重试与死信列表，检索控制器从内存快照取数据，B 的检索说明也记录了真实 ES 客户端与 MQ 接入缺口。因此检索以 A 为生产实现。
+
+B 的内存投影在生成文档时把作者列表固定为空数组，而 \code{OutputSummary} 契约要求作者列表与认领状态；B 的 \code{OutputIngestedEvent} 定义了不在 \code{OutputIngestedPayload} 内的标题、领域和机构字段，实际事件解析需要额外投影接口。B 的查询语义测试可迁移为 A 的回归测试，B 的内存类不作为运行时实现。
+
+A 的检索条目比 \code{OutputSummary} 多出 \code{sourceCount}、\code{sourceCompleteness} 两个字段；若前端执行严格结构校验，需与接口负责人确认保留或删除，统一后同步检索说明与前端类型。
+
+\subsubsection*{门户与成果详情}
+
+B 的门户服务把研究领域与成果计数作为独立面板加载，失败时返回 \code{panelStatus.unavailable}，档案不存在返回 404；成果服务对公开成果、署名学者、数据治理与认领审核角色做对象授权，详情、相关成果与来源完整度共用一次快照。A 的阶段分支没有对应实现，C1-06 采用 B。B 的门户版本字段固定为只读基线值 1，来源完整度规则为 \code{SRC-COMP-1}，合并后按 C1-08 写接口落地的真实版本字段替换。
+
+\subsubsection*{前端测试与代理}
+
+B 新增 Vitest 组件与路由冒烟用例，覆盖结果卡编号、标题、作者机构、类型、被引数、缺失字段、路由名称与未匹配路径，作为 C1-07 测试基线采纳。B 的 Vite 代理只保留 \code{/api}，移除了 A 的 \code{/health/ready} 代理；采用 B 的配置时需恢复健康代理，或统一改为 Actuator 健康入口并同步 A 的脚本与说明。Vite 测试配置与生产构建配置建议分离，避免生产构建依赖测试工具。
+
+\subsubsection*{管理闭环}
+
+A 的管理服务实现采集任务创建、查询、停止与重开、数据源校验、治理队列、预览、执行、审计查询、四类权限与对象范围，使用原子文件事务和本地 Outbox；治理执行默认返回 503，隔离模式只运行合成模型。B 只有启动骨架，C1-09 采用 A。A 的管理模块依赖旧公共 HTTP 类，合并后统一改接 B 的公共响应、追踪与安全装配；保留 A 的 AMQP、测试与 JaCoCo 覆盖率门禁依赖，并确认网关注入身份与 A 的认证回查不会产生重复校验冲突。
+
+\section*{4. 独有成果采纳}
+\addcontentsline{toc}{section}{4. 独有成果采纳}
+
+\subsection*{4.1 仅 A 组存在的成果}
+\addcontentsline{toc}{subsection}{4.1 仅 A 组存在的成果}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{|>{\hsize=0.36\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.64\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{路径或模块} & \textbf{采纳建议} \\
+\hline
+采集调度、来源、模型与管理适配：\code{collector/scheduler/*}、\code{collector/sources/*}、\code{collector/models.py}、\code{collector/admin_adapter.py} & 符合 C1-03 与 C1-09 最小闭环，实际覆盖跨进程限速、六态、停止重开与回执适配；作为采集运行时采纳 \\
+\hline
+\code{data-plane/commons/storage.py}、\code{data-plane/.env.example} & 提供本地执行日志、SQLite 事务与采集配置样例；补入合并后的数据面说明 \\
+\hline
+\code{data-plane/etl/index/*}、\code{etl/merge/database.py}、\code{etl/events.py} & 提供 ES 投影、别名重建回滚、MySQL 适配与严格事件模型；作为 C1-04/C1-05 主干采纳 \\
+\hline
+\code{services/admin-service} 全套实现、\code{services/smoke-local.mjs} & 管理闭环与 A 侧联调脚本采纳；管理模块改接 B 公共基线，冒烟脚本合并到统一入口 \\
+\hline
+MySQL、ES、RabbitMQ 与管理命令实进程测试 & 对 C1-04、C1-05、C1-09 关键链路有验证价值；合并后按整合分支环境复跑 \\
+\hline
+C1-01 证据、验收报告、覆盖率报告与交接记录 & 作为项目过程证据保留，不删除 A 的历史记录 \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection*{4.2 仅 B 组存在的成果}
+\addcontentsline{toc}{subsection}{4.2 仅 B 组存在的成果}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\linewidth}{|>{\hsize=0.38\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.62\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{路径或模块} & \textbf{采纳建议} \\
+\hline
+认证、权限、网关与公共安全：\code{services/auth-service}、\code{services/commons/security/*}、\code{services/commons/web/*}、\code{services/gateway/api/ApiGateway.java} & 符合 C1-02 且 A 无替代实现；采纳，并补入 A 的健康聚合与耗时日志 \\
+\hline
+门户与成果详情：\code{services/scholar-service}、\code{services/output-service}、SQL 样本与检查脚本 & 符合 C1-06 只读最小闭环；采纳并保留版本与来源完整度规则说明 \\
+\hline
+模块化清洗、词典、去重候选、消歧分歧、增量指纹与编排 & 结构与规范说明充分；不整包替换 A，先迁专利日期回退与缺失字段语义，再评估增量模块移植 \\
+\hline
+内存检索、投影与别名注册类，以及检索语义测试 & 内存实现作为语义原型与回归测试来源；生产检索、投影与别名操作采用 A 的 ES 链路 \\
+\hline
+别名切换与回滚 PowerShell 脚本 & 作为运维辅助保留，并统一到 A 的索引重建、对账、锁与版本校验流程 \\
+\hline
+Vitest 测试、前端测试配置与锁文件 & 采纳测试依赖与用例；恢复健康代理，重新生成锁文件 \\
+\hline
+合成采集、ETL 样本与分项验收记录 & 样本与过程记录保留，合并后更新当前状态与覆盖说明 \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section*{5. 整合顺序与验收}
+\addcontentsline{toc}{section}{5. 整合顺序与验收}
+
+\subsection*{5.1 建议的整合步骤}
+\addcontentsline{toc}{subsection}{5.1 建议的整合步骤}
+
+\begin{enumerate}
+\item 从 \code{group-b/stage-code} 建立整合分支，锁定 A、B 阶段头与共同祖先三个输入点，不直接在阶段分支上合并。
+\item 以 B 的 Java 公共安全、认证、门户和成果详情为基线，合入 A 的管理、检索、采集与 ETL 实现；58 个共同冲突路径按第 3 节选择唯一实现。
+\item 把 A 管理、检索模块的公共 HTTP 依赖统一到 B 的响应、追踪与安全装配，补回 A 管理模块的 AMQP、测试和覆盖率依赖；统一健康检查与错误信封。
+\item 将 B 的 SPEC-ETL-001 v0.6 专利日期回退移植到 A 清洗；确认 \code{output.ingested} 事件出口；B 的 SQLite-only 写入口与内存检索不进入运行路径。
+\item 处理 Dockerfile 构建上下文、Vite 代理、健康检查、锁文件和说明文档的差异；恢复 \code{/health/ready} 代理或统一为 Actuator 入口。
+\item 在整合分支执行服务、数据面、前端和接口脚本验证，并保留实际命令、环境与证据路径。
+\end{enumerate}
+
+\subsection*{5.2 合并后的验收边界}
+\addcontentsline{toc}{subsection}{5.2 合并后的验收边界}
+
+整合后的验收覆盖认证、采集、ETL、检索、门户与详情、管理六条第一阶段最小链路；C1-08 认领闭环与 C1-10 首阶段联调整体验收按下一阶段任务继续实施。服务侧执行 Maven \code{verify}，数据面执行采集、ETL、事件以及隔离 MySQL/ES 测试，前端执行类型检查、构建和 Vitest 用例；真实中间件联调按仓库说明使用独立数据库、索引和测试凭据。验收记录按整合分支提交号归档，验证范围之外的项目按任务缺口登记并进入下一阶段入口。
+
+\section*{6. 文档口径微调}
+\addcontentsline{toc}{section}{6. 文档口径微调}
+
+合并后同步调整以下文档口径：项目现状与开发导航按最终采纳模块登记实现状态；第一阶段分工与验收记录增补合并建议与整合分支提交号；SPEC-ETL-001 保留 v0.6 专利日期回退；服务与数据面 README 统一健康检查入口、Dockerfile 构建上下文和启动命令；B 组 C1-04 数据面 GAP、B 组 C1-06 版本说明以及 A 组测试证据作为来源记录保留，并由整合分支的新验收批次说明覆盖关系。
+
+\end{document}
