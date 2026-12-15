@@ -1,0 +1,4 @@
+./data-plane[test,mysql,mq]
+bcrypt==4.3.0
+minio==7.2.15
+PyMySQL[rsa]>=1.1,<2

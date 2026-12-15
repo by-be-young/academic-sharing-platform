@@ -1,61 +1,128 @@
-# data-plane/ — Python 数据面（采集 / 处理 / 分析）
+# Python 数据面
 
-> 采集侧已落地 Python 工程配置、六态状态机、域名限速与分片回执（C1-03）；ETL 清洗、去重消歧、增量指纹、唯一写入口与 `output.ingested` 发件箱已落地最小闭环（C1-04）。分析模块仍按规划推进。
-> 先读本目录 AGENTS，按相关 SPEC/契约实现，不将下列设计清单中尚未落地的部分当作已实现能力。
+C1-03 已实现可安装的合成采集工程：六态执行状态机、分片日志及游标、同域跨进程共享配额、退避重试、停止确认、失败重开和离线回执重放。采集器仅从本地合成 JSON 读取，不执行网络请求。C1-04 增加清洗/去重/分流、MySQL 事务归并与 Outbox 发布适配，运行方式见本文末节；生产 OBS 适配与调度平台仍由后续任务交付。
 
-数据面与业务面**物理隔离**：通过 OBS 快照 + 消息队列与 `services/` 交互，不通过 HTTP 互调，保证可重放、可重试、可观测。
+依据：[COLL-001](../specs/collector/SPEC-COLL-001-数据源接入与合规准入.md)、[COLL-002](../specs/collector/SPEC-COLL-002-采集任务状态机与限速重试.md)、[冻结事件契约](../contracts/events/scholaris.asyncapi.yaml)。本次结果与前置依赖实测见 [C1-03 交接](../docs/10-过程记录/交接/C1-03-20261204-交接.md)。
 
-| 模块 | 职责 | 关键子目录 |
-| --- | --- | --- |
-| `commons/` | 共享 ETL 配置与 Pydantic v2 数据契约模型 | `config.py` `models.py` |
-| `collector/` | 多源采集、调度、限速、快照落 OBS、任务状态机 | `spiders/` `pipelines/` `scheduler/` `sources/` |
-| `etl/` | 清洗 → 去重 → 消歧 → 归并 → 写事实库 → 建索引 → 数据质量门禁 | `clean/` `dedup/` `disambig/` `merge/` `index/` `dq/` |
-| `analytics/` | 离线统计、共现网络、主题模型、推荐 | `rankings/` `cooccurrence/` `topics/` `recommend/` |
+## 安装和验证
 
-## 合规红线（强制）
+支持 Python ≥ 3.12，本次实测 3.12.7。推荐使用项目虚拟环境；从仓库根执行：
 
-1. 新数据源必须在 `collector/sources/` 注册，且必须声明 `robots_allowed`、`license`、`rate_limit`；任一缺失 → 任务**拒绝启动**；
-2. 单域名 ≤ 1 req/s、并发 ≤ 2，遵守 `Crawl-delay`；
-3. 禁止采集收费数据库、需登录站点、验证码站点；禁止采集个人隐私字段；
-4. 每条记录必须保留 `source_code`、`source_url`、`fetched_at`，支持追溯与下架。
+```powershell
+python -m pip install -e "./data-plane[test]"
+python -m pytest tests/unit/collector tests/collector
+python -m pytest tests/unit/collector tests/collector --cov=collector --cov=commons --cov-report=term-missing --cov-report=xml:build/reports/collector-coverage.xml
+```
 
-## 工程约定
+根级测试共享夹具在 `tests/conftest.py`。核心逻辑在 `collector/scheduler`，来源准入在 `collector/sources`，本地执行日志在 `commons/storage.py`。不将采集覆盖率替代课程要求的清洗、消歧、排序和统计覆盖率。
 
-- `jobs/` 下每个任务入口必须**幂等**且可独立执行（幂等键 = `taskId + shardId`）；
-- 数据结构一律用 Pydantic v2 建模，与 `contracts/schemas/` 对齐；
-- **唯一**允许写业务库的入口是 `etl/merge`，其他模块只读；
-- 每个模块配 `Dockerfile`，可独立调度（本地 APScheduler / 云端 K8s CronJob）；
-- 核心算法（清洗、去重消歧）单元测试行覆盖率 **≥ 80%**，夹具取 `data/samples/`。
-## 启动与测试（采集与 ETL 已落地）
+## 运行和重放
+
+从仓库根执行。虚拟时钟只适用于本地合成来源，快速推进到相同限速/退避时点；省略该选项时按真实等待时间运行。
+
+```powershell
+python -m collector demo --virtual-clock
+python -m collector replay build/collector/synthetic-receipts.jsonl
+python -m collector replay build/collector/synthetic-receipts.jsonl
+```
+
+重复运行 `demo` 复用同一任务及已落盘分片，重复 `replay` 的状态与计数保持一致。演示产生 2 条成功、1 条失败的部分成功结果；采集 SUCCESS 与 resultStatus=partial_success 分列，回放结果的 downstreamAvailable=false，下游索引完成由后续集成提供。
+
+仓库自带 [合成回执](./samples/synthetic-receipts.jsonl) 和对应快照，无需先运行采集即可重放：
+
+```powershell
+python -m collector replay data-plane/samples/synthetic-receipts.jsonl --db build/collector/sample-replay.sqlite3
+```
+
+快照包含 synthetic=true、SYNTHETIC 标题、.invalid 来源 URL，以及 source_code/source_url/fetched_at。`validate_source(source, formal=True)` 拒绝合成数据进入正式链路；后续 ETL 接入必须保留此门禁。
+
+## 配置与目录
+
+[配置样例](./.env.example) 列出 ASP_COLLECTOR_* 环境变量；Settings 直接读取进程环境，不自动读取 .env。所有路径相对启动工作目录。源注册入口为 [synthetic-sources.json](./config/synthetic-sources.json)，只支持 access_method=synthetic，绑定 [固定输入与失败序列](./config/synthetic-pages.json)。
+
+| 路径 | 职责 |
+| --- | --- |
+| commons/config.py | 统一配置：日志库、快照目录、注册表、默认重试 3 次及超时 1800 秒 |
+| commons/storage.py | SQLite 事务及私有执行日志/本地回执；不访问 admin 私表 |
+| collector/models.py | Pydantic v2 模型、UTC 时间和严格事件字段 |
+| collector/sources/ | 合成源准入、有效参数与固定分页输入 |
+| collector/scheduler/engine.py | 状态迁移、原子分片领取、游标、幂等动作与执行审计 |
+| collector/scheduler/limiter.py | 按域名原子申请配额并登记在途租约 |
+| collector/scheduler/worker.py | 单步采集，快照原子替换成功后确认分片 |
+| collector/replay.py | 本地消费者夹具、持久化事件去重与旧 attempt/任务版本隔离 |
+
+## 执行与集成边界
+
+- 所有工作进程共用同一个 ASP_COLLECTOR_DB_PATH。SQLite 在本机事务内扣减域名配额，按更严的源配置、Crawl-delay、默认 10 秒与硬下限 2 秒执行，并发最多 2。不同机器部署时需接入统一的配额存储，本地文件不提供跨主机配额。
+- 租约在分片结束或异常时释放。进程被强制终止时保留租约并停止继续放行；确认原进程退出后才可释放其租约并调用 Engine.unclaim 恢复分片。成功分片与游标持久化，重新创建 Engine 后继续未完成分片。不要让多个虚拟时钟演示进程共用真实运行的配额库。
+- Engine.action 是离线控制夹具，幂等键绑定任务、主体、动作和版本；stop 阻止新领取，工作端排空后 acknowledge_stop 才进入 STOPPED。仅 FAILED 可 reopen，attempt 递增，成功分片按 taskId+shardId 复用，旧回执隔离。
+- Execution.version 是本地演示投影顺序。生产权威状态与条件版本归 admin；MQ 接入需消费 requested/stop 事件并核对权威版本，本任务不提供管理 HTTP 接口或修改 col_task。
+- Shard.seq 为本地分片序号；冻结分片回执不含 seq，因此回执保持契约原样。任务回执按 attempt/taskVersion 排序；分片按成功业务键及 eventId 去重，异内容拒绝并记录。事件与本地执行状态同事务保存，导出保留原 eventId，后续 MQ 发布可据此重放。
+- 非法迁移被拒绝并记录；重试为 RUNNING→RETRYING→RUNNING，指数退避 base 2 秒、抖动及 300 秒上限；耗尽后 FAILED。进度以 30 秒或 10% 变化触发。
+
+数据面写业务库的唯一入口是 etl/merge。采集执行日志和合成 ETL 闭环使用隔离 SQLite 文件。
+
+## C1-09 管理命令与回执适配
+
+`collector.admin_adapter.AdminCommandAdapter` 消费冻结 `collection.task.requested/stop`，校验来源配置版本、持久保存命令幂等记录、对齐 admin attempt/version 并保留其 operationId。仅用于当前合成来源，分片为已登记的两个页面；不直接访问 admin 私有状态或业务库。自动重试发 `collection.task.failed(retryable=true)`，重试耗尽或不可重试发 false；回放与管理端分别映射到 RETRYING/FAILED。
+
+仓库根执行 `python -m pytest tests/collector/test_admin_adapter.py tests/collector/test_admin_contract_examples.py -q`。先按 [admin-service](../services/admin-service/README.md) 完成 Maven verify，设置 `ASP_ADMIN_LIVE=1` 后执行 `python -m pytest tests/collector/test_admin_live.py -q --basetemp=build/admin-live`，可运行 Java HTTP→离线命令→Python 执行→回执→HTTP 的六态实进程验证。认证为契约替身，消息为离线文件；真实 JWT、MQ 与治理事实写入另行集成。详见 [C1-09 交接](../docs/10-过程记录/交接/C1-09-20261207-交接.md)。
+
+修订：2026-12-07，雷俊杰，新增 C1-09 管理命令与重试回执协议对齐，未评审。
+
+署名修订：2026-12-07，雷俊杰，按用户补充指令明确 C1-09 本阶段负责人为雷俊杰、审核人吴昌骏；原默认署名记录保留，当前署名以本条为准，未评审。
+
+发布修订：2026-12-07，雷俊杰，已确认完成 C1-09 提交前检查，留痕评审已通过并授权提交推送；非作者审核人为吴昌骏，待审核，实际发布结果见交接记录。
+
+## C1-04 成果清洗、归并与 Outbox
+
+`etl/clean` 依据 SPEC-ETL-001 对论文、专利、项目、获奖字段做纯函数归一；`etl/dedup` 实现精确主键、候选标题 Jaro-Winkler 与固定 v1 SHA-256 内容指纹；`etl/disambig` 按配置权重对作者匹配或送审；`etl/merge` 是唯一事实写入口。低置信度、缺失来源身份、ORCID/标识冲突与主领域冲突持久进入 `gov_governance_item`，不自动合并。
 
 从仓库根执行：
 
-```bash
-python -m pip install -e "./data-plane[test]"
-python -m pytest tests/unit/collector tests/collector
-python -m pytest tests/unit/etl tests/etl tests/events
-python -m pytest tests/unit/etl tests/etl tests/events --cov=data-plane/etl --cov=data-plane/commons --cov-report=term-missing
+```powershell
+python -m pip install -e "./data-plane[mysql,mq]"
+python -m etl demo --db build/etl/demo.sqlite3
+python -m pytest tests/unit/etl tests/etl tests/events --cov=etl --cov-fail-under=80 --cov-report=term-missing --cov-report=xml:build/reports/etl-coverage.xml --junitxml=build/reports/etl-junit.xml
+python -m pytest tests/etl/test_mysql.py -q
+python -m etl publish
 ```
 
-已落地模块：
+- demo 只读 [四类合成样本](./samples/etl-four-types.json) 并写显式隔离文件。重复执行复用 `taskId + shardId`，不增加事实或 Outbox。
+- 生产数据库连接凭证仅从 `ASP_ETL_MYSQL_*` 环境读取；只访问已存在的 MySQL 8.0 基线，不创建数据库、DDL 或迁移。事实、扩展/关联、来源、审计、治理、幂等标记与 Outbox 同事务提交。
+- `etl publish` 从已提交的 Outbox 逐条发布到部署预设 RabbitMQ 路由，等待 publisher confirm 后标记 `published_at`；确认前故障保留记录供相同 eventId 重投。凭证来自 `ASP_ETL_MQ_*`。`tests/events` 用持久本地投影视图验证事件幂等和旧版本拒绝，不冒充搜索服务。
+- `tests/etl/test_mysql.py` 默认跳过。设置 `ASP_ETL_NATIVE_MYSQL=1` 后，它启动临时原生 MySQL 实例、加载既有 `infra/db/migration/V1__baseline.sql` 并关闭临时实例，不连接共享数据库。
+- 新增成果和后续更新均沿用当前契约允许的 `output.ingested`，更新使用 `change=updated`。ETL-003 §2.5 P2 要求发 `output.corrected`，但现有 AsyncAPI 限定该事件 producer 为 `output-service`；本次按已选定口径登记冲突并沿用 `output.ingested`，未改契约。
+- 基线未建专利类型、卷期、页码、项目分类和获奖颁奖单位列；其来源原值保留在归一审计快照，按缺失语义置空，不擅自扩列。没有发布的领域字典对应记录回滚并明确失败，未知领域入事实并创建治理通知。
+- 本次完成四类最小事务与离线幂等分流；MinHash/LSH 百万级候选召回、授权来源的 OBS 执行编排、RabbitMQ 真实路由联通与 ETL 性能门槛需在相应基础设施可用时继续实测。
 
-| 模块 | 职责 |
-| --- | --- |
-| `collector/state_machine.py` | 六态状态机、`resultStatus`、计数口径、分片回执幂等与旧回执丢弃 |
-| `collector/ratelimit.py` | 按域名共享的令牌与并发控制，遵守 1 req/s、并发 2 与 Crawl-delay |
-| `collector/replay.py` | 合成来源回放，产出可序列化回执样本 |
-| `commons/config.py`、`models.py` | ETL 集中配置（阈值/权重/列宽定值）与强类型成果/事件契约模型 |
-| `etl/clean/` | 四类成果清洗归一、日期精度、R9 隐私 0 泄漏过滤、领域映射与 R11 缺失语义 |
-| `etl/dedup/` | 两级去重（精确主键优先 + Jaro-Winkler 模糊召回）、边界进治理、多值并集归并 |
-| `etl/disambig/` | 学者消歧加权打分、ORCID 硬约束、`<0.60` 未认领档案建档与分歧告警 |
-| `etl/incremental/` | 基于配置字段的 SHA-256 内容指纹、`NEW/UNCHANGED/UPDATED` 分类与 R10 下架判定 |
-| `etl/merge/` | 唯一业务库事务写入口（事实 + `evt_outbox` 同事务、乐观锁防旧覆盖、回滚）与消费端幂等守卫 |
-| `etl/pipeline.py` | 串联清洗、去重、消歧、写库与 Outbox 发射的最小闭环编排 |
+## C1-05 成果索引投影
 
-合成与样本数据：
+从仓库根执行。使用现有 MySQL 基线和包含 IK 插件、种子词典的 Elasticsearch 8.15.3。连接配置沿用 `ASP_ETL_MYSQL_*`、`ASP_ETL_MQ_*` 与 `ASP_ES_*`，RabbitMQ 使用部署提供的 exchange。
 
-- `data-plane/data/synthetic/collector_seed.json`（固定分片序列，含重复回执与旧轮次回执）
-- `data/samples/etl_mixed_outputs.json`（四类成果异构字段、隐私过滤、未分类与缺失字段样本）
-- `data/samples/collector_to_etl_e2e.json`（采集回执与 ETL 联动端到端样本）
+```powershell
+python -m pip install -e "./data-plane[test,mysql,mq]"
+python -m etl.index rebuild --version 1
+python -m etl.index consume
+```
 
-说明：C1-04 使用内置 SQLite 测试存储完成可复现单测；其测试表包含 MySQL 基线没有的字段/表，暂不作为生产映射，差异登记见 `docs/06-测试/C1-04-B组数据面GAP.md`。MySQL/RabbitMQ 联调在后续阶段接入，模拟数据默认禁止写入正式库（`allow_simulated=False`）。
+在另一个进程运行 `python -m etl publish` 投递已提交的 Outbox。消费队列是 `asp.search.output.ingested`，永久失败和重试耗尽进入 `asp.search.output.ingested.dead`。消费者用事实版本作为 ES 外部版本，成果标识作为文档 ID。事实授权公开后才投影详情，私有和已删除成果只保留用于版本比较的隐藏标记。已有 C1-04 归并默认不将 `is_public` 置为真，验收时使用明确标记可公开的合成事实。
+
+C1-06 部署在 `etl.index` 和成果服务配置同一 `ASP_OUTPUT_REFERENCES` 文件。父目录由部署创建，数据面可写，成果服务只读。重建、回退及读取到同版本增量事件时，先原子发布参考快照，再开放索引切换或写入的结果。门户计数使用冻结 Mapping 中的 `updated_at` 取得发布事实的时间水位。独立刷新参考数据可用 `python -m etl.index.references --output <快照文件>`。
+
+```powershell
+python -m etl.index rebuild --version 2
+python -m etl.index rollback --from-version 2 --to-version 1
+```
+
+重建复用冻结模板的 Mapping 和分析器。模板注册时由运维入口单独管理别名，防止新索引一建立即对外可读。新版本逐条对账并核对计数后原子切换，已建版本保留。若验证失败，查明原因后使用大于已建版本的新编号重试。切换响应不确定时读取真实指向并恢复原别名。回退前将切换之后的事实变化补到旧索引，再核对并切回。
+
+回填和切换期间复用 ETL merge 锁，暂停事实归并与增量投影，线上读请求仍使用当前别名或已有 PIT。这是 C1-05 的小样本重建方式。保留旧索引至少 7 天以支持回退，清理前考虑活动 PIT。
+
+执行隔离联调前，用 Maven `verify` 生成 search-service JAR，再将 `ASP_SEARCH_TEST_ES` 指向全新的独立 ES 实例。设置 `ASP_SEARCH_TEST_RABBIT=1` 并配置独立 RabbitMQ 的 `ASP_ETL_MQ_*`，可追加真实 Outbox 确认与死信验证。
+
+```powershell
+python -m pytest tests/etl/test_output_index.py tests/etl/test_output_search_live.py -q
+```
+
+同一份固定样本匹配成果 `101、102、103`。分面手算为类型 paper 2、patent 1，领域 A 2、B 2，机构 11 与 12 各 2，年份 2024 为 3。合成事实由测试创建在隔离 SQLite 中。测试保留独立 ES 的索引以便核查，复测使用新的隔离实例。

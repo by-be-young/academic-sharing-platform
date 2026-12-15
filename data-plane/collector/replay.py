@@ -1,92 +1,88 @@
-"""合成来源回放：不接真实站点，用固定序列覆盖六态、回执与限速。
-
-回放产物是可序列化的回执样本，供下游 ETL 与测试复用（SPEC-COLL-002 §2.2 F 可重放要求）。
-"""
-
-from __future__ import annotations
-
+"""离线消费夹具：同一回执文件重复回放不重复计数，不写业务事实。"""
 import json
-from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Iterable
 
-from .ratelimit import DomainRateLimiter
-from .state_machine import CollectionTask, ShardReceipt
-
-
-@dataclass
-class SyntheticShard:
-    """合成分片：固定输入、失败数与回执状态，可选重复/过期回执。"""
-
-    shard_id: str
-    fetched: int
-    failed: int
-    status: str = "SUCCESS"
-    duplicate: bool = False
-    stale: bool = False
+from collector.models import Event, ShardReceipt
+from collector.scheduler.engine import Conflict
+from commons.storage import Database
 
 
-def load_seed(path: str | Path) -> list[SyntheticShard]:
-    raw = json.loads(Path(path).read_text(encoding="utf-8"))
-    return [SyntheticShard(**item) for item in raw["shards"]]
+class Replay:
+    def __init__(self, path: Path):
+        self.database = Database(path)
+        with self.database.transaction() as db:
+            db.executescript("""
+                CREATE TABLE IF NOT EXISTS replay_seen (id TEXT PRIMARY KEY, body TEXT NOT NULL);
+                CREATE TABLE IF NOT EXISTS replay_tasks (id TEXT PRIMARY KEY, body TEXT NOT NULL);
+            """)
 
+    def apply(self, event: Event) -> bool:
+        """先校验 attempt，再依据任务版本拒绝旧消息；分片按业务键去重。"""
+        payload = event.payload
+        task_id, attempt = str(payload["taskId"]), int(payload["attempt"])
+        with self.database.transaction() as db:
+            seen = db.execute("SELECT body FROM replay_seen WHERE id=?", (event.eventId,)).fetchone()
+            if seen:
+                if Event.model_validate_json(seen[0]) != event:
+                    raise Conflict("同 eventId 异内容")
+                return False
+            row = db.execute("SELECT body FROM replay_tasks WHERE id=?", (task_id,)).fetchone()
+            state = json.loads(row[0]) if row else {"attempt": attempt, "version": 0, "status": "PENDING",
+                     "fetched": 0, "failed": 0, "shards": {}, "downstreamAvailable": False}
+            if attempt < state["attempt"]:
+                return False
+            if attempt > state["attempt"]:
+                if (event.eventType != "collection.task.started" or state["status"] != "FAILED"
+                        or attempt != state["attempt"] + 1):
+                    raise Conflict("仅失败任务可按顺序开始新 attempt")
+                state.update(attempt=attempt, version=0, status="PENDING")
+                for field in ["reasonCode", "resultStatus", "snapshotPaths", "taskReceipt"]:
+                    state.pop(field, None)
+            version = int(payload.get("taskVersion", state["version"]))
+            if version < state["version"]:
+                return False
+            if "taskVersion" in payload and version == state["version"]:
+                if state.get("taskReceipt") != {"eventType": event.eventType, "payload": payload}:
+                    raise Conflict("同任务版本异内容")
+                return False
+            if state["status"] in {"SUCCESS", "FAILED", "STOPPED"}:
+                return False
+            if event.eventType == "collection.shard.reported":
+                receipt = ShardReceipt.model_validate(payload)
+                previous = state["shards"].get(receipt.shardId)
+                value = {"status": receipt.status, "fetched": receipt.fetched, "failed": receipt.failed,
+                         "checkpoint": receipt.checkpoint}
+                if previous and previous["status"] == "SUCCESS":
+                    if previous != value:
+                        raise Conflict("成功分片异内容")
+                    return False
+                state["shards"][receipt.shardId] = value
+                state["fetched"] = sum(s["fetched"] for s in state["shards"].values())
+                state["failed"] = sum(s["failed"] for s in state["shards"].values())
+            elif event.eventType == "collection.task.started":
+                state["status"] = "RUNNING"
+            elif event.eventType == "collection.task.finished":
+                state.update(status="SUCCESS", fetched=payload["fetched"], failed=payload["failed"],
+                             resultStatus=payload["resultStatus"], snapshotPaths=payload["snapshotPaths"])
+            elif event.eventType == "collection.task.failed":
+                state.update(status="RETRYING" if payload["retryable"] else "FAILED", reasonCode=payload["reasonCode"])
+            elif event.eventType == "collection.task.stop.ack":
+                state.update(status="STOPPED", stoppedAt=payload["stoppedAt"])
+            elif event.eventType == "collection.task.progress":
+                state.update(fetched=payload["fetched"], failed=payload["failed"])
+            else:
+                raise ValueError("不支持的采集回执类型")
+            state["version"] = version
+            if "taskVersion" in payload:
+                state["taskReceipt"] = {"eventType": event.eventType, "payload": payload}
+            db.execute("INSERT INTO replay_seen VALUES (?, ?)", (event.eventId, event.model_dump_json()))
+            db.execute("INSERT INTO replay_tasks VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET body=excluded.body",
+                       (task_id, json.dumps(state)))
+            return True
 
-def _receipt(task: CollectionTask, shard: SyntheticShard) -> ShardReceipt:
-    attempt = task.attempt - 1 if shard.stale else task.attempt
-    return ShardReceipt(
-        task_id=task.task_id,
-        shard_id=shard.shard_id,
-        attempt=max(1, attempt),
-        status=shard.status,
-        fetched=shard.fetched,
-        failed=shard.failed,
-        checkpoint=f"cursor:{shard.shard_id}",
-    )
-
-
-def replay(
-    task: CollectionTask,
-    shards: Iterable[SyntheticShard],
-    limiter: DomainRateLimiter,
-    domain: str = "synthetic.local",
-    max_steps: int = 1000,
-) -> dict:
-    """按分片顺序回放；返回可序列化的回执样本与终态。"""
-    limiter.configure(domain, crawl_delay=1.0)
-    task.start()
-    receipts: list[dict] = []
-    steps = 0
-
-    for shard in shards:
-        steps += 1
-        if steps > max_steps:
-            raise RuntimeError("回放步数超限，疑似死循环")
-        if shard.stale and task.state.value == "RUNNING":
-            # 旧轮次回执：先进入下一轮，验证 attempt 校验能挡住上一轮迟到回执
-            task.schedule_retry()
-            task.start()
-        wait = limiter.acquire(domain)
-        if wait > 0:
-            # 合成回放不真的等待，直接推进时钟语义：记录等待后继续
-            receipts.append({"shardId": shard.shard_id, "decision": f"throttled:{wait:.1f}s"})
-        try:
-            receipt = _receipt(task, shard)
-            decision = task.apply_receipt(receipt)
-            receipts.append({"shardId": shard.shard_id, "attempt": receipt.attempt, "decision": decision})
-            if shard.duplicate:
-                again = task.apply_receipt(receipt)
-                receipts.append({"shardId": shard.shard_id, "attempt": receipt.attempt, "decision": again})
-        finally:
-            limiter.release(domain)
-
-    if task.state.value == "RUNNING":
-        task.finish()
-    return {
-        "taskId": task.task_id,
-        "state": task.state.value,
-        "resultStatus": task.result_status.value if task.result_status else None,
-        "attempt": task.attempt,
-        "reopenCount": task.reopen_count,
-        "counters": asdict(task.counters),
-        "receipts": receipts,
-    }
+    def run(self, path: Path) -> dict[str, object]:
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                self.apply(Event.model_validate_json(line))
+        with self.database.transaction() as db:
+            return {row[0]: json.loads(row[1]) for row in db.execute("SELECT id, body FROM replay_tasks ORDER BY id")}

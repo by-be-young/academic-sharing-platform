@@ -1,150 +1,60 @@
-"""Outbox 事件发布器与消费端幂等/版本守卫（SPEC-ETL-003 R5/R6、AsyncAPI x-delivery-policy）。"""
-
-from __future__ import annotations
-
-import datetime as dt
+"""至少一次 Outbox：仅发布已提交事件，收到 broker confirm 后标记发送。"""
 import json
-import sqlite3
-from dataclasses import dataclass, field
-from typing import Any, Callable
+import os
+from typing import Callable, Protocol
 
-from commons.config import EtlConfig
-
-
-@dataclass
-class OutboxPublishResult:
-    """Outbox 单轮投递统计。"""
-
-    published: list[dict[str, Any]] = field(default_factory=list)
-    dead_lettered: list[dict[str, Any]] = field(default_factory=list)
-    attempts: int = 0
+from etl.events import OutputEvent
+from etl.merge.database import Database
+from etl.merge import now
 
 
-class OutboxPublisher:
-    """从 evt_outbox 读取未投递事件，支持失败重试与重放（SPEC-ETL-003 R6 / P3）。"""
+class Transport(Protocol):
+    def publish(self, event: OutputEvent) -> bool:
+        """只有可靠发布确认才返回 True；失败抛异常或返回 False。"""
+        ...
 
-    def __init__(self, conn: sqlite3.Connection, config: EtlConfig | None = None) -> None:
-        self.conn = conn
-        self.config = config or EtlConfig()
 
-    def pending_events(self) -> list[dict[str, Any]]:
-        rows = self.conn.execute(
-            "SELECT event_id, payload FROM evt_outbox WHERE published_at IS NULL ORDER BY created_at, event_id"
-        ).fetchall()
-        return [json.loads(r["payload"]) for r in rows]
+class Publisher:
+    def __init__(self, database: Database, transport: Transport, *, checkpoint: Callable[[], None] = lambda: None):
+        self.database, self.transport, self.checkpoint = database, transport, checkpoint
 
-    def publish_pending(
-        self,
-        sink: Callable[[dict[str, Any]], None],
-    ) -> OutboxPublishResult:
-        rows = self.conn.execute(
-            "SELECT event_id, payload FROM evt_outbox WHERE published_at IS NULL ORDER BY created_at, event_id"
-        ).fetchall()
-        res = OutboxPublishResult()
+    def run_once(self, limit: int = 1000) -> int:
+        """逐条确认；发布后标记前中断允许重复发送，eventId 保持不变。"""
+        published = 0
+        with self.database.transaction() as db:
+            rows = db.all("SELECT * FROM evt_outbox WHERE published_at IS NULL ORDER BY created_at,event_id LIMIT ?", (limit,))
         for row in rows:
-            event_id = str(row["event_id"])
-            envelope = json.loads(row["payload"])
-            delivered = False
-            last_error = ""
-            for _ in range(self.config.retry_max):
-                res.attempts += 1
-                try:
-                    sink(envelope)
-                    delivered = True
-                    break
-                except Exception as exc:
-                    last_error = str(exc)
-
-            if delivered:
-                now_iso = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
-                self.conn.execute(
-                    "UPDATE evt_outbox SET published_at = ? WHERE event_id = ?",
-                    (now_iso, event_id),
-                )
-                self.conn.commit()
-                res.published.append(envelope)
-            else:
-                res.dead_lettered.append({"eventId": event_id, "error": last_error, "envelope": envelope})
-        return res
+            payload = row["payload"] if isinstance(row["payload"], str) else json.dumps(row["payload"])
+            event = OutputEvent.model_validate_json(payload)
+            if not self.transport.publish(event):
+                raise ConnectionError("消息未获发布确认，保留 Outbox 待重试")
+            self.checkpoint()
+            with self.database.transaction() as db:
+                db.execute("UPDATE evt_outbox SET published_at=? WHERE event_id=? AND published_at IS NULL", (now(), event.eventId))
+                published += 1
+        return published
 
 
-@dataclass(frozen=True)
-class ConsumeDecision:
-    """消费端幂等与版本防乱序处理结论。"""
+class RabbitTransport:
+    """使用部署提供的既有 exchange，不自动声明生产拓扑或读取 .env 文件。"""
+    def __init__(self):
+        import pika
+        self.pika = pika
+        self.connection = pika.BlockingConnection(pika.ConnectionParameters(
+            host=os.environ["ASP_ETL_MQ_HOST"], port=int(os.environ["ASP_ETL_MQ_PORT"]),
+            virtual_host=os.environ["ASP_ETL_MQ_VHOST"],
+            credentials=pika.PlainCredentials(os.environ["ASP_ETL_MQ_USER"], os.environ["ASP_ETL_MQ_PASSWORD"]),
+            blocked_connection_timeout=30, socket_timeout=10))
+        self.channel = self.connection.channel()
+        self.channel.confirm_delivery()
 
-    accepted: bool
-    reason: str
-    event_id: str
-    aggregate_id: str
-    aggregate_version: int
+    def publish(self, event: OutputEvent) -> bool:
+        self.channel.basic_publish(exchange=os.environ["ASP_ETL_MQ_EXCHANGE"], routing_key=event.eventType,
+                                   body=event.model_dump_json().encode("utf-8"), mandatory=True,
+                                   properties=self.pika.BasicProperties(content_type="application/json", delivery_mode=2,
+                                                                        message_id=event.eventId, correlation_id=event.traceId))
+        # Pika BlockingChannel 在 nack/不可路由时抛异常，正常返回表示确认。
+        return True
 
-
-class EventConsumerIdempotencyGuard:
-    """消费端 eventId 幂等与版本守卫（SPEC-ETL-003 R5/R6、AsyncAPI 契约）。"""
-
-    def __init__(self, conn: sqlite3.Connection, consumer_code: str = "search-indexer") -> None:
-        self.conn = conn
-        self.consumer_code = consumer_code
-
-    def process(
-        self,
-        envelope: dict[str, Any],
-        handler: Callable[[dict[str, Any]], None] | None = None,
-    ) -> ConsumeDecision:
-        event_id = str(envelope["eventId"])
-        payload = envelope["payload"]
-        agg_id = str(payload["outputId"])
-        agg_ver = int(payload["outputVersion"])
-
-        # 1. 按 (consumer_code, event_id) 幂等去重
-        dup = self.conn.execute(
-            "SELECT 1 FROM evt_consumed WHERE consumer_code = ? AND event_id = ?",
-            (self.consumer_code, event_id),
-        ).fetchone()
-        if dup is not None:
-            return ConsumeDecision(
-                accepted=False,
-                reason="ignored:duplicate_event_id",
-                event_id=event_id,
-                aggregate_id=agg_id,
-                aggregate_version=agg_ver,
-            )
-
-        # 2. 按对象版本防止乱序旧覆盖（incoming <= current 则丢弃）
-        latest = self.conn.execute(
-            """
-            SELECT MAX(consumed.aggregate_version) AS max_ver
-            FROM evt_consumed AS consumed
-            JOIN evt_outbox AS outbox ON outbox.event_id = consumed.event_id
-            WHERE consumed.consumer_code = ? AND outbox.aggregate_id = ?
-            """,
-            (self.consumer_code, agg_id),
-        ).fetchone()
-        if latest is not None and latest["max_ver"] is not None and agg_ver <= int(latest["max_ver"]):
-            return ConsumeDecision(
-                accepted=False,
-                reason=f"dropped:stale_version({agg_ver}<={latest['max_ver']})",
-                event_id=event_id,
-                aggregate_id=agg_id,
-                aggregate_version=agg_ver,
-            )
-
-        if handler is not None:
-            handler(envelope)
-
-        now_iso = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%fZ")
-        self.conn.execute(
-            """
-            INSERT INTO evt_consumed (consumer_code, event_id, aggregate_version, completed_at)
-            VALUES (?, ?, ?, ?)
-            """,
-            (self.consumer_code, event_id, agg_ver, now_iso),
-        )
-        self.conn.commit()
-        return ConsumeDecision(
-            accepted=True,
-            reason="consumed",
-            event_id=event_id,
-            aggregate_id=agg_id,
-            aggregate_version=agg_ver,
-        )
+    def close(self) -> None:
+        self.connection.close()

@@ -1,0 +1,21 @@
+{
+  "sources": {
+    "synthetic-paper": {
+      "value": {
+        "id": "synthetic-paper",
+        "name": "SYNTHETIC C1-10 论文来源",
+        "robotsAllowed": true,
+        "license": "CC0-1.0",
+        "rateLimit": 0.1,
+        "configVersion": "synthetic-v1",
+        "status": "active",
+        "permissionStatus": "approved"
+      },
+      "sourceCode": "synthetic",
+      "actors": [
+        "1003"
+      ]
+    }
+  },
+  "items": {}
+}

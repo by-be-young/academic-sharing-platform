@@ -1,0 +1,20 @@
+{
+  "sources": [
+    {
+      "source_id": "synthetic-paper",
+      "source_name": "SYNTHETIC 离线论文来源",
+      "source_type": "paper",
+      "access_method": "synthetic",
+      "domain": "scholaris.invalid",
+      "config_version": "synthetic-v1",
+      "permission_status": "approved",
+      "mock_data_ref": "data-plane/config/synthetic-pages.json",
+      "status": "active",
+      "robots_allowed": true,
+      "license": "CC0-1.0（本仓库合成样例）",
+      "rate_limit": {"request_interval_seconds": 10, "concurrency": 2},
+      "crawl_delay": 10,
+      "synthetic": true
+    }
+  ]
+}
