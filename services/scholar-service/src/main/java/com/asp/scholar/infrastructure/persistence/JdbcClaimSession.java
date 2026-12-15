@@ -28,6 +28,7 @@ import static com.asp.scholar.domain.ClaimProblem.require;
 /** 认领 SQL 映射。审核队列的读改写受所属学者行锁保护。 */
 final class JdbcClaimSession implements Session {
     private static final String CLAIMS = " FROM clm_claim_request WHERE request_kind='claim' AND ";
+    private static final String APPEALS = " FROM clm_claim_request WHERE request_kind='appeal' AND ";
     private static final String ACTIVE_QUEUE = "status='pending_review'";
     private final Connection connection;
     private final ObjectMapper json;
@@ -106,6 +107,65 @@ final class JdbcClaimSession implements Session {
     @Override
     public Claim claim(long id) {
         return one("SELECT *" + CLAIMS + "id=?", this::claim, id);
+    }
+
+    @Override
+    public Claim appeal(long id) {
+        return one("SELECT *" + APPEALS + "id=?", this::claim, id);
+    }
+
+    @Override
+    public Claim appealOf(long parent) {
+        return one("SELECT *" + APPEALS + "parent_claim_id=? ORDER BY submitted_at DESC,id DESC LIMIT 1",
+                this::claim, parent);
+    }
+
+    @Override
+    public List<Claim> appealPage(Long account, long offset, int limit) {
+        String filter = account == null ? "status='pending_review'" : "account_id=?";
+        String order = " ORDER BY submitted_at, id LIMIT ? OFFSET ?";
+        return account == null
+                ? query("SELECT *" + APPEALS + filter + order, this::claim, limit, offset)
+                : query("SELECT *" + APPEALS + filter + order, this::claim, account, limit, offset);
+    }
+
+    @Override
+    public long countAppeals(Long account) {
+        return account == null
+                ? one("SELECT COUNT(*)" + APPEALS + "status='pending_review'", row -> row.getLong(1))
+                : one("SELECT COUNT(*)" + APPEALS + "account_id=?", row -> row.getLong(1), account);
+    }
+
+    @Override
+    public List<Claim> appealReviewPage(Status status, long offset, int limit) {
+        return status == null
+                ? query("SELECT *" + APPEALS + "1=1 ORDER BY submitted_at, id LIMIT ? OFFSET ?",
+                        this::claim, limit, offset)
+                : query("SELECT *" + APPEALS + "status=? ORDER BY submitted_at, id LIMIT ? OFFSET ?",
+                        this::claim, status, limit, offset);
+    }
+
+    @Override
+    public long countAppealsForReview(Status status) {
+        return status == null
+                ? one("SELECT COUNT(*)" + APPEALS + "1=1", row -> row.getLong(1))
+                : one("SELECT COUNT(*)" + APPEALS + "status=?", row -> row.getLong(1), status);
+    }
+
+    @Override
+    public String appealReason(long appeal) {
+        return one("SELECT reason FROM clm_claim_request WHERE id=? AND request_kind='appeal'",
+                row -> row.getString(1), appeal);
+    }
+
+    @Override
+    public void insertAppeal(Claim appeal, String reason, List<Long> evidence) {
+        update("""
+                INSERT INTO clm_claim_request(id,account_id,scholar_id,request_kind,parent_claim_id,status,
+                    queue_state,reason,selected_output_ids,missing_conditions,submitted_at,version)
+                VALUES(?,?,?,'appeal',?,?,?,?,?,?,?,?)
+                """, appeal.id(), appeal.account(), appeal.scholar(), appeal.parent(), appeal.status(),
+                appeal.queue(), reason, write(evidence), write(List.of()), appeal.submittedAt(), appeal.version());
     }
 
     @Override
@@ -307,7 +367,8 @@ final class JdbcClaimSession implements Session {
         return new Claim(row.getLong("id"), row.getLong("account_id"), row.getLong("scholar_id"),
                 row.getObject("previous_application_id", Long.class), Status.valueOf(row.getString("status")),
                 Queue.valueOf(row.getString("queue_state")), row.getLong("version"), instant(row, "submitted_at"),
-                instant(row, "conditions_due_at"));
+                instant(row, "conditions_due_at"), Kind.valueOf(row.getString("request_kind")),
+                row.getObject("parent_claim_id", Long.class));
     }
 
     private Material material(ResultSet row) throws SQLException {

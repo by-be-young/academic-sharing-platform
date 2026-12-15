@@ -15,9 +15,13 @@ import java.util.List;
 /** 默认关闭事实治理与消息传输；显式隔离模式用于合成样例联调。 */
 @Configuration
 public class AdminConfiguration {
-    @Bean public FileStore adminStore(ObjectMapper mapper, Environment env) throws Exception {
+    @Bean public Store adminStore(ObjectMapper mapper, Environment env) throws Exception {
         mapper.enable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
-        var store = new FileStore(Path.of(env.getProperty("ASP_ADMIN_STATE", "build/admin/state.json")), mapper);
+        String jdbc = env.getProperty("ASP_ADMIN_JDBC_URL");
+        Store store = jdbc == null || jdbc.isBlank()
+                ? new FileStore(Path.of(env.getProperty("ASP_ADMIN_STATE", "build/admin/state.json")), mapper)
+                : new JdbcStore(jdbc, env.getProperty("ASP_ADMIN_JDBC_USER", ""),
+                        env.getProperty("ASP_ADMIN_JDBC_PASSWORD", ""), mapper);
         String fixture = env.getProperty("ASP_ADMIN_FIXTURE");
         if (fixture != null) {
             var seed = mapper.readValue(Path.of(fixture).toFile(), AdminState.class);
@@ -39,8 +43,8 @@ public class AdminConfiguration {
                     java.util.Map.of("status", "applied", "version", item.version() + 1));
         };
     }
-    @Bean public AdminService adminService(FileStore store, Transport transport, Governance governance, ObjectMapper mapper, Environment env) {
+    @Bean public AdminService adminService(Store store, Transport transport, Governance governance, ObjectMapper mapper, Environment env) {
         return new AdminService(store, transport, governance, env.getProperty("ASP_ADMIN_ISOLATED_GOVERNANCE", Boolean.class, false), mapper, Clock.systemUTC());
     }
-    @Bean public ReceiptAdapter receipts(FileStore store, ObjectMapper mapper, AdminService service) { return new ReceiptAdapter(store, mapper, service); }
+    @Bean public ReceiptAdapter receipts(Store store, ObjectMapper mapper, AdminService service) { return new ReceiptAdapter(store, mapper, service); }
 }

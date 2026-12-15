@@ -16,8 +16,21 @@ public final class ClaimData {
     public record Review(long version, Decision decision, String reason,
                          boolean checkClear, boolean checkValid, boolean checkConsistent) {}
 
+    /** 受理类型：认领申请或申诉，对应 clm_claim_request.request_kind。 */
+    public enum Kind { claim, appeal }
+
     public record Claim(long id, long account, long scholar, Long previous, Status status, Queue queue,
-                        long version, Instant submittedAt, Instant dueAt) {}
+                        long version, Instant submittedAt, Instant dueAt, Kind kind, Long parent) {
+        public Claim(long id, long account, long scholar, Long previous, Status status, Queue queue,
+                     long version, Instant submittedAt, Instant dueAt) {
+            this(id, account, scholar, previous, status, queue, version, submittedAt, dueAt, Kind.claim, null);
+        }
+    }
+
+    public record Appeal(long version, String reason, List<Long> evidenceIds) {}
+    public record AppealView(String id, String claimId, Status status, String reason, List<String> evidenceIds,
+                             long version, Instant submittedAt, String reviewReason) {}
+    public record AppealPage(List<AppealView> items, long total, int page, int size) {}
     public record ReviewResult(String reason, Instant at) {}
     public record Material(long id, long uploader, Long claim, String key, Format format, int bytes,
                            Instant deleteAfter, boolean removed) {

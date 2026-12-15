@@ -17,7 +17,7 @@ import org.springframework.web.multipart.MultipartException;
 import java.util.List;
 
 /** 统一错误信封，避免框架把原始内容、材料或标识写入错误日志。 */
-@RestControllerAdvice(assignableTypes = ClaimController.class)
+@RestControllerAdvice(assignableTypes = {ClaimController.class, ClaimAppealController.class})
 final class ClaimErrors {
     @ExceptionHandler(ClaimProblem.class)
     ResponseEntity<ApiResponse.Error> business(ClaimProblem failure, HttpServletRequest request) {

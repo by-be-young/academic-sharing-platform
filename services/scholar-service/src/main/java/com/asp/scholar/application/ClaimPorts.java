@@ -39,6 +39,14 @@ public final class ClaimPorts {
         boolean hasScholarGrant(long scholar);
         List<String> candidateTypes(long scholar, List<Long> selected);
         Claim claim(long id);
+        Claim appeal(long id);
+        Claim appealOf(long parent);
+        List<Claim> appealPage(Long account, long offset, int limit);
+        long countAppeals(Long account);
+        List<Claim> appealReviewPage(Status status, long offset, int limit);
+        long countAppealsForReview(Status status);
+        void insertAppeal(Claim appeal, String reason, List<Long> evidence);
+        String appealReason(long appeal);
         Claim activeClaim(long account, long scholar);
         Claim lastClaim(long account, long scholar);
         Claim nextInQueue(long scholar);

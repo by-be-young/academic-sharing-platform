@@ -1,5 +1,6 @@
 package com.asp.scholar.infrastructure;
 
+import com.asp.scholar.application.AppealService;
 import com.asp.scholar.application.ClaimPorts.Identity;
 import com.asp.scholar.application.ClaimService;
 import com.asp.scholar.domain.ClaimProblem;
@@ -31,12 +32,29 @@ class ClaimConfiguration {
     }
 
     @Bean
-    ClaimService claimService(ObjectMapper json, @Value("${asp.mysql.url}") String url,
-                              @Value("${asp.mysql.user}") String user, @Value("${asp.mysql.password}") String password,
-                              @Value("${asp.claim.private-key}") String key, @Value("${asp.claim.private-dir}") Path root) {
+    JdbcClaimDatabase claimDatabase(ObjectMapper json, @Value("${asp.mysql.url}") String url,
+                                    @Value("${asp.mysql.user}") String user,
+                                    @Value("${asp.mysql.password}") String password,
+                                    @Value("${asp.claim.private-key}") String key) {
+        return new JdbcClaimDatabase(url, user, password, json, new PrivateCipher(key));
+    }
+
+    @Bean
+    Clock claimClock() {
+        return Clock.systemUTC();
+    }
+
+    @Bean
+    ClaimService claimService(JdbcClaimDatabase db, ObjectMapper json, Clock claimClock,
+                              @Value("${asp.claim.private-key}") String key,
+                              @Value("${asp.claim.private-dir}") Path root) {
         var cipher = new PrivateCipher(key);
-        var db = new JdbcClaimDatabase(url, user, password, json, cipher);
-        return new ClaimService(db, new PrivateFileStore(root, cipher), json, Clock.systemUTC());
+        return new ClaimService(db, new PrivateFileStore(root, cipher), json, claimClock);
+    }
+
+    @Bean
+    AppealService appealService(JdbcClaimDatabase db, ObjectMapper json, Clock claimClock) {
+        return new AppealService(db, json, claimClock);
     }
 
     @Bean

@@ -36,6 +36,12 @@ final class ClaimInputs {
         return new Supplement(version(body), ids(body.get("evidenceIds"), true, true));
     }
 
+    static Appeal appeal(JsonNode body) {
+        fields(body, "version", "reason", "evidenceIds");
+        return new Appeal(version(body), text(body.get("reason"), 1, 1024, "reason"),
+                ids(body.get("evidenceIds"), true, true));
+    }
+
     static Review review(JsonNode body) {
         fields(body, "version", "decision", "reason", "checkClear", "checkValid", "checkConsistent");
         String decision = text(body.get("decision"), 1, 7, "decision");

@@ -37,6 +37,12 @@ public final class ClaimSchema {
                 execute(run, migration);
                 return;
             }
+            try (var reused = run.executeQuery(
+                    "SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_NAME='CLM_CLAIM_REQUEST'")) {
+                if (reused.next() && reused.getInt(1) > 0) {
+                    return;
+                }
+            }
             for (String sql : statements(baseline)) {
                 var name = CREATE.matcher(sql);
                 if (name.find() && TABLES.contains(name.group(1))) {
