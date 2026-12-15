@@ -126,6 +126,11 @@ public final class AdminService {
             return validate(source.value());
         });
     }
+    public SourceValidation validateSource(Actor actor, String id, String configVersion) {
+        var validation = validateSource(actor, id);
+        require(configVersion != null && configVersion.equals(validation.configVersion()), 40901, "配置版本已变化");
+        return validation;
+    }
     public static SourceValidation validate(Source source) {
         List<String> reasons = new ArrayList<>();
         if (!Boolean.TRUE.equals(source.robotsAllowed())) reasons.add("robots_allowed");

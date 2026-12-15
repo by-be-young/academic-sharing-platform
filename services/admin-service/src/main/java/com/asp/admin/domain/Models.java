@@ -34,6 +34,9 @@ public final class Models {
     public record Source(String id, String name, Boolean robotsAllowed, String license, Double rateLimit,
                          String configVersion, String status, String permissionStatus) { }
     public record SourceValidation(String sourceId, String configVersion, boolean eligible, List<String> reasons) { }
+    public record PermissionChange(String permission, String reason) { }
+    public record PermissionReceipt(String accountId, String permission, boolean granted) { }
+    public record ValidateRequest(String configVersion) { }
     public record Evidence(String kind, String referenceId, String summary) { }
     public record Item(String id, String kind, String status, String objectId, long version, Evidence evidence) { }
     public record Change(long version, String action, String reason, String targetId) { }

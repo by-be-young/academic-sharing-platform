@@ -1,6 +1,7 @@
 package com.asp.admin.api;
 
 import com.asp.admin.application.AdminService;
+import com.asp.admin.application.PermissionAdminService;
 import com.asp.admin.domain.Models.*;
 import com.asp.admin.infrastructure.IdentityClient;
 import com.asp.commons.http.TraceFilter;
@@ -16,8 +17,11 @@ import java.util.Map;
 @RequestMapping("/api/v1/admin")
 public final class AdminController {
     private final AdminService service;
+    private final PermissionAdminService permissions;
     private final IdentityClient identity;
-    public AdminController(AdminService service, IdentityClient identity) { this.service = service; this.identity = identity; }
+    public AdminController(AdminService service, PermissionAdminService permissions, IdentityClient identity) {
+        this.service = service; this.permissions = permissions; this.identity = identity;
+    }
     private Actor actor(HttpServletRequest r) { return identity.authenticate(r.getHeader("Authorization")); }
     private String trace(HttpServletRequest r) { return TraceFilter.traceId(r); }
     private ResponseEntity<?> ok(Object data, String trace) {
@@ -52,8 +56,20 @@ public final class AdminController {
     public ResponseEntity<?> sources(@RequestParam(defaultValue = "1") int page, @RequestParam(defaultValue = "20") int size, HttpServletRequest r) {
         return ok(service.sources(actor(r), page, size), trace(r));
     }
-    @GetMapping("/collection/sources/{id}/validate")
-    public ResponseEntity<?> validate(@PathVariable String id, HttpServletRequest r) { return ok(service.validateSource(actor(r), id), trace(r)); }
+    @PostMapping("/collection/sources/{id}/validate")
+    public ResponseEntity<?> validate(@PathVariable String id, @RequestBody ValidateRequest request, HttpServletRequest r) {
+        return ok(service.validateSource(actor(r), id, request.configVersion()), trace(r));
+    }
+    @PostMapping("/accounts/{id}/permissions/grant")
+    public ResponseEntity<?> grant(@PathVariable String id, @RequestBody PermissionChange request,
+                                   @RequestHeader("Idempotency-Key") String key, HttpServletRequest r) {
+        return ok(permissions.change(actor(r), id, request, true, trace(r)), trace(r));
+    }
+    @PostMapping("/accounts/{id}/permissions/revoke")
+    public ResponseEntity<?> revoke(@PathVariable String id, @RequestBody PermissionChange request,
+                                    @RequestHeader("Idempotency-Key") String key, HttpServletRequest r) {
+        return ok(permissions.change(actor(r), id, request, false, trace(r)), trace(r));
+    }
     @GetMapping("/governance")
     public ResponseEntity<?> items(@RequestParam(required = false) String status, @RequestParam(defaultValue = "1") int page,
                                    @RequestParam(defaultValue = "20") int size, HttpServletRequest r) {

@@ -28,7 +28,11 @@ class AdminHttpTest extends AdminTestBase {
     @BeforeEach void http() {
         var builder = RestClient.builder().baseUrl("http://identity.invalid");
         auth = MockRestServiceServer.bindTo(builder).build();
-        mvc = MockMvcBuilders.standaloneSetup(new AdminController(service, new IdentityClient(builder.build())))
+        mvc = MockMvcBuilders.standaloneSetup(new AdminController(service,
+                        new com.asp.admin.application.PermissionAdminService(
+                                (actorId, accountId, permission, grant, reason, trace) ->
+                                        new PermissionReceipt(accountId, permission, grant)),
+                        new IdentityClient(builder.build())))
                 .setControllerAdvice(new AdminErrors()).addFilters(HttpBaseline.filter())
                 .setMessageConverters(new MappingJackson2HttpMessageConverter(json)).build();
     }
@@ -39,6 +43,26 @@ class AdminHttpTest extends AdminTestBase {
                         Map.of("accountId", account, "username", "synthetic", "permissions", permissions))), MediaType.APPLICATION_JSON));
     }
     void adminIdentity() throws Exception { identity("admin", List.of("collection:manage", "data:govern")); }
+    @Test void sourceValidationAndPermissionChangesUseContractMethods() throws Exception {
+        identity("admin", List.of("collection:manage", "permission:configure"));
+        mvc.perform(post("/api/v1/admin/collection/sources/synthetic-source/validate")
+                        .header("Authorization", "Bearer synthetic-token").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"configVersion\":\"cfg-1\"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.eligible").value(true));
+        identity("admin", List.of("permission:configure"));
+        mvc.perform(post("/api/v1/admin/accounts/2/permissions/grant")
+                        .header("Authorization", "Bearer synthetic-token").header("Idempotency-Key", "grant-1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"permission\":\"data:govern\",\"reason\":\"调整职责\"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.granted").value(true))
+                .andExpect(jsonPath("$.data.permission").value("data:govern"));
+        identity("admin", List.of("permission:configure"));
+        mvc.perform(post("/api/v1/admin/accounts/2/permissions/revoke")
+                        .header("Authorization", "Bearer synthetic-token").header("Idempotency-Key", "revoke-1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"permission\":\"data:govern\",\"reason\":\"离岗\"}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.granted").value(false));
+    }
     @Test void page07_09_10ResponsesAndErrors() throws Exception {
         adminIdentity();
         var created = mvc.perform(post("/api/v1/admin/collection/tasks").header("Authorization", "Bearer synthetic-token")
