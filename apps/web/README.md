@@ -12,6 +12,7 @@ Vue 3 + TypeScript strict + Vite，使用 Vue Router、Pinia 与 npm workspaces�
 - npm run typecheck：类型检查。
 - npm run build：类型检查与生产构建。
 - npm run check:docs：文档门禁。
+- npm run test --workspace @asp/web -- --run：Vitest 组件与路由冒烟测试（jsdom 环境，用例在 `src/__tests__`）。
 
 npm run preview 预览构建产物。正式静态部署须配置 Vue Router history 回退，刷新子路由应返回入口页。
 

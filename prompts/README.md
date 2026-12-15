@@ -13,9 +13,9 @@
 | 目录 | 用途 | 文件数 |
 | --- | --- | --- |
 | [`analysis/`](./analysis/) | 需求解析、架构分析、差异对照 | 55 |
-| [`codegen/`](./codegen/) | 骨架生成、实体映射、前端页面、脚本 | 9 |
-| [`review/`](./review/) | 代码审查（AI Gold Zone）、安全与性能 | 3 |
-| [`test/`](./test/) | 单测生成、边界用例补齐、数据质量校验 | 2 |
+| [`codegen/`](./codegen/) | 骨架生成、实体映射、前端页面、脚本 | 15 |
+| [`review/`](./review/) | 代码审查（AI Gold Zone）、安全与性能 | 7 |
+| [`test/`](./test/) | 单测生成、边界用例补齐、数据质量校验 | 4 |
 | [`_evaluation/`](./_evaluation/) | 历史效果评估与本轮评审报告 | 2 |
 | [`_templates/`](./_templates/) | 提示词模板（新建从这里复制） | 1 |
 
@@ -123,9 +123,20 @@ notes: 已知失效模式与规避方式（首次评估后必填）
 | [`PRM-CODEGEN-007`](./codegen/PRM-CODEGEN-007-Java运行时升级.md) | Java 运行时升级到最新 LTS 并同步构建/容器入口 | 1.0.0 | 4/5 | 已通过评审 | 吴昌骏 / 雷俊杰 |
 | [`PRM-CODEGEN-008`](./codegen/PRM-CODEGEN-008-UI页面设计文档与字段清单.md) | 页面字段来源核对、operationId/Schema/表列映射、交互与入口收口及既有设计保留（T-04） | 1.2.0 | 3/5（Agent 评估） | 未统计 | 刘正阳 |
 | [`PRM-CODEGEN-009`](./codegen/PRM-CODEGEN-009-数据库补齐与MySQL迁移.md) | 依据 T-02 分工与 T-01 契约把 29 表补齐到 36 表，生成 MySQL 8.0 基线迁移并同步字段字典与验证记录 | 1.0.0 | 3/5（Agent 评估） | 已完成文档评估（2026-11-30） | 刘正阳 |
+| [`PRM-CODEGEN-010`](./codegen/PRM-CODEGEN-010-B组工程骨架与本地启动.md) | B 组 C1-01 工程骨架、网关和本地链路 | 1.0.0 | 3/5 | 待评审 | 邹恒洲 |
+| [`PRM-CODEGEN-011`](./codegen/PRM-CODEGEN-011-B组认证网关与权限骨架.md) | B 组 C1-02 认证、会话与权限校验 | 1.0.0 | 3/5 | 待评审 | 邹恒洲 |
+| [`PRM-CODEGEN-012`](./codegen/PRM-CODEGEN-012-B组检索服务依赖对齐.md) | B 组检索服务合入后的产物名与追踪/错误信封对齐 | 1.0.0 | 3/5（Agent 自评） | 待评审 | 刘正阳 |
+| [`PRM-CODEGEN-013`](./codegen/PRM-CODEGEN-013-B组前端测试基线.md) | B 组 C1-07 前置：Vitest 组件与路由冒烟基线 | 1.0.0 | 3/5（Agent 自评） | 待评审 | 刘正阳 |
+| [`PRM-CODEGEN-014`](./codegen/PRM-CODEGEN-014-B组门户与成果详情读接口.md) | B 组 C1-06 门户与四类成果详情只读接口、对象权限与局部失败 | 1.0.0 | 3/5（Agent 自评） | 待评审 | 刘正阳 |
+| [`PRM-CODEGEN-015`](./codegen/PRM-CODEGEN-015-B组前端检索与详情页接入.md) | B 组 C1-07 类型化客户端、页面 01～04 接入与状态测试 | 1.0.0 | 3/5（Agent 自评） | 待评审 | 刘正阳 |
 | [`PRM-REVIEW-001`](./review/PRM-REVIEW-001-代码审查GoldZone.md) | 代码审查（仅 AI 能力区内的问题） | 1.0.0 | 4/5 | 未统计 | 吴昌骏、林绍宁 |
+| [`PRM-REVIEW-005`](./review/PRM-REVIEW-005-B组首阶段成果合入.md) | B组C1-01～05成果合入与集成验证 | 1.0.0 | 3/5（Agent自评） | 未统计 | 未提供 |
+| [`PRM-REVIEW-007`](./review/PRM-REVIEW-007-B组首阶段审查与审核人补录.md) | B 组首阶段审查与审核人补录 | 1.0.0 | 4/5（Agent自评） | 已通过（用户确认） | 吴昌骏 |
+| [`PRM-REVIEW-004`](./review/PRM-REVIEW-004-C1-04数据面问题修正.md) | C1-04 数据面审查问题修正与验证 | 1.0.0 | 待评审 | 本次未统计 | 王立斌 |
 | [`PRM-TEST-001`](./test/PRM-TEST-001-依据验收标准生成单测.md) | 验收标准 → 失败优先的单元测试 | 1.0.0 | 4/5 | 未统计 | 吴昌骏、林绍宁 |
 | [`PRM-TEST-002`](./test/PRM-TEST-002-覆盖率缺口补齐.md) | 覆盖率报告 → 补测清单与用例 | 1.0.0 | 4/5 | 未统计 | 吴昌骏、林绍宁 |
+| [`PRM-TEST-003`](./test/PRM-TEST-003-C1-04采集与ETL全量验证.md) | C1-04 采集与 ETL 全量测试及行覆盖率验证 | 1.0.0 | 待评审 | 本次未统计 | 王立斌 |
+| [`PRM-TEST-004`](./test/PRM-TEST-004-C1-10首阶段联调与验收.md) | C1-10 六条最小链路集成、验收及缺陷复测 | 1.0.0 | 待评审 | 本次未统计 | 王立斌 |
 
 本轮已规范化并评分的 18 份 PRM 已初步验收通过；同步 develop 并加入 PRM-ANALYSIS-020 后共 26 份，本轮范围外新增 7 份仍沿用其原评审状态，详见[评审报告](./_evaluation/提示词文档规范化与评审报告.md)。未使用的五份模板已评其文档可复用性，尚无实际运行统计；实际使用后再记录真实效果。
 
@@ -203,3 +214,5 @@ git add prompts/ && git commit -m "feat(prompts): 新增 PRM-CODEGEN-001 服务�
 | [`PRM-ANALYSIS-050`](./analysis/PRM-ANALYSIS-050-B组接口设计初稿.md) | B组核心接口契约及说明书 | 1.0.0 | 3 / 5（Agent评估） | 邹恒洲 |
 | [`PRM-REVIEW-002`](./review/PRM-REVIEW-002-B组构件设计非作者复核.md) | B组旧快照非作者复核 | 1.0.0 | 3/5 | 已完成非作者复核（2026-11-30） | 王立斌 |
 | [`PRM-REVIEW-003`](./review/PRM-REVIEW-003-B组构件阶段合并审核.md) | B组构件阶段合并审核 | 1.0.0 | 4/5（Agent评估） | 未统计 | 吕海齐 |
+
+| [`PRM-REVIEW-006`](./review/PRM-REVIEW-006-B组代码阶段分支归并.md) | B组代码阶段分支归并与来源验证 | 1.0.0 | 4/5（Agent自评） | 已通过（用户确认） | 吴昌骏 |

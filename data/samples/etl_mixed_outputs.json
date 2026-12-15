@@ -1,0 +1,131 @@
+{
+  "note": "ETL 四类成果清洗、去重、消歧与治理分流测试样本（公开脱敏合成数据，不含个人隐私）",
+  "source": {
+    "source_id": 1,
+    "source_code": "openalex_sample",
+    "source_name": "OpenAlex 公开样本",
+    "robots_allowed": true,
+    "license": "CC0",
+    "rate_limit": 1.0,
+    "supports_diff": true
+  },
+  "records": [
+    {
+      "external_id": "oa_paper_001",
+      "output_type": "journal-article",
+      "title": "<b>Deep</b>　Academic   Knowledge Graph Retrieval!",
+      "publish_date": "2025-05-18",
+      "doi": "https://doi.org/10.1145/1234567.8901234",
+      "venue": "Proceedings of SIGIR",
+      "volume": "48",
+      "issue": "2",
+      "pages": "101-112",
+      "abstract": "A method for academic knowledge graph retrieval. Contact: testuser@example.org 13800138000",
+      "keywords": ["Knowledge Graph", "Retrieval"],
+      "fields": ["Artificial Intelligence", "Databases"],
+      "citation_count": 12,
+      "source_url": "https://openalex.org/W1001",
+      "fetched_at": "2026-12-04T06:00:00Z",
+      "snapshot_key": "obs://raw/openalex/2025/oa_paper_001.json",
+      "email": "private@example.com",
+      "authors": [
+        {
+          "name": "Wei Zhang",
+          "orcid": "0000-0002-1825-0097",
+          "author_order": 1,
+          "author_role": "author",
+          "raw_affiliation": "Beihang University"
+        },
+        {
+          "name": "李明",
+          "author_order": 2,
+          "raw_affiliation": "清华大学"
+        }
+      ]
+    },
+    {
+      "external_id": "dblp_paper_001_dup",
+      "output_type": "paper",
+      "title": "Deep Academic Knowledge Graph Retrieval",
+      "publish_date": "2025",
+      "doi": "10.1145/1234567.8901234",
+      "venue": "SIGIR",
+      "keywords": ["Knowledge Graph", "Semantic Search"],
+      "fields": ["Computer Science"],
+      "source_url": "https://dblp.org/rec/conf/sigir/Zhang25",
+      "fetched_at": "2026-12-04T06:01:00Z",
+      "authors": [
+        {
+          "name": "Zhang, Wei",
+          "author_order": 1,
+          "raw_affiliation": "BUAA"
+        }
+      ]
+    },
+    {
+      "external_id": "pat_001",
+      "output_type": "patent",
+      "title": "一种多源学术成果增量去重与消歧系统",
+      "publish_date": "2024-11",
+      "patent_no": "CN-118900123-A",
+      "patent_type": "发明专利",
+      "applicants": ["北京航空航天大学"],
+      "application_date": "2024-06-01",
+      "grant_date": null,
+      "legal_status": null,
+      "fields": ["G06N"],
+      "source_url": "https://public.patent.example/CN118900123A",
+      "fetched_at": "2026-12-04T06:02:00Z",
+      "authors": [
+        {
+          "name": "王立斌",
+          "author_order": 1,
+          "author_role": "inventor",
+          "raw_affiliation": "北京航空航天大学"
+        }
+      ]
+    },
+    {
+      "external_id": "prj_001",
+      "output_type": "grant",
+      "title": "面向科学文献的知识发现关键技术研究",
+      "publish_date": "2024-01-01",
+      "project_no": "NSFC-62402001",
+      "category": "青年科学基金项目",
+      "output_status": "在研",
+      "starts_on": "2024-01-01",
+      "ends_on": "2026-12-31",
+      "fields": ["F02"],
+      "source_url": "https://public.nsfc.example/62402001",
+      "fetched_at": "2026-12-04T06:03:00Z",
+      "authors": [
+        {
+          "name": "陈晨",
+          "author_order": 1,
+          "author_role": "leader",
+          "raw_affiliation": "浙江大学"
+        }
+      ]
+    },
+    {
+      "external_id": "awd_001",
+      "output_type": "award",
+      "title": "学术基础设施创新应用奖",
+      "publish_date": "unparseable-date",
+      "award_name": "学术基础设施创新应用奖",
+      "award_level": "一等奖",
+      "awarding_body": "中国电子学会",
+      "fields": ["未知交叉门类X99"],
+      "source_url": "https://cie.org.cn/award/2025/01",
+      "fetched_at": "2026-12-04T06:04:00Z",
+      "authors": [
+        {
+          "name": "J. Smith",
+          "author_order": 1,
+          "author_role": "winner",
+          "raw_affiliation": "Peking University"
+        }
+      ]
+    }
+  ]
+}

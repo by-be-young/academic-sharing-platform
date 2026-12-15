@@ -1,0 +1,34 @@
+server:
+  address: ${ASP_AUTH_BIND:127.0.0.1}
+  port: ${ASP_AUTH_PORT:8081}
+asp:
+  auth:
+    redis-prefix: ${ASP_AUTH_REDIS_PREFIX:asp:auth:}
+spring:
+  application:
+    name: auth-service
+  datasource:
+    url: "${ASP_DB_URL:jdbc:mysql://127.0.0.1:3307/asp?serverTimezone=UTC}"
+    username: ${ASP_DB_USER:asp}
+    password: ${ASP_DB_PASSWORD:asp_dev_password}
+    hikari:
+      connection-timeout: 2000
+      initialization-fail-timeout: -1
+  data:
+    redis:
+      host: ${ASP_REDIS_HOST:127.0.0.1}
+      port: ${ASP_REDIS_PORT:6379}
+      password: ${ASP_REDIS_PASSWORD:}
+      connect-timeout: 2s
+      timeout: 2s
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never

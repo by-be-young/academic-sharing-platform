@@ -5,6 +5,10 @@
 
 ## 现状（当前可用）
 
+`node scripts/check-c1-01.mjs` 验证本地 Web、网关和学者服务。启动命令见 [Java 服务说明](../services/README.md)。只验证 HTTP 路由时可加 `--http-only`。
+
+`node scripts/check-c1-02.mjs` 在新建的独立测试库和 Redis 前缀上验证认证、刷新、撤销及权限。脚本生成合成凭据并启动/停止测试进程，仅打印测试结果。依赖与端口见 [认证服务说明](../services/auth-service/README.md)。
+
 ### 文档与 Agent 规范检查
 
 在仓库根执行，Git + Node ≥ 20 即可，不依赖 node_modules：
