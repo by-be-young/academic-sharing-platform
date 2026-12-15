@@ -68,6 +68,12 @@ data/raw/**
 data/**/*.csv.tmp
 *.snapshot.jsonl
 
+# ---------- 服务本地状态 ----------
+# 管理状态、命令 spool 与认领私密材料只留在本机
+build/admin/
+**/claim-evidence.local/
+*.local/
+
 # ---------- 基础设施与本地卷 ----------
 infra/compose/volumes/
 **/terraform.tfstate

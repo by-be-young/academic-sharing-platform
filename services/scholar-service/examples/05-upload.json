@@ -1,0 +1,10 @@
+{
+  "code": 0,
+  "message": "ok",
+  "data": {
+    "id": "6101",
+    "mediaType": "application/pdf",
+    "sizeBytes": 1024
+  },
+  "traceId": "example-05-upload"
+}

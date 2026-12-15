@@ -1,10 +1,11 @@
 # services/ — Java 业务服务（Maven 多模块）
 
-七个服务模块均提供独立启动入口和健康检查。各业务域的职责见下表。
+整合后的代码编写第一阶段结构：网关、认证与公共基线沿用 B 组实现，学者、检索、成果、管理四个业务服务采用 A 组实现。模块归属与迁移明细见 [整合执行记录](../docs/10-过程记录/合并建议/代码编写第一阶段双组合并建议/整合执行记录.md)。
 
 ## 当前可运行入口
 
 需要 JDK 25、Node.js 20 或更新版本及 Docker Compose。先在仓库根启动中间件。
+
 ```sh
 docker compose -f infra/compose/docker-compose.dev.yml build elasticsearch
 docker compose -f infra/compose/docker-compose.dev.yml up -d --no-build --wait --wait-timeout 180
@@ -21,58 +22,58 @@ docker tag registry-1.docker.io/adobe/s3mock:latest adobe/s3mock:latest
 
 进入 `services`，执行 `./mvnw.cmd -B verify`。macOS/Linux 使用 `sh mvnw -B verify`。
 构建成功后，先在各启动终端配置相同的 `ASP_AUTH_JWT_SECRET` 与 `ASP_SERVICE_TOKEN`。认证终端另设 `ASP_AUTH_ALLOWED_ORIGINS`，详见 [认证配置](./auth-service/README.md)。密钥取独立生成的至少 32 字节随机值。
-在三个终端分别从 `services` 启动。
+
+按认证、业务、网关的顺序在独立终端启动（端口与网关路由按默认值）。
 
 ```sh
 java -jar auth-service/target/auth-service-0.1.0-SNAPSHOT.jar
 java -jar scholar-service/target/scholar-service-0.1.0-SNAPSHOT.jar
+java -jar search-service/target/search-service-0.1.0-SNAPSHOT.jar
+java -jar output-service/target/output-service-0.1.0-SNAPSHOT.jar
+java -jar admin-service/target/admin-service-0.1.0-SNAPSHOT.jar
 java -jar gateway/target/gateway-0.1.0-SNAPSHOT.jar
 ```
 
+业务服务的健康入口是 `/health/live` 与 `/health/ready`（就绪检查会探测 MySQL、Elasticsearch 等依赖）；认证与网关沿用 `/actuator/health`。
 从仓库根执行 `npm ci` 和 `npm run dev`，再开一个终端运行 `node scripts/check-c1-01.mjs`。
-脚本通过 Vite 开发代理验证网关路由、HTTP 200、统一错误和追踪 ID，并检查学者服务对 MySQL、Elasticsearch 的实际连接。
 `GET /api/v1/ping` 默认返回 `pong`，指定 `Accept: application/json` 可获得含 `traceId` 的统一 JSON 响应。
 
 | 模块 | 默认端口 | 网关路径 |
 | --- | ---: | --- |
 | gateway | 8080 | Web 统一入口 |
 | auth-service | 8081 | `/api/v1/auth/**` |
-| scholar-service | 8082 | 探针、学者、认领、申诉和认领材料 |
-| search-service | 8083 | `/api/v1/search/**` |
+| scholar-service | 8082 | 探针、学者门户、认领申请与审核、认领材料 |
+| search-service | 8083 | `/api/v1/search/**`（成果检索；学者检索暂返回空集） |
 | output-service | 8084 | `/api/v1/outputs/**` |
 | admin-service | 8085 | `/api/v1/admin/**` 中除认领及申诉以外的路径 |
 | stats-service | 8086 | `/api/v1/stats/**` |
-
-七个服务均可通过各自可执行 JAR 独立运行，默认监听回环地址，健康入口是 `/actuator/health`。
 
 ## 已实现的只读接口
 
 | 接口 | 服务 | 说明 |
 | --- | --- | --- |
-| `GET /api/v1/scholars/{id}` | scholar-service | 学者门户：档案、研究领域、四类成果计数与 `panelStatus`；样例见 [页面 03](./scholar-service/docs/页面03-学者门户-接口说明.md) |
-| `GET /api/v1/outputs/{id}` | output-service | 四类成果详情（论文/专利/项目/获奖）与署名、机构、领域、公开来源；样例见 [页面 04](./output-service/docs/页面04-成果详情-接口说明.md) |
+| `GET /api/v1/scholars/{id}` | scholar-service | 学者门户：档案、研究领域、四类成果计数与 `panelStatus` |
+| `GET /api/v1/outputs/{id}` | output-service | 四类成果详情（论文/专利/项目/获奖）与署名、机构、领域、公开来源 |
 | `GET /api/v1/outputs/{id}/related` | output-service | 相关成果，最多 10 条，`basis=publicTitleAndKeywords` |
 | `GET /api/v1/outputs/{id}/source-completeness` | output-service | 来源数量与缺失字段，`ruleVersion` 标识口径版本 |
-
-样本数据脚本：`services/output-service/docs/sample-data.sql`（标识取 900xxx 段，可重复执行）。
+| `GET /api/v1/search/outputs` | search-service | 分面过滤、排序与游标翻页；游标密钥取 `ASP_SEARCH_CURSOR_KEY` |
 
 默认端口被占用时，可设置对应的 `ASP_<服务>_PORT`，并在网关的启动终端设置 `ASP_<服务>_URL` 指向新端口。
 Vite 的网关地址由 `ASP_GATEWAY_URL` 覆盖，验收脚本可通过 `ASP_WEB_URL` 和 `ASP_SCHOLAR_URL` 指定实际入口。
 Vite 可用 `npm run dev --workspace @asp/web -- --host 127.0.0.1 --port 15173 --strictPort` 指定端口。
 
-网关返回 502 时，检查路由地址及下游健康入口。学者服务的 `db` 为 DOWN 时，检查 `ASP_DB_URL`、`ASP_DB_USER`、`ASP_DB_PASSWORD` 与 Compose 配置是否匹配。
-`elasticsearch` 为 DOWN 时，检查 `ASP_ES_ENDPOINT` 和 ES 集群健康状态。独立运行原有 `asp-core` 时同样默认占用 8080。参见 [asp-core 启动说明](./asp-core/README.md)。
+网关返回 502 时，检查路由地址及下游健康入口；`/health/ready` 中 `db` 或 `elasticsearch` 为 DOWN 时，检查 `ASP_DB_*`、`ASP_ES_*` 与 Compose 配置是否匹配。独立运行原有 `asp-core` 时同样默认占用 8080。参见 [asp-core 启动说明](./asp-core/README.md)。
 
 | 模块 | 职责 | 依赖的存储 |
 | --- | --- | --- |
-| `commons/` | 共享内核：统一响应、异常体系、TraceId、审计、工具类 | — |
+| `commons/` | 共享内核：统一响应、异常体系、TraceId、身份校验、健康检查 | — |
 | `gateway/` | 统一入口：路由、鉴权校验、可信身份与 TraceId 注入 | 认证服务 HTTP |
 | `auth-service/` | 账号、有效角色与权限聚合、JWT、刷新会话、限流与审计 | MySQL, Redis |
-| `scholar-service/` | 学者档案、机构、门户、**认领申请与审核** | MySQL, Redis |
-| `output-service/` | 学术成果（论文/专利/项目/获奖）、成果-学者关系、纠错 | MySQL |
-| `search-service/` | 检索、分面过滤、排序打分、搜索联想、检索日志 | ES, Redis |
+| `scholar-service/` | 学者档案、门户只读模型、**认领申请与审核** | MySQL |
+| `output-service/` | 成果详情、关联成果与来源完整度只读模型 | MySQL |
+| `search-service/` | 成果检索、分面过滤、游标翻页（ES PIT） | Elasticsearch |
 | `stats-service/` | 排行榜、机构/领域统计、合作网络、热点时序、推荐 | ES, MySQL（只读） |
-| `admin-service/` | 采集任务管理、数据源配置、治理工作台、审计日志 | MySQL, Redis |
+| `admin-service/` | 采集任务管理、治理工作台、审计日志；消息经 RabbitMQ 确认投递 | 本地状态文件, RabbitMQ |
 
 ## 分层与依赖
 

@@ -1,0 +1,31 @@
+{
+  "code" : 0,
+  "data" : {
+    "items" : [ {
+      "id" : "8e94a104-53ff-4084-a679-77528750489c",
+      "traceId" : "trace-execute",
+      "actorType" : "account",
+      "actorId" : "admin",
+      "action" : "governance.correct",
+      "objectType" : "governance",
+      "objectId" : "gov-1",
+      "detail" : null,
+      "beforeValue" : {
+        "nested" : "[REDACTED]",
+        "password" : "[REDACTED]",
+        "status" : "pending"
+      },
+      "afterValue" : {
+        "status" : "applied",
+        "email" : "[REDACTED]"
+      },
+      "result" : "success",
+      "createdAt" : "2026-12-07T02:00:00Z"
+    } ],
+    "total" : 1,
+    "page" : 1,
+    "size" : 20
+  },
+  "traceId" : "3bc83167-478b-46ff-be99-0c4c6f0f49d6",
+  "message" : "ok"
+}

@@ -1,103 +1,78 @@
 package com.asp.admin.api;
 
 import com.asp.admin.application.AdminService;
-import com.asp.commons.web.ApiResponse;
+import com.asp.admin.domain.Models.*;
+import com.asp.admin.infrastructure.IdentityClient;
+import com.asp.commons.http.TraceFilter;
 import jakarta.servlet.http.HttpServletRequest;
-import java.util.List;
-import java.util.Map;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+import java.time.Instant;
+import java.net.URI;
+import java.util.Map;
 
-/** 管理端契约入口：采集任务、数据源、治理、审计与权限，路由权限由 AccessPolicy 统一判定。 */
+/** 页面 07/09/10 的冻结 HTTP 操作；身份统一从认证服务取得。 */
 @RestController
-public class AdminController {
-    private final AdminService admin;
-
-    public AdminController(AdminService admin) {
-        this.admin = admin;
+@RequestMapping("/api/v1/admin")
+public final class AdminController {
+    private final AdminService service;
+    private final IdentityClient identity;
+    public AdminController(AdminService service, IdentityClient identity) { this.service = service; this.identity = identity; }
+    private Actor actor(HttpServletRequest r) { return identity.authenticate(r.getHeader("Authorization")); }
+    private String trace(HttpServletRequest r) { return TraceFilter.traceId(r); }
+    private ResponseEntity<?> ok(Object data, String trace) {
+        return ResponseEntity.ok().header("X-Trace-Id", trace).body(Map.of("code", 0, "message", "ok", "traceId", trace, "data", data));
     }
-
-    public record CreateTask(String sourceCode) {}
-
-    public record Action(String action) {}
-
-    public record PreviewBody(String previewId) {}
-
-    public record PermissionBody(String permission) {}
-
-    private static String trace(HttpServletRequest request) {
-        Object value = request.getAttribute("traceId");
-        return value == null ? null : value.toString();
+    private ResponseEntity<?> accepted(Reply<Task> reply) {
+        return ResponseEntity.accepted().location(URI.create(reply.data().statusUrl())).header("Retry-After", "5")
+                .header("X-Trace-Id", reply.traceId()).body(Map.of("code", 0, "message", "ok", "traceId", reply.traceId(), "data", reply.data()));
     }
-
-    @PostMapping("/api/v1/admin/collection/tasks")
-    ResponseEntity<ApiResponse.Success<Object>> createTask(
-        @RequestHeader(value = "Idempotency-Key", required = false) String idempotencyKey,
-        @RequestBody CreateTask body, HttpServletRequest request) {
-        return ResponseEntity.accepted().body(ApiResponse.success(
-            admin.createTask(idempotencyKey, body.sourceCode(), trace(request)), trace(request)));
+    @PostMapping("/collection/tasks")
+    public ResponseEntity<?> create(@RequestBody TaskRequest request, @RequestHeader("Idempotency-Key") String key, HttpServletRequest r) {
+        return accepted(service.create(actor(r), request, key, trace(r)));
     }
-
-    @GetMapping("/api/v1/admin/collection/tasks")
-    ApiResponse.Success<List<Object>> listTasks(HttpServletRequest request) {
-        return ApiResponse.success(List.copyOf(admin.listTasks()), trace(request));
+    @GetMapping("/collection/tasks")
+    public ResponseEntity<?> tasks(@RequestParam(required = false) String status, @RequestParam(defaultValue = "1") int page,
+                                   @RequestParam(defaultValue = "20") int size, HttpServletRequest r) {
+        return ok(service.tasks(actor(r), status, page, size), trace(r));
     }
-
-    @GetMapping("/api/v1/admin/collection/tasks/{id}")
-    ApiResponse.Success<Object> getTask(@PathVariable String id, HttpServletRequest request) {
-        return ApiResponse.success(admin.getTask(id), trace(request));
+    @GetMapping("/collection/tasks/{id}")
+    public ResponseEntity<?> task(@PathVariable String id, HttpServletRequest r) {
+        var task = service.getTask(actor(r), id);
+        var response = ResponseEntity.ok();
+        if (task.status() == Status.PENDING || task.status() == Status.RUNNING || task.status() == Status.RETRYING) response.header("Retry-After", "5");
+        return response.body(Map.of("code", 0, "message", "ok", "traceId", trace(r), "data", task));
     }
-
-    @PostMapping("/api/v1/admin/collection/tasks/{id}/actions")
-    ApiResponse.Success<Object> act(@PathVariable String id, @RequestBody Action body, HttpServletRequest request) {
-        return ApiResponse.success(admin.actTask(id, body.action()), trace(request));
+    @PostMapping("/collection/tasks/{id}/actions")
+    public ResponseEntity<?> action(@PathVariable String id, @RequestBody TaskAction request,
+                                    @RequestHeader("Idempotency-Key") String key, HttpServletRequest r) {
+        return accepted(service.action(actor(r), id, request, key, trace(r)));
     }
-
-    @GetMapping("/api/v1/admin/collection/sources")
-    ApiResponse.Success<Object> listSources(HttpServletRequest request) {
-        return ApiResponse.success(admin.listSources(), trace(request));
+    @GetMapping("/collection/sources")
+    public ResponseEntity<?> sources(@RequestParam(defaultValue = "1") int page, @RequestParam(defaultValue = "20") int size, HttpServletRequest r) {
+        return ok(service.sources(actor(r), page, size), trace(r));
     }
-
-    @PostMapping("/api/v1/admin/collection/sources/{id}/validate")
-    ApiResponse.Success<Object> validateSource(@PathVariable String id, HttpServletRequest request) {
-        return ApiResponse.success(admin.validateSource(id), trace(request));
+    @GetMapping("/collection/sources/{id}/validate")
+    public ResponseEntity<?> validate(@PathVariable String id, HttpServletRequest r) { return ok(service.validateSource(actor(r), id), trace(r)); }
+    @GetMapping("/governance")
+    public ResponseEntity<?> items(@RequestParam(required = false) String status, @RequestParam(defaultValue = "1") int page,
+                                   @RequestParam(defaultValue = "20") int size, HttpServletRequest r) {
+        return ok(service.items(actor(r), status, page, size), trace(r));
     }
-
-    @GetMapping("/api/v1/admin/governance")
-    ApiResponse.Success<Object> listGovernance(HttpServletRequest request) {
-        return ApiResponse.success(admin.listGovernance(), trace(request));
+    @PostMapping("/governance/{id}/preview")
+    public ResponseEntity<?> preview(@PathVariable String id, @RequestBody Change change, HttpServletRequest r) {
+        var reply = service.preview(actor(r), id, change, trace(r)); return ok(reply.data(), reply.traceId());
     }
-
-    @PostMapping("/api/v1/admin/governance/{id}/preview")
-    ApiResponse.Success<Object> preview(@PathVariable String id, HttpServletRequest request) {
-        return ApiResponse.success(admin.previewGovernance(id), trace(request));
+    @PostMapping("/governance/{id}/execute")
+    public ResponseEntity<?> execute(@PathVariable String id, @RequestBody Execute execute, @RequestHeader("Idempotency-Key") String key, HttpServletRequest r) {
+        var reply = service.execute(actor(r), id, execute, key, trace(r)); return ok(reply.data(), reply.traceId());
     }
-
-    @PostMapping("/api/v1/admin/governance/{id}/execute")
-    ApiResponse.Success<Object> execute(@PathVariable String id, @RequestBody PreviewBody body, HttpServletRequest request) {
-        return ApiResponse.success(admin.executeGovernance(id, body.previewId()), trace(request));
+    @GetMapping("/audit")
+    public ResponseEntity<?> audit(@RequestParam(required = false) String traceId, @RequestParam(required = false) String actorId,
+                                   @RequestParam(required = false) String objectType, @RequestParam(required = false) String objectId,
+                                   @RequestParam(required = false) String result, @RequestParam(required = false) Instant from,
+                                   @RequestParam(required = false) Instant to, @RequestParam(defaultValue = "1") int page,
+                                   @RequestParam(defaultValue = "20") int size, HttpServletRequest r) {
+        return ok(service.audits(actor(r), new AuditFilter(traceId, actorId, objectType, objectId, result, from, to), page, size), trace(r));
     }
-
-    @GetMapping("/api/v1/admin/audit")
-    ApiResponse.Success<Object> audit(HttpServletRequest request) {
-        return ApiResponse.success(admin.listAudit(), trace(request));
-    }
-
-    @PostMapping("/api/v1/admin/accounts/{id}/permissions/grant")
-    ApiResponse.Success<Object> grant(@PathVariable String id, @RequestBody PermissionBody body,
-        HttpServletRequest request) {
-        return ApiResponse.success(admin.grant(id, body.permission()), trace(request));
-    }
-
-    @PostMapping("/api/v1/admin/accounts/{id}/permissions/revoke")
-    ApiResponse.Success<Object> revoke(@PathVariable String id, @RequestBody PermissionBody body,
-        HttpServletRequest request) {
-        return ApiResponse.success(admin.revoke(id, body.permission()), trace(request));
-    }
-
 }

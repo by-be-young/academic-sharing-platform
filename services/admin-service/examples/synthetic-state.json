@@ -1,0 +1,21 @@
+{
+  "sources": {
+    "synthetic-paper": {
+      "value": {
+        "id": "synthetic-paper", "name": "SYNTHETIC 离线论文来源",
+        "robotsAllowed": true, "license": "CC0-1.0（本仓库合成样例）", "rateLimit": 0.1,
+        "configVersion": "synthetic-v1", "status": "active", "permissionStatus": "approved"
+      },
+      "sourceCode": "synthetic", "actors": ["synthetic-admin"]
+    }
+  },
+  "items": {
+    "synthetic-gov": {
+      "value": {
+        "id": "synthetic-gov", "kind": "duplicate", "status": "pending", "objectId": "synthetic-output", "version": 1,
+        "evidence": {"kind": "snapshot", "referenceId": "synthetic-snapshot", "summary": "SYNTHETIC 合成依据"}
+      },
+      "actors": ["synthetic-admin"], "createdAt": "2026-12-07T00:00:00Z"
+    }
+  }
+}

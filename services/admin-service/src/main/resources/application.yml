@@ -1,37 +1,6 @@
-server:
-  address: ${ASP_ADMIN_BIND:127.0.0.1}
-  port: ${ASP_ADMIN_PORT:8085}
 spring:
   application:
     name: admin-service
-  datasource:
-    url: "${ASP_DB_URL:jdbc:mysql://127.0.0.1:3307/asp?serverTimezone=UTC}"
-    username: ${ASP_DB_USER:asp}
-    password: ${ASP_DB_PASSWORD:asp_dev_password}
-    driver-class-name: ${ASP_DB_DRIVER:com.mysql.cj.jdbc.Driver}
-    hikari:
-      connection-timeout: 2000
-      initialization-fail-timeout: -1
-  rabbitmq:
-    host: ${ASP_MQ_HOST:127.0.0.1}
-    port: ${ASP_MQ_PORT:5672}
-    username: ${ASP_MQ_USER:asp}
-    password: ${ASP_MQ_PASSWORD:asp_mq_password}
-    virtual-host: ${ASP_MQ_VHOST:/}
-    listener:
-      simple:
-        default-requeue-rejected: false
-        acknowledge-mode: auto
-asp:
-  admin:
-    persistence: ${ASP_ADMIN_PERSISTENCE:memory}
-    mq:
-      enabled: ${ASP_ADMIN_MQ_ENABLED:false}
-management:
-  endpoints:
-    web:
-      exposure:
-        include: health
-  endpoint:
-    health:
-      show-details: never
+server:
+  address: ${ASP_ADMIN_BIND:127.0.0.1}
+  port: ${ASP_ADMIN_PORT:8085}

@@ -25,6 +25,11 @@ public final class IdentityFilter extends OncePerRequestFilter {
     public IdentityFilter(IdentityVerifier verifier, ObjectMapper json) {
         this.verifier = verifier; this.json = json;
     }
+
+    /** 当前请求已校验的身份；公开读取在未带凭据时为 null。 */
+    public static Identity identity(HttpServletRequest request) {
+        return request.getAttribute(IDENTITY) instanceof Identity identity ? identity : null;
+    }
     private static boolean untrusted(String name) {
         String lower = name.toLowerCase(Locale.ROOT);
         return lower.startsWith("x-asp-") || lower.startsWith("x-user") || lower.startsWith("x-account")

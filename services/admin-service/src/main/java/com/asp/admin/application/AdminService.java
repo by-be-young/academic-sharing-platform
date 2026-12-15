@@ -1,269 +1,256 @@
 package com.asp.admin.application;
 
-import com.asp.admin.domain.AdminDomain.AuditEvent;
-import com.asp.admin.domain.AdminDomain.CollectionTask;
-import com.asp.admin.domain.AdminDomain.GovernanceItem;
-import com.asp.admin.domain.AdminDomain.PermissionChange;
-import com.asp.admin.domain.AdminDomain.PreviewToken;
-import com.asp.admin.domain.AdminDomain.SourceRegistration;
-import com.asp.admin.infrastructure.AdminPersistence;
-import com.asp.commons.security.Permission;
-import com.asp.commons.web.ApiException;
-import java.time.Clock;
-import java.time.Duration;
-import java.time.Instant;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.UUID;
-import java.util.concurrent.atomic.AtomicLong;
+import com.asp.admin.domain.AdminProblem;
+import com.asp.admin.domain.Models.*;
+import com.asp.admin.application.AdminState.*;
+import com.asp.admin.application.AdminPorts.*;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.time.*;
+import java.util.*;
+import java.util.function.Function;
+import static com.asp.admin.domain.AdminProblem.require;
 
-/**
- * 管理域应用服务：采集任务、数据源登记、治理预览/执行、审计与权限变更。
- *
- * <p>默认内存模式（单测与本地演示）；配置 asp.admin.persistence=jdbc 后，
- * 采集任务六态、创建幂等与审计经 {@link AdminPersistence} 落 MySQL，
- * collector 回执由 MQ 监听器调用 {@link #applyCollectorEvent} 推进。
- */
-public class AdminService {
-    private static final Duration PREVIEW_TTL = Duration.ofMinutes(5);
-    private static final Set<String> STOPPABLE = Set.of("PENDING", "RUNNING", "RETRYING");
-    private static final int MAX_REOPEN = 3;
-
+/** 采集受理、治理骨架和审计应用事务；只按保存的预览执行，不接受临时改写动作。 */
+public final class AdminService {
+    private final Store store;
+    private final Transport transport;
+    private final Governance governance;
+    private final boolean isolatedGovernance;
+    private final ObjectMapper json;
     private final Clock clock;
-    private final AdminPersistence persistence;
-    private final AtomicLong seq = new AtomicLong();
-    private final Map<String, CollectionTask> tasks = new LinkedHashMap<>();
-    private final Map<String, String> idempotency = new LinkedHashMap<>();
-    private final Map<String, GovernanceItem> governance = new LinkedHashMap<>();
-    private final Map<String, PreviewToken> previews = new LinkedHashMap<>();
-    private final List<AuditEvent> audit = new ArrayList<>();
-    private final Map<String, SourceRegistration> sources = new LinkedHashMap<>();
-    private final Map<String, Set<String>> accountPermissions = new LinkedHashMap<>();
-
-    public AdminService() {
-        this(Clock.systemUTC());
+    public AdminService(Store store, Transport transport, Governance governance, boolean isolatedGovernance,
+                        ObjectMapper json, Clock clock) {
+        this.store = store; this.transport = transport; this.governance = governance;
+        this.isolatedGovernance = isolatedGovernance; this.json = json; this.clock = clock;
     }
-
-    public AdminService(Clock clock) {
-        this(clock, null);
+    public static String id() { return UUID.randomUUID().toString(); }
+    public static boolean scoped(Set<String> actors, Actor actor) { return actors.contains(actor.accountId()); }
+    public Task getTask(Actor actor, String id) {
+        actor.require(Permission.COLLECTION);
+        return store.transact(s -> task(s, actor, id).value());
     }
-
-    public AdminService(Clock clock, AdminPersistence persistence) {
-        this.clock = clock;
-        this.persistence = persistence;
-        sources.put("src-openalex", new SourceRegistration("src-openalex", "openalex", "REGISTERED", "robots_allowed=true"));
-        sources.put("src-dblp", new SourceRegistration("src-dblp", "dblp", "REGISTERED", "robots_allowed=true"));
-        governance.put("gov-1", new GovernanceItem("gov-1", "PENDING", 1, "低置信度成果待复核", "待执行"));
-        governance.put("gov-2", new GovernanceItem("gov-2", "PENDING", 1, "来源缺失待补", "待执行"));
+    private TaskEntry task(AdminState s, Actor actor, String id) {
+        var entry = s.tasks.get(id);
+        require(entry != null, 40401, "任务不存在");
+        require(scoped(entry.actors(), actor), 40301, "对象权限不足");
+        return entry;
     }
-
-    // ---------- 采集任务 ----------
-
-    /** 创建采集任务；同一 Idempotency-Key 重复提交返回同一任务。 */
-    public CollectionTask createTask(String idempotencyKey, String sourceCode, String traceId) {
-        if (persistence != null) {
-            return persistence.createTask(idempotencyKey, sourceCode, traceId);
-        }
-        if (idempotencyKey == null || idempotencyKey.isBlank()) {
-            throw new ApiException(400, "Idempotency-Key required");
-        }
-        String existing = idempotency.get(idempotencyKey);
-        if (existing != null) {
-            return tasks.get(existing);
-        }
-        if (!sources.containsKey(sourceCode) && !sources.values().stream().anyMatch(s -> s.sourceCode().equals(sourceCode))) {
-            throw new ApiException(422, "Source not registered");
-        }
-        String taskId = "t-" + seq.incrementAndGet();
-        CollectionTask task = new CollectionTask(taskId, sourceCode, "PENDING", null, 1, 0, 0, 0, traceId, clock.instant());
-        tasks.put(taskId, task);
-        idempotency.put(idempotencyKey, taskId);
-        record("admin", "collection.task.create", taskId, null, "PENDING");
-        return task;
+    public Page<Task> tasks(Actor actor, String status, int page, int size) {
+        actor.require(Permission.COLLECTION);
+        require(status == null || Arrays.stream(Status.values()).anyMatch(v -> v.name().equals(status)), 40001, "无效六态");
+        return store.transact(s -> page(s.tasks.values().stream().filter(t -> scoped(t.actors(), actor))
+                .sorted(Comparator.comparing(TaskEntry::createdAt).reversed().thenComparing(t -> t.value().id()))
+                .map(TaskEntry::value).filter(t -> status == null || t.status().name().equals(status)).toList(), page, size));
     }
-
-    public List<CollectionTask> listTasks() {
-        if (persistence != null) {
-            return persistence.listTasks();
-        }
-        return new ArrayList<>(tasks.values());
+    public Reply<Task> create(Actor actor, TaskRequest request, String key, String trace) {
+        return audited(actor, "collection.create", "source", request.sourceId(), trace, s -> {
+            actor.require(Permission.COLLECTION);
+            require(request.sourceId() != null && Set.of("full", "incremental").contains(Objects.toString(request.mode(), "")), 40001, "来源与模式必填");
+            require(request.windowStart() == null || request.windowEnd() == null || !request.windowEnd().isBefore(request.windowStart()), 40001, "时间范围无效");
+            var source = s.sources.get(request.sourceId());
+            require(source != null, 40401, "数据源不存在");
+            require(scoped(source.actors(), actor), 40301, "对象权限不足");
+            return once(s, actor, "create", key, request, Task.class, trace, () -> {
+                require(validate(source.value()).eligible(), 40001, "数据源准入条件不满足");
+                require(transport.available(), 50301, "消息中间件不可用");
+                String id = id();
+                Task task = new Task(id, Status.PENDING, null, 0, null, 0, 0, clock.instant(),
+                        new Downstream("pending", "pending"), List.of(), 1, "/api/v1/admin/collection/tasks/" + id, 1, null);
+                s.tasks.put(id, new TaskEntry(task, request, source.value().id(), source.actors(), clock.instant(), 1, null, null));
+                requested(s, task, request, source, actor.accountId(), trace);
+                audit(s, actor, "collection.create", "task", id, null, Map.of("status", "PENDING", "version", 1), "accepted", trace);
+                return task;
+            });
+        });
     }
-
-    public CollectionTask getTask(String taskId) {
-        if (persistence != null) {
-            return persistence.getTask(taskId);
-        }
-        CollectionTask task = tasks.get(taskId);
-        if (task == null) {
-            throw ApiException.notFound("Task not found");
-        }
-        return task;
+    public Reply<Task> action(Actor actor, String id, TaskAction request, String key, String trace) {
+        return audited(actor, "collection.action", "task", id, trace, s -> {
+            actor.require(Permission.COLLECTION);
+            var entry = task(s, actor, id);
+            require(Set.of("stop", "reopen").contains(Objects.toString(request.action(), "")) && request.version() > 0
+                    && request.reason() != null && !request.reason().isBlank(), 40001, "动作参数无效");
+            return once(s, actor, "action/" + id, key, request, Task.class, trace, () -> {
+                var old = entry.value();
+                require(old.version() == request.version(), 40901, "任务版本已变化");
+                require(transport.available(), 50301, "消息中间件不可用");
+                boolean stop = request.action().equals("stop");
+                require(stop ? Set.of(Status.PENDING, Status.RUNNING, Status.RETRYING).contains(old.status()) && entry.operationId() == null
+                        : old.status() == Status.FAILED, 40904, "非法任务迁移");
+                String operationId = id();
+                Task updated = new Task(id, stop ? old.status() : Status.PENDING, stop ? old.resultStatus() : null,
+                        old.processed(), old.total(), old.fetched(), old.failed(), clock.instant(), old.downstream(),
+                        stop ? old.failureReasons() : List.of(), old.version() + 1, old.statusUrl(), old.attempt() + (stop ? 0 : 1),
+                        new Operation(request.action(), "accepted"));
+                s.tasks.put(id, new TaskEntry(updated, entry.request(), entry.sourceId(), entry.actors(), entry.createdAt(),
+                        entry.receiptVersion(), stop ? operationId : null, entry.lastReceipt()));
+                if (stop) event(s, "collection.task.stop", Map.of("taskId", id, "attempt", updated.attempt(),
+                        "taskVersion", updated.version(), "operationId", operationId), trace);
+                else requested(s, updated, entry.request(), s.sources.get(entry.sourceId()), actor.accountId(), trace);
+                audit(s, actor, "collection." + request.action(), "task", id,
+                        Map.of("status", old.status().name(), "version", old.version()),
+                        Map.of("status", updated.status().name(), "version", updated.version()), "accepted", trace);
+                return updated;
+            });
+        });
     }
-
-    /** 停止/重开：停止仅限未进终态，重开仅限 FAILED 且未达 3 次。 */
-    public CollectionTask actTask(String taskId, String action) {
-        if (persistence != null) {
-            return persistence.actTask(taskId, action);
-        }
-        CollectionTask task = getTask(taskId);
-        String status = task.status();
-        if ("stop".equals(action)) {
-            if (!STOPPABLE.contains(status)) {
-                throw new ApiException(409, "Terminal task cannot be stopped");
+    private void requested(AdminState s, Task task, TaskRequest request, SourceEntry source, String actor, String trace) {
+        Map<String, Object> params = new LinkedHashMap<>();
+        params.put("mode", request.mode()); params.put("windowStart", request.windowStart()); params.put("windowEnd", request.windowEnd());
+        event(s, "collection.task.requested", Map.of("taskId", task.id(), "attempt", task.attempt(), "taskVersion", task.version(),
+                "sourceId", source.value().id(), "sourceCode", source.sourceCode(), "sourceConfigVersion", source.value().configVersion(),
+                "params", params, "requestedBy", actor), trace);
+    }
+    private void event(AdminState s, String type, Map<String, Object> payload, String trace) {
+        String id = id();
+        s.outbox.put(id, Map.of("eventId", id, "eventType", type, "occurredAt", clock.instant().toString(),
+                "producer", "admin-service", "traceId", trace, "version", 1, "payload", payload));
+    }
+    /** 发布确认后才删除本地 Outbox；崩溃重投保留原 eventId。 */
+    public void publishPending() {
+        store.transact(s -> {
+            var iterator = s.outbox.entrySet().iterator();
+            while (iterator.hasNext()) { transport.publish(iterator.next().getValue()); iterator.remove(); }
+            return null;
+        });
+    }
+    public Page<Source> sources(Actor actor, int page, int size) {
+        actor.require(Permission.COLLECTION);
+        return store.transact(s -> page(s.sources.values().stream().filter(x -> scoped(x.actors(), actor)).map(SourceEntry::value).toList(), page, size));
+    }
+    public SourceValidation validateSource(Actor actor, String id) {
+        actor.require(Permission.COLLECTION);
+        return store.transact(s -> {
+            var source = s.sources.get(id);
+            require(source != null, 40401, "数据源不存在");
+            require(scoped(source.actors(), actor), 40301, "对象权限不足");
+            return validate(source.value());
+        });
+    }
+    public static SourceValidation validate(Source source) {
+        List<String> reasons = new ArrayList<>();
+        if (!Boolean.TRUE.equals(source.robotsAllowed())) reasons.add("robots_allowed");
+        if (source.license() == null || source.license().isBlank()) reasons.add("license");
+        if (source.rateLimit() == null || !Double.isFinite(source.rateLimit()) || source.rateLimit() <= 0 || source.rateLimit() > 1) reasons.add("rate_limit");
+        if (!"approved".equals(source.permissionStatus())) reasons.add("permission_status");
+        if (!"active".equals(source.status())) reasons.add("status");
+        return new SourceValidation(source.id(), source.configVersion(), reasons.isEmpty(), reasons);
+    }
+    private ItemEntry item(AdminState s, Actor actor, String id) {
+        var entry = s.items.get(id);
+        require(entry != null, 40401, "治理项不存在");
+        require(scoped(entry.actors(), actor), 40301, "对象权限不足");
+        return entry;
+    }
+    public Page<Item> items(Actor actor, String status, int page, int size) {
+        actor.require(Permission.GOVERN);
+        require(status == null || Set.of("pending", "applied", "rejected").contains(status), 40001, "无效治理状态");
+        return store.transact(s -> page(s.items.values().stream().filter(x -> scoped(x.actors(), actor))
+                .sorted(Comparator.comparing(ItemEntry::createdAt).thenComparing(x -> x.value().id())).map(ItemEntry::value)
+                .filter(x -> status == null || status.equals(x.status())).toList(), page, size));
+    }
+    public Reply<Preview> preview(Actor actor, String id, Change change, String trace) {
+        return audited(actor, "governance.preview", "governance", id, trace, s -> {
+            actor.require(Permission.GOVERN);
+            var item = item(s, actor, id).value();
+            require(change.version() > 0 && Set.of("merge", "correct", "restore").contains(Objects.toString(change.action(), ""))
+                    && change.reason() != null && !change.reason().isBlank(), 40001, "治理参数无效");
+            require(item.version() == change.version() && item.status().equals("pending"), 40901, "治理版本已变化");
+            require(item.evidence() != null, 40901, "缺少治理依据");
+            if (change.targetId() != null) {
+                // 目标必须由同一作用域中的治理对象提供，防止任意跨对象引用。
+                require(s.items.values().stream().anyMatch(x -> x.value().objectId().equals(change.targetId()) && scoped(x.actors(), actor)), 40301, "目标对象权限不足");
             }
-            CollectionTask next = new CollectionTask(task.taskId(), task.sourceCode(), "STOPPED", task.resultStatus(),
-                task.attempt(), task.reopenCount(), task.fetched(), task.failed(), task.traceId(), task.createdAt());
-            tasks.put(taskId, next);
-            record("admin", "collection.task.stop", taskId, status, "STOPPED");
-            return next;
-        }
-        if ("reopen".equals(action)) {
-            if (!"FAILED".equals(status)) {
-                throw new ApiException(409, "Only FAILED task can be reopened");
-            }
-            if (task.reopenCount() >= MAX_REOPEN) {
-                throw new ApiException(409, "Reopen limit reached");
-            }
-            CollectionTask next = new CollectionTask(task.taskId(), task.sourceCode(), "PENDING", null,
-                task.attempt(), task.reopenCount() + 1, task.fetched(), task.failed(), task.traceId(), task.createdAt());
-            tasks.put(taskId, next);
-            record("admin", "collection.task.reopen", taskId, status, "PENDING");
-            return next;
-        }
-        throw new ApiException(400, "Unsupported action");
+            var impact = governance.inspect(item, change);
+            require(impact.before() != null || !change.action().equals("restore"), 40901, "缺少恢复依据");
+            var preview = new Preview(id(), item.version(), impact.outputs(), impact.scholars(), impact.search(), List.copyOf(impact.ids()));
+            s.previews.put(preview.previewId(), new SavedPreview(id, actor.accountId(), change, preview, fingerprint(impact)));
+            audit(s, actor, "governance.preview", "governance", id, null, Map.of("version", item.version()), "success", trace);
+            return new Reply<>(preview, trace);
+        });
     }
-
-    // ---------- 数据源登记 ----------
-
-    public List<SourceRegistration> listSources() {
-        return new ArrayList<>(sources.values());
+    public Reply<Execution> execute(Actor actor, String id, Execute request, String key, String trace) {
+        return audited(actor, "governance.execute", "governance", id, trace, s -> {
+            actor.require(Permission.GOVERN);
+            var entry = item(s, actor, id);
+            return once(s, actor, "execute/" + id, key, request, Execution.class, trace, () -> {
+                var saved = s.previews.get(request.previewId());
+                require(saved != null && saved.itemId().equals(id), 40901, "预览不存在或不属于该治理项");
+                require(saved.actorId().equals(actor.accountId()), 40301, "预览操作人不匹配");
+                var item = entry.value();
+                require(item.status().equals("pending") && item.version() == request.version()
+                        && saved.value().version() == request.version(), 40901, "预览已失效，请重新预览");
+                if (saved.change().targetId() != null)
+                    require(s.items.values().stream().anyMatch(x -> x.value().objectId().equals(saved.change().targetId()) && scoped(x.actors(), actor)), 40301, "目标对象权限已变化");
+                var impact = governance.inspect(item, saved.change());
+                require(saved.snapshot().equals(fingerprint(impact)), 40901, "对象快照已变化，请重新预览");
+                require(impact.ids().equals(saved.value().affectedIds()) && impact.outputs() == saved.value().affectedOutputs()
+                        && impact.scholars() == saved.value().affectedScholars() && impact.search() == saved.value().affectedSearch(), 40901, "影响范围已变化，请重新预览");
+                require(isolatedGovernance, 50301, "治理事实写入口尚未连接");
+                // 本阶段隔离骨架只推进管理模型；生产事实必须由后续 ETL merge 命令契约执行。
+                var updated = new Item(id, item.kind(), "applied", item.objectId(), item.version() + 1, item.evidence());
+                s.items.put(id, new ItemEntry(updated, entry.actors(), entry.createdAt()));
+                String auditId = audit(s, actor, "governance." + saved.change().action(), "governance", id,
+                        impact.before(), impact.after(), "success", trace);
+                return new Execution(id, updated.version(), auditId, saved.value().affectedIds());
+            });
+        });
     }
-
-    /** 登记校验：缺失 robots_allowed 或 license 时拒绝，并留审计。 */
-    public SourceRegistration validateSource(String sourceId) {
-        SourceRegistration source = sources.get(sourceId);
-        if (source == null) {
-            throw ApiException.notFound("Source not found");
-        }
-        boolean ok = source.reason().contains("robots_allowed=true");
-        SourceRegistration next = new SourceRegistration(source.sourceId(), source.sourceCode(),
-            ok ? "VALIDATED" : "REJECTED", ok ? "robots_allowed and license present" : "missing robots_allowed");
-        sources.put(sourceId, next);
-        record("admin", "collection.source.validate", sourceId, source.status(), next.status());
-        return next;
+    public Page<Audit> audits(Actor actor, AuditFilter filter, int page, int size) {
+        actor.require(Permission.GOVERN); // admin.openapi listAuditEvents 的入口权限。
+        require(filter.from() == null || filter.to() == null || !filter.to().isBefore(filter.from()), 40001, "时间范围无效");
+        return store.transact(s -> page(s.audits.stream().filter(a -> a.createdAt().isAfter(clock.instant().minus(Duration.ofDays(180))))
+                .filter(a -> visible(s, actor, a)).filter(a -> matches(filter.traceId(), a.traceId()) && matches(filter.actorId(), a.actorId())
+                        && matches(filter.objectType(), a.objectType()) && matches(filter.objectId(), a.objectId()) && matches(filter.result(), a.result()))
+                .filter(a -> filter.from() == null || !a.createdAt().isBefore(filter.from()))
+                .filter(a -> filter.to() == null || !a.createdAt().isAfter(filter.to()))
+                .sorted(Comparator.comparing(Audit::createdAt).reversed().thenComparing(Audit::id)).toList(), page, size));
     }
-
-    // ---------- 治理 ----------
-
-    public List<GovernanceItem> listGovernance() {
-        return new ArrayList<>(governance.values());
+    private boolean visible(AdminState s, Actor actor, Audit a) {
+        return switch (a.objectType()) {
+            case "governance" -> s.items.containsKey(a.objectId()) && scoped(s.items.get(a.objectId()).actors(), actor);
+            case "task" -> actor.permissions().contains(Permission.COLLECTION) && s.tasks.containsKey(a.objectId()) && scoped(s.tasks.get(a.objectId()).actors(), actor);
+            case "source" -> actor.permissions().contains(Permission.COLLECTION) && s.sources.containsKey(a.objectId()) && scoped(s.sources.get(a.objectId()).actors(), actor);
+            default -> false;
+        };
     }
-
-    /** 生成执行预览：绑定当前版本并 5 分钟过期。 */
-    public PreviewToken previewGovernance(String itemId) {
-        GovernanceItem item = governance.get(itemId);
-        if (item == null) {
-            throw ApiException.notFound("Governance item not found");
-        }
-        String previewId = "p-" + UUID.randomUUID();
-        PreviewToken token = new PreviewToken(previewId, itemId, item.version(),
-            item.status() + "|" + item.note(), "APPLIED|" + item.evidence(), clock.instant().plus(PREVIEW_TTL));
-        previews.put(previewId, token);
-        record("admin", "governance.preview", itemId, item.status(), "PREVIEWED");
-        return token;
-    }
-
-    /** 执行治理：预览不存在、已过期或版本漂移一律拒绝。 */
-    public GovernanceItem executeGovernance(String itemId, String previewId) {
-        GovernanceItem item = governance.get(itemId);
-        if (item == null) {
-            throw ApiException.notFound("Governance item not found");
-        }
-        PreviewToken token = previews.get(previewId);
-        if (token == null || !token.itemId().equals(itemId)) {
-            throw new ApiException(409, "Preview not found for item");
-        }
-        if (!token.expiresAt().isAfter(clock.instant())) {
-            previews.remove(previewId);
-            throw new ApiException(409, "Preview expired");
-        }
-        if (token.itemVersion() != item.version()) {
-            throw new ApiException(409, "Preview version mismatch");
-        }
-        GovernanceItem next = item.withStatus("APPLIED", "已执行");
-        governance.put(itemId, next);
-        previews.remove(previewId);
-        record("admin", "governance.execute", itemId,
-            token.before(), next.status() + "|" + next.note());
-        return next;
-    }
-
-    // ---------- 审计 ----------
-
-    public List<AuditEvent> listAudit() {
-        if (persistence != null) {
-            return persistence.listAudit();
-        }
-        List<AuditEvent> copy = new ArrayList<>(audit);
-        copy.sort(Comparator.comparing(AuditEvent::at).reversed());
-        return copy;
-    }
-
-    /** MQ 监听器入口：collector 回执推进持久化六态（仅 jdbc 模式）。 */
-    public void applyCollectorEvent(Map<String, Object> envelope) {
-        if (persistence == null) {
-            throw new IllegalStateException("内存模式不消费 collector 事件");
-        }
-        persistence.applyEvent(envelope);
-    }
-
-    // ---------- 权限 ----------
-
-    /** 授予权限码，非法码拒绝。 */
-    public PermissionChange grant(String accountId, String code) {
-        return changePermission(accountId, code, true);
-    }
-
-    /** 回收权限码，非法码拒绝。 */
-    public PermissionChange revoke(String accountId, String code) {
-        return changePermission(accountId, code, false);
-    }
-
-    private PermissionChange changePermission(String accountId, String code, boolean grant) {
-        String normalized;
+    private static boolean matches(String filter, String value) { return filter == null || filter.equals(value); }
+    private String fingerprint(Object value) {
         try {
-            normalized = Permission.fromCode(code).code();
-        } catch (IllegalArgumentException e) {
-            throw new ApiException(422, "Unknown permission code");
-        }
-        Set<String> current = accountPermissions.computeIfAbsent(accountId, key -> new java.util.LinkedHashSet<>());
-        String before = String.join(",", current);
-        if (grant) {
-            current.add(normalized);
-        } else {
-            current.remove(normalized);
-        }
-        String after = String.join(",", current);
-        record("admin", grant ? "permission.grant" : "permission.revoke", accountId, before, after);
-        return new PermissionChange(accountId, new ArrayList<>(current), grant ? "granted" : "revoked");
+            byte[] canonical = json.writer().with(com.fasterxml.jackson.databind.SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS).writeValueAsBytes(value);
+            return HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(canonical));
+        } catch (java.security.NoSuchAlgorithmException | com.fasterxml.jackson.core.JsonProcessingException e) { throw new IllegalStateException(e); }
     }
-
-    private void record(String actor, String action, String resourceId, String before, String after) {
-        audit.add(new AuditEvent("a-" + seq.incrementAndGet(), actor, action, resourceId, before, after, Clock.systemUTC().instant()));
-        if (persistence != null) {
-            String objectType = action.startsWith("governance.") ? "governance_item"
-                    : action.startsWith("permission.") ? "account"
-                    : action.startsWith("collection.source.") ? "collection_source" : "collection_task";
-            persistence.auditGeneric(null, action, objectType, resourceId, before, after);
+    public static <T> Page<T> page(List<T> values, int page, int size) {
+        require(page >= 1 && size >= 1, 40001, "分页参数无效");
+        int effective = Math.min(size, 100);
+        int start = (int) Math.min((long) (page - 1) * effective, values.size());
+        return new Page<>(values.subList(start, Math.min(start + effective, values.size())), values.size(), page, effective);
+    }
+    private <T> Reply<T> once(AdminState s, Actor actor, String operation, String key, Object request, Class<T> type,
+                               String trace, java.util.function.Supplier<T> work) {
+        require(key != null && !key.isBlank(), 40001, "缺少幂等键");
+        String binding = actor.accountId() + "/" + operation + "/" + key;
+        String payload = json.valueToTree(request).toString();
+        var previous = s.idempotency.get(binding);
+        if (previous != null && previous.expiresAt().isAfter(clock.instant())) {
+            require(previous.payload().equals(payload), 40902, "同幂等键载荷不同");
+            return new Reply<>(json.convertValue(previous.value(), type), previous.traceId());
+        }
+        T result = work.get();
+        s.idempotency.put(binding, new SavedReply(payload, result, trace, clock.instant().plus(Duration.ofHours(24))));
+        return new Reply<>(result, trace);
+    }
+    private <T> T audited(Actor actor, String action, String type, String id, String trace, Function<AdminState, T> work) {
+        try { return store.transact(work); }
+        catch (AdminProblem e) {
+            store.transact(s -> { audit(s, actor, action, type, Objects.toString(id, "unknown"), null, null, "rejected", trace); return null; });
+            throw e;
         }
     }
-
-    /** 供测试断言使用：当前时间。 */
-    Instant now() {
-        return clock.instant();
+    public String audit(AdminState s, Actor actor, String action, String type, String objectId, Object before, Object after, String result, String trace) {
+        String id = id();
+        s.audits.add(new Audit(id, trace, actor == null ? "system" : "account", actor == null ? null : actor.accountId(),
+                action, type, objectId, null, Redactor.mask(before), Redactor.mask(after), result, clock.instant()));
+        return id;
     }
 }

@@ -35,6 +35,11 @@ public class HttpBaseline {
         return (String) request.getAttribute(TRACE_ATTRIBUTE);
     }
 
+    /** 供 MVC 切片测试装配的过滤器实例；生产环境仍由容器注册同一实现。 */
+    public static jakarta.servlet.Filter filter() {
+        return new TraceFilter();
+    }
+
     @Bean
     TraceFilter traceFilter() {
         return new TraceFilter();

@@ -1,0 +1,23 @@
+{
+  "code": 0,
+  "message": "ok",
+  "data": {
+    "items": [
+      {
+        "id": "5101",
+        "scholarId": "10",
+        "status": "pending_review",
+        "queueState": "normal",
+        "missingConditions": [],
+        "reviewReason": null,
+        "version": 2,
+        "submittedAt": "2026-12-08T06:00:00Z",
+        "reviewedAt": null
+      }
+    ],
+    "total": 1,
+    "page": 1,
+    "size": 20
+  },
+  "traceId": "example-08-queue"
+}

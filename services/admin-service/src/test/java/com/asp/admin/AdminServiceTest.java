@@ -1,112 +1,157 @@
 package com.asp.admin;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
-import com.asp.admin.application.AdminService;
-import com.asp.admin.domain.AdminDomain.AuditEvent;
-import com.asp.admin.domain.AdminDomain.CollectionTask;
-import com.asp.admin.domain.AdminDomain.GovernanceItem;
-import com.asp.admin.domain.AdminDomain.PreviewToken;
-import com.asp.commons.web.ApiException;
-import java.time.Clock;
+import com.asp.admin.application.*;
+import com.asp.admin.application.AdminState.*;
+import com.asp.admin.application.AdminPorts.*;
+import com.asp.admin.domain.AdminProblem;
+import com.asp.admin.domain.Models.*;
+import com.asp.admin.infrastructure.FileStore;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+import java.nio.file.Files;
 import java.time.Duration;
-import java.time.Instant;
-import java.time.ZoneId;
-import org.junit.jupiter.api.Test;
+import java.util.*;
+import static org.junit.jupiter.api.Assertions.*;
 
-/** C1-09 覆盖：任务幂等与终态保护、治理预览失效、权限码校验与审计前后值。 */
-class AdminServiceTest {
-
-    /** 可推进的时钟，用于验证预览 5 分钟过期。 */
-    static final class TestClock extends Clock {
-        private Instant now = Instant.parse("2026-12-09T00:00:00Z");
-
-        @Override public ZoneId getZone() { return ZoneId.of("UTC"); }
-        @Override public Clock withZone(ZoneId zone) { return this; }
-        @Override public Instant instant() { return now; }
-        void advance(Duration d) { now = now.plus(d); }
+class AdminServiceTest extends AdminTestBase {
+    private void code(int expected, org.junit.jupiter.api.function.Executable call) { assertEquals(expected, assertThrows(AdminProblem.class, call).code); }
+    @Test void durableAcceptanceOutboxAndIdempotency() throws Exception {
+        var task = create();
+        assertEquals(Status.PENDING, task.status()); assertNull(task.total()); assertNull(task.resultStatus());
+        assertEquals("pending", task.downstream().indexState());
+        var replay = service.create(admin, request(), "create-key", "new-trace");
+        assertEquals(task, replay.data()); assertEquals("trace-create", replay.traceId());
+        code(40902, () -> service.create(admin, new TaskRequest("synthetic-source", "incremental", null, null), "create-key", "trace"));
+        failPublish = true; code(50301, service::publishPending);
+        assertEquals(1, store.transact(s -> s.outbox.size()).intValue());
+        failPublish = false; service.publishPending(); service.publishPending(); assertEquals(1, sent.size());
+        var event = json.valueToTree(sent.getFirst());
+        assertEquals("cfg-1", event.at("/payload/sourceConfigVersion").asText());
+        assertEquals("collection.task.requested", event.path("eventType").asText());
+        store.close(); store = new FileStore(temp.resolve("state.json"), json);
+        assertEquals(task, store.transact(s -> s.tasks.get(task.id()).value()));
     }
-
-    @Test
-    void createTaskIsIdempotentByKey() {
-        AdminService service = new AdminService();
-        CollectionTask first = service.createTask("k-1", "openalex", "trace-1");
-        CollectionTask second = service.createTask("k-1", "openalex", "trace-1");
-        assertEquals(first.taskId(), second.taskId());
-        assertEquals(1, service.listTasks().size());
+    @Test void failFastBeforeAdmissionAndInvalidParameters() {
+        available = false; code(50301, this::create);
+        assertEquals(0, store.transact(s -> s.tasks.size()).intValue()); assertEquals(0, store.transact(s -> s.outbox.size()).intValue());
+        available = true;
+        code(40001, () -> service.create(admin, request(), " ", "trace"));
+        code(40001, () -> service.create(admin, new TaskRequest("synthetic-source", "bad", null, null), "key", "trace"));
+        code(40001, () -> service.create(admin, new TaskRequest("synthetic-source", "full", now, now.minusSeconds(1)), "key", "trace"));
+        code(40401, () -> service.create(admin, new TaskRequest("missing", "full", null, null), "key", "trace"));
+        code(40301, () -> service.create(outsider, request(), "key", "trace"));
+        store.transact(s -> { s.sources.put("synthetic-source", new SourceEntry(new Source("synthetic-source", "缺项", null, null, null, "cfg-2", "inactive", "pending"), "synthetic", Set.of("admin"))); return null; });
+        var validation = service.validateSource(admin, "synthetic-source");
+        assertFalse(validation.eligible()); assertEquals(5, validation.reasons().size());
+        code(40001, this::create);
     }
-
-    @Test
-    void createTaskRejectsUnregisteredSource() {
-        AdminService service = new AdminService();
-        ApiException error = assertThrows(ApiException.class,
-            () -> service.createTask("k-2", "unknown-source", "trace"));
-        assertEquals(422, error.status());
+    @ParameterizedTest @EnumSource(Permission.class)
+    void fourPermissionsStaySeparate(Permission permission) {
+        assertEquals(permission, Permission.parse(permission.code));
+        var actor = new Actor("admin", Set.of(permission));
+        if (permission != Permission.COLLECTION) code(40301, () -> service.create(actor, request(), "k", "t"));
+        if (permission != Permission.GOVERN) {
+            code(40301, () -> service.items(actor, null, 1, 20));
+            code(40301, () -> service.preview(actor, "gov-1", change(), "t"));
+            code(40301, () -> service.execute(actor, "gov-1", new Execute("fake", 1), "k", "t"));
+            code(40301, () -> service.audits(actor, new AuditFilter(null, null, null, null, null, null, null), 1, 20));
+        }
     }
-
-    @Test
-    void terminalTaskCannotBeStoppedAgain() {
-        AdminService service = new AdminService();
-        CollectionTask task = service.createTask("k-3", "openalex", "trace");
-        service.actTask(task.taskId(), "stop");
-        ApiException error = assertThrows(ApiException.class,
-            () -> service.actTask(task.taskId(), "stop"));
-        assertEquals(409, error.status());
+    @Test void queriesFilterBeforePaginationAndValidateBoundaries() {
+        var task = create();
+        assertEquals(1, service.tasks(admin, "PENDING", 1, 200).total());
+        assertEquals(100, service.tasks(admin, null, 1, 200).size());
+        assertEquals(0, service.tasks(outsider, null, 1, 20).total());
+        assertEquals(0, service.tasks(admin, "FAILED", 1, 20).total());
+        assertTrue(service.tasks(admin, null, Integer.MAX_VALUE, 20).items().isEmpty());
+        code(40001, () -> service.tasks(admin, "partial_success", 1, 20));
+        code(40001, () -> service.tasks(admin, null, 0, 20));
+        code(40001, () -> service.sources(admin, 1, 0));
+        assertEquals(1, service.sources(admin, 1, 20).total());
+        assertTrue(service.sources(outsider, 1, 20).items().isEmpty());
+        assertTrue(service.validateSource(admin, "synthetic-source").eligible());
+        code(40401, () -> service.validateSource(admin, "missing"));
+        code(40301, () -> service.validateSource(outsider, "synthetic-source"));
+        code(40401, () -> service.getTask(admin, "missing"));
+        code(40301, () -> service.getTask(outsider, task.id()));
+        code(40001, () -> Permission.parse("admin:all"));
+        assertTrue(service.items(admin, "applied", 1, 20).items().isEmpty());
+        assertTrue(service.items(outsider, null, 1, 20).items().isEmpty());
+        code(40001, () -> service.items(admin, "bad", 1, 20));
+        code(40401, () -> service.preview(admin, "missing", change(), "t"));
     }
-
-    @Test
-    void reopenOnlyFromFailed() {
-        AdminService service = new AdminService();
-        CollectionTask task = service.createTask("k-4", "openalex", "trace");
-        ApiException error = assertThrows(ApiException.class,
-            () -> service.actTask(task.taskId(), "reopen"));
-        assertEquals(409, error.status());
+    @Test void previewReadOnlyVersionInvalidationActorBindingAndOneExecution() throws Exception {
+        var preview = preview();
+        assertEquals("pending", service.items(admin, null, 1, 20).items().getFirst().status());
+        var execute = new Execute(preview.previewId(), 1);
+        code(40301, () -> service.execute(new Actor("second", Set.of(Permission.GOVERN)), "gov-1", execute, "k", "t"));
+        code(40301, () -> service.execute(outsider, "gov-1", execute, "k", "t"));
+        code(40901, () -> service.execute(admin, "gov-1", new Execute("forged", 1), "k", "t"));
+        code(40901, () -> service.execute(admin, "gov-1", new Execute(preview.previewId(), 2), "k", "t"));
+        var result = service.execute(admin, "gov-1", execute, "execute-key", "trace-execute");
+        assertEquals(2, result.data().version());
+        assertEquals(result, service.execute(admin, "gov-1", execute, "execute-key", "other-trace"));
+        code(40901, () -> service.execute(admin, "gov-1", execute, "new-key", "t"));
+        code(40902, () -> service.execute(admin, "gov-1", new Execute(preview.previewId(), 2), "execute-key", "t"));
+        var audit = service.audits(admin, new AuditFilter("trace-execute", null, "governance", "gov-1", "success", now, now), 1, 20).items().getFirst();
+        assertEquals(result.data().auditId(), audit.id()); assertNotNull(audit.beforeValue()); assertNotNull(audit.afterValue());
+        String state = Files.readString(temp.resolve("state.json"));
+        assertFalse(state.contains("never-store-secret")); assertFalse(state.contains("private@example.invalid"));
+        assertTrue(state.contains("[REDACTED]"));
     }
-
-    @Test
-    void previewExpiresAfterFiveMinutes() {
-        TestClock clock = new TestClock();
-        AdminService service = new AdminService(clock);
-        PreviewToken token = service.previewGovernance("gov-1");
-
-        clock.advance(Duration.ofMinutes(5).plusSeconds(1));
-        ApiException error = assertThrows(ApiException.class,
-            () -> service.executeGovernance("gov-1", token.previewId()));
-        assertEquals(409, error.status());
+    @Test void staleSnapshotAndImpactCountsRejectEvenWithSameItemVersion() {
+        var p = preview();
+        var original = impact;
+        impact = new Impact(original.outputs(), original.scholars(), original.search(), original.ids(), Map.of("version", 99), original.after());
+        code(40901, () -> service.execute(admin, "gov-1", new Execute(p.previewId(), 1), "k", "t"));
+        assertEquals("pending", service.items(admin, null, 1, 20).items().getFirst().status());
+        impact = original;
+        store.transact(s -> { var old = s.items.get("gov-1"); var i = old.value();
+            s.items.put("gov-1", new ItemEntry(new Item(i.id(), i.kind(), i.status(), i.objectId(), 2, i.evidence()), old.actors(), old.createdAt())); return null; });
+        code(40901, () -> service.execute(admin, "gov-1", new Execute(p.previewId(), 1), "k", "t"));
     }
-
-    @Test
-    void executeRejectsStalePreviewVersion() {
-        AdminService service = new AdminService();
-        PreviewToken first = service.previewGovernance("gov-1");
-        PreviewToken second = service.previewGovernance("gov-1");
-
-        GovernanceItem applied = service.executeGovernance("gov-1", first.previewId());
-        assertEquals("APPLIED", applied.status());
-
-        ApiException error = assertThrows(ApiException.class,
-            () -> service.executeGovernance("gov-1", second.previewId()));
-        assertEquals(409, error.status());
+    @Test void previewEvidenceTargetRestoreAndProductionFailClosed() {
+        code(40001, () -> service.preview(admin, "gov-1", new Change(1, "erase", "x", null), "t"));
+        code(40301, () -> service.preview(admin, "gov-1", new Change(1, "merge", "x", "private-output"), "t"));
+        assertNotNull(service.preview(admin, "gov-1", new Change(1, "correct", "x", "output-1"), "t"));
+        impact = new Impact(0, 0, 0, List.of(), null, null);
+        code(40901, () -> service.preview(admin, "gov-1", new Change(1, "restore", "x", null), "t"));
+        var p = preview();
+        var production = new AdminService(store, new Transport() { public boolean available() { return true; } public void publish(Object e) {} }, (i, c) -> impact, false, json, clock);
+        code(50301, () -> production.execute(admin, "gov-1", new Execute(p.previewId(), 1), "k", "t"));
+        store.transact(s -> { var old = s.items.get("gov-1"); var i = old.value();
+            s.items.put("gov-1", new ItemEntry(new Item(i.id(), i.kind(), i.status(), i.objectId(), 1, null), old.actors(), old.createdAt())); return null; });
+        code(40901, this::preview);
     }
-
-    @Test
-    void permissionCodeMustBeOneOfFour() {
-        AdminService service = new AdminService();
-        assertEquals("granted", service.grant("acc-1", "collection:manage").action());
-        ApiException error = assertThrows(ApiException.class,
-            () -> service.grant("acc-1", "collection:everything"));
-        assertEquals(422, error.status());
+    @Test void auditRetentionFilteringAndRedaction() {
+        var task = create(); preview();
+        store.transact(s -> {
+            s.audits.add(new Audit("expired", "old", "system", null, "test", "governance", "gov-1", null, null, null, "success", now.minus(Duration.ofDays(180))));
+            s.audits.add(new Audit("kept", "boundary", "system", null, "test", "governance", "gov-1", null, null, null, "success", now.minus(Duration.ofDays(180)).plusNanos(1)));
+            s.audits.add(new Audit("hidden", "private", "system", null, "test", "claim", "private", null, null, null, "success", now)); return null;
+        });
+        assertTrue(service.audits(admin, new AuditFilter("old", null, null, null, null, null, null), 1, 20).items().isEmpty());
+        assertEquals(1, service.audits(admin, new AuditFilter("boundary", null, null, null, null, null, null), 1, 20).total());
+        assertTrue(service.audits(outsider, new AuditFilter(null, null, null, null, null, null, null), 1, 20).items().isEmpty());
+        assertEquals(1, service.audits(admin, new AuditFilter(null, "admin", "task", task.id(), "accepted", null, null), 1, 20).total());
+        assertTrue(service.audits(admin, new AuditFilter(null, "other", null, null, null, null, null), 1, 20).items().isEmpty());
+        code(40001, () -> service.audits(admin, new AuditFilter(null, null, null, null, null, now, now.minusSeconds(1)), 1, 20));
+        assertEquals("[REDACTED]", Redactor.mask("password=secret"));
+        assertNull(Redactor.mask(null));
+        assertEquals(List.of("[REDACTED]"), Redactor.mask(List.of("email")));
+        assertEquals("[REDACTED]", ((Map<?, ?>) Redactor.mask(Map.of("status", "token@example.invalid"))).get("status"));
     }
-
-    @Test
-    void auditRecordsBeforeAndAfter() {
-        AdminService service = new AdminService();
-        service.grant("acc-2", "data:govern");
-        AuditEvent latest = service.listAudit().get(0);
-        assertEquals("permission.grant", latest.action());
-        assertTrue(latest.after().contains("data:govern"));
-        assertTrue(latest.at() != null);
+    @Test void competingExecutionsAndRollback() throws Exception {
+        var p = preview();
+        var pool = java.util.concurrent.Executors.newFixedThreadPool(2);
+        try {
+            var tasks = List.of((java.util.concurrent.Callable<Integer>) () -> { try { service.execute(admin, "gov-1", new Execute(p.previewId(), 1), "one", "t"); return 200; } catch (AdminProblem e) { return e.status(); } },
+                    () -> { try { service.execute(admin, "gov-1", new Execute(p.previewId(), 1), "two", "t"); return 200; } catch (AdminProblem e) { return e.status(); } });
+            var results = pool.invokeAll(tasks); var codes = new ArrayList<Integer>(); for (var f : results) codes.add(f.get());
+            Collections.sort(codes); assertEquals(List.of(200, 409), codes);
+        } finally { pool.shutdownNow(); }
+        assertThrows(IllegalStateException.class, () -> store.transact(s -> { s.items.clear(); throw new IllegalStateException(); }));
+        assertEquals(1, service.items(admin, null, 1, 20).total());
     }
 }

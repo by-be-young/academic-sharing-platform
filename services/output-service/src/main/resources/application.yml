@@ -1,21 +1,11 @@
-server:
-  address: ${ASP_OUTPUT_BIND:127.0.0.1}
-  port: ${ASP_OUTPUT_PORT:8084}
 spring:
   application:
     name: output-service
-  datasource:
+server:
+  address: ${ASP_OUTPUT_BIND:127.0.0.1}
+  port: ${ASP_OUTPUT_PORT:8084}
+asp:
+  mysql:
     url: "${ASP_DB_URL:jdbc:mysql://127.0.0.1:3307/asp?serverTimezone=UTC}"
-    username: ${ASP_DB_USER:asp}
-    password: ${ASP_DB_PASSWORD:asp_dev_password}
-    hikari:
-      connection-timeout: 2000
-      initialization-fail-timeout: -1
-management:
-  endpoints:
-    web:
-      exposure:
-        include: health
-  endpoint:
-    health:
-      show-details: never
+    user: "${ASP_DB_USER:asp}"
+    password: "${ASP_DB_PASSWORD:asp_dev_password}"

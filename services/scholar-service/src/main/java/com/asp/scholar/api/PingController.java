@@ -1,26 +1,67 @@
 package com.asp.scholar.api;
 
-import com.asp.commons.web.ApiResponse;
-import com.asp.commons.web.HttpBaseline;
+import com.asp.commons.http.TraceFilter;
 import jakarta.servlet.http.HttpServletRequest;
-import java.util.Map;
+import org.springframework.http.CacheControl;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.InvalidMediaTypeException;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
-/** 服务连通性探针。文本请求沿用冻结契约，JSON 请求使用统一响应。 */
+import java.util.Comparator;
+import java.util.List;
+
+/** 经网关提供 HTTP 探针，并保留冻结契约中的纯文本表示。 */
 @RestController
 public class PingController {
     @GetMapping("/api/v1/ping")
-    ResponseEntity<?> ping(@RequestHeader(value = "Accept", defaultValue = "*/*") String accept,
-                           HttpServletRequest request) {
-        boolean wantsJson = MediaType.parseMediaTypes(accept).stream().anyMatch(type ->
-            type.equalsTypeAndSubtype(MediaType.APPLICATION_JSON) && type.getQualityValue() > 0);
-        return wantsJson
-            ? ResponseEntity.ok().varyBy("Accept").contentType(MediaType.APPLICATION_JSON)
-                .body(ApiResponse.success(Map.of("status", "pong"), HttpBaseline.traceId(request)))
-            : ResponseEntity.ok().varyBy("Accept").contentType(MediaType.TEXT_PLAIN).body("pong");
+    public ResponseEntity<?> ping(
+            @RequestHeader(name = HttpHeaders.ACCEPT, defaultValue = "*/*") String accept,
+            HttpServletRequest request) {
+        List<MediaType> accepted;
+        try {
+            accepted = MediaType.parseMediaTypes(accept);
+        } catch (InvalidMediaTypeException malformed) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, null, malformed);
+        }
+        MediaType text = preferredRange(accepted, MediaType.TEXT_PLAIN);
+        MediaType json = preferredRange(accepted, MediaType.APPLICATION_JSON);
+        double textQuality = text == null ? 0 : text.getQualityValue();
+        double jsonQuality = json == null ? 0 : json.getQualityValue();
+        if (textQuality == 0 && jsonQuality == 0) {
+            throw new ResponseStatusException(HttpStatus.NOT_ACCEPTABLE);
+        }
+        boolean preferJson = jsonQuality > textQuality
+                || (jsonQuality == textQuality && json != null && !json.isWildcardSubtype()
+                    && text != null && text.isWildcardSubtype());
+        ResponseEntity.BodyBuilder response = ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                .varyBy(HttpHeaders.ACCEPT);
+        if (preferJson) {
+            return response.contentType(MediaType.APPLICATION_JSON)
+                    .body(new PingResponse(0, "OK", "pong", TraceFilter.traceId(request)));
+        }
+        return response.contentType(MediaType.TEXT_PLAIN).body("pong");
+    }
+
+    private static MediaType preferredRange(List<MediaType> accepted, MediaType representation) {
+        return accepted.stream().filter(range -> range.includes(representation))
+                .max(Comparator.comparingInt(PingController::specificity)
+                        .thenComparingDouble(MediaType::getQualityValue))
+                .orElse(null);
+    }
+
+    private static int specificity(MediaType range) {
+        if (range.isWildcardType()) {
+            return 0;
+        }
+        return range.isWildcardSubtype() ? 1 : 2;
+    }
+
+    public record PingResponse(int code, String message, String data, String traceId) {
     }
 }

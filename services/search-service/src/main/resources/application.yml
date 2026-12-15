@@ -1,38 +1,13 @@
-server:
-  address: ${ASP_SEARCH_BIND:127.0.0.1}
-  port: ${ASP_SEARCH_PORT:8083}
 spring:
   application:
     name: search-service
-  datasource:
-    url: "${ASP_DB_URL:jdbc:mysql://127.0.0.1:3307/asp?serverTimezone=UTC}"
-    username: ${ASP_DB_USER:asp}
-    password: ${ASP_DB_PASSWORD:asp_dev_password}
-    driver-class-name: ${ASP_DB_DRIVER:com.mysql.cj.jdbc.Driver}
-    hikari:
-      connection-timeout: 2000
-      initialization-fail-timeout: -1
-  rabbitmq:
-    host: ${ASP_MQ_HOST:127.0.0.1}
-    port: ${ASP_MQ_PORT:5672}
-    username: ${ASP_MQ_USER:asp}
-    password: ${ASP_MQ_PASSWORD:asp_mq_password}
-    virtual-host: ${ASP_MQ_VHOST:/}
-    listener:
-      simple:
-        default-requeue-rejected: false
-        acknowledge-mode: auto
+server:
+  address: ${ASP_SEARCH_BIND:127.0.0.1}
+  port: ${ASP_SEARCH_PORT:8083}
 asp:
   search:
-    backend: ${ASP_SEARCH_BACKEND:memory}
-    es-endpoint: ${ASP_ES_ENDPOINT:http://127.0.0.1:9200}
-    mq:
-      enabled: ${ASP_SEARCH_MQ_ENABLED:false}
-management:
-  endpoints:
-    web:
-      exposure:
-        include: health
-  endpoint:
-    health:
-      show-details: never
+    cursor-key: "${ASP_SEARCH_CURSOR_KEY:}"
+  elasticsearch:
+    endpoint: "${ASP_ES_ENDPOINT:http://127.0.0.1:9200}"
+    user: "${ASP_ES_USER:}"
+    password: "${ASP_ES_PASSWORD:}"
