@@ -1,0 +1,105 @@
+{"kind": "fixture", "project": "c110-1481a0e098c1", "database": "c110_acceptance"}
+{"kind": "dependency-health", "service": "gateway", "status": 200}
+{"kind": "dependency-health", "service": "minio", "status": 200}
+{"kind": "gateway", "step": "login", "method": "POST", "path": "/api/v1/auth/login", "status": 200, "traceId": "c110-134fc52deb5945aeb117d2b9daa93a5f"}
+{"kind": "gateway", "step": "auth-me", "method": "GET", "path": "/api/v1/auth/me", "status": 200, "traceId": "c110-80c63ed8ac5d413d8bb99a1d9c8698de"}
+{"kind": "gateway", "step": "auth-forged-header", "method": "GET", "path": "/api/v1/admin/collection/tasks", "status": 401, "traceId": "c110-bddaa15f90e44a61a03fafa85133d77e"}
+{"kind": "gateway", "step": "auth-forbidden-admin", "method": "GET", "path": "/api/v1/admin/collection/tasks", "status": 403, "traceId": "c110-ed66060aa17644f2a3e93ce65a6be8e1"}
+{"kind": "gateway", "step": "auth-bad-csrf", "method": "POST", "path": "/api/v1/auth/refresh", "status": 403, "traceId": "c110-45f95535426b4a0da9c202ab7d63a7d4"}
+{"kind": "gateway", "step": "auth-refresh", "method": "POST", "path": "/api/v1/auth/refresh", "status": 200, "traceId": "c110-1901ef5fc8b348c4bf94ba9a6e42c0ba"}
+{"kind": "gateway", "step": "auth-logout", "method": "POST", "path": "/api/v1/auth/logout", "status": 200, "traceId": "c110-62aad108bd5d418a9a3e2ba64e9ec2a1"}
+{"kind": "gateway", "step": "auth-revoked-token", "method": "GET", "path": "/api/v1/auth/me", "status": 401, "traceId": "c110-a19e7e5452834163b54694eecfff4a0f"}
+{"kind": "gateway", "step": "login", "method": "POST", "path": "/api/v1/auth/login", "status": 200, "traceId": "c110-123c8aaa9b1a41458a061400655ab419"}
+{"kind": "gateway", "step": "collection-create", "method": "POST", "path": "/api/v1/admin/collection/tasks", "status": 202, "traceId": "c110-bf27d7cfc4504431be0511af31e117f8"}
+{"kind": "gateway", "step": "collection-pending", "method": "GET", "path": "/api/v1/admin/collection/tasks/fe5604ca-2e6a-404c-acbe-e3dd8b9a59e1", "status": 200, "traceId": "c110-f69ea7da8fd94e30898ecb9790337566"}
+{"kind": "rabbit-command", "eventId": "24667984-1967-48bc-9e89-2ecff2931f7d", "eventType": "collection.task.requested", "taskId": "fe5604ca-2e6a-404c-acbe-e3dd8b9a59e1", "traceId": "c110-bf27d7cfc4504431be0511af31e117f8"}
+{"kind": "rabbit-receipt", "taskId": "fe5604ca-2e6a-404c-acbe-e3dd8b9a59e1", "eventId": "4d30319396095e5ab0fa3fd82fdc318b", "eventType": "collection.task.started", "traceId": "c110-bf27d7cfc4504431be0511af31e117f8"}
+{"kind": "gateway", "step": "collection-running", "method": "GET", "path": "/api/v1/admin/collection/tasks/fe5604ca-2e6a-404c-acbe-e3dd8b9a59e1", "status": 200, "traceId": "c110-d7c062ee2f6f4bc59e9adf631689e79f"}
+{"kind": "gateway", "step": "collection-running", "method": "GET", "path": "/api/v1/admin/collection/tasks/fe5604ca-2e6a-404c-acbe-e3dd8b9a59e1", "status": 200, "traceId": "c110-3ac4f755a15e45aea54e9aa8331edc02"}
+{"kind": "gateway", "step": "collection-running", "method": "GET", "path": "/api/v1/admin/collection/tasks/fe5604ca-2e6a-404c-acbe-e3dd8b9a59e1", "status": 200, "traceId": "c110-a77074ffc253426cae2ff30c044f2043"}
+{"kind": "gateway", "step": "collection-running", "method": "GET", "path": "/api/v1/admin/collection/tasks/fe5604ca-2e6a-404c-acbe-e3dd8b9a59e1", "status": 200, "traceId": "c110-a4751002d6154272b1cd7b3c12e9f3d2"}
+{"kind": "rabbit-receipt", "taskId": "fe5604ca-2e6a-404c-acbe-e3dd8b9a59e1", "eventId": "8e0549fefe1a449786ed488134880904", "eventType": "collection.shard.reported", "traceId": "c110-bf27d7cfc4504431be0511af31e117f8"}
+{"kind": "rabbit-receipt", "taskId": "fe5604ca-2e6a-404c-acbe-e3dd8b9a59e1", "eventId": "a21afb6dc1d9541dbc2075463f5335e0", "eventType": "collection.task.progress", "traceId": "c110-bf27d7cfc4504431be0511af31e117f8"}
+{"kind": "rabbit-receipt", "taskId": "fe5604ca-2e6a-404c-acbe-e3dd8b9a59e1", "eventId": "604255d8a7ca55138dbf50e740d9b93d", "eventType": "collection.shard.reported", "traceId": "c110-bf27d7cfc4504431be0511af31e117f8"}
+{"kind": "rabbit-receipt", "taskId": "fe5604ca-2e6a-404c-acbe-e3dd8b9a59e1", "eventId": "76ea4803475a559e8b54b950ebe75eb4", "eventType": "collection.task.failed", "traceId": "c110-bf27d7cfc4504431be0511af31e117f8"}
+{"kind": "gateway", "step": "collection-retrying", "method": "GET", "path": "/api/v1/admin/collection/tasks/fe5604ca-2e6a-404c-acbe-e3dd8b9a59e1", "status": 200, "traceId": "c110-54391b4f80fe4b60844a79e2a48a6c3e"}
+{"kind": "gateway", "step": "collection-retrying", "method": "GET", "path": "/api/v1/admin/collection/tasks/fe5604ca-2e6a-404c-acbe-e3dd8b9a59e1", "status": 200, "traceId": "c110-c74e66da6cb74cca8835574d265debb2"}
+{"kind": "gateway", "step": "collection-retrying", "method": "GET", "path": "/api/v1/admin/collection/tasks/fe5604ca-2e6a-404c-acbe-e3dd8b9a59e1", "status": 200, "traceId": "c110-8b87f6912827496580427f69c0beb243"}
+{"kind": "gateway", "step": "collection-retrying", "method": "GET", "path": "/api/v1/admin/collection/tasks/fe5604ca-2e6a-404c-acbe-e3dd8b9a59e1", "status": 200, "traceId": "c110-70b39236a1f84748b44ae23a74de8fa2"}
+{"kind": "gateway", "step": "collection-retrying", "method": "GET", "path": "/api/v1/admin/collection/tasks/fe5604ca-2e6a-404c-acbe-e3dd8b9a59e1", "status": 200, "traceId": "c110-b025ac58c3d649e3995b842569071b58"}
+{"kind": "rabbit-receipt", "taskId": "fe5604ca-2e6a-404c-acbe-e3dd8b9a59e1", "eventId": "0981027df00954968bcb282f020252a9", "eventType": "collection.task.started", "traceId": "c110-bf27d7cfc4504431be0511af31e117f8"}
+{"kind": "gateway", "step": "collection-running", "method": "GET", "path": "/api/v1/admin/collection/tasks/fe5604ca-2e6a-404c-acbe-e3dd8b9a59e1", "status": 200, "traceId": "c110-4e67e01bb33046c5855ee755765dd024"}
+{"kind": "gateway", "step": "collection-running", "method": "GET", "path": "/api/v1/admin/collection/tasks/fe5604ca-2e6a-404c-acbe-e3dd8b9a59e1", "status": 200, "traceId": "c110-7f6d553b8f424181a0ba2affe5ac4746"}
+{"kind": "gateway", "step": "collection-running", "method": "GET", "path": "/api/v1/admin/collection/tasks/fe5604ca-2e6a-404c-acbe-e3dd8b9a59e1", "status": 200, "traceId": "c110-55ebe97040814eeda9cd63f2755e2ae0"}
+{"kind": "gateway", "step": "collection-running", "method": "GET", "path": "/api/v1/admin/collection/tasks/fe5604ca-2e6a-404c-acbe-e3dd8b9a59e1", "status": 200, "traceId": "c110-36964a03ab9445ba82077a985407cb2f"}
+{"kind": "rabbit-receipt", "taskId": "fe5604ca-2e6a-404c-acbe-e3dd8b9a59e1", "eventId": "1e2d1367e25b4e9a914a8ccdf31f0a73", "eventType": "collection.shard.reported", "traceId": "c110-bf27d7cfc4504431be0511af31e117f8"}
+{"kind": "rabbit-receipt", "taskId": "fe5604ca-2e6a-404c-acbe-e3dd8b9a59e1", "eventId": "e42a5b90581f568f883656fa7a870e0d", "eventType": "collection.task.progress", "traceId": "c110-bf27d7cfc4504431be0511af31e117f8"}
+{"kind": "rabbit-receipt", "taskId": "fe5604ca-2e6a-404c-acbe-e3dd8b9a59e1", "eventId": "48e8a4ce58005826a00c3f1f81fd09e2", "eventType": "collection.task.finished", "traceId": "c110-bf27d7cfc4504431be0511af31e117f8"}
+{"kind": "gateway", "step": "collection-success", "method": "GET", "path": "/api/v1/admin/collection/tasks/fe5604ca-2e6a-404c-acbe-e3dd8b9a59e1", "status": 200, "traceId": "c110-185402284b244188bfcbb9ad84e9fe7d"}
+{"kind": "gateway", "step": "collection-success", "method": "GET", "path": "/api/v1/admin/collection/tasks/fe5604ca-2e6a-404c-acbe-e3dd8b9a59e1", "status": 200, "traceId": "c110-beae18f678154703871703cd189c66fa"}
+{"kind": "gateway", "step": "collection-success", "method": "GET", "path": "/api/v1/admin/collection/tasks/fe5604ca-2e6a-404c-acbe-e3dd8b9a59e1", "status": 200, "traceId": "c110-a4202429256845de96dc69d021506e8e"}
+{"kind": "gateway", "step": "collection-success", "method": "GET", "path": "/api/v1/admin/collection/tasks/fe5604ca-2e6a-404c-acbe-e3dd8b9a59e1", "status": 200, "traceId": "c110-1eb913b92b014db5be08a3ef593021c4"}
+{"kind": "gateway", "step": "collection-success", "method": "GET", "path": "/api/v1/admin/collection/tasks/fe5604ca-2e6a-404c-acbe-e3dd8b9a59e1", "status": 200, "traceId": "c110-c9bd0e8a1eb340fda77d2d3864cfebe9"}
+{"kind": "gateway", "step": "collection-create", "method": "POST", "path": "/api/v1/admin/collection/tasks", "status": 202, "traceId": "c110-d745f5c2b69744298543bb5d48cff320"}
+{"kind": "gateway", "step": "collection-pending", "method": "GET", "path": "/api/v1/admin/collection/tasks/e2564018-75cf-473f-9416-eff72017e364", "status": 200, "traceId": "c110-8f8790a453fc4e7a8e640979d0450f9b"}
+{"kind": "rabbit-command", "eventId": "18cf1e53-4bef-417a-b69f-72d022342235", "eventType": "collection.task.requested", "taskId": "e2564018-75cf-473f-9416-eff72017e364", "traceId": "c110-d745f5c2b69744298543bb5d48cff320"}
+{"kind": "rabbit-receipt", "taskId": "e2564018-75cf-473f-9416-eff72017e364", "eventId": "cc67a085e1f95d6a9348b56c0adf3e46", "eventType": "collection.task.started", "traceId": "c110-d745f5c2b69744298543bb5d48cff320"}
+{"kind": "gateway", "step": "collection-running", "method": "GET", "path": "/api/v1/admin/collection/tasks/e2564018-75cf-473f-9416-eff72017e364", "status": 200, "traceId": "c110-2d9687a014b840b2976fdd4954e90f79"}
+{"kind": "gateway", "step": "collection-running", "method": "GET", "path": "/api/v1/admin/collection/tasks/e2564018-75cf-473f-9416-eff72017e364", "status": 200, "traceId": "c110-51dc4097559343a3a25318efccb7f890"}
+{"kind": "gateway", "step": "collection-running", "method": "GET", "path": "/api/v1/admin/collection/tasks/e2564018-75cf-473f-9416-eff72017e364", "status": 200, "traceId": "c110-3466ff73aea34d508c24709248a3e7a5"}
+{"kind": "gateway", "step": "collection-running", "method": "GET", "path": "/api/v1/admin/collection/tasks/e2564018-75cf-473f-9416-eff72017e364", "status": 200, "traceId": "c110-2151e00334694876b75cf7c66a16af69"}
+{"kind": "rabbit-receipt", "taskId": "e2564018-75cf-473f-9416-eff72017e364", "eventId": "1bd54420ddd1576287812e055805e4a1", "eventType": "collection.shard.reported", "traceId": "c110-d745f5c2b69744298543bb5d48cff320"}
+{"kind": "rabbit-receipt", "taskId": "e2564018-75cf-473f-9416-eff72017e364", "eventId": "65ba2bb30ea2537dac2c5ab330283bb2", "eventType": "collection.task.failed", "traceId": "c110-d745f5c2b69744298543bb5d48cff320"}
+{"kind": "gateway", "step": "collection-failed", "method": "GET", "path": "/api/v1/admin/collection/tasks/e2564018-75cf-473f-9416-eff72017e364", "status": 200, "traceId": "c110-a49fc11f5f90435687e1efe4c226c0ea"}
+{"kind": "gateway", "step": "collection-failed", "method": "GET", "path": "/api/v1/admin/collection/tasks/e2564018-75cf-473f-9416-eff72017e364", "status": 200, "traceId": "c110-75b7ec20870748eaa8172ccd4e750e23"}
+{"kind": "gateway", "step": "collection-failed", "method": "GET", "path": "/api/v1/admin/collection/tasks/e2564018-75cf-473f-9416-eff72017e364", "status": 200, "traceId": "c110-dac77469c3b14974a6615290d834e2eb"}
+{"kind": "gateway", "step": "collection-failed", "method": "GET", "path": "/api/v1/admin/collection/tasks/e2564018-75cf-473f-9416-eff72017e364", "status": 200, "traceId": "c110-c4fcd4bc8a034f3da8f1612621e9ecb2"}
+{"kind": "gateway", "step": "collection-failed", "method": "GET", "path": "/api/v1/admin/collection/tasks/e2564018-75cf-473f-9416-eff72017e364", "status": 200, "traceId": "c110-4b3f4493e3ad4067ba8144e39198ac35"}
+{"kind": "gateway", "step": "collection-create", "method": "POST", "path": "/api/v1/admin/collection/tasks", "status": 202, "traceId": "c110-10eba4e0ea094e9d970c738d2b93fcf5"}
+{"kind": "gateway", "step": "collection-pending", "method": "GET", "path": "/api/v1/admin/collection/tasks/88126889-ddd7-4a7f-afbb-5b47fe79c4da", "status": 200, "traceId": "c110-37ab824f989a4213b31f1532df4ffee4"}
+{"kind": "rabbit-command", "eventId": "aa9068c5-9e12-49c4-8ee1-ac9274382735", "eventType": "collection.task.requested", "taskId": "88126889-ddd7-4a7f-afbb-5b47fe79c4da", "traceId": "c110-10eba4e0ea094e9d970c738d2b93fcf5"}
+{"kind": "gateway", "step": "collection-before-stop", "method": "GET", "path": "/api/v1/admin/collection/tasks/88126889-ddd7-4a7f-afbb-5b47fe79c4da", "status": 200, "traceId": "c110-c9564726f98f48bdb8267167c8edd704"}
+{"kind": "gateway", "step": "collection-stop", "method": "POST", "path": "/api/v1/admin/collection/tasks/88126889-ddd7-4a7f-afbb-5b47fe79c4da/actions", "status": 202, "traceId": "c110-1a3ccffd94e74a5fa68504565abfd614"}
+{"kind": "rabbit-command", "eventId": "6090e909-3633-47af-8aa3-f965d1a03178", "eventType": "collection.task.stop", "taskId": "88126889-ddd7-4a7f-afbb-5b47fe79c4da", "traceId": "c110-1a3ccffd94e74a5fa68504565abfd614"}
+{"kind": "rabbit-receipt", "taskId": "88126889-ddd7-4a7f-afbb-5b47fe79c4da", "eventId": "b6b6276fe41850b7baa82b473b40ad8f", "eventType": "collection.task.stop.ack", "traceId": "c110-10eba4e0ea094e9d970c738d2b93fcf5"}
+{"kind": "gateway", "step": "collection-stopped", "method": "GET", "path": "/api/v1/admin/collection/tasks/88126889-ddd7-4a7f-afbb-5b47fe79c4da", "status": 200, "traceId": "c110-28895ff24a8e4b7e9375e6ab70ce74fa"}
+{"kind": "gateway", "step": "collection-stopped", "method": "GET", "path": "/api/v1/admin/collection/tasks/88126889-ddd7-4a7f-afbb-5b47fe79c4da", "status": 200, "traceId": "c110-2666214a7ba8468a87322849c4697909"}
+{"kind": "gateway", "step": "collection-stopped", "method": "GET", "path": "/api/v1/admin/collection/tasks/88126889-ddd7-4a7f-afbb-5b47fe79c4da", "status": 200, "traceId": "c110-8b6449665ca24ff39666462b7ec17d03"}
+{"kind": "gateway", "step": "collection-stopped", "method": "GET", "path": "/api/v1/admin/collection/tasks/88126889-ddd7-4a7f-afbb-5b47fe79c4da", "status": 200, "traceId": "c110-a334cdb6b8be4db3888ecd376c83c1a0"}
+{"kind": "gateway", "step": "collection-stopped", "method": "GET", "path": "/api/v1/admin/collection/tasks/88126889-ddd7-4a7f-afbb-5b47fe79c4da", "status": 200, "traceId": "c110-e0f609d6e4dd4484a21039d7bca42303"}
+{"kind": "collection-evidence", "taskId": "fe5604ca-2e6a-404c-acbe-e3dd8b9a59e1", "traceId": "c110-bf27d7cfc4504431be0511af31e117f8", "states": ["FAILED", "PENDING", "RETRYING", "RUNNING", "STOPPED", "SUCCESS"], "resultStatus": "partial_success", "shards": ["page-1", "page-2"]}
+{"kind": "etl-evidence", "traceId": "c110-bf27d7cfc4504431be0511af31e117f8", "taskId": "fe5604ca-2e6a-404c-acbe-e3dd8b9a59e1", "facts": [{"id": 529636519142710348, "title": "SYNTHETIC 合成采集论文一", "is_public": 1, "version": 2}, {"id": 801920852846644898, "title": "SYNTHETIC 海岸水文遥感定标检验", "is_public": 0, "version": 1}], "outbox": [{"event_id": "a017abb97b6746b6bb0a9821e4e835be", "aggregate_id": "801920852846644898", "aggregate_version": 1}, {"event_id": "fdd1cea20c9b463fa3c9af9f6394b5e4", "aggregate_id": "529636519142710348", "aggregate_version": 2}]}
+{"kind": "output-references", "traceId": "c110-bf27d7cfc4504431be0511af31e117f8", "outputId": "529636519142710348", "snapshot": "public.json"}
+{"kind": "gateway", "step": "search-index-poll", "method": "GET", "path": "/api/v1/search/outputs", "status": 200, "traceId": "c110-a0355c9753e84784a2273e2e424c79d4"}
+{"kind": "gateway", "step": "search-index-poll", "method": "GET", "path": "/api/v1/search/outputs", "status": 200, "traceId": "c110-07d22b631ab848289443a09c6169b2df"}
+{"kind": "gateway", "step": "search-index-poll", "method": "GET", "path": "/api/v1/search/outputs", "status": 200, "traceId": "c110-4fb192cb68404e6c92ca611334a02970"}
+{"kind": "gateway", "step": "search-index-poll", "method": "GET", "path": "/api/v1/search/outputs", "status": 200, "traceId": "c110-da41166cb9ae4f10a1ba504d9b5cfaff"}
+{"kind": "gateway", "step": "search-index-poll", "method": "GET", "path": "/api/v1/search/outputs", "status": 200, "traceId": "c110-42912717ab184be59274ee251ad6fbf1"}
+{"kind": "gateway", "step": "search-index-poll", "method": "GET", "path": "/api/v1/search/outputs", "status": 200, "traceId": "c110-b92d0b51ebd846fead0bdf13c8776335"}
+{"kind": "gateway", "step": "search-index-poll", "method": "GET", "path": "/api/v1/search/outputs", "status": 200, "traceId": "c110-084f124813984dc1b71fe1c36643c523"}
+{"kind": "gateway", "step": "search-index-poll", "method": "GET", "path": "/api/v1/search/outputs", "status": 200, "traceId": "c110-a5869f22815d4c3fb9ca26ef31648b9b"}
+{"kind": "gateway", "step": "search-index-poll", "method": "GET", "path": "/api/v1/search/outputs", "status": 200, "traceId": "c110-1f5a2a40706343a0980c9d8d64d29e02"}
+{"kind": "gateway", "step": "search-index-poll", "method": "GET", "path": "/api/v1/search/outputs", "status": 200, "traceId": "c110-f326aa31617440b1b4e72877b31d44a8"}
+{"kind": "gateway", "step": "search-index-poll", "method": "GET", "path": "/api/v1/search/outputs", "status": 200, "traceId": "c110-62c2861ca64c46cda412aa2c93a5b17f"}
+{"kind": "gateway", "step": "search-index-poll", "method": "GET", "path": "/api/v1/search/outputs", "status": 200, "traceId": "c110-fa0e87ed6fe641569b3e549bc2cedb51"}
+{"kind": "gateway", "step": "search-index-poll", "method": "GET", "path": "/api/v1/search/outputs", "status": 200, "traceId": "c110-1abfcfc631674cd39087dc1575943337"}
+{"kind": "projection-evidence", "alias": "asp_outputs", "activeIndex": "asp_outputs_v1", "outputId": "529636519142710348", "eventIds": ["a017abb97b6746b6bb0a9821e4e835be", "fdd1cea20c9b463fa3c9af9f6394b5e4"], "title": "SYNTHETIC 合成采集论文一"}
+{"kind": "gateway", "step": "public-portal", "method": "GET", "path": "/api/v1/scholars/2001", "status": 200, "traceId": "c110-78d53863132141e58cea4a7ebde5baed"}
+{"kind": "gateway", "step": "portal-outputs", "method": "GET", "path": "/api/v1/scholars/2001/outputs", "status": 200, "traceId": "c110-84c1e2082da14380939a648b54f44ad7"}
+{"kind": "gateway", "step": "public-output-detail", "method": "GET", "path": "/api/v1/outputs/529636519142710348", "status": 200, "traceId": "c110-def34ca435374ba390112f7e769643f6"}
+{"kind": "gateway", "step": "owner-only-completeness", "method": "GET", "path": "/api/v1/scholars/2001/completeness", "status": 401, "traceId": "c110-5ca99b237c4c49299710d90949005e23"}
+{"kind": "gateway", "step": "login", "method": "POST", "path": "/api/v1/auth/login", "status": 200, "traceId": "c110-68f84212feec46ce8f400dc192726524"}
+{"kind": "gateway", "step": "login", "method": "POST", "path": "/api/v1/auth/login", "status": 200, "traceId": "c110-e12a7ecaba5b4181a3eab877039fba11"}
+{"kind": "gateway", "step": "login", "method": "POST", "path": "/api/v1/auth/login", "status": 200, "traceId": "c110-b4b11e6d46b64087a28e34a0f8e102c5"}
+{"kind": "gateway", "step": "claim-submit", "method": "POST", "path": "/api/v1/claims", "status": 201, "traceId": "c110-a8c595d5c0704e60b43051224a9a1ca8"}
+{"kind": "gateway", "step": "claim-other-owner-denied", "method": "GET", "path": "/api/v1/claims/7700974522944630393", "status": 403, "traceId": "c110-25be881f35f4408bbe290d8576a3a46d"}
+{"kind": "gateway", "step": "claim-applicant-review-denied", "method": "GET", "path": "/api/v1/admin/claims/7700974522944630393", "status": 403, "traceId": "c110-79bb493f40834ee79b8418725991f7bc"}
+{"kind": "gateway", "step": "claim-evidence-upload", "method": "POST", "path": "/api/v1/claim-evidence", "status": 201, "traceId": "c110-542d35bd1c74436baf6865b9b1ecef49"}
+{"kind": "gateway", "step": "claim-supplement", "method": "POST", "path": "/api/v1/claims/7700974522944630393/evidence", "status": 200, "traceId": "c110-f260dc7f5c4743dc96767758eed8503f"}
+{"kind": "gateway", "step": "claim-review-private-material", "method": "GET", "path": "/api/v1/claim-evidence/1286236459492839597", "status": 200, "traceId": "c110-10a4622561a64b9990f03debe6b2e706"}
+{"kind": "gateway", "step": "claim-deny-private-material", "method": "GET", "path": "/api/v1/claim-evidence/1286236459492839597", "status": 403, "traceId": "c110-042d1f3e891a4fa585d787d843bdccaa"}
+{"kind": "gateway", "step": "claim-incomplete-checks", "method": "POST", "path": "/api/v1/admin/claims/7700974522944630393/review", "status": 422, "traceId": "c110-0a9460cab5c74ded9eaa6f86a4f7521a"}
+{"kind": "gateway", "step": "claim-approved", "method": "POST", "path": "/api/v1/admin/claims/7700974522944630393/review", "status": 200, "traceId": "c110-386c81a3ee65497ba02ea83666456e9a"}
+{"kind": "gateway", "step": "claim-authority-observed", "method": "GET", "path": "/api/v1/auth/me", "status": 200, "traceId": "c110-8739563624ed44d3935c856d1aa3b1c9"}
+{"kind": "gateway", "step": "claim-portal-observed", "method": "GET", "path": "/api/v1/scholars/2001", "status": 200, "traceId": "c110-66ed195e47db4841b44150a24f836fa6"}
+{"kind": "claim-evidence", "claimId": "7700974522944630393", "scholarId": "2001", "traceId": "c110-386c81a3ee65497ba02ea83666456e9a", "activeGrants": 1}

@@ -1,0 +1,6 @@
+C1-10 integration run 2026-12-15
+project: c110-1481a0e098c1
+base: integration/code-stage1 (develop)
+pytest: 7 passed, 4 skipped
+skips: tests/e2e/test_c1_06_reads.py 需要独立 C1-06 联调环境变量
+chains: auth login/refresh/logout, collection six states, etl facts+outbox, index projection, portal claim, portal read

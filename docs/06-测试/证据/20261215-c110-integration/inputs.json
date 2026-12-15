@@ -1,0 +1,187 @@
+{
+  "upstream": [],
+  "project": "c110-1481a0e098c1",
+  "scholarWorktree": [
+    {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "path": "services/scholar-service/.gitkeep"
+    },
+    {
+      "sha256": "85b1ee3678c32c450dc10829e05ec07882a9470e182d95332623bb0604b14d2d",
+      "path": "services/scholar-service/db/migration/V2__claim_workflow.sql"
+    },
+    {
+      "sha256": "6e85346e4cdbb929f478bc2ce296dd3b4fbc30df2db24e9153b02257c83f6d7a",
+      "path": "services/scholar-service/Dockerfile"
+    },
+    {
+      "sha256": "576309540728e7094588c1040e1957ebc21eae75a78813fb874b03ca7d98ee65",
+      "path": "services/scholar-service/examples/05-detail.json"
+    },
+    {
+      "sha256": "7d16c106be41ad5f9e67d0a114ba100dfe2bcbf3f93a4c0bab2e5be55005acb6",
+      "path": "services/scholar-service/examples/05-file-too-large.json"
+    },
+    {
+      "sha256": "a4551a69a91d83f9f5932ae836ef86bd454e30562cbcd00bee7f37ced479e2ce",
+      "path": "services/scholar-service/examples/05-submit.json"
+    },
+    {
+      "sha256": "cacf5387b3c393b7ce117777ae5996db9d332ca023dc4d1e1a957f775ee2af36",
+      "path": "services/scholar-service/examples/05-supplement.json"
+    },
+    {
+      "sha256": "f6cf0adeb9e9f44f73e59cfa3d252a43883db5133d7049698f8a1f2c193c3c6a",
+      "path": "services/scholar-service/examples/05-upload.json"
+    },
+    {
+      "sha256": "b4954d9711442c93c32c73d0e8a720bffd9d40cfbb72e0b802ed2e71de5aaa9f",
+      "path": "services/scholar-service/examples/08-approved.json"
+    },
+    {
+      "sha256": "2ec791eef956ddbfe0c04fc6bcc759c73f8c3398dc8b25d3673c67717272b602",
+      "path": "services/scholar-service/examples/08-detail.json"
+    },
+    {
+      "sha256": "1d7ab52defffbe317004b9d388b8a6b42a48d430ae303334670d163a7b0dfcee",
+      "path": "services/scholar-service/examples/08-queue.json"
+    },
+    {
+      "sha256": "577d87dfa82edcb195d18703882b50cbeff4215f402b98e8d297d658f5274c64",
+      "path": "services/scholar-service/examples/08-version-conflict.json"
+    },
+    {
+      "sha256": "29ea6a9a6108c8713587987689af420808fd82b5d322b879a3601d497c5c5d42",
+      "path": "services/scholar-service/examples/README.md"
+    },
+    {
+      "sha256": "bc9be5a96c5c0d7bb8bce3745858744e69203f4b71d87e21e4a40036176be419",
+      "path": "services/scholar-service/pom.xml"
+    },
+    {
+      "sha256": "54ec57a6bbf04d7be6dd442662ba6a295e1e3f98f537904a7d737c449fa4cc4c",
+      "path": "services/scholar-service/README.md"
+    },
+    {
+      "sha256": "235bd294410914c01577806e2b2d117fd8d19746ba6334255382d439688da514",
+      "path": "services/scholar-service/src/main/java/com/asp/scholar/api/ClaimAppealController.java"
+    },
+    {
+      "sha256": "9b41b2263b1937a5e012e4ceab82c990b6dbbfe672eb7f6328f3c7ac571ff459",
+      "path": "services/scholar-service/src/main/java/com/asp/scholar/api/ClaimController.java"
+    },
+    {
+      "sha256": "8bcb59f333aff61db4310e7bf57a8dd39204b1b19f586566ddcfab9a75b26d9f",
+      "path": "services/scholar-service/src/main/java/com/asp/scholar/api/ClaimErrors.java"
+    },
+    {
+      "sha256": "bb8e89f0b7f1275c68bdf1d9605800d957318afdc172b18a2079d8ada9657a5b",
+      "path": "services/scholar-service/src/main/java/com/asp/scholar/api/ClaimInputs.java"
+    },
+    {
+      "sha256": "2a56dca7fabc1e10713983dfb1a599666628fd776e4cce3c2bee360754a65951",
+      "path": "services/scholar-service/src/main/java/com/asp/scholar/api/PingController.java"
+    },
+    {
+      "sha256": "303f96b9e96bf931b18898fb66202f3fb71ba40769a6b17b6d22ecd692110018",
+      "path": "services/scholar-service/src/main/java/com/asp/scholar/api/ScholarReadController.java"
+    },
+    {
+      "sha256": "47cfb4fdb8f897a62b0be737133ebb43fe91bfaf3aff098f12b33b28a24ce209",
+      "path": "services/scholar-service/src/main/java/com/asp/scholar/application/AppealService.java"
+    },
+    {
+      "sha256": "db44fdbd9173964b0a6004b9cf41d623a478a18a250dbfd754d30d05b28ea275",
+      "path": "services/scholar-service/src/main/java/com/asp/scholar/application/ClaimData.java"
+    },
+    {
+      "sha256": "365203d646e2142aba6b903ccbb490a7e6437c4e81c51e87d0be056bc15050d6",
+      "path": "services/scholar-service/src/main/java/com/asp/scholar/application/ClaimPorts.java"
+    },
+    {
+      "sha256": "6f2aee3f7d3cdeb92433062d2e08e2c11222b93a238ddd5f61bf167b3ef984cd",
+      "path": "services/scholar-service/src/main/java/com/asp/scholar/application/ClaimService.java"
+    },
+    {
+      "sha256": "802ba4a4dcf6092285c6bc253a3b00e1f700cf6d8ba14287ab44e5fe12db1ab8",
+      "path": "services/scholar-service/src/main/java/com/asp/scholar/application/ReadScholarPortal.java"
+    },
+    {
+      "sha256": "02b21e98cc6f165a3c567fdca2e3279b9434f09902fed042a81bebb7251d9c35",
+      "path": "services/scholar-service/src/main/java/com/asp/scholar/domain/ClaimProblem.java"
+    },
+    {
+      "sha256": "7e19f6e97c1ea656501203b7564b30ba5f5bffe9dff7adc42c757d39b96f15bd",
+      "path": "services/scholar-service/src/main/java/com/asp/scholar/domain/ClaimRules.java"
+    },
+    {
+      "sha256": "7c5a661ed181189ab9b06c7a2acf03526e7161c686919413afdb10169a267c50",
+      "path": "services/scholar-service/src/main/java/com/asp/scholar/domain/ScholarPortal.java"
+    },
+    {
+      "sha256": "62ee70ce1ae4ed39fd3039972258fada3052193f080539c91074c6a8ec92c7d5",
+      "path": "services/scholar-service/src/main/java/com/asp/scholar/infrastructure/AuthIdentity.java"
+    },
+    {
+      "sha256": "a797d3411d90fc04be4c4d7e5e232463030054e61e21ec5ae978a960e3c6c8c9",
+      "path": "services/scholar-service/src/main/java/com/asp/scholar/infrastructure/ClaimConfiguration.java"
+    },
+    {
+      "sha256": "ba2c50eb4c918320d82e1aa53eb32ccd01e1bf8350229a907910ad68420f5843",
+      "path": "services/scholar-service/src/main/java/com/asp/scholar/infrastructure/persistence/JdbcClaimDatabase.java"
+    },
+    {
+      "sha256": "2238afa64d4d7d0ca03d422bc81219e9500dcc736a811ce5392614a0c13efc99",
+      "path": "services/scholar-service/src/main/java/com/asp/scholar/infrastructure/persistence/JdbcClaimSession.java"
+    },
+    {
+      "sha256": "40351a0eb6ec505e4307ad01414928254430e4f88859ac263469856632162ff4",
+      "path": "services/scholar-service/src/main/java/com/asp/scholar/infrastructure/persistence/JdbcProfiles.java"
+    },
+    {
+      "sha256": "fe2b0ba3fc9c9d94e3ef22b2f3970c035026edf849bb587e2e1423f1215ff1f1",
+      "path": "services/scholar-service/src/main/java/com/asp/scholar/infrastructure/persistence/MySqlReadiness.java"
+    },
+    {
+      "sha256": "48d937be2a92fd9ace4a28ed0a1c9077661d16c3b3bcf8c925fecf2a53016321",
+      "path": "services/scholar-service/src/main/java/com/asp/scholar/infrastructure/PrivateCipher.java"
+    },
+    {
+      "sha256": "db8974442f944ed42379cc91165faa3eb67c018a0d36c5ff7a3863280e4ef890",
+      "path": "services/scholar-service/src/main/java/com/asp/scholar/infrastructure/PrivateFileStore.java"
+    },
+    {
+      "sha256": "e2ff19b423b47b465eb9873f13c00b475035770ec4420ef791a05d1a49ed29a8",
+      "path": "services/scholar-service/src/main/java/com/asp/scholar/infrastructure/search/PublishedOutputIndex.java"
+    },
+    {
+      "sha256": "d85ea7945579b96e5b95510ca49959a6490ab24783dfacd87d0b0abea3ac035e",
+      "path": "services/scholar-service/src/main/java/com/asp/scholar/ScholarApplication.java"
+    },
+    {
+      "sha256": "fc30a449ac9de1146ca95e831b37601bfd9c086c886c55c53bc0c6c7c43ad2e0",
+      "path": "services/scholar-service/src/main/resources/application.yml"
+    },
+    {
+      "sha256": "c342e4ec5a6f3b23adb2d4df232b2fb8609b1b59b58cfe0ab4ba544dcd6fef5f",
+      "path": "services/scholar-service/src/test/java/com/asp/scholar/AppealHttpTest.java"
+    },
+    {
+      "sha256": "9c9407a5c88f9356fe1bdbc5834defc1043959238edfa2d9c81c5cef5b4a8cff",
+      "path": "services/scholar-service/src/test/java/com/asp/scholar/application/ReadScholarPortalTest.java"
+    },
+    {
+      "sha256": "ae26faaed0dbd6ed4bbdc6faf79fbcf8f9d8524c099fd87d064b73d344373e26",
+      "path": "services/scholar-service/src/test/java/com/asp/scholar/ClaimHttpFixture.java"
+    },
+    {
+      "sha256": "ff525dc3c41f97332fbeb72c50c1e32d5b1561fe73ec0d5e67b3de9106bf2c47",
+      "path": "services/scholar-service/src/test/java/com/asp/scholar/ClaimHttpTest.java"
+    },
+    {
+      "sha256": "ad315db40a8b47b4f71a8dc935a8417bb4ed20f00cec931a91f031c08eefc111",
+      "path": "services/scholar-service/src/test/java/com/asp/scholar/ClaimSchema.java"
+    }
+  ],
+  "baseCommit": "71a73b033c6e10e9a31c2cefbfd9842b85a800bf"
+}

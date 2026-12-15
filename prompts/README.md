@@ -129,6 +129,11 @@ notes: 已知失效模式与规避方式（首次评估后必填）
 | [`PRM-CODEGEN-013`](./codegen/PRM-CODEGEN-013-B组前端测试基线.md) | B 组 C1-07 前置：Vitest 组件与路由冒烟基线 | 1.0.0 | 3/5（Agent 自评） | 待评审 | 刘正阳 |
 | [`PRM-CODEGEN-014`](./codegen/PRM-CODEGEN-014-B组门户与成果详情读接口.md) | B 组 C1-06 门户与四类成果详情只读接口、对象权限与局部失败 | 1.0.0 | 3/5（Agent 自评） | 待评审 | 刘正阳 |
 | [`PRM-CODEGEN-015`](./codegen/PRM-CODEGEN-015-B组前端检索与详情页接入.md) | B 组 C1-07 类型化客户端、页面 01～04 接入与状态测试 | 1.0.0 | 3/5（Agent 自评） | 待评审 | 刘正阳 |
+| [`PRM-CODEGEN-021`](./codegen/PRM-CODEGEN-021-数据面工程与采集状态机.md) | A 组 C1-03 数据面工程、合成来源与采集回执重放 | 1.0.0 | 4/5 | 待评审 | 雷俊杰 |
+| [`PRM-CODEGEN-022`](./codegen/PRM-CODEGEN-022-清洗去重与事务写入口.md) | A 组 C1-04 四类清洗、指纹去重与 merge Outbox 最小链路 | 1.0.0 | 4/5 | 待评审 | 雷俊杰 |
+| [`PRM-CODEGEN-023`](./codegen/PRM-CODEGEN-023-管理采集与审计闭环.md) | A 组 C1-09 管理采集、治理与审计最小闭环 | 1.0.3 | 4/5 | 待评审 | 雷俊杰 |
+| [`PRM-CODEGEN-024`](./codegen/PRM-CODEGEN-024-A组门户与成果详情读接口.md) | A 组 C1-06 门户、四类成果详情与来源追溯 | 1.0.0 | 3/5 | 待评审 | 林绍宁 |
+| [`PRM-CODEGEN-025`](./codegen/PRM-CODEGEN-025-A组检索与详情页接入.md) | A 组 C1-07 网关客户端与页面 01～04 接入 | 1.0.0 | 3/5 | 待评审 | 林绍宁 |
 | [`PRM-REVIEW-001`](./review/PRM-REVIEW-001-代码审查GoldZone.md) | 代码审查（仅 AI 能力区内的问题） | 1.0.0 | 4/5 | 未统计 | 吴昌骏、林绍宁 |
 | [`PRM-REVIEW-005`](./review/PRM-REVIEW-005-B组首阶段成果合入.md) | B组C1-01～05成果合入与集成验证 | 1.0.0 | 3/5（Agent自评） | 未统计 | 未提供 |
 | [`PRM-REVIEW-007`](./review/PRM-REVIEW-007-B组首阶段审查与审核人补录.md) | B 组首阶段审查与审核人补录 | 1.0.0 | 4/5（Agent自评） | 已通过（用户确认） | 吴昌骏 |
