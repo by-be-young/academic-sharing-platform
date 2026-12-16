@@ -222,4 +222,4 @@ git add prompts/ && git commit -m "feat(prompts): 新增 PRM-CODEGEN-001 服务�
 
 | [`PRM-REVIEW-006`](./review/PRM-REVIEW-006-B组代码阶段分支归并.md) | B组代码阶段分支归并与来源验证 | 1.0.0 | 4/5（Agent自评） | 已通过（用户确认） | 吴昌骏 |
 
-| [PRM-CODEGEN-026](./codegen/PRM-CODEGEN-026-B组C2-06成果详情增强与来源治理.md) | B 组 C2-06 成果详情增强与来源治理 | 1.0.0 | 3/5（Agent评估） | 刘凯文 |
+| [`PRM-CODEGEN-026`](./codegen/PRM-CODEGEN-026-B组C2-06成果详情增强与来源治理.md) | B 组 C2-06 成果详情增强与来源治理 | 1.0.0 | 3/5（Agent评估） | 刘凯文 |
