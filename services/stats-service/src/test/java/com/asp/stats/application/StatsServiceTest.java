@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import com.asp.commons.web.ApiException;
 import com.asp.stats.domain.StatsDataset;
+import com.asp.stats.domain.Publication;
 import com.asp.stats.domain.StatsView.Scope;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -37,7 +38,8 @@ class StatsServiceTest {
     }
 
     private static StatsService service(StatsDataset dataset) {
-        return new StatsService(() -> dataset);
+        return new StatsService(key -> new Publication(dataset.publishedSnapshot() ? "ready" : "not_generated",
+                "m".repeat(43), "metric-v1", AS_OF, dataset));
     }
 
     @Test
@@ -144,5 +146,34 @@ class StatsServiceTest {
         var overview = service(empty).overview(new Scope(null, null, "AI", null));
         assertEquals("not_generated", overview.state());
         assertNull(overview.snapshot());
+    }
+
+    @Test
+    void tiedPagesKeepScopeAndSize() {
+        var stats = service(dataset());
+        var scope = new Scope(null, null, "AI", null);
+        var first = stats.rankings(scope, null, 1, 1, null).snapshot();
+        String id = first.meta().snapshotId();
+        assertEquals(1, stats.rankings(scope, null, 2, 1, id).snapshot().result().getFirst().rank());
+        assertEquals(3, stats.rankings(scope, null, 3, 1, id).snapshot().result().getFirst().rank());
+        assertThrows(ApiException.class, () -> stats.rankings(scope, null, 2, 2, id));
+        assertThrows(ApiException.class, () -> stats.rankings(scope, "paper", 2, 1, id));
+        assertThrows(ApiException.class, () -> stats.rankings(scope, null, 2, 1, null));
+        assertThrows(ApiException.class, () -> stats.rankings(scope, null, 0, 1, null));
+        assertThrows(ApiException.class, () -> stats.rankings(scope, null, 1, 0, null));
+        assertThrows(ApiException.class, () -> stats.overview(new Scope(2021, 2020, "AI", null)));
+        assertEquals(100, stats.rankings(scope, null, 1, 101, null).snapshot().size());
+    }
+
+    @Test
+    void unavailableSnapshotsNeverReportZero() {
+        var scope = new Scope(null, null, "AI", null);
+        for (String state : List.of("not_generated", "refreshing", "refresh_failed")) {
+            var stats = new StatsService(key -> Publication.missing(state));
+            assertEquals(state, stats.overview(scope).state());
+            assertNull(stats.overview(scope).snapshot());
+            assertNull(stats.rankings(scope, null, 1, 20, null).snapshot());
+            assertNull(stats.trends(scope).snapshot());
+        }
     }
 }

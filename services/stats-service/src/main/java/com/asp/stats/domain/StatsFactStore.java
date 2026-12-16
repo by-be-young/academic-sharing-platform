@@ -1,6 +1,6 @@
 package com.asp.stats.domain;
 
-/** 统计事实读取端口；实现可替换为 MySQL 或测试内存数据。 */
+/** 只读统计卷，空版本键选择当前清单，非空版本键固定历史事实。 */
 public interface StatsFactStore {
-    StatsDataset load();
+    Publication read(String key);
 }
