@@ -6,7 +6,7 @@
 从仓库根执行 `docker build -f services/stats-service/Dockerfile -t scholaris/stats-service:local services` 构建运行镜像。
 容器监听地址由 `ASP_STATS_BIND` 设置，端口由 `ASP_STATS_PORT` 设置。
 
-## C2-01 本地验证
+## C2-01、C2-02 本地验证
 
 在 services 目录用 JDK 25 执行以下命令。单测使用隔离的 H2 和临时快照目录，覆盖率见 stats-service/target/site/jacoco/index.html。
 
@@ -32,4 +32,4 @@ java "-Dloader.main=com.asp.stats.infrastructure.PublishStats" -cp $jar org.spri
 java -jar stats-service/target/stats-service-0.1.0-SNAPSHOT.jar
 ~~~
 
-请求与响应见[统计接口测试报告](../../docs/06-测试/C2-01统计接口测试报告.md)。
+请求与响应见[基础统计报告](../../docs/06-测试/C2-01统计接口测试报告.md)、[网络与预测报告](../../docs/06-测试/C2-02统计接口测试报告.md)。

@@ -132,7 +132,7 @@ class StatsServiceTest {
     @Test
     void networkPathCentralityUseSameFilteredGraph() {
         var service = service(dataset());
-        var network = service.network(new Scope(null, null, "AI", null));
+        var network = service.network(new Scope(null, null, "AI", null), 1);
         assertEquals(3, network.snapshot().result().calculationNodeCount());
         assertEquals(2, network.snapshot().result().edges().size());
 
@@ -147,15 +147,32 @@ class StatsServiceTest {
     }
 
     @Test
+    void pathReturnsNoPathForDisconnectedScholars() {
+        var original = dataset();
+        var outputs = new ArrayList<>(original.outputs());
+        outputs.add(new StatsDataset.OutputFact(4, "award", 2022, false,
+                List.of(new StatsDataset.Authorship(4, "Dora", 12L)), List.of(1L)));
+        var disconnected = new StatsDataset(List.copyOf(outputs), original.institutions(),
+                original.fieldCodes(), original.claimedScholarIds(), AS_OF, false, true);
+        var result = service(disconnected).path(new Scope(null, null, "AI", null), 2, 4);
+        assertEquals("no_path", result.state());
+        assertTrue(result.scholarIds().isEmpty());
+    }
+
+    @Test
     void forecastNeedsEightPeriodsAndChecksBaseline() {
         var shortHistory = service(dataset()).forecast("AI", null, null);
         assertEquals("insufficient_data", shortHistory.state());
         assertTrue(shortHistory.forecast().isEmpty());
 
         var outputs = new ArrayList<StatsDataset.OutputFact>();
-        for (int year = 2015; year <= 2022; year++) {
-            outputs.add(new StatsDataset.OutputFact(year, "paper", year, false,
-                    List.of(new StatsDataset.Authorship(1, "Alice", 10L)), List.of(1L)));
+        int[] counts = {1, 10, 1, 10, 1, 10, 1, 10};
+        for (int index = 0; index < counts.length; index++) {
+            int year = 2015 + index;
+            for (int output = 0; output < counts[index]; output++) {
+                outputs.add(new StatsDataset.OutputFact(year * 100L + output, "paper", year, false,
+                        List.of(new StatsDataset.Authorship(1, "Alice", 10L)), List.of(1L)));
+            }
         }
         var eightYears = new StatsDataset(List.copyOf(outputs),
                 List.of(new StatsDataset.Institution(10, "Alpha")), Map.of(1L, "AI"),
@@ -164,7 +181,21 @@ class StatsServiceTest {
         assertEquals("ready", forecast.state());
         assertEquals(1, forecast.forecast().size());
         assertEquals("2023", forecast.forecast().getFirst().period());
-        assertEquals(1.0, forecast.forecast().getFirst().value(), 0.0001);
+        assertEquals(6.0, forecast.mae());
+        assertEquals(9.0, forecast.baselineMae());
+        assertEquals(7.0, forecast.forecast().getFirst().value(), 0.0001);
+
+        var stableOutputs = new ArrayList<StatsDataset.OutputFact>();
+        for (int year = 2015; year <= 2022; year++) {
+            stableOutputs.add(new StatsDataset.OutputFact(year, "paper", year, false,
+                    List.of(new StatsDataset.Authorship(1, "Alice", 10L)), List.of(1L)));
+        }
+        var stable = new StatsDataset(List.copyOf(stableOutputs),
+                List.of(new StatsDataset.Institution(10, "Alpha")), Map.of(1L, "AI"),
+                Set.of(1L), AS_OF, false, true);
+        var equalError = service(stable).forecast("AI", null, null);
+        assertEquals("prediction_unavailable", equalError.state());
+        assertTrue(equalError.forecast().isEmpty());
     }
 
     @Test
@@ -213,9 +244,58 @@ class StatsServiceTest {
                 Set.of(1L), AS_OF, false, true));
     }
 
+    @Test
+    void filteredGraphUsesOnlyMatchingAuthorsAndUniqueOutputs() {
+        var stats = service(dataset());
+        var scope = new Scope(null, null, "AI", "10");
+        assertEquals(2, stats.network(scope, 1).snapshot().result().calculationNodeCount());
+        assertEquals(1, stats.centrality(scope, 2).degreeCentrality());
+        assertEquals(0, stats.centrality(new Scope(null, null, "AI", "11"), 2).degreeCentrality());
+        assertEquals(stats.overview(AI).snapshot().meta().snapshotId(), stats.path(AI, 1, 3).snapshotId());
+        assertEquals(stats.centrality(AI, 1).snapshotId(), stats.network(AI, 1).snapshot().meta().snapshotId());
+        assertEquals(1, stats.network(AI, 1).snapshot().result().edges().getFirst().sharedOutputCount());
+        assertEquals(404, assertThrows(ApiException.class, () -> stats.network(scope, 3)).status());
+    }
+
     static StatsDataset.OutputFact paper(int id, int... authors) {
         return new StatsDataset.OutputFact(id, "paper", 2020, false,
                 java.util.Arrays.stream(authors).mapToObj(i -> new StatsDataset.Authorship(i, "S" + i, 10L))
                         .toList(), List.of(1L));
+    }
+
+    @Test
+    void exactGraphLimitsAndOverflow() {
+        var outputs = new ArrayList<StatsDataset.OutputFact>();
+        for (int i = 1; i <= 500; i++) {
+            outputs.add(paper(i, i));
+        }
+        assertEquals(500, withOutputs(outputs).network(AI, 1).snapshot().result().nodes().size());
+        outputs.add(paper(501, 501));
+        var large = withOutputs(outputs);
+        assertEquals(422, assertThrows(ApiException.class, () -> large.network(AI, 1)).status());
+        assertEquals(422, assertThrows(ApiException.class, () -> large.path(AI, 1, 2)).status());
+        outputs.clear();
+        outputs.add(paper(1, java.util.stream.IntStream.rangeClosed(1, 100).toArray()));
+        for (int i = 1; i <= 50; i++) {
+            outputs.add(paper(i + 1, i, 101));
+        }
+        assertEquals(5000, withOutputs(outputs).network(AI, 1).snapshot().result().edges().size());
+        outputs.add(paper(52, 51, 101));
+        assertEquals(422, assertThrows(ApiException.class, () -> withOutputs(outputs).centrality(AI, 1)).status());
+    }
+
+    @Test
+    void risingSeriesFailsBaseline() {
+        var outputs = new ArrayList<StatsDataset.OutputFact>();
+        for (int i = 1; i <= 8; i++) {
+            for (int k = 0; k < i; k++) {
+                outputs.add(new StatsDataset.OutputFact(outputs.size(), "paper", 2014 + i, false,
+                        List.of(), List.of(1L)));
+            }
+        }
+        var forecast = withOutputs(outputs).forecast("AI", null, null);
+        assertEquals(2.0, forecast.mae());
+        assertEquals(1.0, forecast.baselineMae());
+        assertTrue(forecast.forecast().isEmpty());
     }
 }

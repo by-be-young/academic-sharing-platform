@@ -22,6 +22,7 @@ import org.springframework.stereotype.Service;
 /** 统计口径计算：所有结果从同一份只读事实集派生，并绑定同一个快照标识。 */
 @Service
 public class StatsService {
+    private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(StatsService.class);
     private static final int MAX_NODES = 500;
     private static final int MAX_EDGES = 5000;
 
@@ -74,16 +75,16 @@ public class StatsService {
         return new Rankings(filtered.publication().state(), snapshot);
     }
 
-    public Network network(Scope scope) {
+    public Network network(Scope scope, long scholarId) {
         var filtered = filtered(scope, null);
         if (filtered.dataset() == null) {
-            return new Network("not_generated", null);
+            return new Network(filtered.publication().state(), null);
         }
         var graph = graph(filtered);
-        if (graph.nodes().size() > MAX_NODES || graph.edges().size() > MAX_EDGES) {
-            throw new ApiException(422, "图规模超过 500 节点或 5000 边，请缩小筛选范围");
+        if (!graph.neighbors().containsKey(Long.toString(scholarId))) {
+            throw ApiException.notFound("学者不在当前统计范围");
         }
-        return new Network("ready", new NetworkSnapshot(meta(filtered, scope), status(filtered),
+        return new Network(filtered.publication().state(), new NetworkSnapshot(meta(filtered, scope), status(filtered),
                 new NetworkResult(graph.nodes(), graph.edges(), graph.nodes().size())));
     }
 
@@ -99,7 +100,7 @@ public class StatsService {
     public PathResult path(Scope scope, long scholarId, long targetScholarId) {
         var filtered = filtered(scope, null);
         if (filtered.dataset() == null) {
-            return new PathResult("not_generated", null, List.of());
+            return new PathResult(graphState(filtered), null, List.of());
         }
         var graph = graph(filtered);
         String start = Long.toString(scholarId);
@@ -108,14 +109,14 @@ public class StatsService {
             throw ApiException.notFound("学者不在当前统计范围");
         }
         List<String> path = shortestPath(graph.neighbors(), start, target);
-        String state = path.isEmpty() ? "no_path" : "ready";
+        String state = path.isEmpty() ? "no_path" : graphState(filtered);
         return new PathResult(state, snapshotId(filtered, scope), path);
     }
 
     public CentralityResult centrality(Scope scope, long scholarId) {
         var filtered = filtered(scope, null);
         if (filtered.dataset() == null) {
-            return new CentralityResult("not_generated", null, null);
+            return new CentralityResult(graphState(filtered), null, null);
         }
         var graph = graph(filtered);
         String id = Long.toString(scholarId);
@@ -124,7 +125,14 @@ public class StatsService {
         }
         int nodeCount = graph.neighbors().size();
         double value = nodeCount <= 1 ? 0.0 : (double) graph.neighbors().get(id).size() / (nodeCount - 1);
-        return new CentralityResult("ready", snapshotId(filtered, scope), value);
+        return new CentralityResult(graphState(filtered), snapshotId(filtered, scope), value);
+    }
+
+    private static String graphState(Filtered filtered) {
+        if ("refresh_failed".equals(filtered.publication().state())) {
+            return "refresh_failed";
+        }
+        return filtered.dataset() == null ? "not_generated" : "ready";
     }
 
     public ForecastResult forecast(String fieldCode, Integer yearFrom, Integer yearTo) {
@@ -134,28 +142,34 @@ public class StatsService {
             return new ForecastResult("insufficient_data", List.of(), List.of(), null, null, null);
         }
         var history = trendsOf(filtered);
-        if (history.size() < 8) {
+        if (history.size() < 8 || history.getLast().year() - history.getFirst().year() != history.size() - 1) {
+            LOG.info("forecast snapshot={} version={} observations={} state=insufficient_data",
+                    snapshotId(filtered, scope), filtered.publication().version(), history.size());
             return new ForecastResult("insufficient_data", history.stream()
                     .map(point -> new ForecastPoint(Integer.toString(point.year()), point.outputCount()))
                     .toList(), List.of(), null, null, null);
         }
-        double forecastError = 0;
-        double baselineError = 0;
-        int evaluated = 0;
-        for (int i = 3; i < history.size(); i++) {
-            double predicted = (history.get(i - 3).outputCount() + history.get(i - 2).outputCount()
-                    + history.get(i - 1).outputCount()) / 3.0;
-            double actual = history.get(i).outputCount();
-            forecastError += Math.abs(predicted - actual);
+        // 尾部三期滚动验证，误差同乘 3 后以整数比较，避免浮点平局误判。
+        long tripleError = 0;
+        long baselineError = 0;
+        int validationStart = history.size() - 3;
+        for (int i = validationStart; i < history.size(); i++) {
+            long sum = history.get(i - 3).outputCount() + history.get(i - 2).outputCount()
+                    + history.get(i - 1).outputCount();
+            long actual = history.get(i).outputCount();
+            tripleError += Math.abs(sum - 3 * actual);
             baselineError += Math.abs(history.get(i - 1).outputCount() - actual);
-            evaluated++;
         }
-        double mae = forecastError / evaluated;
-        double baselineMae = baselineError / evaluated;
+        double mae = tripleError / 9.0;
+        double baselineMae = baselineError / 3.0;
+        LOG.info("forecast snapshot={} version={} train={}-{} validation={}-{} method=MA3 mae={} baseline=lag1 baselineMae={} display={}",
+                snapshotId(filtered, scope), filtered.publication().version(), history.getFirst().year(),
+                history.get(validationStart - 1).year(), history.get(validationStart).year(),
+                history.getLast().year(), mae, baselineMae, tripleError < 3 * baselineError);
         var points = history.stream()
                 .map(point -> new ForecastPoint(Integer.toString(point.year()), point.outputCount()))
                 .toList();
-        if (mae > baselineMae) {
+        if (tripleError >= 3 * baselineError) {
             return new ForecastResult("prediction_unavailable", points, List.of(),
                     "moving_average_3", mae, baselineMae);
         }
@@ -253,6 +267,7 @@ public class StatsService {
                 names.putIfAbsent(key, name);
                 neighbors.computeIfAbsent(key, ignored -> new LinkedHashSet<>());
             });
+            requireGraphLimit(neighbors.size(), edgeCounts.size());
             var ids = authors.keySet().stream().sorted().toList();
             for (int i = 0; i < ids.size(); i++) {
                 for (int j = i + 1; j < ids.size(); j++) {
@@ -261,6 +276,7 @@ public class StatsService {
                     neighbors.get(left).add(right);
                     neighbors.get(right).add(left);
                     edgeCounts.merge(new EdgeKey(left, right), 1L, Long::sum);
+                    requireGraphLimit(neighbors.size(), edgeCounts.size());
                 }
             }
         }
@@ -276,6 +292,12 @@ public class StatsService {
                 .map(entry -> new NetworkEdge(entry.getKey().left(), entry.getKey().right(), entry.getValue()))
                 .toList();
         return new Graph(nodes, edges, neighbors);
+    }
+
+    private static void requireGraphLimit(int nodes, int edges) {
+        if (nodes > MAX_NODES || edges > MAX_EDGES) {
+            throw new ApiException(422, "图规模超过 500 节点或 5000 边，请缩小筛选范围");
+        }
     }
 
     private Filtered filtered(Scope scope, String type) {
