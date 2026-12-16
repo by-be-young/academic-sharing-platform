@@ -84,12 +84,14 @@ class JdbcOutputs implements Store {
             var match = """
                      AND o.is_public=TRUE AND o.id<>?
                      AND (LOWER(TRIM(o.title))=LOWER(TRIM(?))
-                          OR JSON_OVERLAPS(COALESCE(p.keywords, JSON_ARRAY()),CAST(? AS JSON)))
+                          OR JSON_OVERLAPS(COALESCE(p.keywords, JSON_ARRAY()),CAST(? AS JSON))
+                          OR EXISTS (SELECT 1 FROM out_output_field f WHERE f.output_id=o.id
+                                     AND f.field_id IN (SELECT field_id FROM out_output_field WHERE output_id=?)))
                      ORDER BY LOWER(TRIM(o.title))=LOWER(TRIM(?)) DESC, o.id
-                     LIMIT 10
+                     LIMIT 50
                     """;
             String title = head.head().title();
-            var heads = query(db, HEAD + match, List.of(key(id), title, keywords, title), JdbcOutputs::head);
+            var heads = query(db, HEAD + match, List.of(key(id), title, keywords, key(id), title), JdbcOutputs::head);
             return cores(db, heads);
         });
     }
