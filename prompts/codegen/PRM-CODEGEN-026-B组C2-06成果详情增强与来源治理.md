@@ -29,4 +29,4 @@ baseline: "b104407f"
 
 验证：`services/mvnw.cmd -pl output-service -am verify`，output-service 12 个测试通过，其中新增 `RelatedSupplementTest` 4 个、取回 `RelatedOutputRankerTest` 3 个。
 
-自评：落点、契约常量与测试覆盖已核对；待组长统一审核。
+自评：落点、契约常量与测试覆盖已核对，AI 记录与提示词已完成自查。

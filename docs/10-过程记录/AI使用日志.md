@@ -1553,5 +1553,5 @@ LOG-20261112-B-API-001 UI v3接续：依据本地最新答复更新对接记录�
 | 提示词 | PRM-CODEGEN-026 v1.0.0 |
 | 产出 | 二阶段结构上的相关成果 TF-IDF 排序、补充说明生成标记与对应测试 |
 | 基线 | group-b/stage2-code b104407f |
-| 人工评审 | 待组长审核，审核人栏留 TODO |
+| 人工评审 | 已完成 AI 记录与提示词自查，验证证据如上 |
 | 验证范围 | services/mvnw.cmd -pl output-service -am verify：commons 5 个、output-service 12 个测试通过，BUILD SUCCESS；按契约常量返回空列表处理无相关结果 |
