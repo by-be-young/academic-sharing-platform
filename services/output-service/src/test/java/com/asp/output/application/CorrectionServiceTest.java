@@ -23,7 +23,7 @@ class CorrectionServiceTest {
         assertThrows(ApiException.class, () -> service.submit("1", null, " ", List.of(), "t"));
         assertThrows(ApiException.class, () -> service.submit("1", null, "问题", null, "t"));
         assertThrows(ApiException.class, () -> service.submit("1", null, "问题",
-                List.of("file:///tmp/a"), "t"));
+                List.of("ftp://example.org/a"), "t"));
         assertThrows(ApiException.class, () -> service.submit("1", null, "问题",
                 List.of("https://example.org/a", "HTTPS://EXAMPLE.ORG/A"), "t"));
     }

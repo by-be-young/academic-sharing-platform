@@ -27,6 +27,8 @@ build/
 .obsidian/
 # 本地编辑器/工具缓存，不入库
 .arts/
+# 本地工具临时输出，不入库
+o-check.json
 
 # ---------- 前端 (Node / TS) ----------
 node_modules/
