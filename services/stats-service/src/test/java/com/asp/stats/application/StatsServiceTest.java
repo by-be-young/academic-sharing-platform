@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import com.asp.commons.web.ApiException;
 import com.asp.stats.domain.StatsDataset;
+import com.asp.stats.domain.Publication;
 import com.asp.stats.domain.StatsView.Scope;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -37,7 +38,9 @@ class StatsServiceTest {
     }
 
     private static StatsService service(StatsDataset dataset) {
-        return new StatsService(() -> dataset);
+        return new StatsService(() -> dataset.publishedSnapshot()
+                ? new Publication("ready", "fixture", "v1", AS_OF, dataset)
+                : new Publication("not_generated", null, null, null, null));
     }
 
     @Test
@@ -85,6 +88,32 @@ class StatsServiceTest {
         var failure = assertThrows(ApiException.class, () -> service(dataset())
                 .rankings(new Scope(null, null, "AI", null), null, 2, 1, "snap-other"));
         assertEquals(400, failure.status());
+    }
+
+    @Test
+    void rankingsRejectInvalidPageAndRequireSnapshotAfterFirstPage() {
+        var service = service(dataset());
+        assertEquals(400, assertThrows(ApiException.class, () -> service.rankings(
+                new Scope(null, null, "AI", null), null, 0, 20, null)).status());
+        assertEquals(400, assertThrows(ApiException.class, () -> service.rankings(
+                new Scope(null, null, "AI", null), null, 2, 20, null)).status());
+        var page = service.rankings(new Scope(null, null, "AI", null), null, 1, 101, null);
+        assertEquals(100, page.snapshot().size());
+    }
+
+    @Test
+    void rankingsCountAllInstitutionsButDeduplicateSameOutputInstitution() {
+        var output = new StatsDataset.OutputFact(9, "paper", 2024, false,
+                List.of(new StatsDataset.Authorship(9, "Dee", Set.of(10L, 11L)),
+                        new StatsDataset.Authorship(10, "Eli", Set.of(10L))), List.of(1L));
+        var multiInstitution = new StatsDataset(List.of(output), dataset().institutions(),
+                Map.of(1L, "AI"), Set.of(9L), AS_OF, false, true);
+        var rankings = service(multiInstitution).rankings(
+                new Scope(null, null, "AI", null), null, 1, 20, null).snapshot().result();
+        assertEquals(2, rankings.size());
+        assertEquals(1, rankings.get(0).outputCount());
+        assertEquals(1, rankings.get(0).claimedOutputCount());
+        assertEquals(1, rankings.get(1).outputCount());
     }
 
     @Test
@@ -144,5 +173,49 @@ class StatsServiceTest {
         var overview = service(empty).overview(new Scope(null, null, "AI", null));
         assertEquals("not_generated", overview.state());
         assertNull(overview.snapshot());
+    }
+
+    private static final Scope AI = new Scope(null, null, "AI", null);
+
+    @Test
+    void pinnedPagesPreserveTiesAndRejectChanges() {
+        var stats = service(dataset());
+        var first = stats.rankings(AI, null, 1, 1, null).snapshot();
+        String id = first.meta().snapshotId();
+        var second = stats.rankings(AI, null, 2, 1, id).snapshot();
+        assertEquals(1, second.result().getFirst().rank());
+        assertEquals("12", second.result().getFirst().institutionId());
+        assertEquals(3, stats.rankings(AI, null, 3, 1, id).snapshot().result().getFirst().rank());
+        assertThrows(ApiException.class, () -> stats.rankings(AI, "paper", 2, 1, id));
+        assertThrows(ApiException.class, () -> stats.rankings(AI, null, 2, 2, id));
+        assertThrows(ApiException.class, () -> stats.rankings(AI, null, Integer.MAX_VALUE, 1, id));
+        assertThrows(ApiException.class, () -> stats.rankings(new Scope(2020, 2021, "AI", null), null, 2, 1, id));
+    }
+
+    @Test
+    void missingYearInstitutionAndCalendarGap() {
+        var outputs = new ArrayList<>(dataset().outputs());
+        outputs.add(new StatsDataset.OutputFact(4, "award", null, false, List.of(), List.of(1L)));
+        outputs.add(new StatsDataset.OutputFact(5, "award", 2023, false, List.of(), List.of(1L)));
+        outputs.add(outputs.getFirst());
+        var stats = withOutputs(outputs);
+        var result = stats.overview(AI).snapshot().result();
+        assertEquals(5, result.effectiveOutputs());
+        assertEquals(1, result.unknownYearOutputs());
+        assertEquals(2, result.unknownInstitutionOutputs());
+        assertNull(stats.trends(AI).snapshot().result().getLast().yearOnYear());
+        assertEquals(2, stats.overview(new Scope(2020, 2020, "AI", null)).snapshot().result().effectiveOutputs());
+        assertThrows(ApiException.class, () -> stats.trends(new Scope(2021, 2020, "AI", null)));
+    }
+
+    static StatsService withOutputs(List<StatsDataset.OutputFact> outputs) {
+        return service(new StatsDataset(outputs, dataset().institutions(), dataset().fieldCodes(),
+                Set.of(1L), AS_OF, false, true));
+    }
+
+    static StatsDataset.OutputFact paper(int id, int... authors) {
+        return new StatsDataset.OutputFact(id, "paper", 2020, false,
+                java.util.Arrays.stream(authors).mapToObj(i -> new StatsDataset.Authorship(i, "S" + i, 10L))
+                        .toList(), List.of(1L));
     }
 }
