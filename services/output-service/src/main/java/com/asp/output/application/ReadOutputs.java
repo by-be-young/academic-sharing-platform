@@ -15,6 +15,8 @@ import org.springframework.stereotype.Service;
 @Service
 public class ReadOutputs {
     private static final References EMPTY_REFERENCES = new References(Map.of(), Map.of(), Map.of(), Map.of());
+    private static final RelatedOutputRanker RANKER = new RelatedOutputRanker();
+    private static final int RELATED_LIMIT = 10;
 
     public interface Store {
         Details detail(String id);
@@ -65,13 +67,39 @@ public class ReadOutputs {
     }
 
     public Related related(String id) {
+        var facts = store.detail(id);
+        var source = new RelatedOutputRanker.Document(
+                numericId(id),
+                facts.core().head().title(),
+                strings(facts.extension().get("keywords")),
+                facts.fieldIds());
         var candidates = store.related(id);
         if (candidates.isEmpty()) {
             return new Related(List.of(), "publicTitleAndKeywords");
         }
-        var refs = candidates.stream().anyMatch(candidate -> !candidate.signatures().isEmpty())
+        var byId = new LinkedHashMap<Long, Core>();
+        var documents = new ArrayList<RelatedOutputRanker.Document>();
+        for (var candidate : candidates) {
+            long key = numericId(candidate.head().id());
+            byId.putIfAbsent(key, candidate);
+            documents.add(new RelatedOutputRanker.Document(key, candidate.head().title(), List.of(), List.of()));
+        }
+        var ranked = RANKER.rank(source, documents, RELATED_LIMIT);
+        var picked = ranked.stream().map(byId::get).filter(java.util.Objects::nonNull).toList();
+        if (picked.isEmpty()) {
+            return new Related(List.of(), "publicTitleAndKeywords");
+        }
+        var refs = picked.stream().anyMatch(candidate -> !candidate.signatures().isEmpty())
                 ? referenceSource.load() : EMPTY_REFERENCES;
-        return new Related(candidates.stream().map(core -> summary(core, refs)).toList(), "publicTitleAndKeywords");
+        return new Related(picked.stream().map(core -> summary(core, refs)).toList(), "publicTitleAndKeywords");
+    }
+
+    private static long numericId(String id) {
+        try {
+            return Long.parseLong(id);
+        } catch (NumberFormatException e) {
+            return id.hashCode();
+        }
     }
 
     public Completeness completeness(String id) {
@@ -97,9 +125,28 @@ public class ReadOutputs {
     }
 
     public Supplement supplement(String id) {
+        var facts = store.detail(id);
         var links = store.sources(id).stream().map(SourceFact::url).filter(PublicSourceUrl::isUsable).distinct()
                 .map(url -> new Link("source", url)).toList();
-        return new Supplement(List.of(), List.of(), links, false);
+        String abstractText = facts.extension().get("abstract") instanceof String text ? text : "";
+        List<String> questions = new ArrayList<>();
+        List<String> contributions = new ArrayList<>();
+        var matcher = java.util.regex.Pattern.compile("[^。！？.!?]+[。！？.!?]?").matcher(abstractText);
+        while (matcher.find()) {
+            String sentence = matcher.group().trim();
+            if (sentence.isEmpty()) {
+                continue;
+            }
+            if (sentence.endsWith("?") || sentence.endsWith("？")) {
+                if (questions.size() < 5) {
+                    questions.add(sentence);
+                }
+            } else if (contributions.size() < 5) {
+                contributions.add(sentence);
+            }
+        }
+        boolean generated = !questions.isEmpty() || !contributions.isEmpty();
+        return new Supplement(questions, contributions, links, generated);
     }
 
     private static Summary summary(Core core, References refs) {

@@ -1543,3 +1543,15 @@ LOG-20261112-B-API-001 UI v3接续：依据本地最新答复更新对接记录�
 | 基线 | develop 51e9c3e，A 组 0b84bbf，B 组 ed0f5bc |
 | 人工评审 | 待团队评审 |
 | 验证范围 | 核对远端分支、原建议和分组验收报告；XeLaTeX 两遍生成 6 页 A4 PDF，逐页渲染检查；npm run check:docs 检查 501 个文本文件、69 份提示词，0 个问题。综合代码运行留待实现整合 |
+
+## 2026-12-17 · B 组 C2-06 成果详情增强与来源治理（二阶段结构移植）
+
+| 项 | 内容 |
+| --- | --- |
+| 使用者 / 小组 | 刘凯文 / B 组 |
+| 工具 / 模型 | deepseek-flash（DeepSeek Harness） |
+| 提示词 | PRM-CODEGEN-026 v1.0.0 |
+| 产出 | 二阶段结构上的相关成果 TF-IDF 排序、补充说明生成标记与对应测试 |
+| 基线 | group-b/stage2-code b104407f |
+| 人工评审 | 已完成 AI 记录与提示词自查，验证证据如上 |
+| 验证范围 | services/mvnw.cmd -pl output-service -am verify：commons 5 个、output-service 12 个测试通过，BUILD SUCCESS；按契约常量返回空列表处理无相关结果 |
