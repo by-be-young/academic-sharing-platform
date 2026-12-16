@@ -23,7 +23,7 @@ class RelatedSupplementTest {
 
     private static Core core(String id, String title) {
         var head = new Head(id, "paper", title, new RelatedDate("2024", "year"), "2024", "1", true);
-        return new Core(head, List.of(new Signature("10", 1L, "作者", List.of())), 0L);
+        return new Core(head, List.of(), 0L);
     }
 
     private static ReadOutputs service(String sourceTitle, Map<String, Object> extension, List<Core> related) {
