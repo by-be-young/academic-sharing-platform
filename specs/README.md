@@ -12,6 +12,7 @@
 | v1.2 | 2026-11-30 | 吴昌骏 / 吴昌骏 | SPEC-SRCH-001 升 v0.7：同义词种子由规划改为已建立；同步规范索引版本 |
 | v1.3 | 2026-11-30 | 吴昌骏 / 吴昌骏 | SPEC-SRCH-001 升 v0.8：同义词仅查询期生效；补 Pinyin 与本地 ES 实跑验证 |
 | v1.4 | 2026-12-16 | 雷俊杰 / TODO:人工评审待完成 | 登记 C2-05 门户维护实现、实际测试路径与本轮覆盖率 |
+| v1.5 | 2026-12-17 | 雷俊杰 | 登记 C2-02 固定快照、图算法、预测与本地验证 |
 
 ## 修订记录
 
@@ -59,7 +60,7 @@
 | SPEC-SRCH-001 | [ES 索引映射与分词策略](./search/SPEC-SRCH-001-ES索引映射与分词策略.md) | search | 文档评审通过 v0.8；同义词仅查询期生效；审核人 吴昌骏（2026-11-30）；实现与测试未验收 | `data-plane/etl/index` | 契约测试（Mapping/模板） |
 | SPEC-SRCH-002 | [检索排序与分面规则](./search/SPEC-SRCH-002-检索排序与分面规则.md) | search | 文档评审通过 v0.7；整稿完成；审核人 吴昌骏（2026-11-30）；实现与测试未验收 | `services/search-service` | `tests/unit/search/test_rank.py` |
 | SPEC-PORT-001 | [门户认领与审核流程](./portal/SPEC-PORT-001-门户认领与审核流程.md) | portal | 设计修订 v0.10；整稿完成；审核人 吴昌骏（2026-11-30）；实现与测试未验收 | `services/scholar-service` | `tests/unit/scholar/test_claim.py`、`test_portal.py`、`test_appeal.py` |
-| SPEC-STAT-001 | [统计指标口径与共现网络](./stats/SPEC-STAT-001-统计指标口径与共现网络.md) | stats | 设计修订 v0.10；整稿完成；审核人 吴昌骏（2026-11-30）；实现与测试未验收 | `data-plane/analytics` | `tests/unit/stats/test_metrics.py` |
+| SPEC-STAT-001 | [统计指标口径与共现网络](./stats/SPEC-STAT-001-统计指标口径与共现网络.md) | stats | v0.11：C2-02 任务与最小快照增量已确认；本地验证通过，非作者复核随 PR 执行 | `services/stats-service` | `services/stats-service/src/test`、`tests/contract/test_c2_02_contracts.py` |
 | SPEC-SEC-001 | [认证鉴权与权限模型](./security/SPEC-SEC-001-认证鉴权与权限模型.md) | security | 新建 v1.0；审核人 吴昌骏（2026-11-30）；实现与测试未验收 | `services/auth-service`, `services/gateway` | `tests/integration/auth/**` |
 | SPEC-ADM-001 | [数据治理与审计](./admin/SPEC-ADM-001-数据治理与审计.md) | admin | 设计修订 v1.1；审核人 吴昌骏（2026-11-30）；实现与测试未验收 | `services/admin-service` | `tests/unit/admin/**` |
 | SPEC-INN-001 | [创新项能力与验收规则](./innovation/SPEC-INN-001-创新项能力与验收规则.md) | innovation | 文档评审通过 v0.5；整稿完成；审核人 吴昌骏（2026-11-30）；实现与测试未验收 | `services/**`、`data-plane/analytics`（规划） | `tests/unit/innovation/**` |
@@ -78,10 +79,12 @@
 | SPEC-SRCH-001 | v0.8 | `data-plane/etl/index/**`（规划） | 契约测试（Mapping/模板） | 未验收 | 2026-11-30 同义词查询期生效、Pinyin 实跑 |
 | SPEC-SRCH-002 | v0.7 | `services/search-service/**`（规划） | `tests/unit/search/test_rank.py`（规划） | 未验收 | 2026-11-27 T-03 对齐契约与 DDL |
 | SPEC-PORT-001 | v0.10 | `services/scholar-service/**`，C2-05 六项维护操作 | `services/scholar-service/src/test/java/com/asp/scholar/PortalWriteHttpTest.java`、`application/ScholarWriteServiceTest.java`；`apps/web/src/__tests__/profile-manage.spec.ts` | 本轮维护服务 87.8%、写持久化 85.1%，完整记录见 C2-05 交接 | 2026-12-16 Maven verify、11 项门户 HTTP、4 项维护页回归通过；真实 MySQL/网关联调待补 |
-| SPEC-STAT-001 | v0.10 | `data-plane/analytics/**`（规划） | `tests/unit/stats/test_metrics.py`（规划） | 未验收 | 2026-11-27 T-03 对齐契约与 DDL |
+| SPEC-STAT-001 | v0.11 | `services/stats-service/**`：C2-02 四项操作 | `services/stats-service/src/test/**`、`tests/contract/test_c2_02_contracts.py` | 图/预测 100%，应用层 96.9%；其余统计范围独立验收 | 2026-12-17 Maven 34 项、契约 3 项通过，见 C2-02 交接 |
 | SPEC-SEC-001 | v1.0 | `services/auth-service/**`、`services/gateway/**`（规划） | `tests/integration/auth/**`（规划） | 未验收 | 2026-11-27 新建 |
 | SPEC-ADM-001 | v1.1 | `services/admin-service/**`（规划） | `tests/unit/admin/**`（规划） | 未验收 | 2026-11-27 新建 |
 | SPEC-INN-001 | v0.5 | `services/**`、`data-plane/analytics/**`（规划） | `tests/unit/innovation/**`（规划） | 未验收 | 2026-11-27 T-03 对齐契约与 DDL |
+
+修订说明（2026-12-17，雷俊杰）：同步 SPEC-STAT-001 v0.11、C2-02 实现与真实测试路径；本轮不更改其他任务的验收状态。
 
 ## 评审规则
 

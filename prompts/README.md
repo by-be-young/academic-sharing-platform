@@ -13,7 +13,7 @@
 | 目录 | 用途 | 文件数 |
 | --- | --- | --- |
 | [`analysis/`](./analysis/) | 需求解析、架构分析、差异对照 | 55 |
-| [`codegen/`](./codegen/) | 骨架生成、实体映射、前端页面、脚本 | 22 |
+| [`codegen/`](./codegen/) | 骨架生成、实体映射、前端页面、脚本 | 23 |
 | [`review/`](./review/) | 代码审查（AI Gold Zone）、安全与性能 | 7 |
 | [`test/`](./test/) | 单测生成、边界用例补齐、数据质量校验 | 4 |
 | [`_evaluation/`](./_evaluation/) | 历史效果评估与本轮评审报告 | 2 |
@@ -137,6 +137,7 @@ notes: 已知失效模式与规避方式（首次评估后必填）
 | [`PRM-CODEGEN-025`](./codegen/PRM-CODEGEN-025-A组检索与详情页接入.md) | A 组 C1-07 网关客户端与页面 01～04 接入 | 1.0.0 | 3/5 | 待评审 | 林绍宁 |
 | [`PRM-CODEGEN-026`](./codegen/PRM-CODEGEN-026-A组门户维护与成果管理.md) | A 组 C2-05 门户与成果维护 | 1.0.0 | 3/5（Agent自评） | 待评审 | 雷俊杰 |
 | [`PRM-CODEGEN-027`](./codegen/PRM-CODEGEN-027-A组成果详情增强与来源治理.md) | A 组 C2-06 成果详情四项增强、来源完整度与纠错提交 | 1.0.1 | 4/5（Agent自评） | 雷俊杰已完成人工检查，非作者复核随 PR | 雷俊杰 |
+| [`PRM-CODEGEN-028`](./codegen/PRM-CODEGEN-028-A组专家网络与热点预测.md) | A 组 C2-02 合作网络、路径、中心度与领域热点预测 | 1.0.1 | 4/5 | Java 34 项、契约 3 项通过，非作者复核随 PR 执行 | 雷俊杰 |
 | [`PRM-REVIEW-001`](./review/PRM-REVIEW-001-代码审查GoldZone.md) | 代码审查（仅 AI 能力区内的问题） | 1.0.0 | 4/5 | 未统计 | 吴昌骏、林绍宁 |
 | [`PRM-REVIEW-005`](./review/PRM-REVIEW-005-B组首阶段成果合入.md) | B组C1-01～05成果合入与集成验证 | 1.0.0 | 3/5（Agent自评） | 未统计 | 未提供 |
 | [`PRM-REVIEW-007`](./review/PRM-REVIEW-007-B组首阶段审查与审核人补录.md) | B 组首阶段审查与审核人补录 | 1.0.0 | 4/5（Agent自评） | 已通过（用户确认） | 吴昌骏 |
@@ -224,3 +225,5 @@ git add prompts/ && git commit -m "feat(prompts): 新增 PRM-CODEGEN-001 服务�
 | [`PRM-REVIEW-003`](./review/PRM-REVIEW-003-B组构件阶段合并审核.md) | B组构件阶段合并审核 | 1.0.0 | 4/5（Agent评估） | 未统计 | 吕海齐 |
 
 | [`PRM-REVIEW-006`](./review/PRM-REVIEW-006-B组代码阶段分支归并.md) | B组代码阶段分支归并与来源验证 | 1.0.0 | 4/5（Agent自评） | 已通过（用户确认） | 吴昌骏 |
+
+修订说明（2026-12-17，雷俊杰）：登记 PRM-CODEGEN-028 v1.0.1 与实际自评依据；本次会话已确认完成人工评审，授权提交与推送，非作者复核随 PR 执行。

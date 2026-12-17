@@ -39,7 +39,9 @@ GitHub 工作流 docs.yml 调用同样命令；当前课程 CodeArts 流水线�
 
 在仓库根执行 `node scripts/build-api-bundle.mjs`，从分域 YAML 生成认证 JSON、聚合 JSON 和单文件 OpenAPI YAML。
 同一命令加 `--check` 可检查聚合是否与输入一致。Python 环境需安装 PyYAML 和 jsonschema。
-如需明确解释器路径，可在运行时设置 `API_CONTRACT_PYTHON`。
+如需明确解释器路径，可在运行时设置 `API_CONTRACT_PYTHON`。生成器显式按 UTF-8 解码标准输入 JSON，保持 Windows 与其他系统的中文聚合一致。
+
+修订说明（2026-12-17，雷俊杰）：C2-02 契约聚合验证修复 Python 标准输入编码，原生成与检查命令保留。
 
 - `python scripts/check-api-drafts.py` 检查操作数、引用、Schema、示例、聚合一致性及事件角色和幂等键。
 - `python scripts/check-api-decisions.py` 检查标识、材料、错误码、分页与快照、多值筛选、认证和审核等约束的边界；包括申请快照必填、材料限定授权、治理依据结构和专属日期精度。

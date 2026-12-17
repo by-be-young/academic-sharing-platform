@@ -1,0 +1,570 @@
+[ {
+  "operationId" : "getScholarNetwork",
+  "request" : "/api/v1/stats/network/1?field=NODES",
+  "status" : 422,
+  "body" : {
+    "code" : 42201,
+    "message" : "网络规模超过 500 节点或 5000 边，请缩小筛选范围",
+    "details" : [ ],
+    "traceId" : "c2-02-http-test"
+  }
+}, {
+  "operationId" : "getNetworkPath",
+  "request" : "/api/v1/stats/network/1/path?targetScholarId=2&field=NODES",
+  "status" : 422,
+  "body" : {
+    "code" : 42201,
+    "message" : "网络规模超过 500 节点或 5000 边，请缩小筛选范围",
+    "details" : [ ],
+    "traceId" : "c2-02-http-test"
+  }
+}, {
+  "operationId" : "getNetworkCentrality",
+  "request" : "/api/v1/stats/network/1/centrality?field=NODES",
+  "status" : 422,
+  "body" : {
+    "code" : 42201,
+    "message" : "网络规模超过 500 节点或 5000 边，请缩小筛选范围",
+    "details" : [ ],
+    "traceId" : "c2-02-http-test"
+  }
+}, {
+  "operationId" : "getScholarNetwork",
+  "request" : "/api/v1/stats/network/1?field=EDGES",
+  "status" : 422,
+  "body" : {
+    "code" : 42201,
+    "message" : "网络规模超过 500 节点或 5000 边，请缩小筛选范围",
+    "details" : [ ],
+    "traceId" : "c2-02-http-test"
+  }
+}, {
+  "operationId" : "getNetworkPath",
+  "request" : "/api/v1/stats/network/1/path?targetScholarId=2&field=EDGES",
+  "status" : 422,
+  "body" : {
+    "code" : 42201,
+    "message" : "网络规模超过 500 节点或 5000 边，请缩小筛选范围",
+    "details" : [ ],
+    "traceId" : "c2-02-http-test"
+  }
+}, {
+  "operationId" : "getNetworkCentrality",
+  "request" : "/api/v1/stats/network/1/centrality?field=EDGES",
+  "status" : 422,
+  "body" : {
+    "code" : 42201,
+    "message" : "网络规模超过 500 节点或 5000 边，请缩小筛选范围",
+    "details" : [ ],
+    "traceId" : "c2-02-http-test"
+  }
+}, {
+  "operationId" : "getScholarNetwork",
+  "request" : "/api/v1/stats/network/1?field=AI&snapshotId=missing",
+  "status" : 400,
+  "body" : {
+    "code" : 40001,
+    "message" : "指定快照不可用，请重新查询网络",
+    "details" : [ ],
+    "traceId" : "c2-02-http-test"
+  }
+}, {
+  "operationId" : "getNetworkPath",
+  "request" : "/api/v1/stats/network/1/path?targetScholarId=3&snapshotId=missing",
+  "status" : 400,
+  "body" : {
+    "code" : 40001,
+    "message" : "指定快照不可用，请重新查询网络",
+    "details" : [ ],
+    "traceId" : "c2-02-http-test"
+  }
+}, {
+  "operationId" : "getNetworkCentrality",
+  "request" : "/api/v1/stats/network/1/centrality?snapshotId=missing",
+  "status" : 400,
+  "body" : {
+    "code" : 40001,
+    "message" : "指定快照不可用，请重新查询网络",
+    "details" : [ ],
+    "traceId" : "c2-02-http-test"
+  }
+}, {
+  "operationId" : "getFieldForecast",
+  "request" : "/api/v1/stats/fields/AI/forecast?snapshotId=missing",
+  "status" : 400,
+  "body" : {
+    "code" : 40001,
+    "message" : "指定快照不可用，请重新查询网络",
+    "details" : [ ],
+    "traceId" : "c2-02-http-test"
+  }
+}, {
+  "operationId" : "getScholarNetwork",
+  "request" : "/api/v1/stats/network/1?field=AI",
+  "status" : 200,
+  "body" : {
+    "code" : 0,
+    "message" : "ok",
+    "data" : {
+      "state" : "ready",
+      "snapshot" : {
+        "meta" : {
+          "snapshotId" : "snap-306cb9c4d0ac4f6ed0b4caa23d88c520945676e5788c1562b7a0f18e",
+          "metricVersion" : "metric-v1",
+          "dataAsOf" : "2026-12-17T00:00:00Z",
+          "generatedAt" : "2026-12-17T13:20:55.328435200Z",
+          "scope" : {
+            "yearFrom" : null,
+            "yearTo" : null,
+            "field" : "AI",
+            "institutionId" : null
+          },
+          "isMock" : true
+        },
+        "dataStatus" : "available",
+        "result" : {
+          "nodes" : [ {
+            "id" : "1",
+            "name" : "Scholar 1",
+            "degreeCentrality" : 0.25
+          }, {
+            "id" : "2",
+            "name" : "Scholar 2",
+            "degreeCentrality" : 0.5
+          }, {
+            "id" : "3",
+            "name" : "Scholar 3",
+            "degreeCentrality" : 0.25
+          }, {
+            "id" : "4",
+            "name" : "Scholar 4",
+            "degreeCentrality" : 0.25
+          }, {
+            "id" : "5",
+            "name" : "Scholar 5",
+            "degreeCentrality" : 0.25
+          } ],
+          "edges" : [ {
+            "source" : "1",
+            "target" : "2",
+            "sharedOutputCount" : 1
+          }, {
+            "source" : "2",
+            "target" : "3",
+            "sharedOutputCount" : 1
+          }, {
+            "source" : "4",
+            "target" : "5",
+            "sharedOutputCount" : 1
+          } ],
+          "calculationNodeCount" : 5
+        }
+      }
+    },
+    "traceId" : "c2-02-http-test"
+  }
+}, {
+  "operationId" : "getNetworkPath",
+  "request" : "/api/v1/stats/network/1/path?targetScholarId=3&field=SHORT&snapshotId=snap-306cb9c4d0ac4f6ed0b4caa23d88c520945676e5788c1562b7a0f18e",
+  "status" : 400,
+  "body" : {
+    "code" : 40001,
+    "message" : "指定快照与筛选范围不一致",
+    "details" : [ ],
+    "traceId" : "c2-02-http-test"
+  }
+}, {
+  "operationId" : "getNetworkCentrality",
+  "request" : "/api/v1/stats/network/1/centrality?institutionId=11&snapshotId=snap-306cb9c4d0ac4f6ed0b4caa23d88c520945676e5788c1562b7a0f18e",
+  "status" : 400,
+  "body" : {
+    "code" : 40001,
+    "message" : "指定快照与筛选范围不一致",
+    "details" : [ ],
+    "traceId" : "c2-02-http-test"
+  }
+}, {
+  "operationId" : "getFieldForecast",
+  "request" : "/api/v1/stats/fields/SHORT/forecast?snapshotId=snap-306cb9c4d0ac4f6ed0b4caa23d88c520945676e5788c1562b7a0f18e",
+  "status" : 400,
+  "body" : {
+    "code" : 40001,
+    "message" : "指定快照与筛选范围不一致",
+    "details" : [ ],
+    "traceId" : "c2-02-http-test"
+  }
+}, {
+  "operationId" : "getScholarNetwork",
+  "request" : "/api/v1/stats/network/1",
+  "status" : 400,
+  "body" : {
+    "code" : 40001,
+    "message" : "Bad Request",
+    "details" : [ ],
+    "traceId" : "c2-02-http-test"
+  }
+}, {
+  "operationId" : "getNetworkPath",
+  "request" : "/api/v1/stats/network/1/path?field=AI",
+  "status" : 400,
+  "body" : {
+    "code" : 40001,
+    "message" : "Bad Request",
+    "details" : [ ],
+    "traceId" : "c2-02-http-test"
+  }
+}, {
+  "operationId" : "getNetworkCentrality",
+  "request" : "/api/v1/stats/network/999/centrality?field=AI",
+  "status" : 404,
+  "body" : {
+    "code" : 40401,
+    "message" : "学者不在当前统计范围",
+    "details" : [ ],
+    "traceId" : "c2-02-http-test"
+  }
+}, {
+  "operationId" : "getFieldForecast",
+  "request" : "/api/v1/stats/fields/SHORT/forecast",
+  "status" : 200,
+  "body" : {
+    "code" : 0,
+    "message" : "ok",
+    "data" : {
+      "state" : "insufficient_data",
+      "snapshotId" : "snap-ee802147652a17539835d88927ad1e7bc03a30224227f089e971a432",
+      "history" : [ {
+        "period" : "2020",
+        "value" : 1.0
+      }, {
+        "period" : "2021",
+        "value" : 1.0
+      }, {
+        "period" : "2022",
+        "value" : 1.0
+      } ],
+      "forecast" : [ ],
+      "method" : null,
+      "mae" : null,
+      "baselineMae" : null
+    },
+    "traceId" : "c2-02-http-test"
+  }
+}, {
+  "operationId" : "getFieldForecast",
+  "request" : "/api/v1/stats/fields/EMPTY/forecast",
+  "status" : 200,
+  "body" : {
+    "code" : 0,
+    "message" : "ok",
+    "data" : {
+      "state" : "insufficient_data",
+      "snapshotId" : "snap-e4c830abf9c4af3f2a8ffdf59a910a1a4c4cf68156b2bde8228c8832",
+      "history" : [ ],
+      "forecast" : [ ],
+      "method" : null,
+      "mae" : null,
+      "baselineMae" : null
+    },
+    "traceId" : "c2-02-http-test"
+  }
+}, {
+  "operationId" : "getFieldForecast",
+  "request" : "/api/v1/stats/fields/FAIL/forecast",
+  "status" : 200,
+  "body" : {
+    "code" : 0,
+    "message" : "ok",
+    "data" : {
+      "state" : "prediction_unavailable",
+      "snapshotId" : "snap-00d100737d8f57dec08eb7862e5ac6365cf8828855bb75b27efbd3e8",
+      "history" : [ {
+        "period" : "2020",
+        "value" : 1.0
+      }, {
+        "period" : "2021",
+        "value" : 1.0
+      }, {
+        "period" : "2022",
+        "value" : 1.0
+      }, {
+        "period" : "2023",
+        "value" : 1.0
+      }, {
+        "period" : "2024",
+        "value" : 1.0
+      }, {
+        "period" : "2025",
+        "value" : 11.0
+      }, {
+        "period" : "2026",
+        "value" : 11.0
+      }, {
+        "period" : "2027",
+        "value" : 11.0
+      } ],
+      "forecast" : [ ],
+      "method" : "moving_average_3",
+      "mae" : 6.666666666666667,
+      "baselineMae" : 3.3333333333333335
+    },
+    "traceId" : "c2-02-http-test"
+  }
+}, {
+  "operationId" : "getScholarNetwork",
+  "request" : "/api/v1/stats/network/_scholar-1?field=AI",
+  "status" : 404,
+  "body" : {
+    "code" : 40401,
+    "message" : "学者不在当前统计范围",
+    "details" : [ ],
+    "traceId" : "c2-02-http-test"
+  }
+}, {
+  "operationId" : "getNetworkPath",
+  "request" : "/api/v1/stats/network/1/path?targetScholarId=scholar-2&field=AI",
+  "status" : 404,
+  "body" : {
+    "code" : 40401,
+    "message" : "学者不在当前统计范围",
+    "details" : [ ],
+    "traceId" : "c2-02-http-test"
+  }
+}, {
+  "operationId" : "getNetworkCentrality",
+  "request" : "/api/v1/stats/network/_scholar-1/centrality?field=AI",
+  "status" : 404,
+  "body" : {
+    "code" : 40401,
+    "message" : "学者不在当前统计范围",
+    "details" : [ ],
+    "traceId" : "c2-02-http-test"
+  }
+}, {
+  "operationId" : "getNetworkCentrality",
+  "request" : "/api/v1/stats/network/1/centrality?institutionId=bad%20id",
+  "status" : 400,
+  "body" : {
+    "code" : 40001,
+    "message" : "标识符格式不符合契约",
+    "details" : [ ],
+    "traceId" : "c2-02-http-test"
+  }
+}, {
+  "operationId" : "getFieldForecast",
+  "request" : "/api/v1/stats/fields/AI/forecast?yearFrom=0",
+  "status" : 400,
+  "body" : {
+    "code" : 40001,
+    "message" : "预测年份必须在 1 至 9999 之间",
+    "details" : [ ],
+    "traceId" : "c2-02-http-test"
+  }
+}, {
+  "operationId" : "getFieldForecast",
+  "request" : "/api/v1/stats/fields/AI/forecast?yearTo=10000",
+  "status" : 400,
+  "body" : {
+    "code" : 40001,
+    "message" : "预测年份必须在 1 至 9999 之间",
+    "details" : [ ],
+    "traceId" : "c2-02-http-test"
+  }
+}, {
+  "operationId" : "getFieldForecast",
+  "request" : "/api/v1/stats/fields/AI/forecast?yearFrom=1&yearTo=9999",
+  "status" : 200,
+  "body" : {
+    "code" : 0,
+    "message" : "ok",
+    "data" : {
+      "state" : "ready",
+      "snapshotId" : "snap-fff047c7919638419d42b378c13c592864af285937c438ffb7967682",
+      "history" : [ {
+        "period" : "2020",
+        "value" : 4.0
+      }, {
+        "period" : "2021",
+        "value" : 1.0
+      }, {
+        "period" : "2022",
+        "value" : 1.0
+      }, {
+        "period" : "2023",
+        "value" : 1.0
+      }, {
+        "period" : "2024",
+        "value" : 1.0
+      }, {
+        "period" : "2025",
+        "value" : 1.0
+      }, {
+        "period" : "2026",
+        "value" : 1.0
+      }, {
+        "period" : "2027",
+        "value" : 1.0
+      } ],
+      "forecast" : [ {
+        "period" : "2028",
+        "value" : 1.0
+      } ],
+      "method" : "moving_average_3",
+      "mae" : 0.0,
+      "baselineMae" : 0.0
+    },
+    "traceId" : "c2-02-http-test"
+  }
+}, {
+  "operationId" : "getScholarNetwork",
+  "request" : "/api/v1/stats/network/1?field=AI&yearFrom=2020&yearTo=2027&institutionId=10",
+  "status" : 200,
+  "body" : {
+    "code" : 0,
+    "message" : "ok",
+    "data" : {
+      "state" : "ready",
+      "snapshot" : {
+        "meta" : {
+          "snapshotId" : "snap-328c6708bddf14dc2f845bf2200772b6a59d9af5363ad61c1ff15858",
+          "metricVersion" : "metric-v1",
+          "dataAsOf" : "2026-12-17T00:00:00Z",
+          "generatedAt" : "2026-12-17T13:20:55.599630600Z",
+          "scope" : {
+            "yearFrom" : 2020,
+            "yearTo" : 2027,
+            "field" : "AI",
+            "institutionId" : "10"
+          },
+          "isMock" : true
+        },
+        "dataStatus" : "available",
+        "result" : {
+          "nodes" : [ {
+            "id" : "1",
+            "name" : "Scholar 1",
+            "degreeCentrality" : 0.25
+          }, {
+            "id" : "2",
+            "name" : "Scholar 2",
+            "degreeCentrality" : 0.5
+          }, {
+            "id" : "3",
+            "name" : "Scholar 3",
+            "degreeCentrality" : 0.25
+          }, {
+            "id" : "4",
+            "name" : "Scholar 4",
+            "degreeCentrality" : 0.25
+          }, {
+            "id" : "5",
+            "name" : "Scholar 5",
+            "degreeCentrality" : 0.25
+          } ],
+          "edges" : [ {
+            "source" : "1",
+            "target" : "2",
+            "sharedOutputCount" : 1
+          }, {
+            "source" : "2",
+            "target" : "3",
+            "sharedOutputCount" : 1
+          }, {
+            "source" : "4",
+            "target" : "5",
+            "sharedOutputCount" : 1
+          } ],
+          "calculationNodeCount" : 5
+        }
+      }
+    },
+    "traceId" : "c2-02-http-test"
+  }
+}, {
+  "operationId" : "getNetworkPath",
+  "request" : "/api/v1/stats/network/1/path?targetScholarId=3&snapshotId=snap-328c6708bddf14dc2f845bf2200772b6a59d9af5363ad61c1ff15858",
+  "status" : 200,
+  "body" : {
+    "code" : 0,
+    "message" : "ok",
+    "data" : {
+      "state" : "ready",
+      "snapshotId" : "snap-328c6708bddf14dc2f845bf2200772b6a59d9af5363ad61c1ff15858",
+      "scholarIds" : [ "1", "2", "3" ]
+    },
+    "traceId" : "c2-02-http-test"
+  }
+}, {
+  "operationId" : "getNetworkPath",
+  "request" : "/api/v1/stats/network/1/path?targetScholarId=4&snapshotId=snap-328c6708bddf14dc2f845bf2200772b6a59d9af5363ad61c1ff15858",
+  "status" : 200,
+  "body" : {
+    "code" : 0,
+    "message" : "ok",
+    "data" : {
+      "state" : "no_path",
+      "snapshotId" : "snap-328c6708bddf14dc2f845bf2200772b6a59d9af5363ad61c1ff15858",
+      "scholarIds" : [ ]
+    },
+    "traceId" : "c2-02-http-test"
+  }
+}, {
+  "operationId" : "getNetworkCentrality",
+  "request" : "/api/v1/stats/network/2/centrality?snapshotId=snap-328c6708bddf14dc2f845bf2200772b6a59d9af5363ad61c1ff15858",
+  "status" : 200,
+  "body" : {
+    "code" : 0,
+    "message" : "ok",
+    "data" : {
+      "state" : "ready",
+      "snapshotId" : "snap-328c6708bddf14dc2f845bf2200772b6a59d9af5363ad61c1ff15858",
+      "degreeCentrality" : 0.5
+    },
+    "traceId" : "c2-02-http-test"
+  }
+}, {
+  "operationId" : "getFieldForecast",
+  "request" : "/api/v1/stats/fields/AI/forecast?snapshotId=snap-328c6708bddf14dc2f845bf2200772b6a59d9af5363ad61c1ff15858",
+  "status" : 200,
+  "body" : {
+    "code" : 0,
+    "message" : "ok",
+    "data" : {
+      "state" : "ready",
+      "snapshotId" : "snap-328c6708bddf14dc2f845bf2200772b6a59d9af5363ad61c1ff15858",
+      "history" : [ {
+        "period" : "2020",
+        "value" : 4.0
+      }, {
+        "period" : "2021",
+        "value" : 1.0
+      }, {
+        "period" : "2022",
+        "value" : 1.0
+      }, {
+        "period" : "2023",
+        "value" : 1.0
+      }, {
+        "period" : "2024",
+        "value" : 1.0
+      }, {
+        "period" : "2025",
+        "value" : 1.0
+      }, {
+        "period" : "2026",
+        "value" : 1.0
+      }, {
+        "period" : "2027",
+        "value" : 1.0
+      } ],
+      "forecast" : [ {
+        "period" : "2028",
+        "value" : 1.0
+      } ],
+      "method" : "moving_average_3",
+      "mae" : 0.0,
+      "baselineMae" : 0.0
+    },
+    "traceId" : "c2-02-http-test"
+  }
+} ]
