@@ -1559,3 +1559,21 @@ LOG-20261112-B-API-001 UI v3接续：依据本地最新答复更新对接记录�
 | 环境与缺口 | MySQL 空库验证 V1/V2/V3 迁移与门户事务；Docker CLI 不可用，真实网关、认证服务端到端及 ES 联调待补。浏览器 smoke 使用 API mock |
 | 人工状态 | 新增提示词、日志与交接记录待评审，工作区保留本轮改动 |
 | 接续 | 详见 [C2-05 交接](./交接/C2-05-20261216-交接.md) |
+
+## 2026-12-17 · A 组 C2-06 成果详情增强与来源治理
+
+| 项 | 内容 |
+| --- | --- |
+| 使用者 / 小组 | 雷俊杰 / A 组任务负责人 |
+| 工具 / 模型 | Codex；未提供精确模型标识 |
+| 提示词 | PRM-CODEGEN-027 v1.0.1，Agent 自评 4/5 |
+| 基线与分支 | 最新 `origin/group-a/stage2-code` `03dd2b9143351077b1cae8e14ab4bfd32e652584`；`codex/c2-06-output-detail` |
+| 产出 | output-service 四项增强：公开标题/关键词/领域 TF-IDF Top10 与空推荐、摘要补充说明生成标记和来源链接、SRC-COMP-1 来源完整度与规则版本、纠错受理幂等与 40902；数据面来源准入快照；页面04响应样例与说明 |
+| 实测 | `mvn -B -pl output-service -am test -DskipTests=false`：commons 5 项通过，output-service 共 19 项、18 项通过、1 项 MySQL 专属跳过，BUILD SUCCESS；`python -m pytest ../tests/unit/etl/test_references.py -q -p no:cacheprovider`：1 项通过；提交前 `npm run check:docs`：811 个文本文件、89 份提示词、0 个问题；页面04 JSON 解析通过；`git diff --check` 通过 |
+| 口径 | 相关结果不足两条时按冻结契约 `items: []` 表示 `no_related`；完整度只展示来源/著录缺项，不作为质量评分；仅年份日期不列为缺失；规则版本由 `ASP_OUTPUT_COMPLETENESS_RULE_VERSION` 回显 |
+| 缺口 | 未做真实 MySQL 写入、网关认证、浏览器和 ES 联调；纠错幂等使用现有审计日志与连接级锁，未新增 DDL |
+| 人工状态 | 2026-12-17 雷俊杰确认“我已完成人工检查”，授权提交、推送和解决签出工作树问题；本次材料检查已通过，非作者复核仍随 PR 执行 |
+| 提交前修正 | 修复纠错审计幂等标记未按实际存储前缀匹配的问题；新增 3 项 JDBC 回归测试验证重复提交只落一单、异载荷拒绝、审计失败整笔回滚及成果不存在不落单 |
+| Git 执行结果 | 实现提交 `f98a691409e218b024b8c31b5109fab1b664956c` 已推送至 `origin/codex/c2-06-output-detail`，远端提交号核验一致；独立工作树 detached 到该提交，主项目目录已签出任务分支并跟踪远端，分支占用问题已解决 |
+| 阶段合并授权 | 2026-12-17 雷俊杰在本会话明确请求“请帮我合并至a组基线”；核对目标 `group-a/stage2-code` 仍为 `03dd2b9`，是任务分支祖先，无新增冲突；按授权通过 GitHub PR 合并，实际 PR 状态作为合入结果证据，未代签非作者意见 |
+| 接续 | 详见 [C2-06 交接](./交接/C2-06-20261217-交接.md) |

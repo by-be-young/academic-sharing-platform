@@ -4,6 +4,7 @@ import static com.asp.output.domain.OutputRead.*;
 
 import com.asp.commons.http.PublicSourceUrl;
 import java.util.ArrayList;
+import java.math.BigInteger;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -15,11 +16,29 @@ import org.springframework.stereotype.Service;
 @Service
 public class ReadOutputs {
     private static final References EMPTY_REFERENCES = new References(Map.of(), Map.of(), Map.of(), Map.of());
+    private static final RelatedOutputRanker RANKER = new RelatedOutputRanker();
+    private static final int RELATED_LIMIT = 10;
 
     public interface Store {
         Details detail(String id);
         List<Core> related(String id);
         List<SourceFact> sources(String id);
+
+        /** 兼容旧存储适配器；真实 JDBC 适配器返回带关键词和领域的候选文档。 */
+        default List<RelatedCandidate> relatedCandidates(String id) {
+            return related(id).stream().map(core -> new RelatedCandidate(core.head(), List.of(), List.of())).toList();
+        }
+
+        /** 只读取完成打分后选中的作者摘要，避免对每个候选加载署名关系。 */
+        default List<Core> relatedByIds(String id, List<String> candidateIds) {
+            var selected = java.util.Set.copyOf(candidateIds);
+            return related(id).stream().filter(core -> selected.contains(core.head().id())).toList();
+        }
+
+        /** 补充说明只读事实，不要求装载学者/机构参考投影。 */
+        default SupplementFacts supplementFacts(String id) {
+            return new SupplementFacts(null, sources(id));
+        }
     }
 
     public interface ReferenceSource {
@@ -31,7 +50,7 @@ public class ReadOutputs {
     private final String rules;
 
     public ReadOutputs(Store store, ReferenceSource referenceSource,
-                       @Value("${ASP_OUTPUT_COMPLETENESS_RULE_VERSION:1}") String rules) {
+                       @Value("${ASP_OUTPUT_COMPLETENESS_RULE_VERSION:SRC-COMP-1}") String rules) {
         this.store = store;
         this.referenceSource = referenceSource;
         if (rules.isBlank()) {
@@ -65,41 +84,91 @@ public class ReadOutputs {
     }
 
     public Related related(String id) {
-        var candidates = store.related(id);
+        var facts = store.detail(id);
+        var source = new RelatedOutputRanker.Document(new BigInteger(id), facts.core().head().title(),
+                strings(facts.extension().get("keywords")), facts.fieldIds());
+        var candidates = store.relatedCandidates(id);
         if (candidates.isEmpty()) {
             return new Related(List.of(), "publicTitleAndKeywords");
         }
-        var refs = candidates.stream().anyMatch(candidate -> !candidate.signatures().isEmpty())
+        var byId = new LinkedHashMap<BigInteger, String>();
+        var documents = new ArrayList<RelatedOutputRanker.Document>();
+        for (var candidate : candidates) {
+            BigInteger candidateId = new BigInteger(candidate.head().id());
+            byId.putIfAbsent(candidateId, candidate.head().id());
+            documents.add(new RelatedOutputRanker.Document(candidateId, candidate.head().title(),
+                    candidate.keywords(), candidate.fields()));
+        }
+        var ranked = RANKER.rank(source, documents, RELATED_LIMIT);
+        var pickedIds = ranked.stream().map(byId::get).filter(java.util.Objects::nonNull).toList();
+        if (pickedIds.isEmpty()) {
+            return new Related(List.of(), "publicTitleAndKeywords");
+        }
+        var picked = store.relatedByIds(id, pickedIds);
+        var refs = picked.stream().anyMatch(candidate -> !candidate.signatures().isEmpty())
                 ? referenceSource.load() : EMPTY_REFERENCES;
-        return new Related(candidates.stream().map(core -> summary(core, refs)).toList(), "publicTitleAndKeywords");
+        return new Related(picked.stream().map(core -> summary(core, refs)).toList(), "publicTitleAndKeywords");
     }
 
     public Completeness completeness(String id) {
-        var facts = store.sources(id);
-        if (facts.isEmpty()) {
-            return new Completeness(0, 0, List.of("sources"), rules);
+        var details = store.detail(id);
+        var allSources = details.sources();
+        var publicSources = allSources.stream().filter(source -> PublicSourceUrl.isUsable(source.url())).toList();
+        var refs = publicSources.isEmpty() ? EMPTY_REFERENCES : referenceSource.load();
+        var missing = new ArrayList<String>();
+        var head = details.core().head();
+        if (nonBlank(head.title()) == null) {
+            missing.add("summary.title");
         }
-        var refs = referenceSource.load();
-        var missing = new LinkedHashSet<String>();
-        for (var source : facts) {
-            if (!PublicSourceUrl.isUsable(source.url())) {
-                missing.add("url");
-            }
-            if (nonBlank(refs.sourceLicenses().get(source.sourceId())) == null) {
-                missing.add("license");
-            }
-            if (nonBlank(source.attribution()) == null) {
-                missing.add("attribution");
-            }
+        if (head.relatedDate() == null || "unknown".equals(head.relatedDate().precision())) {
+            missing.add("summary.relatedDate");
         }
-        return new Completeness(facts.size(), facts.stream().map(SourceFact::sourceId).distinct().count(),
-                List.copyOf(missing), rules);
+        if (details.core().signatures().isEmpty()) {
+            missing.add("authorships");
+        }
+        boolean hasInstitution = details.core().signatures().stream()
+                .flatMap(signature -> signature.institutionIds().stream()).anyMatch(idValue -> idValue != null);
+        if (!hasInstitution) {
+            missing.add("institutions");
+        }
+        if (details.fieldIds().isEmpty()) {
+            missing.add("fields");
+        }
+        if (nonBlank(details.extension().get("abstract") instanceof String text ? text : null) == null) {
+            missing.add("abstract");
+        }
+        if (publicSources.isEmpty()) {
+            missing.add("sources");
+        }
+        long registered = publicSources.stream().map(SourceFact::sourceId).distinct()
+                .filter(sourceId -> Boolean.TRUE.equals(refs.approvedSources().get(sourceId))).count();
+        return new Completeness(publicSources.size(), registered, List.copyOf(missing), rules);
     }
 
     public Supplement supplement(String id) {
-        var links = store.sources(id).stream().map(SourceFact::url).filter(PublicSourceUrl::isUsable).distinct()
+        var facts = store.supplementFacts(id);
+        var links = facts.sources().stream().map(SourceFact::url).filter(PublicSourceUrl::isUsable).distinct()
                 .map(url -> new Link("source", url)).toList();
-        return new Supplement(List.of(), List.of(), links, false);
+        String abstractText = nonBlank(facts.abstractText());
+        List<String> questions = new ArrayList<>();
+        List<String> contributions = new ArrayList<>();
+        if (abstractText != null) {
+            var matcher = java.util.regex.Pattern.compile("[^。！？.!?]+[。！？.!?]?").matcher(abstractText);
+            while (matcher.find()) {
+                String sentence = matcher.group().trim();
+                if (sentence.isEmpty()) {
+                    continue;
+                }
+                if (sentence.endsWith("?") || sentence.endsWith("？")) {
+                    if (questions.size() < 5) {
+                        questions.add(sentence);
+                    }
+                } else if (contributions.size() < 5) {
+                    contributions.add(sentence);
+                }
+            }
+        }
+        return new Supplement(questions, contributions, links, !questions.isEmpty() || !contributions.isEmpty());
     }
 
     private static Summary summary(Core core, References refs) {

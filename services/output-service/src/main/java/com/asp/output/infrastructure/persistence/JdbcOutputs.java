@@ -95,10 +95,74 @@ class JdbcOutputs implements Store {
     }
 
     @Override
+    public List<RelatedCandidate> relatedCandidates(String id) {
+        return read(db -> {
+            requirePublic(db, id);
+            var heads = query(db, HEAD + " AND o.is_public=TRUE AND o.id<>? ORDER BY o.id",
+                    List.of(key(id)), JdbcOutputs::head);
+            Map<String, List<String>> keywords = new LinkedHashMap<>();
+            var paperIds = heads.stream().filter(core -> "paper".equals(core.head().type()))
+                    .map(core -> key(core.head().id())).toList();
+            if (!paperIds.isEmpty()) {
+                var marks = String.join(",", Collections.nCopies(paperIds.size(), "?"));
+                query(db, "SELECT output_id,keywords FROM out_paper WHERE output_id IN (" + marks + ")",
+                        paperIds, row -> {
+                            keywords.put(row.getString("output_id"), readStrings(row.getString("keywords")));
+                            return null;
+                        });
+            }
+            Map<String, List<String>> fields = new LinkedHashMap<>();
+            if (!heads.isEmpty()) {
+                var marks = String.join(",", Collections.nCopies(heads.size(), "?"));
+                query(db, "SELECT output_id,field_id FROM out_output_field WHERE output_id IN (" + marks
+                                + ") ORDER BY output_id,field_id", heads.stream().map(core -> key(core.head().id())).toList(),
+                        row -> {
+                            fields.computeIfAbsent(row.getString("output_id"), ignored -> new ArrayList<>())
+                                    .add(row.getString("field_id"));
+                            return null;
+                        });
+            }
+            return heads.stream().map(core -> new RelatedCandidate(core.head(),
+                    keywords.getOrDefault(core.head().id(), List.of()), fields.getOrDefault(core.head().id(), List.of())))
+                    .toList();
+        });
+    }
+
+    @Override
+    public List<Core> relatedByIds(String id, List<String> candidateIds) {
+        return read(db -> {
+            requirePublic(db, id);
+            if (candidateIds.isEmpty()) {
+                return List.of();
+            }
+            var ids = candidateIds.stream().map(JdbcOutputs::key).filter(java.util.Objects::nonNull).toList();
+            if (ids.isEmpty()) {
+                return List.of();
+            }
+            var marks = String.join(",", Collections.nCopies(ids.size(), "?"));
+            var selected = query(db, HEAD + " AND o.is_public=TRUE AND o.id IN (" + marks + ") ORDER BY o.id",
+                    ids, JdbcOutputs::head);
+            var byId = new LinkedHashMap<String, Core>();
+            cores(db, selected).forEach(core -> byId.put(core.head().id(), core));
+            return candidateIds.stream().map(byId::get).filter(java.util.Objects::nonNull).toList();
+        });
+    }
+
+    @Override
     public List<SourceFact> sources(String id) {
         return read(db -> {
             requirePublic(db, id);
             return sources(db, id);
+        });
+    }
+
+    @Override
+    public SupplementFacts supplementFacts(String id) {
+        return read(db -> {
+            var head = requirePublic(db, id);
+            var extension = extension(db, head);
+            String abstractText = extension.get("abstract") instanceof String text ? text : null;
+            return new SupplementFacts(abstractText, sources(db, id));
         });
     }
 
