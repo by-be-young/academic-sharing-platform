@@ -45,9 +45,10 @@ def snapshot(session: Session) -> dict[str, Any]:
          WHERE o.is_public=1 AND o.deleted=0 AND o.merged_into IS NULL ORDER BY f.id
     """)
     sources = session.all("""
-        SELECT DISTINCT c.id, c.license FROM col_source c JOIN out_source_ref r ON r.source_id=c.id
+        SELECT DISTINCT c.id, c.license, c.permission_status
+          FROM col_source c JOIN out_source_ref r ON r.source_id=c.id
           JOIN out_output_source l ON l.source_ref_id=r.id JOIN out_output o ON o.id=l.output_id
-         WHERE o.is_public=1 AND o.deleted=0 AND o.merged_into IS NULL AND c.license IS NOT NULL ORDER BY c.id
+         WHERE o.is_public=1 AND o.deleted=0 AND o.merged_into IS NULL ORDER BY c.id
     """)
     return {
         "schemaVersion": 1,
@@ -62,7 +63,12 @@ def snapshot(session: Session) -> dict[str, Any]:
             },
             "institutions": {str(row["id"]): row["name"] for row in institutions},
             "fields": {str(row["id"]): row["name"] for row in fields},
-            "sourceLicenses": {str(row["id"]): row["license"] for row in sources},
+            "sourceLicenses": {
+                str(row["id"]): row["license"] for row in sources if row["license"] is not None
+            },
+            "approvedSources": {
+                str(row["id"]): row["permission_status"] == "approved" for row in sources
+            },
         },
     }
 
