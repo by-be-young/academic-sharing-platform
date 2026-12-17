@@ -14,6 +14,11 @@ public final class ScholarWrite {
     public record OutputCreate(String type, String title, String abstractText, List<String> keywords,
                                DateInput relatedDate, JsonNode typeDetails, List<String> sourceReferences) {}
     public record OutputUpdate(long version, String title, DateInput relatedDate, String abstractText,
-                               List<String> keywords, JsonNode typeDetails, List<String> sourceReferences) {}
+                               List<String> keywords, JsonNode typeDetails, List<String> sourceReferences, boolean abstractPresent) {
+        public OutputUpdate(long version, String title, DateInput relatedDate, String abstractText,
+                            List<String> keywords, JsonNode typeDetails, List<String> sourceReferences) {
+            this(version, title, relatedDate, abstractText, keywords, typeDetails, sourceReferences, abstractText != null);
+        }
+    }
     public record Receipt(String id, long version) {}
 }

@@ -1,4 +1,35 @@
-# 页面 05 和 08 响应样例
+# 页面 03、05 和 08 响应样例
+
+## 页面 03 门户维护
+
+以下 JSON 为合成响应。页面从 `/scholars/10` 的维护按钮进入 `/profile/manage?scholar=10`，所有 API 请求通过网关。五项写操作携带 `Authorization`、`Idempotency-Key` 和 `X-Trace-Id`。修改门户、可见性与已有成果时提交当前对象 `version`，新增成果返回初始版本 1。
+
+| operationId | 请求 | HTTP | 响应 |
+| --- | --- | --- | --- |
+| updateScholarPortal | `PATCH /api/v1/scholars/10` | 200 | [门户信息已保存](03-portal-updated.json) |
+| createOutput | `POST /api/v1/scholars/10/outputs` | 201 | [成果已新增](03-output-created.json) |
+| updateOutput | `PATCH /api/v1/scholars/10/outputs/501` | 200 | [成果已修改](03-output-updated.json) |
+| unlinkScholarOutput | `DELETE /api/v1/scholars/10/outputs/501?version=2` | 200 | [关联已解除](03-output-unlinked.json) |
+| setPortalVisibility | `PUT /api/v1/scholars/10/visibility` | 200 | [整体可见性已保存](03-visibility-updated.json) |
+| getPortalCompleteness | `GET /api/v1/scholars/10/completeness` | 200 | [完善提示列表](03-completeness.json) |
+| 五项写入及完善度 | 相同路径，使用他人账号或已撤销资格 | 403 | [无维护资格](03-forbidden.json) |
+| 四项携带版本的写入 | 相同路径，提交旧版本 | 409 | [版本冲突](03-version-conflict.json) |
+
+可见性请求示例为 `{"version":1797379200000001,"portalInformation":"restricted","claimEvidence":"authorized_only"}`。门户展示信息整体应用 `public/restricted`，认领材料整体采用 `authorized_only`。完善度返回 `missingItems`，页面将缺失字段跳到表单项，将成果项跳到成果详情。
+
+| HTTP / code | 触发条件 |
+| --- | --- |
+| 400 / 40001 | 参数类型、日期精度、扩展类型不匹配、未知顶层字段或可见性值无效 |
+| 401 / 40101 | 未登录或凭据失效 |
+| 403 / 40301 | 本人有效门户资格或成果署名关联缺失 |
+| 404 / 40401 | 门户或成果不存在 |
+| 409 / 40901 | 对象版本、唯一键或引用约束冲突 |
+| 409 / 40902 | 同主体、操作和幂等键对应不同载荷 |
+| 409 / 40906 | 相同幂等键正在处理，响应携带 `Retry-After: 1` |
+| 422 / 42201 | 研究领域或机构引用不存在 |
+| 503 / 50301 | 数据库、认证依赖或私有回执密钥不可用 |
+
+## 页面 05 与 08 认领和审核
 
 以下 JSON 为合成样例，使用同一组申请和材料标识。请求路径均从网关发起。
 

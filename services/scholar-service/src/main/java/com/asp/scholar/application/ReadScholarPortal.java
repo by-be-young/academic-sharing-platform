@@ -23,15 +23,13 @@ public class ReadScholarPortal {
     public interface Profiles {
         Optional<Profile> find(String id);
         List<String> fields(Profile profile);
-        List<String> verifiedCandidates(Profile profile);
+        List<com.asp.scholar.domain.ScholarPortal.MissingItem> outputMaintenance(Profile profile);
         Map<String, String> claimStates(Set<String> scholarIds);
     }
 
     public interface PublishedOutputs {
         PanelData<Map<String, Long>> counts(String scholarId);
         OutputPage page(String scholarId, String type, int page, int size);
-        List<String> unlinked(String scholarId, List<String> candidateIds);
-        List<String> missingSources(String scholarId);
     }
 
     private final Profiles profiles;
@@ -96,12 +94,7 @@ public class ReadScholarPortal {
         if (profiles.fields(profile).isEmpty()) {
             items.add(new MissingItem("missingField", "researchFields", id));
         }
-        for (String outputId : outputs.unlinked(id, profiles.verifiedCandidates(profile))) {
-            items.add(new MissingItem("unlinkedOutput", null, outputId));
-        }
-        for (String outputId : outputs.missingSources(id)) {
-            items.add(new MissingItem("missingSource", null, outputId));
-        }
+        items.addAll(profiles.outputMaintenance(profile));
         return new Completeness(List.copyOf(items));
     }
 

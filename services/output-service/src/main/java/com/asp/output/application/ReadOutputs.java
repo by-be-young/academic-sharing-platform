@@ -133,16 +133,20 @@ public class ReadOutputs {
             }
             case "patent" -> {
                 detail.put("patentNumber", values.get("number"));
-                detail.put("inventors", authorships.stream().map(Authorship::name).distinct().toList());
+                detail.put("inventors", values.get("inventors") == null
+                        ? authorships.stream().map(Authorship::name).distinct().toList() : strings(values.get("inventors")));
                 detail.put("applicants", strings(values.get("applicants")));
                 detail.put("applicationDate", RelatedDate.day((String) values.get("startDate")));
-                detail.put("grantDate", RelatedDate.day((String) values.get("endDate")));
+                detail.put("grantDate", values.get("grantPrecision") == null
+                        ? RelatedDate.day((String) values.get("endDate"))
+                        : new RelatedDate((String) values.get("grantValue"), (String) values.get("grantPrecision")));
                 detail.put("legalStatus", nonBlank((String) values.get("legalStatus")));
             }
             case "project" -> {
                 detail.put("projectNumber", values.get("number"));
                 var principalId = (String) values.get("principalId");
-                detail.put("principal", principalId == null ? null : scholar(refs, principalId).name());
+                detail.put("principal", values.get("principalName") != null ? values.get("principalName")
+                        : principalId == null ? null : scholar(refs, principalId).name());
                 detail.put("institution", institution(refs, (String) values.get("institutionId")));
                 detail.put("category", nonBlank((String) values.get("category")));
                 detail.put("startDate", RelatedDate.day((String) values.get("startDate")));
@@ -152,7 +156,12 @@ public class ReadOutputs {
                 detail.put("awardName", values.get("name"));
                 detail.put("level", nonBlank((String) values.get("level")));
                 String year = facts.core().head().year();
-                detail.put("awardYear", year == null ? null : Integer.valueOf(year));
+                if ("1".equals(String.valueOf(values.get("awardYearSet")))) {
+                    var awardYear = values.get("awardYear");
+                    detail.put("awardYear", awardYear == null ? null : Integer.valueOf(awardYear.toString()));
+                } else {
+                    detail.put("awardYear", year == null ? null : Integer.valueOf(year));
+                }
                 detail.put("recipients", facts.recipients());
                 detail.put("institution", institution(refs, (String) values.get("institutionId")));
                 detail.put("relatedOutputIds", facts.linked().stream().map(item -> item.head().id()).toList());

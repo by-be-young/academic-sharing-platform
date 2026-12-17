@@ -73,7 +73,8 @@ watch(scholarId, () => void load(), { immediate: true })
                 <div class="profile-rule" />
                 <span class="eyebrow">ORCID</span>
                 <p class="mono">{{ portal.scholar.orcid ?? '未提供' }}</p>
-                <p class="fine-print">门户版本 {{ portal.version }}（本轮只读基线）</p>
+                <p class="fine-print">门户版本 {{ portal.version }}</p>
+                <ActionButton :to="`/profile/manage?scholar=${portal.scholar.id}`" text="维护此门户" size="sm" />
                 <ActionButton v-if="portal.scholar.claimState === 'unclaimed'"
                     :to="`/claim?scholar=${portal.scholar.id}`" variant="signal" text="认领此门户" size="sm" />
             </aside>

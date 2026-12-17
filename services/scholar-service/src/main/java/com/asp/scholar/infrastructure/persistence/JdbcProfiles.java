@@ -2,6 +2,7 @@ package com.asp.scholar.infrastructure.persistence;
 
 import com.asp.scholar.application.ReadScholarPortal.Profiles;
 import com.asp.scholar.domain.ScholarPortal.Forbidden;
+import com.asp.scholar.domain.ScholarPortal.MissingItem;
 import com.asp.scholar.domain.ScholarPortal.Profile;
 import com.asp.scholar.domain.ScholarPortal.Scholar;
 import com.asp.scholar.domain.ScholarPortal.Unavailable;
@@ -30,8 +31,7 @@ class JdbcProfiles implements Profiles {
     private static final BigInteger MAX_ID = new BigInteger("18446744073709551615");
     private static final String FIND = """
             SELECT s.display_name, s.orcid, s.updated_at, g.account_id, g.id AS grant_id,
-                   CASE WHEN s.portal_visibility IS NULL THEN 'public'
-                        ELSE JSON_UNQUOTE(JSON_EXTRACT(s.portal_visibility, '$.portalInformation')) END AS visibility,
+                   s.portal_visibility,
                    i.name AS institution_name
               FROM sch_scholar s
               LEFT JOIN clm_portal_grant g ON g.scholar_id=s.id AND g.active_marker=1
@@ -69,7 +69,9 @@ class JdbcProfiles implements Profiles {
                 String orcid = result.getString("orcid");
                 String owner = result.getString("account_id");
                 String grant = result.getString("grant_id");
-                boolean restricted = !"public".equals(result.getString("visibility"));
+                String visibility = result.getString("portal_visibility");
+                boolean restricted = visibility != null
+                        && "restricted".equals(json.readTree(visibility).path("portalInformation").asText());
                 var updated = result.getObject("updated_at", LocalDateTime.class).toInstant(ZoneOffset.UTC);
                 long version = updated.getEpochSecond() * 1_000_000 + updated.getNano() / 1_000;
                 var institutions = new ArrayList<String>();
@@ -82,7 +84,7 @@ class JdbcProfiles implements Profiles {
                 var scholar = new Scholar(id, name, List.copyOf(institutions), owner == null ? "unclaimed" : "claimed", orcid);
                 return Optional.of(new Profile(scholar, version, restricted, owner, grant));
             }
-        } catch (SQLException failure) {
+        } catch (SQLException | JsonProcessingException failure) {
             throw new Unavailable("学者基础档案不可用", failure);
         }
     }
@@ -118,8 +120,7 @@ class JdbcProfiles implements Profiles {
     }
 
     /** 只使用仍有效授权所对应的已核验认领佐证，避免按姓名猜测关联。 */
-    @Override
-    public List<String> verifiedCandidates(Profile profile) {
+    private List<String> verifiedCandidates(Profile profile) {
         try (var db = DriverManager.getConnection(url, connection);
              var command = db.prepareStatement("""
                      SELECT c.selected_output_ids
@@ -137,10 +138,55 @@ class JdbcProfiles implements Profiles {
                 }
                 var candidates = json.readTree(value);
                 return candidates.valueStream().filter(node -> node.isTextual() || node.isIntegralNumber())
-                        .map(node -> node.asText()).filter(id -> id.matches("[A-Za-z0-9_-]{1,64}")).distinct().toList();
+                        .map(node -> node.asText()).filter(id -> id.matches("[1-9][0-9]{0,19}")
+                                && new BigInteger(id).compareTo(MAX_ID) <= 0).distinct().toList();
             }
         } catch (SQLException | JsonProcessingException failure) {
             throw new Unavailable("门户认证佐证不可用", failure);
+        }
+    }
+
+    /** 完善度读取 MySQL 当前事实，使维护后的关联和来源提示即时更新。 */
+    @Override
+    public List<MissingItem> outputMaintenance(Profile profile) {
+        var items = new ArrayList<MissingItem>();
+        var candidates = verifiedCandidates(profile);
+        try (var db = DriverManager.getConnection(url, connection)) {
+            for (String id : candidates) {
+                try (var command = db.prepareStatement("""
+                        SELECT o.id FROM out_output o WHERE o.id=? AND o.is_public=TRUE
+                         AND o.deleted=0 AND o.`merged_into` IS NULL
+                         AND NOT EXISTS (SELECT 1 FROM out_output_author a WHERE a.output_id=o.id AND a.scholar_id=?)
+                        """)) {
+                    command.setBigDecimal(1, new BigDecimal(id));
+                    command.setBigDecimal(2, new BigDecimal(profile.scholar().id()));
+                    try (var result = command.executeQuery()) {
+                        if (result.next()) items.add(new MissingItem("unlinkedOutput", null, id));
+                    }
+                }
+            }
+            try (var command = db.prepareStatement("""
+                    SELECT DISTINCT o.id, r.source_url FROM out_output o
+                      JOIN out_output_author a ON a.output_id=o.id
+                      LEFT JOIN out_output_source os ON os.output_id=o.id
+                      LEFT JOIN out_source_ref r ON r.id=os.source_ref_id
+                     WHERE a.scholar_id=? AND o.deleted=0 AND o.`merged_into` IS NULL AND o.is_public=TRUE
+                     ORDER BY o.id
+                    """)) {
+                command.setBigDecimal(1, new BigDecimal(profile.scholar().id()));
+                var usable = new java.util.LinkedHashMap<String, Boolean>();
+                try (var rows = command.executeQuery()) {
+                    while (rows.next()) {
+                        usable.merge(rows.getString(1), com.asp.commons.http.PublicSourceUrl.isUsable(rows.getString(2)), Boolean::logicalOr);
+                    }
+                }
+                usable.forEach((id, valid) -> {
+                    if (!valid) items.add(new MissingItem("missingSource", null, id));
+                });
+            }
+            return List.copyOf(items);
+        } catch (SQLException failure) {
+            throw new Unavailable("门户完善度事实不可用", failure);
         }
     }
 
