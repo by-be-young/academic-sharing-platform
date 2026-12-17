@@ -15,7 +15,7 @@ notes: "前置 C1-06、C1-08 已合入；只改 scholar-service 与其样例，�
 taskId: "C2-05"
 group: "B"
 stage: "代码编写第二阶段"
-baseline: "b104407"
+baseline: "8608a7a"
 ---
 
 # B 组 C2-05 学者门户维护与成果管理
