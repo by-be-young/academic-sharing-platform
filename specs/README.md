@@ -11,6 +11,7 @@
 | v1.1 | 2026-11-30 | 吴昌骏 / 吴昌骏 | 审核通过：12 份 SPEC 统一审核人署名；确认规范可用于代码阶段 |
 | v1.2 | 2026-11-30 | 吴昌骏 / 吴昌骏 | SPEC-SRCH-001 升 v0.7：同义词种子由规划改为已建立；同步规范索引版本 |
 | v1.3 | 2026-11-30 | 吴昌骏 / 吴昌骏 | SPEC-SRCH-001 升 v0.8：同义词仅查询期生效；补 Pinyin 与本地 ES 实跑验证 |
+| v1.4 | 2026-12-16 | 雷俊杰 / TODO:人工评审待完成 | 登记 C2-05 门户维护实现、实际测试路径与本轮覆盖率 |
 
 ## 修订记录
 
@@ -27,6 +28,7 @@
 | 2026-11-30 | 吴昌骏 | 完成 12 份 SPEC 审核；统一审核人署名，确认规范可进入代码阶段 |
 | 2026-11-30 | 吴昌骏 | SPEC-SRCH-001 同义词种子改为已建立并升 v0.7；同步索引 |
 | 2026-11-30 | 吴昌骏 | SPEC-SRCH-001 同义词改为仅查询期生效并升 v0.8；同步索引 |
+| 2026-12-16 | 雷俊杰 | 更新 SPEC-PORT-001 的 C2-05 实现与测试索引 |
 
 ## 规范目录
 
@@ -64,7 +66,7 @@
 
 ## 规范—代码—测试对应关系表
 
-代码与测试路径为各规范的目标范围；仓库当前只落地门户首页、UI 令牌与 Java ping 骨架，下列实现与覆盖率均未形成，不填造通过结果。
+代码与测试路径按各任务实际交付登记，已执行项附验证日期和证据，其余条目保留原阶段状态。
 
 | SPEC 编号 | 规范版本 | 代码路径 | 测试路径 | 覆盖率 | 最后校验 |
 | --- | --- | --- | --- | --- | --- |
@@ -75,7 +77,7 @@
 | SPEC-COLL-002 | v0.5 | `data-plane/collector/scheduler/**`（规划） | `tests/unit/collector/test_state_machine.py`（规划） | 未验收 | 2026-11-27 T-03 对齐契约与 DDL |
 | SPEC-SRCH-001 | v0.8 | `data-plane/etl/index/**`（规划） | 契约测试（Mapping/模板） | 未验收 | 2026-11-30 同义词查询期生效、Pinyin 实跑 |
 | SPEC-SRCH-002 | v0.7 | `services/search-service/**`（规划） | `tests/unit/search/test_rank.py`（规划） | 未验收 | 2026-11-27 T-03 对齐契约与 DDL |
-| SPEC-PORT-001 | v0.10 | `services/scholar-service/**`（规划） | `tests/unit/scholar/test_claim.py` 等（规划） | 未验收 | 2026-11-27 T-03 对齐契约与 DDL；按 M1、M2 结论补版本与可见性来源 |
+| SPEC-PORT-001 | v0.10 | `services/scholar-service/**`，C2-05 六项维护操作 | `services/scholar-service/src/test/java/com/asp/scholar/PortalWriteHttpTest.java`、`application/ScholarWriteServiceTest.java`；`apps/web/src/__tests__/profile-manage.spec.ts` | 本轮维护服务 87.8%、写持久化 85.1%，完整记录见 C2-05 交接 | 2026-12-16 Maven verify、11 项门户 HTTP、4 项维护页回归通过；真实 MySQL/网关联调待补 |
 | SPEC-STAT-001 | v0.10 | `data-plane/analytics/**`（规划） | `tests/unit/stats/test_metrics.py`（规划） | 未验收 | 2026-11-27 T-03 对齐契约与 DDL |
 | SPEC-SEC-001 | v1.0 | `services/auth-service/**`、`services/gateway/**`（规划） | `tests/integration/auth/**`（规划） | 未验收 | 2026-11-27 新建 |
 | SPEC-ADM-001 | v1.1 | `services/admin-service/**`（规划） | `tests/unit/admin/**`（规划） | 未验收 | 2026-11-27 新建 |

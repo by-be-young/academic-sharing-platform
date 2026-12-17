@@ -1,6 +1,5 @@
 package com.asp.scholar.infrastructure.search;
 
-import com.asp.commons.http.PublicSourceUrl;
 import com.asp.scholar.application.ReadScholarPortal.PublishedOutputs;
 import com.asp.scholar.domain.ScholarPortal.IndexedOutput;
 import com.asp.scholar.domain.ScholarPortal.OutputPage;
@@ -149,47 +148,6 @@ class PublishedOutputIndex implements PublishedOutputs {
             request.put("search_after", after);
         }
         return request;
-    }
-
-    @Override
-    public List<String> unlinked(String scholarId, List<String> candidateIds) {
-        if (candidateIds.isEmpty()) {
-            return List.of();
-        }
-        var request = Map.<String, Object>of(
-                "query", Map.of("bool", Map.of(
-                        "filter", List.of(visibleOutputs(null, null), Map.of("terms", Map.of("output_id", candidateIds))),
-                        "must_not", List.of(byAuthor(scholarId)))),
-                "size", candidateIds.size(), "_source", List.of("output_id"), "sort", List.of(Map.of("output_id", "asc")));
-        return hits(query("asp_outputs", request)).valueStream()
-                .map(hit -> hit.required("_source").required("output_id").asText()).toList();
-    }
-
-    @Override
-    public List<String> missingSources(String scholarId) {
-        List<String> ids = new ArrayList<>();
-        String after = null;
-        while (true) {
-            var request = new LinkedHashMap<String, Object>();
-            request.put("query", visibleOutputs(scholarId, null));
-            request.put("size", 100);
-            request.put("sort", List.of(Map.of("output_id", "asc")));
-            request.put("_source", List.of("output_id", "source_urls"));
-            if (after != null) {
-                request.put("search_after", List.of(after));
-            }
-            var batch = hits(query("asp_outputs", request));
-            for (var hit : batch) {
-                var source = hit.required("_source");
-                after = source.required("output_id").asText();
-                if (source.path("source_urls").valueStream().noneMatch(url -> PublicSourceUrl.isUsable(url.asText()))) {
-                    ids.add(after);
-                }
-            }
-            if (batch.size() < 100) {
-                return List.copyOf(ids);
-            }
-        }
     }
 
     private static List<Map<String, ?>> sortByDate() {

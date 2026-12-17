@@ -1,91 +1,144 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+/** 以完善度接口核验维护资格，使用当前门户版本提交，冲突后保留输入供重读比较。 */
+import { computed, ref, watch } from 'vue'
+import { RouterLink, useRoute } from 'vue-router'
 import PageHeading from '@/components/PageHeading.vue'
 import ActionButton from '@/components/ActionButton.vue'
-import { outputs } from '@/data/demo'
-/** 门户维护设计样张，表单仅留在组件内存，不改变公开档案或成果关联。 */
-const bio = ref('研究多源异构数据中的知识组织、实体关联与信息检索。')
-const website = ref('')
+import StatePanel from '@/components/StatePanel.vue'
+import { api, ApiError } from '@/api/client'
+import type { PortalCompleteness, ScholarPortal } from '@/api/contract'
+
+const route = useRoute()
+const scholarId = computed(() => String(route.query.scholar ?? ''))
+const portal = ref<ScholarPortal | null>(null)
+const checklist = ref<PortalCompleteness['missingItems']>([])
+const status = ref<'loading' | 'ready' | 'error' | 'forbidden'>('loading')
 const message = ref('')
-const tab = ref('profile')
-const own = outputs.filter((o) => o.authors.includes('S001'))
-function save(): void {
-    message.value = bio.value.trim()
-        ? '修改已在本地预览。公开档案与真实授权均未改变；刷新后恢复样例。'
-        : '请填写研究简介。'
+const saving = ref(false)
+const name = ref('')
+const orcid = ref('')
+const fields = ref('')
+const visibility = ref<'' | 'public' | 'restricted'>('')
+const fieldsEditable = ref(false)
+const conflict = ref(false)
+let loadSequence = 0
+
+async function load(): Promise<void> {
+    const sequence = ++loadSequence
+    const id = scholarId.value
+    status.value = 'loading'
+    message.value = ''
+    conflict.value = false
+    visibility.value = ''
+    if (!id) {
+        status.value = 'error'
+        message.value = '请从学者门户进入维护页面。'
+        return
+    }
+    try {
+        const completeness = await api.getPortalCompleteness(id)
+        if (sequence !== loadSequence) return
+        const current = await api.getScholarPortal(id)
+        if (sequence !== loadSequence) return
+        portal.value = current
+        checklist.value = completeness.missingItems
+        name.value = current.scholar.name
+        orcid.value = current.scholar.orcid ?? ''
+        fields.value = (current.researchFields ?? []).join(', ')
+        fieldsEditable.value = current.researchFields !== null
+        status.value = 'ready'
+    } catch (error) {
+        if (sequence !== loadSequence) return
+        status.value = error instanceof ApiError && error.status === 403 ? 'forbidden' : 'error'
+        message.value = error instanceof ApiError ? error.message : '门户维护读取失败'
+    }
 }
-function previewRelation(title: string): void {
-    message.value =
-        '已选择“' + title + '”的关联维护预览。解除关联不等于删除成果；正式操作需要确认授权并留下变更记录。'
+
+async function save(kind: 'profile' | 'visibility'): Promise<void> {
+    if (!portal.value || status.value !== 'ready' || saving.value || conflict.value) return
+    if (kind === 'visibility' && !visibility.value) return
+    saving.value = true
+    message.value = ''
+    const current = portal.value
+    const id = scholarId.value
+    try {
+        const key = globalThis.crypto.randomUUID()
+        const version = current.version
+        const receipt = kind === 'profile'
+            ? await api.updateScholarPortal(id, {
+                version, name: name.value, orcid: orcid.value || null,
+                ...(fieldsEditable.value ? { researchFields: fields.value.split(',').map(s => s.trim()).filter(Boolean) } : {}),
+            }, key)
+            : await api.setPortalVisibility(id, {
+                version, portalInformation: visibility.value as 'public' | 'restricted', claimEvidence: 'authorized_only',
+            }, key)
+        if (portal.value !== current || scholarId.value !== id) return
+        current.version = receipt.version
+        message.value = '已保存。'
+        try {
+            const refreshed = await api.getPortalCompleteness(id)
+            if (portal.value === current && scholarId.value === id) checklist.value = refreshed.missingItems
+        } catch {
+            message.value = '已保存，完善提示刷新失败，请重新读取。'
+        }
+    } catch (error) {
+        if (portal.value !== current || scholarId.value !== id) return
+        conflict.value = error instanceof ApiError && error.status === 409
+        if (error instanceof ApiError && error.status === 403) status.value = 'forbidden'
+        message.value = conflict.value ? '对象版本已变化，输入已保留。请重新读取后核对并提交。'
+            : error instanceof ApiError ? error.message : '保存失败，请重试。'
+    } finally {
+        saving.value = false
+    }
 }
+
+function itemLink(item: PortalCompleteness['missingItems'][number]): string {
+    return item.kind === 'missingField' ? `#profile-${item.field}` : `/outputs/${item.targetId}`
+}
+function itemLabel(item: PortalCompleteness['missingItems'][number]): string {
+    const labels: Record<string, string> = { orcid: 'ORCID', institutionNames: '所属机构', researchFields: '研究领域' }
+    return item.kind === 'missingField' ? `补充${labels[item.field ?? ''] ?? item.field}`
+        : item.kind === 'unlinkedOutput' ? `核对未关联成果 ${item.targetId}` : `补齐成果来源 ${item.targetId}`
+}
+watch(scholarId, () => void load(), { immediate: true })
 </script>
 <template>
     <div class="workspace wrap">
-        <PageHeading
-            code="PROFILE EDIT / 12"
-            en="MAINTAIN YOUR PROFILE"
-            title="整理你的研究档案"
-            description="已认领学者的维护界面样张。当前未建立登录会话，也不具备实际编辑权限。"
-        />
-        <div class="detail-layout">
+        <PageHeading code="PROFILE / 03" title="门户维护" en="MAINTAIN YOUR PROFILE">
+            <RouterLink v-if="scholarId" :to="`/scholars/${scholarId}`" class="text-link">返回学者门户</RouterLink>
+        </PageHeading>
+        <StatePanel v-if="status === 'loading'" kind="loading" title="正在读取维护资格与门户" />
+        <StatePanel v-else-if="status === 'forbidden'" kind="forbidden" title="无权维护此门户" :message="message" />
+        <StatePanel v-else-if="status === 'error'" kind="error" title="门户维护暂时不可用" :message="message">
+            <ActionButton text="重新读取" @click="load" />
+        </StatePanel>
+        <div v-else class="detail-layout">
             <aside class="profile-panel dark-panel">
-                <span class="eyebrow">MAINTENANCE GUIDE</span>
-                <h2>从缺失信息开始</h2>
-                <p>完善提示是维护清单，不是学术评分或排名。</p>
+                <h2>完善提示</h2>
                 <ul class="maintenance-list">
-                    <li>补充公开主页链接</li>
-                    <li>核对尚未关联的成果</li>
-                    <li>补齐成果来源追溯项</li>
+                    <li v-for="(item, index) in checklist" :key="index"><a :href="itemLink(item)">{{ itemLabel(item) }}</a></li>
                 </ul>
-                <p class="fine-print">认领材料独立保护；公开门户不提供字段级可见性开关。</p>
-                <ActionButton text="返回公开门户" to="/scholars/S001" size="sm" />
+                <p v-if="!checklist.length">当前维护清单为空。</p>
             </aside>
             <section class="content-panel">
-                <div class="pill-tabs">
-                    <button
-                        type="button"
-                        :class="{ 'is-active': tab === 'profile' }"
-                        :aria-pressed="tab === 'profile'"
-                        @click="tab = 'profile'"
-                    >
-                        门户信息</button
-                    ><button
-                        type="button"
-                        :class="{ 'is-active': tab === 'outputs' }"
-                        :aria-pressed="tab === 'outputs'"
-                        @click="tab = 'outputs'"
-                    >
-                        关联成果
-                    </button>
-                </div>
-                <form v-if="tab === 'profile'" @submit.prevent="save">
-                    <h2>公开门户信息 · 林知远样例</h2>
-                    <label for="profile-bio">研究简介</label
-                    ><textarea id="profile-bio" v-model="bio" rows="6" /><label for="profile-website"
-                        >公开主页（只填样例信息）</label
-                    ><input
-                        id="profile-website"
-                        v-model="website"
-                        type="url"
-                        placeholder="https://example.org"
-                    />
-                    <p class="fine-print">只能维护本人门户及授权关联成果；共同署名不会自动产生管理资格。</p>
-                    <ActionButton text="预览保存结果" size="sm" variant="signal" type="submit" />
+                <form @submit.prevent="save('profile')">
+                    <h2>门户信息</h2>
+                    <label for="profile-name">姓名</label><input id="profile-name" v-model="name" required />
+                    <label for="profile-orcid">ORCID</label><input id="profile-orcid" v-model="orcid" pattern="[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]" />
+                    <label for="profile-researchFields">研究领域代码，以英文逗号分隔</label>
+                    <input id="profile-researchFields" v-model="fields" :disabled="!fieldsEditable" />
+                    <p id="profile-institutionNames">所属机构 {{ portal?.scholar.institutionNames.join('、') || '未提供' }}</p>
+                    <ActionButton text="保存门户信息" type="submit" :disabled="saving || conflict" />
                 </form>
-                <div v-else>
-                    <h2>授权关联成果 · 固定样例</h2>
-                    <p class="muted">新增、修改与解除关联均须校验对象权限；此处不新增实际成果。</p>
-                    <article v-for="o in own" :key="o.id" class="manage-record">
-                        <div>
-                            <span class="mono">{{ o.id }}</span>
-                            <h3>{{ o.title }}</h3>
-                        </div>
-                        <button class="secondary-button" type="button" @click="previewRelation(o.title)">
-                            维护关联
-                        </button>
-                    </article>
-                </div>
+                <form @submit.prevent="save('visibility')">
+                    <h2>对象可见性</h2>
+                    <label for="portal-visibility">门户展示信息整体的目标可见性</label>
+                    <select id="portal-visibility" v-model="visibility" required><option value="" disabled>选择可见性</option><option value="public">公开</option><option value="restricted">受限</option></select>
+                    <p>认领材料仅授权对象可访问。</p>
+                    <ActionButton text="应用可见性" type="submit" :disabled="saving || conflict" />
+                </form>
                 <p v-if="message" class="notice" role="status">{{ message }}</p>
+                <ActionButton text="重新读取门户" :disabled="saving" @click="load" />
             </section>
         </div>
     </div>

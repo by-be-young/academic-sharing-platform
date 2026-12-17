@@ -1,0 +1,12 @@
+{
+  "code": 0,
+  "message": "ok",
+  "data": {
+    "missingItems": [
+      { "kind": "missingField", "field": "orcid", "targetId": "10" },
+      { "kind": "unlinkedOutput", "field": null, "targetId": "102" },
+      { "kind": "missingSource", "field": null, "targetId": "101" }
+    ]
+  },
+  "traceId": "portal-completeness-example"
+}

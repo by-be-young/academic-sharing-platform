@@ -55,6 +55,31 @@ class ReadOutputsTest {
         assertEquals(2, supplement.links().size());
     }
 
+    @Test
+    void maintainedNamesAndPartialDatesPreserveContractValuesWithoutChangingAuthorships() {
+        for (var date : List.of(new RelatedDate("2025", "year"), new RelatedDate("2025-06", "month"),
+                new RelatedDate("2025-06-07", "day"), new RelatedDate(null, "unknown"))) {
+            var extension = new java.util.LinkedHashMap<String, Object>();
+            extension.put("inventors", List.of("未建档发明人", "作者乙"));
+            extension.put("grantValue", date.value());
+            extension.put("grantPrecision", date.precision());
+            var detail = outputs("patent", extension).detail("101").detail();
+            assertEquals(date, ((Map<?, ?>) detail.typeDetails()).get("grantDate"));
+            assertEquals(List.of("未建档发明人", "作者乙"), ((Map<?, ?>) detail.typeDetails()).get("inventors"));
+            assertEquals(List.of("10", "20"), detail.authorships().stream().map(Authorship::scholarId).toList());
+        }
+        var principal = (Map<?, ?>) outputs("project", Map.of("principalName", "未建档负责人")).detail("101").detail().typeDetails();
+        assertEquals("未建档负责人", principal.get("principal"));
+        var oldPrincipal = (Map<?, ?>) outputs("project", Map.of("principalId", "20")).detail("101").detail().typeDetails();
+        assertEquals("作者乙", oldPrincipal.get("principal"));
+        var award = (Map<?, ?>) outputs("award", Map.of("awardYearSet", "1", "awardYear", "2023")).detail("101").detail().typeDetails();
+        assertEquals(2023, award.get("awardYear"));
+        var cleared = (Map<?, ?>) outputs("award", Map.of("awardYearSet", "1")).detail("101").detail().typeDetails();
+        assertNull(cleared.get("awardYear"));
+        var legacy = (Map<?, ?>) outputs("award", Map.of()).detail("101").detail().typeDetails();
+        assertEquals(2024, legacy.get("awardYear"));
+    }
+
     private static ReadOutputs outputs(String type, Map<String, Object> extension) {
         var head = new Head("101", type, "样本", new RelatedDate("2024", "year"), "2024", "4", true);
         var core = new Core(head, List.of(new Signature("10", 1L, "作者", List.of("1", "2")),

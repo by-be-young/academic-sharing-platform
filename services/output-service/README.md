@@ -12,6 +12,8 @@ java -jar output-service/target/output-service-0.1.0-SNAPSHOT.jar
 
 通用启动顺序与 `/health/live`、`/health/ready` 验收见 [services README](../README.md)。
 
+数据库先执行 [V1 全库基线](../../infra/db/migration/README.md)，再按负责域执行认领服务的 V2 与本服务的 [V3 门户成果字段增量](db/migration/V3__portal_output_fields.sql)。V3 为专利发明人姓名与授权日期精度、项目负责人姓名、获奖年份及非论文摘要/关键词保存契约原值；详情读取同步返回这些字段。迁移验证使用新建空库。
+
 ## 成果详情
 
 - `GET /api/v1/outputs/{id}` 返回类型专属字段、作者与署名机构、领域及公开来源。响应头 `X-Resource-Version` 来自成果事实版本，返回主体按冻结 OpenAPI。

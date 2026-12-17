@@ -70,6 +70,7 @@ export function resetForTest(): void {
 }
 
 export interface RequestOptions {
+    idempotencyKey?: string
     method?: string
     query?: Record<string, unknown>
     body?: unknown
@@ -160,6 +161,7 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
         credentials: 'include',
         headers: {
             ...headersFor(method),
+            ...(options.idempotencyKey ? { 'Idempotency-Key': options.idempotencyKey } : {}),
             ...(options.body === undefined ? {} : { 'Content-Type': 'application/json' }),
         },
         body: options.body === undefined ? undefined : JSON.stringify(options.body),
@@ -191,6 +193,11 @@ export interface SearchQuery {
 }
 
 export const api = {
+    getPortalCompleteness: (id: string) => request<import('./contract').PortalCompleteness>(`/api/v1/scholars/${id}/completeness`),
+    updateScholarPortal: (id: string, body: import('./contract').PortalUpdate, key: string) =>
+        request<import('./contract').ChangeReceipt>(`/api/v1/scholars/${id}`, { method: 'PATCH', body, idempotencyKey: key }),
+    setPortalVisibility: (id: string, body: import('./contract').PortalVisibility, key: string) =>
+        request<import('./contract').ChangeReceipt>(`/api/v1/scholars/${id}/visibility`, { method: 'PUT', body, idempotencyKey: key }),
     searchOutputs: (query: SearchQuery) => request<import('./contract').SearchResult>('/api/v1/search/outputs', { query: { ...query } as Record<string, unknown> }),
     searchScholars: (query: { q: string; page?: number; size?: number; institutionId?: string[] }) =>
         request<import('./contract').ScholarSearch>('/api/v1/search/scholars', { query: { ...query } as Record<string, unknown> }),
