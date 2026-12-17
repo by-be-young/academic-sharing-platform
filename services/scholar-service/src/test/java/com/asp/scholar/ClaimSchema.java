@@ -12,8 +12,12 @@ import java.util.regex.Pattern;
 public final class ClaimSchema {
     private static final Path BASELINE = Path.of("../../infra/db/migration/V1__baseline.sql");
     private static final Path MIGRATION = Path.of("db/migration/V2__claim_workflow.sql");
-    private static final Set<String> TABLES = Set.of("sys_user", "sch_scholar", "out_output", "out_output_author",
-            "clm_claim_request", "clm_claim_material", "clm_claim_review", "clm_portal_grant", "sys_audit_log", "evt_outbox");
+    private static final Set<String> TABLES = Set.of("sys_user", "sch_scholar", "sch_institution",
+            "sch_scholar_institution", "sch_field", "sch_scholar_field", "col_source", "out_output", "out_paper",
+            "out_patent", "out_project", "out_award", "out_award_recipient", "out_award_output",
+            "out_output_author", "out_output_author_institution", "out_source_ref", "out_output_source",
+            "clm_claim_request", "clm_claim_material", "clm_claim_review", "clm_portal_grant", "sys_audit_log",
+            "evt_outbox");
     private static final Pattern CREATE = Pattern.compile("CREATE TABLE (\\w+) \\(");
 
     private ClaimSchema() {}
@@ -59,6 +63,7 @@ public final class ClaimSchema {
     private static String h2(String sql) {
         return sql.replaceAll("(?m) ENGINE=InnoDB(?: COMMENT='[^']*')?", "")
                 .replaceAll(" CHARACTER SET \\w+ COLLATE \\w+", "")
+                .replace(" COLLATE utf8mb4_bin", "")
                 .replace(") STORED", ")")
                 .replace("IF(revoked_at IS NULL, 1, NULL)", "CASE WHEN revoked_at IS NULL THEN 1 ELSE NULL END")
                 .replace(" JSON ", " TEXT ");

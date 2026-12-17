@@ -13,7 +13,9 @@ public final class ScholarWrite {
     public record VisibilityCommand(long version, String portalInformation, String claimEvidence) {}
     public record OutputCreate(String type, String title, String abstractText, List<String> keywords,
                                DateInput relatedDate, JsonNode typeDetails, List<String> sourceReferences) {}
+    /** abstractPresent 用于区分“未提交摘要”和“显式清空摘要”。 */
     public record OutputUpdate(long version, String title, DateInput relatedDate, String abstractText,
-                               List<String> keywords, JsonNode typeDetails, List<String> sourceReferences) {}
+                               boolean abstractPresent, List<String> keywords, JsonNode typeDetails,
+                               List<String> sourceReferences) {}
     public record Receipt(String id, long version) {}
 }
