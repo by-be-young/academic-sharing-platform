@@ -20,7 +20,7 @@ baseline: "8608a7a"
 
 # B 组 C2-05 学者门户维护与成果管理
 
-> **编号说明**：本提示词原编号 `PRM-CODEGEN-026`（实现提交 `459efd3`）；变基到 `group-b/stage2-code@8608a7a` 时发现 B 组 C2-06 已使用 `PRM-CODEGEN-026`，按 `prompts/README.md` §7 重编为 `PRM-CODEGEN-027`，原编号保留作追溯。
+> **编号说明**：本提示词原编号 `PRM-CODEGEN-026`（实现提交 `459efd3`）；变基到 `group-b/stage2-code@8608a7a` 时发现 B 组 C2-06 已使用 `PRM-CODEGEN-026`，按 `prompts/README.md` §7 重编为 `PRM-CODEGEN-027`，原编号保留作追溯。工作分支原为 `C2-05`，后重命名为 `B-C2-05`。
 
 本次实际任务提示词来自负责人的直接指令：在 `group-b/stage2-code` 建立的 `C2-05` 分支上完成 B 组 C2-05。任务以 `docs/00-课程要求/04-代码编写/03-代码编写第二阶段分工安排.md` 为准，不采用在线表与仓库不一致的表述。
 
