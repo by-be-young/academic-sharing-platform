@@ -9,6 +9,8 @@
 
 `node scripts/check-c1-02.mjs` 在新建的独立测试库和 Redis 前缀上验证认证、刷新、撤销及权限。脚本生成合成凭据并启动/停止测试进程，仅打印测试结果。依赖与端口见 [认证服务说明](../services/auth-service/README.md)。
 
+`node scripts/check-c2-05.mjs` 在 `services` 下运行 `scholar-service` 的 Maven `verify`，解析 `ScholarWriteHttpTest` 的 8 个必需 HTTP 场景并输出结论。需要报告或截图时再传 `--html <路径> --png <路径> --browser <本机 Edge/Chrome 可执行文件>`；浏览器路径由运行时提供，不写入仓库。截图依赖本机 Chromium 系浏览器，报告只写入传入路径。
+
 ### 文档与 Agent 规范检查
 
 在仓库根执行，Git + Node ≥ 20 即可，不依赖 node_modules：

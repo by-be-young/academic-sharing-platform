@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>B 组 C2-05 验证报告</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f3f6fb; color: #172033; font-family: "Microsoft YaHei", "Segoe UI", sans-serif; }
+  .page { max-width: 1280px; margin: 0 auto; padding: 28px; }
+  .hero { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 24px 28px; border-radius: 18px; color: #fff; background: linear-gradient(135deg, #0f3d5e, #0e7490); }
+  .hero.fail { background: linear-gradient(135deg, #7f1d1d, #b91c1c); }
+  .eyebrow { font-size: 12px; letter-spacing: .12em; opacity: .78; }
+  h1 { margin: 8px 0 6px; font-size: 32px; line-height: 1.15; }
+  .hero p { margin: 0; font-size: 15px; opacity: .86; }
+  .badge { flex: none; padding: 14px 20px; border-radius: 999px; font-size: 18px; font-weight: 800; background: #dcfce7; color: #166534; }
+  .badge.bad { background: #fee2e2; color: #991b1b; }
+  .meta { display: grid; grid-template-columns: 1.2fr 1fr 1fr .8fr; gap: 12px; margin-top: 16px; }
+  .meta > div { background: #fff; border-radius: 12px; padding: 12px 14px; box-shadow: 0 1px 8px rgba(15, 23, 42, .05); }
+  .meta span { display: block; font-size: 11px; color: #64748b; margin-bottom: 4px; }
+  .meta strong { font-size: 13px; font-weight: 700; }
+  .command { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 12px 14px; background: #fff; border-radius: 12px; box-shadow: 0 1px 8px rgba(15, 23, 42, .05); }
+  .command span { flex: none; font-size: 11px; color: #64748b; }
+  .command code { font-family: Consolas, "Courier New", monospace; font-size: 12px; color: #0f172a; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 12px; }
+  .stat { background: #fff; border-radius: 12px; padding: 14px 16px; box-shadow: 0 1px 8px rgba(15, 23, 42, .05); }
+  .stat span { display: block; font-size: 11px; color: #64748b; }
+  .stat strong { display: block; margin: 2px 0; font-size: 28px; line-height: 1.1; }
+  .stat small { font-size: 11px; color: #64748b; }
+  .panel { margin-top: 14px; padding: 18px 20px; background: #fff; border-radius: 14px; box-shadow: 0 1px 8px rgba(15, 23, 42, .05); }
+  .panel h2 { margin: 0 0 12px; font-size: 17px; }
+  .scenarios { display: grid; gap: 7px; }
+  .scenario { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; }
+  .scenario strong { display: block; font-size: 13px; }
+  .scenario code { display: block; margin-top: 2px; font-family: Consolas, "Courier New", monospace; font-size: 10px; color: #64748b; }
+  .pass { color: #15803d; font-weight: 800; font-size: 12px; }
+  .fail { color: #b91c1c; font-weight: 800; font-size: 12px; }
+  pre { margin: 0; padding: 14px 16px; border-radius: 10px; background: #0f172a; color: #e2e8f0; font-family: Consolas, "Courier New", monospace; font-size: 12px; line-height: 1.6; white-space: pre-wrap; }
+  .failure { border: 1px solid #fecaca; background: #fef2f2; }
+  .failure h2, .failure li { color: #991b1b; }
+  footer { margin-top: 14px; color: #64748b; font-size: 11px; line-height: 1.55; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="hero ">
+    <div>
+      <div class="eyebrow">SCHOLARIS · 代码编写第二阶段</div>
+      <h1>B 组 C2-05 验证报告</h1>
+      <p>学者门户维护与成果管理</p>
+    </div>
+    <div class="badge ">PASS 全部通过</div>
+  </header>
+
+  <section class="meta">
+    <div><span>执行时间</span><strong>2026-12-17 17:49:04 +08:00</strong></div>
+    <div><span>分支</span><strong>B-C2-05</strong></div>
+    <div><span>验证时 HEAD</span><strong><code>c8f9d7d</code></strong></div>
+    <div><span>Maven 退出码</span><strong>0</strong></div>
+  </section>
+
+  <section class="command">
+    <span>验证命令</span>
+    <code>services\mvnw.cmd -B -ntp -pl scholar-service -am verify</code>
+  </section>
+
+  <section class="stats">
+    <div class="stat"><span>scholar-service 测试</span><strong>33</strong><small>commons：5 项，0 失败，0 错误</small></div>
+    <div class="stat"><span>失败 / 错误</span><strong>0</strong><small>failures + errors</small></div>
+    <div class="stat"><span>跳过</span><strong>1</strong><small>MySQL 专属用例按设计跳过</small></div>
+    <div class="stat"><span>C2-05 HTTP</span><strong>8</strong><small>必需场景 8/8</small></div>
+  </section>
+
+  <section class="panel">
+    <h2>C2-05 HTTP 验证场景</h2>
+    <div class="scenarios">
+<div class="scenario">
+            <div><strong>门户资料更新与审计（含空 ORCID）</strong><code>updatesPortalAndRecordsAuditWithNullSafeBeforeValue</code></div>
+            <span class="pass">PASS</span>
+        </div>
+<div class="scenario">
+            <div><strong>版本冲突 409 与越权 403</strong><code>rejectsStaleVersionAndNonOwnerWithoutWrites</code></div>
+            <span class="pass">PASS</span>
+        </div>
+<div class="scenario">
+            <div><strong>可见性两类对象整体保存与审计</strong><code>storesTwoObjectVisibilityAsOneJsonValueAndAuditsBothSides</code></div>
+            <span class="pass">PASS</span>
+        </div>
+<div class="scenario">
+            <div><strong>成果新增、事实写入与来源复用</strong><code>createsOutputWritesFactsAuditAndReusesSourceReference</code></div>
+            <span class="pass">PASS</span>
+        </div>
+<div class="scenario">
+            <div><strong>论文部分更新保留摘要与版本冲突</strong><code>updatesPaperWithoutErasingUnspecifiedFieldsAndRejectsStaleVersion</code></div>
+            <span class="pass">PASS</span>
+        </div>
+<div class="scenario">
+            <div><strong>解除关联保留成果事实</strong><code>unlinksOnlyScholarRelationAndKeepsOutputFact</code></div>
+            <span class="pass">PASS</span>
+        </div>
+<div class="scenario">
+            <div><strong>幂等重放与载荷冲突 40902</strong><code>replaysSameIdempotencyKeyAndRejectsDifferentPayload</code></div>
+            <span class="pass">PASS</span>
+        </div>
+<div class="scenario">
+            <div><strong>完善度仅维护人可读且只列缺失项</strong><code>completenessIsOwnerOnlyAndReturnsOnlyMissingItems</code></div>
+            <span class="pass">PASS</span>
+        </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Maven 关键输出</h2>
+    <pre>[WARNING] Tests run: 13, Failures: 0, Errors: 0, Skipped: 1, Time elapsed: 2.882 s -- in com.asp.scholar.ClaimHttpTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.982 s -- in com.asp.scholar.ScholarWriteHttpTest
+[INFO] Tests run: 33, Failures: 0, Errors: 0, Skipped: 1
+[INFO] BUILD SUCCESS
+[INFO] Total time:  18.165 s
+[INFO] Finished at: 2026-12-17T17:49:03+08:00</pre>
+  </section>
+
+  <footer>
+    由 scripts/check-c2-05.mjs 执行；结果来自当前工作区实际运行。验证使用 H2 MySQL 模式与认证、ES 替身；跳过项为 MySQL 专属用例；真实 MySQL 并发、真实网关/ES 联调及 C2-08 前端未在本轮执行。
+  </footer>
+</div>
+</body>
+</html>

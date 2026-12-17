@@ -9,9 +9,9 @@ created: "2026-12-16"
 lastEvaluated: "2026-12-16"
 effectScore: 4
 inputs: ["contracts/openapi/scholar.openapi.yaml", "contracts/openapi/common.openapi.yaml", "specs/portal/SPEC-PORT-001-门户认领与审核流程.md", "docs/00-课程要求/04-代码编写/03-代码编写第二阶段分工安排.md", "services/scholar-service/src/main/java/com/asp/scholar", "services/scholar-service/src/test/java/com/asp/scholar", "infra/db/migration/V1__baseline.sql", "services/scholar-service/db/migration/V2__claim_workflow.sql"]
-outputs: ["services/scholar-service/src/main/java/com/asp/scholar", "services/scholar-service/src/test/java/com/asp/scholar", "services/scholar-service/examples"]
+outputs: ["services/scholar-service/src/main/java/com/asp/scholar", "services/scholar-service/src/test/java/com/asp/scholar", "services/scholar-service/examples", "scripts/check-c2-05.mjs", "docs/06-测试/证据/2026-12-17-C2-05"]
 relatedSpec: "SPEC-PORT-001"
-notes: "前置 C1-06、C1-08 已合入；只改 scholar-service 与其样例，不改契约、DDL、其他服务。评估 4/5：H2 HTTP 测试通过；需注意骨架鉴权未装配、异常处理器未注册、Map.of 不接受空值、部分更新丢摘要、来源重复插入与 JSON 函数不可移植等失效模式。原编号 PRM-CODEGEN-026（实现提交 459efd3），与 B 组 C2-06 编号冲突，变基到 group-b/stage2-code@8608a7a 时按 prompts/README.md §7 重编为 027。"
+notes: "前置 C1-06、C1-08 已合入；只改 scholar-service 与其样例，不改契约、DDL、其他服务。评估 4/5：H2 HTTP 测试通过；需注意骨架鉴权未装配、异常处理器未注册、Map.of 不接受空值、部分更新丢摘要、来源重复插入与 JSON 函数不可移植等失效模式。原编号 PRM-CODEGEN-026（实现提交 459efd3），与 B 组 C2-06 编号冲突，变基到 group-b/stage2-code@8608a7a 时按 prompts/README.md §7 重编为 027。验证程序与截图已归档。"
 taskId: "C2-05"
 group: "B"
 stage: "代码编写第二阶段"
