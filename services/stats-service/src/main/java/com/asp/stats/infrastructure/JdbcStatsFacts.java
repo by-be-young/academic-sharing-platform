@@ -156,7 +156,7 @@ class JdbcStatsFacts implements StatsFactStore {
         for (var output : outputs.values()) {
             var authors = output.authors.values().stream()
                     .map(author -> new StatsDataset.Authorship(author.scholarId, author.name,
-                            author.institutionIds.isEmpty() ? null : author.institutionIds.iterator().next()))
+                            Set.copyOf(author.institutionIds)))
                     .toList();
             facts.add(new StatsDataset.OutputFact(output.id, output.type, output.year,
                     output.simulated, authors, List.copyOf(output.fieldIds)));

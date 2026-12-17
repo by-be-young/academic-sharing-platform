@@ -1,0 +1,48 @@
+{
+  "snapshotId" : "snap-328c6708bddf14dc2f845bf2200772b6a59d9af5363ad61c1ff15858",
+  "metricVersion" : "metric-v1",
+  "methodVersion" : "moving_average_3-v1",
+  "scope" : {
+    "yearFrom" : 2020,
+    "yearTo" : 2027,
+    "field" : "AI",
+    "institutionId" : "10"
+  },
+  "dataAsOf" : "2026-12-17T00:00:00Z",
+  "evaluatedAt" : "2026-12-17T13:20:55.658683300Z",
+  "evaluation" : {
+    "state" : "READY",
+    "training" : [ {
+      "year" : 2020,
+      "value" : 4.0
+    }, {
+      "year" : 2021,
+      "value" : 1.0
+    }, {
+      "year" : 2022,
+      "value" : 1.0
+    }, {
+      "year" : 2023,
+      "value" : 1.0
+    }, {
+      "year" : 2024,
+      "value" : 1.0
+    } ],
+    "validation" : [ {
+      "year" : 2025,
+      "value" : 1.0
+    }, {
+      "year" : 2026,
+      "value" : 1.0
+    }, {
+      "year" : 2027,
+      "value" : 1.0
+    } ],
+    "mae" : 0.0,
+    "baselineMae" : 0.0,
+    "forecast" : [ {
+      "year" : 2028,
+      "value" : 1.0
+    } ]
+  }
+}
