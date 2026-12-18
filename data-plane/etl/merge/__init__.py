@@ -10,6 +10,7 @@ from etl.dedup import compare, content_fingerprint, digest
 from etl.disambig import disambiguate
 from etl.models import Author, CleanedRecord, Decision, MergeResult, Receipt, Scholar
 from etl.merge.database import Database, Session
+from etl.merge.candidates import Candidates
 
 
 class Conflict(ValueError):
@@ -65,8 +66,12 @@ class Merger:
             if db.one("SELECT event_id FROM evt_consumed WHERE consumer_code='etl-merge' AND event_id=?", (receipt.event_id,)):
                 raise Conflict("eventId 被不同分片复用")
             result = MergeResult(input=len(records))
+            try:
+                candidates = Candidates(db)
+            except ValueError as error:
+                raise Conflict(str(error)) from error
             for record in records:
-                self._record(db, record, receipt, result, expected_versions or {})
+                self._record(db, record, receipt, result, expected_versions or {}, candidates)
             self.checkpoint("before_receipt")
             audit(db, receipt, "etl.receipt", "etl_shard", shard_key, None, {"hash": batch_hash, "result": result.model_dump()})
             for key in (receipt.event_id, shard_key):
@@ -102,7 +107,7 @@ class Merger:
             resolved.append(author.model_copy(update={"scholar_id": matches[0] if len(matches) == 1 else identifier("scholar", record.source_id, record.external_id, author.name_norm)}))
         return resolved, reviews
 
-    def _record(self, db: Session, record: CleanedRecord, receipt: Receipt, result: MergeResult, expected: dict[int, int]) -> None:
+    def _record(self, db: Session, record: CleanedRecord, receipt: Receipt, result: MergeResult, expected: dict[int, int], candidates: Candidates) -> None:
         if (not record.external_id or record.output_type == "UNKNOWN" or record.fetched_at is None
                 or (not record.title_norm and not record.doi_norm and not record.patent_no)):
             self._govern(db, record, receipt, "missing_identity", {}, result)
@@ -120,17 +125,12 @@ class Merger:
                        (source_record_id, record.source_id, record.external_id, source_hash, record.source_version, record.fetched_at.replace(tzinfo=None)))
         linked = db.one("SELECT s.output_id FROM out_output_source s JOIN out_source_ref r ON r.id=s.source_ref_id WHERE r.source_id=? AND r.external_id=?", (record.source_id, record.external_id))
         match_ids, reviews = [], []
-        for row in db.all("SELECT id FROM out_output WHERE deleted=0 AND merged_into IS NULL"):
-            saved = state(db, row["id"])
-            if saved is None:
-                # 无可核对的规范化证据时不猜测历史事实。
-                raise Conflict("事实缺少 ETL 归一快照，需回源建基线")
-            for raw in saved["records"]:
-                decision = compare(record, CleanedRecord.model_validate(raw), self.policy)
-                if decision.action == "match":
-                    match_ids.append(row["id"])
-                elif decision.action == "review":
-                    reviews.append({"output_id": row["id"], **decision.model_dump()})
+        for candidate_id, saved in candidates.find(record, self.policy):
+            decision = compare(record, saved, self.policy)
+            if decision.action == "match":
+                match_ids.append(candidate_id)
+            elif decision.action == "review":
+                reviews.append({"output_id": candidate_id, **decision.model_dump()})
         ids = set(match_ids)
         if linked:
             ids.add(linked["output_id"])
@@ -164,8 +164,8 @@ class Merger:
         saved_records = [CleanedRecord.model_validate(r) for r in before["records"]] if before else []
         same = next((r for r in saved_records if r.source_id == record.source_id and r.external_id == record.external_id), None)
         if same and content_fingerprint(same, self.policy) == source_hash:
-            db.execute("UPDATE out_source_ref SET collected_at=?,snapshot_key=? WHERE source_id=? AND external_id=?",
-                       (record.fetched_at.replace(tzinfo=None), record.snapshot_key, record.source_id, record.external_id))
+            db.execute("UPDATE out_source_ref SET collected_at=?,snapshot_key=?,attribution=? WHERE source_id=? AND external_id=?",
+                       (record.fetched_at.replace(tzinfo=None), record.snapshot_key, record.attribution, record.source_id, record.external_id))
             result.unchanged += 1
             result.output_ids.append(output_id)
             return
@@ -194,6 +194,7 @@ class Merger:
         else:
             db.execute("INSERT INTO out_output (output_type,title,title_norm,related_year,related_month,related_date,date_precision,content_hash,is_simulated,version,id) VALUES (?,?,?,?,?,?,?,?,?,?,?)", (*values, output_id))
         self._relations(db, output_id, saved_records, all_fields, next(iter(primary), None))
+        candidates.put(output_id, saved_records)
         self.checkpoint("after_fact")
         audit(db, receipt, "etl.merge", "output", output_id, before, after)
         event = {"eventId": uuid4().hex, "eventType": "output.ingested", "occurredAt": datetime.now(timezone.utc).isoformat(),
@@ -235,10 +236,12 @@ class Merger:
                         db.execute("INSERT INTO out_output_author_institution (author_id,institution_id) VALUES (?,?)", (aid, iid))
             ref = identifier("source", record.source_id, record.external_id)
             if db.one("SELECT id FROM out_source_ref WHERE id=?", (ref,)):
-                db.execute("UPDATE out_source_ref SET source_url=?,snapshot_key=?,collected_at=? WHERE id=?", (record.source_url, record.snapshot_key, record.fetched_at.replace(tzinfo=None), ref))
+                db.execute("UPDATE out_source_ref SET source_url=?,snapshot_key=?,attribution=?,collected_at=? WHERE id=?",
+                           (record.source_url, record.snapshot_key, record.attribution, record.fetched_at.replace(tzinfo=None), ref))
             else:
-                db.execute("INSERT INTO out_source_ref (id,source_id,external_id,source_url,snapshot_key,collected_at) VALUES (?,?,?,?,?,?)",
-                           (ref, record.source_id, record.external_id, record.source_url, record.snapshot_key, record.fetched_at.replace(tzinfo=None)))
+                db.execute("INSERT INTO out_source_ref (id,source_id,external_id,source_url,snapshot_key,attribution,collected_at) VALUES (?,?,?,?,?,?,?)",
+                           (ref, record.source_id, record.external_id, record.source_url, record.snapshot_key,
+                            record.attribution, record.fetched_at.replace(tzinfo=None)))
             if not db.one("SELECT output_id FROM out_output_source WHERE output_id=? AND source_ref_id=?", (output_id, ref)):
                 db.execute("INSERT INTO out_output_source (output_id,source_ref_id) VALUES (?,?)", (output_id, ref))
         db.execute("DELETE FROM out_output_field WHERE output_id=?", (output_id,))

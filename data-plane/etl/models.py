@@ -43,6 +43,7 @@ class CleanedRecord(Model):
     fetched_at: datetime | None
     source_version: int = Field(ge=1)
     snapshot_key: str | None = None
+    attribution: str | None = None
     synthetic: bool
     output_type: Literal["paper", "patent", "project", "award", "UNKNOWN"]
     title: str

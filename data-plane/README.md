@@ -96,6 +96,30 @@ python -m etl publish
 - 基线未建专利类型、卷期、页码、项目分类和获奖颁奖单位列；其来源原值保留在归一审计快照，按缺失语义置空，不擅自扩列。没有发布的领域字典对应记录回滚并明确失败，未知领域入事实并创建治理通知。
 - 本次完成四类最小事务与离线幂等分流；MinHash/LSH 百万级候选召回、授权来源的 OBS 执行编排、RabbitMQ 真实路由联通与 ETL 性能门槛需在相应基础设施可用时继续实测。
 
+## C2-03 万级合成采集与增量
+
+仓库根执行，安装要求沿用上面的数据面依赖。新目录名称必须包含 `synthetic`，生产 MySQL 写入口拒绝此验收夹具。
+
+```powershell
+python -m etl.incremental run --work-dir build/c2-03-synthetic
+python -m etl.incremental run --work-dir build/c2-03-synthetic
+python -m etl.incremental report --work-dir build/c2-03-synthetic
+```
+
+默认四类各 2,500 条，1,000 条分页；连续执行初采、不同任务重复抓取和每类第 1 条版本 2 增量。首次页面各注入一次可重试故障，原 Worker 按配置退避；虚拟时钟只用于 `.invalid` 本地来源。来源登记、原始输入、采集快照/回执、事实库、Outbox、ETL 游标与质量 JSON 都保存在指定目录。重复执行使用稳定任务与分片键；修改数量或分页参数使用新目录。旧 C1-04 SQLite 夹具不用于该命令。
+
+来源、许可与署名通过 `col_source`、`out_source_ref` 关联查询；`attribution` 在清洗后进入既有来源引用列，不加入 v1 内容指纹。事实写入始终经 `etl/merge`；隔离验收发布函数只公开 `is_simulated=1` 的本地事实。`synthetic-index.sqlite3` 是持久离线索引适配器，消费真实生成的 Outbox 并使用既有 OutputIndex 投影与外部版本语义；它不提供 ES 分词或检索性能验收。
+
+真实 ES 复现要求全新独立的本机 ES 8.15.3，安装仓库 IK/Pinyin 插件及 `data/seeds/synonyms.txt`。该命令使用冻结 Mapping、版本化物理索引、读别名、逐条/计数对账，重放全部 Outbox；首跑拒绝覆盖已有成果索引。
+
+```powershell
+python -m etl.incremental index --work-dir build/c2-03-synthetic --es-url http://127.0.0.1:9200
+```
+
+`report` 只从事实、来源、索引和执行日志复算：初采重复率为 `(输入数−新建数)/输入数`，重复抓取命中率为 `UNCHANGED/输入数`；分别报告，避免把重投放大成新增数据。完整率沿用 SRC-COMP-1 七项，输出字段槽位分母、逐字段缺失和整条完整比例。非论文的摘要为空，报告保留这些缺项。
+
+实现/验证边界见 [C2-03 交接](../docs/10-过程记录/交接/C2-03-20261217-交接.md)。
+
 ## C1-05 成果索引投影
 
 从仓库根执行。使用现有 MySQL 基线和包含 IK 插件、种子词典的 Elasticsearch 8.15.3。连接配置沿用 `ASP_ETL_MYSQL_*`、`ASP_ETL_MQ_*` 与 `ASP_ES_*`，RabbitMQ 使用部署提供的 exchange。
