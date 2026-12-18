@@ -1,367 +1,175 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { RouterLink } from 'vue-router'
+import { useRoute } from 'vue-router'
 import PageHeading from '@/components/PageHeading.vue'
-import { outputs, scholars, outputTypes, fields, fieldName } from '@/data/demo'
-/** 只展示虚构小样本及固定分析样张，不在浏览器实现统计服务或预测算法。 */
-const year = ref('')
-const field = ref('')
-const tab = ref('overview')
-const node = ref('S001')
-const networkField = ref('')
-const networkInstitution = ref('')
-const pathState = ref('available')
-const graphScholars = computed(() =>
-    scholars.filter(
-        (s) =>
-            (!networkField.value || s.field === networkField.value) &&
-            (!networkInstitution.value || s.institution.startsWith(networkInstitution.value)),
-    ),
-)
-const graphIds = computed(() => new Set(graphScholars.value.map((s) => s.id)))
-const snapshot = ref('ready')
-const records = computed(() =>
-    outputs.filter(
-        (o) => (!year.value || String(o.year) === year.value) && (!field.value || o.field === field.value),
-    ),
-)
-const byType = computed(() =>
-    outputTypes.map((t) => ({ ...t, count: records.value.filter((o) => o.type === t.value).length })),
-)
-const byYear = computed(() =>
-    [2023, 2024, 2025, 2026].map((y) => ({
-        year: y,
-        count: records.value.filter((o) => o.year === y).length,
-    })),
-)
-const tabs = [
-    { id: 'overview', label: '统计总览' },
-    { id: 'network', label: '合作网络' },
-    { id: 'topics', label: '领域热点' },
-]
-const positions = [
-    { id: 'S001', x: 190, y: 155 },
-    { id: 'S002', x: 410, y: 85 },
-    { id: 'S003', x: 400, y: 260 },
-    { id: 'S004', x: 610, y: 210 },
-]
-const edges = computed(() =>
-    positions.flatMap((a, i) =>
-        positions
-            .slice(i + 1)
-            .filter((b) => outputs.some((o) => o.authors.includes(a.id) && o.authors.includes(b.id)))
-            .map((b) => ({ a, b, key: a.id + b.id })),
-    ),
-)
-const selected = computed(() => scholars.find((s) => s.id === node.value))
-const peers = computed(() =>
-    scholars.filter(
-        (s) =>
-            s.id !== node.value &&
-            outputs.some((o) => o.authors.includes(node.value) && o.authors.includes(s.id)),
-    ),
-)
+import ActionButton from '@/components/ActionButton.vue'
+import ScholarNetwork from '@/components/ScholarNetwork.vue'
+import StatsPanel from '@/components/StatsPanel.vue'
+import { statistics, type Scope } from '@/api/statistics'
+import { usePanel } from '@/api/usePanel'
+import type { OutputType } from '@/api/contract'
+import { typeLabel } from '@/api/format'
+
+const route = useRoute()
+const field = ref(String(route.query.field ?? ''))
+const institution = ref('')
+const from = ref('')
+const to = ref('')
+const scholar = ref(String(route.query.scholar ?? ''))
+const type = ref<OutputType | ''>('')
+const target = ref('')
+const scope = ref<Scope>()
+const focus = ref('')
+const rankingType = ref<OutputType>()
+const overview = usePanel(statistics.getStatsOverview)
+const ranking = usePanel(statistics.getInstitutionRankings)
+const trends = usePanel(statistics.getFieldTrends)
+const graph = usePanel(statistics.getScholarNetwork)
+const centrality = usePanel(statistics.getNetworkCentrality)
+const path = usePanel(statistics.getNetworkPath)
+const forecast = usePanel(statistics.getFieldForecast)
+const totals = computed(() => overview.data?.snapshot?.result)
+const ranks = computed(() => ranking.data?.snapshot)
+const network = computed(() => graph.data?.snapshot)
+const points = computed(() => trends.data?.snapshot?.result ?? [])
+const maximum = computed(() => Math.max(1, ...points.value.map(point => point.outputCount)))
+const invalidYears = computed(() => !!from.value && !!to.value && Number(from.value) > Number(to.value))
+const types = ['paper', 'patent', 'project', 'award'] as const
+
+/** 查询时复制筛选条件，编辑中的表单不能改变翻页和路径口径。 */
+async function search() {
+    if (!field.value || invalidYears.value) return
+    const query: Scope = { field: field.value, institutionId: institution.value || undefined,
+        yearFrom: from.value ? Number(from.value) : undefined, yearTo: to.value ? Number(to.value) : undefined }
+    scope.value = query
+    focus.value = scholar.value
+    rankingType.value = type.value || undefined
+    target.value = ''
+    path.clear()
+    graph.clear()
+    centrality.clear()
+    forecast.clear()
+    void overview.load(query)
+    void ranking.load(query, 1, rankingType.value)
+    void trends.load(query)
+    const id = focus.value
+    if (id) {
+        const pending = graph.load(id, query)
+        const current = scope.value
+        await pending
+        if (scope.value !== current) return
+        if (network.value?.dataStatus === 'available') {
+            void centrality.load(id, network.value.meta.snapshotId)
+        }
+    }
+    // 机构筛选只能经网络快照传递，避免把全领域预测误标为机构预测。
+    if (!query.institutionId || network.value) void forecast.load(query, network.value?.meta.snapshotId)
+}
+function turn(page: number) {
+    if (scope.value && ranks.value) void ranking.load(scope.value, page, rankingType.value, ranks.value.meta.snapshotId)
+}
+function findPath() {
+    if (target.value && network.value) void path.load(focus.value, target.value, network.value.meta.snapshotId)
+}
+if (field.value) void search()
 </script>
+
 <template>
     <div class="workspace wrap">
-        <PageHeading
-            code="BRIEFING / 08"
-            en="RESEARCH OBSERVATORY"
-            title="研究，呈现新的轮廓"
-            description="在明确的数据范围中，观察成果分布与研究之间的连接。"
-        />
-        <div class="filter-bar">
-            <div>
-                <label for="stats-year">自然年（UTC）</label
-                ><select id="stats-year" v-model="year">
-                    <option value="">2023—2026</option>
-                    <option v-for="y in [2023, 2024, 2025, 2026]" :key="y">{{ y }}</option>
-                </select>
-            </div>
-            <div>
-                <label for="stats-field">学科范围</label
-                ><select id="stats-field" v-model="field">
-                    <option value="">全部学科</option>
-                    <option v-for="f in fields" :key="f.code" :value="f.code">{{ f.name }}</option>
-                </select>
-            </div>
-            <div>
-                <label for="snapshot-state">快照状态预览</label
-                ><select id="snapshot-state" v-model="snapshot">
-                    <option value="ready">已有快照</option>
-                    <option value="missing">尚未生成</option>
-                    <option value="failed">刷新失败，保留上次结果</option>
-                </select>
-            </div>
-        </div>
-        <div class="snapshot-meta mono">
-            虚构样例 / DEMO-01 / 口径版本 UI-01 / 样例快照 2026-11-01T00:00:00Z
-        </div>
-        <p v-if="snapshot === 'failed'" class="notice" role="alert">
-            刷新失败。下方保留上次可用的样例快照，不代表最新数据。
-        </p>
-        <div v-if="snapshot === 'missing'" class="empty-state" role="status">
-            <span class="empty-symbol">—</span>
-            <h2>统计快照尚未生成</h2>
-            <p>尚无可用结果；缺失结果不显示为 0。</p>
-        </div>
+        <PageHeading code="BRIEFING / 06" en="RESEARCH OBSERVATORY" title="统计分析"
+            description="按领域查看成果分布、机构排名和历史趋势。填写学者 ID 可同时查询合作网络。" />
+        <form class="filter-bar" @submit.prevent="search">
+            <label>领域代码<input v-model.trim="field" required name="field" /></label>
+            <label>起始年<input v-model="from" type="number" min="1" max="9999" /></label>
+            <label>结束年<input v-model="to" type="number" min="1" max="9999" /></label>
+            <label>机构 ID<input v-model.trim="institution" name="institution" /></label>
+            <label>排名类型<select v-model="type"><option value="">全部成果</option>
+                <option v-for="key in types" :key="key" :value="key">{{ typeLabel(key) }}</option>
+            </select></label>
+            <label>学者 ID<input v-model.trim="scholar" name="scholar" /></label>
+            <ActionButton type="submit" variant="signal" text="查询统计" :disabled="!field || invalidYears" />
+        </form>
+        <p v-if="invalidYears" role="alert">起始年应早于或等于结束年。</p>
+        <p v-if="!scope" class="notice">请输入领域代码，查询统计快照。</p>
         <template v-else>
-            <div class="metric-strip">
-                <div>
-                    <span class="eyebrow">OUTPUTS</span><strong class="mono">{{ records.length }}</strong
-                    ><span>项样例成果</span>
-                </div>
-                <div>
-                    <span class="eyebrow">SCHOLARS</span
-                    ><strong class="mono">{{ new Set(records.flatMap((o) => o.authors)).size }}</strong
-                    ><span>位关联样例学者</span>
-                </div>
-                <div>
-                    <span class="eyebrow">FIELDS</span
-                    ><strong class="mono">{{ new Set(records.map((o) => o.field)).size }}</strong
-                    ><span>个学科方向</span>
-                </div>
-            </div>
-            <div class="pill-tabs" aria-label="分析视图">
-                <button
-                    v-for="t in tabs"
-                    :key="t.id"
-                    type="button"
-                    :class="{ 'is-active': tab === t.id }"
-                    :aria-pressed="tab === t.id"
-                    @click="tab = t.id"
-                >
-                    {{ t.label }}
-                </button>
-            </div>
-            <div v-if="tab === 'overview'" class="analytics-grid">
-                <section class="content-panel">
-                    <span class="eyebrow">01 / OUTPUT MIX</span>
-                    <h2>成果类型分布</h2>
-                    <div v-for="t in byType" :key="t.value" class="bar-row">
-                        <span>{{ t.label }}</span>
-                        <div class="data-bar">
-                            <span
-                                :style="{
-                                    width: (records.length ? (t.count / records.length) * 100 : 0) + '%',
-                                }"
-                            />
+            <p class="snapshot-meta">当前范围 · {{ scope.field }} · {{ scope.yearFrom ?? '不限' }} 至 {{ scope.yearTo ?? '不限' }}
+                · {{ scope.institutionId || '全部机构' }} · 排名 {{ rankingType ? typeLabel(rankingType) : '全部成果' }}</p>
+            <div class="analysis">
+                <StatsPanel title="统计总览" :panel="overview">
+                    <template v-if="totals">
+                        <div class="profile-count">
+                            <div><strong>{{ totals.effectiveOutputs }}</strong>有效成果</div>
+                            <div><strong>{{ totals.scholars }}</strong>学者</div>
+                            <div><strong>{{ totals.institutions }}</strong>机构</div>
                         </div>
-                        <strong class="mono">{{ t.count }}</strong>
-                    </div>
-                    <p class="fine-print">四类成果分别展示；全部值来自同一筛选范围。不存在结果时显示 0。</p>
-                </section>
-                <section class="content-panel dark-panel">
-                    <span class="eyebrow">02 / TIMELINE</span>
-                    <h2>按年归档</h2>
-                    <div v-for="y in byYear" :key="y.year" class="bar-row">
-                        <span class="mono">{{ y.year }}</span>
-                        <div class="data-bar"><span :style="{ width: (y.count / 12) * 100 + '%' }" /></div>
-                        <strong class="mono">{{ y.count }}</strong>
-                    </div>
-                    <p class="fine-print">仅表示虚构记录数量，不能推断平台规模或研究质量。</p>
-                </section>
-                <section class="content-panel wide-panel">
-                    <span class="eyebrow">03 / INSTITUTION RANKING</span>
-                    <h2>机构分类排名 · 固定设计样张</h2>
-                    <div class="table-scroll" tabindex="0" aria-label="机构排名表，可横向滚动">
+                        <p v-for="key in types" :key="key">{{ typeLabel(key) }} · {{ totals.outputsByType[key] }}</p>
+                        <p class="fine-print">年份未知 {{ totals.unknownYearOutputs }} · 机构未知 {{ totals.unknownInstitutionOutputs }}</p>
+                    </template>
+                </StatsPanel>
+                <StatsPanel title="机构排名" :panel="ranking">
+                    <template v-if="ranks">
                         <table class="data-table">
-                            <caption class="sr-only">
-                                固定的机构署名排名样张，不随上方样本过滤变化
-                            </caption>
-                            <thead>
-                                <tr>
-                                    <th>名次</th>
-                                    <th>署名机构</th>
-                                    <th>论文</th>
-                                    <th>专利</th>
-                                    <th>项目</th>
-                                    <th>获奖</th>
-                                    <th>合计</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td>01</td>
-                                    <th>样例机构甲</th>
-                                    <td>4</td>
-                                    <td>1</td>
-                                    <td>1</td>
-                                    <td>0</td>
-                                    <td>6</td>
-                                </tr>
-                                <tr>
-                                    <td>01</td>
-                                    <th>样例机构乙</th>
-                                    <td>3</td>
-                                    <td>1</td>
-                                    <td>1</td>
-                                    <td>1</td>
-                                    <td>6</td>
-                                </tr>
-                                <tr>
-                                    <td>03</td>
-                                    <th>样例机构丙</th>
-                                    <td>2</td>
-                                    <td>0</td>
-                                    <td>0</td>
-                                    <td>1</td>
-                                    <td>3</td>
-                                </tr>
-                            </tbody>
+                            <thead><tr><th>排名</th><th>机构</th><th>成果</th><th>已认领</th></tr></thead>
+                            <tbody><tr v-for="row in ranks.result" :key="row.institutionId">
+                                <td>{{ row.rank }}</td><td>{{ row.name }}</td><td>{{ row.outputCount }}</td><td>{{ row.claimedOutputCount }}</td>
+                            </tr></tbody>
                         </table>
+                        <div v-if="ranks.total > ranks.size" class="section-heading">
+                            <ActionButton size="xs" text="上一页" :disabled="ranks.page === 1" @click="turn(ranks.page - 1)" />
+                            第 {{ ranks.page }} 页
+                            <ActionButton size="xs" text="下一页" :disabled="ranks.page * ranks.size >= ranks.total" @click="turn(ranks.page + 1)" />
+                        </div>
+                    </template>
+                </StatsPanel>
+                <StatsPanel title="领域趋势" :panel="trends">
+                    <div v-for="point in points" :key="point.year" class="trend">
+                        <span>{{ point.year }}</span><meter min="0" :max="maximum" :value="point.outputCount" :aria-label="point.year + ' 年成果数'" />
+                        <span>{{ point.outputCount }} 项 · {{ point.yearOnYear === null ? '无同比基期' : '同比 ' + (point.yearOnYear * 100).toFixed(1) + '%' }}</span>
                     </div>
-                    <p class="fine-print">
-                        署名单位来自成果署名关系；同一成果同一机构仅计一次，含未认领作者，同分并列。此表为独立固定样张，不能从学者当前任职机构推导。
-                    </p>
-                </section>
-            </div>
-            <div v-else-if="tab === 'network'" class="analytics-grid">
-                <section class="content-panel wide-panel">
-                    <span class="eyebrow">COLLABORATION / PUBLIC SAMPLE</span>
-                    <h2>共同署名网络</h2>
-                    <p>
-                        固定全样本网络，不随上方时间、学科筛选变化。使用独立的网络领域与机构条件筛选节点；选择节点查看全样本关联，键盘可用下方学者按钮。
-                    </p>
-                    <div class="filter-bar">
-                        <div>
-                            <label for="network-field">网络领域</label
-                            ><select id="network-field" v-model="networkField">
-                                <option value="">全部领域</option>
-                                <option v-for="f in fields" :key="f.code" :value="f.code">
-                                    {{ f.name }}
-                                </option>
-                            </select>
-                        </div>
-                        <div>
-                            <label for="network-institution">学者机构（样例当前信息）</label
-                            ><select id="network-institution" v-model="networkInstitution">
-                                <option value="">全部机构</option>
-                                <option>示例大学</option>
-                                <option>示例研究院</option>
-                            </select>
-                        </div>
-                    </div>
-                    <p v-if="!graphScholars.length" class="notice" role="status">
-                        当前范围没有网络节点，请调整领域或机构。
-                    </p>
-                    <svg
-                        class="network-figure"
-                        viewBox="0 0 800 340"
-                        role="img"
-                        aria-label="四位虚构学者在全样本中的共同署名网络，关联可通过下方按钮查看"
-                    >
-                        <line
-                            v-for="e in edges.filter((e) => graphIds.has(e.a.id) && graphIds.has(e.b.id))"
-                            :key="e.key"
-                            :x1="e.a.x"
-                            :y1="e.a.y"
-                            :x2="e.b.x"
-                            :y2="e.b.y"
-                            stroke="currentColor"
-                            stroke-width="2"
-                        />
-                        <g v-for="p in positions.filter((p) => graphIds.has(p.id))" :key="p.id">
-                            <circle :cx="p.x" :cy="p.y" r="20" :class="{ 'is-current': node === p.id }" />
-                            <text :x="p.x" :y="p.y + 44" text-anchor="middle">
-                                {{ scholars.find((s) => s.id === p.id)?.name }}
-                            </text>
-                        </g>
-                    </svg>
-                    <div class="pill-tabs">
-                        <button
-                            v-for="s in graphScholars"
-                            :key="s.id"
-                            type="button"
-                            :aria-pressed="node === s.id"
-                            :class="{ 'is-active': node === s.id }"
-                            @click="node = s.id"
-                        >
-                            {{ s.name }}
-                        </button>
-                    </div>
-                    <div class="notice" aria-live="polite">
-                        <strong>{{ selected?.name }} · {{ fieldName(selected?.field ?? '') }}</strong>
-                        <p>
-                            共同署名关联：<RouterLink
-                                v-for="s in peers"
-                                :key="s.id"
-                                :to="'/scholars/' + s.id"
-                                class="text-link"
-                                >{{ s.name }}　</RouterLink
-                            ><span v-if="!peers.length">当前样本无共同署名关联</span>
-                        </p>
-                    </div>
-                    <p class="fine-print">
-                        当前全样本关联不随局部视图筛选变化。节点度中心度口径为邻居数 / (节点总数 -
-                        1)，单节点图按规范置 0；真实分析以服务发布结果为准。
-                    </p>
-                </section>
-
-                <section class="content-panel wide-panel">
-                    <span class="eyebrow">PATH & CENTRALITY / DESIGN SAMPLE</span>
-                    <h2>合作路径与结构指标</h2>
-                    <div class="filter-bar">
-                        <div>
-                            <label for="path-state">路径结果样张</label
-                            ><select id="path-state" v-model="pathState">
-                                <option value="available">林知远 → 沈序：示例路径</option>
-                                <option value="none">无路径状态</option>
-                                <option value="same">起止节点相同</option>
-                            </select>
-                        </div>
-                    </div>
-                    <p v-if="pathState === 'available'" class="notice" role="status">
-                        固定全样本路径：林知远 → 周以宁 → 沈序，共 2
-                        条合作边。路径选择只展示设计样张，不运行最短路径服务。
-                    </p>
-                    <p v-else-if="pathState === 'none'" class="notice" role="status">
-                        在当前范围内未找到合作路径。可扩大范围后重试；无路径不等于网络加载失败。
-                    </p>
-                    <p v-else class="notice" role="status">
-                        起止学者相同，路径长度为 0，无需寻找合作中间人。
-                    </p>
-                    <dl class="summary-list">
-                        <div>
-                            <dt>当前节点</dt>
-                            <dd>{{ selected?.name }}</dd>
-                        </div>
-                        <div>
-                            <dt>全样本邻居数</dt>
-                            <dd class="mono">{{ peers.length }}</dd>
-                        </div>
-                        <div>
-                            <dt>度中心度样例</dt>
-                            <dd class="mono">
-                                {{ (peers.length / (scholars.length - 1)).toFixed(3) }} / N={{
-                                    scholars.length
-                                }}
-                            </dd>
-                        </div>
-                    </dl>
-                </section>
-            </div>
-            <div v-else class="analytics-grid">
+                </StatsPanel>
                 <section class="content-panel">
-                    <span class="eyebrow">TOPIC EVOLUTION</span>
-                    <h2>主题演变 · 固定样张</h2>
-                    <ol class="timeline">
-                        <li class="is-done"><strong>2024 · 图模型与优化</strong><span>历史观测样例</span></li>
-                        <li class="is-done"><strong>2025 · 开放学术数据</strong><span>历史观测样例</span></li>
-                        <li class="is-done">
-                            <strong>2026 · 知识组织与实体关联</strong><span>历史观测样例</span>
-                        </li>
-                        <li><strong>2027 · 预测区间</strong><span>未生成预测，不展示估计值</span></li>
-                    </ol>
+                    <h2>领域热点预测</h2>
+                    <p v-if="forecast.loading || graph.loading" role="status">正在读取预测…</p>
+                    <p v-else-if="forecast.message" role="alert">{{ forecast.message }}</p>
+                    <template v-else-if="forecast.data">
+                        <p class="snapshot-meta">预测快照 {{ forecast.data.snapshotId ?? '暂无' }}</p>
+                        <h3>历史观测</h3>
+                        <p v-for="point in forecast.data.history" :key="point.period">{{ point.period }} · {{ point.value }}</p>
+                        <template v-if="forecast.data.state === 'ready'">
+                            <h3>预测值 · {{ forecast.data.method }}</h3>
+                            <p v-for="point in forecast.data.forecast" :key="point.period"><span class="tag">预测</span> {{ point.period }} · {{ point.value }}</p>
+                            <p>平均绝对误差 {{ forecast.data.mae }} · 基线 {{ forecast.data.baselineMae }}</p>
+                        </template>
+                        <p v-else>预测不可用 · {{ forecast.data.state === 'insufficient_data' ? '历史数据不足' : '模型未通过评估' }}</p>
+                    </template>
+                    <p v-else>预测不可用 · 机构范围需填写学者 ID 并取得网络快照。</p>
                 </section>
-                <section class="content-panel dark-panel">
-                    <span class="eyebrow">METHOD & SCOPE</span>
-                    <h2>将观察与预测分开</h2>
-                    <p>热点按同一领域与 UTC 自然年窗口展示，缺少上一期时明确标注“无基期”。</p>
-                    <p>预测使用独立区段、标签与验证说明；没有已发布模型结果时不填造趋势与置信范围。</p>
-                    <RouterLink class="text-link" to="/search?field=0812">浏览计算机学科样例 →</RouterLink>
-                </section>
+                <StatsPanel v-if="focus" class="wide" :title="'合作网络 · ' + focus" :panel="graph">
+                    <template v-if="network">
+                        <ScholarNetwork :graph="network.result" :focus="focus" :path="path.data?.scholarIds ?? []" />
+                        <p v-if="centrality.loading">正在计算中心度…</p>
+                        <p v-else-if="centrality.message" role="alert">{{ centrality.message }}</p>
+                        <p v-else>度中心度 · {{ centrality.data?.degreeCentrality ?? '暂无可用快照' }}</p>
+                        <form class="filter-bar" @submit.prevent="findPath">
+                            <label>终点学者 ID<input v-model.trim="target" name="target" required @input="path.clear" /></label>
+                            <ActionButton type="submit" text="查询合作路径" :disabled="!target || path.loading" />
+                        </form>
+                        <p v-if="path.loading">正在查询路径…</p>
+                        <p v-else-if="path.message" role="alert">{{ path.message }}</p>
+                        <p v-else-if="path.data?.state === 'no_path'">无路径 · 当前范围内未找到合作关系。</p>
+                        <p v-else-if="path.data?.state === 'ready'">合作路径 · {{ path.data.scholarIds.join(' → ') }}</p>
+                        <p v-else-if="path.data">路径快照不可用</p>
+                    </template>
+                </StatsPanel>
             </div>
         </template>
     </div>
 </template>
+
+<style scoped>
+.analysis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: var(--asp-space-2); }
+.analysis > section { min-width: 0; overflow-x: auto; }
+.wide { grid-column: 1 / -1; }
+.trend { display: flex; align-items: center; gap: var(--asp-space-2); margin-block: var(--asp-space-2); }
+.trend meter { flex: 1; min-width: 0; }
+</style>
