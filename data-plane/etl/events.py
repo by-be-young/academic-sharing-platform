@@ -33,3 +33,22 @@ class OutputEvent(Model):
         if value.tzinfo is None:
             raise ValueError("事件时间必须带时区")
         return value.astimezone(timezone.utc)
+
+
+class GovernancePayload(Model):
+    governanceId: Id
+    governanceVersion: int = Field(ge=1)
+    auditId: Id
+    affectedOutputIds: list[Id]
+    affectedScholarIds: list[Id]
+
+
+class GovernanceEvent(Model):
+    """治理执行确认，消费方据 ID 重读最新投影。"""
+    eventId: Id
+    eventType: Literal["governance.applied"]
+    occurredAt: datetime
+    producer: Literal["admin"]
+    traceId: Id
+    version: Literal[1]
+    payload: GovernancePayload

@@ -1,0 +1,13 @@
+{
+  "code" : 0,
+  "message" : "ok",
+  "traceId" : "preview",
+  "data" : {
+    "previewId" : "1e98244c-5825-4d86-aca2-7c8d5068c9dc",
+    "version" : 2,
+    "affectedOutputs" : 1,
+    "affectedScholars" : 1,
+    "affectedSearch" : 1,
+    "affectedIds" : [ "10", "7" ]
+  }
+}

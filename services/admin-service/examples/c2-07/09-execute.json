@@ -1,0 +1,11 @@
+{
+  "code" : 0,
+  "message" : "ok",
+  "traceId" : "apply",
+  "data" : {
+    "id" : "20",
+    "version" : 3,
+    "auditId" : "464812635251702846",
+    "affectedIds" : [ "10", "7" ]
+  }
+}

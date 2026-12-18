@@ -18,8 +18,15 @@ public final class AdminService {
     private final boolean isolatedGovernance;
     private final ObjectMapper json;
     private final Clock clock;
+    private final Duration retention;
     public AdminService(Store store, Transport transport, Governance governance, boolean isolatedGovernance,
                         ObjectMapper json, Clock clock) {
+        this(store, transport, governance, isolatedGovernance, json, clock, 180);
+    }
+    public AdminService(Store store, Transport transport, Governance governance, boolean isolatedGovernance,
+                        ObjectMapper json, Clock clock, int days) {
+        if (days < 1) throw new IllegalArgumentException("审计保留期必须为正数");
+        retention = Duration.ofDays(days);
         this.store = store; this.transport = transport; this.governance = governance;
         this.isolatedGovernance = isolatedGovernance; this.json = json; this.clock = clock;
     }
@@ -153,6 +160,22 @@ public final class AdminService {
                 .sorted(Comparator.comparing(ItemEntry::createdAt).thenComparing(x -> x.value().id())).map(ItemEntry::value)
                 .filter(x -> status == null || status.equals(x.status())).toList(), page, size));
     }
+    public Reply<PermissionReceipt> permission(PermissionAdminService permissions, Actor actor, String account,
+            PermissionChange change, boolean grant, String key, String trace) {
+        actor.require(Permission.CONFIGURE);
+        return audited(actor, grant ? "permission.grant" : "permission.revoke", "account", account, trace,
+                s -> once(s, actor, (grant ? "grant/" : "revoke/") + account, key,
+                fingerprint(change), PermissionReceipt.class, trace,
+                () -> {
+                      var result = permissions.changeWithAudit(actor, account, change, grant, trace);
+                      s.audits.add(new Audit(result.auditId(), trace, "account", actor.accountId(),
+                              grant ? "permission.grant" : "permission.revoke", "account", account, "[REDACTED]",
+                              Map.of("permission", change.permission(), "granted", result.before()),
+                              Map.of("permission", change.permission(), "granted", grant), "success", clock.instant()));
+                      return result.receipt();
+                  }));
+    }
+
     public Reply<Preview> preview(Actor actor, String id, Change change, String trace) {
         return audited(actor, "governance.preview", "governance", id, trace, s -> {
             actor.require(Permission.GOVERN);
@@ -168,7 +191,7 @@ public final class AdminService {
             var impact = governance.inspect(item, change);
             require(impact.before() != null || !change.action().equals("restore"), 40901, "缺少恢复依据");
             var preview = new Preview(id(), item.version(), impact.outputs(), impact.scholars(), impact.search(), List.copyOf(impact.ids()));
-            s.previews.put(preview.previewId(), new SavedPreview(id, actor.accountId(), change, preview, fingerprint(impact)));
+            s.previews.put(preview.previewId(), new SavedPreview(id, actor.accountId(), change, preview, fingerprint(impact), governance instanceof Writer ? impact : null));
             audit(s, actor, "governance.preview", "governance", id, null, Map.of("version", item.version()), "success", trace);
             return new Reply<>(preview, trace);
         });
@@ -186,24 +209,49 @@ public final class AdminService {
                         && saved.value().version() == request.version(), 40901, "预览已失效，请重新预览");
                 if (saved.change().targetId() != null)
                     require(s.items.values().stream().anyMatch(x -> x.value().objectId().equals(saved.change().targetId()) && scoped(x.actors(), actor)), 40301, "目标对象权限已变化");
-                var impact = governance.inspect(item, saved.change());
+                Receipt receipt = null;
+                Impact impact;
+                if (governance instanceof Writer writer) {
+                    require(saved.expected() != null && saved.snapshot().equals(fingerprint(saved.expected())),
+                            40901, "预览需重新生成");
+                    receipt = writer.apply(item, saved, key, trace);
+                    require(receipt.difference() == 0 && receipt.auditId() != null, 40901, "执行核对失败");
+                    impact = receipt.impact();
+                } else {
+                    require(isolatedGovernance, 50301, "治理事实写入口尚未连接");
+                    impact = governance.inspect(item, saved.change());
+                }
                 require(saved.snapshot().equals(fingerprint(impact)), 40901, "对象快照已变化，请重新预览");
                 require(impact.ids().equals(saved.value().affectedIds()) && impact.outputs() == saved.value().affectedOutputs()
                         && impact.scholars() == saved.value().affectedScholars() && impact.search() == saved.value().affectedSearch(), 40901, "影响范围已变化，请重新预览");
-                require(isolatedGovernance, 50301, "治理事实写入口尚未连接");
-                // 本阶段隔离骨架只推进管理模型；生产事实必须由后续 ETL merge 命令契约执行。
                 var updated = new Item(id, item.kind(), "applied", item.objectId(), item.version() + 1, item.evidence());
                 s.items.put(id, new ItemEntry(updated, entry.actors(), entry.createdAt()));
-                String auditId = audit(s, actor, "governance." + saved.change().action(), "governance", id,
-                        impact.before(), impact.after(), "success", trace);
+                String auditId = receipt == null ? id() : receipt.auditId();
+                s.audits.add(new Audit(auditId, trace, "account", actor.accountId(),
+                        "governance." + saved.change().action(), "governance", id,
+                        receipt == null ? "isolated" : "difference=0",
+                        Redactor.mask(impact.before()), Redactor.mask(impact.after()), "success", clock.instant()));
                 return new Execution(id, updated.version(), auditId, saved.value().affectedIds());
             });
+        });
+    }
+    /** 在相同持久化事务中将到期记录移入历史分区，保留全部历史。 */
+    public int archive() {
+        Instant cutoff = clock.instant().minus(retention);
+        return store.transact(s -> {
+            int count = s.audits.size();
+            s.audits.removeIf(record -> {
+                if (record.createdAt().isAfter(cutoff)) return false;
+                s.archivedAudits.add(record);
+                return true;
+            });
+            return count - s.audits.size();
         });
     }
     public Page<Audit> audits(Actor actor, AuditFilter filter, int page, int size) {
         actor.require(Permission.GOVERN); // admin.openapi listAuditEvents 的入口权限。
         require(filter.from() == null || filter.to() == null || !filter.to().isBefore(filter.from()), 40001, "时间范围无效");
-        return store.transact(s -> page(s.audits.stream().filter(a -> a.createdAt().isAfter(clock.instant().minus(Duration.ofDays(180))))
+        return store.transact(s -> page(s.audits.stream().filter(a -> a.createdAt().isAfter(clock.instant().minus(retention)))
                 .filter(a -> visible(s, actor, a)).filter(a -> matches(filter.traceId(), a.traceId()) && matches(filter.actorId(), a.actorId())
                         && matches(filter.objectType(), a.objectType()) && matches(filter.objectId(), a.objectId()) && matches(filter.result(), a.result()))
                 .filter(a -> filter.from() == null || !a.createdAt().isBefore(filter.from()))
@@ -212,6 +260,7 @@ public final class AdminService {
     }
     private boolean visible(AdminState s, Actor actor, Audit a) {
         return switch (a.objectType()) {
+            case "account" -> actor.permissions().contains(Permission.CONFIGURE);
             case "governance" -> s.items.containsKey(a.objectId()) && scoped(s.items.get(a.objectId()).actors(), actor);
             case "task" -> actor.permissions().contains(Permission.COLLECTION) && s.tasks.containsKey(a.objectId()) && scoped(s.tasks.get(a.objectId()).actors(), actor);
             case "source" -> actor.permissions().contains(Permission.COLLECTION) && s.sources.containsKey(a.objectId()) && scoped(s.sources.get(a.objectId()).actors(), actor);

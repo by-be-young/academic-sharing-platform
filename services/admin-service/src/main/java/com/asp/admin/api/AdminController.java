@@ -63,12 +63,14 @@ public final class AdminController {
     @PostMapping("/accounts/{id}/permissions/grant")
     public ResponseEntity<?> grant(@PathVariable String id, @RequestBody PermissionChange request,
                                    @RequestHeader("Idempotency-Key") String key, HttpServletRequest r) {
-        return ok(permissions.change(actor(r), id, request, true, trace(r)), trace(r));
+        var reply = service.permission(permissions, actor(r), id, request, true, key, trace(r));
+        return ok(reply.data(), reply.traceId());
     }
     @PostMapping("/accounts/{id}/permissions/revoke")
     public ResponseEntity<?> revoke(@PathVariable String id, @RequestBody PermissionChange request,
                                     @RequestHeader("Idempotency-Key") String key, HttpServletRequest r) {
-        return ok(permissions.change(actor(r), id, request, false, trace(r)), trace(r));
+        var reply = service.permission(permissions, actor(r), id, request, false, key, trace(r));
+        return ok(reply.data(), reply.traceId());
     }
     @GetMapping("/governance")
     public ResponseEntity<?> items(@RequestParam(required = false) String status, @RequestParam(defaultValue = "1") int page,

@@ -10,8 +10,8 @@ import org.junit.jupiter.api.Test;
 class PermissionAdminServiceTest {
     private PermissionReceipt receipt;
     private final PermissionAdminService service = new PermissionAdminService(
-            (actorId, accountId, permission, grant, reason, trace) -> receipt =
-                    new PermissionReceipt(accountId, permission, grant));
+            (actorId, accountId, permission, grant, reason, trace) ->
+                    new com.asp.admin.application.PermissionAdmin.Result(receipt = new PermissionReceipt(accountId, permission, grant), !grant, trace));
 
     @Test
     void requiresConfigurePermission() {
