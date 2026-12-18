@@ -1,7 +1,7 @@
 """固定合成输入和故障序列；唯一输入为已登记的本地 JSON。"""
 import json
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import Field
 
@@ -20,6 +20,20 @@ class Record(Model):
     source_url: str = Field(pattern=r"^https://[a-z0-9.-]+\.invalid/")
     title: str = Field(pattern="^SYNTHETIC ")
     fetched_at: str
+    external_id: str | None = None
+    source_version: int = Field(default=1, ge=1)
+    type: Literal["paper", "patent", "project", "award"] | None = None
+    date: str | None = None
+    authors: list[dict[str, Any]] = Field(default_factory=list)
+    attribution: str | None = None
+    fields: list[str] = Field(default_factory=list)
+    abstract: str | None = None
+    venue: str | None = None
+    keywords: list[str] | None = None
+    citationCount: int | None = None
+    outputStatus: str | None = None
+    patentNo: str | None = None
+    details: dict[str, Any] = Field(default_factory=dict)
 
 
 class Page(Model):

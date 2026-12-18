@@ -25,6 +25,7 @@ class Source(Model):
     status: Literal["active", "inactive", "degraded"]
     robots_allowed: bool | None = None
     license: str | None = None
+    attribution: str | None = Field(default=None, min_length=1)
     rate_limit: RateLimit | None = None
     crawl_delay: float | None = Field(default=None, ge=0, allow_inf_nan=False)
     paid: bool = False
