@@ -1,6 +1,6 @@
 # Python 数据面
 
-C1-03 已实现可安装的合成采集工程：六态执行状态机、分片日志及游标、同域跨进程共享配额、退避重试、停止确认、失败重开和离线回执重放。采集器仅从本地合成 JSON 读取，不执行网络请求。C1-04 增加清洗/去重/分流、MySQL 事务归并与 Outbox 发布适配，运行方式见本文末节；生产 OBS 适配与调度平台仍由后续任务交付。
+C1-03 已实现可安装的合成采集工程：六态执行状态机、分片日志及游标、同域跨进程共享配额、退避重试、停止确认、失败重开和离线回执重放。采集器仅从本地合成 JSON 读取，不执行网络请求。C1-04 增加清洗/去重/分流、MySQL 事务归并与 Outbox 发布适配，运行方式见本文末节；生产 OBS 适配与调度平台仍由后续任务交付。C2-03 增加 12 个带标识合成来源的万级采集、增量游标、来源登记校验与本地离线投影质量报告入口，见文末“C2-03 万级合成数据采集与质量报告”。
 
 依据：[COLL-001](../specs/collector/SPEC-COLL-001-数据源接入与合规准入.md)、[COLL-002](../specs/collector/SPEC-COLL-002-采集任务状态机与限速重试.md)、[冻结事件契约](../contracts/events/scholaris.asyncapi.yaml)。本次结果与前置依赖实测见 [C1-03 交接](../docs/10-过程记录/交接/C1-03-20261204-交接.md)。
 
@@ -126,3 +126,53 @@ python -m pytest tests/etl/test_output_index.py tests/etl/test_output_search_liv
 ```
 
 同一份固定样本匹配成果 `101、102、103`。分面手算为类型 paper 2、patent 1，领域 A 2、B 2，机构 11 与 12 各 2，年份 2024 为 3。合成事实由测试创建在隔离 SQLite 中。测试保留独立 ES 的索引以便核查，复测使用新的隔离实例。
+
+## C2-03 万级合成数据采集与质量报告
+
+`data-plane/bulk` 串联 C1-03 采集引擎、C1-04 清洗/去重/归并唯一入口与 C1-05 `OutputIndex` 契约，在带明确标识的合成数据上完成万级四类成果入库、增量更新、重复抓取幂等、失败重试、来源登记与索引投影。合成清单为 [c2-03-synthetic-catalog.json](./config/c2-03-synthetic-catalog.json)，包含 4 类成果 × A/B/C 共 12 个来源，域名均为 `.invalid`，记录保留 `synthetic=true`、`SYNTHETIC ` 标题前缀和 `is_simulated=1`；不把合成数据写成真实来源或许可。来源登记校验位于 `etl.merge.registration`，要求 `robots_allowed=true`、非空 `license` 与 `attribution`，有效间隔取 `max(Crawl-delay, 配置间隔（缺省 10 秒）, 硬下限 2 秒)`，存储速率不超过 1 req/s、并发不超过 2。
+
+从仓库根执行（PowerShell 先设置 `$env:PYTHONPATH = "data-plane"`；bash 可用单行 `PYTHONPATH=data-plane python -m bulk --work-dir build/c2-03`）：
+
+```powershell
+$env:PYTHONPATH = "data-plane"
+python -m bulk --work-dir build/c2-03
+python -m pytest tests/bulk -q
+```
+
+全链路默认在 `build/c2-03/` 生成 `report.md`、`report.json`、`duplicate-audit-sample.json`、`source-registration.json`、`collector-events.jsonl`、隔离事实库 `facts.sqlite3`、采集执行库 `collector/` 与离线投影库 `index/local-index.sqlite3`；`build/` 已在 `.gitignore` 忽略，不入库。重复执行同一命令复用执行库、事实库与投影索引，采集回执与 merge receipt 幂等重放，不增加重复事实或 Outbox。固定口径：
+
+- **有效成果**：`deleted=0 AND merged_into IS NULL`，按 `out_output.output_type` 分类；报告同时列四类成果数、采集源记录、来源引用、Outbox 与隐私正则扫描结果。
+- **采集阶段重复源记录比例**：`out_source_ref 总数 - 关联的不同成果数` 除以固定的基础采集源记录数（任务回执 `fetched` 总和，11000）。该口径不等同于 SRS 残余重复率，禁止替换分母。
+- **SRS §7.3.4 残余重复率**：固定种子分层抽样（每类 250 条，合计 1000 条），按合成构造真值判定同一类型内 `external_id` 尾 6 位规范键是否重复。该真值不是人工逐条核验，报告与抽样文件均明确标注。
+- **完整率**：按固定必填字段集合计算有效非空格子数 / 适用必填格子数（获奖 9 格，论文、专利、项目各 10 格）；不适用字段不进入分母，空值与占位符不算有效，不使用默认文本填充。
+- **来源与许可分布**：来源表读取 `col_source` 登记状态、robots、许可、attribution 与有效速率；许可分布按 `out_source_ref` 和有效成果许可组合分别统计，归属标注覆盖率为 100% 检查项。
+- **索引投影**：本机无可用 Docker/Elasticsearch 时，`etl.index.local.LocalElasticsearch` 复用 `OutputIndex` 重建、对账、别名与回滚契约，将投影写入隔离 SQLite；报告固定标注 `index_mode=offline-local-projection` 与 `real_elasticsearch_verified=false`，不冒充真实 ES 联调。
+- **运行边界**：事实写入只经 `data-plane/etl/merge`（`Merger(formal=False, publish_synthetic=True)`）；运行使用隔离 SQLite 夹具与虚拟时钟，未在真实 MySQL 基线执行迁移或事务验证。
+
+本次实测指标、复现命令、限制与验收核对见 [C2-03 B 组万级合成数据采集质量报告](../docs/06-测试/C2-03-B组万级合成数据采集质量报告.md) 与 [C2-03 交接](../docs/10-过程记录/交接/C2-03-20261217-交接.md)。
+
+修订：2026-12-18，王立斌，新增 C2-03 万级合成数据采集、增量游标、来源登记与离线投影质量报告说明，【未评审】。
+
+## C2-03 真实公开源（OpenAlex API）正式链路
+
+在合成链路与合成隔离门禁保持不变的前提下，`data-plane/bulk` 新增真实公开元数据源正式链路：只读调用 OpenAlex Works API（`https://api.openalex.org/works`）的公开元数据字段，接入 `Source` 真实源分支、来源登记、robots 预检、同域限速、cursor 分页、免费公开 API 增量过滤 `from_publication_date`（`source_version` 仍取 `updated_date` 的 UTC 时间戳）与重复抓取幂等验证，经 `clean_batch(..., formal=True)` 与唯一入口 `Merger(formal=True, publish_real=...)` 写入隔离事实库，再由 `OutputIndex` + `LocalElasticsearch` 生成离线投影报告。真实源配置模板为 [c2-03-openalex.json](./config/c2-03-openalex.json)，顶层与来源均显式 `synthetic=false`，登记字段包含 `robots_allowed=true`、`license=CC0-1.0`、`attribution` 与 `rate_limit`（间隔 10 秒、并发 1；有效间隔仍取下限 `max(Crawl-delay, 配置间隔, 2 秒)`）。OpenAlex 免费公开 API 对 `from_updated_date`/`from_created_date` 返回 HTTP 403（付费 daily sync 计划），配置校验只允许 `from_publication_date`，不调用付费过滤也不绕过付费限制。
+
+**人工准入门禁**：仓库内配置保持 `permission_status=pending` 且 `publish_real=false`。前者须由数据负责人/合规责任人人工确认许可后改为 `approved`，后者须在人工确认公开范围后才能开启；代码只做配置校验，不代替审批。默认配置直接运行会在来源登记阶段失败关闭，不发起任何网络请求。只在离线测试中以临时副本注入批准值，不修改仓库内配置。
+
+从仓库根执行（PowerShell 先设置 `$env:PYTHONPATH = "data-plane"`；bash 可用单行 `PYTHONPATH=data-plane python -m bulk --mode openalex --work-dir build/c2-03-real`）：
+
+```powershell
+$env:PYTHONPATH = "data-plane"
+python -m bulk --mode openalex --work-dir build/c2-03-real
+python -m pytest tests/bulk/test_real_source.py -q
+```
+
+离线测试通过注入 HTTP transport 与虚拟时钟覆盖：真实源 `synthetic=false` 分支与 `http_json`/公网域名/相对 `mock_data_ref` 绑定、人工批准门禁、robots.txt 失败关闭（含拒绝抓取、抓取前未预检、Crawl-delay 超限、404 永久失败与 503 可重试）、cursor 分页与增量过滤、429/5xx 重试与 4xx/主机不一致/超大响应/坏载荷分类、公开元数据白名单映射（摘要倒排重建、日期精度保留、隐私模式清洗且不落原始响应）、正式 `Merger` 拒绝合成记录、`publish_real` 公开策略、基础/增量/重抓全链路与重跑幂等。`data-plane/samples/openalex-works-mock.json` 是明确标注 `synthetic=true`、`mock=true` 的空响应边界样本，不是真实 OpenAlex 数据，也不作为在线验证证据。
+
+运行输出在 `build/c2-03-real/`（已被 `.gitignore` 忽略）：`report.md`、`report.json`、`source-registration.json`、`collector-events.jsonl`、`collector/robots-preflight-*.json`、隔离事实库与执行/投影库。报告固定标注 `synthetic=false`、`index_mode=offline-local-projection`、`real_elasticsearch_verified=false`，并按 `transport_mode=mock|http` 区分离线替身与实际 `urllib` 传输。真实源正式链路未修改 MySQL 基线 DDL、OpenAPI 契约与既有 SPEC，事实仍只经 `etl/merge` 写入隔离 SQLite 夹具。
+
+**2026-12-18 在线有限只读烟测**：在 `build/` 生成临时批准副本（`permission_status=approved`、`per_page=5`、`max_pages=1`、`publish_real=false`），未改仓库内 `pending` 配置、未使用 API key。首次增量阶段因 `from_updated_date` 返回 HTTP 403（付费 daily sync 计划）失败；改为免费公开 API 的 `from_publication_date` 后重跑退出 0，`transport_mode=http`：3 个任务（基础/增量/重抓）全部 SUCCESS，robots 预检 3/3 通过，基础/增量/重抓各取 5 条；有效入库成果 3 条（paper 3），公开投影 0 条（符合 `publish_real=false`），完整率 29/30=96.6667%，重抓幂等 `true`，10 项验收全通过。基础 5 条中有 2 条、增量 5 条因既有作者消歧候选进入 `gov_governance_item` 治理队列而未直接生成成果，相关源记录保留在 `out_source_record`，不是静默丢失；真实 MySQL/Elasticsearch 仍未联调。烟测产物位于被忽略的 `build/c2-03-real-smoke/`，不替代生产规模或真实 ES 验收。
+
+本次离线与在线实测及复现记录见 [C2-03 真实源接入交接](../docs/10-过程记录/交接/C2-03-20261218-真实源接入交接.md)。
+
+修订：2026-12-18，王立斌，新增 C2-03 真实公开源（OpenAlex API）接入、人工准入门禁、正式链路、离线测试与在线有限只读烟测说明，【未评审】。

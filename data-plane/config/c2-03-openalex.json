@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "synthetic": false,
+  "source": {
+    "etl_source_id": 9401,
+    "source_id": "openalex-works",
+    "source_code": "openalex-works",
+    "source_name": "OpenAlex Works 公开元数据",
+    "source_type": "paper",
+    "access_method": "http_json",
+    "domain": "api.openalex.org",
+    "config_version": "openalex-v1",
+    "mock_data_ref": "data-plane/samples/openalex-works-mock.json",
+    "status": "active",
+    "permission_status": "pending",
+    "robots_allowed": true,
+    "license": "CC0-1.0",
+    "attribution": "OpenAlex (https://openalex.org) · CC0 1.0",
+    "rate_limit": {
+      "request_interval_seconds": 10,
+      "concurrency": 1
+    },
+    "crawl_delay": 0,
+    "paid": false,
+    "requires_login": false,
+    "requires_captcha": false,
+    "synthetic": false
+  },
+  "api": {
+    "scheme": "https",
+    "base_url": "https://api.openalex.org",
+    "path": "/works",
+    "user_agent": "SCHOLARIS-data-plane/0.1 (public metadata collector; respectful rate limit)",
+    "select": [
+      "id",
+      "title",
+      "updated_date",
+      "created_date",
+      "authorships",
+      "topics",
+      "primary_topic",
+      "keywords",
+      "primary_location",
+      "biblio",
+      "publication_year",
+      "publication_date",
+      "publication_date_precision",
+      "doi",
+      "cited_by_count",
+      "abstract_inverted_index",
+      "type"
+    ],
+    "per_page": 100,
+    "max_pages": 1,
+    "base_filter": "type:article",
+    "incremental_filter": "from_publication_date",
+    "request_timeout_seconds": 30,
+    "max_response_bytes": 5000000
+  },
+  "taxonomy_version": "openalex-v1",
+  "field_codes": [
+    "OA-LIFE",
+    "OA-PHYS",
+    "OA-HEALTH",
+    "OA-SOCIAL"
+  ],
+  "field_names": {
+    "OA-LIFE": "生命科学",
+    "OA-PHYS": "物理科学",
+    "OA-HEALTH": "健康科学",
+    "OA-SOCIAL": "社会科学"
+  },
+  "field_mapping": {
+    "Life Sciences": "OA-LIFE",
+    "Physical Sciences": "OA-PHYS",
+    "Health Sciences": "OA-HEALTH",
+    "Social Sciences": "OA-SOCIAL"
+  },
+  "field_keywords": {},
+  "incremental_since": "2026-12-17",
+  "publish_real": false
+}

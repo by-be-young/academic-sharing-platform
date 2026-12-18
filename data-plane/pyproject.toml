@@ -16,13 +16,14 @@ mq = ["pika>=1.3,<2"]
 
 [project.scripts]
 scholaris-collector = "collector.__main__:main"
+scholaris-bulk = "bulk.__main__:main"
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["commons*", "collector*", "etl*"]
+include = ["commons*", "collector*", "etl*", "bulk*"]
 
 [tool.pytest.ini_options]
-testpaths = ["../tests/unit/collector", "../tests/collector", "../tests/unit/etl", "../tests/etl", "../tests/events"]
+testpaths = ["../tests/unit/collector", "../tests/collector", "../tests/unit/etl", "../tests/etl", "../tests/events", "../tests/bulk"]
 
 [tool.setuptools.package-data]
 etl = ["policy.json", "merge/sqlite.sql"]
