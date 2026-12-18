@@ -1,6 +1,6 @@
 # admin-service
 
-代码第一阶段 C1-09 A 组管理闭环，负责人雷俊杰，审核人吴昌骏。默认监听 `127.0.0.1:8085`，通过网关访问 `/api/v1/admin`。
+基于代码第一阶段 C1-09 A 组管理闭环，负责人雷俊杰，审核人吴昌骏。默认监听 `127.0.0.1:8085`，通过网关访问 `/api/v1/admin`。
 
 ## 实现与范围
 
@@ -12,13 +12,13 @@
 | listGovernanceItems/previewGovernance/executeGovernance | 队列、依据、保存动作/目标/操作人、快照摘要、版本和影响清单复验、并发只执行一次、脱敏审计 |
 | listAuditEvents | data:govern 入口权限、对象范围过滤、traceId/actorId/objectType/objectId/result/from/to、180 天边界、倒序分页 |
 
-身份逐请求调用冻结 `getCurrentUser`，不读取调用方的身份头；会话失效、撤权、依赖不可用时拒绝访问。四类权限码由枚举限制，治理权限不能替代采集、认领或权限配置权限。本阶段没有实现授撤销权或认领操作。
+身份逐请求调用冻结 `getCurrentUser`，不读取调用方的身份头；会话失效、撤权、依赖不可用时拒绝访问。四类权限码由枚举限制，治理权限不能替代采集、认领或权限配置权限。授撤权由 permission:configure 操作，禁止修改自身。沿用已有 JDBC 角色映射与事务审计；复合角色撤销时拆出仍需保留的权限。查看账号权限审计还需配置权限。
 
-存储为**单进程隔离骨架**：本地 JSON 工作集采用进程锁、文件刷盘、原子替换，任务、Outbox、幂等结果、动作与审计一起提交；失败回滚后单独记录拒绝审计。适用于本阶段小样本，MySQL 私表映射、生产容量与多实例事务由后续集成完成。没有修改 DDL，也没有直连他域库表。
+管理工作集支持本地 JSON 或 ASP_ADMIN_JDBC_URL 私表。治理项与操作人范围从工作集读取，业务事实由同机 Python merge 命令处理。启动前安装数据面依赖，ASP_ADMIN_ETL_DIR 指向 data-plane，ASP_ADMIN_PYTHON 指定 Python 解释器。数据面沿用 ASP_ETL_MYSQL_*，仅隔离验收设置 ASP_ADMIN_ETL_SQLITE。未配置命令时默认拒绝，ASP_ADMIN_ISOLATED_GOVERNANCE 只推进合成状态。
 
-治理执行默认返回 503。显式设置 `ASP_ADMIN_ISOLATED_GOVERNANCE=true` 才可执行合成管理状态模型，其成果/学者/检索影响数均为 0，不发布 `governance.applied`，不修改成果事实。真实治理须经 `data-plane/etl/merge`；现有事件只有执行后的通知，缺少管理端到 merge 的命令及事务衔接契约，见 [交接 GAP](../../docs/10-过程记录/交接/C1-09-20261207-交接.md)。
+治理项须与 gov_governance_item 的 output 对象、版本与 evidence_ref 一致。merge 指向作用域内同类型成果，逻辑归并源成果。correct 从 ASP_ADMIN_CORRECTIONS 指定的受控 JSON 按证据引用读取已审核标题，例如 `{"ref":{"outputId":"1","title":"新标题"}}`。restore 用原审计 ID 作证据，仅在当前事实仍等于原动作执行后值时恢复。事务覆盖成果、治理项、动作、审计和 output.ingested Outbox。管理工作集独立提交，中断后用相同键与预览重试可回查动作。
 
-预览作废由数据版本或快照变化决定，没有增加时间 TTL。相同主体/操作/键/载荷在 24 小时内重放原结果与 traceId；换键再执行已处理治理项返回 409。审计保存结构化业务快照，密钥、个人信息及自由文本替换为 `[REDACTED]`；原始对象快照只保存比较摘要。查询不返回达到 180 天的记录，本阶段不运行审计归档/清理任务。
+预览作废由数据版本或快照变化决定，没有增加时间 TTL。相同主体/操作/键/载荷在 24 小时内重放原结果与 traceId；换键再执行已处理治理项返回 409。审计保存结构化业务快照，密钥、个人信息及自由文本替换为 `[REDACTED]`；原始对象快照只保存比较摘要。ASP_ADMIN_AUDIT_DAYS 默认 180，UTC 零点及查询时将到期记录移入 archivedAudits，权限表历史原位保留、按相同窗口查询。ASP_ADMIN_MASK_FIELDS 为额外隐藏的快照键名，以逗号分隔。
 
 ## 构建与验证
 
@@ -70,3 +70,4 @@ Python [AdminCommandAdapter](../../data-plane/collector/admin_adapter.py) 消费
 | v1.0 | 2026-12-07 | 吴昌骏 | C1-09 管理闭环、隔离运行边界、配置与验证入口；本次按仓库默认署名约定记录，未评审 |
 | v1.1 | 2026-12-07 | 雷俊杰 / 吴昌骏 | 按用户补充指令更正当前负责人及审核人；未评审，验证结果沿用本次实测 |
 | v1.2 | 2026-12-07 | 雷俊杰 / 吴昌骏 | 负责人确认完成提交前检查，留痕评审已通过并授权发布分支；审核人登记为吴昌骏，审核结论待填写 |
+| v1.3 | 2026-12-18 | 张曹远臻 | C2-07 事务治理、权限审计与归档配置 |

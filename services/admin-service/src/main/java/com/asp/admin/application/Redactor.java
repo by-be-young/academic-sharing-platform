@@ -6,12 +6,13 @@ import java.util.*;
 public final class Redactor {
     private Redactor() { }
     private static final Set<String> SAFE = Set.of("id", "version", "status", "kind", "objectId", "action",
-            "resultStatus", "processed", "total", "fetched", "failed", "attempt", "indexState", "statsState");
+            "resultStatus", "processed", "total", "fetched", "failed", "attempt", "indexState", "statsState", "deleted", "mergedInto", "difference", "granted", "permission");
     public static Object mask(Object value) {
         if (value == null) return null;
         if (value instanceof Map<?, ?> map) {
             Map<String, Object> safe = new LinkedHashMap<>();
-            map.forEach((k, v) -> safe.put(k.toString(), SAFE.contains(k.toString()) ? scalar(v) : "[REDACTED]"));
+            map.forEach((k, v) -> safe.put(k.toString(), "permission".equals(k) && Arrays.stream(com.asp.admin.domain.Models.Permission.values())
+                    .anyMatch(p -> p.code.equals(v)) ? v : SAFE.contains(k.toString()) ? scalar(v) : "[REDACTED]"));
             return safe;
         }
         if (value instanceof Collection<?> list) return list.stream().map(Redactor::mask).toList();

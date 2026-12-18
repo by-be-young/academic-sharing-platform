@@ -16,6 +16,71 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class AdminServiceTest extends AdminTestBase {
     private void code(int expected, org.junit.jupiter.api.function.Executable call) { assertEquals(expected, assertThrows(AdminProblem.class, call).code); }
+    /** 仅对本次测试新建的 SQLite 库运行跨进程预览、执行与审计核对。 */
+    @Test
+    @org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable(named="ASP_ADMIN_RUN_MERGE_TEST", matches="true")
+    void mergeCommand() throws Exception {
+        var path = java.nio.file.Path.of(System.getenv("ASP_ADMIN_ETL_SQLITE"));
+        assertFalse(Files.exists(path));
+        var root = java.nio.file.Path.of("../../data-plane").toAbsolutePath();
+        var python = System.getenv().getOrDefault("ASP_ADMIN_PYTHON", "python");
+        var seed = new ProcessBuilder(python, "-").directory(root.toFile())
+                .redirectError(ProcessBuilder.Redirect.INHERIT).start();
+        try (var input = seed.outputWriter()) {
+            input.write("""
+                import os
+                from pathlib import Path
+                from etl.merge.database import Database
+                database = Database(Path(os.environ['ASP_ADMIN_ETL_SQLITE']))
+                database.initialize_fixture()
+                with database.transaction() as db:
+                    db.execute("INSERT INTO out_output(id,output_type,title,version) VALUES (1,'paper','A',1),(2,'paper','B',1)")
+                    db.execute("INSERT INTO gov_governance_item(id,kind,object_type,object_id,evidence_ref) VALUES (5,'duplicate','output',1,'ref')")
+                """);
+        }
+        assertEquals(0, seed.waitFor());
+        var actor = new Actor("8", Set.of(Permission.GOVERN));
+        var writer = new com.asp.admin.infrastructure.MergeGovernance(root, python, json);
+        var real = new AdminService(store, null, writer, false, json, clock);
+        store.transact(s -> {
+            for (var id : List.of("1", "2")) {
+                String key = id.equals("1") ? "5" : "6";
+                s.items.put(key, new ItemEntry(new Item(key, "duplicate", "pending", id, 1,
+                        new Evidence("snapshot", "ref", "依据")), Set.of("8"), now));
+            }
+            return null;
+        });
+        var value = real.preview(actor, "5", new Change(1, "merge", "重复", "2"), "preview").data();
+        var request = new Execute(value.previewId(), 1);
+        var result = real.execute(actor, "5", request, "key", "apply").data();
+        assertEquals(value.affectedIds(), result.affectedIds());
+        assertEquals(result, real.execute(actor, "5", request, "key", "again").data());
+        code(40901, () -> real.execute(actor, "5", request, "other", "reject"));
+        var row = real.audits(actor, new AuditFilter("apply", null, null, null, null, null, null), 1, 20).items().getFirst();
+        assertEquals(result.auditId(), row.id());
+        assertEquals("difference=0", row.detail());
+    }
+
+    @Test void permissionReplayChecksPayloadAndAuthorization() throws Exception {
+        var permissions = new PermissionAdminService((actor, id, value, grant, reason, trace) ->
+                new PermissionReceipt(id, value, grant));
+        var change = new PermissionChange("data:govern", "sensitive-text");
+        var original = service.permission(admin, "2", change, true, "key", "first", permissions);
+        assertEquals(original, service.permission(admin, "2", change, true, "key", "again", permissions));
+        code(40902, () -> service.permission(admin, "3", change, true, "key", "different", permissions));
+        code(40301, () -> service.permission(new Actor(admin.accountId(), Set.of()), "2", change, true, "key", "revoked", permissions));
+        assertFalse(Files.readString(temp.resolve("state.json")).contains("sensitive-text"));
+    }
+
+    @Test void rejectedSelfGrantIsAudited() {
+        var permissions = new PermissionAdminService((actor, id, code, grant, reason, trace) -> fail());
+        var actor = new Actor("1", EnumSet.allOf(Permission.class));
+        code(40301, () -> service.permission(actor, "1", new PermissionChange("claim:review", "private"),
+                true, "key", "self", permissions));
+        var filter = new AuditFilter("self", null, "account", "1", "rejected", null, null);
+        assertEquals(1, service.audits(actor, filter, 1, 20).total());
+    }
+
     @Test void durableAcceptanceOutboxAndIdempotency() throws Exception {
         var task = create();
         assertEquals(Status.PENDING, task.status()); assertNull(task.total()); assertNull(task.resultStatus());
@@ -132,6 +197,8 @@ class AdminServiceTest extends AdminTestBase {
             s.audits.add(new Audit("hidden", "private", "system", null, "test", "claim", "private", null, null, null, "success", now)); return null;
         });
         assertTrue(service.audits(admin, new AuditFilter("old", null, null, null, null, null, null), 1, 20).items().isEmpty());
+        service.archive();
+        assertEquals(List.of("expired"), store.transact(s -> s.archivedAudits.stream().map(Audit::id).toList()));
         assertEquals(1, service.audits(admin, new AuditFilter("boundary", null, null, null, null, null, null), 1, 20).total());
         assertTrue(service.audits(outsider, new AuditFilter(null, null, null, null, null, null, null), 1, 20).items().isEmpty());
         assertEquals(1, service.audits(admin, new AuditFilter(null, "admin", "task", task.id(), "accepted", null, null), 1, 20).total());

@@ -13,6 +13,7 @@ import java.time.Clock;
 import java.util.List;
 
 /** 默认关闭事实治理与消息传输；显式隔离模式用于合成样例联调。 */
+@org.springframework.scheduling.annotation.EnableScheduling
 @Configuration
 public class AdminConfiguration {
     @Bean public Store adminStore(ObjectMapper mapper, Environment env) throws Exception {
@@ -34,7 +35,10 @@ public class AdminConfiguration {
         return new IdentityClient(RestClient.builder().baseUrl(env.getProperty("ASP_AUTH_BASE_URL", "http://127.0.0.1:8081"))
                 .requestFactory(factory).build());
     }
-    @Bean public Governance governance(Environment env) {
+    @Bean public Governance governance(Environment env, ObjectMapper mapper) {
+        String directory = env.getProperty("ASP_ADMIN_ETL_DIR");
+        if (directory != null) return new MergeGovernance(Path.of(directory),
+                env.getProperty("ASP_ADMIN_PYTHON", "python"), mapper);
         boolean isolated = env.getProperty("ASP_ADMIN_ISOLATED_GOVERNANCE", Boolean.class, false);
         return (item, change) -> {
             if (!isolated) throw new AdminProblem(50301, "治理事实读写入口尚未连接");
@@ -43,8 +47,10 @@ public class AdminConfiguration {
                     java.util.Map.of("status", "applied", "version", item.version() + 1));
         };
     }
-    @Bean public AdminService adminService(Store store, Transport transport, Governance governance, ObjectMapper mapper, Environment env) {
-        return new AdminService(store, transport, governance, env.getProperty("ASP_ADMIN_ISOLATED_GOVERNANCE", Boolean.class, false), mapper, Clock.systemUTC());
+    @Bean public AdminService adminService(Store store, Transport transport, Governance governance, ObjectMapper mapper, Environment env, PermissionAudits permissions) {
+        return new AdminService(store, transport, governance, env.getProperty("ASP_ADMIN_ISOLATED_GOVERNANCE", Boolean.class, false), mapper, Clock.systemUTC(),
+                env.getProperty("ASP_ADMIN_AUDIT_DAYS", Integer.class, 180),
+                java.util.Set.copyOf(java.util.Arrays.asList(env.getProperty("ASP_ADMIN_MASK_FIELDS", "").split(","))), permissions);
     }
     @Bean public ReceiptAdapter receipts(Store store, ObjectMapper mapper, AdminService service) { return new ReceiptAdapter(store, mapper, service); }
 }

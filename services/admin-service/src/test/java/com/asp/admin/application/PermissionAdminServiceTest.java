@@ -14,6 +14,16 @@ class PermissionAdminServiceTest {
                     new PermissionReceipt(accountId, permission, grant));
 
     @Test
+    void deniesOwnAccount() {
+        for (boolean grant : new boolean[]{true, false}) {
+            var error = assertThrows(AdminProblem.class, () -> service.change(new Actor("1", Set.of(Permission.CONFIGURE)),
+                    "1", new PermissionChange("data:govern", "调整"), grant, "t"));
+            assertEquals(403, error.status());
+            assertNull(receipt);
+        }
+    }
+
+    @Test
     void requiresConfigurePermission() {
         var actor = new Actor("1", Set.of(Permission.COLLECTION));
         assertThrows(AdminProblem.class, () -> service.change(actor, "2",

@@ -13,13 +13,15 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.sql.Types;
 import java.util.Map;
+import com.asp.admin.domain.Models.Audit;
+import java.util.List;
 import java.util.Properties;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Repository;
 
 /** 使用认证域角色表落地权限变更；每类权限使用独立角色，撤销不会误伤其他权限。 */
 @Repository
-class JdbcPermissionAdmin implements PermissionAdmin {
+class JdbcPermissionAdmin implements PermissionAdmin, com.asp.admin.application.AdminPorts.PermissionAudits {
     private static final SecureRandom IDS = new SecureRandom();
     private final String url;
     private final Properties connection = new Properties();
@@ -41,14 +43,30 @@ class JdbcPermissionAdmin implements PermissionAdmin {
         try (Connection c = DriverManager.getConnection(url, connection)) {
             c.setAutoCommit(false);
             try {
-                require(exists(c, "SELECT 1 FROM sys_user WHERE id=?", accountId), 40401, "账号不存在");
-                long roleId = ensureRole(c, permission);
-                if (grant) {
-                    grant(c, actorId, accountId, roleId);
-                } else {
-                    revoke(c, accountId, permission);
+                require(exists(c, "SELECT 1 FROM sys_user WHERE id=? FOR UPDATE", accountId), 40401, "账号不存在");
+                // 复合角色撤权时拆出其余有效权限，保留其他角色的授权。
+                var effective = new java.util.HashSet<String>();
+                try (var query = c.prepareStatement("""
+                        SELECT DISTINCT rp.permission_code FROM sys_user_role ur
+                        JOIN sys_role_permission rp ON rp.role_id=ur.role_id
+                        WHERE ur.account_id=? AND ur.revoked_at IS NULL
+                        """)) {
+                    query.setBigDecimal(1, new BigDecimal(accountId));
+                    try (var rows = query.executeQuery()) {
+                        while (rows.next()) effective.add(rows.getString(1));
+                    }
                 }
-                audit(c, trace, actorId, accountId, permission, grant, reason);
+                boolean before = effective.contains(permission);
+                if (grant && !before) grant(c, actorId, accountId, ensureRole(c, permission));
+                if (!grant && before) {
+                    revoke(c, accountId, permission);
+                    effective.remove(permission);
+                    for (String remaining : effective) {
+                        if (!hasPermission(c, accountId, remaining))
+                            grant(c, actorId, accountId, ensureRole(c, remaining));
+                    }
+                }
+                audit(c, trace, actorId, accountId, permission, grant, before);
                 c.commit();
                 return new PermissionReceipt(accountId, permission, grant);
             } catch (RuntimeException failure) {
@@ -120,7 +138,7 @@ class JdbcPermissionAdmin implements PermissionAdmin {
         }
         try (var command = c.prepareStatement("""
                 INSERT INTO sys_user_role(id,account_id,role_id,granted_by,granted_at)
-                VALUES(?,?,?,?,UTC_TIMESTAMP(6))
+                VALUES(?,?,?,?,CURRENT_TIMESTAMP(6))
                 """)) {
             command.setBigDecimal(1, new BigDecimal(IDS.nextLong(1, Long.MAX_VALUE)));
             command.setBigDecimal(2, new BigDecimal(accountId));
@@ -130,11 +148,22 @@ class JdbcPermissionAdmin implements PermissionAdmin {
         }
     }
 
+    private static boolean hasPermission(Connection c, String accountId, String permission) throws SQLException {
+        try (var query = c.prepareStatement("""
+                SELECT 1 FROM sys_user_role ur JOIN sys_role_permission rp ON ur.role_id=rp.role_id
+                WHERE ur.account_id=? AND ur.revoked_at IS NULL AND rp.permission_code=?
+                """)) {
+            query.setBigDecimal(1, new BigDecimal(accountId));
+            query.setString(2, permission);
+            try (var rows = query.executeQuery()) { return rows.next(); }
+        }
+    }
+
     private static void revoke(Connection c, String accountId, String permission) throws SQLException {
         try (var command = c.prepareStatement("""
-                UPDATE sys_user_role ur JOIN sys_role_permission rp ON rp.role_id=ur.role_id
-                   SET ur.revoked_at=UTC_TIMESTAMP(6)
-                 WHERE ur.account_id=? AND rp.permission_code=? AND ur.revoked_at IS NULL
+                UPDATE sys_user_role SET revoked_at=CURRENT_TIMESTAMP(6)
+                 WHERE account_id=? AND role_id IN (SELECT role_id FROM sys_role_permission WHERE permission_code=?)
+                   AND revoked_at IS NULL
                 """)) {
             command.setBigDecimal(1, new BigDecimal(accountId));
             command.setString(2, permission);
@@ -143,7 +172,7 @@ class JdbcPermissionAdmin implements PermissionAdmin {
     }
 
     private void audit(Connection c, String trace, String actorId, String accountId, String permission,
-                       boolean grant, String reason) throws SQLException {
+                       boolean grant, boolean before) throws SQLException {
         try (var command = c.prepareStatement("""
                 INSERT INTO sys_audit_log(id,trace_id,actor_type,actor_id,action,object_type,object_id,
                                           detail,before_value,after_value,result)
@@ -155,10 +184,32 @@ class JdbcPermissionAdmin implements PermissionAdmin {
             command.setString(4, grant ? "permission.grant" : "permission.revoke");
             command.setString(5, "account");
             command.setString(6, accountId);
-            command.setString(7, reason);
-            command.setString(8, write(Map.of("permission", permission, "granted", !grant)));
+            command.setString(7, "[REDACTED]");
+            command.setString(8, write(Map.of("permission", permission, "granted", before)));
             command.setString(9, write(Map.of("permission", permission, "granted", grant)));
             command.executeUpdate();
+        }
+    }
+
+    /** 历史授权留在原始审计表，在线窗口与治理审计一致。 */
+    public List<Audit> since(java.time.Instant cutoff) {
+        try (Connection c = DriverManager.getConnection(url, connection);
+             var query = c.prepareStatement("""
+                     SELECT id,trace_id,actor_id,action,object_id,before_value,after_value,result,created_at
+                     FROM sys_audit_log WHERE object_type='account'
+                     AND action IN ('permission.grant','permission.revoke') AND created_at>?
+                     """)) {
+            query.setTimestamp(1, java.sql.Timestamp.from(cutoff));
+            var result = new java.util.ArrayList<Audit>();
+            try (var rows = query.executeQuery()) {
+                while (rows.next()) result.add(new Audit(rows.getString(1), rows.getString(2), "account",
+                        rows.getString(3), rows.getString(4), "account", rows.getString(5), null,
+                        json.readValue(rows.getString(6), Object.class), json.readValue(rows.getString(7), Object.class),
+                        rows.getString(8), rows.getTimestamp(9).toInstant()));
+            }
+            return result;
+        } catch (SQLException | JsonProcessingException failure) {
+            throw new com.asp.admin.domain.AdminProblem(50301, "权限审计查询不可用");
         }
     }
 

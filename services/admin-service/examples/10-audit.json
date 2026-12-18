@@ -1,19 +1,21 @@
 {
   "code" : 0,
+  "message" : "ok",
+  "traceId" : "85b2c715-a70e-4a68-8138-f6ac2151ecf2",
   "data" : {
     "items" : [ {
-      "id" : "8e94a104-53ff-4084-a679-77528750489c",
+      "id" : "7b789648-83f2-4185-a659-188cb0bd1c7d",
       "traceId" : "trace-execute",
       "actorType" : "account",
       "actorId" : "admin",
       "action" : "governance.correct",
       "objectType" : "governance",
       "objectId" : "gov-1",
-      "detail" : null,
+      "detail" : "difference=0",
       "beforeValue" : {
         "nested" : "[REDACTED]",
-        "password" : "[REDACTED]",
-        "status" : "pending"
+        "status" : "pending",
+        "password" : "[REDACTED]"
       },
       "afterValue" : {
         "status" : "applied",
@@ -25,7 +27,5 @@
     "total" : 1,
     "page" : 1,
     "size" : 20
-  },
-  "traceId" : "3bc83167-478b-46ff-be99-0c4c6f0f49d6",
-  "message" : "ok"
+  }
 }
