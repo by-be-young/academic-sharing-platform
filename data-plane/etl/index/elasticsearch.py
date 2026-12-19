@@ -81,8 +81,11 @@ class Elasticsearch:
         template["template"].pop("aliases", None)
         self.request("PUT", "/_index_template/" + ALIAS, template)
         result = self.request("PUT", "/" + index + "?wait_for_active_shards=1", {"aliases": {}})
-        if not result["acknowledged"] or not result["shards_acknowledged"]:
+        if not result["acknowledged"]:
             raise RuntimeError(f"物理索引创建未确认 {index}")
+        if not result["shards_acknowledged"]:
+            # 单节点开发编排暂时无法分配全部副本，至少等待主分片可写后再继续。
+            self.request("GET", f"/_cluster/health/{index}?wait_for_status=yellow&timeout=60s")
 
     def write(self, index: str, projection: Projection) -> None:
         """ES 外部版本比较在主分片原子执行，同版本及更旧版本绝不覆盖。"""
