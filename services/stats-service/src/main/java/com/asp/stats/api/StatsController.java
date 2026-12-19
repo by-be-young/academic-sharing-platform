@@ -51,7 +51,7 @@ public class StatsController {
                                    @RequestParam(required = false) String field,
                                    @RequestParam(required = false) String institutionId,
                                    HttpServletRequest request) {
-        return ok(stats.network(new Scope(yearFrom, yearTo, field, institutionId)), request);
+        return ok(stats.network(new Scope(yearFrom, yearTo, field, institutionId), scholarId), request);
     }
 
     @GetMapping("/trends")

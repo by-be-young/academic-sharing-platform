@@ -4,13 +4,8 @@ import static com.asp.stats.domain.StatsView.*;
 
 import com.asp.commons.web.ApiException;
 import com.asp.stats.domain.StatsDataset;
-import com.asp.stats.domain.StatsFactStore;
-import com.asp.stats.domain.StatsUnavailable;
+import com.asp.stats.domain.Publication;
 import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.time.Duration;
-import java.time.Instant;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -27,71 +22,85 @@ import org.springframework.stereotype.Service;
 /** 统计口径计算：所有结果从同一份只读事实集派生，并绑定同一个快照标识。 */
 @Service
 public class StatsService {
-    private static final Duration CACHE_TTL = Duration.ofSeconds(30);
+    private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(StatsService.class);
     private static final int MAX_NODES = 500;
     private static final int MAX_EDGES = 5000;
 
-    private final StatsFactStore store;
-    private volatile Cached cached;
+    private final Publication.Reader reader;
 
-    public StatsService(StatsFactStore store) {
-        this.store = store;
+    public StatsService(Publication.Reader reader) {
+        this.reader = reader;
     }
 
     public Overview overview(Scope scope) {
         var filtered = filtered(scope, null);
-        if (!filtered.dataset().publishedSnapshot()) {
-            return new Overview("not_generated", null);
+        if (filtered.dataset() == null) {
+            return new Overview(filtered.publication().state(), null);
         }
         var result = new OverviewResult(filtered.outputs().size(), scholarCount(filtered),
                 institutionCount(filtered), byType(filtered), unknownYears(filtered),
                 unknownInstitutions(filtered));
-        return new Overview("ready", new OverviewSnapshot(meta(filtered, scope),
+        return new Overview(filtered.publication().state(), new OverviewSnapshot(meta(filtered, scope),
                 status(filtered), result));
     }
 
     public Rankings rankings(Scope scope, String type, int page, int size, String snapshotId) {
-        var filtered = filtered(scope, type);
-        if (!filtered.dataset().publishedSnapshot()) {
-            return new Rankings("not_generated", null);
+        if (page < 1 || size < 1) {
+            throw new ApiException(400, "page 与 size 必须大于或等于 1");
         }
-        requireSnapshot(filtered, scope, snapshotId);
-        int effectivePage = Math.max(1, page);
-        int effectiveSize = Math.min(100, Math.max(1, size));
+        if (page > 1 && (snapshotId == null || snapshotId.isBlank())) {
+            throw new ApiException(400, "第 2 页及以后必须携带 snapshotId");
+        }
+        if (type != null && !Set.of("paper", "patent", "project", "award").contains(type)) {
+            throw new ApiException(400, "成果类型无效");
+        }
+        var filtered = filtered(scope, type);
+        int effectiveSize = Math.min(100, size);
+        String key = snapshotId(filtered, scope, type, effectiveSize);
+        if (snapshotId != null && (filtered.dataset() == null || !snapshotId.equals(key))) {
+            throw new ApiException(400, "快照或筛选条件已变化，请重新查询第一页");
+        }
+        if (filtered.dataset() == null) {
+            return new Rankings(filtered.publication().state(), null);
+        }
         var rows = rank(filtered);
-        int from = Math.min(rows.size(), (effectivePage - 1) * effectiveSize);
+        long offset = (long) (page - 1) * effectiveSize;
+        if (page > 1 && offset >= rows.size()) {
+            throw new ApiException(400, "页码超出榜单范围");
+        }
+        int from = (int) offset;
         int to = Math.min(rows.size(), from + effectiveSize);
-        var snapshot = new RankingsSnapshot(meta(filtered, scope), status(filtered),
-                List.copyOf(rows.subList(from, to)), effectivePage, effectiveSize, rows.size());
-        return new Rankings("ready", snapshot);
+        var snapshot = new RankingsSnapshot(meta(filtered, scope, key), rows.isEmpty() ? "no_data" : "available",
+                List.copyOf(rows.subList(from, to)), page, effectiveSize, rows.size());
+        return new Rankings(filtered.publication().state(), snapshot);
     }
 
-    public Network network(Scope scope) {
+    public Network network(Scope scope, long scholarId) {
         var filtered = filtered(scope, null);
-        if (!filtered.dataset().publishedSnapshot()) {
-            return new Network("not_generated", null);
+        if (filtered.dataset() == null) {
+            return new Network(filtered.publication().state(), null);
         }
         var graph = graph(filtered);
-        if (graph.nodes().size() > MAX_NODES || graph.edges().size() > MAX_EDGES) {
-            throw new ApiException(422, "图规模超过 500 节点或 5000 边，请缩小筛选范围");
+        if (!graph.neighbors().containsKey(Long.toString(scholarId))) {
+            throw ApiException.notFound("学者不在当前统计范围");
         }
-        return new Network("ready", new NetworkSnapshot(meta(filtered, scope), status(filtered),
+        return new Network(filtered.publication().state(), new NetworkSnapshot(meta(filtered, scope), status(filtered),
                 new NetworkResult(graph.nodes(), graph.edges(), graph.nodes().size())));
     }
 
     public Trends trends(Scope scope) {
         var filtered = filtered(scope, null);
-        if (!filtered.dataset().publishedSnapshot()) {
-            return new Trends("not_generated", null);
+        if (filtered.dataset() == null) {
+            return new Trends(filtered.publication().state(), null);
         }
         var points = trendsOf(filtered);
-        return new Trends("ready", new TrendsSnapshot(meta(filtered, scope), status(filtered), points));
+        return new Trends(filtered.publication().state(), new TrendsSnapshot(meta(filtered, scope), points.isEmpty() ? "no_data" : "available", points));
     }
 
     public PathResult path(Scope scope, long scholarId, long targetScholarId) {
         var filtered = filtered(scope, null);
-        if (!filtered.dataset().publishedSnapshot()) {
-            return new PathResult("not_generated", null, List.of());
+        if (filtered.dataset() == null) {
+            return new PathResult(graphState(filtered), null, List.of());
         }
         var graph = graph(filtered);
         String start = Long.toString(scholarId);
@@ -100,14 +109,14 @@ public class StatsService {
             throw ApiException.notFound("学者不在当前统计范围");
         }
         List<String> path = shortestPath(graph.neighbors(), start, target);
-        String state = path.isEmpty() ? "no_path" : "ready";
+        String state = path.isEmpty() ? "no_path" : graphState(filtered);
         return new PathResult(state, snapshotId(filtered, scope), path);
     }
 
     public CentralityResult centrality(Scope scope, long scholarId) {
         var filtered = filtered(scope, null);
-        if (!filtered.dataset().publishedSnapshot()) {
-            return new CentralityResult("not_generated", null, null);
+        if (filtered.dataset() == null) {
+            return new CentralityResult(graphState(filtered), null, null);
         }
         var graph = graph(filtered);
         String id = Long.toString(scholarId);
@@ -116,38 +125,51 @@ public class StatsService {
         }
         int nodeCount = graph.neighbors().size();
         double value = nodeCount <= 1 ? 0.0 : (double) graph.neighbors().get(id).size() / (nodeCount - 1);
-        return new CentralityResult("ready", snapshotId(filtered, scope), value);
+        return new CentralityResult(graphState(filtered), snapshotId(filtered, scope), value);
+    }
+
+    private static String graphState(Filtered filtered) {
+        if ("refresh_failed".equals(filtered.publication().state())) {
+            return "refresh_failed";
+        }
+        return filtered.dataset() == null ? "not_generated" : "ready";
     }
 
     public ForecastResult forecast(String fieldCode, Integer yearFrom, Integer yearTo) {
         var scope = new Scope(yearFrom, yearTo, fieldCode, null);
         var filtered = filtered(scope, null);
-        if (!filtered.dataset().publishedSnapshot()) {
+        if (filtered.dataset() == null) {
             return new ForecastResult("insufficient_data", List.of(), List.of(), null, null, null);
         }
         var history = trendsOf(filtered);
-        if (history.size() < 8) {
+        if (history.size() < 8 || history.getLast().year() - history.getFirst().year() != history.size() - 1) {
+            LOG.info("forecast snapshot={} version={} observations={} state=insufficient_data",
+                    snapshotId(filtered, scope), filtered.publication().version(), history.size());
             return new ForecastResult("insufficient_data", history.stream()
                     .map(point -> new ForecastPoint(Integer.toString(point.year()), point.outputCount()))
                     .toList(), List.of(), null, null, null);
         }
-        double forecastError = 0;
-        double baselineError = 0;
-        int evaluated = 0;
-        for (int i = 3; i < history.size(); i++) {
-            double predicted = (history.get(i - 3).outputCount() + history.get(i - 2).outputCount()
-                    + history.get(i - 1).outputCount()) / 3.0;
-            double actual = history.get(i).outputCount();
-            forecastError += Math.abs(predicted - actual);
+        // 尾部三期滚动验证，误差同乘 3 后以整数比较，避免浮点平局误判。
+        long tripleError = 0;
+        long baselineError = 0;
+        int validationStart = history.size() - 3;
+        for (int i = validationStart; i < history.size(); i++) {
+            long sum = history.get(i - 3).outputCount() + history.get(i - 2).outputCount()
+                    + history.get(i - 1).outputCount();
+            long actual = history.get(i).outputCount();
+            tripleError += Math.abs(sum - 3 * actual);
             baselineError += Math.abs(history.get(i - 1).outputCount() - actual);
-            evaluated++;
         }
-        double mae = forecastError / evaluated;
-        double baselineMae = baselineError / evaluated;
+        double mae = tripleError / 9.0;
+        double baselineMae = baselineError / 3.0;
+        LOG.info("forecast snapshot={} version={} train={}-{} validation={}-{} method=MA3 mae={} baseline=lag1 baselineMae={} display={}",
+                snapshotId(filtered, scope), filtered.publication().version(), history.getFirst().year(),
+                history.get(validationStart - 1).year(), history.get(validationStart).year(),
+                history.getLast().year(), mae, baselineMae, tripleError < 3 * baselineError);
         var points = history.stream()
                 .map(point -> new ForecastPoint(Integer.toString(point.year()), point.outputCount()))
                 .toList();
-        if (mae > baselineMae) {
+        if (tripleError >= 3 * baselineError) {
             return new ForecastResult("prediction_unavailable", points, List.of(),
                     "moving_average_3", mae, baselineMae);
         }
@@ -168,10 +190,10 @@ public class StatsService {
             Set<Long> institutions = new LinkedHashSet<>();
             Set<Long> claimedInstitutions = new HashSet<>();
             for (var author : output.authors()) {
-                if (author.institutionId() != null) {
-                    institutions.add(author.institutionId());
+                for (long institutionId : author.institutionIds()) {
+                    institutions.add(institutionId);
                     if (filtered.dataset().claimedScholarIds().contains(author.scholarId())) {
-                        claimedInstitutions.add(author.institutionId());
+                        claimedInstitutions.add(institutionId);
                     }
                 }
             }
@@ -217,7 +239,7 @@ public class StatsService {
             long count = counts.get(year);
             Double yoy = null;
             String status = "no_base_period";
-            if (i > 0) {
+            if (i > 0 && years.get(i - 1) == year - 1) {
                 long previous = counts.get(years.get(i - 1));
                 if (previous > 0) {
                     yoy = (double) (count - previous) / previous;
@@ -245,6 +267,7 @@ public class StatsService {
                 names.putIfAbsent(key, name);
                 neighbors.computeIfAbsent(key, ignored -> new LinkedHashSet<>());
             });
+            requireGraphLimit(neighbors.size(), edgeCounts.size());
             var ids = authors.keySet().stream().sorted().toList();
             for (int i = 0; i < ids.size(); i++) {
                 for (int j = i + 1; j < ids.size(); j++) {
@@ -253,6 +276,7 @@ public class StatsService {
                     neighbors.get(left).add(right);
                     neighbors.get(right).add(left);
                     edgeCounts.merge(new EdgeKey(left, right), 1L, Long::sum);
+                    requireGraphLimit(neighbors.size(), edgeCounts.size());
                 }
             }
         }
@@ -270,15 +294,23 @@ public class StatsService {
         return new Graph(nodes, edges, neighbors);
     }
 
-    private Filtered filtered(Scope scope, String type) {
-        StatsDataset dataset = dataset();
-        Map<String, Long> codeToId = new HashMap<>();
-        dataset.fieldCodes().forEach((id, code) -> codeToId.put(code, id));
-        Long fieldId = scope.field() == null ? null : codeToId.get(scope.field());
-        boolean fieldUnknown = scope.field() != null && fieldId == null;
-        Map<Long, String> names = new HashMap<>();
-        dataset.institutions().forEach(inst -> names.put(inst.id(), inst.name()));
+    private static void requireGraphLimit(int nodes, int edges) {
+        if (nodes > MAX_NODES || edges > MAX_EDGES) {
+            throw new ApiException(422, "图规模超过 500 节点或 5000 边，请缩小筛选范围");
+        }
+    }
 
+    private Filtered filtered(Scope scope, String type) {
+        if (scope.yearFrom() != null && scope.yearTo() != null && scope.yearFrom() > scope.yearTo()
+                || scope.field() != null && scope.field().isBlank()) {
+            throw new ApiException(400, "统计范围无效");
+        }
+        Publication publication = reader.current();
+        StatsDataset dataset = publication.data();
+        if (dataset == null) {
+            return new Filtered(publication, List.of());
+        }
+        Set<Long> seen = new HashSet<>();
         List<ScopedOutput> outputs = new ArrayList<>();
         for (var output : dataset.outputs()) {
             if (type != null && !type.equals(output.type())) {
@@ -290,61 +322,43 @@ public class StatsService {
             if (scope.yearTo() != null && (output.year() == null || output.year() > scope.yearTo())) {
                 continue;
             }
-            if (fieldUnknown || (fieldId != null && !output.fieldIds().contains(fieldId))) {
+            if (scope.field() != null && output.fieldIds().stream()
+                    .noneMatch(id -> scope.field().equals(dataset.fieldCodes().get(id)))) {
                 continue;
             }
-            if (scope.institutionId() != null && output.authorships().stream()
-                    .noneMatch(author -> scope.institutionId().equals(
-                            author.institutionId() == null ? null : Long.toString(author.institutionId())))) {
-                continue;
+            var authors = output.authorships();
+            if (scope.institutionId() != null) {
+                authors = authors.stream().filter(author -> author.institutionIds().stream()
+                        .anyMatch(id -> scope.institutionId().equals(id.toString()))).toList();
+                if (authors.isEmpty()) {
+                    continue;
+                }
             }
-            outputs.add(new ScopedOutput(output.id(), output.type(), output.year(), output.authorships()));
-        }
-        return new Filtered(dataset, List.copyOf(outputs), names);
-    }
-
-    private StatsDataset dataset() {
-        Cached current = cached;
-        if (current != null && current.loadedAt().plus(CACHE_TTL).isAfter(Instant.now())) {
-            return current.dataset();
-        }
-        synchronized (this) {
-            current = cached;
-            if (current != null && current.loadedAt().plus(CACHE_TTL).isAfter(Instant.now())) {
-                return current.dataset();
-            }
-            try {
-                StatsDataset loaded = store.load();
-                cached = new Cached(loaded, Instant.now());
-                return loaded;
-            } catch (StatsUnavailable failure) {
-                throw new ApiException(503, "统计事实暂不可用");
+            if (output.simulated() == dataset.mock() && seen.add(output.id())) {
+                outputs.add(new ScopedOutput(output.type(), output.year(), authors));
             }
         }
+        return new Filtered(publication, List.copyOf(outputs));
     }
 
     private Meta meta(Filtered filtered, Scope scope) {
-        return new Meta(snapshotId(filtered, scope), "metric-v1",
-                filtered.dataset().dataAsOf().toString(), Instant.now().toString(), scope,
-                filtered.dataset().mock());
+        return meta(filtered, scope, snapshotId(filtered, scope));
+    }
+
+    private Meta meta(Filtered filtered, Scope scope, String id) {
+        var publication = filtered.publication();
+        return new Meta(id, publication.version(), filtered.dataset().dataAsOf().toString(),
+                publication.generatedAt().toString(), scope, filtered.dataset().mock());
     }
 
     private String snapshotId(Filtered filtered, Scope scope) {
-        String seed = filtered.dataset().dataAsOf() + "|" + scope.yearFrom() + "|" + scope.yearTo()
-                + "|" + scope.field() + "|" + scope.institutionId() + "|" + filtered.outputs().size();
-        try {
-            byte[] digest = MessageDigest.getInstance("SHA-256").digest(seed.getBytes(StandardCharsets.UTF_8));
-            return "snap-" + java.util.HexFormat.of().formatHex(digest, 0, 8);
-        } catch (NoSuchAlgorithmException failure) {
-            return "snap-" + UUID.nameUUIDFromBytes(seed.getBytes(StandardCharsets.UTF_8));
-        }
+        return snapshotId(filtered, scope, null, 20);
     }
 
-    private void requireSnapshot(Filtered filtered, Scope scope, String requested) {
-        if (requested != null && !requested.isBlank()
-                && !requested.equals(snapshotId(filtered, scope))) {
-            throw new ApiException(400, "指定快照不可用，请重新查询第一页");
-        }
+    // 同代数据与默认范围共用标识，榜单额外绑定类型及实际页长。
+    private String snapshotId(Filtered filtered, Scope scope, String type, int size) {
+        String seed = filtered.publication().id() + "|" + scope + "|" + type + "|" + size;
+        return "snap-" + UUID.nameUUIDFromBytes(seed.getBytes(StandardCharsets.UTF_8));
     }
 
     private static String status(Filtered filtered) {
@@ -358,7 +372,7 @@ public class StatsService {
 
     private static long institutionCount(Filtered filtered) {
         return filtered.outputs().stream().flatMap(output -> output.authors().stream())
-                .map(StatsDataset.Authorship::institutionId).filter(java.util.Objects::nonNull)
+                .flatMap(author -> author.institutionIds().stream())
                 .distinct().count();
     }
 
@@ -368,7 +382,7 @@ public class StatsService {
 
     private static long unknownInstitutions(Filtered filtered) {
         return filtered.outputs().stream().filter(output -> output.authors().stream()
-                .noneMatch(author -> author.institutionId() != null)).count();
+                .noneMatch(author -> !author.institutionIds().isEmpty())).count();
     }
 
     private static Map<String, Long> byType(Filtered filtered) {
@@ -415,12 +429,11 @@ public class StatsService {
         return List.of();
     }
 
-    private record Cached(StatsDataset dataset, Instant loadedAt) {}
+    private record Filtered(Publication publication, List<ScopedOutput> outputs) {
+        StatsDataset dataset() { return publication.data(); }
+    }
 
-    private record Filtered(StatsDataset dataset, List<ScopedOutput> outputs, Map<Long, String> institutionNames) {}
-
-    private record ScopedOutput(long id, String type, Integer year,
-                                List<StatsDataset.Authorship> authors) {}
+    private record ScopedOutput(String type, Integer year, List<StatsDataset.Authorship> authors) {}
 
     private record EdgeKey(String left, String right) {}
 

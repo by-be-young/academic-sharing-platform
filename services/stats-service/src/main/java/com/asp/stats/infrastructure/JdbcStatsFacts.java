@@ -8,8 +8,6 @@ import java.sql.DriverManager;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Instant;
-import java.time.LocalDateTime;
-import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -17,17 +15,16 @@ import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Repository;
 
 /** 从 MySQL 事实表读取一次性统计数据集；不跨服务写库，也不把 ES 当事实源。 */
-@Repository
 class JdbcStatsFacts implements StatsFactStore {
+    private final boolean simulated;
     private final String url;
     private final Properties properties = new Properties();
 
-    JdbcStatsFacts(@Value("${asp.mysql.url}") String url, @Value("${asp.mysql.user}") String user,
-                   @Value("${asp.mysql.password}") String password) {
+    JdbcStatsFacts(String url, String user,
+                   String password, boolean simulated) {
+        this.simulated = simulated;
         this.url = url;
         properties.setProperty("user", user);
         properties.setProperty("password", password);
@@ -57,12 +54,11 @@ class JdbcStatsFacts implements StatsFactStore {
     private StatsDataset read(Connection db) throws SQLException {
         Map<Long, OutputBuilder> outputs = new LinkedHashMap<>();
         Instant dataAsOf = null;
-        boolean mock = false;
 
         try (var statement = db.prepareStatement("""
                 SELECT o.id, o.output_type, o.related_year, o.is_simulated, o.updated_at
                   FROM out_output o
-                 WHERE o.deleted=0 AND o.`merged_into` IS NULL
+                 WHERE o.is_public=1 AND o.deleted=0 AND o.`merged_into` IS NULL
                  ORDER BY o.id
                 """); var rows = statement.executeQuery()) {
             while (rows.next()) {
@@ -70,8 +66,10 @@ class JdbcStatsFacts implements StatsFactStore {
                 var yearValue = (Number) rows.getObject(3);
                 var output = new OutputBuilder(id, rows.getString(2),
                         yearValue == null ? null : yearValue.intValue(), rows.getBoolean(4));
+                if (output.simulated != simulated) {
+                    continue;
+                }
                 outputs.put(id, output);
-                mock |= output.simulated;
                 var updated = rows.getTimestamp(5);
                 if (updated != null) {
                     Instant instant = updated.toInstant();
@@ -145,18 +143,11 @@ class JdbcStatsFacts implements StatsFactStore {
             }
         }
 
-        long metricRows;
-        try (var statement = db.prepareStatement("SELECT COUNT(*) FROM sta_metric_daily");
-             var rows = statement.executeQuery()) {
-            rows.next();
-            metricRows = rows.getLong(1);
-        }
-
         List<StatsDataset.OutputFact> facts = new ArrayList<>(outputs.size());
         for (var output : outputs.values()) {
             var authors = output.authors.values().stream()
                     .map(author -> new StatsDataset.Authorship(author.scholarId, author.name,
-                            author.institutionIds.isEmpty() ? null : author.institutionIds.iterator().next()))
+                            Set.copyOf(author.institutionIds)))
                     .toList();
             facts.add(new StatsDataset.OutputFact(output.id, output.type, output.year,
                     output.simulated, authors, List.copyOf(output.fieldIds)));
@@ -168,7 +159,7 @@ class JdbcStatsFacts implements StatsFactStore {
                         .toList(),
                 Map.copyOf(fieldCodes), Set.copyOf(claimed),
                 dataAsOf == null ? Instant.now() : dataAsOf,
-                mock, metricRows > 0 || !facts.isEmpty());
+                simulated, true);
     }
 
     private static String rowsString(ResultSet rows, int column) throws SQLException {
