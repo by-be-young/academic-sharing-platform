@@ -847,4 +847,3 @@ describe('C2-09 类型化客户端：上传与材料读取', () => {
         expect((error as { traceId: string }).traceId).toBe('trace-403')
     })
 })
-
