@@ -413,6 +413,9 @@ export const api = {
         request<ChangeReceipt>(`/api/v1/scholars/${pathId(id)}/outputs/${pathId(outputId)}`, {
             method: 'DELETE',
             query: { version },
+            idempotencyKey,
+        }),
+
     /** 页面 05/08：认领申请、材料、补件、申诉与人工审核。 */
     uploadClaimEvidence: (file: File, idempotencyKey: string) => {
         const data = new FormData()

@@ -322,6 +322,11 @@ export interface OutputPage {
 
 export interface TimelinePage {
     items: OutputSummary[]
+    total: number
+    page: number
+    size: number
+}
+
 export type ClaimStatus =
     | 'submitted'
     | 'verifying'
@@ -417,6 +422,8 @@ export interface ScholarOutputUpdate {
     keywords?: string[]
     sourceReferences?: string[]
     typeDetails?: TypeDetails
+}
+
 export interface ClaimRequest {
     scholarId: string
     evidenceIds: string[]
