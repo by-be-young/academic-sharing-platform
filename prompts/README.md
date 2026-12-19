@@ -233,3 +233,7 @@ git add prompts/ && git commit -m "feat(prompts): 新增 PRM-CODEGEN-001 服务�
 修订说明（2026-12-18，雷俊杰）：按用户补充指令更正 C2-03 的负责人为雷俊杰，PRM-CODEGEN-029 同步至 v1.0.1。
 
 修订说明（2026-12-18，雷俊杰）：C2-03 代码与材料已完成人工检查，本次会话授权提交并推送，非作者复核随 PR 执行。
+
+## PRM-CODEGEN-032 · A 组 C2-04
+
+[`PRM-CODEGEN-032`](./codegen/PRM-CODEGEN-032-A组部署编排与持续集成.md) · 部署编排与持续集成 · 林绍宁 · 1.0.0 · 4/5 · 独立子 Agent 复核
