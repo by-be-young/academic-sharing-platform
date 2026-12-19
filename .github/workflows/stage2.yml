@@ -40,5 +40,8 @@ jobs:
           python scripts/stage2.py build
       - name: 从零启动全栈并检查健康
         run: |
-          python scripts/stage2.py up
+          if ! python scripts/stage2.py up; then
+            docker compose --env-file .c204b.local/runtime.env -p scholaris-b2 -f infra/compose/stage2/compose.yaml logs --tail=120 etl mysql || true
+            exit 1
+          fi
           python scripts/stage2.py ps
