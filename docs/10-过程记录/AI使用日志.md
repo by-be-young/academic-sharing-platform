@@ -27,6 +27,7 @@
 | v1.19 | 2026-12-17 | 吴文轩 | 记录 C2-05 变基后实现提交 1703131 已推送至 origin/C2-05 |
 | v1.20 | 2026-12-17 | 吴文轩 | 记录工作分支 C2-05 重命名为 B-C2-05，远端旧名已删除 |
 | v1.21 | 2026-12-17 | 吴文轩 | 新增 C2-05 验证程序、报告与截图，记录实际验证通过 |
+| v1.22 | 2026-12-19 | 刘正阳 | 追加 LOG-20261219-002，记录 B 组 C2-09 认领审核与管理后台前端接入实现、测试；新增提示词 PRM-CODEGEN-031 |
 
 ## 修订记录
 
@@ -48,6 +49,7 @@
 | 2026-12-17 | 吴文轩 | 记录 C2-05 变基到 group-b/stage2-code@8608a7a 并推送至 origin/C2-05 |
 | 2026-12-17 | 吴文轩 | 工作分支 C2-05 重命名为 B-C2-05，远端旧名已删除 |
 | 2026-12-17 | 吴文轩 | 新增 scripts/check-c2-05.mjs，运行验证并归档报告与截图 |
+| 2026-12-19 | 刘正阳 | 新增 PRM-CODEGEN-031、C2-09 七组页面接入与测试报告；人工评审尚未发生 |
 
 这是 AI 流水唯一维护位置。测试报告和修正案例放 `docs/06-测试/`，引用本日志；不另建平行流水。
 只追加实际执行记录，未知模型/人工评价写明未提供或未完成评审。
@@ -1616,3 +1618,17 @@ LOG-20261112-B-API-001 UI v3接续：依据本地最新答复更新对接记录�
 | 提示词 | PRM-CODEGEN-029 v1.0.0（原编号 027，因与 C2-05 冲突重编） |
 | 基线 | group-b/stage2-code b104407，前置 C1-09 |
 | 核对与局限 | 已确认内部命令和结构化纠错方案。自动验证管理服务 30 项、ETL 70 项，采用 H2 与 SQLite，未连接共享环境。 |
+
+## LOG-20261219-002 · B 组 C2-09 认领审核与管理后台前端接入
+
+| 项 | 内容 |
+| --- | --- |
+| 使用者 / 小组 | 刘正阳 / B 组 |
+| 工具 / 模型 | DeepSeek Harness / deepseek-flash |
+| 提示词 | PRM-CODEGEN-031 v1.0.0 |
+| 基线 | `group-b/stage2-code` @ `62f2c3f`；独立工作分支 `feature/frontend/c2-09-claim-admin`（不含 C2-08 分支） |
+| 前置核验 | 基线包含 C1-07 客户端、C1-08 认领闭环、C1-09 管理与审计闭环、C2-07 权限/治理/归档；前置 `scholar-service` 与 `admin-service` clean verify 通过，data-plane 测试 164 项通过、6 项跳过 |
+| 产出 | 扩展类型化客户端：认领申请/材料上传/补件/申诉/审核与采集任务/来源/治理/审计/权限；新增 `EvidenceUploader` 上传组件与 `labels` 展示标签；重写 `ClaimView`、`ClaimStatusView`、`ReviewView`、`CollectionView`、`GovernanceView`、`AuditView`、`AccessView`；新增 `claim-admin-views.spec.ts` 16 项测试与失败态样例 |
+| 实测 | 仓库根执行 `npm run typecheck`（exit 0）、`npm run build`（exit 0）、`npm run test --workspace @asp/web -- --run`（6 文件 33 项通过）、`npm run check:docs`（0 个问题）、`git diff --check`（无输出）；`data-plane` 目录 `python -m pytest -q` 164 项通过、6 项跳过 |
+| 自审 / 边界 | 已对照 `scholar.openapi.yaml`、`admin.openapi.yaml`、SPEC-PORT-001、SPEC-ADM-001 与页面设计核对；未修改契约、SPEC、DDL 或后端代码。未连接真实网关、认证会话与中间件，真实联调留给 C2-10；LoginView 仍为演示页。 |
+| 交接 | [C2-09 交接](./交接/C2-09-20261219-交接.md)；[测试报告](../06-测试/C2-09认领审核与管理后台前端接入测试报告.md) |
