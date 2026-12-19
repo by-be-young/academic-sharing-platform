@@ -33,6 +33,7 @@
 | v1.25 | 2026-12-19 | 刘正阳 | 追加 LOG-20261219-001，记录前置 C2-01/02/05/07 核对合入与 B 组 C2-08 统计与门户前端接入实现、测试；新增提示词 PRM-CODEGEN-030 |
 | v1.26 | 2026-12-19 | 刘正阳 | 追加 LOG-20261219-002，记录 B 组 C2-09 认领审核与管理后台前端接入实现、测试；新增提示词 PRM-CODEGEN-031 |
 | v1.27 | 2026-12-19 | 刘凯文 | 补齐 C2-04 部署编排、CI 与恢复脚本，新增提示词 PRM-CODEGEN-034 |
+| v1.28 | 2026-12-20 | 刘凯文 | 追加 C2-10 全链路回归与性能安全测试报告、提示词 PRM-TEST-005，并登记启动阶段缺陷与复测 |
 
 ## 修订记录
 
@@ -60,6 +61,7 @@
 | 2026-12-19 | 刘正阳 | 核对并合入 C2-01/02/05/07 前置到 group-b/stage2-code（提示词 026/027 冲突重编为 028/029）；新增 PRM-CODEGEN-030、C2-08 前端接入与测试报告，人工评审尚未发生 |
 | 2026-12-19 | 刘正阳 | 新增 PRM-CODEGEN-031、C2-09 七组页面接入与测试报告；人工评审尚未发生 |
 | 2026-12-19 | 刘凯文 | 按 C2-10 前置规则补齐 C2-04 缺口；新增二阶段 Compose、CI 门禁与备份恢复脚本，待本机 Docker 复验 |
+| 2026-12-20 | 刘凯文 | 完成 C2-10 回归报告：后端 132 项、Python 184 passed/6 skipped、前端 48 项；CI Stage 2 #16 全栈 13 容器健康；登记未执行缺口 |
 
 这是 AI 流水唯一维护位置。测试报告和修正案例放 `docs/06-测试/`，引用本日志；不另建平行流水。
 只追加实际执行记录，未知模型/人工评价写明未提供或未完成评审。
@@ -1712,4 +1714,17 @@ C2-03 Git执行结果（2026-12-18，王立斌）：按用户指令“按要求�
 | 产出 | infra/compose/stage2/ 编排、Dockerfile 与 Dockerfile.dockerignore、bootstrap.py、default.conf、env.example；scripts/stage2.py；.github/workflows/stage2.yml；docs/07-部署与运维/B组二阶段部署.md |
 | 验证 | Compose 与 workflow 已用 YAML 解析器检查，stage2.py、ootstrap.py 通过 py_compile；沙箱无 Docker，compose up 与健康检查未执行，待本机按文档复验 |
 | 边界 | 未改契约、SPEC、DDL、迁移与业务代码；环境模板仅变量名，真实密钥由本机 init 生成并落在忽略目录 |
+| 人工状态 | 【未评审】；审核人由组长统一填写 |
+## LOG-20261220-001 · B 组 C2-10 全链路回归与性能安全测试
+
+| 项 | 内容 |
+| --- | --- |
+| 使用者 / 小组 | 刘凯文 / B 组 |
+| 工具 / 模型 | deepseek-flash（DeepSeek Harness） |
+| 提示词 | PRM-TEST-005 v1.0.0 |
+| 基线 / 分支 | group-b/stage2-code @ c296414e；工作分支 eature/backend/c2-10 @ 4e5a7be8 |
+| 产出 | docs/06-测试/C2-10全链路回归与性能安全测试报告.md、docs/06-测试/证据/C2-10/README.md、docs/10-过程记录/交接/C2-10-20261220-交接.md |
+| 实测 | 后端 mvnw verify 132 项（2 跳过）；Python 184 passed、6 skipped；前端 7 文件 48 项；JaCoCo stats 93.4%、admin 76.9%、scholar 76.9%；CI Stage 2 verification #16 全栈 13 容器健康通过 |
+| 启动阶段缺陷 | C2-10-D01 建索引超时（078c350a）、D02 单节点副本（cebadd73、1d971bea）、D03 ES 磁盘水位（4e5a7be8），复测 #16 通过 |
+| 缺口 | 8 条链路未做跨服务全栈 e2e；检索/统计 1 万条响应时间未测；output/gateway/auth/search 无 JaCoCo；Python 覆盖率未收集 |
 | 人工状态 | 【未评审】；审核人由组长统一填写 |
