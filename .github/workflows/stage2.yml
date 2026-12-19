@@ -5,7 +5,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -38,3 +38,7 @@ jobs:
           python scripts/stage2.py init
           python scripts/stage2.py config
           python scripts/stage2.py build
+      - name: 从零启动全栈并检查健康
+        run: |
+          python scripts/stage2.py up
+          python scripts/stage2.py ps
