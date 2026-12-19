@@ -230,3 +230,4 @@ git add prompts/ && git commit -m "feat(prompts): 新增 PRM-CODEGEN-001 服务�
 | [`PRM-CODEGEN-026`](./codegen/PRM-CODEGEN-026-B组C2-06成果详情增强与来源治理.md) | B 组 C2-06 成果详情增强与来源治理 | 1.0.0 | 3/5（Agent评估） | 刘凯文 |
 | [`PRM-CODEGEN-032`](./codegen/PRM-CODEGEN-032-B组C2-03万级采集与增量更新.md) | B 组 C2-03 万级合成数据采集、增量游标、来源登记与质量报告 | 1.0.0 | 4/5（Agent评估，待人工评审） | 未统计（待人工评审） | 王立斌 |
 | [`PRM-CODEGEN-033`](./codegen/PRM-CODEGEN-033-B组C2-03真实公开源接入.md) | B 组 C2-03 真实公开源（OpenAlex API）接入与正式链路 | 1.0.1 | 4/5（Agent评估，待人工评审） | 未统计（待人工评审） | 王立斌 |
+| [`PRM-CODEGEN-034`](./codegen/PRM-CODEGEN-034-B组部署编排与持续集成.md) | B 组 C2-04 部署编排、CI 门禁与备份恢复 | 1.0.0 | 3/5（Agent评估） | 刘凯文 |

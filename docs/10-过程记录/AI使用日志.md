@@ -32,6 +32,7 @@
 | v1.24 | 2026-12-18 | 王立斌 / 待评审 | 追加 C2-03 真实公开源在线有限只读烟测、付费增量过滤 403 修正与复跑记录；新增留痕标【未评审】 |
 | v1.25 | 2026-12-19 | 刘正阳 | 追加 LOG-20261219-001，记录前置 C2-01/02/05/07 核对合入与 B 组 C2-08 统计与门户前端接入实现、测试；新增提示词 PRM-CODEGEN-030 |
 | v1.26 | 2026-12-19 | 刘正阳 | 追加 LOG-20261219-002，记录 B 组 C2-09 认领审核与管理后台前端接入实现、测试；新增提示词 PRM-CODEGEN-031 |
+| v1.27 | 2026-12-19 | 刘凯文 | 补齐 C2-04 部署编排、CI 与恢复脚本，新增提示词 PRM-CODEGEN-034 |
 
 ## 修订记录
 
@@ -58,6 +59,7 @@
 | 2026-12-18 | 王立斌 | 追加 C2-03 真实公开源在线有限只读烟测记录（首次付费过滤 403 后修正为免费过滤并复跑通过）；新增留痕标【未评审】，待人工评审 |
 | 2026-12-19 | 刘正阳 | 核对并合入 C2-01/02/05/07 前置到 group-b/stage2-code（提示词 026/027 冲突重编为 028/029）；新增 PRM-CODEGEN-030、C2-08 前端接入与测试报告，人工评审尚未发生 |
 | 2026-12-19 | 刘正阳 | 新增 PRM-CODEGEN-031、C2-09 七组页面接入与测试报告；人工评审尚未发生 |
+| 2026-12-19 | 刘凯文 | 按 C2-10 前置规则补齐 C2-04 缺口；新增二阶段 Compose、CI 门禁与备份恢复脚本，待本机 Docker 复验 |
 
 这是 AI 流水唯一维护位置。测试报告和修正案例放 `docs/06-测试/`，引用本日志；不另建平行流水。
 只追加实际执行记录，未知模型/人工评价写明未提供或未完成评审。
@@ -1699,3 +1701,15 @@ C2-03 Git执行结果（2026-12-18，王立斌）：按用户指令“按要求�
 | 实测 | 仓库根执行 `npm run typecheck`（exit 0）、`npm run build`（exit 0）、`npm run test --workspace @asp/web -- --run`（6 文件 33 项通过）、`npm run check:docs`（0 个问题）、`git diff --check`（无输出）；`data-plane` 目录 `python -m pytest -q` 164 项通过、6 项跳过 |
 | 自审 / 边界 | 已对照 `scholar.openapi.yaml`、`admin.openapi.yaml`、SPEC-PORT-001、SPEC-ADM-001 与页面设计核对；未修改契约、SPEC、DDL 或后端代码。未连接真实网关、认证会话与中间件，真实联调留给 C2-10；LoginView 仍为演示页。 |
 | 交接 | [C2-09 交接](./交接/C2-09-20261219-交接.md)；[测试报告](../06-测试/C2-09认领审核与管理后台前端接入测试报告.md) |
+## 2026-12-19 · B 组 C2-04 部署编排与持续集成（补前置缺口）
+
+| 项 | 内容 |
+| --- | --- |
+| 使用者 / 小组 | 刘凯文 / B 组 |
+| 工具 / 模型 | deepseek-flash（DeepSeek Harness） |
+| 提示词 | PRM-CODEGEN-034 v1.0.0 |
+| 基线 / 分支 | group-b/stage2-code @ c296414e；工作分支 eature/backend/c2-10（按 C2-10 前置规则先补 C2-04） |
+| 产出 | infra/compose/stage2/ 编排、Dockerfile 与 Dockerfile.dockerignore、bootstrap.py、default.conf、env.example；scripts/stage2.py；.github/workflows/stage2.yml；docs/07-部署与运维/B组二阶段部署.md |
+| 验证 | Compose 与 workflow 已用 YAML 解析器检查，stage2.py、ootstrap.py 通过 py_compile；沙箱无 Docker，compose up 与健康检查未执行，待本机按文档复验 |
+| 边界 | 未改契约、SPEC、DDL、迁移与业务代码；环境模板仅变量名，真实密钥由本机 init 生成并落在忽略目录 |
+| 人工状态 | 【未评审】；审核人由组长统一填写 |
