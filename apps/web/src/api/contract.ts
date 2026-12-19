@@ -188,6 +188,195 @@ export interface SourceCompleteness {
     ruleVersion: string
 }
 
+/** 统计快照口径元信息：来自 contracts/openapi/common.openapi.yaml 的 SnapshotMeta。 */
+export interface SnapshotMeta {
+    snapshotId: string
+    metricVersion: string
+    dataAsOf: string
+    generatedAt: string
+    scope: {
+        yearFrom: number | null
+        yearTo: number | null
+        field: string | null
+        institutionId: string | null
+    }
+    isMock: boolean
+}
+
+export type StatsState = 'not_generated' | 'refreshing' | 'ready' | 'refresh_failed'
+
+export type StatsDataStatus = 'available' | 'no_data'
+
+export interface StatsOverviewResult {
+    effectiveOutputs: number
+    scholars: number
+    institutions: number
+    outputsByType: OutputCounts
+    unknownYearOutputs: number
+    unknownInstitutionOutputs: number
+}
+
+export interface StatsOverview {
+    state: StatsState
+    snapshot: {
+        meta: SnapshotMeta
+        dataStatus: StatsDataStatus
+        result: StatsOverviewResult
+    } | null
+}
+
+export interface InstitutionRanking {
+    institutionId: string
+    name: string
+    rank: number
+    outputCount: number
+    claimedOutputCount: number
+}
+
+export interface Rankings {
+    state: StatsState
+    snapshot: {
+        meta: SnapshotMeta
+        dataStatus: StatsDataStatus
+        result: InstitutionRanking[]
+        page: number
+        size: number
+        total: number
+    } | null
+}
+
+export interface FieldTrend {
+    year: number
+    outputCount: number
+    yearOnYear: number | null
+    comparisonStatus: 'comparable' | 'no_base_period'
+}
+
+export interface Trends {
+    state: StatsState
+    snapshot: {
+        meta: SnapshotMeta
+        dataStatus: StatsDataStatus
+        result: FieldTrend[]
+    } | null
+}
+
+export interface NetworkNode {
+    id: string
+    name: string
+    degreeCentrality: number
+}
+
+export interface NetworkEdge {
+    source: string
+    target: string
+    sharedOutputCount: number
+}
+
+export interface Network {
+    state: StatsState
+    snapshot: {
+        meta: SnapshotMeta
+        dataStatus: StatsDataStatus
+        result: {
+            nodes: NetworkNode[]
+            edges: NetworkEdge[]
+            calculationNodeCount: number
+        }
+    } | null
+}
+
+export interface NetworkPath {
+    state: 'ready' | 'no_path' | 'not_generated' | 'refresh_failed'
+    snapshotId: string | null
+    scholarIds: string[]
+}
+
+export interface NetworkCentrality {
+    state: 'ready' | 'not_generated' | 'refresh_failed'
+    snapshotId: string | null
+    degreeCentrality: number | null
+}
+
+export interface ForecastPoint {
+    period: string
+    value: number
+}
+
+export interface FieldForecast {
+    state: 'ready' | 'insufficient_data' | 'prediction_unavailable'
+    history: ForecastPoint[]
+    forecast: ForecastPoint[]
+    method: string | null
+    mae: number | null
+    baselineMae: number | null
+}
+
+export interface OutputPage {
+    items: OutputSummary[]
+    total: number
+    page: number | null
+    size: number
+    nextCursor: string | null
+}
+
+export interface TimelinePage {
+    items: OutputSummary[]
+    total: number
+    page: number
+    size: number
+}
+
+export type CompletenessKind = 'missingField' | 'unlinkedOutput' | 'missingSource'
+
+export interface CompletenessItem {
+    kind: CompletenessKind
+    field: string | null
+    targetId: string | null
+}
+
+export interface PortalCompleteness {
+    missingItems: CompletenessItem[]
+}
+
+export interface PortalUpdate {
+    version: number
+    name?: string
+    orcid?: string | null
+    researchFields?: string[]
+}
+
+export interface PortalVisibility {
+    version: number
+    portalInformation: 'public' | 'restricted'
+    claimEvidence: 'authorized_only'
+}
+
+export interface ChangeReceipt {
+    id: string
+    version: number
+}
+
+export interface ScholarOutputCreate {
+    type: OutputType
+    title: string
+    abstract?: string | null
+    keywords?: string[]
+    relatedDate: RelatedDate
+    typeDetails: TypeDetails
+    sourceReferences: string[]
+}
+
+export interface ScholarOutputUpdate {
+    version: number
+    title?: string
+    relatedDate?: RelatedDate
+    abstract?: string | null
+    keywords?: string[]
+    sourceReferences?: string[]
+    typeDetails?: TypeDetails
+}
+
 export interface Envelope<T> {
     code: number
     message: string

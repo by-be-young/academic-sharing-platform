@@ -33,6 +33,9 @@ function routerAt(path: string) {
             { path: '/outputs/:id', component: OutputView },
             { path: '/search', component: { template: '<div />' } },
             { path: '/scholars', component: { template: '<div />' } },
+            { path: '/profile/manage', component: { template: '<div />' } },
+            { path: '/stats', component: { template: '<div />' } },
+            { path: '/claim', component: { template: '<div />' } },
         ],
     })
     router.push(path)
@@ -49,19 +52,30 @@ describe('页面 03 门户：局部失败', () => {
     afterEach(() => resetForTest())
 
     it('研究领域不可用时仅该板块降级，成果计数照常展示', async () => {
-        respond(() => ({
-            status: 200,
-            body: envelope({
-                scholar: { id: '900001', name: '林一', institutionNames: ['示例大学'], claimState: 'claimed', orcid: null },
-                researchFields: null,
-                outputCounts: { paper: 3, patent: 1, project: 0, award: 0 },
-                panelStatus: {
-                    researchFields: { state: 'unavailable', dataAsOf: null },
-                    outputCounts: { state: 'ready', dataAsOf: '2026-12-07T10:00:00Z' },
-                },
-                version: 1,
-            }),
-        }))
+        respond((url) => {
+            if (url.includes('/outputs')) {
+                return { status: 200, body: envelope({ items: [], total: 0, page: 1, size: 20, nextCursor: null }) }
+            }
+            if (url.includes('/coauthors')) {
+                return { status: 200, body: envelope([]) }
+            }
+            if (url.includes('/timeline')) {
+                return { status: 200, body: envelope({ items: [], total: 0, page: 1, size: 20 }) }
+            }
+            return {
+                status: 200,
+                body: envelope({
+                    scholar: { id: '900001', name: '林一', institutionNames: ['示例大学'], claimState: 'claimed', orcid: null },
+                    researchFields: null,
+                    outputCounts: { paper: 3, patent: 1, project: 0, award: 0 },
+                    panelStatus: {
+                        researchFields: { state: 'unavailable', dataAsOf: null },
+                        outputCounts: { state: 'ready', dataAsOf: '2026-12-07T10:00:00Z' },
+                    },
+                    version: 1,
+                }),
+            }
+        })
         const router = routerAt('/scholars/900001')
         await router.isReady()
         const wrapper = mount(ScholarView, { global: { plugins: [router] } })
