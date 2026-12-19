@@ -2,7 +2,10 @@ package com.asp.scholar.infrastructure.persistence;
 
 import com.asp.commons.web.ApiException;
 import com.asp.scholar.application.ScholarWriteStore;
+import com.asp.scholar.domain.ClaimProblem;
 import com.asp.scholar.domain.ScholarWrite.*;
+import com.asp.scholar.domain.ScholarWriteProblem;
+import com.asp.scholar.infrastructure.PrivateCipher;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -20,12 +23,15 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.sql.Types;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.Base64;
+import java.util.Collections;
 import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -46,11 +52,14 @@ class JdbcScholarWrites implements ScholarWriteStore {
     private final String url;
     private final Properties connection = new Properties();
     private final ObjectMapper json;
+    private final PrivateCipher cipher;
 
     JdbcScholarWrites(@Value("${asp.mysql.url}") String url, @Value("${asp.mysql.user}") String user,
-                      @Value("${asp.mysql.password}") String password, ObjectMapper json) {
+                      @Value("${asp.mysql.password}") String password, ObjectMapper json,
+                      @Value("${asp.claim.private-key}") String privateKey) {
         this.url = url;
         this.json = json;
+        this.cipher = new PrivateCipher(privateKey);
         connection.setProperty("user", user);
         connection.setProperty("password", password);
         connection.setProperty("connectTimeout", "2000");
@@ -58,136 +67,306 @@ class JdbcScholarWrites implements ScholarWriteStore {
     }
 
     @Override
-    public Receipt updatePortal(String scholarId, String accountId, PortalCommand command, String trace) {
+    public Receipt updatePortal(String scholarId, String accountId, PortalCommand command, String key, String trace) {
         return tx(c -> {
             var profile = lockProfile(c, scholarId, accountId);
-            requireVersion(profile.version(), command.version());
-            var before = Map.of("name", profile.name(), "orcid", profile.orcid(),
-                    "researchFields", profile.fieldCodes());
-            StringBuilder sql = new StringBuilder("UPDATE sch_scholar SET updated_at=UTC_TIMESTAMP(6)");
-            List<Object> values = new ArrayList<>();
-            if (command.namePresent()) {
-                sql.append(", display_name=?, name_norm=?");
-                values.add(command.name().trim());
-                values.add(normalize(command.name()));
-            }
-            if (command.orcidPresent()) {
-                sql.append(", orcid=?");
-                values.add(command.orcid());
-            }
-            sql.append(" WHERE id=?");
-            values.add(new BigDecimal(scholarId));
-            update(c, sql.toString(), values.toArray());
-            if (command.fieldsPresent()) {
-                replaceFields(c, scholarId, command.researchFields());
-            }
-            var after = Map.of("name", command.namePresent() ? command.name().trim() : profile.name(),
-                    "orcid", command.orcidPresent() ? command.orcid() : profile.orcid(),
-                    "researchFields", command.fieldsPresent() ? command.researchFields() : profile.fieldCodes());
-            audit(c, trace, accountId, "scholar.portal.update", "scholar", scholarId,
-                    before, after);
-            return new Receipt(scholarId, lockVersion(c, scholarId));
+            String digest = fingerprint(List.of(scholarId, command));
+            return once(c, accountId, "scholar.portal.update", key, digest, 200, null, () -> {
+                requireVersion(profile.version(), command.version());
+                Instant updatedAt = nextUpdate(profile.updatedAt());
+                StringBuilder sql = new StringBuilder("UPDATE sch_scholar SET updated_at=?");
+                List<Object> values = new ArrayList<>();
+                values.add(Timestamp.from(updatedAt));
+                if (command.namePresent()) {
+                    sql.append(", display_name=?, name_norm=?");
+                    values.add(command.name().trim());
+                    values.add(normalize(command.name()));
+                }
+                if (command.orcidPresent()) {
+                    sql.append(", orcid=?");
+                    values.add(command.orcid());
+                }
+                sql.append(" WHERE id=?");
+                values.add(new BigDecimal(scholarId));
+                update(c, sql.toString(), values.toArray());
+                if (command.fieldsPresent()) {
+                    replaceFields(c, scholarId, command.researchFields());
+                }
+                // 审计字段可能为空（如尚未填写 ORCID），不能用不允许 null 的 Map.of。
+                Map<String, Object> before = new LinkedHashMap<>();
+                before.put("name", profile.name());
+                before.put("orcid", profile.orcid());
+                before.put("researchFields", profile.fieldCodes());
+                Map<String, Object> after = new LinkedHashMap<>();
+                after.put("name", command.namePresent() ? command.name().trim() : profile.name());
+                after.put("orcid", command.orcidPresent() ? command.orcid() : profile.orcid());
+                after.put("researchFields", command.fieldsPresent() ? command.researchFields() : profile.fieldCodes());
+                audit(c, trace, accountId, "scholar.portal.update", "scholar", scholarId, before, after);
+                return new Receipt(scholarId, versionOf(updatedAt));
+            });
         });
     }
 
     @Override
-    public Receipt setVisibility(String scholarId, String accountId, VisibilityCommand command, String trace) {
+    public Receipt setVisibility(String scholarId, String accountId, VisibilityCommand command, String key,
+                                 String trace) {
         return tx(c -> {
             var profile = lockProfile(c, scholarId, accountId);
-            requireVersion(profile.version(), command.version());
-            update(c, "UPDATE sch_scholar SET portal_visibility=JSON_OBJECT('portalInformation', ?, "
-                            + "'claimEvidence', ?), updated_at=UTC_TIMESTAMP(6) WHERE id=?",
-                    command.portalInformation(), command.claimEvidence(), new BigDecimal(scholarId));
-            audit(c, trace, accountId, "scholar.visibility.update", "scholar", scholarId,
-                    Map.of("portalInformation", profile.restricted() ? "restricted" : "public"),
-                    Map.of("portalInformation", command.portalInformation(),
-                            "claimEvidence", command.claimEvidence()));
-            return new Receipt(scholarId, lockVersion(c, scholarId));
+            String digest = fingerprint(List.of(scholarId, command));
+            return once(c, accountId, "scholar.visibility.update", key, digest, 200, null, () -> {
+                requireVersion(profile.version(), command.version());
+                Instant updatedAt = nextUpdate(profile.updatedAt());
+                update(c, "UPDATE sch_scholar SET portal_visibility=?, updated_at=? WHERE id=?",
+                        write(Map.of("portalInformation", command.portalInformation(),
+                                "claimEvidence", command.claimEvidence())),
+                        Timestamp.from(updatedAt), new BigDecimal(scholarId));
+                Map<String, Object> before = new LinkedHashMap<>();
+                before.put("portalInformation", profile.restricted() ? "restricted" : "public");
+                before.put("claimEvidence", "authorized_only");
+                Map<String, Object> after = new LinkedHashMap<>();
+                after.put("portalInformation", command.portalInformation());
+                after.put("claimEvidence", command.claimEvidence());
+                audit(c, trace, accountId, "scholar.visibility.update", "scholar", scholarId, before, after);
+                return new Receipt(scholarId, versionOf(updatedAt));
+            });
         });
     }
 
     @Override
-    public Receipt createOutput(String scholarId, String accountId, OutputCreate command, String trace) {
+    public Receipt createOutput(String scholarId, String accountId, OutputCreate command, String key, String trace) {
         return tx(c -> {
             lockProfile(c, scholarId, accountId);
-            long outputId = id();
-            var date = dateParts(command.relatedDate());
-            insertOutput(c, outputId, command.type(), command.title(), date);
-            insertAuthor(c, outputId, scholarId);
-            applyType(c, outputId, command.type(), command.typeDetails(), command.abstractText(),
-                    command.keywords(), scholarId);
-            linkSources(c, outputId, command.sourceReferences());
-            audit(c, trace, accountId, "output.create", "output", Long.toString(outputId),
-                    null, Map.of("type", command.type(), "title", command.title(), "version", 1));
-            return new Receipt(Long.toString(outputId), 1);
+            String digest = fingerprint(List.of(scholarId, command));
+            return once(c, accountId, "output.create", key, digest, 201, null, () -> {
+                long outputId = id();
+                var date = dateParts(command.relatedDate());
+                insertOutput(c, outputId, command.type(), command.title(), date);
+                insertAuthor(c, outputId, scholarId);
+                applyType(c, outputId, command.type(), command.typeDetails(), command.abstractText(),
+                        command.keywords(), scholarId);
+                linkSources(c, outputId, command.sourceReferences());
+                audit(c, trace, accountId, "output.create", "output", Long.toString(outputId),
+                        null, Map.of("type", command.type(), "title", command.title(), "version", 1));
+                return new Receipt(Long.toString(outputId), 1);
+            });
         });
     }
 
     @Override
     public Receipt updateOutput(String scholarId, String outputId, String accountId, OutputUpdate command,
-                                String trace) {
+                                String key, String trace) {
         return tx(c -> {
             lockProfile(c, scholarId, accountId);
             var output = lockOutput(c, outputId);
-            requireOwner(c, outputId, scholarId);
-            requireVersion(output.version(), command.version());
-            String title = command.title() == null ? output.title() : command.title().trim();
-            var date = command.relatedDate() == null ? output.date() : dateParts(command.relatedDate());
-            update(c, """
-                    UPDATE out_output SET title=?, title_norm=?, related_year=?, related_month=?, related_date=?,
-                           date_precision=?, content_hash=?, version=version+1, updated_at=UTC_TIMESTAMP(6)
-                     WHERE id=?
-                    """, title, normalize(title), date.year(), date.month(), date.date(), date.precision(),
-                    contentHash(output.type(), title, date.year()), new BigDecimal(outputId));
-            if (command.typeDetails() != null) {
-                if (!output.type().equals(command.typeDetails().path("type").asText())) {
-                    throw new ApiException(400, "typeDetails.type 必须与现有成果一致");
+            String digest = fingerprint(List.of(scholarId, outputId, command));
+            return once(c, accountId, "output.update", key, digest, 200, null, () -> {
+                requireOwner(c, outputId, scholarId);
+                requireVersion(output.version(), command.version());
+                if (!"paper".equals(output.type()) && (command.abstractPresent() || command.keywords() != null)) {
+                    throw new ApiException(400, "摘要和关键词仅适用于论文成果");
                 }
-                applyType(c, Long.parseLong(outputId), output.type(), command.typeDetails(),
-                        command.abstractText(), command.keywords(), scholarId);
-            } else if ("paper".equals(output.type())
-                    && (command.abstractText() != null || command.keywords() != null)) {
-                updatePaperText(c, Long.parseLong(outputId), command.abstractText(), command.keywords());
-            }
-            if (command.sourceReferences() != null) {
-                update(c, "DELETE FROM out_output_source WHERE output_id=?", new BigDecimal(outputId));
-                linkSources(c, Long.parseLong(outputId), command.sourceReferences());
-            }
-            audit(c, trace, accountId, "output.update", "output", outputId,
-                    Map.of("title", output.title(), "version", output.version()),
-                    Map.of("title", title, "version", output.version() + 1));
-            return new Receipt(outputId, output.version() + 1);
+                String title = command.title() == null ? output.title() : command.title().trim();
+                var date = command.relatedDate() == null ? output.date() : dateParts(command.relatedDate());
+                Instant updatedAt = Instant.now().truncatedTo(ChronoUnit.MICROS);
+                update(c, """
+                        UPDATE out_output SET title=?, title_norm=?, related_year=?, related_month=?, related_date=?,
+                               date_precision=?, content_hash=?, version=version+1, updated_at=?
+                         WHERE id=?
+                        """, title, normalize(title), date.year(), date.month(), date.date(), date.precision(),
+                        contentHash(output.type(), title, date.year()), Timestamp.from(updatedAt),
+                        new BigDecimal(outputId));
+                if (command.typeDetails() != null) {
+                    if (!output.type().equals(command.typeDetails().path("type").asText())) {
+                        throw new ApiException(400, "typeDetails.type 必须与现有成果一致");
+                    }
+                    if ("paper".equals(output.type())) {
+                        updatePaper(c, Long.parseLong(outputId), command.typeDetails(), command);
+                    } else {
+                        applyType(c, Long.parseLong(outputId), output.type(), command.typeDetails(),
+                                null, null, scholarId);
+                    }
+                } else if ("paper".equals(output.type())) {
+                    if (command.abstractPresent()) {
+                        update(c, "UPDATE out_paper SET abstract=? WHERE output_id=?",
+                                command.abstractText(), Long.parseLong(outputId));
+                    }
+                    if (command.keywords() != null) {
+                        update(c, "UPDATE out_paper SET keywords=? WHERE output_id=?",
+                                jsonArray(command.keywords()), Long.parseLong(outputId));
+                    }
+                }
+                if (command.sourceReferences() != null) {
+                    update(c, "DELETE FROM out_output_source WHERE output_id=?", new BigDecimal(outputId));
+                    linkSources(c, Long.parseLong(outputId), command.sourceReferences());
+                }
+                Map<String, Object> before = new LinkedHashMap<>();
+                before.put("type", output.type());
+                before.put("title", output.title());
+                before.put("relatedDate", dateValue(output.date()));
+                before.put("version", output.version());
+                Map<String, Object> after = new LinkedHashMap<>();
+                after.put("type", output.type());
+                after.put("title", title);
+                after.put("relatedDate", dateValue(date));
+                after.put("version", output.version() + 1);
+                audit(c, trace, accountId, "output.update", "output", outputId, before, after);
+                return new Receipt(outputId, output.version() + 1);
+            });
         });
     }
 
     @Override
-    public Receipt unlinkOutput(String scholarId, String outputId, String accountId, long version, String trace) {
+    public Receipt unlinkOutput(String scholarId, String outputId, String accountId, long version, String key,
+                                String trace) {
         return tx(c -> {
             lockProfile(c, scholarId, accountId);
             var output = lockOutput(c, outputId);
-            requireOwner(c, outputId, scholarId);
-            requireVersion(output.version(), version);
-            try (var authors = c.prepareStatement(
-                    "SELECT id FROM out_output_author WHERE output_id=? AND scholar_id=?")) {
-                authors.setBigDecimal(1, new BigDecimal(outputId));
-                authors.setBigDecimal(2, new BigDecimal(scholarId));
-                List<Long> ids = new ArrayList<>();
-                try (var rows = authors.executeQuery()) {
-                    while (rows.next()) {
-                        ids.add(rows.getLong(1));
+            String digest = fingerprint(List.of(scholarId, outputId, version));
+            return once(c, accountId, "output.unlink", key, digest, 200, null, () -> {
+                requireOwner(c, outputId, scholarId);
+                requireVersion(output.version(), version);
+                try (var authors = c.prepareStatement(
+                        "SELECT id FROM out_output_author WHERE output_id=? AND scholar_id=?")) {
+                    authors.setBigDecimal(1, new BigDecimal(outputId));
+                    authors.setBigDecimal(2, new BigDecimal(scholarId));
+                    List<Long> ids = new ArrayList<>();
+                    try (var rows = authors.executeQuery()) {
+                        while (rows.next()) {
+                            ids.add(rows.getLong(1));
+                        }
+                    }
+                    for (long authorId : ids) {
+                        update(c, "DELETE FROM out_output_author_institution WHERE author_id=?", authorId);
+                        update(c, "DELETE FROM out_output_author WHERE id=?", authorId);
                     }
                 }
-                for (long authorId : ids) {
-                    update(c, "DELETE FROM out_output_author_institution WHERE author_id=?", authorId);
-                    update(c, "DELETE FROM out_output_author WHERE id=?", authorId);
-                }
-            }
-            update(c, "UPDATE out_output SET version=version+1, updated_at=UTC_TIMESTAMP(6) WHERE id=?",
-                    new BigDecimal(outputId));
-            audit(c, trace, accountId, "output.unlink", "output", outputId,
-                    Map.of("linked", true, "version", version), Map.of("linked", false, "version", version + 1));
-            return new Receipt(outputId, version + 1);
+                update(c, "UPDATE out_output SET version=version+1, updated_at=? WHERE id=?",
+                        Timestamp.from(Instant.now().truncatedTo(ChronoUnit.MICROS)), new BigDecimal(outputId));
+                audit(c, trace, accountId, "output.unlink", "output", outputId,
+                        Map.of("linked", true, "version", version), Map.of("linked", false, "version", version + 1));
+                return new Receipt(outputId, version + 1);
+            });
         });
+    }
+
+    /** 共享幂等策略：认证/授权通过后检查键；首次受理记录与业务写入在同一事务提交。 */
+    private Receipt once(Connection c, String accountId, String operation, String key, String digest,
+                         int status, String location, WriteWork<Receipt> work) throws SQLException {
+        if (key == null || key.isBlank()) {
+            throw new ApiException(400, "缺少 Idempotency-Key");
+        }
+        String scope = fingerprint(List.of(accountId, operation, key));
+        Integer locked = scalarInt(c, "SELECT GET_LOCK(?,0)", scope);
+        if (locked == null || locked != 1) {
+            throw new ScholarWriteProblem(40906, "相同幂等键的请求处理中");
+        }
+        Replay replay = replay(c, scope);
+        Instant now = Instant.now().truncatedTo(ChronoUnit.MICROS);
+        if (replay != null && now.isBefore(replay.expiresAt())) {
+            if (!replay.digest().equals(digest)) {
+                throw new ScholarWriteProblem(40902, "同一幂等键的请求内容不同");
+            }
+            try {
+                return json.readValue(replay.data(), Receipt.class);
+            } catch (JsonProcessingException failure) {
+                throw new ApiException(503, "无法读取首次提交结果");
+            }
+        }
+        Receipt receipt = work.run();
+        String storedLocation = location;
+        if (storedLocation == null && "output.create".equals(operation)) {
+            storedLocation = "/api/v1/outputs/" + receipt.id();
+        }
+        remember(c, scope, digest, status, storedLocation, receipt,
+                Instant.now().truncatedTo(ChronoUnit.MICROS).plus(Duration.ofHours(24)));
+        return receipt;
+    }
+
+    private Replay replay(Connection c, String scope) throws SQLException {
+        try (var command = c.prepareStatement(
+                "SELECT payload_hash,response_data,expires_at FROM clm_idempotency WHERE scope_hash=?")) {
+            command.setString(1, scope);
+            try (var row = command.executeQuery()) {
+                if (!row.next()) {
+                    return null;
+                }
+                String data;
+                try {
+                    byte[] encrypted = Base64.getDecoder().decode(row.getString("response_data"));
+                    data = new String(cipher.open(encrypted, "write-replay:" + scope), StandardCharsets.UTF_8);
+                } catch (ClaimProblem | IllegalArgumentException failure) {
+                    throw new ApiException(503, "无法读取首次提交结果");
+                }
+                return new Replay(row.getString("payload_hash"), data, row.getTimestamp("expires_at").toInstant());
+            }
+        }
+    }
+
+    private void remember(Connection c, String scope, String digest, int status, String location,
+                          Receipt receipt, Instant expiresAt) throws SQLException {
+        update(c, "DELETE FROM clm_idempotency WHERE scope_hash=?", scope);
+        String data;
+        try {
+            data = Base64.getEncoder().encodeToString(
+                    cipher.seal(json.writeValueAsBytes(receipt), "write-replay:" + scope));
+        } catch (ClaimProblem failure) {
+            throw new ApiException(503, failure.getMessage());
+        } catch (JsonProcessingException failure) {
+            throw new IllegalStateException(failure);
+        }
+        update(c, """
+                INSERT INTO clm_idempotency(scope_hash,payload_hash,http_status,location,response_data,expires_at)
+                VALUES(?,?,?,?,?,?)
+                """, scope, digest, status, location, data, Timestamp.from(expiresAt));
+    }
+
+    private static Integer scalarInt(Connection c, String sql, String parameter) throws SQLException {
+        try (var command = c.prepareStatement(sql)) {
+            command.setString(1, parameter);
+            try (var row = command.executeQuery()) {
+                return row.next() ? row.getInt(1) : null;
+            }
+        }
+    }
+
+    /** 规范化载荷摘要：对象字段按名称排序，数组保持顺序，空值也参与摘要。 */
+    private String fingerprint(Object value) {
+        try {
+            JsonNode tree = json.valueToTree(value);
+            StringBuilder canonical = new StringBuilder();
+            canonical(tree, canonical);
+            return sha256(canonical.toString());
+        } catch (IllegalArgumentException failure) {
+            throw new IllegalStateException(failure);
+        }
+    }
+
+    private void canonical(JsonNode node, StringBuilder out) {
+        if (node.isObject()) {
+            List<String> names = new ArrayList<>();
+            node.fieldNames().forEachRemaining(names::add);
+            Collections.sort(names);
+            out.append('{');
+            for (int i = 0; i < names.size(); i++) {
+                if (i > 0) {
+                    out.append(',');
+                }
+                out.append(write(names.get(i))).append(':');
+                canonical(node.get(names.get(i)), out);
+            }
+            out.append('}');
+        } else if (node.isArray()) {
+            out.append('[');
+            for (int i = 0; i < node.size(); i++) {
+                if (i > 0) {
+                    out.append(',');
+                }
+                canonical(node.get(i), out);
+            }
+            out.append(']');
+        } else {
+            out.append(node.toString());
+        }
     }
 
     private ProfileRow lockProfile(Connection c, String scholarId, String accountId) throws SQLException {
@@ -220,7 +399,7 @@ class JdbcScholarWrites implements ScholarWriteStore {
                 }
             }
         }
-        return new ProfileRow(name, orcid, versionOf(updated), restricted, fieldCodes(c, scholarId));
+        return new ProfileRow(name, orcid, updated, versionOf(updated), restricted, fieldCodes(c, scholarId));
     }
 
     private static List<String> fieldCodes(Connection c, String scholarId) throws SQLException {
@@ -432,14 +611,29 @@ class JdbcScholarWrites implements ScholarWriteStore {
         }
     }
 
-    private static void updatePaperText(Connection c, long outputId, String abstractText, List<String> keywords)
+    private void updatePaper(Connection c, long outputId, JsonNode details, OutputUpdate command)
             throws SQLException {
-        if (abstractText != null) {
-            update(c, "UPDATE out_paper SET abstract=? WHERE output_id=?", abstractText, outputId);
+        try (var statement = c.prepareStatement(
+                "UPDATE out_paper SET doi=?, venue=?, citation_count=? WHERE output_id=?")) {
+            statement.setString(1, normalizeDoi(text(details, "doi")));
+            statement.setString(2, text(details, "venue"));
+            if (details.has("citationCount") && details.get("citationCount").isNumber()) {
+                statement.setInt(3, details.get("citationCount").asInt());
+            } else {
+                statement.setNull(3, Types.INTEGER);
+            }
+            statement.setBigDecimal(4, new BigDecimal(outputId));
+            statement.executeUpdate();
         }
-        if (keywords != null) {
+        if (command.abstractPresent()) {
+            update(c, "UPDATE out_paper SET abstract=? WHERE output_id=?", command.abstractText(), outputId);
+        }
+        if (command.keywords() != null) {
             update(c, "UPDATE out_paper SET keywords=? WHERE output_id=?",
-                    jsonArrayStatic(keywords), outputId);
+                    jsonArray(command.keywords()), outputId);
+        } else if (details.has("keywords")) {
+            update(c, "UPDATE out_paper SET keywords=? WHERE output_id=?",
+                    jsonArray(strings(details, "keywords")), outputId);
         }
     }
 
@@ -451,23 +645,40 @@ class JdbcScholarWrites implements ScholarWriteStore {
             URI uri = URI.create(value);
             String host = uri.getHost().toLowerCase(Locale.ROOT);
             long sourceId = sourceId(c, host);
-            long refId = id();
-            try (var command = c.prepareStatement("""
-                    INSERT INTO out_source_ref(id,source_id,external_id,source_url,collected_at)
-                    VALUES(?,?,?,?,?)
-                    """)) {
-                command.setBigDecimal(1, new BigDecimal(refId));
-                command.setBigDecimal(2, new BigDecimal(sourceId));
-                command.setString(3, sha256(value).substring(0, 64));
-                command.setString(4, value);
-                command.setTimestamp(5, Timestamp.from(Instant.now().truncatedTo(ChronoUnit.MICROS)));
-                command.executeUpdate();
+            String externalId = sha256(value).substring(0, 64);
+            Long refId = sourceRefId(c, sourceId, externalId);
+            if (refId == null) {
+                long created = id();
+                try (var command = c.prepareStatement("""
+                        INSERT INTO out_source_ref(id,source_id,external_id,source_url,collected_at)
+                        VALUES(?,?,?,?,?)
+                        """)) {
+                    command.setBigDecimal(1, new BigDecimal(created));
+                    command.setBigDecimal(2, new BigDecimal(sourceId));
+                    command.setString(3, externalId);
+                    command.setString(4, value);
+                    command.setTimestamp(5, Timestamp.from(Instant.now().truncatedTo(ChronoUnit.MICROS)));
+                    command.executeUpdate();
+                }
+                refId = created;
             }
             try (var command = c.prepareStatement(
                     "INSERT IGNORE INTO out_output_source(output_id,source_ref_id) VALUES(?,?)")) {
                 command.setBigDecimal(1, new BigDecimal(outputId));
                 command.setBigDecimal(2, new BigDecimal(refId));
                 command.executeUpdate();
+            }
+        }
+    }
+
+    /** 同一公开来源地址复用已有证据行，避免第二次关联同一来源时触发唯一键冲突。 */
+    private static Long sourceRefId(Connection c, long sourceId, String externalId) throws SQLException {
+        try (var command = c.prepareStatement(
+                "SELECT id FROM out_source_ref WHERE source_id=? AND external_id=?")) {
+            command.setBigDecimal(1, new BigDecimal(sourceId));
+            command.setString(2, externalId);
+            try (var row = command.executeQuery()) {
+                return row.next() ? row.getLong(1) : null;
             }
         }
     }
@@ -571,18 +782,14 @@ class JdbcScholarWrites implements ScholarWriteStore {
         }
     }
 
-    private long lockVersion(Connection c, String scholarId) throws SQLException {
-        try (var command = c.prepareStatement("SELECT updated_at FROM sch_scholar WHERE id=?")) {
-            command.setBigDecimal(1, new BigDecimal(scholarId));
-            try (var row = command.executeQuery()) {
-                row.next();
-                return versionOf(row.getTimestamp(1).toInstant());
-            }
-        }
-    }
-
     private static long versionOf(Instant instant) {
         return instant.getEpochSecond() * 1_000_000 + instant.getNano() / 1_000;
+    }
+
+    /** SPEC-PORT-001 §2.8 V：门户版本必须严格推进，不能因同一微秒或时钟回拨而原地不动。 */
+    private static Instant nextUpdate(Instant current) {
+        Instant now = Instant.now().truncatedTo(ChronoUnit.MICROS);
+        return now.isAfter(current) ? now : current.plus(1, ChronoUnit.MICROS);
     }
 
     private static void requireVersion(long actual, long requested) {
@@ -642,6 +849,21 @@ class JdbcScholarWrites implements ScholarWriteStore {
         };
     }
 
+    /** 审计中的日期按原精度回显，避免把缺失月日补造成确定日期。 */
+    private static Map<String, Object> dateValue(DateParts date) {
+        Map<String, Object> value = new LinkedHashMap<>();
+        String text = switch (date.precision()) {
+            case "year" -> date.year() == null ? null : String.format("%04d", date.year());
+            case "month" -> date.year() == null || date.month() == null ? null
+                    : String.format("%04d-%02d", date.year(), date.month());
+            case "day" -> date.date() == null ? null : date.date().toString();
+            default -> null;
+        };
+        value.put("value", text);
+        value.put("precision", date.precision());
+        return value;
+    }
+
     private static LocalDate day(JsonNode node) {
         if (node == null || node.isMissingNode() || node.isNull()
                 || !"day".equals(node.path("precision").asText())) {
@@ -676,17 +898,6 @@ class JdbcScholarWrites implements ScholarWriteStore {
             return null;
         }
         return write(values);
-    }
-
-    private static String jsonArrayStatic(List<String> values) {
-        if (values == null || values.isEmpty()) {
-            return null;
-        }
-        try {
-            return new ObjectMapper().writeValueAsString(values);
-        } catch (JsonProcessingException failure) {
-            throw new IllegalStateException(failure);
-        }
     }
 
     private static void setInteger(PreparedStatement command, int index, Integer value) throws SQLException {
@@ -754,7 +965,14 @@ class JdbcScholarWrites implements ScholarWriteStore {
         T run(Connection connection) throws SQLException;
     }
 
-    private record ProfileRow(String name, String orcid, long version, boolean restricted,
+    @FunctionalInterface
+    private interface WriteWork<T> {
+        T run() throws SQLException;
+    }
+
+    private record Replay(String digest, String data, Instant expiresAt) {}
+
+    private record ProfileRow(String name, String orcid, Instant updatedAt, long version, boolean restricted,
                               List<String> fieldCodes) {}
 
     private record DateParts(Integer year, Integer month, LocalDate date, String precision) {}

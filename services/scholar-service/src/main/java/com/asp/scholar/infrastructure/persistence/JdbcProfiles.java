@@ -29,9 +29,7 @@ import org.springframework.stereotype.Repository;
 class JdbcProfiles implements Profiles {
     private static final BigInteger MAX_ID = new BigInteger("18446744073709551615");
     private static final String FIND = """
-            SELECT s.display_name, s.orcid, s.updated_at, g.account_id, g.id AS grant_id,
-                   CASE WHEN s.portal_visibility IS NULL THEN 'public'
-                        ELSE JSON_UNQUOTE(JSON_EXTRACT(s.portal_visibility, '$.portalInformation')) END AS visibility,
+            SELECT s.display_name, s.orcid, s.updated_at, s.portal_visibility, g.account_id, g.id AS grant_id,
                    i.name AS institution_name
               FROM sch_scholar s
               LEFT JOIN clm_portal_grant g ON g.scholar_id=s.id AND g.active_marker=1
@@ -69,7 +67,7 @@ class JdbcProfiles implements Profiles {
                 String orcid = result.getString("orcid");
                 String owner = result.getString("account_id");
                 String grant = result.getString("grant_id");
-                boolean restricted = !"public".equals(result.getString("visibility"));
+                boolean restricted = !"public".equals(visibility(result.getString("portal_visibility")));
                 var updated = result.getObject("updated_at", LocalDateTime.class).toInstant(ZoneOffset.UTC);
                 long version = updated.getEpochSecond() * 1_000_000 + updated.getNano() / 1_000;
                 var institutions = new ArrayList<String>();
@@ -82,9 +80,18 @@ class JdbcProfiles implements Profiles {
                 var scholar = new Scholar(id, name, List.copyOf(institutions), owner == null ? "unclaimed" : "claimed", orcid);
                 return Optional.of(new Profile(scholar, version, restricted, owner, grant));
             }
-        } catch (SQLException failure) {
+        } catch (SQLException | JsonProcessingException failure) {
             throw new Unavailable("学者基础档案不可用", failure);
         }
+    }
+
+    /** 门户可见性按契约只保存两类对象；空值采用 public 默认，解析在应用侧完成以兼容不同数据库。 */
+    private String visibility(String value) throws JsonProcessingException {
+        if (value == null || value.isBlank()) {
+            return "public";
+        }
+        String portal = json.readTree(value).path("portalInformation").asText("public");
+        return portal.isBlank() ? "public" : portal;
     }
 
     @Override

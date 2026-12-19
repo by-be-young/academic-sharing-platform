@@ -1,0 +1,9 @@
+{
+  "code": 0,
+  "message": "ok",
+  "data": {
+    "id": "9101",
+    "version": 2
+  },
+  "traceId": "example-03-output-update"
+}
