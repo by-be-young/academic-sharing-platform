@@ -21,7 +21,7 @@ python scripts/stage2.py ps
 
 `init` 按 [环境模板](../../infra/compose/stage2/env.example) 生成随机密钥，保存在 Git 忽略的 `.c204b.local/runtime.env`。再次运行会保留原配置。限制该目录访问权限，持久卷与密钥配套保管，禁止上传目录或打印展开的 Compose 配置。构建仅复制清单中的源码、映射和产物。CI 在 push 和 PR 运行四类门禁，见 [stage2.yml](../../.github/workflows/stage2.yml)。
 
-[编排](../../infra/compose/stage2/compose.yaml)启动 MySQL、Redis、RabbitMQ、ES 以及认证、门户、检索、成果、管理、统计、网关和前端。MySQL 空卷按基线、认领、管理顺序初始化，数据面首次启动时建立索引、发布公开参考快照并随后消费事件。认证和业务服务就绪后启动网关，最后开放 [本机前端](http://127.0.0.1:18081)。共 13 个容器。空库不自动创建登录账号。
+[编排](../../infra/compose/stage2/compose.yaml)启动 MySQL、Redis、RabbitMQ、ES 以及认证、门户、检索、成果、管理、统计、网关和前端。MySQL 空卷按基线、认领、管理顺序初始化，数据面首次启动时建立索引、发布公开参考快照并随后消费事件。认证和业务服务就绪后启动网关，最后开放 [本机前端](http://127.0.0.1:18081)。共 13 个容器。单节点开发编排关闭 ES 磁盘水位检查（`cluster.routing.allocation.disk.threshold_enabled=false`），以兼容磁盘紧张的本机与 CI 环境；仓库模板保持生产口径。空库不自动创建登录账号。
 
 ## 日常维护
 

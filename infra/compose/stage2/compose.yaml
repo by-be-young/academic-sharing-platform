@@ -62,6 +62,7 @@ services:
     environment:
       discovery.type: single-node
       xpack.security.enabled: "false"
+      cluster.routing.allocation.disk.threshold_enabled: "false"
       ES_JAVA_OPTS: "-Xms512m -Xmx512m"
     healthcheck: { <<: *health, test: ["CMD-SHELL", "curl -fsS 'localhost:9200/_cluster/health?wait_for_status=yellow&timeout=3s' | grep -q 'timed_out.:false'"] }
   etl:
