@@ -60,7 +60,7 @@ watch(
                     ><small>{{ item.en }}</small><span>{{ item.label }}</span></RouterLink
                 >
             </nav>
-            <div class="header-tools"><ActionButton class="header-login" text="登录" to="/login" size="xs" :rail="false" />
+            <div class="header-tools"><ActionButton class="header-login" text="账号" to="/login" size="xs" :rail="false" />
                 <button
                     class="icon-button theme-button"
                     type="button"
@@ -81,11 +81,11 @@ watch(
             </div>
         </div>
     </header>
-    <div class="demo-banner">
+    <div v-if="route.path.startsWith('/claim')" class="demo-banner">
         <div class="wrap">
-            <span class="demo-label">UI PREVIEW</span
-            ><span>界面演示 · 全部人物与成果均为虚构样例，操作仅在当前页面预览</span
-            ><span class="mono demo-banner-end">LOCAL / NO UPLOAD</span>
+            <span class="demo-label">SCHOLARIS</span
+            ><span>认领材料会上传至服务端，提交前请核对档案与材料</span
+            ><span class="mono demo-banner-end">CLAIM</span>
         </div>
     </div>
 </template>

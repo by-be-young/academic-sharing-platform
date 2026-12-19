@@ -237,3 +237,7 @@ git add prompts/ && git commit -m "feat(prompts): 新增 PRM-CODEGEN-001 服务�
 ## PRM-CODEGEN-032 · A 组 C2-04
 
 [`PRM-CODEGEN-032`](./codegen/PRM-CODEGEN-032-A组部署编排与持续集成.md) · 部署编排与持续集成 · 林绍宁 · 1.0.0 · 4/5 · 独立子 Agent 复核
+
+## PRM-CODEGEN-033 · A 组 C2-09
+
+[`PRM-CODEGEN-033`](./codegen/PRM-CODEGEN-033-A组认领审核与管理后台接入.md) · 认领审核与管理后台接入 · 林绍宁 · 1.0.0 · 4/5 · 独立子 Agent 复核

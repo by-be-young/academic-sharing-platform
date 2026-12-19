@@ -1,140 +1,72 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import PageHeading from '@/components/PageHeading.vue'
-import AdminNav from '@/components/AdminNav.vue'
+import { ref, onMounted, watch } from 'vue'
+import WorkPanel from '@/components/WorkPanel.vue'
 import ActionButton from '@/components/ActionButton.vue'
-/** 治理候选与影响数字均为固定设计样例；预览不会修改任何成果或关联。 */
-const candidates = [
-    {
-        id: 'G-001',
-        type: '重复成果',
-        title: '同一研究的两条归档记录',
-        reason: '标题近似，作者与年份一致，需人工核对来源。',
-        left: '多源学术数据的实体关联与可解释消歧',
-        right: '多源学术数据实体关联与可解释消歧研究',
-        impact: 2,
-        scholars: 2,
-    },
-    {
-        id: 'G-002',
-        type: '学者关联',
-        title: '同名作者的机构信息存在差异',
-        reason: '姓名相同不足以判定同一人，需要核对署名单位与来源。',
-        left: '陈予安 · 示例研究院',
-        right: '陈予安 · 示例大学',
-        impact: 3,
-        scholars: 2,
-    },
-    {
-        id: 'G-003',
-        type: '分类问题',
-        title: '成果主学科与关键词存在差异',
-        reason: '多学科成果允许多标签；调整前需核对主标签依据。',
-        left: '现有主标签：数学',
-        right: '建议核对：计算机科学与技术',
-        impact: 1,
-        scholars: 1,
-    },
-]
-const selectedId = ref('G-001')
-const selected = computed(() => candidates.find((c) => c.id === selectedId.value)!)
-const previewOpen = ref(false)
-const reason = ref('')
-const message = ref('')
-function select(id: string): void {
-    selectedId.value = id
-    previewOpen.value = false
-    reason.value = ''
-    message.value = ''
+import * as api from '@/api/workbench'
+import { useTask } from '@/api/task'
+
+const { busy, failed, message, run } = useTask()
+
+/** 修改治理依据即废弃预览，执行时只提交已核对的预览标识与版本。 */
+const page = ref(1), total = ref(0), rows = ref<api.GovernanceItem[]>([])
+const item = ref<api.GovernanceItem>(), preview = ref<api.GovernancePreview>()
+const execution = ref<api.GovernanceExecution>()
+const reason = ref(''), target = ref(''), action = ref<api.GovernanceChange['action']>('merge')
+watch([item,reason,target,action],()=>{ preview.value=undefined; execution.value=undefined })
+function load(next:number) {
+    run(async () => {
+        item.value = undefined
+        rows.value = []
+        const data = await api.listGovernanceItems({page:next,size:20})
+        rows.value = data.items
+        page.value = data.page
+        total.value = data.total
+    })
 }
-function preview(): void {
-    previewOpen.value = true
-    message.value = ''
+onMounted(()=>load(1))
+function inspect(row:api.GovernanceItem) {
+    run(async () => {
+        preview.value = undefined
+        preview.value = await api.previewGovernance(row.id, {version:row.version,action:action.value,
+            reason:reason.value, ...(action.value==='merge' ? {targetId:target.value} : {})})
+    })
 }
-function record(): void {
-    message.value = reason.value.trim()
-        ? '处理意见已在当前页面预览。未执行合并、解除关联或分类变更，也未生成真实审计记录。'
-        : '请填写可追溯的处理依据。'
+function execute(row:api.GovernanceItem, plan:api.GovernancePreview) {
+    run(async () => {
+        try {
+            const receipt = await api.executeGovernance(row.id,{previewId:plan.previewId,version:plan.version})
+            execution.value = receipt
+            const actual = new Set(receipt.affectedIds)
+            const equal = actual.size===plan.affectedIds.length && plan.affectedIds.every(id=>actual.has(id))
+            message.value = equal ? '执行与预览的影响对象一致' : '影响对象有差异，请按审计号核查'
+            failed.value = !equal
+        } catch (error) {
+            preview.value = undefined
+            throw error
+        }
+    })
 }
 </script>
 <template>
-    <div class="workspace wrap">
-        <PageHeading
-            code="GOVERNANCE / 09"
-            en="DATA STEWARDSHIP"
-            title="让档案，保持清晰"
-            description="逐项核对重复记录、学者关联与分类问题，在变更前理解影响。"
-        /><AdminNav />
-        <div class="queue-layout">
-            <aside class="queue-list" aria-label="治理候选">
-                <button
-                    v-for="c in candidates"
-                    :key="c.id"
-                    class="queue-item"
-                    :class="{ 'is-selected': selectedId === c.id }"
-                    :aria-pressed="selectedId === c.id"
-                    type="button"
-                    @click="select(c.id)"
-                >
-                    <span class="record-meta"
-                        ><span class="mono">{{ c.id }}</span
-                        ><span>{{ c.type }}</span></span
-                    ><strong>{{ c.title }}</strong
-                    ><small>待人工判定 · 虚构样例</small>
-                </button>
-            </aside>
-            <section class="queue-detail">
-                <span class="eyebrow">{{ selected.id }} / NEEDS REVIEW</span>
-                <h2>{{ selected.title }}</h2>
-                <p>{{ selected.reason }}</p>
-                <div class="comparison-grid">
-                    <div class="content-panel">
-                        <span class="eyebrow">RECORD A</span>
-                        <h3>{{ selected.left }}</h3>
-                        <p class="muted">来源 A · 虚构样例</p>
-                    </div>
-                    <div class="content-panel">
-                        <span class="eyebrow">RECORD B</span>
-                        <h3>{{ selected.right }}</h3>
-                        <p class="muted">来源 B · 虚构样例</p>
-                    </div>
-                </div>
-                <div class="notice">
-                    <strong>先核对依据，再查看影响</strong>
-                    <p>预览本身不会改变记录。真实治理需要数据治理权限、版本校验、审计与可纠正记录。</p>
-                </div>
-                <ActionButton text="查看影响预览" size="sm" variant="signal" @click="preview" />
-                <section v-if="previewOpen" class="impact-panel" aria-label="治理影响预览">
-                    <span class="eyebrow">IMPACT PREVIEW / SAMPLE ONLY</span>
-                    <h3>本次操作可能影响</h3>
-                    <dl class="summary-list">
-                        <div>
-                            <dt>成果记录</dt>
-                            <dd>{{ selected.impact }} 项</dd>
-                        </div>
-                        <div>
-                            <dt>学者档案</dt>
-                            <dd>{{ selected.scholars }} 位</dd>
-                        </div>
-                        <div>
-                            <dt>检索视图</dt>
-                            <dd>需异步更新；事实记录与索引状态分别反馈</dd>
-                        </div>
-                        <div>
-                            <dt>数据版本</dt>
-                            <dd>样例版本 V1，真实执行前须重新校验</dd>
-                        </div>
-                    </dl>
-                    <label for="governance-reason">处理依据（只填写样例内容）</label
-                    ><textarea
-                        id="governance-reason"
-                        v-model="reason"
-                        rows="3"
-                        placeholder="说明核对结果、来源与建议处理方式"
-                    /><ActionButton text="预览处理意见" size="sm" @click="record" />
-                </section>
-                <p v-if="message" class="notice" role="status">{{ message }}</p>
-            </section>
-        </div>
-    </div>
+    <WorkPanel admin title="数据治理" :busy="busy" :failed="failed" :message="message" :page="page" :total="total" @load="load">
+        <p v-if="!busy && !failed && !rows.length">暂无治理项</p>
+        <article v-for="row in rows" :key="row.id">
+            <strong>{{ row.kind }} · {{ row.objectId }}</strong>{{ row.status }} · v{{ row.version }}
+            <span>{{ row.evidence?.summary }}</span>
+            <ActionButton v-if="row.status==='pending'" text="核对治理项" @click="item=row;reason='';target=''" />
+            <template v-if="item===row">
+                <form v-if="!execution" @submit.prevent="inspect(row)">
+                    <label>操作<select v-model="action"><option value="merge">合并</option><option value="correct">纠正</option><option value="restore">恢复</option></select></label>
+                    <label v-if="action==='merge'">保留成果编号<input v-model.trim="target" required /></label>
+                    <label>依据<input v-model.trim="reason" required /></label>
+                    <ActionButton text="预览影响" type="submit" />
+                </form>
+                <template v-if="preview">
+                    <p>预览 · 成果 {{ preview.affectedOutputs }} · 学者 {{ preview.affectedScholars }} · 检索 {{ preview.affectedSearch }} · 对象 {{ preview.affectedIds.join('、') }}</p>
+                    <p v-if="execution">执行 · 对象 {{ execution.affectedIds.join('、') }} · 审计号 {{ execution.auditId }}</p>
+                    <ActionButton v-else variant="signal" text="确认执行" @click="execute(row,preview)" />
+                </template>
+            </template>
+        </article>
+    </WorkPanel>
 </template>

@@ -77,6 +77,7 @@ export interface RequestOptions {
     signal?: AbortSignal
     /** 鍐呴儴鏍囪锛氬凡閲嶈瘯杩囧埛鏂帮紝閬垮厤寰幆銆?*/
     retried?: boolean
+    binary?: boolean
 }
 
 function buildUrl(path: string, query?: Record<string, unknown>): string {
@@ -162,9 +163,9 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
         headers: {
             ...headersFor(method),
             ...(options.idempotencyKey ? { 'Idempotency-Key': options.idempotencyKey } : {}),
-            ...(options.body === undefined ? {} : { 'Content-Type': 'application/json' }),
+            ...(options.body === undefined || options.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }),
         },
-        body: options.body === undefined ? undefined : JSON.stringify(options.body),
+        body: options.body instanceof FormData ? options.body : options.body === undefined ? undefined : JSON.stringify(options.body),
         signal: options.signal,
     })
 
@@ -174,6 +175,7 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
             return request<T>(path, { ...options, retried: true })
         }
     }
+    if (options.binary && response.ok) return await response.blob() as T
     return parse<T>(response)
 }
 
