@@ -1629,6 +1629,6 @@ LOG-20261112-B-API-001 UI v3接续：依据本地最新答复更新对接记录�
 | 基线 | `group-b/stage2-code` @ `62f2c3f`；工作分支 `feature/frontend/c2-08-stats-portal` |
 | 前置核验 | 第一阶段 C1-07 客户端与成果/学者读接口已在基线；C2-01/C2-02/C2-05/C2-07 分支经检查后合入组主分支：`462f358`（统计，提示词 026→028）、`80140e6`（门户维护，027）、`62f2c3f`（管理治理，027→029）。合并后 `stats-service` 19 项、`scholar-service` 33 项（1 项 MySQL 专属跳过）、`admin-service` 30 项测试通过，`commons` 5 项通过。 |
 | 产出 | 扩展 `apps/web/src/api/contract.ts` 与 `client.ts`：统计七项接口、学者成果/时间线/合作者/完善度读接口与门户资料/可见性/成果新增写接口，支持 `Idempotency-Key` 与合作者响应头快照；重写 `StatsView`、`ScholarView`、`ProfileManageView` 接入真实接口；新增网络图、预测标注、快照元信息、成果列表/时间线、完善度与可见性组件；新增 C2-08 组件/客户端测试与失败态样例。 |
-| 实测 | 仓库根执行 `npm run typecheck`（exit 0）、`npm run build`（exit 0）、`npm run test --workspace @asp/web -- --run`（6 文件 32 项通过）、`npm run check:docs`（见测试报告实际结果）。前置合并后 `services/mvnw.cmd -B -ntp -pl stats-service,scholar-service,admin-service -am clean verify` 通过。 |
+| 实测 | 仓库根执行 `npm run typecheck`（exit 0）、`npm run build`（exit 0）、`npm run test --workspace @asp/web -- --run`（6 文件 32 项通过）、`npm run check:docs`（837 文本文件、91 提示词、0 问题）。前置合并后 `services/mvnw.cmd -B -ntp -pl stats-service,scholar-service,admin-service -am clean verify` 通过；2026-12-19 人工安装 Python 依赖后复跑：`cd data-plane` 的 `python -m pytest -q` 164 项通过、6 项跳过，Maven `clean verify` 仍为 `BUILD SUCCESS`。 |
 | 自审 / 边界 | 已对照 `stats.openapi.yaml`、`scholar.openapi.yaml`、`SPEC-STAT-001`、`SPEC-PORT-001` 与页面 03/06 设计核对；未修改契约、SPEC、DDL 或后端代码。未连接真实网关/MySQL/ES，真实联调留给 C2-10；成果修改/解除关联因读契约未暴露成果版本字段留作缺口登记。 |
 | 交接 | [C2-08 交接](./交接/C2-08-20261219-交接.md)；[测试报告](../06-测试/C2-08统计与门户前端接入测试报告.md) |
