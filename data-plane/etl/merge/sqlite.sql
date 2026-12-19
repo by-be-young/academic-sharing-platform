@@ -17,8 +17,13 @@ CREATE TABLE IF NOT EXISTS out_output_field (output_id INTEGER REFERENCES out_ou
 CREATE TABLE IF NOT EXISTS out_source_ref (id INTEGER PRIMARY KEY, source_id INTEGER REFERENCES col_source(id), external_id TEXT NOT NULL, source_url TEXT, snapshot_key TEXT, attribution TEXT, collected_at TEXT NOT NULL, UNIQUE(source_id,external_id));
 CREATE TABLE IF NOT EXISTS out_source_record (id INTEGER PRIMARY KEY, source_id INTEGER REFERENCES col_source(id), external_id TEXT NOT NULL, content_fingerprint TEXT NOT NULL, record_version INTEGER NOT NULL, collected_at TEXT NOT NULL, UNIQUE(source_id,external_id,record_version));
 CREATE TABLE IF NOT EXISTS out_output_source (output_id INTEGER REFERENCES out_output(id), source_ref_id INTEGER REFERENCES out_source_ref(id), PRIMARY KEY(output_id,source_ref_id));
-CREATE TABLE IF NOT EXISTS sys_audit_log (id INTEGER PRIMARY KEY, trace_id TEXT NOT NULL, actor_type TEXT NOT NULL, action TEXT NOT NULL, object_type TEXT NOT NULL, object_id TEXT NOT NULL, detail TEXT, before_value TEXT, after_value TEXT, result TEXT NOT NULL, created_at TEXT NOT NULL);
-CREATE TABLE IF NOT EXISTS gov_governance_item (id INTEGER PRIMARY KEY, kind TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending', object_type TEXT NOT NULL, object_id INTEGER NOT NULL, evidence_ref TEXT, decision_note TEXT, version INTEGER NOT NULL DEFAULT 1);
+CREATE TABLE IF NOT EXISTS sys_audit_log (id INTEGER PRIMARY KEY, trace_id TEXT NOT NULL, actor_type TEXT NOT NULL, actor_id INTEGER, action TEXT NOT NULL, object_type TEXT NOT NULL, object_id TEXT NOT NULL, detail TEXT, before_value TEXT, after_value TEXT, result TEXT NOT NULL, created_at TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS gov_governance_item (id INTEGER PRIMARY KEY, kind TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending', object_type TEXT NOT NULL, object_id INTEGER NOT NULL, evidence_ref TEXT, decision_note TEXT, decided_by INTEGER, decided_at TEXT, version INTEGER NOT NULL DEFAULT 1);
+CREATE TABLE IF NOT EXISTS gov_governance_action (
+ id INTEGER PRIMARY KEY, item_id INTEGER, action_code TEXT, idempotency_key TEXT UNIQUE, preview_id TEXT,
+ preview_version INTEGER, affected_outputs INTEGER, affected_scholars INTEGER, affected_search INTEGER,
+ affected_ids TEXT, before_value TEXT, after_value TEXT, result TEXT, audit_id INTEGER, executed_by INTEGER, executed_at TEXT
+);
 CREATE TABLE IF NOT EXISTS evt_outbox (event_id TEXT PRIMARY KEY, aggregate_type TEXT NOT NULL, aggregate_id TEXT NOT NULL, aggregate_version INTEGER NOT NULL, event_type TEXT NOT NULL, payload TEXT NOT NULL, created_at TEXT NOT NULL, published_at TEXT);
 CREATE TABLE IF NOT EXISTS evt_consumed (consumer_code TEXT NOT NULL, event_id TEXT NOT NULL, aggregate_version INTEGER NOT NULL, completed_at TEXT NOT NULL, PRIMARY KEY(consumer_code,event_id));
 -- 与读取模式对应的隔离夹具索引，不是业务 MySQL DDL。

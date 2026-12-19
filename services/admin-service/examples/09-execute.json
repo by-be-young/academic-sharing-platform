@@ -1,11 +1,11 @@
 {
   "code" : 0,
+  "message" : "ok",
+  "traceId" : "trace-execute",
   "data" : {
     "id" : "gov-1",
     "version" : 2,
-    "auditId" : "8e94a104-53ff-4084-a679-77528750489c",
+    "auditId" : "7b789648-83f2-4185-a659-188cb0bd1c7d",
     "affectedIds" : [ "output-1" ]
-  },
-  "traceId" : "trace-execute",
-  "message" : "ok"
+  }
 }

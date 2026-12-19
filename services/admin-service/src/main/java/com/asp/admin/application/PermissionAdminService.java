@@ -23,6 +23,7 @@ public class PermissionAdminService {
                 && new BigInteger(accountId).compareTo(MAX_ID) <= 0, 40001, "账号标识无效");
         require(change != null && change.permission() != null && change.reason() != null
                 && !change.reason().isBlank(), 40001, "权限与原因必填");
+        require(!accountId.equals(actor.accountId()), 40301, "禁止变更本人权限");
         Permission permission = Permission.parse(change.permission());
         return store.change(actor.accountId(), accountId, permission.code, grant, change.reason().trim(), trace);
     }
