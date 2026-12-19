@@ -26,6 +26,9 @@ def main() -> None:
     except HTTPError as error:
         if error.code != 404:
             raise
+        with urlopen(os.environ["ASP_ES_ENDPOINT"]
+                     + "/_cluster/health?wait_for_status=yellow&timeout=60s", timeout=90):
+            pass
         subprocess.run([sys.executable, "-m", "etl.index", "rebuild", "--version", "1",
                         "--template", "template.json"], check=True)
     references = os.environ.get("ASP_OUTPUT_REFERENCES")

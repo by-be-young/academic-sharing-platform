@@ -47,7 +47,7 @@ class Elasticsearch:
     def request(self, method: str, path: str, data: Any = None) -> dict[str, Any]:
         body = None if data is None else json.dumps(data, ensure_ascii=False).encode()
         try:
-            with urlopen(Request(self.endpoint + path, body, self.headers, method=method), timeout=15) as response:
+            with urlopen(Request(self.endpoint + path, body, self.headers, method=method), timeout=60) as response:
                 return json.load(response)
         except HTTPError as error:
             content = error.read()
