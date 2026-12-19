@@ -5,7 +5,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -38,3 +38,12 @@ jobs:
           python scripts/stage2.py init
           python scripts/stage2.py config
           python scripts/stage2.py build
+      - name: 从零启动全栈并检查健康
+        run: |
+          if ! python scripts/stage2.py up; then
+            docker compose --env-file .c204b.local/runtime.env -p scholaris-b2 -f infra/compose/stage2/compose.yaml ps || true
+            docker compose --env-file .c204b.local/runtime.env -p scholaris-b2 -f infra/compose/stage2/compose.yaml logs --tail=150 es || true
+            docker compose --env-file .c204b.local/runtime.env -p scholaris-b2 -f infra/compose/stage2/compose.yaml logs --tail=200 etl || true
+            exit 1
+          fi
+          python scripts/stage2.py ps
