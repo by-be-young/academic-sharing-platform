@@ -1,5 +1,5 @@
 ---
-id: PRM-CODEGEN-031
+id: PRM-CODEGEN-033
 category: codegen
 purpose: "在 C2-03 合成链路基础上接入可合规访问的公开元数据真实源（OpenAlex API），保留人工准入门禁与合成隔离"
 version: "1.0.1"

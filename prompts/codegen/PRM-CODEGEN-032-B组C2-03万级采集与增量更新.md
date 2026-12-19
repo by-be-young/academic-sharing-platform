@@ -1,5 +1,5 @@
 ---
-id: PRM-CODEGEN-030
+id: PRM-CODEGEN-032
 category: codegen
 purpose: "在代码第二阶段实现 B 组 C2-03 万级合成数据采集、增量游标、来源登记、四类成果入库与可复现质量报告"
 version: "1.0.0"
