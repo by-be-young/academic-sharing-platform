@@ -12,7 +12,7 @@ import java.nio.file.*;
 import java.time.Clock;
 import java.util.List;
 
-/** 默认关闭事实治理与消息传输；显式隔离模式用于合成样例联调。 */
+/** 配置 merge 命令后启用事实治理，隔离模式供合成样例联调。 */
 @Configuration
 public class AdminConfiguration {
     @Bean public Store adminStore(ObjectMapper mapper, Environment env) throws Exception {
@@ -34,7 +34,11 @@ public class AdminConfiguration {
         return new IdentityClient(RestClient.builder().baseUrl(env.getProperty("ASP_AUTH_BASE_URL", "http://127.0.0.1:8081"))
                 .requestFactory(factory).build());
     }
-    @Bean public Governance governance(Environment env) {
+    @Bean public Governance governance(Environment env, ObjectMapper mapper) {
+        String python = env.getProperty("ASP_GOV_PYTHON");
+        if (python != null && !python.isBlank()) {
+            return new MergeGovernance(python, Path.of(env.getRequiredProperty("ASP_DATA_PLANE")), mapper);
+        }
         boolean isolated = env.getProperty("ASP_ADMIN_ISOLATED_GOVERNANCE", Boolean.class, false);
         return (item, change) -> {
             if (!isolated) throw new AdminProblem(50301, "治理事实读写入口尚未连接");
@@ -44,7 +48,8 @@ public class AdminConfiguration {
         };
     }
     @Bean public AdminService adminService(Store store, Transport transport, Governance governance, ObjectMapper mapper, Environment env) {
-        return new AdminService(store, transport, governance, env.getProperty("ASP_ADMIN_ISOLATED_GOVERNANCE", Boolean.class, false), mapper, Clock.systemUTC());
+        return new AdminService(store, transport, governance, env.getProperty("ASP_ADMIN_ISOLATED_GOVERNANCE", Boolean.class, false), mapper, Clock.systemUTC(),
+                env.getProperty("ASP_AUDIT_RETENTION_DAYS", Integer.class, 180));
     }
     @Bean public ReceiptAdapter receipts(Store store, ObjectMapper mapper, AdminService service) { return new ReceiptAdapter(store, mapper, service); }
 }

@@ -31,7 +31,7 @@ class AdminHttpTest extends AdminTestBase {
         mvc = MockMvcBuilders.standaloneSetup(new AdminController(service,
                         new com.asp.admin.application.PermissionAdminService(
                                 (actorId, accountId, permission, grant, reason, trace) ->
-                                        new PermissionReceipt(accountId, permission, grant)),
+                                        new com.asp.admin.application.PermissionAdmin.Result(new PermissionReceipt(accountId, permission, grant), !grant, trace)),
                         new IdentityClient(builder.build())))
                 .setControllerAdvice(new AdminErrors()).addFilters(HttpBaseline.filter())
                 .setMessageConverters(new MappingJackson2HttpMessageConverter(json)).build();

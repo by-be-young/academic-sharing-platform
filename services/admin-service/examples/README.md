@@ -1,5 +1,11 @@
 # 页面 07、09、10 响应样例
 
+## C2-07 治理命令联调
+
+[09 预览](./c2-07/09-preview.json)、[09 执行](./c2-07/09-execute.json)、[10 审计](./c2-07/10-audit.json) 使用 GovernanceFlowTest 的应用层返回值，按 HTTP 响应结构封装。SQLite 合成成果 10 合并至 11，执行与审计使用相同 auditId。固定测试时钟与实际运行时间独立。
+
+## C1-09 隔离样例
+
 以下文件来自 `AdminHttpTest.page07_09_10ResponsesAndErrors` 的实际响应，使用合成身份、对象和固定时钟；生成目录为模块 `target/page-examples/`。本阶段负责人雷俊杰，审核人吴昌骏。
 
 | 文件 | 页面 / 操作 | 范围 |
