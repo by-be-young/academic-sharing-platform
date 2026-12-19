@@ -42,6 +42,7 @@ jobs:
         run: |
           if ! python scripts/stage2.py up; then
             docker compose --env-file .c204b.local/runtime.env -p scholaris-b2 -f infra/compose/stage2/compose.yaml ps || true
+            docker compose --env-file .c204b.local/runtime.env -p scholaris-b2 -f infra/compose/stage2/compose.yaml logs --tail=150 es || true
             docker compose --env-file .c204b.local/runtime.env -p scholaris-b2 -f infra/compose/stage2/compose.yaml logs --tail=200 etl || true
             exit 1
           fi
