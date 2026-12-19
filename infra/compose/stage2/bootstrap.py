@@ -1,4 +1,5 @@
 """只在首次启动建立索引，后续启动沿用原读别名；同时发布公开参考快照。"""
+import json
 import os
 import subprocess
 import sys
@@ -29,6 +30,10 @@ def main() -> None:
         with urlopen(os.environ["ASP_ES_ENDPOINT"]
                      + "/_cluster/health?wait_for_status=yellow&timeout=60s", timeout=90):
             pass
+        # 单节点开发编排无法分配副本，临时把副本数降为 0；仓库冻结模板仍保留生产值。
+        template = json.loads(Path("template.json").read_text(encoding="utf-8"))
+        template["template"]["settings"]["number_of_replicas"] = 0
+        Path("template.json").write_text(json.dumps(template, ensure_ascii=False), encoding="utf-8")
         subprocess.run([sys.executable, "-m", "etl.index", "rebuild", "--version", "1",
                         "--template", "template.json"], check=True)
     references = os.environ.get("ASP_OUTPUT_REFERENCES")
