@@ -13,7 +13,7 @@
 | 目录 | 用途 | 文件数 |
 | --- | --- | --- |
 | [`analysis/`](./analysis/) | 需求解析、架构分析、差异对照 | 55 |
-| [`codegen/`](./codegen/) | 骨架生成、实体映射、前端页面、脚本 | 24 |
+| [`codegen/`](./codegen/) | 骨架生成、实体映射、前端页面、脚本 | 25 |
 | [`review/`](./review/) | 代码审查（AI Gold Zone）、安全与性能 | 7 |
 | [`test/`](./test/) | 单测生成、边界用例补齐、数据质量校验 | 4 |
 | [`_evaluation/`](./_evaluation/) | 历史效果评估与本轮评审报告 | 2 |
@@ -137,6 +137,8 @@ notes: 已知失效模式与规避方式（首次评估后必填）
 | [`PRM-CODEGEN-027`](./codegen/PRM-CODEGEN-027-B组门户维护与成果管理.md) | B 组 C2-05 门户维护、成果管理、对象权限、审计、可见性与页面 03 样例；原 PRM-CODEGEN-026 因与 C2-06 冲突重编 | 1.0.0 | 4/5（Agent 自评） | 人工评审未发生 | 吴文轩 |
 | [`PRM-CODEGEN-028`](./codegen/PRM-CODEGEN-028-B组统计服务与快照.md) | B 组 C2-01、C2-02 统计快照与合作网络；原 PRM-CODEGEN-026 因与 C2-06 冲突重编 | 1.0.0 | 4/5（自评） | 未统计 | 邹恒洲 |
 | [`PRM-CODEGEN-029`](./codegen/PRM-CODEGEN-029-B组管理与治理执行.md) | B 组 C2-07 管理与治理执行；原 PRM-CODEGEN-027 因与 C2-05 冲突重编 | 1.0.0 | 4/5 | 本地回归通过 | 邹恒洲 |
+| [`PRM-CODEGEN-030`](./codegen/PRM-CODEGEN-030-B组C2-08统计与门户前端接入.md) | B 组 C2-08 统计页、学者门户与门户维护页接入真实接口 | 1.0.0 | 4/5（Agent 自评） | 待评审 | 刘正阳 |
+| [`PRM-CODEGEN-031`](./codegen/PRM-CODEGEN-031-B组C2-09认领审核与管理后台前端接入.md) | B 组 C2-09 认领、审核、采集、治理、审计与权限页面接入真实接口 | 1.0.0 | 4/5（Agent 自评） | 待评审 | 刘正阳 |
 | [`PRM-REVIEW-001`](./review/PRM-REVIEW-001-代码审查GoldZone.md) | 代码审查（仅 AI 能力区内的问题） | 1.0.0 | 4/5 | 未统计 | 吴昌骏、林绍宁 |
 | [`PRM-REVIEW-005`](./review/PRM-REVIEW-005-B组首阶段成果合入.md) | B组C1-01～05成果合入与集成验证 | 1.0.0 | 3/5（Agent自评） | 未统计 | 未提供 |
 | [`PRM-REVIEW-007`](./review/PRM-REVIEW-007-B组首阶段审查与审核人补录.md) | B 组首阶段审查与审核人补录 | 1.0.0 | 4/5（Agent自评） | 已通过（用户确认） | 吴昌骏 |
@@ -226,3 +228,5 @@ git add prompts/ && git commit -m "feat(prompts): 新增 PRM-CODEGEN-001 服务�
 | [`PRM-REVIEW-006`](./review/PRM-REVIEW-006-B组代码阶段分支归并.md) | B组代码阶段分支归并与来源验证 | 1.0.0 | 4/5（Agent自评） | 已通过（用户确认） | 吴昌骏 |
 
 | [`PRM-CODEGEN-026`](./codegen/PRM-CODEGEN-026-B组C2-06成果详情增强与来源治理.md) | B 组 C2-06 成果详情增强与来源治理 | 1.0.0 | 3/5（Agent评估） | 刘凯文 |
+| [`PRM-CODEGEN-032`](./codegen/PRM-CODEGEN-032-B组C2-03万级采集与增量更新.md) | B 组 C2-03 万级合成数据采集、增量游标、来源登记与质量报告 | 1.0.0 | 4/5（Agent评估，待人工评审） | 未统计（待人工评审） | 王立斌 |
+| [`PRM-CODEGEN-033`](./codegen/PRM-CODEGEN-033-B组C2-03真实公开源接入.md) | B 组 C2-03 真实公开源（OpenAlex API）接入与正式链路 | 1.0.1 | 4/5（Agent评估，待人工评审） | 未统计（待人工评审） | 王立斌 |

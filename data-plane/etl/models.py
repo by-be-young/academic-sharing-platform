@@ -24,6 +24,7 @@ class Author(Model):
 class SourceSpec(Model):
     source_id: int = Field(gt=0)
     source_code: str = Field(min_length=1, max_length=64)
+    attribution: str | None = Field(default=None, max_length=255)
     robots_allowed: bool
     license: str = Field(min_length=1)
     rate_limit: float = Field(gt=0, le=1)
@@ -39,6 +40,7 @@ class CleanedRecord(Model):
     external_id: str | None
     source_id: int
     source_code: str
+    attribution: str | None = None
     source_url: str | None
     fetched_at: datetime | None
     source_version: int = Field(ge=1)

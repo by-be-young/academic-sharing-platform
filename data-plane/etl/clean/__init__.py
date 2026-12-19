@@ -161,7 +161,8 @@ def _clean_record(raw: dict[str, Any] | None, source: SourceSpec, *, formal: boo
         fetched = data.get("fetched_at")
         return CleanedRecord(
             external_id=field(data.get("external_id"), "external_id", 255), source_id=source.source_id,
-            source_code=source.source_code, source_url=field(data.get("source_url"), "source_url", 1024),
+            source_code=source.source_code, attribution=(text(source.attribution)[:255] or None) if source.attribution else None,
+            source_url=field(data.get("source_url"), "source_url", 1024),
             fetched_at=datetime.fromisoformat(fetched.replace("Z", "+00:00")) if fetched else None,
             source_version=data.get("source_version", 1), snapshot_key=field(data.get("snapshot_key"), "snapshot_key", 512),
             synthetic=source.synthetic or bool(data.get("synthetic")), output_type=kind, title=title,

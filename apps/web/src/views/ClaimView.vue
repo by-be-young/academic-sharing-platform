@@ -1,89 +1,141 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+/**
+ * 页面 05 认领申请：真实上传材料、填写申请快照并提交 /api/v1/claims。
+ * 申请成功只代表申请已记录，不授予管理资格；空材料进入待补件，驳回重提通过 previousApplicationId 关联历史申请。
+ */
+import { ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import PageHeading from '@/components/PageHeading.vue'
 import ActionButton from '@/components/ActionButton.vue'
-import { scholars, fieldName } from '@/data/demo'
+import EvidenceUploader from '@/components/EvidenceUploader.vue'
+import PageHeading from '@/components/PageHeading.vue'
+import { api, newIdempotencyKey, toApiError } from '@/api/client'
+import type { Claim, Evidence } from '@/api/contract'
 
-/** 认领交互原型：材料仅保留文件元信息，不读取内容、不上传、不授予资格。 */
-interface Evidence {
-    name: string
-    size: number
-}
 const route = useRoute()
-const target = ref(
-    typeof route.query.scholar === 'string' && scholars.some((s) => s.id === route.query.scholar)
-        ? route.query.scholar
-        : '',
-)
-const selected = computed(() => scholars.find((s) => s.id === target.value))
+const steps = ['选择学者档案', '核对验证材料', '确认申请信息']
+
+function queryString(key: string): string {
+    const value = route.query[key]
+    return typeof value === 'string' ? value : ''
+}
+
+const scholarId = ref(queryString('scholarId') || queryString('scholar'))
+const previousApplicationId = ref(queryString('previousApplicationId') || queryString('previous'))
 const step = ref(0)
 const evidence = ref<Evidence[]>([])
+const uploadBusy = ref(false)
+const applicantName = ref('')
+const institution = ref('')
+const contactEmail = ref('')
+const statement = ref('')
+const selectedOutputIdsText = ref('')
 const error = ref('')
-const accepted = ref(false)
-const previewed = ref(false)
-const steps = ['选择学者档案', '核对验证材料', '确认申请信息']
+const submitting = ref(false)
+const submitted = ref<Claim | null>(null)
+let submitIdempotencyKey: string | null = null
+
+function resetKey(): void {
+    submitIdempotencyKey = null
+}
+
+watch(
+    [scholarId, evidence, previousApplicationId, applicantName, institution, contactEmail, statement, selectedOutputIdsText],
+    resetKey,
+    { deep: true },
+)
+
+function validEmail(value: string): boolean {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
+}
+
 function next(): void {
     error.value = ''
-    if (step.value === 0 && !selected.value) {
-        error.value = '请先选择要认领的学者档案。'
+    if (step.value === 0 && !scholarId.value.trim()) {
+        error.value = '请填写要认领的学者档案标识。'
         return
     }
-    if (step.value === 1 && !evidence.value.length) {
-        error.value = '请添加一份样例材料，或选择本地文件预览材料列表。'
+    if (step.value === 1 && uploadBusy.value) {
+        error.value = '请等待材料上传完成。'
         return
     }
     step.value++
 }
+
 function previous(): void {
     step.value--
     error.value = ''
 }
-function addExample(): void {
-    if (evidence.value.some((e) => e.name === '身份说明-虚构样例.pdf')) return
-    const sampleSize = 128 * 1024
-    if (evidence.value.reduce((sum, file) => sum + file.size, 0) + sampleSize > 20 * 1024 * 1024) {
-        error.value = '材料总大小不得超过 20 MB。'
+
+function parseOutputIds(value: string): string[] {
+    return [...new Set(value.split(/[,，\s]+/).map((item) => item.trim()).filter(Boolean))]
+}
+
+function submitError(errorValue: unknown): string {
+    const apiError = toApiError(errorValue, '认领申请提交失败')
+    const trace = apiError.traceId ? `（traceId: ${apiError.traceId}）` : ''
+    if (apiError.isUnauthorized) return `请先登录后再提交认领申请${trace}`
+    if (apiError.isConflict) {
+        return `申请提交冲突：${apiError.message}。同一账号至多一个有效门户资格，或相同幂等键载荷不一致${trace}`
+    }
+    if (apiError.status === 422) return `申请字段不满足契约：${apiError.message}${trace}`
+    if (apiError.status === 400) return `请求参数不合法：${apiError.message}${trace}`
+    return `${apiError.message || '认领申请提交失败'}${trace}`
+}
+
+async function submit(): Promise<void> {
+    if (submitting.value) return
+    error.value = ''
+    const name = applicantName.value.trim()
+    const email = contactEmail.value.trim()
+    if (!name) {
+        error.value = '请填写申请人姓名。'
         return
     }
-    evidence.value.push({ name: '身份说明-虚构样例.pdf', size: sampleSize })
-    error.value = ''
-}
-function pickFiles(event: Event): void {
-    const input = event.target as HTMLInputElement
-    const files = Array.from(input.files ?? [])
-    const invalid = files.find(
-        (file) => !/\.(pdf|jpe?g|png)$/i.test(file.name) || file.size > 5 * 1024 * 1024,
-    )
-    if (invalid) error.value = '材料仅支持 PDF / JPG / PNG，单个文件不得超过 5 MB。'
-    else if (
-        files.reduce(
-            (sum, f) => sum + f.size,
-            evidence.value.reduce((sum, f) => sum + f.size, 0),
-        ) >
-        20 * 1024 * 1024
-    )
-        error.value = '材料总大小不得超过 20 MB。'
-    else {
-        evidence.value.push(...files.map((f) => ({ name: f.name, size: f.size })))
-        error.value = ''
-    }
-    input.value = ''
-}
-function preview(): void {
-    if (!accepted.value) {
-        error.value = '请确认已知晓这是一份未实际提交的本地预览。'
+    if (!validEmail(email)) {
+        error.value = '请填写有效的联系邮箱。'
         return
     }
-    error.value = ''
-    previewed.value = true
+    if (statement.value.length > 1024) {
+        error.value = '申请说明不得超过 1024 个字符。'
+        return
+    }
+    submitting.value = true
+    submitIdempotencyKey ??= newIdempotencyKey()
+    try {
+        const result = await api.submitClaim(
+            {
+                scholarId: scholarId.value.trim(),
+                evidenceIds: evidence.value.map((item) => item.id),
+                previousApplicationId: previousApplicationId.value.trim() || null,
+                applicantName: name,
+                institution: institution.value.trim() || null,
+                contactEmail: email,
+                statement: statement.value.trim(),
+                selectedOutputIds: parseOutputIds(selectedOutputIdsText.value),
+            },
+            submitIdempotencyKey,
+        )
+        submitted.value = result
+        submitIdempotencyKey = null
+    } catch (errorValue) {
+        error.value = submitError(errorValue)
+    } finally {
+        submitting.value = false
+    }
 }
+
 function restart(): void {
     step.value = 0
-    previewed.value = false
-    accepted.value = false
+    submitted.value = null
     evidence.value = []
+    previousApplicationId.value = ''
+    applicantName.value = ''
+    institution.value = ''
+    contactEmail.value = ''
+    statement.value = ''
+    selectedOutputIdsText.value = ''
     error.value = ''
+    submitIdempotencyKey = null
 }
 </script>
 <template>
@@ -92,7 +144,7 @@ function restart(): void {
             code="CLAIM / 05"
             en="CLAIM YOUR PROFILE"
             title="建立你的学术身份"
-            description="找到属于你的档案，了解材料核验与人工审核流程。"
+            description="找到属于你的档案，上传真实材料并了解人工审核流程。"
         />
         <div class="claim-layout">
             <section class="form-panel">
@@ -108,141 +160,99 @@ function restart(): void {
                         }}</strong>
                     </li>
                 </ol>
-                <template v-if="!previewed">
-                    <form @submit.prevent="step < 2 ? next() : preview()">
+                <template v-if="!submitted">
+                    <form @submit.prevent="step < 2 ? next() : submit()">
                         <div v-if="step === 0" class="form-section">
                             <span class="eyebrow">01 / FIND YOUR PROFILE</span>
                             <h2>选择要认领的学者档案</h2>
-                            <p class="muted">使用下列虚构档案体验认领流程，无需填写真实个人信息。</p>
-                            <label for="claim-scholar">目标学者</label
-                            ><select id="claim-scholar" v-model="target">
-                                <option value="">请选择学者档案</option>
-                                <option v-for="scholar in scholars" :key="scholar.id" :value="scholar.id">
-                                    {{ scholar.name }} · {{ scholar.institution
-                                    }}{{ scholar.claimed ? '（已认领样例）' : '（未认领）' }}
-                                </option>
-                            </select>
-                            <div v-if="selected" class="selected-profile">
-                                <span class="scholar-avatar mono">{{ selected.initials }}</span>
-                                <div>
-                                    <strong>{{ selected.name }}</strong>
-                                    <p>{{ selected.institution }}</p>
-                                    <small
-                                        >{{ fieldName(selected.field) }} ·
-                                        {{ selected.claimed ? '已认领样例' : '未认领' }}</small
-                                    >
-                                </div>
-                            </div>
+                            <p class="muted">账号与学者是两个对象；提交申请需要登录，一个账号至多持有一个已认领学者身份。</p>
+                            <label for="claim-scholar">目标学者档案标识</label>
+                            <input id="claim-scholar" v-model="scholarId" type="text" placeholder="如 scholar-1" autocomplete="off" />
+                            <label for="claim-previous">前次申请标识（驳回后重提时填写，可选）</label>
+                            <input id="claim-previous" v-model="previousApplicationId" type="text" placeholder="历史申请 ID" autocomplete="off" />
                             <div class="notice">
-                                <strong>账号与学者是两个对象</strong>
-                                <p>
-                                    真实提交需要登录。一个账号至多持有一个已认领学者身份；本页不会授予门户管理资格。
-                                </p>
+                                <strong>申请成功不等于获得管理资格</strong>
+                                <p>申请接收、材料核验与人工审核结果分别反馈；审核通过后才授予门户管理资格。</p>
                             </div>
                         </div>
                         <div v-else-if="step === 1" class="form-section">
                             <span class="eyebrow">02 / IDENTITY EVIDENCE</span>
-                            <h2>核对身份验证材料</h2>
+                            <h2>上传身份验证材料</h2>
                             <p class="muted">
-                                请使用样例材料体验界面。选择本地文件时仅显示名称与大小，不读取或上传文件内容。
+                                材料上传到服务端私有存储，服务端按实际文件内容校验 PDF / JPG / PNG 与字节上限。
                             </p>
-                            <div class="upload-zone">
-                                <span class="empty-symbol" aria-hidden="true">↑</span
-                                ><strong>添加身份说明或学术身份材料</strong>
-                                <p>PDF / JPG / PNG · 单件 ≤ 5 MB · 合计 ≤ 20 MB</p>
-                                <div class="button-row">
-                                    <ActionButton
-                                        text="添加样例材料"
-                                        size="sm"
-                                        :rail="false"
-                                        @click="addExample"
-                                    /><label class="file-picker"
-                                        >选择本地文件<input
-                                            type="file"
-                                            accept=".pdf,.jpg,.jpeg,.png"
-                                            multiple
-                                            @change="pickFiles"
-                                    /></label>
-                                </div>
-                            </div>
-                            <ul class="evidence-list">
-                                <li v-for="(file, i) in evidence" :key="i">
-                                    <span
-                                        ><strong>{{ file.name }}</strong
-                                        ><small class="mono"
-                                            >{{ (file.size / 1024).toFixed(0) }} KB</small
-                                        ></span
-                                    ><button
-                                        type="button"
-                                        class="icon-button"
-                                        :aria-label="'移除' + file.name"
-                                        @click="evidence.splice(i, 1)"
-                                    >
-                                        ×
-                                    </button>
-                                </li>
-                            </ul>
+                            <EvidenceUploader v-model:evidence="evidence" @busy="uploadBusy = $event" @error="error = $event" />
+                            <p v-if="!evidence.length" class="notice" role="status">
+                                未上传材料仍可继续提交，但申请会进入待补件（pending_conditions），不会直接进入人工审核。
+                            </p>
                         </div>
                         <div v-else class="form-section">
                             <span class="eyebrow">03 / REVIEW YOUR REQUEST</span>
                             <h2>确认申请信息</h2>
+                            <label for="claim-name">申请人姓名</label>
+                            <input id="claim-name" v-model="applicantName" type="text" autocomplete="off" />
+                            <label for="claim-institution">所属机构（可选）</label>
+                            <input id="claim-institution" v-model="institution" type="text" autocomplete="off" />
+                            <label for="claim-email">联系邮箱</label>
+                            <input id="claim-email" v-model="contactEmail" type="email" autocomplete="off" />
+                            <label for="claim-statement">申请说明（可选）</label>
+                            <textarea id="claim-statement" v-model="statement" rows="4" />
+                            <label for="claim-outputs">身份佐证成果 ID（逗号分隔，可选）</label>
+                            <input id="claim-outputs" v-model="selectedOutputIdsText" type="text" placeholder="如 3101, 3102" />
                             <dl class="summary-list">
                                 <div>
                                     <dt>目标档案</dt>
-                                    <dd>{{ selected?.name }}</dd>
-                                </div>
-                                <div>
-                                    <dt>所属机构</dt>
-                                    <dd>{{ selected?.institution }}</dd>
+                                    <dd class="mono">{{ scholarId || '—' }}</dd>
                                 </div>
                                 <div>
                                     <dt>验证材料</dt>
-                                    <dd>{{ evidence.length }} 份 · 仅本地预览</dd>
+                                    <dd>{{ evidence.length }} 份</dd>
                                 </div>
                                 <div>
                                     <dt>资格授予</dt>
                                     <dd>真实申请审核通过后授予</dd>
                                 </div>
                             </dl>
-                            <label class="checkbox-row"
-                                ><input v-model="accepted" type="checkbox" /><span
-                                    >我已知晓本次仅生成界面预览，申请未实际提交。</span
-                                ></label
-                            >
                         </div>
                         <p v-if="error" class="form-error" role="alert">{{ error }}</p>
                         <div class="form-actions">
-                            <button v-if="step > 0" type="button" class="secondary-button" @click="previous">
-                                ← 上一步</button
-                            ><ActionButton
-                                :text="step < 2 ? '下一步' : '生成申请预览'"
+                            <button v-if="step > 0" type="button" class="secondary-button" :disabled="submitting" @click="previous">
+                                ← 上一步
+                            </button>
+                            <ActionButton
+                                :text="step < 2 ? '下一步' : '提交认领申请'"
                                 variant="signal"
                                 type="submit"
+                                :disabled="submitting || uploadBusy"
                             />
                         </div>
                     </form>
                 </template>
                 <div v-else class="preview-success">
-                    <span class="success-symbol" aria-hidden="true">✓</span
-                    ><span class="eyebrow">PREVIEW GENERATED</span>
-                    <h2>申请信息已在本地预览</h2>
-                    <p>目标门户：{{ selected?.name }}。申请未发送，也未进入真实审核队列。</p>
+                    <span class="success-symbol" aria-hidden="true">✓</span>
+                    <span class="eyebrow">APPLICATION SUBMITTED</span>
+                    <h2>认领申请已提交</h2>
+                    <p>
+                        申请状态：<strong>{{ submitted.status }}</strong><template v-if="submitted.queueState === 'held'">（竞争申请挂起）</template>。
+                        提交成功只代表申请已记录，不代表获得管理资格。
+                    </p>
                     <div class="request-id">
-                        <span>预览编号</span><strong class="mono">PREVIEW-0001</strong>
+                        <span>申请编号</span><strong class="mono">{{ submitted.id }}</strong>
                     </div>
+                    <p v-if="submitted.missingConditions.length" class="notice" role="status">
+                        待补件条件：{{ submitted.missingConditions.join('；') }}
+                    </p>
+                    <p v-if="submitted.reviewReason" class="notice" role="status">
+                        审核反馈：{{ submitted.reviewReason }}
+                    </p>
                     <ol class="timeline">
-                        <li class="is-done">
-                            <strong>本地预览完成</strong><span>材料仅在当前页面显示</span>
-                        </li>
-                        <li><strong>身份验证</strong><span>未开始 · 待真实提交</span></li>
-                        <li><strong>人工审核</strong><span>未开始 · 通过后才能维护门户</span></li>
+                        <li class="is-done"><strong>申请已接收</strong><span>版本 {{ submitted.version }} · 提交时间 {{ submitted.submittedAt }}</span></li>
+                        <li><strong>身份材料核验</strong><span>{{ submitted.status === 'pending_conditions' ? '待补件' : '等待人工核对' }}</span></li>
+                        <li><strong>人工审核</strong><span>通过后才能维护门户</span></li>
                     </ol>
                     <div class="button-row">
-                        <ActionButton text="重新体验" size="sm" @click="restart" /><ActionButton
-                            text="查看审核反馈样张"
-                            to="/claim/status"
-                            size="sm"
-                        />
+                        <ActionButton text="重新填写" size="sm" @click="restart" />
+                        <ActionButton :to="`/claim/status?id=${submitted.id}`" text="查看申请进度" size="sm" variant="signal" />
                     </div>
                 </div>
             </section>
@@ -255,18 +265,18 @@ function restart(): void {
                 <ol>
                     <li>
                         <strong>材料核验</strong>
-                        <p>依据材料的清晰、有效与一致性进行核验。</p>
+                        <p>材料上传由服务端校验实际文件内容；单件不超过 5,000,000 字节，同一申请合计不超过 20,000,000 字节。</p>
                     </li>
                     <li>
                         <strong>人工审核</strong>
-                        <p>不自动通过；申请人不得审核本人申请。</p>
+                        <p>不自动通过；申请人不得审核本人申请，审核需逐项核对清晰、有效与一致。</p>
                     </li>
                     <li>
                         <strong>结果反馈</strong>
-                        <p>可查看审核结果，驳回时展示理由并通过新申请重新提交。</p>
+                        <p>可查看审核结果；驳回或超期后可提交一次申诉，或通过新申请并关联前次申请重新提交。</p>
                     </li>
                 </ol>
-                <div class="guide-note">真实材料保留至审核结束后 90 天；本地预览刷新后清空。</div>
+                <div class="guide-note">材料在服务端私有存储保留：未绑定 24 小时，审核决定后 90 天。</div>
             </aside>
         </div>
     </div>
