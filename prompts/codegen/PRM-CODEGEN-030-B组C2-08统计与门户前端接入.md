@@ -8,34 +8,8 @@ owner: 刘正阳
 created: "2026-12-19"
 lastEvaluated: "2026-12-19"
 effectScore: 4
-inputs:
-  - 共享任务台账 C2-08
-  - docs/00-课程要求/04-代码编写/03-代码编写第二阶段分工安排.md
-  - contracts/openapi/stats.openapi.yaml
-  - contracts/openapi/scholar.openapi.yaml
-  - contracts/openapi/common.openapi.yaml
-  - docs/05-构件设计/ui/pages/03-学者门户页.md
-  - docs/05-构件设计/ui/pages/06-统计分析页.md
-  - apps/web/src/api/client.ts
-  - apps/web/src/views/StatsView.vue
-  - apps/web/src/views/ScholarView.vue
-  - apps/web/src/views/ProfileManageView.vue
-  - 前置依赖 C2-01、C2-02、C2-05 与 C1-07 的实际实现与样例
-outputs:
-  - apps/web/src/api/contract.ts
-  - apps/web/src/api/client.ts
-  - apps/web/src/views/StatsView.vue
-  - apps/web/src/views/ScholarView.vue
-  - apps/web/src/views/ProfileManageView.vue
-  - apps/web/src/components/StatsSnapshotMeta.vue
-  - apps/web/src/components/ScholarNetworkGraph.vue
-  - apps/web/src/components/FieldForecastPanel.vue
-  - apps/web/src/components/PortalCompleteness.vue
-  - apps/web/src/components/VisibilityControl.vue
-  - apps/web/src/components/ScholarOutputList.vue
-  - apps/web/src/__tests__/stats-portal-views.spec.ts
-  - docs/06-测试/C2-08统计与门户前端接入测试报告.md
-  - docs/10-过程记录/交接/C2-08-20261219-交接.md
+inputs: [共享任务台账 C2-08, docs/00-课程要求/04-代码编写/03-代码编写第二阶段分工安排.md, contracts/openapi/stats.openapi.yaml, contracts/openapi/scholar.openapi.yaml, contracts/openapi/common.openapi.yaml, docs/05-构件设计/ui/pages/03-学者门户页.md, docs/05-构件设计/ui/pages/06-统计分析页.md, apps/web/src/api/client.ts, apps/web/src/views/StatsView.vue, apps/web/src/views/ScholarView.vue, apps/web/src/views/ProfileManageView.vue, 前置依赖 C2-01、C2-02、C2-05 与 C1-07 的实际实现与样例]
+outputs: [apps/web/src/api/contract.ts, apps/web/src/api/client.ts, apps/web/src/views/StatsView.vue, apps/web/src/views/ScholarView.vue, apps/web/src/views/ProfileManageView.vue, apps/web/src/components/StatsSnapshotMeta.vue, apps/web/src/components/ScholarNetworkGraph.vue, apps/web/src/components/FieldForecastPanel.vue, apps/web/src/components/PortalCompleteness.vue, apps/web/src/components/VisibilityControl.vue, apps/web/src/components/ScholarOutputList.vue, apps/web/src/__tests__/stats-portal-views.spec.ts, docs/06-测试/C2-08统计与门户前端接入测试报告.md, docs/10-过程记录/交接/C2-08-20261219-交接.md]
 relatedSpec: specs/stats/SPEC-STAT-001-统计指标口径与共现网络.md、specs/portal/SPEC-PORT-001-门户认领与审核流程.md
 notes: 不修改契约与后端；页面只经网关请求 /api/v1/**。统计快照状态、无路径、预测不可用与 403/409 分开呈现，缺失不补零；写操作携带 Idempotency-Key 与当前版本。
 taskId: "C2-08"
