@@ -31,6 +31,7 @@
 | v1.23 | 2026-12-18 | 王立斌 / 待评审 | 追加 C2-03 真实公开源（OpenAlex API）接入与离线测试执行记录；新增留痕标【未评审】 |
 | v1.24 | 2026-12-18 | 王立斌 / 待评审 | 追加 C2-03 真实公开源在线有限只读烟测、付费增量过滤 403 修正与复跑记录；新增留痕标【未评审】 |
 | v1.25 | 2026-12-19 | 刘正阳 | 追加 LOG-20261219-001，记录前置 C2-01/02/05/07 核对合入与 B 组 C2-08 统计与门户前端接入实现、测试；新增提示词 PRM-CODEGEN-030 |
+| v1.26 | 2026-12-19 | 刘正阳 | 追加 LOG-20261219-002，记录 B 组 C2-09 认领审核与管理后台前端接入实现、测试；新增提示词 PRM-CODEGEN-031 |
 
 ## 修订记录
 
@@ -56,6 +57,7 @@
 | 2026-12-18 | 王立斌 | 追加 C2-03 真实公开源（OpenAlex API）接入、人工准入门禁与离线测试记录；新增留痕标【未评审】，待人工评审 |
 | 2026-12-18 | 王立斌 | 追加 C2-03 真实公开源在线有限只读烟测记录（首次付费过滤 403 后修正为免费过滤并复跑通过）；新增留痕标【未评审】，待人工评审 |
 | 2026-12-19 | 刘正阳 | 核对并合入 C2-01/02/05/07 前置到 group-b/stage2-code（提示词 026/027 冲突重编为 028/029）；新增 PRM-CODEGEN-030、C2-08 前端接入与测试报告，人工评审尚未发生 |
+| 2026-12-19 | 刘正阳 | 新增 PRM-CODEGEN-031、C2-09 七组页面接入与测试报告；人工评审尚未发生 |
 
 这是 AI 流水唯一维护位置。测试报告和修正案例放 `docs/06-测试/`，引用本日志；不另建平行流水。
 只追加实际执行记录，未知模型/人工评价写明未提供或未完成评审。
@@ -1677,6 +1679,8 @@ C2-03 Git执行结果（2026-12-18，王立斌）：按用户指令“按要求�
 
 ## LOG-20261219-001 · B 组 C2-08 统计与门户前端接入
 
+## LOG-20261219-002 · B 组 C2-09 认领审核与管理后台前端接入
+
 | 项 | 内容 |
 | --- | --- |
 | 使用者 / 小组 | 刘正阳 / B 组 |
@@ -1688,3 +1692,10 @@ C2-03 Git执行结果（2026-12-18，王立斌）：按用户指令“按要求�
 | 实测 | 仓库根执行 `npm run typecheck`（exit 0）、`npm run build`（exit 0）、`npm run test --workspace @asp/web -- --run`（6 文件 32 项通过）、`npm run check:docs`（837 文本文件、91 提示词、0 问题）。前置合并后 `services/mvnw.cmd -B -ntp -pl stats-service,scholar-service,admin-service -am clean verify` 通过；2026-12-19 人工安装 Python 依赖后复跑：`cd data-plane` 的 `python -m pytest -q` 164 项通过、6 项跳过，Maven `clean verify` 仍为 `BUILD SUCCESS`。 |
 | 自审 / 边界 | 已对照 `stats.openapi.yaml`、`scholar.openapi.yaml`、`SPEC-STAT-001`、`SPEC-PORT-001` 与页面 03/06 设计核对；未修改契约、SPEC、DDL 或后端代码。未连接真实网关/MySQL/ES，真实联调留给 C2-10；成果修改/解除关联因读契约未暴露成果版本字段留作缺口登记。 |
 | 交接 | [C2-08 交接](./交接/C2-08-20261219-交接.md)；[测试报告](../06-测试/C2-08统计与门户前端接入测试报告.md) |
+| 提示词 | PRM-CODEGEN-031 v1.0.0 |
+| 基线 | `group-b/stage2-code` @ `62f2c3f`；独立工作分支 `feature/frontend/c2-09-claim-admin`（不含 C2-08 分支） |
+| 前置核验 | 基线包含 C1-07 客户端、C1-08 认领闭环、C1-09 管理与审计闭环、C2-07 权限/治理/归档；前置 `scholar-service` 与 `admin-service` clean verify 通过，data-plane 测试 164 项通过、6 项跳过 |
+| 产出 | 扩展类型化客户端：认领申请/材料上传/补件/申诉/审核与采集任务/来源/治理/审计/权限；新增 `EvidenceUploader` 上传组件与 `labels` 展示标签；重写 `ClaimView`、`ClaimStatusView`、`ReviewView`、`CollectionView`、`GovernanceView`、`AuditView`、`AccessView`；新增 `claim-admin-views.spec.ts` 16 项测试与失败态样例 |
+| 实测 | 仓库根执行 `npm run typecheck`（exit 0）、`npm run build`（exit 0）、`npm run test --workspace @asp/web -- --run`（6 文件 33 项通过）、`npm run check:docs`（0 个问题）、`git diff --check`（无输出）；`data-plane` 目录 `python -m pytest -q` 164 项通过、6 项跳过 |
+| 自审 / 边界 | 已对照 `scholar.openapi.yaml`、`admin.openapi.yaml`、SPEC-PORT-001、SPEC-ADM-001 与页面设计核对；未修改契约、SPEC、DDL 或后端代码。未连接真实网关、认证会话与中间件，真实联调留给 C2-10；LoginView 仍为演示页。 |
+| 交接 | [C2-09 交接](./交接/C2-09-20261219-交接.md)；[测试报告](../06-测试/C2-09认领审核与管理后台前端接入测试报告.md) |

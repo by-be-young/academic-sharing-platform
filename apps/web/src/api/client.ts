@@ -28,6 +28,30 @@ import type {
     SearchResult,
     ScholarSearch,
     OutputType,
+    Evidence,
+    Claim,
+    ClaimDetail,
+    ClaimPage,
+    ClaimRequest,
+    ClaimReview,
+    ClaimEvidenceSupplement,
+    ClaimAppeal,
+    ClaimAppealRequest,
+    ClaimAppealPage,
+    CollectionTask,
+    CollectionTaskPage,
+    CollectionTaskRequest,
+    CollectionTaskAction,
+    SourceRegistrationPage,
+    SourceValidation,
+    GovernanceItemPage,
+    GovernanceChange,
+    GovernancePreview,
+    GovernanceExecution,
+    GovernanceExecuteRequest,
+    AuditEventPage,
+    PermissionChange,
+    PermissionReceipt,
 } from './contract'
 import { ERROR_CODES } from './contract'
 
@@ -198,16 +222,23 @@ export interface ApiResult<T> {
     traceId: string | null
 }
 
+function isFormData(body: unknown): body is FormData {
+    return typeof FormData !== 'undefined' && body instanceof FormData
+}
+
 async function perform<T>(path: string, options: RequestOptions = {}): Promise<ApiResult<T>> {
     const method = options.method ?? 'GET'
+    const multipart = isFormData(options.body)
+    const requestBody: BodyInit | undefined =
+        options.body === undefined ? undefined : multipart ? (options.body as FormData) : JSON.stringify(options.body)
     const response = await fetchImpl(buildUrl(path, options.query), {
         method,
         credentials: 'include',
         headers: {
             ...headersFor(method, options.idempotencyKey),
-            ...(options.body === undefined ? {} : { 'Content-Type': 'application/json' }),
+            ...(options.body === undefined || multipart ? {} : { 'Content-Type': 'application/json' }),
         },
-        body: options.body === undefined ? undefined : JSON.stringify(options.body),
+        body: requestBody,
         signal: options.signal,
     })
 
@@ -227,7 +258,7 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
     return result.data
 }
 
-/** 需要读取响应头（合作者快照、分页回显）时使用。 */
+/** 需要读取响应头（合作者快照、分页回显、Location、Retry-After 等）时使用。 */
 export async function requestWithHeaders<T>(path: string, options: RequestOptions = {}): Promise<ApiResult<T>> {
     return perform<T>(path, options)
 }
@@ -235,6 +266,32 @@ export async function requestWithHeaders<T>(path: string, options: RequestOption
 /** 生成写操作幂等键：不落持久化存储，只在本页生命周期内复用。 */
 export function newIdempotencyKey(): string {
     return globalThis.crypto?.randomUUID?.() ?? `idem-${Date.now()}-${Math.random().toString(16).slice(2)}`
+}
+
+/** 受控读取认领材料：响应为文件流而非 JSON 信封，失败时仍解析契约错误信封。 */
+export async function downloadEvidence(
+    id: string,
+): Promise<{ blob: Blob; contentType: string; traceId: string | null }> {
+    const path = `/api/v1/claim-evidence/${encodeURIComponent(id)}`
+    const send = () =>
+        fetchImpl(buildUrl(path), {
+            method: 'GET',
+            credentials: 'include',
+            headers: headersFor('GET'),
+        })
+    let response = await send()
+    if (response.status === 401) {
+        const refreshed = await refreshAccessToken()
+        if (refreshed) response = await send()
+    }
+    if (!response.ok) {
+        await parse<never>(response)
+    }
+    return {
+        blob: await response.blob(),
+        contentType: response.headers.get('Content-Type') ?? 'application/octet-stream',
+        traceId: response.headers.get('X-Trace-Id'),
+    }
 }
 
 /** 鍙妫€绱細鍙傛暟涓庡绾?search.openapi.yaml 鍚屽悕鍚屼箟銆?*/
@@ -356,6 +413,107 @@ export const api = {
         request<ChangeReceipt>(`/api/v1/scholars/${pathId(id)}/outputs/${pathId(outputId)}`, {
             method: 'DELETE',
             query: { version },
+    /** 页面 05/08：认领申请、材料、补件、申诉与人工审核。 */
+    uploadClaimEvidence: (file: File, idempotencyKey: string) => {
+        const data = new FormData()
+        data.append('file', file)
+        return request<Evidence>('/api/v1/claim-evidence', { method: 'POST', body: data, idempotencyKey })
+    },
+    submitClaim: (body: ClaimRequest, idempotencyKey: string) =>
+        request<Claim>('/api/v1/claims', { method: 'POST', body, idempotencyKey }),
+    listMyClaims: (query: { page?: number; size?: number } = {}) =>
+        request<ClaimPage>('/api/v1/claims/mine', { query: { ...query } as Record<string, unknown> }),
+    getMyClaim: (id: string) => request<ClaimDetail>(`/api/v1/claims/${pathId(id)}`),
+    supplementClaimEvidence: (id: string, body: ClaimEvidenceSupplement, idempotencyKey: string) =>
+        request<Claim>(`/api/v1/claims/${pathId(id)}/evidence`, {
+            method: 'POST',
+            body,
+            idempotencyKey,
+        }),
+    requestClaimAppeal: (id: string, body: ClaimAppealRequest, idempotencyKey: string) =>
+        request<ClaimAppeal>(`/api/v1/claims/${pathId(id)}/appeals`, {
+            method: 'POST',
+            body,
+            idempotencyKey,
+        }),
+    listMyClaimAppeals: (query: { page?: number; size?: number } = {}) =>
+        request<ClaimAppealPage>('/api/v1/claim-appeals/mine', { query: { ...query } as Record<string, unknown> }),
+    listClaimsForReview: (query: { page?: number; size?: number } = {}) =>
+        request<ClaimPage>('/api/v1/admin/claims', { query: { ...query } as Record<string, unknown> }),
+    getClaimForReview: (id: string) => request<ClaimDetail>(`/api/v1/admin/claims/${pathId(id)}`),
+    reviewClaim: (id: string, body: ClaimReview) =>
+        request<Claim>(`/api/v1/admin/claims/${pathId(id)}/review`, { method: 'POST', body }),
+    listClaimAppealsForReview: (
+        query: { status?: ClaimAppeal['status']; page?: number; size?: number } = {},
+    ) =>
+        request<ClaimAppealPage>('/api/v1/admin/claim-appeals', { query: { ...query } as Record<string, unknown> }),
+    reviewClaimAppeal: (id: string, body: ClaimReview, idempotencyKey: string) =>
+        request<ClaimAppeal>(`/api/v1/admin/claim-appeals/${pathId(id)}/review`, {
+            method: 'POST',
+            body,
+            idempotencyKey,
+        }),
+    downloadClaimEvidence: downloadEvidence,
+
+    /** 页面 07：采集任务、来源登记与首轮任务动作。 */
+    listCollectionTasks: (
+        query: { status?: CollectionTask['status']; page?: number; size?: number } = {},
+    ) => request<CollectionTaskPage>('/api/v1/admin/collection/tasks', { query: { ...query } as Record<string, unknown> }),
+    getCollectionTask: (id: string) => request<CollectionTask>(`/api/v1/admin/collection/tasks/${pathId(id)}`),
+    createCollectionTask: (body: CollectionTaskRequest, idempotencyKey: string) =>
+        request<CollectionTask>('/api/v1/admin/collection/tasks', { method: 'POST', body, idempotencyKey }),
+    actOnCollectionTask: (id: string, body: CollectionTaskAction, idempotencyKey: string) =>
+        request<CollectionTask>(`/api/v1/admin/collection/tasks/${pathId(id)}/actions`, {
+            method: 'POST',
+            body,
+            idempotencyKey,
+        }),
+    listSourceRegistrations: (query: { page?: number; size?: number } = {}) =>
+        request<SourceRegistrationPage>('/api/v1/admin/collection/sources', {
+            query: { ...query } as Record<string, unknown>,
+        }),
+    validateSourceRegistration: (id: string, configVersion: string) =>
+        request<SourceValidation>(`/api/v1/admin/collection/sources/${pathId(id)}/validate`, {
+            method: 'POST',
+            body: { configVersion },
+        }),
+
+    /** 页面 09：治理队列、预览与执行。 */
+    listGovernanceItems: (query: { status?: string; page?: number; size?: number } = {}) =>
+        request<GovernanceItemPage>('/api/v1/admin/governance', { query: { ...query } as Record<string, unknown> }),
+    previewGovernance: (id: string, body: GovernanceChange) =>
+        request<GovernancePreview>(`/api/v1/admin/governance/${pathId(id)}/preview`, { method: 'POST', body }),
+    executeGovernance: (id: string, body: GovernanceExecuteRequest, idempotencyKey: string) =>
+        request<GovernanceExecution>(`/api/v1/admin/governance/${pathId(id)}/execute`, {
+            method: 'POST',
+            body,
+            idempotencyKey,
+        }),
+
+    /** 页面 10：审计过滤与分页。 */
+    listAuditEvents: (query: {
+        traceId?: string
+        actorId?: string
+        objectType?: string
+        objectId?: string
+        result?: string
+        from?: string
+        to?: string
+        page?: number
+        size?: number
+    } = {}) => request<AuditEventPage>('/api/v1/admin/audit', { query: { ...query } as Record<string, unknown> }),
+
+    /** 页面 14：权限授予与撤销。 */
+    grantPermission: (accountId: string, body: PermissionChange, idempotencyKey: string) =>
+        request<PermissionReceipt>(`/api/v1/admin/accounts/${pathId(accountId)}/permissions/grant`, {
+            method: 'POST',
+            body,
+            idempotencyKey,
+        }),
+    revokePermission: (accountId: string, body: PermissionChange, idempotencyKey: string) =>
+        request<PermissionReceipt>(`/api/v1/admin/accounts/${pathId(accountId)}/permissions/revoke`, {
+            method: 'POST',
+            body,
             idempotencyKey,
         }),
 }
