@@ -79,4 +79,22 @@ class RelatedSupplementTest {
         assertTrue(supplement.contributions().isEmpty());
         assertTrue(supplement.questions().isEmpty());
     }
+
+    @Test
+    void excludesSelfAndTruncatesThirteenTiedCandidates() {
+        var candidates = java.util.stream.IntStream.rangeClosed(101, 114)
+                .mapToObj(i -> core(Integer.toString(215 - i), "学术成果治理")).toList();
+        var items = service("学术成果治理", Map.of(), candidates).related("101").items();
+        assertEquals(java.util.stream.IntStream.rangeClosed(102, 111)
+                .mapToObj(Integer::toString).toList(), items.stream().map(item -> item.id()).toList());
+    }
+
+    @Test
+    void reportsMissingLicenseAndTheActiveRule() {
+        var value = service("学术成果治理", Map.of(), List.of()).completeness("101");
+        assertEquals(1, value.sourceCount());
+        assertEquals(1, value.registeredSourceCount());
+        assertEquals(List.of("license"), value.missingFields());
+        assertEquals("rule-1", value.ruleVersion());
+    }
 }

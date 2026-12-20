@@ -71,7 +71,7 @@ def test_http_collector_six_states_and_governance(tmp_path):
     commands, receipt_path = tmp_path / "commands.jsonl", tmp_path / "receipts.jsonl"
     env = dict(os.environ, ASP_ADMIN_STATE=str(tmp_path / "admin.json"), ASP_ADMIN_FIXTURE=str(fixture_path),
                ASP_ADMIN_TRANSPORT="spool", ASP_ADMIN_COMMANDS_FILE=str(commands), ASP_ADMIN_RECEIPTS_FILE=str(receipt_path),
-               ASP_ADMIN_ISOLATED_GOVERNANCE="true", ASP_ADMIN_POLL_MS="100", ASP_SERVER_PORT=str(port),
+               ASP_ADMIN_ISOLATED_GOVERNANCE="true", ASP_ADMIN_POLL_MS="100", ASP_ADMIN_PORT=str(port),
                ASP_AUTH_BASE_URL=f"http://127.0.0.1:{identity.server_port}")
     jar = ROOT / "services/admin-service/target/admin-service-0.1.0-SNAPSHOT.jar"
     assert jar.exists(), "先运行 admin-service Maven verify"

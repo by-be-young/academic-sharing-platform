@@ -10,13 +10,14 @@ ENTRYPOINT ["java","-jar","app.jar"]
 
 FROM python:3.12-slim AS etl
 WORKDIR /work
-COPY infra/compose/stage2/bootstrap.py .
 COPY data-plane/pyproject.toml .
 COPY data-plane/etl etl
 COPY data-plane/commons commons
 COPY data-plane/collector collector
 COPY data-plane/bulk bulk
 RUN pip install --no-cache-dir ".[mysql,mq]" cryptography
+COPY infra/compose/stage2/bootstrap.py infra/compose/stage2/scholar_projection.py ./
+COPY docs/05-构件设计/database/es/mappings/asp_scholars.template.json scholars.json
 COPY docs/05-构件设计/database/es/mappings/asp_outputs.template.json template.json
 
 FROM etl AS management

@@ -33,3 +33,7 @@ C1-04 从仓库根执行 `python -m pytest tests/unit/etl tests/etl tests/events
 - 测试数据优先取 `data/samples/`（小样本夹具）与 `data/seeds/`（种子数据），不依赖线上环境；
 - 需要外部依赖的集成测试统一使用 Testcontainers（Java）或 Compose 临时环境（Python）；
 - E2E 用例必须可在**全新环境一条命令跑通**（答辩演示前置自检）。
+
+## B 组 C2-11
+
+依照[环境及构建步骤](../docs/06-测试/证据/2026-12-20-C2-11/README.md)准备镜像和 bcrypt。仓库根运行 `python -u tests/e2e/c211_stack.py`，专用项目 scholaris-b2-c211 占用本机 18082，结束后保留卷和诊断记录。仅检查已归档批次可运行 `python -X utf8 tests/e2e/c211_evidence.py`。
