@@ -5,6 +5,7 @@
  */
 import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
+import ScholarTimeline from '@/components/ScholarTimeline.vue'
 import ActionButton from '@/components/ActionButton.vue'
 import PageHeading from '@/components/PageHeading.vue'
 import StatePanel from '@/components/StatePanel.vue'
@@ -22,13 +23,18 @@ const counts = computed(() => portal.value?.outputCounts ?? null)
 const fieldsState = computed(() => portal.value?.panelStatus.researchFields.state ?? 'unavailable')
 const countsState = computed(() => portal.value?.panelStatus.outputCounts.state ?? 'unavailable')
 
+let sequence = 0
 async function load(): Promise<void> {
+    const current = ++sequence
     status.value = 'loading'
     failure.value = null
     try {
-        portal.value = await api.getScholarPortal(scholarId.value)
+        const result = await api.getScholarPortal(scholarId.value)
+        if (sequence !== current) return
+        portal.value = result
         status.value = 'ready'
     } catch (error) {
+        if (sequence !== current) return
         const apiError = error instanceof ApiError ? error : new ApiError(0, 50001, '门户读取失败')
         failure.value = apiError
         status.value = apiError.isForbidden
@@ -121,6 +127,7 @@ watch(scholarId, () => void load(), { immediate: true })
                 </p>
                 <ActionButton text="按成果类型继续检索" size="sm"
                     @click="$router.push({ path: '/search', query: { q: portal.scholar.name } })" />
+                <ScholarTimeline :key="scholarId" :id="scholarId" />
             </section>
         </div>
     </div>

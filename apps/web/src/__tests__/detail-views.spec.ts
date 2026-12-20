@@ -49,7 +49,9 @@ describe('页面 03 门户：局部失败', () => {
     afterEach(() => resetForTest())
 
     it('研究领域不可用时仅该板块降级，成果计数照常展示', async () => {
-        respond(() => ({
+        respond(url => url.includes('/timeline')
+            ? { status: 200, body: envelope({ items: [], page: 1, size: 20, total: 0 }) }
+            : ({
             status: 200,
             body: envelope({
                 scholar: { id: '900001', name: '林一', institutionNames: ['示例大学'], claimState: 'claimed', orcid: null },

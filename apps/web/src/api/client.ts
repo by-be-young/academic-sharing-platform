@@ -195,6 +195,9 @@ export interface SearchQuery {
 }
 
 export const api = {
+    getScholarTimeline: (id: string, page: number, type?: import('./contract').OutputType) =>
+        request<{ items: import('./contract').OutputSummary[]; page: number; size: number; total: number }>(
+            `/api/v1/scholars/${encodeURIComponent(id)}/timeline`, { query: { type, page, size: 20 } }),
     getPortalCompleteness: (id: string) => request<import('./contract').PortalCompleteness>(`/api/v1/scholars/${id}/completeness`),
     updateScholarPortal: (id: string, body: import('./contract').PortalUpdate, key: string) =>
         request<import('./contract').ChangeReceipt>(`/api/v1/scholars/${id}`, { method: 'PATCH', body, idempotencyKey: key }),
