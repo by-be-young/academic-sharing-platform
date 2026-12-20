@@ -1,0 +1,85 @@
+import { mount, flushPromises } from '@vue/test-utils'
+import { afterEach, expect, it, vi } from 'vitest'
+import { configureForTest, resetForTest } from '@/api/client'
+import { upload, useTask } from '@/api/task'
+import { grantPermission, listAuditEvents, revokePermission } from '@/api/workbench'
+import GovernanceView from '@/views/GovernanceView.vue'
+import ReviewView from '@/views/ReviewView.vue'
+import CollectionView from '@/views/CollectionView.vue'
+
+/** 仅替换网关传输，保留序列化、错误映射、真实组件和按钮交互。 */
+function reply(data: unknown, status = 200) {
+    return new Response(JSON.stringify({ code: status===200?0:status*100+1, data, message:'失败' }), {status})
+}
+const global = {stubs:{RouterLink:true}}
+afterEach(resetForTest)
+
+it('材料按 multipart 上传，超限、空文件和错误类型不发请求',async()=>{
+    const send = vi.fn(async (_url:RequestInfo|URL,_init?:RequestInit)=>reply({id:'doc'}))
+    configureForTest({fetch:send})
+    const file = (size:number,type='application/pdf')=>new File([new Uint8Array(size)],'a.pdf',{type})
+    expect(await upload([file(5000000)])).toEqual(['doc'])
+    expect(send.mock.calls[0]?.[1]?.body).toBeInstanceOf(FormData)
+    expect(send.mock.calls[0]?.[1]?.headers).not.toHaveProperty('Content-Type')
+    for (const files of [[file(0)],[file(1,'text/html')],[file(5000001)],Array(5).fill(file(5000000))])
+        await expect(upload(files)).rejects.toThrow()
+    expect(send).toHaveBeenCalledTimes(1)
+})
+
+it('阻止并发提交并区分无权、冲突与审计筛选分页',async()=>{
+    const send = vi.fn().mockResolvedValueOnce(reply(null,403)).mockResolvedValueOnce(reply(null,409))
+        .mockResolvedValueOnce(reply({items:[]}))
+    configureForTest({fetch:send})
+    const task = useTask()
+    const change = {permission:'data:govern',reason:'核验'} as const
+    const submit = ()=>task.run(async()=>{ await grantPermission('1',change) })
+    await Promise.all([submit(),submit()])
+    expect(send).toHaveBeenCalledTimes(1)
+    expect(task.message.value).toContain('403')
+    await task.run(async()=>{await revokePermission('1',change)})
+    expect(task.message.value).toContain('409')
+    await listAuditEvents({traceId:'test',page:2,size:20})
+    expect(send.mock.calls[2][0]).toContain('traceId=test&page=2&size=20')
+})
+
+it('治理执行固定预览版本，展示影响对象差异和审计号',async()=>{
+    const send = vi.fn().mockResolvedValueOnce(reply({items:[{id:'g',status:'pending',version:2}],total:1,page:1}))
+        .mockResolvedValueOnce(reply({previewId:'p',version:2,affectedIds:['a']}))
+        .mockResolvedValueOnce(reply({auditId:'audit1',affectedIds:['b']}))
+    configureForTest({fetch:send})
+    const wrapper = mount(GovernanceView,{global})
+    await flushPromises()
+    await wrapper.get('article button').trigger('click')
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+    await wrapper.findAll('button').find(b=>b.text().includes('确认执行'))!.trigger('click')
+    await flushPromises()
+    expect(JSON.parse(send.mock.calls[2][1].body)).toEqual({previewId:'p',version:2})
+    expect(wrapper.text()).toContain('有差异')
+    expect(wrapper.text()).toContain('audit1')
+})
+
+it('三项全部核对后才允许批准',async()=>{
+    const claim = {id:'c',status:'pending_review',queueState:'normal',version:3,missingConditions:[],selectedOutputIds:[],evidence:[]}
+    configureForTest({fetch:vi.fn().mockResolvedValueOnce(reply({items:[claim],total:1,page:1})).mockResolvedValueOnce(reply(claim))})
+    const wrapper = mount(ReviewView,{global})
+    await flushPromises()
+    await wrapper.get('article button').trigger('click')
+    await flushPromises()
+    const approve = wrapper.findAll('button').find(b=>b.text().includes('通过'))!
+    await wrapper.get('input:not([type])').setValue('通过核验')
+    expect(approve.attributes('disabled')).toBeDefined()
+    for(const box of wrapper.findAll('[type=checkbox]')) await box.setValue(true)
+    expect(approve.attributes('disabled')).toBeUndefined()
+})
+
+it('采集列表显示六态与下游回执', async()=>{
+    const items = ['PENDING','RUNNING','SUCCESS','FAILED','RETRYING','STOPPED'].map(status=>({
+        id:status,status,downstream:{indexState:'ready',statsState:'processing'},failureReasons:[],
+    }))
+    configureForTest({fetch:vi.fn().mockResolvedValue(reply({items,total:6,page:1}))})
+    const wrapper = mount(CollectionView,{global})
+    await flushPromises()
+    expect(wrapper.findAll('article')).toHaveLength(6)
+    expect(wrapper.text()).toContain('统计 processing')
+})

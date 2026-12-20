@@ -1,75 +1,36 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import PageHeading from '@/components/PageHeading.vue'
-import AdminNav from '@/components/AdminNav.vue'
-const selected = ref('collection')
-const roles = [
-    {
-        id: 'collection',
-        name: '采集管理',
-        scope: '数据源准入、任务提交、停止与失败重开',
-        boundary: '采集完成与后续 ETL、检索可见分别反馈',
-    },
-    {
-        id: 'claims',
-        name: '认领审核',
-        scope: '授权范围内的材料核验、通过与驳回',
-        boundary: '申请人不得自审；审核依据不可缺失',
-    },
-    {
-        id: 'governance',
-        name: '数据治理',
-        scope: '重复记录、学者关联与分类问题的人工处理',
-        boundary: '变更前预览影响；执行留审计及可纠正记录',
-    },
-    {
-        id: 'access',
-        name: '权限配置',
-        scope: '按已批准岗位规则维护逻辑权限',
-        boundary: '前端隐藏入口不能代替服务端鉴权',
-    },
-]
+import WorkPanel from '@/components/WorkPanel.vue'
+import ActionButton from '@/components/ActionButton.vue'
+import * as api from '@/api/workbench'
+import { useTask } from '@/api/task'
+
+const { busy, failed, message, run } = useTask()
+
+/** 权限变更只展示服务端回执，提交成功后清空理由。 */
+const account = ref(''), reason = ref('')
+const permission = ref<api.PermissionChange['permission']>('collection:manage')
+const grant = ref(true)
+function submit() {
+    run(async () => {
+        const receipt = await (grant.value ? api.grantPermission : api.revokePermission)(
+            account.value, { permission: permission.value, reason: reason.value })
+        message.value = receipt.accountId + (receipt.granted ? ' 已授予 ' : ' 已撤销 ') + receipt.permission
+        reason.value = ''
+    })
+}
 </script>
 <template>
-    <div class="workspace wrap">
-        <PageHeading
-            code="ACCESS / 14"
-            en="ROLE BOUNDARIES"
-            title="清楚的职责，明确的边界"
-            description="四类管理权限的只读设计样张，不在此页变更任何实际账号权限。"
-        /><AdminNav />
-        <div class="queue-layout">
-            <aside class="queue-list" aria-label="管理权限类别">
-                <button
-                    v-for="r in roles"
-                    :key="r.id"
-                    type="button"
-                    class="queue-item"
-                    :class="{ 'is-selected': r.id === selected }"
-                    :aria-pressed="r.id === selected"
-                    @click="selected = r.id"
-                >
-                    <strong>{{ r.name }}</strong><small>独立授权范围</small>
-                </button>
-            </aside>
-            <section class="queue-detail">
-                <span class="eyebrow">ROLE / READ ONLY</span>
-                <h2>{{ roles.find((r) => r.id === selected)?.name }}</h2>
-                <dl class="summary-list">
-                    <div>
-                        <dt>允许范围</dt>
-                        <dd>{{ roles.find((r) => r.id === selected)?.scope }}</dd>
-                    </div>
-                    <div>
-                        <dt>关键限制</dt>
-                        <dd>{{ roles.find((r) => r.id === selected)?.boundary }}</dd>
-                    </div>
-                    <div>
-                        <dt>变更结果</dt>
-                        <dd>正式权限变更需要校验、理由和审计，不由样张切换产生。</dd>
-                    </div>
-                </dl>
-            </section>
-        </div>
-    </div>
+    <WorkPanel admin title="权限管理" :busy="busy" :failed="failed" :message="message">
+        <form @submit.prevent="submit">
+            <label>账号编号<input v-model.trim="account" required /></label>
+            <label>权限范围<select v-model="permission">
+                <option value="collection:manage">采集管理</option><option value="claim:review">认领审核</option>
+                <option value="data:govern">数据治理</option><option value="permission:configure">权限配置</option>
+            </select></label>
+            <label>操作<select v-model="grant"><option :value="true">授予</option><option :value="false">撤销</option></select></label>
+            <label>变更理由<input required v-model.trim="reason" /></label>
+            <ActionButton type="submit" variant="signal" :text="grant ? '确认授予' : '确认撤销'" />
+        </form>
+    </WorkPanel>
 </template>

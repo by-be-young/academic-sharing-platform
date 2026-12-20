@@ -77,6 +77,7 @@ export interface RequestOptions {
     signal?: AbortSignal
     /** 鍐呴儴鏍囪锛氬凡閲嶈瘯杩囧埛鏂帮紝閬垮厤寰幆銆?*/
     retried?: boolean
+    binary?: boolean
 }
 
 function buildUrl(path: string, query?: Record<string, unknown>): string {
@@ -162,9 +163,9 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
         headers: {
             ...headersFor(method),
             ...(options.idempotencyKey ? { 'Idempotency-Key': options.idempotencyKey } : {}),
-            ...(options.body === undefined ? {} : { 'Content-Type': 'application/json' }),
+            ...(options.body === undefined || options.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }),
         },
-        body: options.body === undefined ? undefined : JSON.stringify(options.body),
+        body: options.body instanceof FormData ? options.body : options.body === undefined ? undefined : JSON.stringify(options.body),
         signal: options.signal,
     })
 
@@ -174,6 +175,7 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
             return request<T>(path, { ...options, retried: true })
         }
     }
+    if (options.binary && response.ok) return await response.blob() as T
     return parse<T>(response)
 }
 
@@ -193,6 +195,9 @@ export interface SearchQuery {
 }
 
 export const api = {
+    getScholarTimeline: (id: string, page: number, type?: import('./contract').OutputType) =>
+        request<{ items: import('./contract').OutputSummary[]; page: number; size: number; total: number }>(
+            `/api/v1/scholars/${encodeURIComponent(id)}/timeline`, { query: { type, page, size: 20 } }),
     getPortalCompleteness: (id: string) => request<import('./contract').PortalCompleteness>(`/api/v1/scholars/${id}/completeness`),
     updateScholarPortal: (id: string, body: import('./contract').PortalUpdate, key: string) =>
         request<import('./contract').ChangeReceipt>(`/api/v1/scholars/${id}`, { method: 'PATCH', body, idempotencyKey: key }),

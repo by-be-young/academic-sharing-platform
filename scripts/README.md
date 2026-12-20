@@ -152,3 +152,7 @@ Node 版本要求 ≥ 20，见根目录 `.nvmrc`；版本不符时 `.npmrc` 的 
 ## 兼容接口检查入口
 
 `node scripts/check-api-draft.mjs` 转发到分域和聚合的结构检查。加 `--self-test` 时也运行契约边界检查。
+
+## A 组二阶段部署
+
+从仓库根运行 `python scripts/stage2.py init` 生成隔离配置。构建、启动、备份恢复与排错见[部署步骤](../docs/07-部署与运维/A组二阶段部署.md)。

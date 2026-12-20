@@ -6,6 +6,7 @@ spring:
     name: stats-service
 asp:
   stats:
+    directory: "${ASP_STATS_DIRECTORY:./data/publications}"
     analysis-snapshot-dir: ${ASP_STATS_ANALYSIS_SNAPSHOT_DIR:build/stats/analysis-snapshots}
     forecast-audit-dir: ${ASP_STATS_FORECAST_AUDIT_DIR:build/stats/forecast-evaluations}
   mysql:

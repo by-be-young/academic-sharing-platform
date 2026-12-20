@@ -1,0 +1,127 @@
+{
+  "overview": {
+    "code": 0,
+    "message": "ok",
+    "data": {
+      "state": "ready",
+      "snapshot": {
+        "meta": {
+          "snapshotId": "uCuLOc-LtUPkMbge6qnKzs3cuDzoDDsJqooVyTbmCnoc26EyfPo3rDkO9T2910WM",
+          "metricVersion": "metric-v1",
+          "dataAsOf": "2026-12-16T10:13:28.560815Z",
+          "generatedAt": "2026-12-16T10:13:28.561814Z",
+          "scope": {
+            "yearFrom": null,
+            "yearTo": null,
+            "field": "AI",
+            "institutionId": null
+          },
+          "isMock": true
+        },
+        "dataStatus": "available",
+        "result": {
+          "effectiveOutputs": 3,
+          "scholars": 3,
+          "institutions": 3,
+          "outputsByType": {
+            "paper": 3,
+            "patent": 0,
+            "project": 0,
+            "award": 0
+          },
+          "unknownYearOutputs": 1,
+          "unknownInstitutionOutputs": 1
+        }
+      }
+    },
+    "traceId": "c201"
+  },
+  "rankings": {
+    "code": 0,
+    "message": "ok",
+    "data": {
+      "state": "ready",
+      "snapshot": {
+        "meta": {
+          "snapshotId": "uCuLOc-LtUPkMbge6qnKzs3cuDzoDDsJqooVyTbmCnoc26EyfPo3rDkO9T2910WM",
+          "metricVersion": "metric-v1",
+          "dataAsOf": "2026-12-16T10:13:28.560815Z",
+          "generatedAt": "2026-12-16T10:13:28.561814Z",
+          "scope": {
+            "yearFrom": null,
+            "yearTo": null,
+            "field": "AI",
+            "institutionId": null
+          },
+          "isMock": true
+        },
+        "dataStatus": "available",
+        "result": [
+          {
+            "institutionId": "1",
+            "name": "样本机构1",
+            "rank": 1,
+            "outputCount": 2,
+            "claimedOutputCount": 0
+          },
+          {
+            "institutionId": "2",
+            "name": "样本机构2",
+            "rank": 1,
+            "outputCount": 2,
+            "claimedOutputCount": 0
+          },
+          {
+            "institutionId": "3",
+            "name": "样本机构3",
+            "rank": 3,
+            "outputCount": 1,
+            "claimedOutputCount": 0
+          }
+        ],
+        "page": 1,
+        "size": 20,
+        "total": 3
+      }
+    },
+    "traceId": "c201"
+  },
+  "trends": {
+    "code": 0,
+    "message": "ok",
+    "data": {
+      "state": "ready",
+      "snapshot": {
+        "meta": {
+          "snapshotId": "uCuLOc-LtUPkMbge6qnKzs3cuDzoDDsJqooVyTbmCnoc26EyfPo3rDkO9T2910WM",
+          "metricVersion": "metric-v1",
+          "dataAsOf": "2026-12-16T10:13:28.560815Z",
+          "generatedAt": "2026-12-16T10:13:28.561814Z",
+          "scope": {
+            "yearFrom": null,
+            "yearTo": null,
+            "field": "AI",
+            "institutionId": null
+          },
+          "isMock": true
+        },
+        "dataStatus": "available",
+        "result": [
+          {
+            "year": 2020,
+            "outputCount": 1,
+            "yearOnYear": null,
+            "comparisonStatus": "no_base_period"
+          },
+          {
+            "year": 2022,
+            "outputCount": 1,
+            "yearOnYear": null,
+            "comparisonStatus": "no_base_period"
+          }
+        ]
+      }
+    },
+    "traceId": "c201"
+  }
+}

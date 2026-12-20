@@ -1,0 +1,53 @@
+import { ref } from 'vue'
+import { ApiError, request } from './client'
+import { uploadClaimEvidence } from './workbench'
+
+/** 一次只允许一次写入；冲突时要求重新加载版本，不自动重放。 */
+export function useTask() {
+    const busy = ref(false)
+    const message = ref('')
+    const failed = ref(false)
+    async function run(job: () => Promise<void>) {
+        if (busy.value) return
+        busy.value = true
+        failed.value = false
+        message.value = ''
+        try {
+            await job()
+        } catch (e) {
+            failed.value = true
+            message.value = e instanceof ApiError && e.status === 401 ? '请先登录账号'
+                : e instanceof ApiError && e.status === 403 ? '403 当前账号没有操作权限'
+                : e instanceof ApiError && e.status === 409 ? '409 状态已变化，请刷新后重新核对'
+                : e instanceof Error ? e.message : '请求失败，请重试'
+        } finally {
+            busy.value = false
+        }
+    }
+    return { busy, message, failed, run }
+}
+
+/** 全部校验后再逐个上传；已绑定材料总量由服务端再次核对。 */
+export async function upload(files: File[]) {
+    if (files.some(f => !['application/pdf','image/jpeg','image/png'].includes(f.type) || !f.size))
+        throw new Error('请选择非空 PDF、JPG 或 PNG')
+    if (files.some(f => f.size > 5_000_000) || files.reduce((n,f) => n + f.size, 0) > 20_000_000)
+        throw new Error('单件上限 5 MB，合计上限 20 MB')
+    const ids: string[] = []
+    for (const file of files) {
+        const body = new FormData()
+        body.append('file', file)
+        ids.push((await uploadClaimEvidence(body)).id)
+    }
+    return ids
+}
+
+/** 材料经鉴权网关下载，页面不保存永久地址。 */
+export async function download(id: string) {
+    const blob = await request<Blob>('/api/v1/claim-evidence/' + encodeURIComponent(id), { binary: true })
+    const link = document.createElement('a')
+    link.href = URL.createObjectURL(blob)
+    link.download = id
+    link.click()
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000)
+}

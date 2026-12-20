@@ -22,29 +22,6 @@ public class StatsController {
         this.stats = stats;
     }
 
-    @GetMapping("/overview")
-    ApiResponse.Success<?> overview(@RequestParam(required = false) Integer yearFrom,
-                                    @RequestParam(required = false) Integer yearTo,
-                                    @RequestParam String field,
-                                    @RequestParam(required = false) String institutionId,
-                                    HttpServletRequest request) {
-        return ok(stats.overview(new Scope(yearFrom, yearTo, field, institutionId)), request);
-    }
-
-    @GetMapping("/rankings")
-    ApiResponse.Success<?> rankings(@RequestParam(required = false) Integer yearFrom,
-                                    @RequestParam(required = false) Integer yearTo,
-                                    @RequestParam String field,
-                                    @RequestParam(required = false) String institutionId,
-                                    @RequestParam(required = false) String type,
-                                    @RequestParam(defaultValue = "1") int page,
-                                    @RequestParam(defaultValue = "20") int size,
-                                    @RequestParam(required = false) String snapshotId,
-                                    HttpServletRequest request) {
-        return ok(stats.rankings(new Scope(yearFrom, yearTo, field, institutionId), type, page, size,
-                snapshotId), request);
-    }
-
     @GetMapping("/network/{scholarId}")
     ApiResponse.Success<?> network(@PathVariable String scholarId,
                                    @RequestParam(required = false) Integer yearFrom,
@@ -57,15 +34,6 @@ public class StatsController {
         requireId(institutionId);
         requireId(snapshotId);
         return ok(stats.network(new Scope(yearFrom, yearTo, field, institutionId), scholarId, snapshotId), request);
-    }
-
-    @GetMapping("/trends")
-    ApiResponse.Success<?> trends(@RequestParam(required = false) Integer yearFrom,
-                                  @RequestParam(required = false) Integer yearTo,
-                                  @RequestParam String field,
-                                  @RequestParam(required = false) String institutionId,
-                                  HttpServletRequest request) {
-        return ok(stats.trends(new Scope(yearFrom, yearTo, field, institutionId)), request);
     }
 
     @GetMapping("/network/{scholarId}/path")

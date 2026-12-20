@@ -78,7 +78,13 @@ async function save(kind: 'profile' | 'visibility'): Promise<void> {
         try {
             const refreshed = await api.getPortalCompleteness(id)
             if (portal.value === current && scholarId.value === id) checklist.value = refreshed.missingItems
-        } catch {
+        } catch (error) {
+            if (portal.value !== current || scholarId.value !== id) return
+            if (error instanceof ApiError && error.isForbidden) {
+                status.value = 'forbidden'
+                message.value = '保存后已无权读取完善提示。'
+                return
+            }
             message.value = '已保存，完善提示刷新失败，请重新读取。'
         }
     } catch (error) {
@@ -114,7 +120,7 @@ watch(scholarId, () => void load(), { immediate: true })
         </StatePanel>
         <div v-else class="detail-layout">
             <aside class="profile-panel dark-panel">
-                <h2>完善提示</h2>
+                <h2>完善提示 · {{ checklist.length }} 项</h2>
                 <ul class="maintenance-list">
                     <li v-for="(item, index) in checklist" :key="index"><a :href="itemLink(item)">{{ itemLabel(item) }}</a></li>
                 </ul>
@@ -135,6 +141,7 @@ watch(scholarId, () => void load(), { immediate: true })
                     <label for="portal-visibility">门户展示信息整体的目标可见性</label>
                     <select id="portal-visibility" v-model="visibility" required><option value="" disabled>选择可见性</option><option value="public">公开</option><option value="restricted">受限</option></select>
                     <p>认领材料仅授权对象可访问。</p>
+                    <p v-if="visibility === 'restricted'">保存后，未获授权的访客将无法查看门户信息。</p>
                     <ActionButton text="应用可见性" type="submit" :disabled="saving || conflict" />
                 </form>
                 <p v-if="message" class="notice" role="status">{{ message }}</p>
