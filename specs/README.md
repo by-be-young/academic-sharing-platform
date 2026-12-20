@@ -86,7 +86,7 @@ C2-03 A 组任务负责人雷俊杰。任务分支接续：COLL-001/002 的四�
 | SPEC-SRCH-001 | v0.8 | `data-plane/etl/index/**`（规划） | 契约测试（Mapping/模板） | 未验收 | 2026-11-30 同义词查询期生效、Pinyin 实跑 |
 | SPEC-SRCH-002 | v0.7 | `services/search-service/**`（规划） | `tests/unit/search/test_rank.py`（规划） | 未验收 | 2026-11-27 T-03 对齐契约与 DDL |
 | SPEC-PORT-001 | v0.10 | `services/scholar-service/**`，C2-05 六项维护操作 | `services/scholar-service/src/test/java/com/asp/scholar/PortalWriteHttpTest.java`、`application/ScholarWriteServiceTest.java`；`apps/web/src/__tests__/profile-manage.spec.ts` | 本轮维护服务 87.8%、写持久化 85.1%，完整记录见 C2-05 交接 | 2026-12-16 Maven verify、11 项门户 HTTP、4 项维护页回归通过；真实 MySQL/网关联调待补 |
-| SPEC-STAT-001 | v0.11 | `services/stats-service/**`：C2-02 四项操作 | `services/stats-service/src/test/**`、`tests/contract/test_c2_02_contracts.py` | 图/预测 100%，应用层 96.9%；其余统计范围独立验收 | 2026-12-17 Maven 34 项、契约 3 项通过，见 C2-02 交接 |
+| SPEC-STAT-001 | v0.11 | `services/stats-service/**`：C2-01 三项发布卷查询与 C2-02 四项操作 | `services/stats-service/src/test/**`、`tests/contract/test_c2_02_contracts.py` | 图/预测 100%，应用层 96.9%；其余统计范围独立验收 | 2026-12-17 Maven 34 项、契约 3 项通过，见 C2-02 交接 |
 | SPEC-SEC-001 | v1.0 | `services/auth-service/**`、`services/gateway/**`（规划） | `tests/integration/auth/**`（规划） | 未验收 | 2026-11-27 新建 |
 | SPEC-ADM-001 | v1.1 | `services/admin-service/**`（规划） | `tests/unit/admin/**`（规划） | 未验收 | 2026-11-27 新建 |
 | SPEC-INN-001 | v0.5 | `services/**`、`data-plane/analytics/**`（规划） | `tests/unit/innovation/**`（规划） | 未验收 | 2026-11-27 T-03 对齐契约与 DDL |
