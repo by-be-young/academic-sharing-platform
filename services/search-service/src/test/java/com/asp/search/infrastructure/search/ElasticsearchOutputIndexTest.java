@@ -2,6 +2,8 @@ package com.asp.search.infrastructure.search;
 
 import com.asp.search.application.SearchOutputs.Unavailable;
 import com.asp.search.domain.OutputSearch.Criteria;
+import com.asp.search.domain.OutputSearch.Facet;
+import com.asp.search.domain.OutputSearch.Bucket;
 import com.asp.search.domain.OutputSearch.RelatedDate;
 import com.asp.search.domain.OutputSearch.Request;
 import com.asp.search.domain.OutputSearch.Sort;
@@ -70,6 +72,35 @@ class ElasticsearchOutputIndexTest {
         }
     }
 
+    /** 带过滤条件的续页保留排序与分面，按最新 PIT 关闭。 */
+    @Test
+    void checksFacetAndStableSortAcrossPages() throws IOException {
+        try (var es = new EsFixture("{}", """
+                {"pit_id":"new","timed_out":false,"_shards":{"failed":0},"hits":{"total":{"value":2},"hits":[]},
+                 "aggregations":{"type":{"buckets":[{"key":{"value":"paper"},"doc_count":2}]}}}
+                """)) {
+            var pit = es.index.open();
+            assertEquals("first", pit);
+            var after = JSON.readTree("[9,1,2]");
+            for (var sort : List.of(Sort.citations, Sort.recency)) {
+                var filter = new Criteria("样本", List.of("paper"), List.of("AI"), List.of("1"), 2020, 2025, sort);
+                var slice = es.index.search(pit, new Request(filter, List.of(Facet.type), null, 2, "fixture"), 0, after);
+                assertEquals(List.of(new Bucket("paper", 2)), slice.facets().get(Facet.type));
+                var body = JSON.readTree(es.requests.getLast().body());
+                assertEquals(after, body.get("search_after"));
+                assertFalse(body.has("from"));
+                assertEquals(4, body.at("/query/bool/filter").size());
+                assertEquals("asc", body.at("/sort/2/output_id").asText());
+                assertEquals("desc", body.at(sort == Sort.citations
+                        ? "/sort/0/citation_count/order" : "/sort/0/publish_date/order").asText());
+                pit = slice.pit();
+            }
+            es.index.close(pit);
+            assertEquals("DELETE", es.requests.getLast().method());
+            assertEquals("new", JSON.readTree(es.requests.getLast().body()).get("id").asText());
+        }
+    }
+
     private record Call(String path, String method, String body) {}
 
     /** 用本地 HTTP 桩复现两个读请求，验证请求体和实际反序列化。 */
@@ -79,6 +110,10 @@ class ElasticsearchOutputIndexTest {
         private final ElasticsearchOutputIndex index;
 
         private EsFixture(String scholars) throws IOException {
+            this(scholars, OUTPUTS);
+        }
+
+        private EsFixture(String scholars, String outputs) throws IOException {
             server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
             server.createContext("/", exchange -> {
                 try (exchange) {
@@ -86,7 +121,9 @@ class ElasticsearchOutputIndexTest {
                     requests.add(new Call(path, exchange.getRequestMethod(),
                             new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8)));
                     var response = switch (path) {
-                        case OUTPUT_SEARCH -> OUTPUTS;
+                        case "/_alias/asp_outputs" -> "{\"asp_outputs_v1\":{}}";
+                        case "/asp_outputs/_pit?keep_alive=2m" -> "{\"id\":\"first\"}";
+                        case OUTPUT_SEARCH -> outputs;
                         case SCHOLAR_SEARCH -> scholars;
                         default -> "{}";
                     };
