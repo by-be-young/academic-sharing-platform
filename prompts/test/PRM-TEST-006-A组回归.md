@@ -6,6 +6,10 @@ version: 1.0.0
 model: Codex GPT-6
 owner: 林绍宁
 created: 2026-12-20
+lastEvaluated: 2026-12-20
+effectScore: 4
+relatedSpec: specs/stats/SPEC-STAT-001-统计指标口径与共现网络.md
+notes: 合成数据基线与权限样本已复验，旧认证脚本不兼容，改用隔离 Compose 与当前 JAR 验证。覆盖缺口见回归报告。
 inputs: [第二阶段分工, SPEC-STAT-001, A组交接记录]
 outputs: [前置复验, 回归记录]
 ---

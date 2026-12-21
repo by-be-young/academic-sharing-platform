@@ -49,7 +49,7 @@ def live_es():
 
 
 @pytest.fixture
-def search_http(tmp_path, live_es):
+def search_origin(tmp_path, live_es):
     assert JAR.is_file(), "先执行 search-service Maven verify"
     with socket.socket() as listener:
         listener.bind(("127.0.0.1", 0))
@@ -58,8 +58,8 @@ def search_http(tmp_path, live_es):
     log = tmp_path / "search.log"
     with log.open("wb") as output:
         process = subprocess.Popen(["java", "-jar", str(JAR)], stdout=output, stderr=subprocess.STDOUT,
-                                   env={**os.environ, "ASP_SERVER_ADDRESS": "127.0.0.1",
-                                        "ASP_SERVER_PORT": str(port), "ASP_ES_ENDPOINT": live_es.endpoint,
+                                   env={**os.environ, "ASP_SEARCH_BIND": "127.0.0.1",
+                                        "ASP_SEARCH_PORT": str(port), "ASP_ES_ENDPOINT": live_es.endpoint,
                                         "ASP_ES_USER": "", "ASP_ES_PASSWORD": ""})
         try:
             def http(path):
@@ -70,10 +70,21 @@ def search_http(tmp_path, live_es):
                     return body
 
             eventually(lambda: http("/health/live"))
-            yield lambda pairs: http("/api/v1/search/outputs?" + urlencode(pairs))["data"]
+            yield origin
         finally:
             process.terminate()
             process.wait(timeout=10)
+
+
+@pytest.fixture
+def search_http(search_origin):
+    """单服务回归保留查询参数和追踪头检查。"""
+    def query(pairs):
+        with urlopen(search_origin + "/api/v1/search/outputs?" + urlencode(pairs), timeout=8) as response:
+            body = json.load(response)
+            assert response.headers["X-Trace-Id"] == body["traceId"]
+            return body["data"]
+    return query
 
 
 def add_sample(db, key, output_type, fields, institutions, *, public=True, year=2024, scholar_id=1):
