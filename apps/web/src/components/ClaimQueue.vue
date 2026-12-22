@@ -74,6 +74,9 @@ function supplement(row:Entry) {
                     {{ detail.statement }} {{ detail.missingConditions.join('，') }} · 关联成果 {{ detail.selectedOutputIds.join('、') }}</p>
                 <p v-if="'claimId' in selected">原申请 {{ selected.claimId }} · {{ selected.reason }}</p>
                 <p v-if="selected.reviewReason">审核意见 {{ selected.reviewReason }}</p>
+                <p v-if="detail?.previousApplicationId">上次申请 {{ detail.previousApplicationId }}</p>
+                <ActionButton v-if="!review && detail?.status === 'rejected'" text="重新申请"
+                    :to="`/claim?scholar=${encodeURIComponent(detail.scholarId)}&previous=${encodeURIComponent(detail.id)}`" />
                 <ActionButton v-for="id in ('evidenceIds' in selected ? selected.evidenceIds : detail?.evidence.map(e=>e.id))"
                     :key="id" :text="'下载材料 '+id" @click="run(()=>download(id))" />
                 <template v-if="review && selected.status==='pending_review' && detail?.queueState!=='held'">

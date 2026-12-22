@@ -124,7 +124,12 @@ class ReadOutputsTest {
                 return List.of(close, close2);
             }
         };
-        var related = new ReadOutputs(storage, () -> REFS, "rule-1").related("101");
+        var reader = new ReadOutputs(storage, () -> REFS, "rule-1");
+        var before = storage.detail("101");
+        var related = reader.related("101");
+        assertEquals("publicTitleAndKeywords", related.basis());
+        assertEquals(related, reader.related("101"));
+        assertEquals(before, storage.detail("101"));
         assertEquals(List.of("102", "103"), related.items().stream().map(Summary::id).toList());
         assertTrue(new RelatedOutputRanker().rank(
                 new RelatedOutputRanker.Document(BigInteger.valueOf(101), "无共同词项", List.of(), List.of()),
@@ -158,7 +163,12 @@ class ReadOutputsTest {
                 return new SupplementFacts("本文提出新方法。能否提高准确率？", SOURCES.subList(0, 1));
             }
         };
-        var supplement = new ReadOutputs(storage, () -> REFS, "rule-1").supplement("101");
+        var reader = new ReadOutputs(storage, () -> REFS, "rule-1");
+        var before = storage.supplementFacts("101");
+        var supplement = reader.supplement("101");
+        assertEquals(supplement, reader.supplement("101"));
+        assertEquals(reader.completeness("101"), reader.completeness("101"));
+        assertEquals(before, storage.supplementFacts("101"));
         assertTrue(supplement.generated());
         assertEquals(List.of("本文提出新方法。"), supplement.contributions());
         assertEquals(List.of("能否提高准确率？"), supplement.questions());

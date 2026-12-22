@@ -95,7 +95,9 @@ class ReadScholarPortalTest {
         var service = new ReadScholarPortal(profiles(false, null, false), outputs(false));
         assertEquals(100, service.outputs("1", null, "award", 2, 300).size());
         assertNull(service.outputs("1", null, null, 1, 20).nextCursor());
-        assertEquals(2, service.timeline("1", null, "paper", 2, 10).page());
+        var timeline = service.timeline("1", null, "paper", 2, 10);
+        assertEquals(2, timeline.page());
+        assertEquals(timeline, service.timeline("1", null, "paper", 2, 10));
         assertThrows(Invalid.class, () -> service.outputs("1", null, "other", 1, 20));
         assertThrows(Invalid.class, () -> service.outputs("1", null, "award", 0, 20));
         assertThrows(Invalid.class, () -> service.outputs("1", null, null, 1, 0));

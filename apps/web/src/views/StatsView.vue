@@ -133,6 +133,11 @@ if (field.value) void search()
                     <p v-else-if="forecast.message" role="alert">{{ forecast.message }}</p>
                     <template v-else-if="forecast.data">
                         <p class="snapshot-meta">预测快照 {{ forecast.data.snapshotId ?? '暂无' }}</p>
+                        <p v-if="forecast.data.history.length" class="snapshot-meta">
+                            历史截至 {{ forecast.data.history.at(-1)?.period }}
+                            <span v-if="forecast.data.forecast.length"> · 预测起于 {{ forecast.data.forecast[0]?.period }}</span>
+                            <span v-if="network && network.meta.snapshotId === forecast.data.snapshotId"> · 口径 {{ network.meta.metricVersion }}</span>
+                        </p>
                         <h3>历史观测</h3>
                         <p v-for="point in forecast.data.history" :key="point.period">{{ point.period }} · {{ point.value }}</p>
                         <template v-if="forecast.data.state === 'ready'">

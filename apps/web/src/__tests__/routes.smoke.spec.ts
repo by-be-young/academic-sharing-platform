@@ -9,6 +9,9 @@ const REQUIRED_ROUTES: Array<{ name: string; path: string }> = [
     { name: 'scholars', path: '/scholars' },
     { name: 'scholar-detail', path: '/scholars/:id' },
     { name: 'output-detail', path: '/outputs/:id' },
+    { name: 'claim', path: '/claim' },
+    { name: 'admin-collection', path: '/admin/collection' },
+    { name: 'admin-claims', path: '/admin/claims' },
 ]
 
 describe('路由冒烟', () => {

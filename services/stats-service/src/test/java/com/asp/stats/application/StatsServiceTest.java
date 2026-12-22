@@ -112,7 +112,9 @@ class StatsServiceTest {
 
     @Test
     void networkPathCentralityUseSameFilteredGraph() {
-        var service = service(dataset());
+        var facts = dataset();
+        var before = facts.toString();
+        var service = service(facts);
         var network = service.network(new Scope(null, null, "AI", null), "2");
         assertEquals(3, network.snapshot().result().calculationNodeCount());
         assertEquals(2, network.snapshot().result().edges().size());
@@ -125,6 +127,11 @@ class StatsServiceTest {
         assertEquals(1.0, centrality.degreeCentrality(), 0.0001);
         assertEquals(0.5, service.centrality(new Scope(null, null, "AI", null), "2")
                 .degreeCentrality(), 0.0001);
+        var scope = new Scope(null, null, "AI", null);
+        assertEquals(network.snapshot().result(), service.network(scope, "2").snapshot().result());
+        assertEquals(path, service.path(scope, "2", "3"));
+        assertEquals(centrality, service.centrality(scope, "1"));
+        assertEquals(before, facts.toString());
     }
 
     @Test
@@ -208,7 +215,10 @@ class StatsServiceTest {
         var eightYears = new StatsDataset(List.copyOf(outputs),
                 List.of(new StatsDataset.Institution(10, "Alpha")), Map.of(1L, "AI"),
                 Set.of(1L), AS_OF, false, true);
+        var before = eightYears.toString();
         var forecast = service(eightYears).forecast("AI", null, null);
+        assertEquals(forecast, service(eightYears).forecast("AI", null, null));
+        assertEquals(before, eightYears.toString());
         assertEquals("ready", forecast.state());
         assertEquals(1, forecast.forecast().size());
         assertEquals("2023", forecast.forecast().getFirst().period());

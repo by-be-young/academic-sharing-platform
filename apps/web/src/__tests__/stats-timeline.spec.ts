@@ -59,6 +59,9 @@ describe('页面 06 统计分析', () => {
         expect(wrapper.text()).toContain('示例大学')
         expect(wrapper.text()).toContain('25.0%')
         expect(wrapper.text()).toContain('预测值')
+        for (const label of ['历史截至 2025', '预测起于 2026', '口径 v1', '预测快照 fixed', '2026 · 40']) {
+            expect(wrapper.text()).toContain(label)
+        }
         expect(wrapper.findAll('svg line')).toHaveLength(1)
         await wrapper.get('[name="target"]').setValue('2')
         await wrapper.findAll('form')[1].trigger('submit')
@@ -92,6 +95,32 @@ describe('页面 06 统计分析', () => {
 })
 
 describe('页面 03 成果时间线', () => {
+    it('四类均有结果，切换后不串入前一类，也不补造月日', async () => {
+        const samples = [
+            ['paper', '论文', 'year', '2024'],
+            ['patent', '专利', 'month', '2024-05'],
+            ['project', '项目', 'day', '2024-05-08'],
+            ['award', '获奖', 'unknown', null],
+        ] as const
+        respond(url => {
+            const type = url.searchParams.get('type')
+            const items = samples.filter(row => !type || row[0] === type).map(([kind, title, precision, value]) =>
+                ({ id: kind, type: kind, title: '示例' + title, relatedDate: { precision, value } }))
+            return { items, total: items.length, page: 1, size: 20 }
+        })
+        const router = await routerAt('/stats')
+        const wrapper = mount(ScholarTimeline, { props: { id: '1' }, global: { plugins: [router] } })
+        await flushPromises()
+        expect(wrapper.findAll('a')).toHaveLength(4)
+        for (const [kind, title, , value] of samples) {
+            await wrapper.get('select').setValue(kind)
+            await flushPromises()
+            expect(wrapper.findAll('a')).toHaveLength(1)
+            expect(wrapper.get('a').attributes('href')).toBe('/outputs/' + kind)
+            expect(wrapper.text()).toContain(value ? value + ' · ' + title : '日期未知')
+        }
+    })
+
     it('按类型重新读取，保留日期精度，区分空态和权限', async () => {
         const requests = respond(url => {
             const type = url.searchParams.get('type')
