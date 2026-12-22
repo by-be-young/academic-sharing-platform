@@ -81,6 +81,31 @@ class PortalWriteHttpTest extends ClaimHttpFixture {
     }
 
     @Test
+    void repeatsPortalReadsWithoutChangingFacts() throws Exception {
+        // 可见性写操作另测幂等，这里只重复读取生效后的受限门户和维护建议。
+        data(write("PUT", "/10/visibility", ALICE, "restrict", visibility(portalVersion(), "restricted")), 200);
+        var before = portalVersion();
+        var auditRows = count("sys_audit_log");
+        var links = count("out_output_author");
+        var paths = new ArrayList<>(List.of("", "/completeness"));
+        // 独立 ES 环境由 run_c211_live.ps1 注入非空时间线，普通构建不访问共享索引。
+        if ("1".equals(System.getenv("ASP_C211_PORTAL"))) paths.add("/timeline");
+        for (String suffix : paths) {
+            String url = "/api/v1/scholars/10" + suffix;
+            var first = data(get(url, ALICE), 200);
+            if (suffix.equals("/timeline")) {
+                assertEquals(1, first.path("total").asInt());
+                assertEquals("211", first.at("/items/0/id").asText());
+            }
+            assertEquals(first, data(get(url, ALICE), 200));
+            error(get(url, BOB), 403);
+        }
+        assertEquals(before, portalVersion());
+        assertEquals(links, count("out_output_author"));
+        assertEquals(auditRows, count("sys_audit_log"));
+    }
+
+    @Test
     void wholeObjectVisibilityImmediatelyProtectsPortalListsAndCache() throws Exception {
         long version = portalVersion();
         var receipt = data(write("PUT", "/10/visibility", ALICE, "visibility", visibility(version, "restricted")), 200);

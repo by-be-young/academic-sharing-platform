@@ -178,21 +178,38 @@ def _clean_record(raw: dict[str, Any] | None, source: SourceSpec, *, formal: boo
         return None
 
 
+class Rejection(Model):
+    """按原批次的行号定位拒绝记录，不复制可能含个人信息的原文。"""
+    row: int
+    reason: str
+
+
 class CleanResult(Model):
+    """成功记录、拒绝明细及告警数量分列，告警不重复计为拒绝。"""
     records: list[CleanedRecord]
     skipped: int
+    rejections: list[Rejection]
     warning_count: int
 
 
 def clean_batch(records: Iterable[dict[str, Any] | None], source: SourceSpec, *, formal: bool = True) -> CleanResult:
-    cleaned, skipped = [], 0
-    for raw in records:
+    cleaned, rejected = [], []
+    for row, raw in enumerate(records, 1):
         result = clean_record(raw, source, formal=formal)
         if result is None:
-            skipped += 1
+            if not isinstance(raw, dict):
+                reason = "invalid_record"
+            elif raw.get("title") is None or (isinstance(raw["title"], str) and not raw["title"].strip()):
+                reason = "missing_title"
+            elif isinstance(raw["title"], bytes):
+                reason = "invalid_binary_field"
+            else:
+                reason = "invalid_fields"
+            rejected.append(Rejection(row=row, reason=reason))
         else:
             cleaned.append(result)
-    return CleanResult(records=cleaned, skipped=skipped, warning_count=sum(len(r.warnings) for r in cleaned))
+    return CleanResult(records=cleaned, skipped=len(rejected), rejections=rejected,
+                       warning_count=sum(len(r.warnings) for r in cleaned))
 
 
 def clean_record(raw: dict[str, Any] | None, source: SourceSpec, *, formal: bool = True) -> CleanedRecord | None:

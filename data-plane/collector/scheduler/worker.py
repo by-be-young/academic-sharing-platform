@@ -49,7 +49,10 @@ class Worker:
             engine.unclaim(task_id, shard.shard_id)
             return error.retry_after
         try:
-            page = self.synthetic.fetch(shard.shard_id, shard.failures)
+            try:
+                page = self.synthetic.fetch(shard.shard_id, shard.failures)
+            except PermissionError:
+                return engine.fail(task_id, shard.shard_id, "ACCESS_DENIED", retryable=False)
             directory = engine.settings.snapshot_dir / task_id
             directory.mkdir(parents=True, exist_ok=True)
             path = directory / f"synthetic-{shard.shard_id}.json"

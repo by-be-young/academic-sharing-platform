@@ -165,7 +165,8 @@ FILTERS = [("type", "paper"), ("type", "patent"), ("field", "A"), ("field", "B")
 FACETS = [("facets", name) for name in ("type", "field", "institutionId", "year")]
 
 
-def test_live_search_projection_switch_and_rollback(live_es, search_http, etl_database, tmp_path):
+def test_live_search_projection_switch_and_rollback(live_es, search_http, etl_database, tmp_path,
+                                                    search_origin, engine, source, task):
     index = OutputIndex(etl_database, live_es)
     with pytest.raises(HTTPError) as unavailable:
         search_http([("type", "paper")])
@@ -178,8 +179,28 @@ def test_live_search_projection_switch_and_rollback(live_es, search_http, etl_da
     live_es.request("PUT", "/asp_scholars_v1", {})
     for scholar_id, state in ((1, "claimed"), (2, "unclaimed")):
         live_es.request("PUT", f"/asp_scholars_v1/_doc/{scholar_id}", {
-            "scholar_id": str(scholar_id), "claim_status": state})
+            "scholar_id": str(scholar_id), "claim_status": state, "name": "林一",
+            "institution_id": str(10 + scholar_id), "institution_name": [f"样本机构{10 + scholar_id}"],
+            "field_codes": ["A" if scholar_id == 1 else "B"]})
     live_es.request("POST", "/asp_scholars_v1/_refresh")
+    # 同名档案独立展示，两个认领状态均可进入目录。
+    def directory(**params):
+        url = search_origin + "/api/v1/search/scholars?" + urlencode(params, doseq=True)
+        with urlopen(url, timeout=8) as reply:
+            return json.load(reply)["data"]
+
+    result = directory(q="林一", sort="name", size=110, facets=["field", "institutionId"])
+    assert result["total"] == 2 and result["size"] == 100 and result["nextCursor"] is None
+    assert [(r["id"], r["institutionNames"], r["claimState"]) for r in result["items"]] == [
+        ("1", ["样本机构11"], "claimed"), ("2", ["样本机构12"], "unclaimed")]
+    assert {f["name"]: len(f["buckets"]) for f in result["facets"]} == {"field": 2, "institutionId": 2}
+    assert directory(q="林一", field=["B", "A"], institutionId="12")["items"][0]["id"] == "2"
+    assert directory(q="林一", field="A", institutionId="12")["total"] == 0
+    assert directory(q="林一", size=1, page=2)["items"][0]["id"] == "2"
+    for invalid in ({}, {"q": "林一", "sort": "recency"}, {"q": "林一", "facets": "year"}):
+        with pytest.raises(HTTPError) as error:
+            directory(**invalid)
+        assert error.value.code == 400
     with etl_database.transaction() as db:
         db.execute("INSERT INTO sch_scholar (id,display_name,name_norm) VALUES (1,'样本作者','样本作者')")
         db.execute("INSERT INTO sch_scholar (id,display_name,name_norm) VALUES (2,'作者乙','作者乙')")
@@ -204,6 +225,23 @@ def test_live_search_projection_switch_and_rollback(live_es, search_http, etl_da
         index.consume(event(key, output_type=types.get(key, "paper")))
     index.consume(event())
     live_es.verify_count("asp_outputs_v1", 9)
+
+    # 同一真实查询在采集运行、确认停采和新任务启动后三次比对。
+    from collector.models import State
+    from collector.scheduler.worker import Worker
+    from collector.sources.synthetic import SyntheticSource
+    worker = Worker(engine, source, SyntheticSource(ROOT / source.mock_data_ref))
+    worker.step("task")
+    known = search_http([("field", "A")])["items"]
+    assert {r["id"] for r in known} == {"101", "103", "104", "106", "108"}
+    engine.action("task", "stop", "stop", engine.get("task").version, "operator")
+    worker.step("task")
+    assert engine.get("task").state == State.STOPPED
+    for _ in range(3):
+        assert search_http([("field", "A")])["items"] == known
+    engine.create("again", source, ["page-1"], "trace-next", source.config_version)
+    engine.start("again")
+    assert search_http([("field", "A")])["items"] == known
 
     params = FILTERS + FACETS + [("size", 1)]
     first = search_http(params)

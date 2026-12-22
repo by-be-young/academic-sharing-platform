@@ -101,6 +101,27 @@ class ElasticsearchOutputIndexTest {
         }
     }
 
+    /** 目录卡片兼容单机构和多机构，分面按过滤后的聚合结果返回。 */
+    @Test
+    void mapsPublicDirectory() throws IOException {
+        try (var es = new EsFixture("""
+                {"hits":{"total":{"value":2},"hits":[
+                  {"_source":{"scholar_id":"1","name":"林一","institution_name":"甲校","claim_status":"unclaimed"}},
+                  {"_source":{"scholar_id":"2","name":"林一","institution_name":["乙校"],"claim_status":"claimed"}}
+                ]},"aggregations":{"field":{"buckets":[{"key":"AI","doc_count":2}]}}}
+                """)) {
+            var page = es.directory.search(new com.asp.search.application.SearchScholars.Query(
+                    "林一", List.of("11","12"), List.of("AI"), "name", List.of("field"), 1, 20));
+            assertEquals(2, page.total());
+            assertEquals(List.of("甲校"), page.items().getFirst().institutionNames());
+            assertEquals(List.of("乙校"), page.items().getLast().institutionNames());
+            assertEquals(2, page.facets().getFirst().buckets().getFirst().count());
+            var body = JSON.readTree(es.requests.getFirst().body());
+            assertEquals(2, body.at("/query/bool/filter").size());
+            assertEquals("asc", body.at("/sort/1/scholar_id").asText());
+        }
+    }
+
     private record Call(String path, String method, String body) {}
 
     /** 用本地 HTTP 桩复现两个读请求，验证请求体和实际反序列化。 */
@@ -108,6 +129,7 @@ class ElasticsearchOutputIndexTest {
         private final List<Call> requests = new CopyOnWriteArrayList<>();
         private final HttpServer server;
         private final ElasticsearchOutputIndex index;
+        private final ElasticsearchScholarIndex directory;
 
         private EsFixture(String scholars) throws IOException {
             this(scholars, OUTPUTS);
@@ -136,6 +158,7 @@ class ElasticsearchOutputIndexTest {
             server.start();
             var client = RestClient.builder().baseUrl("http://127.0.0.1:" + server.getAddress().getPort()).build();
             index = new ElasticsearchOutputIndex(client);
+            directory = new ElasticsearchScholarIndex(client);
         }
 
         @Override

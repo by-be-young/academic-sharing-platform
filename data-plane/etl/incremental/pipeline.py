@@ -74,6 +74,10 @@ def run(root: Path, *, per_type: int = 2500, page_size: int = 1000,
                     item['snapshot_key'] = snapshot.as_posix()
                 cleaned = clean_batch(raw, specs[source.source_id], formal=False)
                 if cleaned.skipped:
+                    # 拒绝页保留独立诊断，不能推进成功游标或混入已确认统计。
+                    write_json(root/'rejections'/task_id/f'{shard.shard_id}.json', {
+                        'input': len(raw), 'rejected': cleaned.skipped, 'committed': False,
+                        'rejections': [r.model_dump() for r in cleaned.rejections]})
                     raise ValueError('生成的合成页面含不可清洗记录，停止前移游标')
                 result = merger.apply(cleaned.records, Receipt(event_id=f'{task_id}-{shard.shard_id}',
                     task_id=task_id, shard_id=shard.shard_id, trace_id=trace))
@@ -91,7 +95,8 @@ def run(root: Path, *, per_type: int = 2500, page_size: int = 1000,
                 key = f'{task_id}/{shard.shard_id}'
                 status[key] = dict(phase=phase, sourceId=source.source_id, cursor=shard.checkpoint,
                     snapshot=snapshot.as_posix(), input=result.input, created=result.created, updated=result.updated,
-                    unchanged=result.unchanged, governance=result.governance, downstreamAvailable=True)
+                    unchanged=result.unchanged, governance=result.governance, notices=result.notices,
+                    rejected=cleaned.skipped, downstreamAvailable=True)
                 write_json(status_path, status)
                 print(f'{key}: created={result.created}, updated={result.updated}, unchanged={result.unchanged}, replayed={result.replayed}', flush=True)
             print(f'{task_id}: {task.fetched} records, {sum(s.failures for s in task.shards)} retries', flush=True)

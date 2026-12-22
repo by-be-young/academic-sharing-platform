@@ -2,6 +2,7 @@
 
 不连接 admin 的 col_task。version 是离线投影顺序，接 MQ 时由适配层核对权威版本。
 """
+import logging
 import random
 import sqlite3
 import time
@@ -100,6 +101,10 @@ class Engine:
         event = Event(eventId=uuid5(NAMESPACE_URL, f"{task.task_id}/{task.attempt}/{task.seq}/{event_type}").hex,
                       eventType=event_type, occurredAt=self.now(), traceId=task.trace_id, payload=payload)
         db.execute("INSERT INTO receipts VALUES (?, ?)", (event.eventId, event.model_dump_json()))
+        if event_type == "collection.task.failed":
+            # 只关联标识和失败码，拒绝页正文及材料不得落日志。
+            logging.getLogger(__name__).warning("traceId=%s taskId=%s eventId=%s reason=%s",
+                                                task.trace_id, task.task_id, event.eventId, payload["reasonCode"])
         return event
 
     def _base(self, task: Execution) -> dict[str, object]:

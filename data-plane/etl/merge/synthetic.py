@@ -4,6 +4,16 @@ from etl.merge.database import Database
 from etl.models import SourceSpec
 
 
+def register_demo_source(database: Database, source: SourceSpec) -> None:
+    """四类演示样本的来源登记也收口在 merge，不从命令行入口直接写表。"""
+    if database.mysql:
+        raise ValueError("演示样本仅允许隔离 SQLite")
+    database.initialize_fixture()
+    with database.transaction() as db:
+        if not db.one("SELECT id FROM col_source WHERE id=?", (source.source_id,)):
+            db.execute("INSERT INTO col_source (id,name) VALUES (?,?)", (source.source_id, source.source_code))
+
+
 def register(database: Database, registry: SourceRegistry) -> dict[str, SourceSpec]:
     if database.mysql:
         raise ValueError('合成验收只允许显式隔离 SQLite，禁止写正式 MySQL')

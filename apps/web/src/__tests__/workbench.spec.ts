@@ -5,6 +5,8 @@ import { upload, useTask } from '@/api/task'
 import { grantPermission, listAuditEvents, revokePermission } from '@/api/workbench'
 import GovernanceView from '@/views/GovernanceView.vue'
 import ReviewView from '@/views/ReviewView.vue'
+import ClaimStatusView from '@/views/ClaimStatusView.vue'
+import { createMemoryHistory, createRouter } from 'vue-router'
 import CollectionView from '@/views/CollectionView.vue'
 
 /** 仅替换网关传输，保留序列化、错误映射、真实组件和按钮交互。 */
@@ -13,6 +15,25 @@ function reply(data: unknown, status = 200) {
 }
 const global = {stubs:{RouterLink:true}}
 afterEach(resetForTest)
+
+it('驳回显示意见，重新申请保留学者和原申请编号，仍可独立申诉', async () => {
+    const rejected = { id: 'old', scholarId: '42', status: 'rejected', reviewReason: '证明不清晰',
+        previousApplicationId: 'first', missingConditions: [], selectedOutputIds: [], evidence: [] }
+    configureForTest({ fetch: async url => reply(String(url).includes('/mine')
+        ? { items: [rejected], total: 1, page: 1 } : rejected) })
+    const router = createRouter({ history: createMemoryHistory(), routes: [
+        { path: '/claim/status', component: ClaimStatusView }, { path: '/claim', component: { template: '<div />' } },
+    ] })
+    await router.push('/claim/status')
+    const wrapper = mount(ClaimStatusView, { global: { plugins: [router] } })
+    await flushPromises()
+    await wrapper.findAll('button').find(b => b.text().includes('查看详情'))!.trigger('click')
+    await flushPromises()
+    for (const label of ['证明不清晰', '上次申请 first', '提交申诉']) expect(wrapper.text()).toContain(label)
+    await wrapper.get('a[href*="previous=old"]').trigger('click')
+    await flushPromises()
+    expect(router.currentRoute.value.query).toEqual({ scholar: '42', previous: 'old' })
+})
 
 it('材料按 multipart 上传，超限、空文件和错误类型不发请求',async()=>{
     const send = vi.fn(async (_url:RequestInfo|URL,_init?:RequestInit)=>reply({id:'doc'}))

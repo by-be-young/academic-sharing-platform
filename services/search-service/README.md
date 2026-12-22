@@ -1,5 +1,10 @@
 # search-service
 
+学者检索 `GET /api/v1/search/scholars` 从 `asp_scholars` 读别名查询已发布的公开档案。
+必填姓名 `q`，可按 `institutionId`、`field` 过滤和分面，支持相关性或姓名排序。
+请仅向该索引发布可公开的姓名、机构与领域。只含编号和认领状态的作者投影不能按姓名命中。
+同名、分面、权限边界与停采查询的复现入口见 [C2-11 复核](../../docs/10-过程记录/交接/C2-11-A组阻塞项复核.md)。
+
 通过 Elasticsearch 集群健康 API 检查就绪。默认监听 `127.0.0.1:8083`，可设置 `ASP_SERVER_ADDRESS`、`ASP_SERVER_PORT`。
 Elasticsearch 使用 `ASP_ES_ENDPOINT`，启用认证时填写 `ASP_ES_USER` 和 `ASP_ES_PASSWORD`。
 

@@ -3,14 +3,15 @@ import json
 from pathlib import Path
 from typing import Any, Literal
 
-from pydantic import Field
+from pydantic import Field, ValidationError
 
 from collector.models import Model
 
 
 class SyntheticFailure(RuntimeError):
-    def __init__(self, retryable: bool):
-        super().__init__("SYNTHETIC_TEMPORARY" if retryable else "SYNTHETIC_PERMANENT")
+    """只传递固定原因码，避免把错误页或校验原文写入回执。"""
+    def __init__(self, retryable: bool, reason: str | None = None):
+        super().__init__(reason or ("SYNTHETIC_TEMPORARY" if retryable else "SYNTHETIC_PERMANENT"))
         self.retryable = retryable
 
 
@@ -44,12 +45,20 @@ class Page(Model):
 
 
 class SyntheticSource:
+    """保留异常页的分片标识，让执行器能为对应任务生成失败事件。"""
     def __init__(self, path: Path):
         raw = json.loads(path.read_text(encoding="utf-8"))
-        self.pages = {key: Page.model_validate(page) for key, page in raw.items()}
+        self.pages: dict[str, Page | None] = {}
+        for key, page in raw.items():
+            try:
+                self.pages[key] = Page.model_validate(page)
+            except ValidationError:
+                self.pages[key] = None
 
     def fetch(self, shard_id: str, failures: int) -> Page:
-        page = self.pages[shard_id]
+        page = self.pages.get(shard_id)
+        if page is None:
+            raise SyntheticFailure(False, "SYNTHETIC_INVALID_PAGE")
         if failures < len(page.failures):
             raise SyntheticFailure(page.failures[failures] == "retryable")
         return page

@@ -147,7 +147,19 @@ class AdminServiceTest extends AdminTestBase {
         code(40401, () -> service.preview(admin, "missing", change(), "t"));
     }
     @Test void previewReadOnlyVersionInvalidationActorBindingAndOneExecution() throws Exception {
+        var before = service.items(admin, null, 1, 20);
+        code(40301, () -> service.preview(outsider, "gov-1", change(), "denied"));
         var preview = preview();
+        // 每次签发的预览编号独立，影响范围应完全一致。
+        var repeated = preview();
+        assertEquals(preview.affectedIds(), repeated.affectedIds());
+        assertEquals(preview.affectedOutputs(), repeated.affectedOutputs());
+        assertEquals(preview.affectedScholars(), repeated.affectedScholars());
+        assertEquals(preview.affectedSearch(), repeated.affectedSearch());
+        assertEquals(before, service.items(admin, null, 1, 20));
+        assertEquals(impact.outputs(), preview.affectedOutputs());
+        assertEquals(impact.scholars(), preview.affectedScholars());
+        assertEquals(impact.search(), preview.affectedSearch());
         assertEquals("pending", service.items(admin, null, 1, 20).items().getFirst().status());
         var execute = new Execute(preview.previewId(), 1);
         code(40301, () -> service.execute(new Actor("second", Set.of(Permission.GOVERN)), "gov-1", execute, "k", "t"));
@@ -155,6 +167,7 @@ class AdminServiceTest extends AdminTestBase {
         code(40901, () -> service.execute(admin, "gov-1", new Execute("forged", 1), "k", "t"));
         code(40901, () -> service.execute(admin, "gov-1", new Execute(preview.previewId(), 2), "k", "t"));
         var result = service.execute(admin, "gov-1", execute, "execute-key", "trace-execute");
+        assertEquals(preview.affectedIds(), result.data().affectedIds());
         assertEquals(2, result.data().version());
         assertEquals(result, service.execute(admin, "gov-1", execute, "execute-key", "other-trace"));
         code(40901, () -> service.execute(admin, "gov-1", execute, "new-key", "t"));

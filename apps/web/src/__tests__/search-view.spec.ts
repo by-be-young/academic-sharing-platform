@@ -1,4 +1,4 @@
-import { mount } from '@vue/test-utils'
+import { mount, flushPromises } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { afterEach, describe, expect, it } from 'vitest'
 
@@ -73,6 +73,24 @@ async function mountSearch(query: Record<string, string>) {
 
 describe('页面 01/02 检索页状态', () => {
     afterEach(() => resetForTest())
+
+    it('切换领域后传递分类码，保留未分类标记并能进入详情', async () => {
+        const fields = [{ value: 'UNCLASSIFIED', count: 1 }, { value: '0812', count: 1 }]
+        respond(url => {
+            const field = new URL(url, 'https://gateway.invalid').searchParams.get('field')
+            const data = field === '0812' ? oneResult : { ...oneResult, facets: { ...oneResult.facets, field: fields },
+                items: [{ ...oneResult.items[0]!, id: '99', title: '其他记录' }] }
+            return { status: 200, body: envelope(data) }
+        })
+        const { wrapper, router } = await mountSearch({ type: 'paper' })
+        expect(wrapper.get('#field-select').text()).toContain('未分类')
+        await wrapper.get('#field-select').setValue('0812')
+        await flushPromises()
+        expect(wrapper.text()).not.toContain('其他记录')
+        await wrapper.get('a[href="/outputs/900001"]').trigger('click')
+        await flushPromises()
+        expect(router.currentRoute.value.path).toBe('/outputs/900001')
+    })
 
     it('成功：渲染契约字段、被引数与分面计数', async () => {
         respond(() => ({ status: 200, body: envelope(oneResult) }))
