@@ -2743,3 +2743,304 @@ body { background-image: none; }
  .restored-summary { grid-template-columns:1fr; gap:var(--asp-space-3); }
  .restored-summary > div { padding-left:var(--asp-space-2); }
 }
+
+/* ============================================================================
+ * C2-12 v3.0 统一壳层：分区切换、路由过渡、共用测绘画布与快捷键面板
+ * 全部消费 @asp/ui-tokens 令牌，尊重 prefers-reduced-motion。
+ * ========================================================================== */
+
+.section-switcher {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    background: var(--asp-sunken);
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-pill);
+}
+
+.section-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: var(--asp-radius-pill);
+    font-size: var(--asp-fs-meta);
+    font-weight: 600;
+    color: var(--asp-ink-muted);
+    transition:
+        background-color var(--asp-dur-fast) var(--asp-ease-survey),
+        color var(--asp-dur-fast) var(--asp-ease-survey);
+}
+
+.section-pill small {
+    font-size: var(--asp-fs-nano);
+    opacity: 0.75;
+}
+
+.section-pill:hover:not(.is-active) {
+    color: var(--asp-ink);
+}
+
+.section-pill.is-active {
+    background: var(--asp-ink);
+    color: var(--asp-paper);
+}
+
+.help-button {
+    font-size: var(--asp-fs-body);
+    font-weight: 700;
+}
+
+.footer-shortcut-btn {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+}
+
+.footer-shortcut-btn:hover {
+    text-decoration: underline;
+}
+
+/* 移动端底部分区栏：仅在 <= 900px 启用 */
+.mobile-section-bar {
+    display: none;
+}
+
+/* 路由过渡（默认温和擦除，减弱动效时由全局媒体查询降为瞬时） */
+.page-fade-enter-active,
+.page-fade-leave-active {
+    transition:
+        opacity var(--asp-dur-fast) var(--asp-ease-survey),
+        transform var(--asp-dur-fast) var(--asp-ease-survey);
+}
+
+.page-fade-enter-from {
+    opacity: 0;
+    transform: translateY(6px);
+}
+
+.page-fade-leave-to {
+    opacity: 0;
+    transform: translateY(-4px);
+}
+
+/* 首页测绘地形画布与统计网络图共用绘制层 */
+.terrain-surface {
+    margin-block: var(--asp-space-4);
+    border: 1px solid var(--asp-line-strong);
+    background: var(--asp-panel);
+}
+
+.terrain-surface-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--asp-space-2);
+    padding: var(--asp-space-2) var(--asp-space-3);
+    border-bottom: 1px solid var(--asp-line);
+}
+
+.terrain-surface-head strong {
+    display: block;
+    font-size: var(--asp-fs-h3);
+    margin-top: 2px;
+}
+
+.terrain-canvas-frame {
+    position: relative;
+    height: clamp(220px, 28vw, 320px);
+    background: var(--asp-panel);
+}
+
+.terrain-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.terrain-hud {
+    position: absolute;
+    left: var(--asp-space-2);
+    right: var(--asp-space-2);
+    bottom: var(--asp-space-1);
+    display: flex;
+    justify-content: space-between;
+    font-size: var(--asp-fs-nano);
+    color: var(--asp-ink-muted);
+    pointer-events: none;
+}
+
+.network-canvas-stage {
+    position: relative;
+    width: 100%;
+    min-height: 280px;
+    border: 1px solid var(--asp-line);
+    background: var(--asp-panel);
+    margin-bottom: var(--asp-space-2);
+}
+
+.network-backdrop-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.network-canvas-stage .network-figure {
+    position: relative;
+    z-index: 1;
+    border: 0;
+    background: transparent;
+}
+
+/* 快捷键说明弹层：零圆角、硬描边、无阴影 */
+.shortcut-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 140;
+    display: grid;
+    place-items: center;
+    padding: var(--asp-space-3);
+    background: rgba(11, 12, 13, 0.72);
+}
+
+.shortcut-dialog {
+    width: min(680px, 100%);
+    max-height: 86vh;
+    overflow-y: auto;
+    background: var(--asp-overlay);
+    color: var(--asp-ink);
+    border: 1px solid var(--asp-line-strong);
+    padding: var(--asp-space-4);
+}
+
+.shortcut-dialog-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--asp-space-2);
+    padding-bottom: var(--asp-space-2);
+    border-bottom: 1px solid var(--asp-line);
+}
+
+.shortcut-dialog-head h2 {
+    margin: 4px 0 0;
+}
+
+.shortcut-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--asp-space-2);
+    margin: var(--asp-space-3) 0;
+}
+
+.shortcut-row {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--asp-space-2);
+    padding: var(--asp-space-2);
+    border: 1px solid var(--asp-line);
+    background: var(--asp-panel);
+}
+
+.shortcut-row dt {
+    flex-shrink: 0;
+}
+
+.shortcut-row kbd {
+    display: inline-block;
+    min-width: 44px;
+    padding: 4px 8px;
+    text-align: center;
+    font-size: var(--asp-fs-meta);
+    font-weight: 700;
+    background: var(--asp-signal);
+    color: var(--asp-signal-ink);
+    border: 1px solid var(--asp-line-strong);
+}
+
+.shortcut-row dd {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.shortcut-row dd strong {
+    font-size: var(--asp-fs-body);
+}
+
+.shortcut-row dd span {
+    font-size: var(--asp-fs-meta);
+    color: var(--asp-ink-muted);
+}
+
+.shortcut-dialog-foot {
+    border-top: 1px solid var(--asp-line);
+    padding-top: var(--asp-space-2);
+}
+
+.shortcut-dialog-foot .fine-print {
+    margin-top: 0;
+}
+
+@media (max-width: 900px) {
+    .section-switcher {
+        display: none;
+    }
+
+    body {
+        padding-bottom: var(--asp-bottom-bar-h);
+    }
+
+    .mobile-section-bar {
+        position: fixed;
+        inset: auto 0 0 0;
+        z-index: 40;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        height: var(--asp-bottom-bar-h);
+        background: var(--asp-panel);
+        border-top: 1px solid var(--asp-line-strong);
+    }
+
+    .mobile-section-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        font-size: var(--asp-fs-meta);
+        color: var(--asp-ink-muted);
+        border-top: 2px solid transparent;
+    }
+
+    .mobile-section-item small {
+        font-size: var(--asp-fs-nano);
+    }
+
+    .mobile-section-item.is-active {
+        color: var(--asp-ink);
+        background: var(--asp-sunken);
+        border-top-color: var(--asp-signal);
+        font-weight: 700;
+    }
+}
+
+@media (max-width: 600px) {
+    .shortcut-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .terrain-surface-head {
+        padding: var(--asp-space-2);
+    }
+    .network-canvas-stage {
+        min-height: 200px;
+    }
+}

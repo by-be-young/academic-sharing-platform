@@ -1,10 +1,12 @@
 <script setup lang="ts">
 /**
  * 学者合作网络图：节点与边完全来自 stats-service 的 Network 结果，不在前端重算或补边。
+ * 与首页地形共用 `useCanvasSurface` 测绘画布基座绘制基准点阵与同心标尺环；
  * 图形之外同时提供可键盘操作的节点按钮与边列表，颜色不承载唯一信息。
  */
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import type { NetworkEdge, NetworkNode } from '@/api/contract'
+import { useCanvasSurface, type CanvasPalette } from '@/composables/useCanvasSurface'
 
 const props = defineProps<{
     nodes: NetworkNode[]
@@ -16,6 +18,7 @@ const emit = defineEmits<{ select: [id: string] }>()
 
 const VIEW_WIDTH = 800
 const VIEW_HEIGHT = 360
+const backdropRef = ref<HTMLCanvasElement | null>(null)
 
 /** 确定性圆形布局：同一次响应在刷新与重排时位置稳定，不把布局当成图谱事实。 */
 const positions = computed(() => {
@@ -48,14 +51,71 @@ const visibleEdges = computed(() =>
 function select(id: string): void {
     emit('select', id)
 }
+
+function drawSurveyBackdrop(
+    ctx: CanvasRenderingContext2D,
+    width: number,
+    height: number,
+    palette: CanvasPalette,
+): void {
+    ctx.clearRect(0, 0, width, height)
+    ctx.fillStyle = palette.panel
+    ctx.fillRect(0, 0, width, height)
+
+    // 共用测绘点阵
+    ctx.fillStyle = palette.line
+    const step = 28
+    for (let x = 20; x < width; x += step) {
+        for (let y = 20; y < height; y += step) {
+            ctx.fillRect(x - 0.75, y - 0.75, 1.5, 1.5)
+        }
+    }
+
+    // 同心测绘标尺环
+    const cx = width * 0.5
+    const cy = height * 0.48
+    const baseR = Math.min(width, height) * 0.22
+    const ringScales = [1, 1.45, 1.9]
+    ringScales.forEach((scale, idx) => {
+        ctx.save()
+        ctx.strokeStyle = idx === 1 ? palette.lineStrong : palette.line
+        ctx.globalAlpha = idx === 1 ? 0.3 : 0.6
+        ctx.setLineDash(idx === 2 ? [4, 4] : [])
+        ctx.beginPath()
+        ctx.arc(cx, cy, baseR * scale, 0, Math.PI * 2)
+        ctx.stroke()
+        ctx.restore()
+    })
+
+    // 若已选中节点，在画布层绘制准星高亮
+    if (props.selectedId) {
+        const pos = positions.value.get(props.selectedId)
+        if (pos) {
+            const px = (pos.x / VIEW_WIDTH) * width
+            const py = (pos.y / VIEW_HEIGHT) * height
+            ctx.save()
+            ctx.strokeStyle = palette.signal
+            ctx.lineWidth = 1.5
+            ctx.beginPath()
+            ctx.arc(px, py, 26, 0, Math.PI * 2)
+            ctx.stroke()
+            ctx.restore()
+        }
+    }
+}
+
+const { requestDraw } = useCanvasSurface(backdropRef, { onDraw: drawSurveyBackdrop })
+watch([() => props.nodes, () => props.selectedId], () => requestDraw())
 </script>
 <template>
-    <svg
-        class="network-figure"
-        :viewBox="`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`"
-        role="img"
-        :aria-label="`合作网络图，共 ${nodes.length} 个节点、${edges.length} 条边，节点可通过下方列表选择`"
-    >
+    <div class="network-canvas-stage">
+        <canvas ref="backdropRef" class="network-backdrop-canvas" aria-hidden="true" />
+        <svg
+            class="network-figure"
+            :viewBox="`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`"
+            role="img"
+            :aria-label="`合作网络图，共 ${nodes.length} 个节点、${edges.length} 条边，节点可通过下方列表选择`"
+        >
         <line
             v-for="item in visibleEdges"
             :key="`${item.edge.source}-${item.edge.target}`"
@@ -87,7 +147,8 @@ function select(id: string): void {
                 {{ node.name }}
             </text>
         </g>
-    </svg>
+        </svg>
+    </div>
     <div class="pill-tabs" aria-label="网络节点列表">
         <button
             v-for="node in nodes"
