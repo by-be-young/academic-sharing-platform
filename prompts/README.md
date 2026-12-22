@@ -139,6 +139,7 @@ notes: 已知失效模式与规避方式（首次评估后必填）
 | [`PRM-CODEGEN-029`](./codegen/PRM-CODEGEN-029-B组管理与治理执行.md) | B 组 C2-07 管理与治理执行；原 PRM-CODEGEN-027 因与 C2-05 冲突重编 | 1.0.0 | 4/5 | 本地回归通过 | 邹恒洲 |
 | [`PRM-CODEGEN-030`](./codegen/PRM-CODEGEN-030-B组C2-08统计与门户前端接入.md) | B 组 C2-08 统计页、学者门户与门户维护页接入真实接口 | 1.0.0 | 4/5（Agent 自评） | 待评审 | 刘正阳 |
 | [`PRM-CODEGEN-031`](./codegen/PRM-CODEGEN-031-B组C2-09认领审核与管理后台前端接入.md) | B 组 C2-09 认领、审核、采集、治理、审计与权限页面接入真实接口 | 1.0.0 | 4/5（Agent 自评） | 待评审 | 刘正阳 |
+| [`PRM-CODEGEN-035`](./codegen/PRM-CODEGEN-035-B组C2-12前端统一优化与YHMX借鉴.md) | B 组 C2-12 前端统一优化、YHMX MIT 借鉴与视觉规范 v3.0 回填 | 1.0.0 | 4/5（Agent 自评） | 待评审 | 王立斌 |
 | [`PRM-REVIEW-001`](./review/PRM-REVIEW-001-代码审查GoldZone.md) | 代码审查（仅 AI 能力区内的问题） | 1.0.0 | 4/5 | 未统计 | 吴昌骏、林绍宁 |
 | [`PRM-REVIEW-005`](./review/PRM-REVIEW-005-B组首阶段成果合入.md) | B组C1-01～05成果合入与集成验证 | 1.0.0 | 3/5（Agent自评） | 未统计 | 未提供 |
 | [`PRM-REVIEW-007`](./review/PRM-REVIEW-007-B组首阶段审查与审核人补录.md) | B 组首阶段审查与审核人补录 | 1.0.0 | 4/5（Agent自评） | 已通过（用户确认） | 吴昌骏 |
