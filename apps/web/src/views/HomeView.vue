@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import ActionButton from '@/components/ActionButton.vue'
+import TerrainMap from '@/components/TerrainMap.vue'
 import OutputList from '@/components/OutputList.vue'
 import { fields, outputs, scholars } from '@/data/demo'
 const query = ref('')
@@ -13,16 +14,19 @@ function search(): void {
 <template>
     <div class="home wrap">
 
-        <section class="restored-hero">
-            <div class="restored-eyebrow"><span>Academic Outputs Platform</span><span class="rule" aria-hidden="true" /><span>数据链路 · 采集 → 清洗 → 消歧 → 检索 → 统计</span></div>
-            <h1 class="restored-lockup"><span>格物</span><span class="restored-lockup-tail"><span>志</span><span class="restored-latin"><span>Scholaris</span><small>Gewuzhi</small></span></span></h1>
-            <p class="restored-sub">学术成果分享平台</p>
-            <form class="restored-search" @submit.prevent="search">
-                <label class="sr-only" for="home-query">检索学术成果</label>
-                <input id="home-query" v-model="query" type="search" placeholder="检索成果标题、作者或研究关键词" />
-                <ActionButton text="检索" variant="signal" type="submit" />
-            </form>
-            <div class="restored-summary"><p>汇聚论文、专利、科研项目与获奖信息，沿着成果与学者的关联，发现研究方向，整理学术足迹。</p><div><span class="eyebrow">ARCHIVE / UI PREVIEW</span><p>当前展示虚构样例</p><small>浏览档案，体验检索与认领流程。</small></div></div>
+        <section class="atlas">
+            <div>
+                <span class="eyebrow">SCHOLARIS　 /　学术成果分享平台</span>
+                <h1>格物志</h1>
+                <p>从一篇论文出发，循着作者与学科，探寻研究的脉络。</p>
+                <form @submit.prevent="search">
+                    <label class="sr-only" for="home-query">检索学术成果</label>
+                    <input id="home-query" v-model="query" type="search" placeholder="标题、作者、关键词" />
+                    <ActionButton text="检索" :rail="false" size="sm" variant="signal" type="submit" />
+                </form>
+                <small>按 / 快速检索　·　首页图示与档案为静态样例</small>
+            </div>
+            <TerrainMap />
         </section>
         <section class="overview-band" aria-label="本地样例数据概况">
             <div class="overview-label">

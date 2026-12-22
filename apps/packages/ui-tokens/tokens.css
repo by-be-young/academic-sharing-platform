@@ -1,63 +1,65 @@
 /* ============================================================================
  * 学术成果分享平台 · 设计令牌（唯一来源）
- * 风格：档案工业风 Archive Industrial（v2.0）
+ * 风格：学科地形（v3.0）
  * 规范依据：docs/05-构件设计/ui/视觉规范.md · docs/01-项目框架与架构设计.md §9.3 · ADR-007
  *
  * 用法：<link rel="stylesheet" href=".../ui-tokens/tokens.css">
  *       <html data-theme="light|dark">
  * 约束：apps/** 只消费本文件的变量，禁止硬编码颜色/圆角/间距
- * 版本：v2.0（2026-10-30）直角体系 + 双底对置 + 黄块信号
+ * 版本：v3.0（2026-12-22）纸白与夜海、暖橙操作色
  * ========================================================================= */
 
 /* ---------------------------------------------------------------
  * 1. 中性色（纸 / 墨 / 线）
- *    亮色以冷白纸为底，纯白只给卡片；暗色取近纯黑
+ *    亮色以纸白为底，暗色采用深青
  * --------------------------------------------------------------- */
 :root,
 [data-theme="light"] {
-    --asp-paper: #f0eeec;
+    --asp-coast: #086861;
+    --asp-paper: #f5f6ef;
     /* 纸底：应用背景 */
     --asp-panel: #ffffff;
     /* 面板 / 卡片：纯白 */
-    --asp-sunken: #e4e2df;
+    --asp-sunken: #e3ede8;
     /* 沉底块：分类项、输入底 */
     --asp-overlay: #ffffff;
     /* 浮层：菜单、弹层 */
-    --asp-line: #d5d2cd;
+    --asp-line: #c7d6cf;
     /* 细线 / 分隔线 */
-    --asp-line-strong: #1a1a1a;
+    --asp-line-strong: #103c40;
     /* 重线 / 主描边 */
-    --asp-ink: #111111;
+    --asp-ink: #122e32;
     /* 正文文字 */
-    --asp-ink-muted: #6b6b6b;
+    --asp-ink-muted: #496368;
     /* 次要文字 */
 }
 
 [data-theme="dark"] {
-    --asp-paper: #050505;
-    --asp-panel: #1c1c1c;
-    --asp-sunken: #262626;
-    --asp-overlay: #141414;
-    --asp-line: #333333;
-    --asp-line-strong: #f2f0ee;
-    --asp-ink: #f2f0ee;
-    --asp-ink-muted: #9a9a9a;
+    --asp-coast: #7edcca;
+    --asp-paper: #0c2024;
+    --asp-panel: #142f35;
+    --asp-sunken: #1c3b40;
+    --asp-overlay: #122c32;
+    --asp-line: #32545a;
+    --asp-line-strong: #e9f5ef;
+    --asp-ink: #e9f5ef;
+    --asp-ink-muted: #a6c4c3;
 }
 
 /* ---------------------------------------------------------------
- * 2. 强调色（信号黄）—— 全站唯一行动色
- *    采样峰值 #ffd600；深档用于 hover，亮档用于角标
+ * 2. 强调色（暖橙）—— 全站唯一行动色
+ *    采样峰值 #ffb66b；深档用于 hover，亮档用于角标
  * --------------------------------------------------------------- */
 :root {
-    --asp-signal: #ffd600;
+    --asp-signal: #ffb66b;
     /* 主信号：按钮填充、选中块、角标 */
-    --asp-signal-deep: #f0c400;
+    --asp-signal-deep: #ffa34b;
     /* 交互反馈：hover / 压印 */
-    --asp-signal-soft: #ffe94d;
+    --asp-signal-soft: #ffd39a;
     /* 小面积：NEW 角标、进度完成段 */
-    --asp-signal-ink: #111111;
+    --asp-signal-ink: #122e32;
     /* 信号色上的文字 */
-    --asp-signal-wash: rgba(255, 214, 0, 0.16);
+    --asp-signal-wash: rgba(255, 182, 107, 0.16);
     /* 数据条底纹 / 进度未完成段 */
     --asp-signal-weak: var(--asp-signal-wash);
     /* 兼容旧名 */
@@ -73,7 +75,7 @@
     /* 信息 / 进度 / 链接 / 负向数据条 */
     --asp-info-weak: rgba(38, 96, 206, 0.16);
     --asp-accent-lime: #cedc46;
-    /* 分类标识 / 领域标签（不与信号黄同组件并用） */
+    /* 分类标识 / 领域标签（不与暖橙同组件并用） */
     --asp-danger: #e5484d;
     /* 危险 / 驳回 / 逾期 */
     --asp-danger-weak: rgba(229, 72, 77, 0.14);
@@ -82,10 +84,10 @@
     --asp-verified: #00d78f;
     /* 仅「已认证 / 在线」 */
     /* 固定深色档案面板：沿用现有色板，保证两种主题下的面板文字对比。 */
-    --asp-archive: #111111;
-    --asp-archive-ink: #f2f0ee;
-    --asp-archive-muted: #9a9a9a;
-    --asp-archive-line: #333333;
+    --asp-archive: #122e32;
+    --asp-archive-ink: #e9f5ef;
+    --asp-archive-muted: #a6c4c3;
+    --asp-archive-line: #32545a;
 }
 
 /* 侧边分类色（固定语义，不随主题切换；见规范 §7.3 与 §8.4） */
@@ -99,22 +101,22 @@
 }
 
 /* ---------------------------------------------------------------
- * 4. 圆角：容器直角，按钮胶囊
+ * 4. 圆角：容器圆角，按钮胶囊
  *    能被"按下去"的（按钮/下拉/搜索/标签页）= 胶囊
- *    能"装东西"的（卡片/面板/表格/分类块）= 直角
+ *    能"装东西"的（卡片/面板/表格/分类块）= 分级圆角
  * --------------------------------------------------------------- */
 :root {
-    --asp-radius-sm: 0;
+    --asp-radius-sm: 6px;
     /* 标签、徽章（小面积） */
-    --asp-radius-md: 0;
+    --asp-radius-md: 12px;
     /* 卡片、面板、表格容器 */
-    --asp-radius-lg: 0;
+    --asp-radius-lg: 20px;
     /* 弹窗、抽屉 */
     --asp-radius-pill: 9999px;
     /* 按钮 / 下拉 / 搜索框 / 分段控件 / 顶部分类标签页 */
     --asp-radius-circle: 50%;
     /* 头像 / 箭头徽章 / 关闭键 / 状态点 */
-    --asp-radius-input: 0;
+    --asp-radius-input: 8px;
     /* 多行输入、文本域、表单字段 */
 }
 
@@ -160,7 +162,7 @@
     /* 主行动三态配色 */
     --asp-action-signal-bg: var(--asp-signal);
     --asp-action-signal-fg: var(--asp-signal-ink);
-    --asp-action-signal-frame: #111111;
+    --asp-action-signal-frame: #122e32;
     --asp-action-signal-ring: rgba(17, 17, 17, 0.55);
     --asp-action-signal-bg-hover: var(--asp-signal-deep);
 
@@ -171,7 +173,7 @@
     --asp-action-quiet-ring: transparent;
 
     /* 石墨态（深色对比项） */
-    --asp-action-plate: #111111;
+    --asp-action-plate: #122e32;
     --asp-action-plate-fg: #ffffff;
     --asp-action-plate-frame: #ffffff;
     --asp-action-plate-ring: rgba(255, 255, 255, 0.35);
@@ -199,21 +201,21 @@
     --asp-switch-radius: 0;
     --asp-switch-track: var(--asp-sunken);
     --asp-switch-track-fg: var(--asp-ink-muted);
-    --asp-switch-thumb: #111111;
+    --asp-switch-thumb: #122e32;
     --asp-switch-thumb-fg: #ffffff;
     --asp-switch-thumb-ring: transparent;
 }
 
 [data-theme="dark"] {
-    --asp-action-quiet-bg: #262626;
+    --asp-action-quiet-bg: #1c3b40;
     --asp-action-quiet-fg: var(--asp-ink);
     --asp-action-quiet-frame: var(--asp-line-strong);
-    --asp-action-plate: #f2f0ee;
-    --asp-action-plate-fg: #111111;
-    --asp-action-plate-frame: #111111;
-    --asp-switch-track: #262626;
-    --asp-switch-thumb: #f2f0ee;
-    --asp-switch-thumb-fg: #111111;
+    --asp-action-plate: #e9f5ef;
+    --asp-action-plate-fg: #122e32;
+    --asp-action-plate-frame: #122e32;
+    --asp-switch-track: #1c3b40;
+    --asp-switch-thumb: #e9f5ef;
+    --asp-switch-thumb-fg: #122e32;
 }
 
 /* ---------------------------------------------------------------
@@ -240,17 +242,16 @@
  * 8. 字体与字阶
  * --------------------------------------------------------------- */
 :root {
-    --asp-font-sans: "HarmonyOS Sans", "Source Han Sans SC", "Noto Sans SC",
-        "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
-    --asp-font-mono: "JetBrains Mono", "SF Mono", "Cascadia Mono", Consolas, monospace;
-    --asp-font-latin: "Space Grotesk", "Inter", var(--asp-font-sans);
+    --asp-font-sans: system-ui, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    --asp-font-mono: "SF Mono", "Cascadia Mono", Consolas, monospace;
+    --asp-font-latin: var(--asp-font-sans);
 
     --asp-fs-display: clamp(48px, 7vw, 88px);
     --asp-fs-h1: clamp(28px, 3.2vw, 40px);
-    --asp-fs-h2: 20px;
-    --asp-fs-h3: 15px;
-    --asp-fs-body: 14px;
-    --asp-fs-meta: 11px;
+    --asp-fs-h2: 22px;
+    --asp-fs-h3: 17px;
+    --asp-fs-body: 16px;
+    --asp-fs-meta: 13px;
     --asp-fs-nano: 10px;
     --asp-tracking-latin: 0.14em;
     --asp-tracking-meta: 0.06em;
@@ -266,7 +267,7 @@
     --asp-space-4: 32px;
     --asp-space-5: 48px;
     --asp-space-6: 64px;
-    --asp-container: 1320px;
+    --asp-container: 1280px;
     --asp-container-pad: 40px;
 }
 
@@ -288,9 +289,9 @@
  * --------------------------------------------------------------- */
 :root {
     --asp-hover-wash: rgba(17, 17, 17, 0.05);
-    --asp-focus-ring: 2px solid var(--asp-signal);
+    --asp-focus-ring: 3px solid var(--asp-coast);
     --asp-focus-offset: 2px;
-    /* 卡片选中：墨黑外框 + 黄内环 */
+    /* 卡片选中：墨色外框 + 暖橙内环 */
     --asp-card-selected: 0 0 0 1px var(--asp-line-strong), inset 0 0 0 1px var(--asp-signal);
 }
 

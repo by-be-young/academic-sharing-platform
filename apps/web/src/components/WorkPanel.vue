@@ -26,10 +26,12 @@ defineEmits<{load:[page:number]}>()
 </template>
 <style>
 .work-panel fieldset { border:0; padding:0; margin:0; min-width:0 }
-.work-panel :is(form,article,footer,fieldset>section) { background:var(--asp-panel); border:1px solid var(--asp-line); margin-block:1rem; padding:1.25rem; display:flex; gap:1rem; flex-wrap:wrap; align-items:center; overflow-wrap:anywhere }
+.work-panel :is(form,article,footer,fieldset>section) { background:var(--asp-panel); border:1px solid var(--asp-line); border-radius:var(--asp-radius-md); margin-block:var(--asp-space-2); padding:var(--asp-space-3); display:flex; gap:var(--asp-space-2); flex-wrap:wrap; align-items:center; overflow-wrap:anywhere }
 .work-panel :is(h2,h3,article>p,pre) { flex-basis:100%; margin:0 }
 .work-panel label { display:grid; gap:.4rem; max-width:100% }
-.work-panel :is(input:not([type=checkbox]),select,textarea) { padding:.75rem; border:1px solid var(--asp-line); color:var(--asp-ink); background:var(--asp-paper); max-width:100%; min-width:0 }
+.work-panel :is(input:not([type=checkbox]),select,textarea) { border-radius:var(--asp-radius-input); padding:.75rem; border:1px solid var(--asp-line); color:var(--asp-ink); background:var(--asp-paper); max-width:100%; min-width:0 }
 .work-panel pre { white-space:pre-wrap; word-break:break-word; padding:1rem; background:var(--asp-sunken) }
-.work-panel [role=alert] { padding:1rem; border-left:4px solid currentColor }
+@media (max-width: 600px) {
+    .work-panel :is(form,article,footer,fieldset>section) { padding:var(--asp-space-2) }
+}
 </style>

@@ -244,3 +244,4 @@ git add prompts/ && git commit -m "feat(prompts): 新增 PRM-CODEGEN-001 服务�
 
 [`PRM-CODEGEN-033`](./codegen/PRM-CODEGEN-033-A组认领审核与管理后台接入.md) · 认领审核与管理后台接入 · 林绍宁 · 1.0.0 · 4/5 · 独立子 Agent 复核
 | [`PRM-CODEGEN-034`](./codegen/PRM-CODEGEN-034-A组统计快照.md) | A 组 C2-01 统计快照与三项读接口 | 1.0.0 | 4/5 | 独立 Agent 复核 | 林绍宁 |
+| [`PRM-CODEGEN-035`](./codegen/PRM-CODEGEN-035-A组全站视觉交互.md) | A 组 C2-12 全站视觉与交互 | 1.0.0 | 4/5（Agent 自评） | 未评审 | 张曹远臻、林绍宁 |
