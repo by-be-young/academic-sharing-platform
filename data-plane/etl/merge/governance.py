@@ -54,6 +54,7 @@ def govern(db: Session, req: dict) -> dict:
           and task["object_type"] == "output" and task["object_id"] == oid
           and task["evidence_ref"] == item["evidence"]["referenceId"])
     before = output(db, oid)
+    public = bool(db.one("SELECT is_public FROM out_output WHERE id=?", (oid,))["is_public"])
     after = dict(before, version=before["version"] + 1)
     authors, sources = relations(db, oid)
     target = None
@@ -64,10 +65,11 @@ def govern(db: Session, req: dict) -> dict:
               and target["output_type"] == before["output_type"])
         after.update(merged_into=target["id"], deleted=1)
     elif action == "correct":
-        # 纠错说明是自由文本。只接受已审核并绑定成果的结构化证据。
+        # 纠错说明是自由文本。只接受已审核、绑定成果且基于当前版本的显式证据。
         evidence = req["corrections"].get(task["evidence_ref"])
-        check(evidence and evidence["outputId"] == str(oid) and not before["deleted"])
-        title = evidence["title"].strip()
+        check(evidence and evidence.get("outputId") == str(oid) and evidence.get("approved") is True
+              and evidence.get("version") == before["version"] and not before["deleted"])
+        title = evidence["title"].strip() if isinstance(evidence.get("title"), str) else ""
         check(0 < len(title) <= 512 and title != before["title"])
         after.update(title=title, title_norm=title_normalize(title), content_hash=None)
     else:
@@ -78,7 +80,7 @@ def govern(db: Session, req: dict) -> dict:
               and json.loads(previous["after_value"]) == before)
         after = dict(json.loads(previous["before_value"]), version=before["version"] + 1)
         check(after["id"] == oid)
-    impact = {"outputs": 1, "scholars": len(authors), "search": 1, "ids": [str(oid)],
+    impact = {"outputs": 1, "scholars": len(authors), "search": int(public), "ids": [str(oid)],
               "before": snapshot(before, authors, sources, target), "after": snapshot(after, authors, sources, target)}
     if not key:
         return {"impact": impact}
@@ -88,16 +90,17 @@ def govern(db: Session, req: dict) -> dict:
                             after["merged_into"], after["deleted"], after["version"], oid, before["version"]))
     check(updated.rowcount == 1)
     stamp, audit = now(), identifier(uuid4().hex)
-    event = OutputEvent.model_validate({"eventId": uuid4().hex, "eventType": "output.ingested",
-        "occurredAt": datetime.now(timezone.utc), "producer": "etl-merge", "traceId": req["trace"], "version": 1,
-        "payload": {"outputId": str(oid), "outputVersion": after["version"], "type": after["output_type"],
-                    "scholarIds": authors, "sourceIds": sources, "change": "removed" if after["deleted"] else "updated"}})
-    db.execute("""INSERT INTO evt_outbox(event_id,aggregate_type,aggregate_id,aggregate_version,event_type,payload,created_at)
-                  VALUES (?,'output',?,?,?,?,?)""", (event.eventId, str(oid), after["version"], event.eventType,
-                                                     event.model_dump_json(), stamp))
     actual = output(db, oid)
     check(actual == after and relations(db, oid) == (authors, sources))
-    check(db.one("SELECT COUNT(*) AS n FROM evt_outbox WHERE event_id=?", (event.eventId,))["n"] == impact["search"])
+    if impact["search"]:
+        event = OutputEvent.model_validate({"eventId": uuid4().hex, "eventType": "output.ingested",
+            "occurredAt": datetime.now(timezone.utc), "producer": "etl-merge", "traceId": req["trace"], "version": 1,
+            "payload": {"outputId": str(oid), "outputVersion": after["version"], "type": after["output_type"],
+                        "scholarIds": authors, "sourceIds": sources, "change": "removed" if after["deleted"] else "updated"}})
+        db.execute("""INSERT INTO evt_outbox(event_id,aggregate_type,aggregate_id,aggregate_version,event_type,payload,created_at)
+                      VALUES (?,'output',?,?,?,?,?)""", (event.eventId, str(oid), after["version"], event.eventType,
+                                                         event.model_dump_json(), stamp))
+        check(db.one("SELECT COUNT(*) AS n FROM evt_outbox WHERE event_id=?", (event.eventId,))["n"] == impact["search"])
     check(db.execute("""UPDATE gov_governance_item SET status='applied',version=version+1,decided_by=?,decided_at=?
                         WHERE id=? AND version=? AND status='pending'""",
                      (req["actor"], stamp, item["id"], item["version"])).rowcount == 1)
@@ -109,7 +112,7 @@ def govern(db: Session, req: dict) -> dict:
                   affected_outputs,affected_scholars,affected_search,affected_ids,before_value,after_value,result,
                   audit_id,executed_by,executed_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,'applied',?,?,?)""",
                (identifier(uuid4().hex), item["id"], action, key, req["preview"], item["version"], 1, len(authors),
-                1, json_text(impact["ids"]), json_text(before), json_text(actual), audit, req["actor"], stamp))
+                impact["search"], json_text(impact["ids"]), json_text(before), json_text(actual), audit, req["actor"], stamp))
     return {"auditId": str(audit), "impact": impact}
 
 

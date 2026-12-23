@@ -15,7 +15,7 @@ class GovernanceTest(TestCase):
         self.database = Database(Path(directory.name) / "facts.db")
         self.database.initialize_fixture()
         with self.database.transaction() as db:
-            db.execute("INSERT INTO out_output(id,output_type,title,version) VALUES (1,'paper','A',1),(2,'paper','B',1)")
+            db.execute("INSERT INTO out_output(id,output_type,title,version,is_public) VALUES (1,'paper','A',1,1),(2,'paper','B',1,1)")
             db.execute("INSERT INTO sch_scholar(id,display_name,name_norm) VALUES(3,'C','c')")
             db.execute("INSERT INTO out_output_author(id,scholar_id,output_id) VALUES(4,3,1)")
             db.execute("""INSERT INTO gov_governance_item(id,kind,object_type,object_id,evidence_ref)
@@ -62,11 +62,39 @@ class GovernanceTest(TestCase):
 
     def test_correction(self) -> None:
         self.req["change"]["action"] = "correct"
-        self.req["corrections"] = {"ref": {"outputId": "1", "title": "New title"}}
+        self.req["corrections"] = {"ref": {"outputId": "1", "title": "New title", "approved": True, "version": 1}}
         self.prepare()
         self.call()
         with self.database.transaction() as db:
             self.assertEqual(db.one("SELECT title FROM out_output WHERE id=1")["title"], "New title")
+
+    def test_correction_rejects_unapproved_or_stale_evidence(self) -> None:
+        self.req["change"]["action"] = "correct"
+        for evidence in ({"outputId": "1", "title": "T"},
+                         {"outputId": "1", "title": "T", "approved": False, "version": 1},
+                         {"outputId": "1", "title": "T", "approved": True, "version": 2},
+                         {"outputId": "1", "title": "T", "approved": True, "version": "1"}):
+            self.req["corrections"] = {"ref": evidence}
+            with self.assertRaises(Conflict):
+                self.call()
+        self.unchanged()
+
+    def test_private_output_has_no_search_impact_or_outbox(self) -> None:
+        with self.database.transaction() as db:
+            db.execute("INSERT INTO out_output(id,output_type,title,version,is_public) VALUES (7,'paper','P',1,0)")
+            db.execute("""INSERT INTO gov_governance_item(id,kind,object_type,object_id,evidence_ref)
+                          VALUES (8,'duplicate','output',7,'ref2')""")
+        self.req = {"item": {"id": "8", "objectId": "7", "version": 1, "evidence": {"referenceId": "ref2"}},
+                    "change": {"action": "merge", "targetId": "2", "version": 1}}
+        impact = self.call()["impact"]
+        self.assertEqual(impact["search"], 0)
+        self.req.update(expected=impact, key="private", trace="trace", actor="8", preview="preview")
+        self.call()
+        with self.database.transaction() as db:
+            self.assertFalse(db.all("SELECT * FROM evt_outbox"))
+            self.assertEqual(db.one("SELECT affected_search FROM gov_governance_action")["affected_search"], 0)
+            self.assertEqual(db.one("SELECT version,deleted,merged_into FROM out_output WHERE id=7"),
+                             {"version": 2, "deleted": 1, "merged_into": 2})
 
     def test_stale_target(self) -> None:
         self.prepare()

@@ -79,6 +79,12 @@ class ScholarWriteServiceTest {
         assertThrows(ApiException.class, () -> service.createOutput("1", "7",
                 new OutputCreate("paper", "标题", null, null, new DateInput("2025", "year"),
                         details("paper"), List.of("ftp://example.org")), "key", "t"));
+        for (var invalidDate : List.of(new DateInput("0000", "year"), new DateInput("0000-01", "month"),
+                new DateInput("0000-01-01", "day"))) {
+            assertThrows(ApiException.class, () -> service.createOutput("1", "7",
+                    new OutputCreate("paper", "标题", null, null, invalidDate,
+                            details("paper"), List.of("https://example.org")), "key", "t"));
+        }
         assertThrows(ApiException.class, () -> service.createOutput("1", "7",
                 new OutputCreate("paper", "标题", null, null, new DateInput("2025", "year"),
                         details("patent"), List.of("https://example.org")), "key", "t"));
@@ -125,6 +131,7 @@ class ScholarWriteServiceTest {
                 "{\"citationCount\":-1}", "{\"citationCount\":1.5}", "{\"awardYear\":10000}",
                 "{\"applicationDate\":null}",
                 "{\"applicationDate\":{\"value\":\"2026\",\"precision\":\"year\"}}",
+                "{\"applicationDate\":{\"value\":\"0000-01-02\",\"precision\":\"day\"}}",
                 "{\"grantDate\":{\"value\":\"2026-02-30\",\"precision\":\"day\"}}")) {
             var details = (ObjectNode) paper.deepCopy();
             details.setAll((ObjectNode) json.readTree(invalid));

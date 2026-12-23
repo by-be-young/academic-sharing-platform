@@ -148,6 +148,11 @@ public class ScholarWriteService {
             case "day" -> date.value() != null && DAY.matcher(date.value()).matches();
             default -> date.value() == null;
         };
+        if (valid && !"unknown".equals(precision)) {
+            // ISO 解析允许公元 0 年，业务年份按 1～9999 收敛，与 awardYear 口径一致。
+            int year = Integer.parseInt(date.value().substring(0, 4));
+            valid = year >= 1 && year <= 9999;
+        }
         try {
             if (valid && "day".equals(precision)) java.time.LocalDate.parse(date.value());
             if (valid && "month".equals(precision)) java.time.YearMonth.parse(date.value());

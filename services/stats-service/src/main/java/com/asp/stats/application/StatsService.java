@@ -43,34 +43,6 @@ public class StatsService {
         this.snapshots = snapshots;
     }
 
-    public Overview overview(Scope scope) {
-        var filtered = filtered(scope, null);
-        if (!filtered.dataset().publishedSnapshot()) {
-            return new Overview("not_generated", null);
-        }
-        var result = new OverviewResult(filtered.outputs().size(), scholarCount(filtered),
-                institutionCount(filtered), byType(filtered), unknownYears(filtered),
-                unknownInstitutions(filtered));
-        return new Overview("ready", new OverviewSnapshot(meta(filtered, scope),
-                status(filtered), result));
-    }
-
-    public Rankings rankings(Scope scope, String type, int page, int size, String snapshotId) {
-        var filtered = filtered(scope, type);
-        if (!filtered.dataset().publishedSnapshot()) {
-            return new Rankings("not_generated", null);
-        }
-        requireSnapshot(filtered, scope, snapshotId);
-        int effectivePage = Math.max(1, page);
-        int effectiveSize = Math.min(100, Math.max(1, size));
-        var rows = rank(filtered);
-        int from = Math.min(rows.size(), (effectivePage - 1) * effectiveSize);
-        int to = Math.min(rows.size(), from + effectiveSize);
-        var snapshot = new RankingsSnapshot(meta(filtered, scope), status(filtered),
-                List.copyOf(rows.subList(from, to)), effectivePage, effectiveSize, rows.size());
-        return new Rankings("ready", snapshot);
-    }
-
     public Network network(Scope scope, String scholarId) {
         return network(scope, scholarId, null);
     }
@@ -89,15 +61,6 @@ public class StatsService {
                         .map(node -> new NetworkNode(node.id(), node.name(), node.degreeCentrality())).toList(),
                         graph.edges().stream().map(edge -> new NetworkEdge(edge.source(), edge.target(),
                                 edge.sharedOutputCount())).toList(), graph.nodeCount())));
-    }
-
-    public Trends trends(Scope scope) {
-        var filtered = filtered(scope, null);
-        if (!filtered.dataset().publishedSnapshot()) {
-            return new Trends("not_generated", null);
-        }
-        var points = trendsOf(filtered);
-        return new Trends("ready", new TrendsSnapshot(meta(filtered, scope), status(filtered), points));
     }
 
     public PathResult path(Scope scope, String scholarId, String targetScholarId) {
@@ -170,75 +133,6 @@ public class StatsService {
                 evaluation.mae(), evaluation.baselineMae());
     }
 
-    private List<RankingRow> rank(Filtered filtered) {
-        Map<Long, long[]> counts = new LinkedHashMap<>();
-        Map<Long, String> names = new HashMap<>();
-        filtered.dataset().institutions().forEach(inst -> names.put(inst.id(), inst.name()));
-        for (var output : filtered.outputs()) {
-            Set<Long> institutions = new LinkedHashSet<>();
-            Set<Long> claimedInstitutions = new HashSet<>();
-            for (var author : output.authors()) {
-                for (long institutionId : author.institutionIds()) {
-                    institutions.add(institutionId);
-                    if (filtered.dataset().claimedScholarIds().contains(author.scholarId())) {
-                        claimedInstitutions.add(institutionId);
-                    }
-                }
-            }
-            for (long institutionId : institutions) {
-                var counter = counts.computeIfAbsent(institutionId, ignored -> new long[2]);
-                counter[0]++;
-                if (claimedInstitutions.contains(institutionId)) {
-                    counter[1]++;
-                }
-            }
-        }
-        var sorted = counts.entrySet().stream()
-                .sorted(Comparator.<Map.Entry<Long, long[]>>comparingLong(entry -> entry.getValue()[0])
-                        .reversed().thenComparingLong(Map.Entry::getKey))
-                .toList();
-        List<RankingRow> rows = new ArrayList<>(sorted.size());
-        int rank = 1;
-        long previous = Long.MAX_VALUE;
-        for (int i = 0; i < sorted.size(); i++) {
-            var entry = sorted.get(i);
-            if (i > 0 && entry.getValue()[0] < previous) {
-                rank = i + 1;
-            }
-            previous = entry.getValue()[0];
-            long id = entry.getKey();
-            rows.add(new RankingRow(Long.toString(id), names.getOrDefault(id, Long.toString(id)), rank,
-                    entry.getValue()[0], entry.getValue()[1]));
-        }
-        return rows;
-    }
-
-    private List<TrendPoint> trendsOf(Filtered filtered) {
-        Map<Integer, Long> counts = new LinkedHashMap<>();
-        for (var output : filtered.outputs()) {
-            if (output.year() != null) {
-                counts.merge(output.year(), 1L, Long::sum);
-            }
-        }
-        var years = counts.keySet().stream().sorted().toList();
-        List<TrendPoint> points = new ArrayList<>(years.size());
-        for (int i = 0; i < years.size(); i++) {
-            int year = years.get(i);
-            long count = counts.get(year);
-            Double yoy = null;
-            String status = "no_base_period";
-            if (i > 0) {
-                long previous = counts.get(years.get(i - 1));
-                if (previous > 0) {
-                    yoy = (double) (count - previous) / previous;
-                    status = "comparable";
-                }
-            }
-            points.add(new TrendPoint(year, count, yoy, status));
-        }
-        return List.copyOf(points);
-    }
-
     private ScholarGraph graph(Filtered filtered) {
         try {
             return ScholarGraph.fromOutputs(filtered.outputs().stream()
@@ -248,7 +142,7 @@ public class StatsService {
         }
     }
 
-    private Filtered filtered(Scope scope, String type) {
+    private Filtered filtered(Scope scope) {
         StatsDataset dataset = dataset();
         Map<String, Long> codeToId = new HashMap<>();
         dataset.fieldCodes().forEach((id, code) -> codeToId.put(code, id));
@@ -259,9 +153,6 @@ public class StatsService {
 
         List<ScopedOutput> outputs = new ArrayList<>();
         for (var output : dataset.outputs()) {
-            if (type != null && !type.equals(output.type())) {
-                continue;
-            }
             if (scope.yearFrom() != null && (output.year() == null || output.year() < scope.yearFrom())) {
                 continue;
             }
@@ -296,7 +187,7 @@ public class StatsService {
                     throw new ApiException(400, "指定快照与筛选范围不一致");
                 }
             } else {
-                var current = filtered(requested, null);
+                var current = filtered(requested);
                 if (!current.dataset().publishedSnapshot()) {
                     return current;
                 }
@@ -401,46 +292,8 @@ public class StatsService {
         digest.update(bytes);
     }
 
-    private void requireSnapshot(Filtered filtered, Scope scope, String requested) {
-        if (requested != null && !requested.isBlank()
-                && !requested.equals(snapshotId(filtered, scope))) {
-            throw new ApiException(400, "指定快照不可用，请重新查询第一页");
-        }
-    }
-
     private static String status(Filtered filtered) {
         return filtered.outputs().isEmpty() ? "no_data" : "available";
-    }
-
-    private static long scholarCount(Filtered filtered) {
-        return filtered.outputs().stream().flatMap(output -> output.authors().stream())
-                .map(StatsDataset.Authorship::scholarId).distinct().count();
-    }
-
-    private static long institutionCount(Filtered filtered) {
-        return filtered.outputs().stream().flatMap(output -> output.authors().stream())
-                .flatMap(author -> author.institutionIds().stream())
-                .distinct().count();
-    }
-
-    private static long unknownYears(Filtered filtered) {
-        return filtered.outputs().stream().filter(output -> output.year() == null).count();
-    }
-
-    private static long unknownInstitutions(Filtered filtered) {
-        return filtered.outputs().stream().filter(output -> output.authors().stream()
-                .noneMatch(author -> !author.institutionIds().isEmpty())).count();
-    }
-
-    private static Map<String, Long> byType(Filtered filtered) {
-        Map<String, Long> counts = new LinkedHashMap<>();
-        for (String type : List.of("paper", "patent", "project", "award")) {
-            counts.put(type, 0L);
-        }
-        for (var output : filtered.outputs()) {
-            counts.computeIfPresent(output.type(), (key, value) -> value + 1);
-        }
-        return counts;
     }
 
     private List<ForecastEvaluator.Period> forecastPeriods(Filtered filtered) {

@@ -5,7 +5,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -38,3 +38,19 @@ jobs:
           python scripts/stage2.py init
           python scripts/stage2.py config
           python scripts/stage2.py build
+      - name: 全栈启动与健康检查
+        run: |
+          python scripts/stage2.py up
+          python - <<'PY'
+          import json
+          from urllib.request import urlopen
+          with urlopen("http://127.0.0.1:18080/", timeout=15) as home:
+              assert home.status == 200
+          with urlopen("http://127.0.0.1:18080/api/v1/stats/overview?field=SYNTHETIC", timeout=15) as reply:
+              body = json.load(reply)
+          assert body["code"] == 0, body
+          assert body["data"]["state"] in ("not_generated", "ready"), body
+          PY
+      - name: 停止全栈
+        if: always()
+        run: python scripts/stage2.py down

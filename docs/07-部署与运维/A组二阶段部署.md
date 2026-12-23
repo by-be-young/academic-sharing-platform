@@ -21,7 +21,7 @@ python scripts/stage2.py ps
 
 `init` 按 [环境模板](../../infra/compose/stage2/env.example) 生成随机密钥，保存在 Git 忽略的 `.c204.local/runtime.env`。再次运行会保留原配置。限制该目录访问权限，持久卷与密钥配套保管，禁止上传目录或打印展开的 Compose 配置。构建仅复制清单中的源码、映射和产物。CI 在 push 和 PR 运行四类门禁，见 [stage2.yml](../../.github/workflows/stage2.yml)。
 
-[编排](../../infra/compose/stage2/compose.yaml)启动 MySQL、Redis、RabbitMQ、ES 和 S3Mock。MySQL 空卷按基线、认领、成果、管理顺序初始化。ETL 在别名缺失时建索引，随后消费事件。认证和业务服务就绪后启动网关，最后开放 [本机前端](http://127.0.0.1:18080)。共 14 个容器。S3Mock 只供隔离开发。空库不自动创建登录账号。
+[编排](../../infra/compose/stage2/compose.yaml)启动 MySQL、Redis、RabbitMQ、ES 和 S3Mock。MySQL 空卷按基线、认领、成果、管理顺序初始化。ETL 在别名缺失时建索引，随后消费事件。`stats-publisher` 每 `ASP_STATS_PUBLISH_INTERVAL` 秒（默认 60）从事实库发布正式统计快照到共享卷 `stats` 的 `/app/data/publications`，统计服务只读同一卷；无发布时统计入口仍返回 `not_generated`。认证和业务服务就绪后启动网关，最后开放 [本机前端](http://127.0.0.1:18080)。共 15 个容器。S3Mock 只供隔离开发。空库不自动创建登录账号。
 
 ## 日常维护
 
@@ -34,3 +34,5 @@ python scripts/stage2.py ps
 ## 验证记录
 
 2026-12-19 林绍宁在 A 组基线 d35b0cff 复验。14 个容器健康，二次启动成功，首页 HTTP 200。空库恢复得到 39 张表，成果 0 条，读别名由 asp_outputs_v1 切到 asp_outputs_v2。业务数据恢复与生产容量另行验证。
+
+2026-12-23 吴昌骏整合 A 组二阶段分支并修复：编排新增 `stats-publisher` 共享统计发布卷（共 15 个容器），该变更经 Compose 配置与构建校验，本地未执行完整容器启动。

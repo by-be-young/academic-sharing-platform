@@ -194,6 +194,7 @@ services:
     environment:
       <<: [*db, *auth]
       ASP_STATS_BIND: 0.0.0.0
+      ASP_STATS_DIRECTORY: ./data/publications
       ASP_STATS_ANALYSIS_SNAPSHOT_DIR: ./data/snapshots
       ASP_STATS_FORECAST_AUDIT_DIR: ./data/audit
     volumes: [stats:/app/data]
@@ -203,6 +204,17 @@ services:
     healthcheck:
       <<: *health
       test: ["CMD","bash","-ec","exec 3<>/dev/tcp/127.0.0.1/8086; printf 'GET /actuator/health HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3; read -r proto code rest <&3; test $$code = 200"]
+  stats-publisher:
+    <<: *base
+    build: { <<: *build, target: etl }
+    user: "10001:10001"
+    environment:
+      <<: *etl
+    volumes: [stats:/app/data]
+    depends_on:
+      mysql: { condition: service_healthy }
+      etl: { condition: service_healthy }
+    command: ["sh", "-c", "while true; do python -m etl.stats_snapshot --output /app/data/publications || echo 'stats publish failed'; sleep ${ASP_STATS_PUBLISH_INTERVAL:-60}; done"]
   gateway:
     <<: *base
     build:

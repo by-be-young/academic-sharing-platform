@@ -1667,3 +1667,7 @@ Codex GPT-6 使用 PRM-TEST-008，按 SRS 和创新验收规则复核 37 条阻�
 ## 2026-12-22 · A 组 C2-12 · PRM-CODEGEN-035
 
 Codex GPT-6 基于 9b6da36 实现学科地形、全站壳层、主题与图表操作，回填视觉规范 v3.0 并登记许可。Chrome 走查定位旧样式高度上限、过渡期间焦点和窄屏提示截断，修复后四档各 17 路由通过。类型检查、生产构建和 33 项前端测试通过。使用网关替身，未执行真实写入。见[交接](交接/C2-12-A组全站视觉与交互.md)。
+
+## 2026-12-23 · A 组二阶段整合 · PRM-CODEGEN-036
+
+Doubao Work Agent 按用户“全部合入分组主分支，并且修复完善”要求，在独立 worktree 将 `origin/group-a/frontend/c2-12`（e4e5205d）合并到 `group-a/stage2-code`（4c4f943f）得到 0bdea777，仅 `AI使用日志.md` 与 `效果评估记录.md` 两处冲突并保留双方记录。随后修复：StatsService 删除未被控制器使用的 overview/rankings/trends 及跨缺年比较的 trendsOf；ScholarWriteService 日期年份限制 1～9999；MergeGovernance 回执改临时文件并设 4 MB 上限；governance.py 按 is_public 计 search 影响、非公开不写 Outbox、correct 校验 approved/version；task.ts 上传重试复用成功引用；compose 新增 stats-publisher 共享发布卷并将 stats 目录显式设为 ./data/publications；CI 新增全栈启动与健康检查。验证：`mvnw verify` 全模块成功，`pytest tests/etl` 41 通过 8 跳过，`npm run typecheck`、Web 38 项 Vitest、`npm run build` 通过，`scripts/stage2.py config` 通过；Docker 守护进程未启动，镜像构建/全栈启动未本地执行。保留：F05 sourceCount 口径需升级 SRC-COMP 规则版本并确认，F04 全量候选优化，F13 质量报告分母说明及 C2-11 的 17 项人工/环境/契约阻塞。

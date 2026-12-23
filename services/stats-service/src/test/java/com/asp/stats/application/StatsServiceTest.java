@@ -51,66 +51,6 @@ class StatsServiceTest {
     }
 
     @Test
-    void overviewCountsEffectiveOutputsAndTypes() {
-        var overview = service(dataset()).overview(new Scope(null, null, "AI", null));
-        assertEquals("ready", overview.state());
-        assertNotNull(overview.snapshot());
-        assertEquals("available", overview.snapshot().dataStatus());
-        var result = overview.snapshot().result();
-        assertEquals(3, result.effectiveOutputs());
-        assertEquals(3, result.scholars());
-        assertEquals(3, result.institutions());
-        assertEquals(Map.of("paper", 1L, "patent", 1L, "project", 1L, "award", 0L),
-                result.outputsByType());
-    }
-
-    @Test
-    void unknownFieldProducesNoDataSnapshot() {
-        var overview = service(dataset()).overview(new Scope(null, null, "NOPE", null));
-        assertEquals("ready", overview.state());
-        assertEquals("no_data", overview.snapshot().dataStatus());
-        assertEquals(0, overview.snapshot().result().effectiveOutputs());
-    }
-
-    @Test
-    void rankingsTieAndClaimCountFollowSpec() {
-        var rankings = service(dataset()).rankings(new Scope(null, null, "AI", null), null, 1, 20, null);
-        var rows = rankings.snapshot().result();
-        assertEquals(3, rows.size());
-        assertEquals("Alpha", rows.get(0).name());
-        assertEquals(1, rows.get(0).rank());
-        assertEquals(2, rows.get(0).outputCount());
-        assertEquals(2, rows.get(0).claimedOutputCount());
-        assertEquals("Gamma", rows.get(1).name());
-        assertEquals(1, rows.get(1).rank());
-        assertEquals(2, rows.get(1).outputCount());
-        assertEquals(0, rows.get(1).claimedOutputCount());
-        assertEquals("Beta", rows.get(2).name());
-        assertEquals(3, rows.get(2).rank());
-        assertEquals(1, rows.get(2).outputCount());
-    }
-
-    @Test
-    void rankingsRejectUnknownSnapshot() {
-        var failure = assertThrows(ApiException.class, () -> service(dataset())
-                .rankings(new Scope(null, null, "AI", null), null, 2, 1, "snap-other"));
-        assertEquals(400, failure.status());
-    }
-
-    @Test
-    void trendsUseNaturalYearsAndNoBasePeriod() {
-        var points = service(dataset()).trends(new Scope(null, null, "AI", null))
-                .snapshot().result();
-        assertEquals(2, points.size());
-        assertEquals(2020, points.get(0).year());
-        assertEquals(2, points.get(0).outputCount());
-        assertEquals("no_base_period", points.get(0).comparisonStatus());
-        assertEquals(2021, points.get(1).year());
-        assertEquals(1, points.get(1).outputCount());
-        assertEquals(-0.5, points.get(1).yearOnYear(), 0.0001);
-    }
-
-    @Test
     void networkPathCentralityUseSameFilteredGraph() {
         var facts = dataset();
         var before = facts.toString();
@@ -250,9 +190,6 @@ class StatsServiceTest {
         var empty = new StatsDataset(List.of(), List.of(), Map.of(), Set.of(), AS_OF, false, false);
         var service = service(empty);
         var scope = new Scope(null, null, "AI", null);
-        var overview = service.overview(scope);
-        assertEquals("not_generated", overview.state());
-        assertNull(overview.snapshot());
         assertEquals("not_generated", service.network(scope, "1").state());
         assertEquals("not_generated", service.path(scope, "1", "2").state());
         assertEquals("not_generated", service.centrality(scope, "1").state());

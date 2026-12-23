@@ -47,6 +47,24 @@ it('材料按 multipart 上传，超限、空文件和错误类型不发请求',
     expect(send).toHaveBeenCalledTimes(1)
 })
 
+it('多件材料按顺序上传，第二件失败后重试复用首件引用不重复上传',async()=>{
+    const file = (name:string,type='application/pdf')=>new File([new Uint8Array(10)],name,{type})
+    const many = vi.fn(async (_url:RequestInfo|URL,_init?:RequestInit)=>reply({id:'doc'}))
+    configureForTest({fetch:many})
+    expect(await upload([file('a.pdf'), file('b.png','image/png')])).toEqual(['doc','doc'])
+    expect(many).toHaveBeenCalledTimes(2)
+    const first = file('c.pdf'), second = file('d.png','image/png')
+    const partial = vi.fn(async (_url:RequestInfo|URL,_init?:RequestInit)=>reply({id:'doc-1'}))
+        .mockResolvedValueOnce(reply({id:'doc-1'}))
+        .mockResolvedValueOnce(new Response(JSON.stringify({code:50001,data:null,message:'上传失败'}),{status:500}))
+        .mockResolvedValueOnce(reply({id:'doc-2'}))
+    configureForTest({fetch:partial})
+    await expect(upload([first, second])).rejects.toThrow()
+    expect(partial).toHaveBeenCalledTimes(2)
+    expect(await upload([first, second])).toEqual(['doc-1','doc-2'])
+    expect(partial).toHaveBeenCalledTimes(3)
+})
+
 it('阻止并发提交并区分无权、冲突与审计筛选分页',async()=>{
     const send = vi.fn().mockResolvedValueOnce(reply(null,403)).mockResolvedValueOnce(reply(null,409))
         .mockResolvedValueOnce(reply({items:[]}))

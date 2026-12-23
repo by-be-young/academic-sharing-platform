@@ -27,6 +27,9 @@ export function useTask() {
     return { busy, message, failed, run }
 }
 
+/** 同一次选中的文件对象在重试时复用已成功引用，避免第二件失败后丢失首件或重复上传。 */
+const uploaded = new WeakMap<File, string>()
+
 /** 全部校验后再逐个上传；已绑定材料总量由服务端再次核对。 */
 export async function upload(files: File[]) {
     if (files.some(f => !['application/pdf','image/jpeg','image/png'].includes(f.type) || !f.size))
@@ -35,9 +38,16 @@ export async function upload(files: File[]) {
         throw new Error('单件上限 5 MB，合计上限 20 MB')
     const ids: string[] = []
     for (const file of files) {
+        const previous = uploaded.get(file)
+        if (previous) {
+            ids.push(previous)
+            continue
+        }
         const body = new FormData()
         body.append('file', file)
-        ids.push((await uploadClaimEvidence(body)).id)
+        const id = (await uploadClaimEvidence(body)).id
+        uploaded.set(file, id)
+        ids.push(id)
     }
     return ids
 }
