@@ -1,11 +1,12 @@
 """验证成果公开投影、版本处理和消息失败决策。"""
+import json
 from unittest.mock import Mock
 
 import pytest
 
 from etl.events import OutputEvent
 from etl.index.consumer import deliver
-from etl.index.elasticsearch import EsError, same_projection
+from etl.index.elasticsearch import Elasticsearch, EsError, same_projection
 from etl.index.facts import load
 from etl.index.operations import InvalidEvent, OutputIndex
 
@@ -67,3 +68,28 @@ def test_retry_then_ack_and_dead_letter_decisions():
     assert not deliver(index.consume, body, sleep)
     index.consume.assert_called_once()
     sleep.assert_not_called()
+
+
+def test_single_node_index_creation_disables_replicas(tmp_path):
+    template = tmp_path / "template.json"
+    template.write_text(json.dumps({
+        "index_patterns": ["asp_outputs_v*"],
+        "template": {"settings": {"number_of_replicas": 1}, "aliases": {"asp_outputs": {}}},
+    }), encoding="utf-8")
+    es = Elasticsearch("http://es:9200")
+    calls = []
+
+    def request(method, path, data=None):
+        calls.append((method, path, data))
+        if path.startswith("/_resolve/index/"):
+            return {"indices": []}
+        if path == "/_cluster/health":
+            return {"number_of_data_nodes": 1}
+        return {"acknowledged": True, "shards_acknowledged": True}
+
+    es.request = request
+    es.create("asp_outputs_v1", template)
+
+    created = calls[-1]
+    assert created[1] == "/asp_outputs_v1?wait_for_active_shards=1"
+    assert created[2]["settings"] == {"number_of_replicas": 0}
