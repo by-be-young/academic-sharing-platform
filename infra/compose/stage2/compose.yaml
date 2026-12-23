@@ -72,6 +72,8 @@ services:
       discovery.type: single-node
       xpack.security.enabled: "false"
       ES_JAVA_OPTS: "-Xms512m -Xmx512m"
+      # 单节点联调栈运行在磁盘占用接近 90% 的托管 Runner 上，关闭磁盘水位分配限制，避免空索引主分片无法分配。
+      cluster.routing.allocation.disk.threshold_enabled: "false"
     healthcheck: { <<: *health, test: ["CMD-SHELL", "curl -fsS 'localhost:9200/_cluster/health?wait_for_status=yellow&timeout=3s' | grep -q 'timed_out.:false'"] }
   etl:
     <<: *base

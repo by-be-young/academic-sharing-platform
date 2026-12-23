@@ -21,7 +21,7 @@ python scripts/stage2.py ps
 
 `init` 按 [环境模板](../../infra/compose/stage2/env.example) 生成随机密钥，保存在 Git 忽略的 `.c204.local/runtime.env`。再次运行会保留原配置。限制该目录访问权限，持久卷与密钥配套保管，禁止上传目录或打印展开的 Compose 配置。构建仅复制清单中的源码、映射和产物。CI 在 push 和 PR 运行四类门禁，见 [stage2.yml](../../.github/workflows/stage2.yml)。
 
-[编排](../../infra/compose/stage2/compose.yaml)启动 MySQL、Redis、RabbitMQ、ES 和 S3Mock。MySQL 空卷按基线、认领、成果、管理顺序初始化。ETL 在别名缺失时建索引，随后消费事件。`stats-publisher` 每 `ASP_STATS_PUBLISH_INTERVAL` 秒（默认 60）从事实库发布正式统计快照到共享卷 `stats` 的 `publications` 目录，统计服务只读同一卷；无发布时统计入口仍返回 `not_generated`。认证和业务服务就绪后启动网关，最后开放 [本机前端](http://127.0.0.1:18080)。共 15 个容器。S3Mock 只供隔离开发。空库不自动创建登录账号。
+[编排](../../infra/compose/stage2/compose.yaml)启动 MySQL、Redis、RabbitMQ、ES 和 S3Mock。隔离联调栈为单节点 ES，关闭磁盘水位分配限制，并按单数据节点创建成果索引时使用零副本。MySQL 空卷按基线、认领、成果、管理顺序初始化。ETL 在别名缺失时建索引，随后消费事件。`stats-publisher` 每 `ASP_STATS_PUBLISH_INTERVAL` 秒（默认 60）从事实库发布正式统计快照到共享卷 `stats` 的 `publications` 目录，统计服务只读同一卷；无发布时统计入口仍返回 `not_generated`。认证和业务服务就绪后启动网关，最后开放 [本机前端](http://127.0.0.1:18080)。共 15 个容器。S3Mock 只供隔离开发。空库不自动创建登录账号。
 
 ## 日常维护
 
