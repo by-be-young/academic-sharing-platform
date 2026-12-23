@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PlotFrame from '@/components/PlotFrame.vue'
 import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import PageHeading from '@/components/PageHeading.vue'
@@ -32,6 +33,7 @@ const totals = computed(() => overview.data?.snapshot?.result)
 const ranks = computed(() => ranking.data?.snapshot)
 const network = computed(() => graph.data?.snapshot)
 const points = computed(() => trends.data?.snapshot?.result ?? [])
+const trendLabels = computed(() => points.value.map(p => p.year + ' 年 · ' + p.outputCount + ' 项'))
 const maximum = computed(() => Math.max(1, ...points.value.map(point => point.outputCount)))
 const invalidYears = computed(() => !!from.value && !!to.value && Number(from.value) > Number(to.value))
 const types = ['paper', 'patent', 'project', 'award'] as const
@@ -122,6 +124,17 @@ if (field.value) void search()
                     </template>
                 </StatsPanel>
                 <StatsPanel title="领域趋势" :panel="trends">
+                    <PlotFrame title="领域趋势" :labels="trendLabels" v-slot="{ index, select }">
+                        <svg viewBox="0 0 640 240" role="img" aria-label="历年成果数量">
+                            <g v-for="(point, i) in points" :key="point.year" class="plot-mark" @click="select(i)"
+                                :transform="'translate(' + (i + 0.5) * 640 / points.length + ' 202)'">
+                                <rect :x="-240 / points.length" :width="480 / points.length" :y="-180 * point.outputCount / maximum"
+                                    :height="180 * point.outputCount / maximum" :fill="index === i ? 'var(--asp-signal)' : 'var(--asp-coast)'" />
+                                <text v-if="points.length <= 10 || index === i" y="26" text-anchor="middle" fill="currentColor">{{ point.year }}</text>
+                                <rect :x="-320 / points.length" :width="640 / points.length" y="-202" height="240" fill="transparent" />
+                            </g>
+                        </svg>
+                    </PlotFrame>
                     <div v-for="point in points" :key="point.year" class="trend">
                         <span>{{ point.year }}</span><meter min="0" :max="maximum" :value="point.outputCount" :aria-label="point.year + ' 年成果数'" />
                         <span>{{ point.outputCount }} 项 · {{ point.yearOnYear === null ? '无同比基期' : '同比 ' + (point.yearOnYear * 100).toFixed(1) + '%' }}</span>
