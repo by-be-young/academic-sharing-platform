@@ -5,6 +5,8 @@ purpose: A 组 C2-07 治理执行与审计归档
 version: 1.0.0
 model: Codex GPT-6
 owner: 张曹远臻
+reviewer: 吴昌骏
+reviewStatus: 未评审
 created: 2026-12-18
 lastEvaluated: 2026-12-18
 effectScore: 4

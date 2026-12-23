@@ -5,6 +5,8 @@ purpose: 在 A 组二阶段 output-service 基线上实现成果详情四项增�
 version: 1.0.1
 model: 未提供精确模型标识
 owner: 雷俊杰
+reviewer: 吴昌骏
+reviewStatus: 未评审
 created: 2026-12-17
 lastEvaluated: 2026-12-17
 effectScore: 4/5（Agent自评）

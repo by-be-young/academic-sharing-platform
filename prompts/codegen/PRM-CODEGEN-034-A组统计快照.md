@@ -5,7 +5,8 @@ purpose: A 组 C2-01 统计快照、总览与机构排名
 version: "1.0.0"
 model: Codex（GPT-6）
 owner: 林绍宁
-reviewer: 独立审查 Agent
+reviewer: 吴昌骏
+reviewStatus: 未评审
 created: "2026-12-16"
 lastEvaluated: "2026-12-16"
 effectScore: 4

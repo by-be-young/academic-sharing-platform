@@ -5,6 +5,8 @@ purpose: 在 A 组二阶段 stats-service 基线上落实专家网络、路径�
 version: 1.0.1
 model: Codex；未提供精确模型标识
 owner: 雷俊杰
+reviewer: 吴昌骏
+reviewStatus: 未评审
 created: 2026-12-17
 lastEvaluated: 2026-12-17
 effectScore: 4

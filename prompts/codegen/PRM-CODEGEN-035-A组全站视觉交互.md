@@ -5,7 +5,8 @@ purpose: A 组 C2-12 全站视觉与交互统一
 version: "1.0.0"
 model: Codex（GPT-6）
 owner: 张曹远臻、林绍宁
-reviewer: 未评审
+reviewer: 吴昌骏
+reviewStatus: 未评审
 created: "2026-12-22"
 lastEvaluated: "2026-12-22"
 effectScore: 4

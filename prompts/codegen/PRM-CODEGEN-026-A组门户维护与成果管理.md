@@ -5,6 +5,8 @@ purpose: C2-05 六项门户与成果维护操作、权限版本审计测试及�
 version: 1.0.0
 model: Codex / GPT-6
 owner: 雷俊杰
+reviewer: 吴昌骏
+reviewStatus: 未评审
 created: 2026-12-16
 lastEvaluated: 2026-12-16
 effectScore: 3

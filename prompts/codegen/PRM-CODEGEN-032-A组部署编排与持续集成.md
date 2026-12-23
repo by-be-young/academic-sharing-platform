@@ -5,7 +5,8 @@ purpose: A 组 C2-04 部署编排与持续集成
 version: "1.0.0"
 model: Codex GPT-6
 owner: 林绍宁
-reviewer: 独立子 Agent
+reviewer: 吴昌骏
+reviewStatus: 未评审
 created: "2026-12-19"
 lastEvaluated: "2026-12-19"
 effectScore: 4

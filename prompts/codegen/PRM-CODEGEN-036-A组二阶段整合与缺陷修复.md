@@ -5,7 +5,8 @@ purpose: A 组代码编写第二阶段分支整合与审核缺陷修复
 version: "1.0.0"
 model: Doubao Work Agent
 owner: 吴昌骏
-reviewer: 未评审
+reviewer: 吴昌骏
+reviewStatus: 未评审
 created: "2026-12-23"
 lastEvaluated: "2026-12-23"
 effectScore: 4
