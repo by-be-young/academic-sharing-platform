@@ -6,7 +6,7 @@ version: "1.0.0"
 model: Doubao Work Agent
 owner: 吴昌骏
 reviewer: 吴昌骏
-reviewStatus: 未评审
+reviewStatus: 已通过
 created: "2026-12-23"
 lastEvaluated: "2026-12-23"
 effectScore: 4

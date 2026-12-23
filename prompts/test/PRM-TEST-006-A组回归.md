@@ -5,6 +5,8 @@ purpose: A 组前置集成与 C2-10 回归
 version: 1.0.0
 model: Codex GPT-6
 owner: 林绍宁
+reviewer: 吴昌骏
+reviewStatus: 已通过
 created: 2026-12-20
 lastEvaluated: 2026-12-20
 effectScore: 4

@@ -5,6 +5,8 @@ purpose: C2-11 逐项复核 37 项阻塞
 version: 1.0.0
 model: Codex GPT-6
 owner: 林绍宁
+reviewer: 吴昌骏
+reviewStatus: 已通过
 created: 2026-12-21
 lastEvaluated: 2026-12-22
 effectScore: 4

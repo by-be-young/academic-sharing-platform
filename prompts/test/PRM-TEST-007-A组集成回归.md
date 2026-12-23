@@ -5,6 +5,8 @@ purpose: C2-11 A 组集成回归与需求核对
 version: 1.0.0
 model: Codex GPT-6
 owner: 林绍宁
+reviewer: 吴昌骏
+reviewStatus: 已通过
 created: 2026-12-21
 lastEvaluated: 2026-12-21
 effectScore: 4

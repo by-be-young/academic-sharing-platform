@@ -5,13 +5,15 @@ purpose: 补齐 C2-05 真实数据库、字段往返、故障回滚、网关浏�
 version: 1.0.0
 model: Codex / GPT-6
 owner: 雷俊杰
+reviewer: 吴昌骏
+reviewStatus: 已通过
 created: 2026-12-16
 lastEvaluated: 2026-12-17
 effectScore: 4
 inputs: [SPEC-PORT-001, scholar.openapi.yaml, C2-05现有实现与测试]
 outputs: [补充测试, 必要缺陷修复, 实际验证记录]
 relatedSpec: specs/portal/SPEC-PORT-001-门户认领与审核流程.md
-notes: Agent自评4分；补齐MySQL字段往返、回滚与契约检查，真实网关/ES联调受Docker CLI不可用限制；新增留痕待人工评审。
+notes: Agent自评4分；补齐MySQL字段往返、回滚与契约检查，真实网关/ES联调受Docker CLI不可用限制；吴昌骏于2026-12-23审核通过。
 ---
 
 版本说明 v1.0.0，2026-12-16，吴昌骏，登记 C2-05 补测实际指令。
