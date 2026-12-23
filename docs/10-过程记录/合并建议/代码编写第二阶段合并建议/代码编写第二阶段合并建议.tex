@@ -1,0 +1,737 @@
+% !TEX program = xelatex
+% ============================================================
+%  课程报告通用模板 —— 软件系统分析与设计
+%  格物志 SCHOLARIS 点击输入文字
+% ============================================================
+\documentclass[12pt,a4paper]{ctexart}
+
+% ========== 页面与边距 ==========
+\usepackage[top=2.5cm,bottom=2.5cm,left=2.8cm,right=2.8cm]{geometry}
+
+% ========== 行距与段落 ==========
+\usepackage{setspace}
+\onehalfspacing
+\setlength{\parskip}{0.3em}
+\setlength{\parindent}{2em}
+\setlength{\emergencystretch}{2em}
+
+% ========== 页眉页脚 ==========
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{14pt}
+\fancyhead[L]{\small 软件系统分析与设计}
+\fancyhead[R]{\small 代码编写第二阶段合并建议}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% ========== 标题样式 ==========
+\usepackage{titlesec}
+\titleformat{\section}{\centering\bfseries\Large\heiti}{第\,\chinese{section}\,章}{0.5em}{}
+\titleformat{\subsection}{\bfseries\large\heiti}{\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}{\bfseries\normalsize\heiti}{\thesubsubsection}{0.5em}{}
+\titlespacing{\section}{0pt}{1.5ex plus 1ex minus .2ex}{1.5ex plus .2ex}
+\titlespacing{\subsection}{0pt}{1.2ex plus 1ex minus .2ex}{1ex plus .2ex}
+
+% ========== 表格 ==========
+\usepackage{etoolbox}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{float}
+\renewcommand{\arraystretch}{1.3}
+\setlength{\tabcolsep}{4pt}
+\AtBeginEnvironment{table}{\normalsize}
+
+% ========== 图表与目录 ==========
+\usepackage{graphicx}
+\usepackage{caption}
+\captionsetup{font={small},labelfont={bf}}
+\usepackage{tocloft}
+\renewcommand{\cftsecfont}{\bfseries}
+\renewcommand{\cftsecpagefont}{\bfseries}
+\setlength{\cftparskip}{2pt}
+
+% ========== 超链接 ==========
+\usepackage[hidelinks]{hyperref}
+
+% ============================================================
+
+\AtBeginEnvironment{tabularx}{\xeCJKsetup{PunctStyle=plain}}
+\AtBeginEnvironment{longtable}{\xeCJKsetup{PunctStyle=plain}}
+
+\hypersetup{pdfauthor={},pdfcreator={},pdfproducer={ },pdftitle={代码编写第二阶段合并建议}}\begin{document}\special{pdf:docinfo << /Producer ( ) /Creator () >>}
+
+% ========== 封面 ==========
+\begin{titlepage}
+\thispagestyle{empty}
+\vspace*{2cm}
+\begin{center}
+{\heiti\zihao{1} 软件系统分析与设计\par}
+\vspace{0.8cm}
+{\heiti\zihao{2} 课程作业\par}
+\vspace{2cm}
+{\bfseries\zihao{2} 学术成果分享平台——格物志\par}
+\vspace{0.5cm}
+{\bfseries\zihao{2} 代码编写第二阶段合并建议\par}
+\vspace{3cm}
+
+\begin{flushright}\zihao{3}
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{ll}
+课程名称： & 软件系统分析与设计 \\
+小组编号： & 第 17 组 \\
+小组名称： & 点击输入文字 \\
+指导教师： & 谭火彬 \\
+提交日期： & 2026 年 12 月 23 日 \\
+版　　本： & v1.2 \\
+\end{tabular}
+\end{flushright}
+
+\vfill
+\begin{center}\zihao{4}
+二〇二六年十二月
+\end{center}
+\end{center}
+\end{titlepage}
+
+% ========== 项目组成员 ==========
+\section*{项目组成员}
+\addcontentsline{toc}{section}{项目组成员}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|c|c|X|c|}
+\hline
+\textbf{学号} & \textbf{姓名} & \textbf{主要承担工作} & \textbf{作业占比}  \\
+\hline
+24371379 & 吴昌骏 & 前端与整合 & 按阶段分工  \\
+\hline
+24373150 & 雷俊杰 & 采集 & 按阶段分工  \\
+\hline
+24373146 & 林绍宁 & 测试 & 按阶段分工  \\
+\hline
+24371078 & 张曹远臻 & 后端 & 按阶段分工  \\
+\hline
+22376204 & 王立斌 & 采集 & 按阶段分工  \\
+\hline
+24373192 & 吕海齐 & 前端与整合 & 按阶段分工  \\
+\hline
+24371355 & 邹恒洲 & 测试 & 按阶段分工  \\
+\hline
+24373526 & 吴文轩 & 后端 & 按阶段分工  \\
+\hline
+24371380 & 刘凯文 & 采集 & 按阶段分工  \\
+\hline
+24373343 & 刘正阳 & 前端 & 按阶段分工  \\
+\hline
+\end{tabularx}
+\end{table}
+
+
+\newpage
+\section*{版本变更历史}
+\noindent\begin{tabularx}{\textwidth}{|c|c|c|X|}\hline
+版本 & 提交日期 & 主要编制人·审核人 & 版本说明 \\\hline
+v1.0 & 2026-12-23 & 林绍宁 & 统计两组增量，确定共同基线\\\hline
+v1.1 & 2026-12-23 & 林绍宁 & 对照片段和契约，整理采纳建议\\\hline
+v1.2 & 2026-12-23 & 林绍宁 & 核对合并冲突，补全逐文件清单\\\hline
+\end{tabularx}
+\newpage\tableofcontents\newpage
+\sloppy
+\section{合并结论}
+
+建议从第一阶段整合后的 develop 建集成分支，先接 A 组统计契约、门户写入和检索，再移入 B 组来源适配、采集游标与启动检查。两组都有可保留的部分，直接覆盖目录会丢失能力。最需要先定下来的三件事是统计快照的身份、门户字段的迁移顺序、治理预览与执行的协议。
+
+\subsection{比较范围}
+
+本次以共同祖先 b104407 为基线。A 组 group-\allowbreak{}a/\allowbreak{}stage2-\allowbreak{}code 取 e150276，含 C2-\allowbreak{}12 与整合修复。B 组 group-\allowbreak{}b/\allowbreak{}stage2-\allowbreak{}code 取 94f1667。两组未合入总分支的个人工作另行验收。第一阶段就存在且两侧均未改动的文件不计入增量。
+
+A 组新增 130 个、修改 114 个。B 组新增 99 个、修改 69 个。两组同路径新增 19 个、共同修改 59 个。合起来新增 210 个路径，修改 124 个路径，没有删除。仅 A 组变动 166 个，只有 B 组变动 90 个。单侧修改时，另一组一般仍有基线版本。
+
+静态比对采用 Git 对象、实际源码和项目契约。合并预演发现 66 个冲突路径。自动合并成功的路径也要查调用关系，例如 A 的迁移和 B 的数据库初始化脚本。以下行号固定在上述提交。复杂度分析说明规模扩大时的风险，未用两组不同环境的耗时推断性能胜负。
+
+\section{相同片段与等价实现}
+
+\subsection{整文件相同}
+
+两组共同新增的 infra/\allowbreak{}compose/\allowbreak{}stage2/\allowbreak{}default.\allowbreak{}conf 和共同修改的管理服务文件 AdminState.\allowbreak{}java 内容分别逐字节一致。前者保留一份代理配置，后者保留一份管理状态模型。状态结构相同仍要检查写入它的执行回执，尤其是治理操作的幂等键。
+
+\subsection{只改名字或写法}
+
+门户 JdbcSch\allowbreak{}olarWri\allowbreak{}tes.\allowbreak{}java 的构造器 A 56–60、B 59–63 都从同一个配置项注入私钥并建立相同对象。局部可取 B 的 privateKey，避免与业务幂等键 key 混淆。比较范围仅限构造器。
+
+{\raggedright\ttfamily A  this.\allowbreak{}cipher =\allowbreak{} new Private\allowbreak{}Cipher(key);\par}
+{\raggedright\ttfamily B  this.\allowbreak{}cipher =\allowbreak{} new Private\allowbreak{}Cipher(privateKey);\par}
+
+统计 A 的 Snapsho\allowbreak{}tQuerie\allowbreak{}s.\allowbreak{}java 105–114 与 B 的 StatsSe\allowbreak{}rvice.\allowbreak{}java 213–222 的排名循环有相同的核心判断。按计数降序排列后，只有计数降低才更新排名。输入 9、9、7 应得到 1、1、3。保留一份循环，把这个例子固定在统计发布卷与服务单测里。
+
+{\raggedright\ttfamily if (i > 0 \&\& entry.\allowbreak{}getValue()[0] < previous) \{\par}
+{\raggedright\ttfamily     rank =\allowbreak{} i +\allowbreak{} 1;\par}
+{\raggedright\ttfamily \}\par}
+
+门户 Scholar\allowbreak{}WriteSe\allowbreak{}rvice.\allowbreak{}java 的 A 62–65、B 68–71 都拒绝把认领材料设为公开。Scholar\allowbreak{}WriteEr\allowbreak{}rors.\allowbreak{}java 的 A 40、B 23 起均为处理中冲突 40906 设置重试头。保留统一的错误转换，回归必须同时断言业务码和响应头。
+
+推荐 Related\allowbreak{}OutputR\allowbreak{}anker.\allowbreak{}java 的 A 146–151 用流求和，B 153–162 用显式循环查交集。两者均遍历较短向量，哈希查找下预期代价与较短向量的非零项数成正比。A 留作主实现。浮点累计顺序可能影响极小分差，需以同分、近同分和空向量校验最终顺序。
+
+{\raggedright\ttfamily A  entry.\allowbreak{}getValue() * larger.\allowbreak{}getOrDe\allowbreak{}fault(entry.\allowbreak{}getKey(),\allowbreak{} 0.\allowbreak{}0)\par}
+{\raggedright\ttfamily B  Double other =\allowbreak{} larger.\allowbreak{}get(entry.\allowbreak{}getKey());\par}
+{\raggedright\ttfamily B  if (other !=\allowbreak{} null) \{ sum +\allowbreak{}=\allowbreak{} entry.\allowbreak{}getValue() * other; \}\par}
+
+脚本 scripts/\allowbreak{}stage2.\allowbreak{}py 的文本差异只在第 1、14、34 行，涉及说明、本地目录和 Compose 项目名。保留一份备份及恢复流程，运行目录、项目名、端口作为一组配置传入。保留演练项目与正常项目的隔离，禁止恢复流程选中正在服务的数据卷。
+
+\section{同一功能的实现代价}
+
+\subsection{学者消歧的数据访问}
+
+A 的 etl/\allowbreak{}merge/\allowbreak{}\_\allowbreak{}\_\allowbreak{}init\_\allowbreak{}\_\allowbreak{}.\allowbreak{}py 93–100 先读学者集合，逐一查机构。一个作者对 N 个候选会增加 N 次机构查询，作者增加时会重复。B 在同文件 173–194 批量读取学者和机构关系，264–272 复用已缓存的判定。首次匹配仍遍历全部学者，节省的是数据库往返。建议借用 B 的候选组织方式，按分片批量查机构，再调用同一判定函数。只比较同一候选集合的判定阶段，候选召回差异另行验收。
+
+{\raggedright\ttfamily A  SELECT id,\allowbreak{}name\_\allowbreak{}norm,\allowbreak{}orcid FROM sch\_\allowbreak{}scholar\par}
+{\raggedright\ttfamily A  SELECT institu\allowbreak{}tion\_\allowbreak{}id FROM sch\_\allowbreak{}scholar\_\allowbreak{}institu\allowbreak{}tion WHERE scholar\_\allowbreak{}id=\allowbreak{}?\par}
+
+验收用同名异机构、跨机构同一标识、冲突标识三组样本。逐项比较归并目标与待治理原因，记录每批 SQL 次数、峰值内存和耗时。缓存只在当前事务内复用，新增学者后同步更新索引。
+
+\subsection{网络路径和预测}
+
+A 把广度优先遍历放在 Scholar\allowbreak{}Graph.\allowbreak{}java 114–137，B 放在 StatsSe\allowbreak{}rvice.\allowbreak{}java 404 起。两边用 ArrayDeque，从起点扩展邻居。给定同一张图，遍历代价均随节点数与边数之和增长。选 A 的领域类，理由是路径和中心度能共享筛选后的图，脱离服务装配单测。移入 B 的边界用例，核对同长路径的稳定选择。
+
+A 的 Forecas\allowbreak{}tEvalua\allowbreak{}tor 单独负责训练与验证。B 的 StatsSe\allowbreak{}rvice.\allowbreak{}java 154–164 把三期预测误差累加后除以 9，上一期基线误差除以 3。前者在三倍尺度累计、验证期固定为三期时成立。建议用 A 的独立评估器，保留 B 算式作交叉校验。固定八期样本，比较每个预测值与两套平均绝对误差，历史不足时不画预测曲线。
+
+\subsection{上传、页面和归档}
+
+A 的 task.\allowbreak{}ts 与 B 的 Evidenc\allowbreak{}eUpload\allowbreak{}er.\allowbreak{}vue 24–25 都执行单文件 5000000 字节、总量 20000000 字节限制。用 A 的上传函数统一请求与校验，B 的组件显示逐件反馈。提交时仍处理服务端跨次累计超限。测试 0 字节、上限、超一字节与上传中再次提交。
+
+A 的 StatsView.\allowbreak{}vue 共 193 行，配合 usePanel、Scholar\allowbreak{}Network 和 StatsPanel。B 的同页 840 行，另有 FieldFo\allowbreak{}recastP\allowbreak{}anel 与 Scholar\allowbreak{}Network\allowbreak{}Graph。保留 A 的请求编排和快照传递，抽入 B 的预测展示和图形交互。行数仅说明页面职责分布。对同一筛选动作统计请求数，快速换条件时旧响应不能覆盖新结果。
+
+A 在 AdminSe\allowbreak{}rvice.\allowbreak{}java 268 行设 UTC 零点定时任务。B 在 AuditAr\allowbreak{}chiver.\allowbreak{}java 10 行独立调度 UTC 两点。归档职责建议独立，选 B 的组件并检查调度开关。上线只装配一个定时器，保留 A 的审计脱敏和边界测试。用同一截止时点连续运行两次，核对条数和审计编号。
+
+\section{行为差异与风险}
+
+\subsection{统计必须锁定同一快照}
+
+按 SPEC-\allowbreak{}STAT-\allowbreak{}001 和统计 OpenAPI，机构排名翻页、合作路径、中心度与预测应沿用相应快照。A 的 Snapsho\allowbreak{}tQuerie\allowbreak{}s.\allowbreak{}java 45–54 约束后续页，StatsSe\allowbreak{}rvice.\allowbreak{}java 104 接收预测快照。B 的 StatsSe\allowbreak{}rvice.\allowbreak{}java 51–60 也校验排名翻页，但 StatsCo\allowbreak{}ntrolle\allowbreak{}r.\allowbreak{}java 65–81 的路径与中心度入口没有快照参数。若两次请求之间发布新数据，页面网络和路径可能属于不同范围。
+
+{\raggedright\ttfamily A  forecast(String fieldCode,\allowbreak{} Integer yearFrom,\allowbreak{} Integer yearTo,\allowbreak{} String snapshotId)\par}
+{\raggedright\ttfamily B  forecast(String fieldCode,\allowbreak{} Integer yearFrom,\allowbreak{} Integer yearTo)\par}
+
+采用 A 的接口、聚合契约和调用端。B 的 Snapsho\allowbreak{}tFiles.\allowbreak{}java 105 使用原子移动发布文件，可迁入统一的发布实现。两组 Publica\allowbreak{}tion 构造字段不同，不能交换单个类。回归先固定快照，再发布新卷并用旧标识翻页，另测冲突过滤返回 400、坏卷回退和未生成状态。
+
+\subsection{推荐召回和排序}
+
+A 的 JdbcOut\allowbreak{}puts.\allowbreak{}java 98–125 按公开状态加载全部其他成果，再批量查关键词与领域。候选多时会产生很大的参数集合。B 的 JdbcOut\allowbreak{}puts.\allowbreak{}java 84–92 按同标题、关键词交集或领域筛选，优先同标题再按编号截到 50 条。B 的 ReadOut\allowbreak{}puts.\allowbreak{}java 80–86 随后把候选的关键词和领域都传成空列表。标题不同、关键词相同的候选在排序阶段可能失去唯一的相关信号。
+
+{\raggedright\ttfamily A  HEAD +\allowbreak{} " AND o.\allowbreak{}is\_\allowbreak{}public=\allowbreak{}TRUE AND o.\allowbreak{}id<>? ORDER BY o.\allowbreak{}id"\par}
+{\raggedright\ttfamily B  LIMIT 50\par}
+{\raggedright\ttfamily B  new Related\allowbreak{}OutputR\allowbreak{}anker.\allowbreak{}Document(key,\allowbreak{} candidate.\allowbreak{}head().\allowbreak{}title(),\allowbreak{} List.\allowbreak{}of(),\allowbreak{} List.\allowbreak{}of())\par}
+
+建议保留 A 的候选字段和 BigInteger 标识，借用 B 的数据库预筛思路，分批读取并对照全量参考结果。构造 51 条以上符合筛选的记录，把最相关项放在第 51 位，另测超过有符号长整型范围的编号。两组排序器均使用领域，响应却写 publicT\allowbreak{}itleAnd\allowbreak{}Keyword\allowbreak{}s。需接口负责人确认领域用于召回还是参与打分，并处理 SPEC-\allowbreak{}INN-\allowbreak{}001 逐条依据与列表级 basis 的差距。
+
+\subsection{去重和采集}
+
+A 的 candidates.\allowbreak{}py 12–32 先保留强标识和可能达到阈值的候选。B 的 merge/\allowbreak{}\_\allowbreak{}\_\allowbreak{}init\_\allowbreak{}\_\allowbreak{}.\allowbreak{}py 137–146 会跳过超大标题片段桶，只合并排序靠前的八个桶。若相似记录仅共享被排除的片段，可能绕过后续复核。这是待验证的召回风险。保留 A 判定及反例测试，把 B 索引放在候选加速层，验证无遗漏后再启用。
+
+{\raggedright\ttfamily A  return upper +\allowbreak{} 0.\allowbreak{}4 * (1 -\allowbreak{} upper) +\allowbreak{} 1e-\allowbreak{}12 >=\allowbreak{} threshold\par}
+{\raggedright\ttfamily B  if bucket is not None and len(bucket) <=\allowbreak{} GRAM\_\allowbreak{}BUCKET\_\allowbreak{}LIMIT\par}
+{\raggedright\ttfamily B  for \_\allowbreak{},\allowbreak{} \_\allowbreak{},\allowbreak{} bucket in ranked[:8]:\par}
+
+A 的 sources 注册模型只接受 synthetic。B 新增 http\_\allowbreak{}json、OpenAlex 适配器与 real\_\allowbreak{}pipeline，后者 157 行按正式模式清洗。保留两类来源的独立入口，模拟数据用于可重复回归。真实源只在许可、robots、频率与授权均确认后开启。保留 A 的拒绝页失败事件与行级拒绝原因，移入 B 的游标和署名校验。测试 429、字段漂移、隐私过滤及中断重启，不在本次比较中发起采集。
+
+\subsection{门户和管理事务}
+
+A 的 JdbcSch\allowbreak{}olarWri\allowbreak{}tes.\allowbreak{}java 120、175、378 依赖新增摘要、关键词、发明人和授权日期精度列，B 的同文件未使用这些列。A 的 compose.\allowbreak{}yaml 39 挂载门户增量，B 的 Dockerfile 18 另需复制 bulk。合并时同时保留两项。A 门户与管理迁移均有 V3 前缀，若以后放在同一 Flyway 扫描目录会有版本冲突。先查实际迁移范围，保留已运行迁移的历史。验收四类成果新增、修改、撤权、空值清除和旧库升级。
+
+A 的治理恢复按 audit\_\allowbreak{}id 找操作，B 从 decision\_\allowbreak{}note 取 actionId 再按动作主键查询，分别见 governance.\allowbreak{}py 77 和 70–72。A 的 MergeGo\allowbreak{}vernanc\allowbreak{}e.\allowbreak{}java 18 接收 Change 与 Impact，B 的 36 接收 SavedPr\allowbreak{}eview。混接会导致恢复指向错误或找不到原动作。优先保留 A 的事实事务与写后回读，逐条映射 B 的既有动作标识，再接入 B 的重放测试。不得猜测两个编号相等。
+
+\subsection{部署检查}
+
+Dockerfile.\allowbreak{}dockeri\allowbreak{}gnore 在 B 中单独放行 !data-\allowbreak{}plane/\allowbreak{}bulk/\allowbreak{}**/\allowbreak{}*.\allowbreak{}py。复制 bulk 时必须同步迁入该规则，同时排除两组本地目录和 c201deps。env.\allowbreak{}example 保留 A 的 ASP\_\allowbreak{}STATS\_\allowbreak{}PUBLISH\_\allowbreak{}INTERVAL。bootstrap.\allowbreak{}py 均保留已有读别名，B 还发布公开参考快照，接入前要核对发布目录与读端一致。
+
+两组 stage2.\allowbreak{}yml 25 行都运行 Maven verify。A 41–56 启动全栈，验证首页和统计接口，最后关闭环境。统计响应允许未生成，仍需等待 compose.\allowbreak{}yaml 207–217 的定时发布器产出首卷，再断言数据可读。B 41–49 包含从零启动和失败日志采集。保留 A 的业务探针，补入 B 的失败日志，并集两边测试目录，加入 A 的契约与独立中间件用例。B 的开发环境磁盘水位调整限定在隔离环境。启动成功后仍需验证网关读写、重启与恢复，不把容器存活等同于业务通过。
+
+\section{单侧成果和跨路径配对}
+
+\subsection{A 组独有能力}
+
+A 的 C2-\allowbreak{}12 将图表导航统一到 PlotFrame.\allowbreak{}vue。第 27–31 行只在标签非空时渲染，并支持方向键和单指滑动。采纳共享组件、样式令牌、资源说明与 check-\allowbreak{}atlas.\allowbreak{}cjs，把 B 的网络图接入插槽。用空数据切换、键盘循环和纵向滚动检查交互。
+
+A 的 SearchS\allowbreak{}cholars 与 Elastic\allowbreak{}searchS\allowbreak{}cholarI\allowbreak{}ndex 取代第一阶段学者目录的空响应。应连同控制器、同名档案跳转与实进程测试采纳。学者索引只发布公开字段，必须补撤销公开后即时不可见的测试。仅含认领状态的作者投影不足以支持姓名查询。
+
+A 的 stats\_\allowbreak{}snapshot.\allowbreak{}py、Snapsho\allowbreak{}tContro\allowbreak{}ller、Snapsho\allowbreak{}tQuerie\allowbreak{}s、Publica\allowbreak{}tionSto\allowbreak{}re 与 B 的 Publish\allowbreak{}Stats、Snapsho\allowbreak{}tFiles 是两条发布路径。基础接口选 A，保留 B 的原子发布、旧卷读取验证。不得让两个发布器同时更新同一目录。A 的 Forecas\allowbreak{}tAudit 和 FileFor\allowbreak{}ecastAu\allowbreak{}dit 单独保存评估依据，需对齐 B 的预测面板。A 的 Correct\allowbreak{}ionServ\allowbreak{}ice、JdbcCor\allowbreak{}rection\allowbreak{}s 与来源链接处理保留，连同事务回滚用例迁移，避免只展示纠错入口。
+
+A 的 generate\_\allowbreak{}workbench.\allowbreak{}py、workbench.\allowbreak{}ts 对应 B 的 client.\allowbreak{}ts 中管理操作。沿用 A 的生成入口，提取 B 的界面文案与分步交互。A 的 ClaimQueue 同时服务申请人和审核人，B 的 ClaimSt\allowbreak{}atusVie\allowbreak{}w 与 ReviewView 分页处理这两类任务。共享材料、列表和状态组件，保留分角色调用入口，防止审核接口被普通申请页面复用。
+
+\subsection{B 组独有能力}
+
+B 的 collector/\allowbreak{}sources/\allowbreak{}catalog.\allowbreak{}py、游标、真实源和本地索引相关实现与 A 的 collector/\allowbreak{}bulk.\allowbreak{}py、etl/\allowbreak{}increme\allowbreak{}ntal 目标相近。具体模块以附录路径为准。固定合成批次走 A 的重放对账；针对 B 的 catalog、cursor、registr\allowbreak{}ation、real\_\allowbreak{}report 保留单独验收。B 的 pyproject 依赖和容器复制规则同步迁移，避免宿主能运行、镜像内导入失败。
+
+B 的 Visibil\allowbreak{}ityCont\allowbreak{}rol、PortalC\allowbreak{}omplete\allowbreak{}ness、Scholar\allowbreak{}OutputL\allowbreak{}ist 分别承接 A 的 Profile\allowbreak{}ManageV\allowbreak{}iew 与 Scholar\allowbreak{}View 中的子流程。建议拆出这些展示组件，保留 A 的权限失败、空态、快照和提交后刷新逻辑。B 的 check-\allowbreak{}c2-\allowbreak{}05.\allowbreak{}mjs、页面样本和截图可保留作历史对照，正式结果用合并版重新采集。
+
+B 的 Permiss\allowbreak{}ionPers\allowbreak{}istence\allowbreak{}Test、Governa\allowbreak{}nceFlow\allowbreak{}Test 与 A 的 JdbcPer\allowbreak{}mission\allowbreak{}AdminTe\allowbreak{}st、AdminSe\allowbreak{}rviceTe\allowbreak{}st 覆盖层次不同，均保留。管理样例一组在 examples 根目录，另一组在 c2-\allowbreak{}07 子目录。门户样例存在 create 与 created、update 与 updated、unlink 与 unlinked 等命名对。按操作、请求或响应和状态码去重，不能只凭文件名覆盖。
+
+两个门户错误样例 03-\allowbreak{}forbidden.\allowbreak{}json 与 03-\allowbreak{}version-\allowbreak{}conflict.\allowbreak{}json 各自仅 traceId 不同，分别留一份。03-\allowbreak{}complet\allowbreak{}eness.\allowbreak{}json 中 B 比 A 多了 researc\allowbreak{}hFields 缺失项，保留 B 的多字段样例，用 A 校验仅缺一个字段的场景。
+
+\subsection{过程文件与编号}
+
+同日的 C2-\allowbreak{}03、C2-\allowbreak{}05 交接记录应分别保留组名和提交号。B 的阶段测试报告与 A 的回归矩阵互为证据，数值只适用于各自环境。两组提示词在 CODEGEN 026 至 034 以及 TEST 005 存在编号复用，先建立旧编号、组别和新编号的映射，联动更新路径、元信息、索引与引用。保留原评估，禁止按同名覆盖。文档建议只同步最终接口、实际命令和路径，维持现有业务规则。
+
+\section{合并次序与放行条件}
+
+第一批先冻结契约、数据库增量、发布卷格式与治理协议。数据库变更按仓库要求人工逐条核查，再做空库和升级库两条迁移。用同一批事实核对来源、署名、四类扩展和索引版本。
+
+第二批接数据面和服务，先跑合成来源，再跑隔离数据库、队列和搜索。注入发布失败、确认前中断与重复投递。对账通过后才切换别名。旧卷与旧索引保留到回退验证完毕。
+
+第三批接前端和部署。按访客、认领人、审核人、管理员验证权限。至少覆盖错版本、材料超限、同键重放、拒绝自审、审计失败回滚和刷新中读取。重复执行排名翻页、网络路径及预测，并核对返回标识。
+
+第四批用合并提交重跑采集清洗、入库增量、检索、统计、认证、认领、治理和审计。A 的 17 条遗留项要在新基线上逐条复查。万条样本不能证明百万级指标，通过构建也不能替代 CodeArts 全流程证据。保留发布依据和回退步骤后再并入 develop。
+
+\section{参考资料}
+
+仓库第二阶段分工安排、需求追溯矩阵、SPEC-\allowbreak{}ETL-\allowbreak{}001 至 003、SPEC-\allowbreak{}SRCH-\allowbreak{}001 与 002、SPEC-\allowbreak{}STAT-\allowbreak{}001、SPEC-\allowbreak{}PORT-\allowbreak{}001、SPEC-\allowbreak{}ADM-\allowbreak{}001、SPEC-\allowbreak{}INN-\allowbreak{}001、OpenAPI 分域契约、事件契约及两组分支中的测试与交接记录。
+
+\clearpage\section{逐文件核对表}
+
+表中按目录和文件名定位仓库路径。状态栏两项依次为 A 和 B，新增、修改均相对 b104407。横线表示该组没有改动。星号表示 Git 预演出现冲突。定位列按 A /\allowbreak{} B 给出首处差异位置（单侧仅标改动侧相对基线的位置，插入或删除取相邻边界），等号后为两边相同的连续代码起点及行数。忽略行首尾空白，选择至少三行、有效字符至少 40 个的最长片段。同一段可能继承自基线，不能据此判断独立贡献。二进制按对象核对。处置列指文件的主要用途，具体取舍以上文为准。
+\begin{longtable}{|>{\raggedright\arraybackslash}p{6.9cm}|>{\raggedright\arraybackslash}p{1.5cm}|>{\raggedright\arraybackslash}p{2.5cm}|>{\raggedright\arraybackslash}p{3cm}|}
+\hline 文件名 & A/B & 定位 & 处置 \\\hline\endfirsthead
+\hline\multicolumn{4}{|l|}{逐文件核对表（续表）}\\\hline
+文件名 & A/B & 定位 & 处置 \\\hline\endhead
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries .\allowbreak{}github/\allowbreak{}workflows/}\\*\hline
+stage2.\allowbreak{}yml & 增/\allowbreak{}增* & 8/\allowbreak{}8 =\allowbreak{}9/\allowbreak{}9+\allowbreak{}20 & 合并探针日志\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries apps/\allowbreak{}packages/\allowbreak{}ui-\allowbreak{}tokens/}\\*\hline
+README.\allowbreak{}md & 改/\allowbreak{}-\allowbreak{} & 3/\allowbreak{}-\allowbreak{} & 按合并版修订\\\hline
+tokens.\allowbreak{}css & 改/\allowbreak{}-\allowbreak{} & 3/\allowbreak{}-\allowbreak{} & 采纳视觉规范\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries apps/\allowbreak{}web/}\\*\hline
+ASSETS.\allowbreak{}md & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 采纳视觉规范\\\hline
+README.\allowbreak{}md & 改/\allowbreak{}改* & 1/\allowbreak{}1 =\allowbreak{}5/\allowbreak{}5+\allowbreak{}16 & 按合并版修订\\\hline
+index.\allowbreak{}html & 改/\allowbreak{}-\allowbreak{} & 10/\allowbreak{}-\allowbreak{} & 整合页面调用\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries apps/\allowbreak{}web/\allowbreak{}public/}\\*\hline
+NOTICE.\allowbreak{}txt & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 采纳视觉规范\\\hline
+mark.\allowbreak{}svg & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 采纳视觉规范\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries apps/\allowbreak{}web/\allowbreak{}src/}\\*\hline
+App.\allowbreak{}vue & 改/\allowbreak{}-\allowbreak{} & 2/\allowbreak{}-\allowbreak{} & 整合页面调用\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}\_\allowbreak{}\_\allowbreak{}tests\_\allowbreak{}\_\allowbreak{}/}\\*\hline
+claim-\allowbreak{}admin-\allowbreak{}views.\allowbreak{}spec.\allowbreak{}ts & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 并入回归集\\\hline
+detail-\allowbreak{}views.\allowbreak{}spec.\allowbreak{}ts & 改/\allowbreak{}改* & 9/\allowbreak{}9 =\allowbreak{}90/\allowbreak{}79+\allowbreak{}71 & 并入回归集\\\hline
+plot-\allowbreak{}frame.\allowbreak{}spec.\allowbreak{}ts & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 并入回归集\\\hline
+profile-\allowbreak{}manage.\allowbreak{}spec.\allowbreak{}ts & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 并入回归集\\\hline
+routes.\allowbreak{}smoke.\allowbreak{}spec.\allowbreak{}ts & 改/\allowbreak{}-\allowbreak{} & 12/\allowbreak{}-\allowbreak{} & 并入回归集\\\hline
+search-\allowbreak{}view.\allowbreak{}spec.\allowbreak{}ts & 改/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 并入回归集\\\hline
+stats-\allowbreak{}portal-\allowbreak{}views.\allowbreak{}spec.\allowbreak{}ts & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 并入回归集\\\hline
+stats-\allowbreak{}timeline.\allowbreak{}spec.\allowbreak{}ts & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 并入回归集\\\hline
+workbench.\allowbreak{}spec.\allowbreak{}ts & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 并入回归集\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}api/}\\*\hline
+client.\allowbreak{}ts & 改/\allowbreak{}改* & 1/\allowbreak{}1 =\allowbreak{}105/\allowbreak{}166+\allowbreak{}53 & 整合页面调用\\\hline
+contract.\allowbreak{}ts & 改/\allowbreak{}改 & 191/\allowbreak{}191 =\allowbreak{}1/\allowbreak{}1+\allowbreak{}190 & 以契约校验\\\hline
+labels.\allowbreak{}ts & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 整合页面调用\\\hline
+statistics.\allowbreak{}ts & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 统一快照版本\\\hline
+task.\allowbreak{}ts & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 整合页面调用\\\hline
+usePanel.\allowbreak{}ts & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 整合页面调用\\\hline
+workbench.\allowbreak{}ts & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 整合页面调用\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}components/}\\*\hline
+ActionB\allowbreak{}utton.\allowbreak{}vue & 改/\allowbreak{}-\allowbreak{} & 11/\allowbreak{}-\allowbreak{} & 整合页面调用\\\hline
+AdminNav.\allowbreak{}vue & 改/\allowbreak{}-\allowbreak{} & 3/\allowbreak{}-\allowbreak{} & 整合页面调用\\\hline
+AppFooter.\allowbreak{}vue & 改/\allowbreak{}-\allowbreak{} & 10/\allowbreak{}-\allowbreak{} & 整合页面调用\\\hline
+AppHeader.\allowbreak{}vue & 改/\allowbreak{}-\allowbreak{} & 2/\allowbreak{}-\allowbreak{} & 整合页面调用\\\hline
+ClaimQueue.\allowbreak{}vue & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 按角色拆分\\\hline
+Evidenc\allowbreak{}eUpload\allowbreak{}er.\allowbreak{}vue & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 按角色拆分\\\hline
+FieldFo\allowbreak{}recastP\allowbreak{}anel.\allowbreak{}vue & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 统一快照版本\\\hline
+PlotFrame.\allowbreak{}vue & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 采纳视觉规范\\\hline
+PortalC\allowbreak{}omplete\allowbreak{}ness.\allowbreak{}vue & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 取B拆分组件\\\hline
+Scholar\allowbreak{}Network.\allowbreak{}vue & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 统一快照版本\\\hline
+Scholar\allowbreak{}Network\allowbreak{}Graph.\allowbreak{}vue & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 统一快照版本\\\hline
+Scholar\allowbreak{}OutputL\allowbreak{}ist.\allowbreak{}vue & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 取B拆分组件\\\hline
+Scholar\allowbreak{}Timelin\allowbreak{}e.\allowbreak{}vue & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 统一快照版本\\\hline
+StatsPanel.\allowbreak{}vue & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 统一快照版本\\\hline
+StatsSn\allowbreak{}apshotM\allowbreak{}eta.\allowbreak{}vue & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 统一快照版本\\\hline
+TerrainMap.\allowbreak{}vue & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 整合页面调用\\\hline
+Visibil\allowbreak{}ityCont\allowbreak{}rol.\allowbreak{}vue & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 取B拆分组件\\\hline
+WorkPanel.\allowbreak{}vue & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 整合页面调用\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}styles/}\\*\hline
+app.\allowbreak{}css & 改/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 整合页面调用\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}views/}\\*\hline
+AccessView.\allowbreak{}vue & 改/\allowbreak{}改* & 2/\allowbreak{}2 & 整合页面调用\\\hline
+AuditView.\allowbreak{}vue & 改/\allowbreak{}改* & 2/\allowbreak{}2 & 复核授权审计\\\hline
+ClaimSt\allowbreak{}atusVie\allowbreak{}w.\allowbreak{}vue & 改/\allowbreak{}改* & 2/\allowbreak{}2 & 按角色拆分\\\hline
+ClaimView.\allowbreak{}vue & 改/\allowbreak{}改* & 2/\allowbreak{}2 & 按角色拆分\\\hline
+Collect\allowbreak{}ionView.\allowbreak{}vue & 改/\allowbreak{}改* & 2/\allowbreak{}2 & 整合页面调用\\\hline
+DocsView.\allowbreak{}vue & 改/\allowbreak{}-\allowbreak{} & 21/\allowbreak{}-\allowbreak{} & 整合页面调用\\\hline
+Governa\allowbreak{}nceView.\allowbreak{}vue & 改/\allowbreak{}改* & 2/\allowbreak{}2 & 统一动作标识\\\hline
+HomeView.\allowbreak{}vue & 改/\allowbreak{}-\allowbreak{} & 5/\allowbreak{}-\allowbreak{} & 整合页面调用\\\hline
+LoginView.\allowbreak{}vue & 改/\allowbreak{}-\allowbreak{} & 3/\allowbreak{}-\allowbreak{} & 整合页面调用\\\hline
+Profile\allowbreak{}ManageV\allowbreak{}iew.\allowbreak{}vue & 改/\allowbreak{}改* & 2/\allowbreak{}2 & 整合页面调用\\\hline
+ReviewView.\allowbreak{}vue & 改/\allowbreak{}改* & 2/\allowbreak{}2 & 按角色拆分\\\hline
+Scholar\allowbreak{}View.\allowbreak{}vue & 改/\allowbreak{}改* & 3/\allowbreak{}3 =\allowbreak{}86/\allowbreak{}253+\allowbreak{}42 & 整合页面调用\\\hline
+SearchView.\allowbreak{}vue & 改/\allowbreak{}-\allowbreak{} & 177/\allowbreak{}-\allowbreak{} & 取A核对调用\\\hline
+StatsView.\allowbreak{}vue & 改/\allowbreak{}改* & 2/\allowbreak{}2 & 统一快照版本\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries contracts/}\\*\hline
+README.\allowbreak{}md & 改/\allowbreak{}-\allowbreak{} & 6/\allowbreak{}-\allowbreak{} & 按合并版修订\\\hline
+governance-\allowbreak{}command.\allowbreak{}md & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 以契约校验\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries contracts/\allowbreak{}openapi/}\\*\hline
+bundle.\allowbreak{}openapi.\allowbreak{}json & 改/\allowbreak{}-\allowbreak{} & 7009/\allowbreak{}-\allowbreak{} & 以契约校验\\\hline
+scholaris.\allowbreak{}openapi.\allowbreak{}yaml & 改/\allowbreak{}-\allowbreak{} & 4818/\allowbreak{}-\allowbreak{} & 以契约校验\\\hline
+stats.\allowbreak{}openapi.\allowbreak{}yaml & 改/\allowbreak{}-\allowbreak{} & 9/\allowbreak{}-\allowbreak{} & 以契约校验\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries data-\allowbreak{}plane/}\\*\hline
+README.\allowbreak{}md & 改/\allowbreak{}改 & 3/\allowbreak{}3 =\allowbreak{}4/\allowbreak{}4+\allowbreak{}95 & 按合并版修订\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries data-\allowbreak{}plane/\allowbreak{}bulk/}\\*\hline
+\_\allowbreak{}\_\allowbreak{}init\_\allowbreak{}\_\allowbreak{}.\allowbreak{}py & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 分源验证重放\\\hline
+\_\allowbreak{}\_\allowbreak{}main\_\allowbreak{}\_\allowbreak{}.\allowbreak{}py & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 分源验证重放\\\hline
+pipeline.\allowbreak{}py & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 分源验证重放\\\hline
+real\_\allowbreak{}pipeline.\allowbreak{}py & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 分源验证重放\\\hline
+real\_\allowbreak{}report.\allowbreak{}py & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 分源验证重放\\\hline
+report.\allowbreak{}py & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 分源验证重放\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries data-\allowbreak{}plane/\allowbreak{}collector/}\\*\hline
+bulk.\allowbreak{}py & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 分源验证重放\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries data-\allowbreak{}plane/\allowbreak{}collector/\allowbreak{}scheduler/}\\*\hline
+engine.\allowbreak{}py & 改/\allowbreak{}-\allowbreak{} & 5/\allowbreak{}-\allowbreak{} & 分源验证重放\\\hline
+worker.\allowbreak{}py & 改/\allowbreak{}改* & 1/\allowbreak{}1 =\allowbreak{}19/\allowbreak{}29+\allowbreak{}33 & 分源验证重放\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries data-\allowbreak{}plane/\allowbreak{}collector/\allowbreak{}sources/}\\*\hline
+\_\allowbreak{}\_\allowbreak{}init\_\allowbreak{}\_\allowbreak{}.\allowbreak{}py & 改/\allowbreak{}改 & 1/\allowbreak{}1 =\allowbreak{}35/\allowbreak{}64+\allowbreak{}39 & 分源验证重放\\\hline
+catalog.\allowbreak{}py & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 分源验证重放\\\hline
+cursor.\allowbreak{}py & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 分源验证重放\\\hline
+errors.\allowbreak{}py & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 分源验证重放\\\hline
+openalex.\allowbreak{}py & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 分源验证重放\\\hline
+real.\allowbreak{}py & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 分源验证重放\\\hline
+synthetic.\allowbreak{}py & 改/\allowbreak{}改* & 6/\allowbreak{}6 =\allowbreak{}38/\allowbreak{}41+\allowbreak{}10 & 分源验证重放\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries data-\allowbreak{}plane/\allowbreak{}config/}\\*\hline
+c2-\allowbreak{}03-\allowbreak{}openalex.\allowbreak{}json & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 核对样例去重\\\hline
+c2-\allowbreak{}03-\allowbreak{}synthetic-\allowbreak{}catalog.\allowbreak{}json & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 核对样例去重\\\hline
+synthetic-\allowbreak{}sources.\allowbreak{}json & 改/\allowbreak{}-\allowbreak{} & 15/\allowbreak{}-\allowbreak{} & 核对样例去重\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries data-\allowbreak{}plane/\allowbreak{}etl/}\\*\hline
+\_\allowbreak{}\_\allowbreak{}main\_\allowbreak{}\_\allowbreak{}.\allowbreak{}py & 改/\allowbreak{}-\allowbreak{} & 10/\allowbreak{}-\allowbreak{} & 核对调用入口\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}clean/}\\*\hline
+\_\allowbreak{}\_\allowbreak{}init\_\allowbreak{}\_\allowbreak{}.\allowbreak{}py & 改/\allowbreak{}改 & 164/\allowbreak{}164 =\allowbreak{}1/\allowbreak{}1+\allowbreak{}163 & 核对调用入口\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries data-\allowbreak{}plane/\allowbreak{}etl/}\\*\hline
+events.\allowbreak{}py & -\allowbreak{}/\allowbreak{}改 & -\allowbreak{}/\allowbreak{}36 & 保留幂等补投\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}increme\allowbreak{}ntal/}\\*\hline
+\_\allowbreak{}\_\allowbreak{}init\_\allowbreak{}\_\allowbreak{}.\allowbreak{}py & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 保留幂等补投\\\hline
+\_\allowbreak{}\_\allowbreak{}main\_\allowbreak{}\_\allowbreak{}.\allowbreak{}py & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 保留幂等补投\\\hline
+local\_\allowbreak{}index.\allowbreak{}py & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 保留幂等补投\\\hline
+pipeline.\allowbreak{}py & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 保留幂等补投\\\hline
+real\_\allowbreak{}es.\allowbreak{}py & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 分源验证重放\\\hline
+report.\allowbreak{}py & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 保留幂等补投\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}index/}\\*\hline
+elastic\allowbreak{}search.\allowbreak{}py & -\allowbreak{}/\allowbreak{}改 & -\allowbreak{}/\allowbreak{}50 & 核对调用入口\\\hline
+local.\allowbreak{}py & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 核对调用入口\\\hline
+references.\allowbreak{}py & 改/\allowbreak{}-\allowbreak{} & 48/\allowbreak{}-\allowbreak{} & 核对调用入口\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}merge/}\\*\hline
+\_\allowbreak{}\_\allowbreak{}init\_\allowbreak{}\_\allowbreak{}.\allowbreak{}py & 改/\allowbreak{}改* & 3/\allowbreak{}3 =\allowbreak{}134/\allowbreak{}311+\allowbreak{}53 & 核对入库约束\\\hline
+candidates.\allowbreak{}py & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 核对入库约束\\\hline
+governance.\allowbreak{}py & 增/\allowbreak{}增* & 1/\allowbreak{}1 =\allowbreak{}4/\allowbreak{}6+\allowbreak{}3 & 统一动作标识\\\hline
+outbox.\allowbreak{}py & -\allowbreak{}/\allowbreak{}改 & -\allowbreak{}/\allowbreak{}6 & 保留幂等补投\\\hline
+registr\allowbreak{}ation.\allowbreak{}py & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 分源验证重放\\\hline
+sqlite.\allowbreak{}sql & 改/\allowbreak{}改* & 2/\allowbreak{}2 =\allowbreak{}7/\allowbreak{}12+\allowbreak{}13 & 核对入库约束\\\hline
+synthetic.\allowbreak{}py & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 核对入库约束\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries data-\allowbreak{}plane/\allowbreak{}etl/}\\*\hline
+models.\allowbreak{}py & 改/\allowbreak{}改 & 27/\allowbreak{}27 =\allowbreak{}47/\allowbreak{}48+\allowbreak{}65 & 核对入库约束\\\hline
+stats\_\allowbreak{}snapshot.\allowbreak{}py & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 统一快照版本\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries data-\allowbreak{}plane/}\\*\hline
+pyproject.\allowbreak{}toml & -\allowbreak{}/\allowbreak{}改 & -\allowbreak{}/\allowbreak{}19 & 合并依赖配置\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries data-\allowbreak{}plane/\allowbreak{}samples/}\\*\hline
+openalex-\allowbreak{}works-\allowbreak{}mock.\allowbreak{}json & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 核对样例去重\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries docs/\allowbreak{}05-\allowbreak{}构件设计/\allowbreak{}ui/\allowbreak{}pages/}\\*\hline
+04-\allowbreak{}成果详情页.\allowbreak{}md & 改/\allowbreak{}-\allowbreak{} & 13/\allowbreak{}-\allowbreak{} & 核对分工版本\\\hline
+06-\allowbreak{}统计分析页.\allowbreak{}md & 改/\allowbreak{}-\allowbreak{} & 36/\allowbreak{}-\allowbreak{} & 核对分工版本\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries docs/\allowbreak{}05-\allowbreak{}构件设计/\allowbreak{}ui/}\\*\hline
+视觉规范.\allowbreak{}md & 改/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 核对分工版本\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries docs/\allowbreak{}06-\allowbreak{}测试/}\\*\hline
+C2-\allowbreak{}01统计接口测试报告.\allowbreak{}md & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 存证并复测\\\hline
+C2-\allowbreak{}02统计接口测试报告.\allowbreak{}md & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 存证并复测\\\hline
+C2-\allowbreak{}03-\allowbreak{}B组万级合成数据采集质量报告.\allowbreak{}md & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 存证并复测\\\hline
+C2-\allowbreak{}07管理权限治理与审计测试报告.\allowbreak{}md & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 存证并复测\\\hline
+C2-\allowbreak{}08统计与门户前端接入测试报告.\allowbreak{}md & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 存证并复测\\\hline
+C2-\allowbreak{}09认领审核与管理后台前端接入测试报告.\allowbreak{}md & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 存证并复测\\\hline
+C2-\allowbreak{}10全链路回归与性能安全测试报告.\allowbreak{}md & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 存证并复测\\\hline
+README.\allowbreak{}md & -\allowbreak{}/\allowbreak{}改 & -\allowbreak{}/\allowbreak{}14 & 存证并复测\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries docs/\allowbreak{}06-\allowbreak{}测试/\allowbreak{}证据/\allowbreak{}2026-\allowbreak{}12-\allowbreak{}17-\allowbreak{}C2-\allowbreak{}05/}\\*\hline
+README.\allowbreak{}md & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 存证并复测\\\hline
+check-\allowbreak{}c2-\allowbreak{}05-\allowbreak{}01.\allowbreak{}html & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 存证并复测\\\hline
+check-\allowbreak{}c2-\allowbreak{}05-\allowbreak{}01.\allowbreak{}png & -\allowbreak{}/\allowbreak{}增 & 二进制 & 存证并复测\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries docs/\allowbreak{}06-\allowbreak{}测试/\allowbreak{}证据/\allowbreak{}C2-\allowbreak{}03/}\\*\hline
+quality.\allowbreak{}json & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 存证并复测\\\hline
+数据质量报告.\allowbreak{}md & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 存证并复测\\\hline
+数据质量报告.\allowbreak{}pdf & 增/\allowbreak{}-\allowbreak{} & 二进制 & 存证并复测\\\hline
+数据质量报告.\allowbreak{}tex & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 存证并复测\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries docs/\allowbreak{}06-\allowbreak{}测试/\allowbreak{}证据/\allowbreak{}C2-\allowbreak{}10/}\\*\hline
+README.\allowbreak{}md & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 存证并复测\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries docs/\allowbreak{}07-\allowbreak{}部署与运维/}\\*\hline
+A组二阶段部署.\allowbreak{}md & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 核对分工版本\\\hline
+B组二阶段部署.\allowbreak{}md & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 核对分工版本\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries docs/\allowbreak{}10-\allowbreak{}过程记录/}\\*\hline
+AI使用日志.\allowbreak{}md & 改/\allowbreak{}改* & 26/\allowbreak{}26 =\allowbreak{}43/\allowbreak{}65+\allowbreak{}1504 & 保留分组记录\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries docs/\allowbreak{}10-\allowbreak{}过程记录/\allowbreak{}交接/}\\*\hline
+C2-\allowbreak{}01-\allowbreak{}A组统计验收报告.\allowbreak{}md & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 保留分组记录\\\hline
+C2-\allowbreak{}02-\allowbreak{}20261217-\allowbreak{}交接.\allowbreak{}md & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 保留分组记录\\\hline
+C2-\allowbreak{}03-\allowbreak{}20261217-\allowbreak{}交接.\allowbreak{}md & 增/\allowbreak{}增* & 1/\allowbreak{}1 & 保留分组记录\\\hline
+C2-\allowbreak{}03-\allowbreak{}20261218-\allowbreak{}真实源接入交接.\allowbreak{}md & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 保留分组记录\\\hline
+C2-\allowbreak{}04-\allowbreak{}A组部署验收.\allowbreak{}md & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 保留分组记录\\\hline
+C2-\allowbreak{}05-\allowbreak{}20261216-\allowbreak{}交接.\allowbreak{}md & 增/\allowbreak{}增* & 1/\allowbreak{}1 & 保留分组记录\\\hline
+C2-\allowbreak{}06-\allowbreak{}20261217-\allowbreak{}交接.\allowbreak{}md & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 保留分组记录\\\hline
+C2-\allowbreak{}07-\allowbreak{}20261218-\allowbreak{}交接.\allowbreak{}md & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 保留分组记录\\\hline
+C2-\allowbreak{}08-\allowbreak{}20261218-\allowbreak{}交接.\allowbreak{}md & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 保留分组记录\\\hline
+C2-\allowbreak{}08-\allowbreak{}20261219-\allowbreak{}交接.\allowbreak{}md & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 保留分组记录\\\hline
+C2-\allowbreak{}09-\allowbreak{}20261219-\allowbreak{}交接.\allowbreak{}md & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 保留分组记录\\\hline
+C2-\allowbreak{}09-\allowbreak{}A组前端验收.\allowbreak{}md & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 保留分组记录\\\hline
+C2-\allowbreak{}10-\allowbreak{}20261220-\allowbreak{}交接.\allowbreak{}md & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 保留分组记录\\\hline
+C2-\allowbreak{}10-\allowbreak{}A组全链路回归.\allowbreak{}md & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 保留分组记录\\\hline
+C2-\allowbreak{}11-\allowbreak{}A组阻塞项复核.\allowbreak{}md & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 保留分组记录\\\hline
+C2-\allowbreak{}11-\allowbreak{}A组集成回归.\allowbreak{}md & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 保留分组记录\\\hline
+C2-\allowbreak{}11-\allowbreak{}A组需求证据矩阵.\allowbreak{}md & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 保留分组记录\\\hline
+C2-\allowbreak{}12-\allowbreak{}A组全站视觉与交互.\allowbreak{}md & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 保留分组记录\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries docs/}\\*\hline
+项目现状与开发导航.\allowbreak{}md & 改/\allowbreak{}改* & 41/\allowbreak{}41 =\allowbreak{}132/\allowbreak{}133+\allowbreak{}61 & 核对分工版本\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries infra/\allowbreak{}compose/\allowbreak{}stage2/}\\*\hline
+Dockerfile & 增/\allowbreak{}增* & 18/\allowbreak{}18 =\allowbreak{}1/\allowbreak{}1+\allowbreak{}17 & 合并迁移与依赖\\\hline
+Dockerfile.\allowbreak{}dockeri\allowbreak{}gnore & 增/\allowbreak{}增* & 11/\allowbreak{}11 =\allowbreak{}1/\allowbreak{}1+\allowbreak{}10 & 合并迁移与依赖\\\hline
+bootstrap.\allowbreak{}py & 增/\allowbreak{}增* & 1/\allowbreak{}1 =\allowbreak{}2/\allowbreak{}3+\allowbreak{}27 & 合并迁移与依赖\\\hline
+compose.\allowbreak{}yaml & 增/\allowbreak{}增* & 1/\allowbreak{}1 =\allowbreak{}2/\allowbreak{}2+\allowbreak{}37 & 合并迁移与依赖\\\hline
+default.\allowbreak{}conf & 增/\allowbreak{}增 & 全文相同 & 去重留一份\\\hline
+env.\allowbreak{}example & 增/\allowbreak{}增* & 8/\allowbreak{}8 =\allowbreak{}1/\allowbreak{}1+\allowbreak{}7 & 合并迁移与依赖\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries prompts/}\\*\hline
+README.\allowbreak{}md & 改/\allowbreak{}改* & 16/\allowbreak{}16 =\allowbreak{}155/\allowbreak{}151+\allowbreak{}80 & 核对编号归档\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries prompts/\allowbreak{}\_\allowbreak{}evaluation/}\\*\hline
+效果评估记录.\allowbreak{}md & 改/\allowbreak{}改* & 924/\allowbreak{}924 =\allowbreak{}1/\allowbreak{}1+\allowbreak{}923 & 核对编号归档\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries prompts/\allowbreak{}codegen/}\\*\hline
+PRM-\allowbreak{}CODEGEN-\allowbreak{}026-\allowbreak{}A组门户维护与成果管理.\allowbreak{}md & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 核对编号归档\\\hline
+PRM-\allowbreak{}CODEGEN-\allowbreak{}026-\allowbreak{}B组C2-\allowbreak{}06成果详情增强与来源治理.\allowbreak{}md & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 核对编号归档\\\hline
+PRM-\allowbreak{}CODEGEN-\allowbreak{}027-\allowbreak{}A组成果详情增强与来源治理.\allowbreak{}md & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 核对编号归档\\\hline
+PRM-\allowbreak{}CODEGEN-\allowbreak{}027-\allowbreak{}B组门户维护与成果管理.\allowbreak{}md & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 核对编号归档\\\hline
+PRM-\allowbreak{}CODEGEN-\allowbreak{}028-\allowbreak{}A组专家网络与热点预测.\allowbreak{}md & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 核对编号归档\\\hline
+PRM-\allowbreak{}CODEGEN-\allowbreak{}028-\allowbreak{}B组统计服务与快照.\allowbreak{}md & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 核对编号归档\\\hline
+PRM-\allowbreak{}CODEGEN-\allowbreak{}029-\allowbreak{}A组万级采集与增量更新.\allowbreak{}md & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 核对编号归档\\\hline
+PRM-\allowbreak{}CODEGEN-\allowbreak{}029-\allowbreak{}B组管理与治理执行.\allowbreak{}md & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 核对编号归档\\\hline
+PRM-\allowbreak{}CODEGEN-\allowbreak{}030-\allowbreak{}A组治理执行与审计归档.\allowbreak{}md & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 核对编号归档\\\hline
+PRM-\allowbreak{}CODEGEN-\allowbreak{}030-\allowbreak{}B组C2-\allowbreak{}08统计与门户前端接入.\allowbreak{}md & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 核对编号归档\\\hline
+PRM-\allowbreak{}CODEGEN-\allowbreak{}031-\allowbreak{}A组统计与门户接入.\allowbreak{}md & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 核对编号归档\\\hline
+PRM-\allowbreak{}CODEGEN-\allowbreak{}031-\allowbreak{}B组C2-\allowbreak{}09认领审核与管理后台前端接入.\allowbreak{}md & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 核对编号归档\\\hline
+PRM-\allowbreak{}CODEGEN-\allowbreak{}032-\allowbreak{}A组部署编排与持续集成.\allowbreak{}md & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 核对编号归档\\\hline
+PRM-\allowbreak{}CODEGEN-\allowbreak{}032-\allowbreak{}B组C2-\allowbreak{}03万级采集与增量更新.\allowbreak{}md & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 核对编号归档\\\hline
+PRM-\allowbreak{}CODEGEN-\allowbreak{}033-\allowbreak{}A组认领审核与管理后台接入.\allowbreak{}md & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 核对编号归档\\\hline
+PRM-\allowbreak{}CODEGEN-\allowbreak{}033-\allowbreak{}B组C2-\allowbreak{}03真实公开源接入.\allowbreak{}md & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 核对编号归档\\\hline
+PRM-\allowbreak{}CODEGEN-\allowbreak{}034-\allowbreak{}A组统计快照.\allowbreak{}md & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 核对编号归档\\\hline
+PRM-\allowbreak{}CODEGEN-\allowbreak{}034-\allowbreak{}B组部署编排与持续集成.\allowbreak{}md & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 核对编号归档\\\hline
+PRM-\allowbreak{}CODEGEN-\allowbreak{}035-\allowbreak{}A组全站视觉交互.\allowbreak{}md & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 核对编号归档\\\hline
+PRM-\allowbreak{}CODEGEN-\allowbreak{}036-\allowbreak{}A组二阶段整合与缺陷修复.\allowbreak{}md & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 核对编号归档\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries prompts/\allowbreak{}test/}\\*\hline
+PRM-\allowbreak{}TEST-\allowbreak{}005-\allowbreak{}C2-\allowbreak{}05门户维护补充验证.\allowbreak{}md & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 核对编号归档\\\hline
+PRM-\allowbreak{}TEST-\allowbreak{}005-\allowbreak{}C2-\allowbreak{}10第二阶段全链路回归与性能安全测试.\allowbreak{}md & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 核对编号归档\\\hline
+PRM-\allowbreak{}TEST-\allowbreak{}006-\allowbreak{}A组回归.\allowbreak{}md & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 核对编号归档\\\hline
+PRM-\allowbreak{}TEST-\allowbreak{}007-\allowbreak{}A组集成回归.\allowbreak{}md & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 核对编号归档\\\hline
+PRM-\allowbreak{}TEST-\allowbreak{}008-\allowbreak{}A组阻塞项复核.\allowbreak{}md & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 核对编号归档\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries scripts/}\\*\hline
+README.\allowbreak{}md & 改/\allowbreak{}改 & 11/\allowbreak{}11 =\allowbreak{}45/\allowbreak{}45+\allowbreak{}110 & 按合并版修订\\\hline
+build-\allowbreak{}api-\allowbreak{}bundle.\allowbreak{}mjs & 改/\allowbreak{}-\allowbreak{} & 71/\allowbreak{}-\allowbreak{} & 以契约校验\\\hline
+check-\allowbreak{}c2-\allowbreak{}05.\allowbreak{}mjs & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 集成后重跑\\\hline
+generate\_\allowbreak{}workbench.\allowbreak{}py & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 集成后重跑\\\hline
+report-\allowbreak{}c203.\allowbreak{}py & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 集成后重跑\\\hline
+stage2.\allowbreak{}py & 增/\allowbreak{}增* & 1/\allowbreak{}1 =\allowbreak{}35/\allowbreak{}35+\allowbreak{}56 & 集成后重跑\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries services/}\\*\hline
+README.\allowbreak{}md & 改/\allowbreak{}改* & 75/\allowbreak{}75 =\allowbreak{}1/\allowbreak{}1+\allowbreak{}74 & 按合并版修订\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries services/\allowbreak{}admin-\allowbreak{}service/}\\*\hline
+README.\allowbreak{}md & 改/\allowbreak{}改* & 3/\allowbreak{}3 =\allowbreak{}22/\allowbreak{}22+\allowbreak{}51 & 按合并版修订\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries services/\allowbreak{}admin-\allowbreak{}service/\allowbreak{}examples/}\\*\hline
+09-\allowbreak{}execute.\allowbreak{}json & 改/\allowbreak{}-\allowbreak{} & 3/\allowbreak{}-\allowbreak{} & 核对样例去重\\\hline
+09-\allowbreak{}preview.\allowbreak{}json & 改/\allowbreak{}-\allowbreak{} & 3/\allowbreak{}-\allowbreak{} & 核对样例去重\\\hline
+10-\allowbreak{}audit.\allowbreak{}json & 改/\allowbreak{}-\allowbreak{} & 3/\allowbreak{}-\allowbreak{} & 核对样例去重\\\hline
+README.\allowbreak{}md & -\allowbreak{}/\allowbreak{}改 & -\allowbreak{}/\allowbreak{}3 & 按合并版修订\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries services/\allowbreak{}admin-\allowbreak{}service/\allowbreak{}examples/\allowbreak{}c2-\allowbreak{}07/}\\*\hline
+09-\allowbreak{}execute.\allowbreak{}json & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 核对样例去重\\\hline
+09-\allowbreak{}preview.\allowbreak{}json & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 核对样例去重\\\hline
+10-\allowbreak{}audit.\allowbreak{}json & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 核对样例去重\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries services/\allowbreak{}admin-\allowbreak{}service/}\\*\hline
+pom.\allowbreak{}xml & -\allowbreak{}/\allowbreak{}改 & -\allowbreak{}/\allowbreak{}43 & 合并依赖配置\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries services/\allowbreak{}admin-\allowbreak{}service/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}admin/\allowbreak{}api/}\\*\hline
+AdminCo\allowbreak{}ntrolle\allowbreak{}r.\allowbreak{}java & 改/\allowbreak{}改* & 66/\allowbreak{}66 =\allowbreak{}1/\allowbreak{}1+\allowbreak{}65 & 复核授权审计\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries services/\allowbreak{}admin-\allowbreak{}service/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}admin/\allowbreak{}applica\allowbreak{}tion/}\\*\hline
+AdminPorts.\allowbreak{}java & 改/\allowbreak{}改* & 16/\allowbreak{}16 =\allowbreak{}1/\allowbreak{}1+\allowbreak{}15 & 复核授权审计\\\hline
+AdminSe\allowbreak{}rvice.\allowbreak{}java & 改/\allowbreak{}改* & 22/\allowbreak{}22 =\allowbreak{}34/\allowbreak{}30+\allowbreak{}133 & 复核授权审计\\\hline
+AdminState.\allowbreak{}java & 改/\allowbreak{}改 & 全文相同 & 去重留一份\\\hline
+Permiss\allowbreak{}ionAdmi\allowbreak{}n.\allowbreak{}java & -\allowbreak{}/\allowbreak{}改 & -\allowbreak{}/\allowbreak{}7 & 复核授权审计\\\hline
+Permiss\allowbreak{}ionAdmi\allowbreak{}nServic\allowbreak{}e.\allowbreak{}java & 改/\allowbreak{}改 & 21/\allowbreak{}21 =\allowbreak{}1/\allowbreak{}1+\allowbreak{}20 & 复核授权审计\\\hline
+Redactor.\allowbreak{}java & 改/\allowbreak{}-\allowbreak{} & 9/\allowbreak{}-\allowbreak{} & 复核授权审计\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries services/\allowbreak{}admin-\allowbreak{}service/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}admin/\allowbreak{}infrast\allowbreak{}ructure/}\\*\hline
+AdminCo\allowbreak{}nfigura\allowbreak{}tion.\allowbreak{}java & 改/\allowbreak{}改* & 15/\allowbreak{}15 =\allowbreak{}17/\allowbreak{}16+\allowbreak{}22 & 复核授权审计\\\hline
+AuditAr\allowbreak{}chiver.\allowbreak{}java & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 复核授权审计\\\hline
+JdbcPer\allowbreak{}mission\allowbreak{}Admin.\allowbreak{}java & 改/\allowbreak{}改* & 16/\allowbreak{}16 =\allowbreak{}72/\allowbreak{}56+\allowbreak{}79 & 复核授权审计\\\hline
+MergeGo\allowbreak{}vernanc\allowbreak{}e.\allowbreak{}java & 增/\allowbreak{}增* & 4/\allowbreak{}4 =\allowbreak{}4/\allowbreak{}5+\allowbreak{}4 & 统一动作标识\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries services/\allowbreak{}admin-\allowbreak{}service/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}admin/}\\*\hline
+AdminHt\allowbreak{}tpTest.\allowbreak{}java & -\allowbreak{}/\allowbreak{}改 & -\allowbreak{}/\allowbreak{}34 & 并入回归集\\\hline
+AdminSe\allowbreak{}rviceTe\allowbreak{}st.\allowbreak{}java & 改/\allowbreak{}-\allowbreak{} & 19/\allowbreak{}-\allowbreak{} & 并入回归集\\\hline
+Governa\allowbreak{}nceFlow\allowbreak{}Test.\allowbreak{}java & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 并入回归集\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries services/\allowbreak{}admin-\allowbreak{}service/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}admin/\allowbreak{}applica\allowbreak{}tion/}\\*\hline
+Permiss\allowbreak{}ionAdmi\allowbreak{}nServic\allowbreak{}eTest.\allowbreak{}java & 改/\allowbreak{}改 & 13/\allowbreak{}13 =\allowbreak{}25/\allowbreak{}15+\allowbreak{}29 & 并入回归集\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries services/\allowbreak{}admin-\allowbreak{}service/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}admin/\allowbreak{}infrast\allowbreak{}ructure/}\\*\hline
+JdbcPer\allowbreak{}mission\allowbreak{}AdminTe\allowbreak{}st.\allowbreak{}java & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 并入回归集\\\hline
+Permiss\allowbreak{}ionPers\allowbreak{}istence\allowbreak{}Test.\allowbreak{}java & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 并入回归集\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries services/\allowbreak{}output-\allowbreak{}service/}\\*\hline
+04-\allowbreak{}responses.\allowbreak{}json & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 核对样例去重\\\hline
+README.\allowbreak{}md & 改/\allowbreak{}-\allowbreak{} & 15/\allowbreak{}-\allowbreak{} & 按合并版修订\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries services/\allowbreak{}output-\allowbreak{}service/\allowbreak{}db/\allowbreak{}migration/}\\*\hline
+V3\_\allowbreak{}\_\allowbreak{}portal\_\allowbreak{}output\_\allowbreak{}fields.\allowbreak{}sql & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 取A核对迁移\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries services/\allowbreak{}output-\allowbreak{}service/}\\*\hline
+pom.\allowbreak{}xml & 改/\allowbreak{}-\allowbreak{} & 29/\allowbreak{}-\allowbreak{} & 合并依赖配置\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries services/\allowbreak{}output-\allowbreak{}service/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}output/\allowbreak{}api/}\\*\hline
+Correct\allowbreak{}ionCont\allowbreak{}roller.\allowbreak{}java & 改/\allowbreak{}-\allowbreak{} & 15/\allowbreak{}-\allowbreak{} & 取A核对调用\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries services/\allowbreak{}output-\allowbreak{}service/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}output/\allowbreak{}applica\allowbreak{}tion/}\\*\hline
+Correct\allowbreak{}ionServ\allowbreak{}ice.\allowbreak{}java & 改/\allowbreak{}-\allowbreak{} & 19/\allowbreak{}-\allowbreak{} & 取A核对调用\\\hline
+Correct\allowbreak{}ionStor\allowbreak{}e.\allowbreak{}java & 改/\allowbreak{}-\allowbreak{} & 7/\allowbreak{}-\allowbreak{} & 取A核对调用\\\hline
+ReadOut\allowbreak{}puts.\allowbreak{}java & 改/\allowbreak{}改* & 7/\allowbreak{}7 =\allowbreak{}234/\allowbreak{}203+\allowbreak{}49 & 合并召回排序\\\hline
+Related\allowbreak{}OutputR\allowbreak{}anker.\allowbreak{}java & 增/\allowbreak{}增* & 9/\allowbreak{}9 =\allowbreak{}77/\allowbreak{}80+\allowbreak{}25 & 合并召回排序\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries services/\allowbreak{}output-\allowbreak{}service/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}output/\allowbreak{}domain/}\\*\hline
+OutputRead.\allowbreak{}java & 改/\allowbreak{}-\allowbreak{} & 25/\allowbreak{}-\allowbreak{} & 合并召回排序\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries services/\allowbreak{}output-\allowbreak{}service/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}output/\allowbreak{}infrast\allowbreak{}ructure/\allowbreak{}persist\allowbreak{}ence/}\\*\hline
+JdbcCor\allowbreak{}rection\allowbreak{}s.\allowbreak{}java & 改/\allowbreak{}-\allowbreak{} & 9/\allowbreak{}-\allowbreak{} & 取A核对调用\\\hline
+JdbcOut\allowbreak{}puts.\allowbreak{}java & 改/\allowbreak{}改 & 64/\allowbreak{}64 =\allowbreak{}166/\allowbreak{}104+\allowbreak{}80 & 合并召回排序\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries services/\allowbreak{}output-\allowbreak{}service/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}output/\allowbreak{}infrast\allowbreak{}ructure/\allowbreak{}references/}\\*\hline
+Publish\allowbreak{}edRefer\allowbreak{}ences.\allowbreak{}java & 改/\allowbreak{}-\allowbreak{} & 6/\allowbreak{}-\allowbreak{} & 取A核对调用\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries services/\allowbreak{}output-\allowbreak{}service/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}output/\allowbreak{}applica\allowbreak{}tion/}\\*\hline
+Correct\allowbreak{}ionServ\allowbreak{}iceTest.\allowbreak{}java & 改/\allowbreak{}-\allowbreak{} & 10/\allowbreak{}-\allowbreak{} & 并入回归集\\\hline
+ReadOut\allowbreak{}putsTes\allowbreak{}t.\allowbreak{}java & 改/\allowbreak{}-\allowbreak{} & 8/\allowbreak{}-\allowbreak{} & 并入回归集\\\hline
+Related\allowbreak{}OutputR\allowbreak{}ankerTe\allowbreak{}st.\allowbreak{}java & 增/\allowbreak{}增* & 4/\allowbreak{}4 =\allowbreak{}1/\allowbreak{}1+\allowbreak{}3 & 并入回归集\\\hline
+Related\allowbreak{}Supplem\allowbreak{}entTest.\allowbreak{}java & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 并入回归集\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries services/\allowbreak{}output-\allowbreak{}service/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}output/\allowbreak{}infrast\allowbreak{}ructure/\allowbreak{}persist\allowbreak{}ence/}\\*\hline
+JdbcCor\allowbreak{}rection\allowbreak{}sTest.\allowbreak{}java & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 并入回归集\\\hline
+JdbcOut\allowbreak{}putsTes\allowbreak{}t.\allowbreak{}java & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 并入回归集\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries services/\allowbreak{}output-\allowbreak{}service/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}output/\allowbreak{}infrast\allowbreak{}ructure/\allowbreak{}references/}\\*\hline
+Publish\allowbreak{}edRefer\allowbreak{}encesTe\allowbreak{}st.\allowbreak{}java & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 并入回归集\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries services/\allowbreak{}scholar-\allowbreak{}service/}\\*\hline
+README.\allowbreak{}md & 改/\allowbreak{}改* & 3/\allowbreak{}3 =\allowbreak{}8/\allowbreak{}8+\allowbreak{}15 & 按合并版修订\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries services/\allowbreak{}scholar-\allowbreak{}service/\allowbreak{}docs/}\\*\hline
+页面03-\allowbreak{}学者门户-\allowbreak{}接口说明.\allowbreak{}md & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 取A核对迁移\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries services/\allowbreak{}scholar-\allowbreak{}service/\allowbreak{}examples/}\\*\hline
+03-\allowbreak{}complet\allowbreak{}eness.\allowbreak{}json & 增/\allowbreak{}增* & 6/\allowbreak{}6 & 核对样例去重\\\hline
+03-\allowbreak{}forbidden.\allowbreak{}json & 增/\allowbreak{}增* & 5/\allowbreak{}5 & 核对样例去重\\\hline
+03-\allowbreak{}idempotent-\allowbreak{}conflict.\allowbreak{}json & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 核对样例去重\\\hline
+03-\allowbreak{}output-\allowbreak{}create.\allowbreak{}json & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 核对样例去重\\\hline
+03-\allowbreak{}output-\allowbreak{}created.\allowbreak{}json & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 核对样例去重\\\hline
+03-\allowbreak{}output-\allowbreak{}unlink.\allowbreak{}json & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 核对样例去重\\\hline
+03-\allowbreak{}output-\allowbreak{}unlinked.\allowbreak{}json & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 核对样例去重\\\hline
+03-\allowbreak{}output-\allowbreak{}update.\allowbreak{}json & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 核对样例去重\\\hline
+03-\allowbreak{}output-\allowbreak{}updated.\allowbreak{}json & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 核对样例去重\\\hline
+03-\allowbreak{}portal-\allowbreak{}update.\allowbreak{}json & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 核对样例去重\\\hline
+03-\allowbreak{}portal-\allowbreak{}updated.\allowbreak{}json & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 核对样例去重\\\hline
+03-\allowbreak{}portal-\allowbreak{}visibility.\allowbreak{}json & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 核对样例去重\\\hline
+03-\allowbreak{}version-\allowbreak{}conflict.\allowbreak{}json & 增/\allowbreak{}增* & 5/\allowbreak{}5 & 核对样例去重\\\hline
+03-\allowbreak{}visibility-\allowbreak{}updated.\allowbreak{}json & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 核对样例去重\\\hline
+README.\allowbreak{}md & 改/\allowbreak{}改* & 2/\allowbreak{}2 =\allowbreak{}35/\allowbreak{}41+\allowbreak{}16 & 按合并版修订\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries services/\allowbreak{}scholar-\allowbreak{}service/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar/}\\*\hline
+Scholar\allowbreak{}Applica\allowbreak{}tion.\allowbreak{}java & -\allowbreak{}/\allowbreak{}改 & -\allowbreak{}/\allowbreak{}4 & 核对启动配置\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries services/\allowbreak{}scholar-\allowbreak{}service/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar/\allowbreak{}api/}\\*\hline
+Scholar\allowbreak{}WriteCo\allowbreak{}ntrolle\allowbreak{}r.\allowbreak{}java & 改/\allowbreak{}改* & 3/\allowbreak{}3 =\allowbreak{}18/\allowbreak{}21+\allowbreak{}14 & 取A核对迁移\\\hline
+Scholar\allowbreak{}WriteEr\allowbreak{}rors.\allowbreak{}java & 增/\allowbreak{}增* & 4/\allowbreak{}4 =\allowbreak{}8/\allowbreak{}8+\allowbreak{}4 & 取A核对迁移\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries services/\allowbreak{}scholar-\allowbreak{}service/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar/\allowbreak{}applica\allowbreak{}tion/}\\*\hline
+ReadSch\allowbreak{}olarPor\allowbreak{}tal.\allowbreak{}java & 改/\allowbreak{}-\allowbreak{} & 26/\allowbreak{}-\allowbreak{} & 取A核对迁移\\\hline
+Scholar\allowbreak{}WriteSe\allowbreak{}rvice.\allowbreak{}java & 改/\allowbreak{}改* & 4/\allowbreak{}4 =\allowbreak{}8/\allowbreak{}11+\allowbreak{}39 & 取A核对迁移\\\hline
+Scholar\allowbreak{}WriteSt\allowbreak{}ore.\allowbreak{}java & 改/\allowbreak{}改* & 5/\allowbreak{}5 =\allowbreak{}6/\allowbreak{}6+\allowbreak{}7 & 取A核对迁移\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries services/\allowbreak{}scholar-\allowbreak{}service/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar/\allowbreak{}domain/}\\*\hline
+Scholar\allowbreak{}Write.\allowbreak{}java & 改/\allowbreak{}改* & 16/\allowbreak{}16 =\allowbreak{}1/\allowbreak{}1+\allowbreak{}15 & 取A核对迁移\\\hline
+Scholar\allowbreak{}WritePr\allowbreak{}oblem.\allowbreak{}java & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 合并错误转换\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries services/\allowbreak{}scholar-\allowbreak{}service/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar/\allowbreak{}infrast\allowbreak{}ructure/\allowbreak{}persist\allowbreak{}ence/}\\*\hline
+JdbcPro\allowbreak{}files.\allowbreak{}java & 改/\allowbreak{}改* & 5/\allowbreak{}5 =\allowbreak{}35/\allowbreak{}33+\allowbreak{}37 & 取A核对迁移\\\hline
+JdbcSch\allowbreak{}olarWri\allowbreak{}tes.\allowbreak{}java & 改/\allowbreak{}改* & 5/\allowbreak{}5 =\allowbreak{}648/\allowbreak{}806+\allowbreak{}46 & 取A核对迁移\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries services/\allowbreak{}scholar-\allowbreak{}service/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar/\allowbreak{}infrast\allowbreak{}ructure/\allowbreak{}search/}\\*\hline
+Publish\allowbreak{}edOutpu\allowbreak{}tIndex.\allowbreak{}java & 改/\allowbreak{}-\allowbreak{} & 3/\allowbreak{}-\allowbreak{} & 取A核对迁移\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries services/\allowbreak{}scholar-\allowbreak{}service/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar/}\\*\hline
+ClaimHt\allowbreak{}tpFixtu\allowbreak{}re.\allowbreak{}java & 改/\allowbreak{}改* & 51/\allowbreak{}51 =\allowbreak{}117/\allowbreak{}131+\allowbreak{}154 & 并入回归集\\\hline
+ClaimSc\allowbreak{}hema.\allowbreak{}java & 改/\allowbreak{}改* & 15/\allowbreak{}15 =\allowbreak{}75/\allowbreak{}67+\allowbreak{}22 & 并入回归集\\\hline
+Failing\allowbreak{}WriteTr\allowbreak{}igger.\allowbreak{}java & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 并入回归集\\\hline
+PortalW\allowbreak{}riteHtt\allowbreak{}pTest.\allowbreak{}java & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 并入回归集\\\hline
+Scholar\allowbreak{}WriteHt\allowbreak{}tpTest.\allowbreak{}java & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 并入回归集\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries services/\allowbreak{}scholar-\allowbreak{}service/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}scholar/\allowbreak{}applica\allowbreak{}tion/}\\*\hline
+ReadSch\allowbreak{}olarPor\allowbreak{}talTest.\allowbreak{}java & 改/\allowbreak{}-\allowbreak{} & 70/\allowbreak{}-\allowbreak{} & 并入回归集\\\hline
+Scholar\allowbreak{}WriteSe\allowbreak{}rviceTe\allowbreak{}st.\allowbreak{}java & 改/\allowbreak{}改* & 17/\allowbreak{}17 =\allowbreak{}31/\allowbreak{}36+\allowbreak{}26 & 并入回归集\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries services/\allowbreak{}search-\allowbreak{}service/}\\*\hline
+README.\allowbreak{}md & 改/\allowbreak{}-\allowbreak{} & 3/\allowbreak{}-\allowbreak{} & 按合并版修订\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries services/\allowbreak{}search-\allowbreak{}service/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}search/\allowbreak{}api/}\\*\hline
+OutputS\allowbreak{}earchCo\allowbreak{}ntrolle\allowbreak{}r.\allowbreak{}java & 改/\allowbreak{}-\allowbreak{} & 6/\allowbreak{}-\allowbreak{} & 取A核对调用\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries services/\allowbreak{}search-\allowbreak{}service/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}search/\allowbreak{}applica\allowbreak{}tion/}\\*\hline
+SearchS\allowbreak{}cholars.\allowbreak{}java & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 取A核对调用\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries services/\allowbreak{}search-\allowbreak{}service/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}search/\allowbreak{}infrast\allowbreak{}ructure/\allowbreak{}search/}\\*\hline
+Elastic\allowbreak{}searchS\allowbreak{}cholarI\allowbreak{}ndex.\allowbreak{}java & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 取A核对调用\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries services/\allowbreak{}search-\allowbreak{}service/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}search/\allowbreak{}applica\allowbreak{}tion/}\\*\hline
+SearchO\allowbreak{}utputsT\allowbreak{}est.\allowbreak{}java & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 并入回归集\\\hline
+SearchS\allowbreak{}cholars\allowbreak{}Test.\allowbreak{}java & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 并入回归集\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries services/\allowbreak{}search-\allowbreak{}service/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}search/\allowbreak{}infrast\allowbreak{}ructure/\allowbreak{}search/}\\*\hline
+Elastic\allowbreak{}searchO\allowbreak{}utputIn\allowbreak{}dexTest.\allowbreak{}java & 改/\allowbreak{}-\allowbreak{} & 5/\allowbreak{}-\allowbreak{} & 并入回归集\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries services/\allowbreak{}stats-\allowbreak{}service/}\\*\hline
+06-\allowbreak{}forecast-\allowbreak{}evaluation.\allowbreak{}json & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 核对样例去重\\\hline
+06-\allowbreak{}responses.\allowbreak{}json & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 核对样例去重\\\hline
+README.\allowbreak{}md & 改/\allowbreak{}改* & 9/\allowbreak{}9 =\allowbreak{}1/\allowbreak{}1+\allowbreak{}8 & 按合并版修订\\\hline
+pom.\allowbreak{}xml & 改/\allowbreak{}改* & 24/\allowbreak{}24 =\allowbreak{}1/\allowbreak{}1+\allowbreak{}23 & 合并依赖配置\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries services/\allowbreak{}stats-\allowbreak{}service/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}stats/\allowbreak{}api/}\\*\hline
+Snapsho\allowbreak{}tContro\allowbreak{}ller.\allowbreak{}java & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 统一快照版本\\\hline
+StatsCo\allowbreak{}ntrolle\allowbreak{}r.\allowbreak{}java & 改/\allowbreak{}改* & 5/\allowbreak{}5 =\allowbreak{}6/\allowbreak{}5+\allowbreak{}19 & 统一快照版本\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries services/\allowbreak{}stats-\allowbreak{}service/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}stats/\allowbreak{}applica\allowbreak{}tion/}\\*\hline
+Snapsho\allowbreak{}tQuerie\allowbreak{}s.\allowbreak{}java & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 统一快照版本\\\hline
+StatsSe\allowbreak{}rvice.\allowbreak{}java & 改/\allowbreak{}改* & 7/\allowbreak{}7 =\allowbreak{}1/\allowbreak{}1+\allowbreak{}6 & 统一快照版本\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries services/\allowbreak{}stats-\allowbreak{}service/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}stats/\allowbreak{}domain/}\\*\hline
+Analysi\allowbreak{}sSnapsh\allowbreak{}ots.\allowbreak{}java & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 统一快照版本\\\hline
+Forecas\allowbreak{}tAudit.\allowbreak{}java & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 统一快照版本\\\hline
+Forecas\allowbreak{}tEvalua\allowbreak{}tor.\allowbreak{}java & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 统一快照版本\\\hline
+Publica\allowbreak{}tion.\allowbreak{}java & 增/\allowbreak{}增* & 5/\allowbreak{}5 =\allowbreak{}1/\allowbreak{}1+\allowbreak{}4 & 统一快照版本\\\hline
+Publica\allowbreak{}tionSto\allowbreak{}re.\allowbreak{}java & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 统一快照版本\\\hline
+Scholar\allowbreak{}Graph.\allowbreak{}java & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 统一快照版本\\\hline
+StatsDa\allowbreak{}taset.\allowbreak{}java & 改/\allowbreak{}改* & 12/\allowbreak{}12 =\allowbreak{}12/\allowbreak{}13+\allowbreak{}17 & 统一快照版本\\\hline
+StatsView.\allowbreak{}java & 改/\allowbreak{}-\allowbreak{} & 54/\allowbreak{}-\allowbreak{} & 统一快照版本\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries services/\allowbreak{}stats-\allowbreak{}service/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}stats/\allowbreak{}infrast\allowbreak{}ructure/}\\*\hline
+FileAna\allowbreak{}lysisSn\allowbreak{}apshots.\allowbreak{}java & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 统一快照版本\\\hline
+FileFor\allowbreak{}ecastAu\allowbreak{}dit.\allowbreak{}java & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 统一快照版本\\\hline
+FileSta\allowbreak{}tsFacts.\allowbreak{}java & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 统一快照版本\\\hline
+JdbcSta\allowbreak{}tsFacts.\allowbreak{}java & 改/\allowbreak{}改 & 11/\allowbreak{}11 =\allowbreak{}75/\allowbreak{}73+\allowbreak{}73 & 统一快照版本\\\hline
+Publish\allowbreak{}Stats.\allowbreak{}java & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 统一快照版本\\\hline
+Snapsho\allowbreak{}tFiles.\allowbreak{}java & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 统一快照版本\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries services/\allowbreak{}stats-\allowbreak{}service/\allowbreak{}src/\allowbreak{}main/\allowbreak{}resources/}\\*\hline
+applica\allowbreak{}tion.\allowbreak{}yml & 改/\allowbreak{}改* & 9/\allowbreak{}9 =\allowbreak{}1/\allowbreak{}1+\allowbreak{}8 & 合并依赖配置\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries services/\allowbreak{}stats-\allowbreak{}service/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}stats/}\\*\hline
+StatsHt\allowbreak{}tpTest.\allowbreak{}java & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 并入回归集\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries services/\allowbreak{}stats-\allowbreak{}service/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}stats/\allowbreak{}applica\allowbreak{}tion/}\\*\hline
+Snapsho\allowbreak{}tQuerie\allowbreak{}sTest.\allowbreak{}java & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 并入回归集\\\hline
+StatsHt\allowbreak{}tpTest.\allowbreak{}java & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 并入回归集\\\hline
+StatsSe\allowbreak{}rviceTe\allowbreak{}st.\allowbreak{}java & 改/\allowbreak{}改* & 7/\allowbreak{}7 =\allowbreak{}14/\allowbreak{}12+\allowbreak{}10 & 并入回归集\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries services/\allowbreak{}stats-\allowbreak{}service/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}stats/\allowbreak{}domain/}\\*\hline
+Forecas\allowbreak{}tEvalua\allowbreak{}torTest.\allowbreak{}java & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 并入回归集\\\hline
+Scholar\allowbreak{}GraphTe\allowbreak{}st.\allowbreak{}java & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 并入回归集\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries services/\allowbreak{}stats-\allowbreak{}service/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}stats/\allowbreak{}infrast\allowbreak{}ructure/}\\*\hline
+Analysi\allowbreak{}sPersis\allowbreak{}tenceTe\allowbreak{}st.\allowbreak{}java & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 并入回归集\\\hline
+JdbcSta\allowbreak{}tsFacts\allowbreak{}Test.\allowbreak{}java & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 并入回归集\\\hline
+Snapsho\allowbreak{}tFilesT\allowbreak{}est.\allowbreak{}java & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 并入回归集\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries specs/}\\*\hline
+README.\allowbreak{}md & 改/\allowbreak{}改* & 14/\allowbreak{}14 =\allowbreak{}36/\allowbreak{}30+\allowbreak{}30 & 按合并版修订\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries specs/\allowbreak{}stats/}\\*\hline
+SPEC-\allowbreak{}STAT-\allowbreak{}001-\allowbreak{}统计指标口径与共现网络.\allowbreak{}md & 改/\allowbreak{}-\allowbreak{} & 8/\allowbreak{}-\allowbreak{} & 以契约校验\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries tests/\allowbreak{}bulk/}\\*\hline
+test\_\allowbreak{}catalog.\allowbreak{}py & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 并入回归集\\\hline
+test\_\allowbreak{}cursor\_\allowbreak{}registr\allowbreak{}ation.\allowbreak{}py & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 并入回归集\\\hline
+test\_\allowbreak{}local\_\allowbreak{}index.\allowbreak{}py & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 并入回归集\\\hline
+test\_\allowbreak{}pipeline.\allowbreak{}py & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 并入回归集\\\hline
+test\_\allowbreak{}real\_\allowbreak{}source.\allowbreak{}py & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 并入回归集\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries tests/\allowbreak{}collector/}\\*\hline
+test\_\allowbreak{}admin\_\allowbreak{}live.\allowbreak{}py & 改/\allowbreak{}-\allowbreak{} & 74/\allowbreak{}-\allowbreak{} & 并入回归集\\\hline
+test\_\allowbreak{}synthetic\_\allowbreak{}pipeline.\allowbreak{}py & 改/\allowbreak{}-\allowbreak{} & 44/\allowbreak{}-\allowbreak{} & 并入回归集\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries tests/\allowbreak{}contract/}\\*\hline
+test\_\allowbreak{}c211\_\allowbreak{}boundaries.\allowbreak{}py & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 并入回归集\\\hline
+test\_\allowbreak{}c2\_\allowbreak{}02\_\allowbreak{}contracts.\allowbreak{}py & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 并入回归集\\\hline
+test\_\allowbreak{}c2\_\allowbreak{}05\_\allowbreak{}contracts.\allowbreak{}py & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 并入回归集\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries tests/\allowbreak{}e2e/\allowbreak{}fixtures/}\\*\hline
+c2-\allowbreak{}01.\allowbreak{}json & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 并入回归集\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries tests/\allowbreak{}e2e/}\\*\hline
+test\_\allowbreak{}c2\_\allowbreak{}01\_\allowbreak{}stats.\allowbreak{}py & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 并入回归集\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries tests/\allowbreak{}etl/}\\*\hline
+run\_\allowbreak{}c211\_\allowbreak{}live.\allowbreak{}ps1 & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 并入回归集\\\hline
+test\_\allowbreak{}bulk\_\allowbreak{}es\_\allowbreak{}live.\allowbreak{}py & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 并入回归集\\\hline
+test\_\allowbreak{}bulk\_\allowbreak{}increme\allowbreak{}ntal.\allowbreak{}py & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 并入回归集\\\hline
+test\_\allowbreak{}c210\_\allowbreak{}baseline.\allowbreak{}py & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 并入回归集\\\hline
+test\_\allowbreak{}c211\_\allowbreak{}recovery.\allowbreak{}py & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 并入回归集\\\hline
+test\_\allowbreak{}governance.\allowbreak{}py & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 并入回归集\\\hline
+test\_\allowbreak{}governance\_\allowbreak{}command.\allowbreak{}py & -\allowbreak{}/\allowbreak{}增 & -\allowbreak{}/\allowbreak{}1 & 并入回归集\\\hline
+test\_\allowbreak{}merge.\allowbreak{}py & 改/\allowbreak{}-\allowbreak{} & 10/\allowbreak{}-\allowbreak{} & 并入回归集\\\hline
+test\_\allowbreak{}output\_\allowbreak{}search\_\allowbreak{}live.\allowbreak{}py & 改/\allowbreak{}-\allowbreak{} & 52/\allowbreak{}-\allowbreak{} & 并入回归集\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries tests/\allowbreak{}perform\allowbreak{}ance/}\\*\hline
+c210\_\allowbreak{}session.\allowbreak{}py & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 并入回归集\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries tests/\allowbreak{}unit/\allowbreak{}etl/}\\*\hline
+test\_\allowbreak{}clean.\allowbreak{}py & 改/\allowbreak{}-\allowbreak{} & 98/\allowbreak{}-\allowbreak{} & 并入回归集\\\hline
+test\_\allowbreak{}references.\allowbreak{}py & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 并入回归集\\\hline
+\multicolumn{4}{|p{14.7cm}|}{\raggedright\bfseries tools/\allowbreak{}ui/}\\*\hline
+check-\allowbreak{}atlas.\allowbreak{}cjs & 增/\allowbreak{}-\allowbreak{} & 1/\allowbreak{}-\allowbreak{} & 采纳视觉规范\\\hline
+\end{longtable}\end{document}
