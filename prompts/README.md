@@ -221,3 +221,4 @@ git add prompts/ && git commit -m "feat(prompts): 新增 PRM-CODEGEN-001 服务�
 | [`PRM-REVIEW-003`](./review/PRM-REVIEW-003-B组构件阶段合并审核.md) | B组构件阶段合并审核 | 1.0.0 | 4/5（Agent评估） | 未统计 | 吕海齐 |
 
 | [`PRM-REVIEW-006`](./review/PRM-REVIEW-006-B组代码阶段分支归并.md) | B组代码阶段分支归并与来源验证 | 1.0.0 | 4/5（Agent自评） | 已通过（用户确认） | 吴昌骏 |
+| [`PRM-REVIEW-008`](./review/PRM-REVIEW-008-第二阶段双组代码取舍.md) | 第二阶段双组代码取舍 | 1.0.0 | 4/5（工具自评） | 静态比对 | 邹恒洲 |

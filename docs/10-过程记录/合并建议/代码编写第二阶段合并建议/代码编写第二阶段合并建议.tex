@@ -1,0 +1,273 @@
+% !TEX program = xelatex
+% ============================================================
+%  课程报告通用模板 —— 软件系统分析与设计
+%  格物志 SCHOLARIS 点击输入文字
+% ============================================================
+\documentclass[12pt,a4paper,fontset=fandol]{ctexart}
+
+% ========== 页面与边距 ==========
+\usepackage[top=2.5cm,bottom=2.5cm,left=2.8cm,right=2.8cm]{geometry}
+
+% ========== 行距与段落 ==========
+\usepackage{setspace}
+\onehalfspacing
+\setlength{\parskip}{0.3em}
+\setlength{\parindent}{2em}
+\setlength{\emergencystretch}{2em}
+
+% ========== 页眉页脚 ==========
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{14pt}
+\fancyhead[L]{\small 软件系统分析与设计}
+\fancyhead[R]{\small 代码编写第二阶段合并建议}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% ========== 标题样式 ==========
+\usepackage{titlesec}
+\titleformat{\section}{\centering\bfseries\Large\heiti}{第\,\chinese{section}\,章}{0.5em}{}
+\titleformat{\subsection}{\bfseries\large\heiti}{\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}{\bfseries\normalsize\heiti}{\thesubsubsection}{0.5em}{}
+\titlespacing{\section}{0pt}{1.5ex plus 1ex minus .2ex}{1.5ex plus .2ex}
+\titlespacing{\subsection}{0pt}{1.2ex plus 1ex minus .2ex}{1ex plus .2ex}
+
+% ========== 表格 ==========
+\usepackage{etoolbox}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{float}
+\renewcommand{\arraystretch}{1.3}
+\setlength{\tabcolsep}{4pt}
+\AtBeginEnvironment{table}{\normalsize}
+
+% ========== 图表与目录 ==========
+\usepackage{graphicx}
+\usepackage{caption}
+\captionsetup{font={small},labelfont={bf}}
+\usepackage{tocloft}
+\renewcommand{\cftsecfont}{\bfseries}
+\renewcommand{\cftsecpagefont}{\bfseries}
+\setlength{\cftparskip}{2pt}
+
+% ========== 超链接 ==========
+\usepackage[hidelinks]{hyperref}
+
+% ============================================================
+
+\AtBeginEnvironment{tabularx}{\xeCJKsetup{PunctStyle=plain}}
+\AtBeginEnvironment{longtable}{\xeCJKsetup{PunctStyle=plain}}
+
+\setcounter{tocdepth}{2}
+\begin{document}
+
+% ========== 封面 ==========
+\begin{titlepage}
+\thispagestyle{empty}
+\vspace*{2cm}
+\begin{center}
+{\heiti\zihao{1} 软件系统分析与设计\par}
+\vspace{0.8cm}
+{\heiti\zihao{2} 课程作业\par}
+\vspace{2cm}
+{\bfseries\zihao{2} 学术成果分享平台——格物志\par}
+\vspace{0.5cm}
+{\bfseries\zihao{2} 代码编写第二阶段合并建议\par}
+\vspace{3cm}
+
+\begin{flushright}\zihao{3}
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{ll}
+课程名称： & 软件系统分析与设计 \\
+小组编号： & 第 17 组 \\
+小组名称： & 点击输入文字 \\
+指导教师： & 谭火彬 \\
+提交日期： & 2026 年 12 月 23 日 \\
+版　　本： & v1.2 \\
+\end{tabular}
+\end{flushright}
+
+\vfill
+\begin{center}\zihao{4}
+二〇二六年十二月
+\end{center}
+\end{center}
+\end{titlepage}
+
+% ========== 项目组成员 ==========
+\section*{项目组成员}
+\addcontentsline{toc}{section}{项目组成员}
+
+\begin{table}[H]
+\centering
+\noindent\begin{tabularx}{\textwidth}{|c|c|X|c|}
+\hline
+\textbf{学号} & \textbf{姓名} & \textbf{主要承担工作} & \textbf{作业占比}  \\
+\hline
+24371379 & 吴昌骏 & 项目组成员 & —  \\
+\hline
+24373150 & 雷俊杰 & 项目组成员 & —  \\
+\hline
+24373146 & 林绍宁 & 项目组成员 & —  \\
+\hline
+24371078 & 张曹远臻 & 项目组成员 & —  \\
+\hline
+22376204 & 王立斌 & 项目组成员 & —  \\
+\hline
+24373192 & 吕海齐 & 项目组成员 & —  \\
+\hline
+24371355 & 邹恒洲 & 双组代码比对与合并建议 & 独立编写  \\
+\hline
+24373526 & 吴文轩 & 项目组成员 & —  \\
+\hline
+24371380 & 刘凯文 & 项目组成员 & —  \\
+\hline
+24373343 & 刘正阳 & 项目组成员 & —  \\
+\hline
+\end{tabularx}
+\end{table}
+
+% ========== 版本变更历史 ==========
+% 版本号规则（详见 docs/09-协作规范/06-文档编写规范.md §3.5）：
+%   1. 全文档只用一个版本号，文首“版本”必须等于本表最后一行；
+%   2. Markdown / LaTeX / PDF / Word 同版本，不写“源版本/排版版本”；
+%   3. 编号为 v主.次：内容修订升次版本，结构调整或重新发布升主版本；
+%   4. 只追加行，不删改历史行。
+\section*{版本变更历史}
+\addcontentsline{toc}{section}{版本变更历史}
+\begin{table}[H]
+\centering
+\noindent\begin{tabularx}{\textwidth}{|c|c|X|X|}
+\hline
+\textbf{版本} & \textbf{提交日期} & \textbf{主要编制人/审核人} & \textbf{版本说明}  \\
+\hline
+v1.0 & 2026-12-23 & 邹恒洲 / TODO & 确定比较范围与文件清单 \\
+\hline
+v1.1 & 2026-12-23 & 邹恒洲 / TODO & 核对业务差异与采纳条件 \\
+\hline
+v1.2 & 2026-12-23 & 邹恒洲 / TODO & 汇总集成顺序与验收场景 \\
+\hline
+\end{tabularx}
+\end{table}
+
+\newpage
+% ========== 目录 ==========
+\newpage
+\tableofcontents
+\newpage
+
+% ============================================================
+\section{集成范围与主线选择}
+
+第二阶段合并的主要风险在于，同一页面背后的查询契约、存储格式和发布方式可能分别来自两套实现。建议从 A 组的契约、数据迁移和页面框架出发，把 B 组的来源适配、治理回执、归档调度及表单组件按业务边界接入。每接入一项能力，沿写入、发布、查询和显示四个环节核对结果。
+
+\subsection{比较基线}
+共同起点为 \texttt{b104407}。A 组取 \texttt{aab2487}，B 组取 \texttt{94f1667}，均以第二阶段总分支的提交树为准。独立分支上的联调与界面成果单列评估，进入总分支后按新增差异复核。
+
+\noindent\begin{tabularx}{\textwidth}{|X|r|r|r|r|}
+\hline
+文件变化 & A 组 & B 组 & 同路径 & 合计去重 \\ \hline
+新增 & 130 & 99 & 19 & 210 \\ \hline
+修改 & 116 & 69 & 60 & 125 \\ \hline
+合计 & 246 & 168 & 79 & 335 \\ \hline
+\end{tabularx}
+
+\subsection{处置顺序}
+三方合并预演发现 67 个冲突路径。其余 12 个双侧路径中，2 个内容一致，10 个有差异。应优先解决影响数据解释的冲突，再处理界面和文档。以推荐查询为例，数据库层的候选查询可以自动合并，但应用层一旦接入不同的候选范围，最终前十名就会变化。
+
+\noindent\begin{tabularx}{\textwidth}{|p{2.6cm}|X|X|}
+\hline
+层次 & 建议采用 & 合入条件 \\ \hline
+数据与契约 & A 统计及成果字段，B 治理命令与来源登记 & 新建与存量库均能读写四类成果 \\ \hline
+业务服务 & A 查询和维护，B 治理回执、归档调度 & 同一业务版本可由查询及审计复核 \\ \hline
+页面与部署 & A 工作台和流水线，B 交互组件及启动检查 & 从首页访问有数据的样例并核对返回值 \\ \hline
+\end{tabularx}
+
+\newpage
+\section{相同实现与结构取舍}
+
+\subsection{可直接归并的代码}
+两组网关前置代理配置 \texttt{default.conf} 和管理状态类 \texttt{AdminState.java} 分别逐字节一致。部署脚本的构建、备份和独立恢复过程相同，项目名称、配置目录和日志行数属于运行参数。保留一套脚本，用显式的环境配置将既有卷映射到相应项目。
+
+\noindent\begin{tabularx}{\textwidth}{|p{3cm}|X|X|}
+\hline
+对照对象 & 一致部分 & 保留方式 \\ \hline
+成果分词 & 逐码点扫描，分别累计汉字和字母数字 & 保留 A 的分词方法，复用两组排序断言 \\ \hline
+门户错误示例 & 权限与版本错误各自的错误码和说明一致，仅追踪号不同 & 每类保存一份，校验响应追踪号与请求一致 \\ \hline
+管理权限 & 配置事务的异常回滚片段相同 & 共享事务处理，核对一次变更只产生一条业务审计 \\ \hline
+统计发布记录 & 编号、口径版本和事实集的成员名称不同，语义对应 & 统一外部序列化字段，为旧快照保留读取验证 \\ \hline
+\end{tabularx}
+
+\subsection{计算结果相同的实现}
+关系网络都采用邻接表和队列求最短路径。给定相同子图，广度优先遍历的时间复杂度为 $O(V+E)$。A 组将建图、路径和度中心度收在独立图类中，B 组汇入统计服务。选择 A 的图类，使子图规则可单独回归；保留 B 对规模上限的校验，覆盖 500 个节点、5\,000 条边及越界输入。
+
+审核表单同样可以归并。A 组的认领队列按角色切换查询，B 组分页面处理材料查看、提交状态和申诉。建议复用队列，保留独立的审批表单，清晰、有效、一致三项均使用稳定字段。界面文案变更时，提交值保持一致。
+
+\newpage
+\section{统计发布与数据质量}
+
+\subsection{翻页期间保持同一批事实}
+设访客查看机构排名第一页后发布了新一批统计。A 组按查询标识定位原发布代，再校验筛选范围。B 组按当前发布代计算标识，原页面可能因刷新而失去上下文。建议采用 A 的发布文件、清单和指定版本读取协议，吸收 B 的文件摘要检查与损坏回退用例。切换发布代后，第二页仍按原快照排序，并能追溯生成时间和指标版本。
+
+路径、中心度及预测也应复用网络查询的快照。领域、机构和年份作为一个整体传递。选择 A 组统计契约与调用方，配套更新客户端类型。以两所机构的同名学者为样例，校验跨机构筛选及切换年份后网络中的节点、边权和路径。
+
+\subsection{预测展示边界}
+两组均取前三期均值，使用末三期滚动验证。差异发生在预测误差等于上一期基线误差时。根据第二阶段 C2-02 的“不高于”条件，采用 A 的比较规则，将训练期、验证期、方法及两项误差随结果保存。
+
+\noindent\begin{tabularx}{\textwidth}{|p{4.1cm}|X|X|}
+\hline
+输入情形 & 两组差异 & 统一结果 \\ \hline
+八期计数均为 10 & 两项误差均为零，A 展示，B 隐藏 & 展示预测值 10，历史和预测分列 \\ \hline
+仅有七期 & 训练和验证合计至少需八期 & 返回不可用及原因 \\ \hline
+预测误差较大 & 两组均以基线比较 & 隐藏预测值，保留评估记录 \\ \hline
+\end{tabularx}
+
+\subsection{统一质量分母}
+A 组四类各 2\,500 条，按七字段计为 89.29\%，其中摘要缺失 7\,500 条。B 组四类各 2\,609 条，按适用字段计算为 101\,045 / 101\,751，即 99.3061\%。两批数据的范围不同。建议按 B 的类型适用表确定分母，保留 A 的逐字段缺项分布，用同一批数据重新生成质量报告。
+
+\newpage
+\section{采集、检索与门户维护}
+
+\subsection{候选召回先验证覆盖，再控制开销}
+A 组按类型、相邻年份、缺失信息和强标识保留候选。B 组借助精确键与标题片段索引减少比较，在大库中优先取至多八个稀有片段桶。建议把 B 的索引用于优先排序，再按 A 的覆盖规则检查剩余候选。以全量比较为参照，分别核对确定合并、转治理和拒绝的记录集合，同时统计候选数与耗时。
+
+引入 B 的来源登记、游标和公开数据适配器，把 A 的批次恢复与检索投影校验接在同一归并流程后。针对同一分片，在事实提交后、游标推进前中断，恢复后核对成果数量、来源关系与事件标识，确认每次业务变更仅发布一次。
+
+\subsection{检索与推荐}
+学者检索采用 A 的姓名匹配、机构筛选、分面与门户跳转。部署时同时发布学者编号、公开姓名、机构、领域和认领状态。以同名不同机构的两位学者核对命中结果，审批后检查状态刷新。
+
+两组采用相似度降序、编号升序取前十。B 在数据查询层先取 50 条，随后给候选传入空关键词和空领域。若第 51 条的关键词恰与目标一致，排序器将失去这项候选。采用 A 的公开候选范围和完整字段，分批计算时固定全局词频统计。额外检查自身排除、并列分数和无相关项。
+
+\subsection{字段与权限}
+A 的成果扩展迁移与门户读写路径一起引入，覆盖发明人、负责人、获奖年及摘要。与治理迁移同号的脚本按依赖排序，分别验证空库初始化和旧库升级。可见性按门户资料和认领材料两类对象解释，锁定有效授权后再写入。
+
+来源信息展示区分公开记录数、已批准来源数与字段缺项。采用 A 的准入表判断并保留 B 的许可、署名和网址提示。相同来源的多条记录单列统计，使独立来源数和记录数都可复算。
+
+\newpage
+\section{治理、交互与部署验收}
+
+\subsection{从预览追踪到执行结果}
+治理采用 B 的结构化纠错命令与执行回执。执行端在同一事务内重算预览摘要，补入 A 的来源关系、写后读回和事件数量校验。治理项、成果与学者分别记录标识，避免把不同对象的编号混在一张清单中。归并时保存原始状态，恢复时对照动作版本和检索投影。
+
+权限审计以持久记录为准，按审计编号去重后分页。归档使用 B 的每日调度，保留 A 的脱敏副本。以第 180 天边界、重复运行及任务中断恢复检验记录总量与在线可查范围。
+
+\subsection{页面和发布检查}
+保留 A 的视觉规范、导航和统计面板，将 B 的节点列表、材料上传、可见性及完善提示接入统一工作台。审批结束后刷新身份、门户与检索结果；补齐资料后重查提示项。选取以下场景作为服务器部署的准入条件。
+
+\noindent\begin{tabularx}{\textwidth}{|p{2.5cm}|X|X|}
+\hline
+场景 & 操作 & 判定依据 \\ \hline
+空库与带数启动 & 检查集群就绪，发布来源参考和双索引 & 首页可用，样例检索命中，统计有版本与有效计数 \\ \hline
+归并与重放 & 重抓同一分片，恢复消息投递 & 事实版本、来源和索引计数相符 \\ \hline
+认领与维护 & 补证、批准、并发保存、撤销授权 & 身份与门户一致，旧版本及失效授权分别被识别 \\ \hline
+治理与恢复 & 预览、执行、按追踪号查询并恢复 & 预览只读，影响集合一致，审计可回查 \\ \hline
+\end{tabularx}
+
+\subsection{参考资料}
+《代码编写第二阶段分工安排》C2-01 至 C2-12；《统计指标口径与共现网络》R9、AC-8；《创新项能力与验收规则》；《数据清洗与字段归一规则》；A 组数据质量报告及阻塞项复核记录；B 组万级合成数据质量报告及全链路回归报告。
+
+\end{document}
