@@ -214,7 +214,7 @@ services:
     depends_on:
       mysql: { condition: service_healthy }
       etl: { condition: service_healthy }
-    command: ["sh", "-c", "while true; do python -m etl.stats_snapshot --output /app/data/publications || echo 'stats publish failed'; sleep ${ASP_STATS_PUBLISH_INTERVAL:-60}; done"]
+    command: ["sh", "-c", "cd ../app/data && while true; do python -m etl.stats_snapshot --output publications || echo 'stats publish failed'; sleep ${ASP_STATS_PUBLISH_INTERVAL:-60}; done"]
   gateway:
     <<: *base
     build:
