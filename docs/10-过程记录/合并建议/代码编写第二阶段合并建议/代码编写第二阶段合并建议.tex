@@ -1,0 +1,695 @@
+% !TEX program = xelatex
+% ============================================================
+%  课程报告通用模板 —— 软件系统分析与设计
+%  格物志 SCHOLARIS 点击输入文字
+% ============================================================
+\documentclass[12pt,a4paper]{ctexart}
+
+\usepackage[top=2.5cm,bottom=2.5cm,left=2.8cm,right=2.8cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\setlength{\parskip}{0.3em}
+\setlength{\parindent}{2em}
+\setlength{\emergencystretch}{2em}
+
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{14pt}
+\fancyhead[L]{\small 软件系统分析与设计}
+\fancyhead[R]{\small 代码编写第二阶段合并建议}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\usepackage{titlesec}
+\titleformat{\section}{\centering\bfseries\Large\heiti}{第\chinese{section}章}{0.5em}{}
+\titleformat{\subsection}{\bfseries\large\heiti}{\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}{\bfseries\normalsize\heiti}{\thesubsubsection}{0.5em}{}
+\titlespacing{\section}{0pt}{1.5ex plus 1ex minus .2ex}{1.5ex plus .2ex}
+\titlespacing{\subsection}{0pt}{1.2ex plus 1ex minus .2ex}{1ex plus .2ex}
+
+\usepackage{etoolbox}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{xltabular}
+\usepackage{float}
+\renewcommand{\arraystretch}{1.3}
+\setlength{\tabcolsep}{4pt}
+\AtBeginEnvironment{table}{\normalsize}
+
+\usepackage{graphicx}
+\usepackage{caption}
+\captionsetup{font={small},labelfont={bf}}
+\usepackage{tocloft}
+\renewcommand{\cftsecfont}{\bfseries}
+\renewcommand{\cftsecpagefont}{\bfseries}
+\setlength{\cftparskip}{2pt}
+
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+\newcommand{\code}[1]{\path{#1}}
+
+\AtBeginEnvironment{tabularx}{\xeCJKsetup{PunctStyle=plain}}
+\AtBeginEnvironment{xltabular}{\xeCJKsetup{PunctStyle=plain}}
+\AtBeginEnvironment{longtable}{\xeCJKsetup{PunctStyle=plain}}
+
+\begin{document}
+
+\begin{titlepage}
+\thispagestyle{empty}
+\vspace*{2cm}
+\begin{center}
+{\heiti\zihao{1} 软件系统分析与设计\par}
+\vspace{0.8cm}
+{\heiti\zihao{2} 课程作业\par}
+\vspace{2cm}
+{\bfseries\zihao{2} 学术成果分享平台——格物志\par}
+\vspace{0.5cm}
+{\bfseries\zihao{2} 代码编写第二阶段合并建议\par}
+\vspace{3cm}
+
+\begin{flushright}\zihao{3}
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{ll}
+课程名称： & 软件系统分析与设计 \\
+小组编号： & 第 17 组 \\
+小组名称： & 点击输入文字 \\
+指导教师： & 薛火根 \\
+提交日期： & 2026 年 12 月 23 日 \\
+版　　本： & v1.2 \\
+\end{tabular}
+\end{flushright}
+
+\vfill
+\begin{center}\zihao{4}
+二〇二六年十二月
+\end{center}
+\end{center}
+\end{titlepage}
+
+\section*{项目组成员}
+\addcontentsline{toc}{section}{项目组成员}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|c|c|X|c|}
+\hline
+\textbf{学号} & \textbf{姓名} & \textbf{主要承担工作} & \textbf{作业占比} \\
+\hline
+24371379 & 吴昌骏 & 整合与 PR 协调 & 按阶段分工 \\
+\hline
+24373150 & 雷俊杰 & 采集 & 按阶段分工 \\
+\hline
+24373146 & 林绍宁 & 测试 & 按阶段分工 \\
+\hline
+24371078 & 张曹远臻 & 后端 & 按阶段分工 \\
+\hline
+22376204 & 王立斌 & 采集 & 按阶段分工 \\
+\hline
+24373192 & 吕海齐 & 前端与 PR 协调 & 按阶段分工 \\
+\hline
+24371355 & 邹恒洲 & 测试 & 按阶段分工 \\
+\hline
+24373526 & 吴文轩 & 后端 & 按阶段分工 \\
+\hline
+24371380 & 刘凯文 & 爬虫 & 按阶段分工 \\
+\hline
+24373343 & 刘正阳 & 爬虫 & 按阶段分工 \\
+\hline
+\end{tabularx}
+\end{table}
+
+\section*{版本变更历史}
+\addcontentsline{toc}{section}{版本变更历史}
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|c|c|X|X|}
+\hline
+\textbf{版本} & \textbf{提交日期} & \textbf{主要编制人/审核人} & \textbf{版本说明} \\
+\hline
+v1.0 & 2026-12-23 & 吴文轩 / 吕海齐 & 建立比较范围，统计 A/B 两侧增量与同名文件 \\
+\hline
+v1.1 & 2026-12-23 & 吴文轩 / 吕海齐 & 补齐同功能实现差异、单侧文件取舍与功能裁决 \\
+\hline
+v1.2 & 2026-12-23 & 吴文轩 / 吕海齐 & 收口整合顺序、必改项、复验门禁与风险边界 \\
+\hline
+\end{tabularx}
+\end{table}
+
+\newpage
+\newpage
+\tableofcontents
+\newpage
+
+\section{结论与比较范围}
+
+A 组 \code{group-a/stage2-code}（\code{aab2487f}）在统计、成果、门户写入、检索和管理治理的服务端约束上更接近契约与 SPEC；B 组 \code{group-b/stage2-code}（\code{abd474e7}）在万级采集的真实公开源、游标登记、C2-11 证据和 C2-12 前端壳层上更完整。建议采用模块级取舍：服务、契约和数据库以 A 为主，C2-03 数据面与 C2-12 前端以 B 为主，在分模块整合分支中解决冲突。
+
+同名文件不是简单重复。双方共同改动 89 个路径，其中同名新增 19 个、同名修改 70 个；仅 3 个路径字节完全相同，其余 86 个均有实现差异。\texttt{git merge-tree} 预演标记 74 个冲突路径，冲突集中在前端壳层、门户写入、统计服务和管理服务。
+
+合并前需要先定六件事：统计快照的标识与发布格式、合并源的逻辑删除与恢复读取、\code{governance.applied} 的消费方、学者索引的公开姓名投影、非论文成果摘要和关键词的字段口径、跨组提示词编号。六项中任何一项留到合并后处理，都会形成两套写入路径或两套数据口径。
+
+比较以 \code{develop}（\code{b104407f}）为共同基线，读取 A 组 \code{aab2487f} 与 B 组 \code{abd474e7} 的提交树。
+
+\begin{xltabular}{\textwidth}{|l|r|r|X|}
+\caption{相对基线的路径统计}\\
+\hline
+\textbf{项} & \textbf{A 组} & \textbf{B 组} & \textbf{说明} \\
+\hline
+相对基线总变更 & 246 & 208 & 含新增与修改，无删除 \\
+\hline
+新增 & 130 & 126 & 同名新增 19 个 \\
+\hline
+修改 & 116 & 82 & 同名修改 70 个 \\
+\hline
+仅本组有变更的路径 & 157 & 119 & 含新增、修改、文档与证据 \\
+\hline
+仅本组新增的路径 & 111 & 107 & 不含同名新增 \\
+\hline
+双方共同变更 & 89 & 89 & 同名新增 19、同名修改 70 \\
+\hline
+共同变更中字节相同 & 3 & 3 & 仅 3 个路径可直接取一份 \\
+\hline
+双方路径并集 & 365 & 365 & 157 + 119 + 89 \\
+\hline
+\end{xltabular}
+
+\texttt{git merge-tree} 标记 74 个冲突路径。按职责分布为 \code{apps/} 19、\code{services/scholar-service} 15、\code{services/stats-service} 8、\code{services/admin-service} 7、\code{data-plane/} 6、\code{docs/} 5、\code{infra/} 5、\code{services/output-service} 3、\code{prompts/} 2、\code{specs/} 1、\code{.github/workflows/} 1、其余 2。
+
+比较入口为以下三条只读命令。
+
+\begin{verbatim}
+git diff --name-status --no-renames b104407 aab2487
+git diff --name-status --no-renames b104407 abd474e
+git merge-tree --write-tree --name-only aab2487 abd474e
+\end{verbatim}
+
+先按路径和 blob 判等，再对同名新增文件逐项分类；对统计、成果、门户、治理、采集、检索、前端和部署的关键文件逐行阅读，并对照第二阶段分工安排、SPEC 索引、统计契约、学者契约与事件契约。逐行核对覆盖关键实现，其余路径按目录和职责归类；合并后的构建、容器、浏览器和数据规模结果在整合分支复验。
+
+\section{相同或等价实现}
+
+\subsection{字节级相同}
+
+\begin{xltabular}{\textwidth}{|X|l|X|}
+\caption{共同路径中字节相同的文件}\\
+\hline
+\textbf{路径} & \textbf{状态} & \textbf{处理} \\
+\hline
+\code{infra/compose/stage2/default.conf} & 双方新增 & 保留一份。端口与最终 Compose 对齐 \\
+\hline
+\code{services/admin-service/src/main/java/com/asp/admin/application/AdminState.java} & 双方修改 & 保留一份。写入路径与最终治理回执对齐 \\
+\hline
+\code{tests/collector/test_admin_live.py} & 双方修改 & 保留一份。按最终网关端口运行 \\
+\hline
+\end{xltabular}
+
+\code{default.conf} 是双方新增路径中唯一字节相同的文件；另外两份是双方修改后仍字节相同。三份文件不再重复评审，但保留调用方验证：\code{default.conf} 的端口与最终 Compose 一致，\code{AdminState} 的写入路径与最终治理回执一致。
+
+\subsection{仅名称、常量或写法不同}
+
+\begin{xltabular}{\textwidth}{|l|X|X|}
+\caption{写法差异与合并处置}\\
+\hline
+\textbf{路径或片段} & \textbf{A 组} & \textbf{B 组与建议} \\
+\hline
+\code{scripts/stage2.py} & \code{scholaris-a2}、\code{.c204.local}、日志尾 300 行 & \code{scholaris-b2}、\code{.c204b.local}、日志尾 60 行。取一份，统一项目名与本地目录，保留 \texttt{up --wait}、备份恢复和演练隔离 \\
+\hline
+\code{RelatedOutputRanker} & \code{BigInteger} 标识、\code{frequencies}、\code{safeList} 风格 & \code{long} 标识、\code{termFrequencies}、\code{safe(List)} 风格。算法主体相同；标识类型和候选字段差异在后续章节裁决 \\
+\hline
+\code{ScholarWriteErrors.java} & 处理 \code{ApiException}、\code{ClaimProblem}、\code{ServletRequestBindingException} & 处理 \code{ScholarWriteProblem}、\code{MissingServletRequestParameterException}。保留统一错误信封与 40906 的 \code{Retry-After}，异常处理取并集 \\
+\hline
+\code{03-forbidden.json}、\code{03-version-conflict.json} & 仅追踪号样例值不同 & 仅追踪号样例值不同。各留一份，测试按动态追踪号校验 \\
+\hline
+\code{PermissionAdminService.java} & 先校验账号与本人，再解析权限 & 先校验本人，再解析权限。功能等价；取一份并统一错误码和自审拒绝断言 \\
+\hline
+\code{env.example}、\code{Dockerfile.dockerignore} & 保留统计发布间隔与 18080，部分构建输入未放行 & 使用 18081，放行 \code{bulk}。变量取并集，构建忽略规则放行最终复制进镜像的 Python 包 \\
+\hline
+\code{03-completeness.json} & 缺项样例较少 & 增加 \code{researchFields} 缺失项。保留 B 的多字段样例，补 A 的仅缺一个字段用例 \\
+\hline
+\end{xltabular}
+
+这一类的合并原则是一份实现加一组共同断言。不要为保留两组写法保留两份脚本或两套错误响应；合并后用同一命令、同一端口和同一环境变量模板重新验证。
+
+\section{功能相同但工程、性能或可读性差异}
+
+\subsection{部署编排与 CI}
+
+\begin{xltabular}{\textwidth}{|l|X|X|}
+\caption{部署与 CI 差异}\\
+\hline
+\textbf{维度} & \textbf{A 组} & \textbf{B 组与建议} \\
+\hline
+容器 & 15 个：13 个业务与中间件加 \code{storage} 与 \code{stats-publisher} & 13 个：无 \code{storage}、无后台统计发布。保留 A 的 \code{stats-publisher}；\code{storage} 进入默认全栈前需有业务调用，建议默认 14 个容器 \\
+\hline
+启动与 ES & 建成果索引；单节点关闭磁盘水位 & 等待 ES 就绪、单节点副本降 0、必要时改模板副本、发布公开参考快照与最小学者投影。吸收 B 的就绪等待、副本处理和投影步骤 \\
+\hline
+镜像内容 & 复制成果映射，未复制 \code{bulk} 与 \code{scholar_projection.py} & 复制 \code{bulk}、\code{scholar_projection.py}、学者模板。最终取 B 的 ETL 构建输入，再补 A 的输出服务 V3 迁移挂载 \\
+\hline
+CI & 全栈 HTTP 冒烟、统计接口断言和 \code{down} 清理 & \code{tests/bulk}、失败时 es/etl 日志、从零启动。合并 A 的 HTTP 冒烟与清理，保留 B 的 bulk 测试和失败日志 \\
+\hline
+配置 & \code{ASP_STATS_PUBLISH_INTERVAL}，18080 & 缺该变量，18081。统一端口、项目名和统计发布间隔 \\
+\hline
+备份恢复 & \code{backup}、\code{restore}、\code{stop-drill} & 同一实现。保留演练项目隔离，统计发布卷纳入备份清单 \\
+\hline
+\end{xltabular}
+
+以 A 的 Compose 结构和统计发布为主线，吸收 B 的启动等待、镜像内容与失败诊断。A 的 Compose 必须加回 B 的 \code{bulk} 与投影文件，B 的 Compose 必须加回 A 的 \code{stats-publisher} 和输出服务 V3 挂载。A 在统计发布器启动后立即断言统计接口，空库时接口可能仍返回 \code{not_generated}；合并后把接口返回 200 与快照 \code{ready} 分开断言，并等待发布周期或显式发布后验证数据可读。
+
+\subsection{前端结构与可维护性}
+
+\begin{xltabular}{\textwidth}{|l|X|X|}
+\caption{前端结构差异}\\
+\hline
+\textbf{维度} & \textbf{A 组} & \textbf{B 组与建议} \\
+\hline
+全站壳层 & 以页面内导航和通用组件为主 & 三分区导航、窄屏底部分区栏、全局快捷键、快捷键面板、主题切换。采用 B 的壳层和导航模型，保留 A 的无障碍焦点与路由切换处理 \\
+\hline
+统计页 & \code{StatsView} 193 行，配合 \code{usePanel}、\code{statistics.ts}、\code{StatsPanel} & \code{StatsView} 840 行，另有预测、网络、快照元数据等专用组件。取 A 的请求编排与 \code{usePanel}，拆入 B 的组件 \\
+\hline
+认领与审核 & \code{ClaimQueue} 一份队列服务申请人与审核人 & \code{ClaimStatusView} 与 \code{ReviewView} 各自管理状态和表单。取 A 的共享队列骨架，保留 B 的角色专属反馈、补件和申诉逻辑 \\
+\hline
+图形层 & \code{TerrainMap}、\code{PlotFrame}、\code{ScholarNetwork}，以 SVG 和图表框为主 & \code{TerrainCanvas}、\code{useCanvasSurface}、\code{contours.ts}，基于 MIT 代码的 Canvas 等高线。以 B 的 Canvas 基座服务地形与网络背景，A 的 \code{PlotFrame} 保留坐标轴、键盘和单指切换 \\
+\hline
+接口层 & \code{statistics.ts}、\code{usePanel.ts} 显式传递 \code{snapshotId} & 类型集中在 \code{contract.ts}、\code{client.ts}；统计路径、中心度、预测调用不带 \code{snapshotId}。采用 B 的集中类型和 A 的统计调用链 \\
+\hline
+测试与巡检 & \code{check-atlas.cjs} 覆盖 17 条路由、深浅主题、窄屏、键盘、滑动和失败态 & \code{check-c2-05.mjs} 覆盖门户写入场景；前端 54 项测试。两个脚本都保留，适配最终测试类名和接口 \\
+\hline
+\end{xltabular}
+
+A 的统计页职责更分散，B 的统计页把加载、错误、筛选、网络、预测和相关成果全部放在一个文件。B 的组件覆盖更全，A 的编排更容易定位请求。最终把 B 的组件挂在 A 的请求编排下，页面只保留筛选、快照和布局。
+
+\subsection{治理子进程与审计归档}
+
+\begin{xltabular}{\textwidth}{|l|X|X|}
+\caption{治理工程处理差异}\\
+\hline
+\textbf{路径} & \textbf{A 组} & \textbf{B 组与建议} \\
+\hline
+\code{MergeGovernance.java} & 输出重定向到临时文件，限制 4 MB，超限拒绝；退出码 9 映射 40901 & 异步读取进程输出，清洗除 \code{ASP_ETL_MYSQL_*} 外的 \code{ASP_*} 环境变量，支持 \code{ASP_GOV_FIXTURE_DB}。采用 A 的临时文件和大小上限，吸收 B 的环境净化与夹具测试 \\
+\hline
+\code{governance.py} & 复用 merge 的异常与事件工具，按审计标识恢复，合并源置 \code{deleted=1} & \code{mode=inspect/apply}、\code{actor+item+key} 摘要、预览重算、结构化 \code{decision_note} 和 \code{governance.applied}。以 B 的命令契约和重放校验为主，补 A 的 \code{deleted=1}、关系回读和事务内检查 \\
+\hline
+审计归档 & \code{AdminService} 在 UTC 0 点调度，查询时也迁移到期项 & \code{AuditArchiver} 在 UTC 2 点独立调度，重跑不重复归档。只保留一个定时器，采用 B 的独立组件，保留 A 的脱敏、权限审计合并和失败回滚 \\
+\hline
+脱敏 & \code{Redactor} 增加 \code{deleted}、\code{mergedInto}、\code{difference}、\code{granted}、\code{permission} 等安全键，并允许合法权限码 & B 组保持原有白名单。保留 A 的脱敏白名单，审计查询保留权限码语义 \\
+\hline
+\end{xltabular}
+
+A 的临时文件避免子进程大回执写满管道导致父进程阻塞；B 的异步读取方向一致，但没有明确回执上限。两者都可能等待 45 秒，合并时在进程退出后校验回执大小和 JSON 结构。
+
+\subsection{成果排序、采集索引与统计发布}
+
+\begin{xltabular}{\textwidth}{|l|X|X|}
+\caption{读取、候选与发布机制差异}\\
+\hline
+\textbf{目标} & \textbf{A 组} & \textbf{B 组与建议} \\
+\hline
+相关成果候选 & \code{relatedCandidates} 读取全部公开候选，再批量读取关键词和领域；\code{BigInteger} 标识 & \code{related} 在 SQL 中按同标题、关键词或领域筛选并按编号截 50 条；\code{long} 标识。保留 A 的完整候选语义；采用 B 的 SQL 预筛降低候选量，不使用 50 条上限替代召回 \\
+\hline
+排序输入 & 候选文档带标题、关键词和领域；自身文档同样带字段 & 候选文档只传标题，关键词和领域传空列表。采用 A 的字段输入 \\
+\hline
+补充说明 & 只读 \code{supplementFacts}，按需加载来源和摘要 & 读取详情后再加载来源，链路上加载更多数据。采用 A 的轻量读取 \\
+\hline
+去重候选 & \code{Candidates} 按类型、邻年、强标识和缺标题建集合，再逐条做上界判断 & \code{_FactIndex} 按强标识、精确键、标题和稀有片段建桶，片段桶超过 32 条时跳过，只取前 8 个桶。A 作为正确性基线，B 索引作为预筛并保留全量复核 \\
+\hline
+消歧机构读取 & 逐候选查机构，存在 N+1 查询 & 批量读取学者和机构关系。采用 B 的批量访问，缓存限定在当前事务和批次内 \\
+\hline
+质量分母 & 每类 2500 条，按七字段统计，字段缺失率约 89.29\% & 每类约 2609 条，按类型适用字段统计，完整率约 99.3061\%。两个百分比口径不同，按同一批次重算 \\
+\hline
+统计发布 & Python \code{etl.stats_snapshot}，在一个事实库事务中生成 JSON，写 \code{manifest.json} & Java \code{PublishStats}，从 MySQL 读取后写 \code{current.json}。以 A 的 \code{stats-publisher} 为持续发布路径；保留一个统计发布器 \\
+\hline
+统计读取 & \code{FileStatsFacts} 按 manifest 摘要读当前或指定历史版本；校验 \code{metricVersion}、\code{mock} & \code{SnapshotFiles} 按 \code{current.json} 读当前版本，损坏时尝试上一版。保留 A 的历史版本固定能力，吸收 B 的损坏回退测试和原子移动校验 \\
+\hline
+\end{xltabular}
+
+B 的排序器接收的候选关键词和领域为空，实际参与打分的只有标题；在标题不同、关键词或领域相同的样本上，B 会低估相似度。A 的候选读取会构造较大的 IN 参数集合，候选量增大时需要分批读取。合并后构造“第 51 条才是最相关”和“超过有符号长整型范围”的用例。
+
+\section{功能实现差异与裁决}
+
+\subsection{统计接口与快照标识}
+
+\begin{xltabular}{\textwidth}{|l|X|X|X|}
+\caption{统计接口差异}\\
+\hline
+\textbf{维度} & \textbf{A 组} & \textbf{B 组} & \textbf{裁决} \\
+\hline
+路径参数 & 字符串标识，正则校验 1 至 64 位字母数字与下划线 & 路径与目标参数使用 \code{long} & 取 A。契约的 \code{Id} 是字符串，字母数字标识不应在 MVC 绑定阶段变成 400 \\
+\hline
+网络、路径、中心度 & 四个分析接口接收可选 \code{snapshotId}，按筛选后完整图计算 & \code{rankings} 支持 \code{snapshotId}；\code{path}、\code{centrality}、\code{forecast} 不接收 & 取 A。C2-02 要求基于同一 \code{snapshotId}，否则两次请求之间发布新数据会拼接不同图 \\
+\hline
+预测 & \code{ForecastEvaluator} 独立保存训练与验证切分和评估字段，响应回显 \code{snapshotId} & 预测内联在 \code{StatsService}，响应不带分析快照标识 & 取 A 的领域计算器与响应字段，吸收 B 的整数误差累计和边界用例 \\
+\hline
+契约改动 & 修改统计契约、主契约、聚合 bundle 和 \code{SPEC-STAT-001}，标注负责人确认 & B 组沿用基线契约 & A 的改动补齐既有缺口；合并前由接口负责人书面确认并登记 GAP \\
+\hline
+发布读取 & \code{SnapshotQueries} 读发布卷并按内容摘要固定历史分页 & \code{StatsService} 读当前发布，排名翻页不接受新快照 & 取 A，保留 B 的损坏回退测试和发布卷原子性测试 \\
+\hline
+\end{xltabular}
+
+A 的统计接口、领域分层和快照协议符合第二阶段分工安排的 C2-01、C2-02 以及统计契约。B 的 \code{long} 绑定和缺少分析快照属于功能缺口。合并后把 B 前端和 B 测试中的 \code{long} 假设改成 A 的字符串契约。
+
+\subsection{预测 MAE 相等时的展示}
+
+A 的 \code{ForecastEvaluator} 在 \code{scaledForecastError} 大于 \code{WINDOW} 乘 \code{baselineError} 时返回不可用，等于时展示预测；B 的 \code{StatsService} 在 \code{tripleError} 大于等于 3 乘 \code{baselineError} 时也返回 \code{prediction_unavailable}。C2-02 要求 MAE 不高于上一期值基线时展示，\code{SPEC-STAT-001} 的 AC-8 在 A 分支已明确高于基线才不可用、等于或低于可展示。采纳 A，同时把 B 的整数误差累计保留为交叉校验；用八期相同计数验证两种 MAE 都为零、七期返回 \code{insufficient_data}、误差更大时不可用。A 修改了 SPEC，合并前由规范负责人确认该条款。
+
+\subsection{非论文成果的摘要与关键词}
+
+学者契约的 \code{ScholarOutputUpdate} 对论文、专利、项目和奖励均提供 \code{abstract}、\code{keywords} 可选字段，没有仅论文可写的限制。A 为 \code{out_output} 增加 \code{abstract_text}、\code{keywords}，并让 \code{ReadOutputs} 从扩展表读取；B 的 \code{updateOutput} 对非论文提交摘要或关键词返回 400，\code{JdbcScholarWrites} 也只写论文表。按现行契约采纳 A。
+
+A 的 \code{V3__portal_output_fields.sql} 是核心事实表的 DDL 变更，按项目规则由数据库负责人逐行审查，并在空库和 V1 至 V2 至 V3 升级库两条路径验证。A 的迁移先于输出服务启动；B 的 Compose 只挂载 V1、V2 和管理 V3，合并后补挂输出服务 V3，并保留 MySQL 健康检查对 \code{abstract_text} 的验证。若产品确认非论文不维护摘要和关键词，则保留 B 的 400，并将契约改为类型约束。两侧的 \code{JdbcOutputs} 扩展字段读取统一到最终事实表，A 的专利授权日期精度、项目负责人姓名和获奖独立年份字段按同一迁移审查。
+
+\subsection{门户写入校验与来源完整度}
+
+\begin{xltabular}{\textwidth}{|l|X|X|}
+\caption{门户写入差异}\\
+\hline
+\textbf{项} & \textbf{A 组} & \textbf{B 组与裁决} \\
+\hline
+未知字段 & 控制器按白名单拒绝未知字段，拒绝非可选字段的 \code{null} & B 组按现有实现。取 A，契约使用 \texttt{additionalProperties: false} \\
+\hline
+整数溢出 & \code{requiredLong} 使用 \code{canConvertToLong()} & 仅检查 \code{isIntegralNumber()}。取 A，避免超大整数被静默截断 \\
+\hline
+日期与扩展字段 & 逐类型校验 \code{typeDetails}、日期精度、关键词和来源 URL，拒绝重复 & \code{validateDetailsShape} 较弱。取 A 的严格校验，保留 B 的 \code{ScholarWriteProblem} 与统一错误信封 \\
+\hline
+版本拒绝审计 & 版本冲突在事务内记录拒绝审计，随后返回 409 & B 组的追查记录以返回 409 为主。取 A，审计记录操作者、对象和旧版本，不保存被拒载荷 \\
+\hline
+可见性判断 & 解析 \code{portal_visibility} JSON 的 \code{portalInformation} & 使用字符串包含 \code{"public"}。取 A，JSON 解析比字符串包含更稳定 \\
+\hline
+幂等键 & \code{JdbcClaimSession} 锁请求、24 小时回放、结构化错误 & \code{GET_LOCK}、加密回执、\code{ScholarWriteProblem}、夹具测试。保留 A 的通用写入口和测试，吸收 B 的 40906 \code{Retry-After} 映射与真实 MySQL 夹具 \\
+\hline
+来源完整度 & 过滤公开来源，并核对登记与批准状态 & 统计不同来源编号，未核对批准状态。取 A 的准入核对，吸收 B 的 \code{license}、\code{attribution}、URL 缺失提示 \\
+\hline
+\end{xltabular}
+
+A 的 \code{PortalWriteHttpTest} 覆盖版本拒绝、并发、幂等、可见性整体保护和回滚；B 的 \code{ScholarWriteHttpTest} 覆盖门户写入和幂等重放。合并后以 A 的实现为主，保留 B 的测试场景并改类名。B 的 \code{scripts/check-c2-05.mjs} 硬编码 \code{ScholarWriteHttpTest} 的场景名；最终测试类取 A 的 \code{PortalWriteHttpTest} 时，脚本同步修改。
+
+\subsection{治理契约、事件与合并源状态}
+
+\begin{xltabular}{\textwidth}{|l|X|X|}
+\caption{治理实现差异}\\
+\hline
+\textbf{项} & \textbf{A 组} & \textbf{B 组与裁决} \\
+\hline
+内部命令 & \code{key} 直接作为幂等键；缺键时只返回影响 & \code{mode=inspect/apply}；幂等键为 \code{actor+item+key} 摘要；重放校验预览与影响。取 B，有治理命令契约和结构化命令 \\
+\hline
+纠错依据 & 读取外部 corrections 文件 & 读取治理项 \code{decision_note} 的批准补丁，只允许标题。取 B，补丁由独立审批流程写入 \\
+\hline
+合并源 & \code{merged_into} 且 \code{deleted=1} & 只写 \code{merged_into}。取 A，\code{SPEC-ETL-002} 要求被合并记录逻辑删除并指向主记录 \\
+\hline
+恢复 & 按审计标识找原动作 & 按 \code{decision_note.actionId} 找原动作。取 B 的结构化动作编号，并解决读取条件 \\
+\hline
+事件 & 公开成果变化时发 \code{output.ingested} & 发 \code{governance.applied}。取 B 的事件类型；事件契约的 producer 是 admin，消费者为 output、search、stats、scholar \\
+\hline
+回执 & 临时文件、4 MB 上限、退出码 9 映射 40901 & 异步读取、环境净化、\code{difference} 校验。合并两侧工程处理 \\
+\hline
+影响范围 & 只含成果和关系 & 含学者与更多对象，使用 \code{decision_note}。统一影响集合和预览摘要，按对象类型分开核对 \\
+\hline
+\end{xltabular}
+
+合并 A 的 \code{deleted=1} 与 B 的 \code{governance.py} 时有一个必须修的冲突：B 的 \code{output()} 固定过滤 \code{deleted=0}。被合并源按 A 的要求置 \code{deleted=1} 后，B 的 restore 读取路径找不到原记录，无法恢复；若只合并 \code{deleted=1} 而不改读取，恢复功能会静默失败。应允许 restore 读取指定历史动作对应的已删除记录，同时 merge 和 correct 仍只允许未删除对象，并把这条写进测试。
+
+B 只写 \code{governance.applied} outbox，仓库内未见 search、stats、scholar 的消费者；A 用 \code{output.ingested} 驱动现有检索投影。最终实现 \code{governance.applied} 的消费，或在治理影响公开成果时按契约补充可追踪的投影事件。admin 只生产契约定义的 \code{governance.applied}；A 侧让 admin 直接生产 \code{output.ingested} 不符合 producer 约定。
+
+\subsection{C2-03 的真实源、游标与合规}
+
+B 的 \code{collector/sources/openalex.py}、\code{real.py}、\code{catalog.py}、\code{cursor.py}、\code{etl/merge/registration.py} 与 \code{bulk/real_pipeline.py} 提供真实公开源、robots 预检、游标持久化、来源登记和默认 \code{pending} 的准入门禁；A 的 \code{collector/bulk.py} 与 \code{etl/incremental} 主要覆盖合成源和本地、真实 ES 投影。生产采集取 B，合成批次留在隔离目录；真实源在许可、robots、频率和授权都确认后开启，真实源准入由数据与合规负责人显式批准。
+
+B 的 \code{_FactIndex} 会跳过超过 32 条的片段桶，并且只取前 8 个桶；A 的 \code{Candidates} 以类型、邻年、强标识和缺标题集合做上界判断。两者是召回与性能的取舍。合并后以 A 的判定为底线，B 的索引作为候选加速层，并用全扫描样本比较 merged、review、rejected 集合；确认候选无漏召回后启用桶上限。
+
+\subsection{学者检索与公开投影}
+
+A 新增 \code{SearchScholars}、\code{ElasticsearchScholarIndex} 与接口测试，把 \code{/api/v1/search/scholars} 从固定空结果改为按姓名、机构、领域查询、分面和分页；B 的 \code{SearchOutputController} 仍返回空结果，\code{infra/compose/stage2/scholar_projection.py} 只发布 \code{scholar_id} 和 \code{claim_status}。取 A 的检索实现，同时补 B 的投影入口并扩展字段。
+
+B 的投影只含编号和认领状态，按姓名查询时缺少命中字段；A 的 \code{SearchScholars} 需要 \code{name}、\code{institution_id}、\code{institution_name}、\code{field_codes}、\code{claim_status}。采用 B 的 \code{bootstrap.py} 启动投影和别名切换，但把 \code{scholar_projection.py} 扩展为从 \code{sch_scholar}、\code{sch_scholar_field}、\code{sch_scholar_institution}、\code{sch_institution} 发布公开字段。\code{bootstrap.py} 等待 ES 就绪后再建投影；A 的 \code{ElasticsearchScholarIndex} 只读 \code{asp_scholars} 读别名，空索引返回明确错误。撤回公开或撤权后应有索引同步测试，只含认领状态的作者投影需要扩展后才能满足这条。
+
+\subsection{C2-12 的视觉体系与许可}
+
+A 的 v3.0 视觉规范以学科地形和自建 SVG 为主，\code{apps/web/ASSETS.md} 记录自建图形与 YHMX MIT 参考边界；B 的 v3.0 视觉规范以测绘终端和三分区壳层为主，增加 docs/05-构件设计/ui/素材许可清单.md、根 \code{NOTICE}、\code{contours.ts} 的 MIT 版权头、\code{useShortcuts.ts} 的借鉴说明。视觉与许可取 B，功能交互与页面测试取 A 的增量。
+
+B 的 \code{contours.ts} 与 \code{useShortcuts.ts} 保留了 MIT 声明，根 \code{NOTICE} 与素材清单能逐项追溯；A 的 \code{ASSETS.md} 也能说明自建素材，但对被移植代码的声明不如 B 完整。以 B 的三分区壳层、快捷键和 Canvas 基座为整站骨架，保留 A 的 \code{check-atlas.cjs} 作为浏览器走查入口；A 的 \code{TerrainMap}、\code{PlotFrame} 如需保留，与 B 的 \code{TerrainCanvas} 统一到同一画布基座。A 的 \code{public/mark.svg}、\code{public/NOTICE.txt} 与 B 的根 \code{NOTICE} 只保留一套主声明，最终品牌标识、站点声明和素材清单互相引用。
+
+\section{单侧文件与采纳建议}
+
+\begin{xltabular}{\textwidth}{|l|X|X|}
+\caption{仅一侧存在的文件按领域处理}\\
+\hline
+\textbf{领域} & \textbf{A 组独有} & \textbf{B 组独有与建议} \\
+\hline
+契约与规范 & 统计契约、主契约、聚合 bundle、\code{SPEC-STAT-001} v0.11 & \code{contracts/governance-command.md}。契约取 A 的补齐，保留 B 的治理命令说明；两者都需接口负责人确认，生成物重新构建 \\
+\hline
+统计 & \code{SnapshotController}、\code{SnapshotQueries}、\code{AnalysisSnapshots}、\code{ForecastAudit}、\code{ForecastEvaluator}、文件快照和评估测试 & \code{PublishStats}、\code{SnapshotFiles}、\code{StatsHttpTest}、\code{SnapshotFilesTest}。取 A 的读取与分析，吸收 B 的原子文件、损坏回退和 HTTP 测试；保留一个统计发布器 \\
+\hline
+成果 & 输出服务 V3、纠错持久化、\code{PublishedReferences}、JDBC 测试 & \code{RelatedSupplementTest}。取 A 的字段与纠错能力，保留 B 的补充说明测试；DDL 先审查 \\
+\hline
+门户 & 更严格的 \code{ScholarWriteController}、\code{JdbcScholarWrites} 与 HTTP 测试 & \code{ScholarWriteProblem}、门户接口文档、\code{ScholarWriteHttpTest}。以 A 为写入口，保留 B 的错误映射、文档和测试场景 \\
+\hline
+检索 & \code{SearchScholars}、\code{ElasticsearchScholarIndex}、查询测试 & 最小学者投影。取 A 的检索，扩展 B 的投影 \\
+\hline
+管理 & \code{PermissionAudits} 端口、\code{JdbcPermissionAdminTest} & \code{AuditArchiver}、\code{GovernanceFlowTest}、\code{PermissionPersistenceTest}。取 A 的权限审计和脱敏，保留 B 的定时归档和治理流程测试 \\
+\hline
+采集 & \code{collector/bulk.py}、\code{etl/incremental}、\code{real_es.py}、\code{tests/etl/test_bulk*} & \code{bulk}、\code{collector/sources}、配置、\code{tests/bulk}。生产取 B；A 的真实 ES、候选覆盖和崩溃恢复作为增量；只保留一个事实写入路径 \\
+\hline
+前端 & \code{usePanel}、\code{statistics.ts}、\code{check-atlas.cjs}、\code{PlotFrame}、\code{TerrainMap}、\code{ClaimQueue} & 三分区壳层、快捷键、\code{TerrainCanvas}、\code{contours.ts}、\code{EvidenceUploader}、\code{PortalCompleteness}、\code{FieldForecastPanel}、\code{ScholarNetworkGraph}、许可清单。壳层、视觉、许可取 B，请求编排、共享队列、巡检取 A \\
+\hline
+测试与证据 & 契约测试、A 侧 C2-11 报告 & C2-11 端到端用例、治理命令测试、B 侧 C2-11 报告与证据矩阵。两侧都保留，按组别加前缀，按最终接口重跑 \\
+\hline
+部署文档 & A 组二阶段部署 & B 组二阶段部署。合并为一份第二阶段部署与恢复，两组验证作为附录，统一端口、容器数和统计发布卷 \\
+\hline
+交接与提示词 & A 组 026--036、测试 005--008；A 侧 C2-03、C2-05 交接 & B 组 026--035、测试 005--007；B 侧 C2-03、C2-05 交接。交接按组别保留；提示词统一重编号 \\
+\hline
+\end{xltabular}
+
+单侧文件按验收必需度和契约符合度取舍。优先补真实源、统计快照、纠错持久化、学者检索、审计归档和许可声明；同一职责出现两套实现时，保留能闭合验收、测试更完整、符合契约的一套，另一套作为测试或证据归档。
+
+\section{整合顺序与放行条件}
+
+\subsection{模块级取舍}
+
+\begin{xltabular}{\textwidth}{|l|X|X|}
+\caption{模块基线与放行条件}\\
+\hline
+\textbf{模块} & \textbf{采用基线与吸收} & \textbf{放行条件} \\
+\hline
+契约与规范 & A 的统计与成果契约补齐，保留 B 的 \code{governance-command.md} & 接口负责人确认快照、非论文字段和治理命令；聚合 bundle 重新生成；GAP 登记 \\
+\hline
+数据库 & A 的输出服务 V3，B 的 Compose 初始化顺序 & 数据库负责人逐行审查；空库和升级库都通过；输出服务先于健康检查 \\
+\hline
+数据面 & B 的 \code{bulk}、采集源、游标与登记，吸收 A 的 \code{Candidates}、\code{real_es} & 唯一 merge 写入口；同批事实、事件和索引对账；真实源保持 \code{pending} \\
+\hline
+统计服务 & A 的接口、领域和发布读取，吸收 B 的损坏回退与边界测试 & 七项 operationId 对齐；四类分析固定同一快照；非公开过滤 \\
+\hline
+学者服务 & A 的写入与读模型，吸收 B 的错误映射、幂等夹具和文档 & 六项写操作、403、409、40906、版本拒绝审计、可见性整体控制通过 \\
+\hline
+成果服务 & A 的字段、纠错、排序与完整度，吸收 B 的补充说明测试和 SQL 预筛 & 非论文摘要和关键词按最终口径；Top10、同分、无相关和不越权；来源分母 \\
+\hline
+检索服务 & A 的学者与成果检索，吸收 B 的启动投影、ES 就绪与别名 & 姓名可命中；撤权和公开变化后可见性正确；空索引返回明确错误 \\
+\hline
+管理服务 & A 的权限审计、脱敏和命令模式，保留 B 的归档调度、治理命令和流程测试 & 单一治理写入入口；\code{deleted=1} 与恢复；\code{governance.applied} 消费者 \\
+\hline
+前端 & B 的壳层、视觉与许可，吸收 A 的 \code{usePanel}、统计调用链、共享队列和巡检 & 所有网络派生查询带 \code{snapshotId}；统计页拆分；键盘、窄屏、空错态 \\
+\hline
+部署与 CI & A 的 Compose 与统计发布，吸收 B 的启动等待、bulk、投影、失败日志和 bulk 测试 & 容器数确定，建议 14；空库与旧库升级都健康；CI 冒烟和非零返回 \\
+\hline
+文档与提示词 & 两组按组别保留，统一目录、编号和证据索引 & 交接按组别保留；提示词编号唯一；过程记录与评估记录并流 \\
+\hline
+\end{xltabular}
+
+\subsection{实施顺序}
+
+先冻结输入：记录 A 组和 B 组的提交号，建立 \code{integration/code-stage2}，以 A 的 \code{aab2487} 为起点，保留 B 的 \code{abd474e} 作为合并来源。
+
+先定数据契约：审查 A 的统计契约、\code{SPEC-STAT-001} v0.11、输出服务 V3 和 B 的治理命令；确定快照文件格式、非论文摘要和关键词、合并源 \code{deleted=1} 和事件消费。数据库迁移先做空库与升级库演练。
+
+再接数据面：从 B 引入 \code{bulk}、真实源、游标与登记，从 A 引入 \code{Candidates} 与 \code{real_es}；只保留一个事实写入入口和一方发布者。先跑合成批次，再在隔离库和 ES 上跑真实源准入门禁。
+
+再接服务：按统计、成果、门户、检索、管理的依赖顺序迁入 A 的实现，保留 B 的错误映射、治理流程、归档和测试；每完成一个服务，跑该服务的 Maven 与接口断言。
+
+最后换前端：以 B 的壳层和视觉系统为骨架，移植 A 的统计编排、共享队列和浏览器巡检；页面完成后统一 \code{contract.ts} 和 \code{statistics.ts}，保留一套 API 封装。
+
+收口部署：以 A 的 Compose 为骨架，补 B 的镜像内容、启动等待和失败日志；确定 \code{storage} 是否进入默认全栈，更新容器数、端口、项目名和部署文档。
+
+保留双份证据、重跑单份结论：A、B 的 C2-11、C2-03 质量报告和截图按组别归档；最终合并栈重新采集命令、提交号、环境、通过、跳过和阻塞项，统一登记。
+
+\subsection{提示词与文档编号}
+
+\begin{xltabular}{\textwidth}{|l|X|X|X|}
+\caption{跨组编号冲突}\\
+\hline
+\textbf{类别} & \textbf{A 组} & \textbf{B 组} & \textbf{建议} \\
+\hline
+代码提示词 & 026--036 & 026--035 & A 保留 026--036，B 按 037--046 整体后移；同步文件名、正文元信息和索引 \\
+\hline
+测试提示词 & 005--008 & 005--007 & A 保留 005--008，B 按 009--011 后移 \\
+\hline
+交接文档 & C2-03-20261217-交接.md、C2-05-20261216-交接.md & 同名 & 按组别改为 C2-03-A组-20261217-交接.md 等，保留原提交号 \\
+\hline
+部署文档 & A 组二阶段部署 & B 组二阶段部署 & 合并为一份主文档，组别验证记录作为附录 \\
+\hline
+评估与记录 & prompts/.../效果评估记录.md & 同路径 & 按提交追加并流，不覆盖；提示词重编号后同步引用 \\
+\hline
+\end{xltabular}
+
+编号规则按 \code{prompts/README.md} 的序号只增不复用执行。重编号前建立旧编号、组别、新编号的映射；重编号后同步 \code{prompts/README.md}、评估记录、提示词正文的 \code{id} 与相关文档引用。
+
+\section{必改项与复验}
+
+\begin{xltabular}{\textwidth}{|c|X|X|}
+\caption{合并前必须处理的事项}\\
+\hline
+\textbf{序号} & \textbf{必改或确认项} & \textbf{处理} \\
+\hline
+1 & A 的统计发布查询未过滤 \code{out_output.is_public} & 在 \code{stats_snapshot.py}、测试夹具和统计文档中统一；补非公开不计入用例 \\
+\hline
+2 & 合并源 \code{deleted=1} 与 B 的 \code{governance.py} restore 读取冲突 & restore 读取原动作对应的已删除记录；merge 和 correct 仍限制未删除对象 \\
+\hline
+3 & \code{governance.applied} 无消费者，A 的 \code{output.ingested} producer 不符合契约 & 实现 search、stats、scholar 消费，或按契约补充可追踪的投影事件 \\
+\hline
+4 & 学者投影缺少姓名、机构、领域 & 扩展 B 的 \code{scholar_projection.py}，在 bootstrap 中等待 ES 并切换别名 \\
+\hline
+5 & 非论文摘要和关键词与 A 的 V3 迁移 & 数据库负责人审查；空库与升级库；契约和样例同步；若拒绝非论文则反向修改契约 \\
+\hline
+6 & 统计契约和 SPEC 改动 & 接口负责人确认；登记 GAP；确认记录和聚合 bundle 一起提交 \\
+\hline
+7 & B 的统计前端补传 \code{snapshotId} & 更新 B 的统计调用；四类分析查询保持同一快照 \\
+\hline
+8 & 提示词编号冲突 & 建立映射并重排，更新索引与评估 \\
+\hline
+9 & \code{storage} 服务无业务引用 & 默认全栈不含 \code{storage}；后续接入对象存储后再启用 \\
+\hline
+10 & 端口、项目名、容器数、统计发布卷不一致 & 统一 \code{scholaris-stage2}、端口、本地目录和容器数；部署文档回填实际值 \\
+\hline
+11 & B 的 \code{check-c2-05.mjs} 硬编码测试类名 & 最终测试类确定后同步脚本；把未找到测试类和测试失败分开报告 \\
+\hline
+12 & A 的 CI 统计断言可能早于首次发布 & 等待发布或显式区分 \code{not_generated}；空库 200 与统计可用分开断言 \\
+\hline
+\end{xltabular}
+
+\subsection{复验命令}
+
+\begin{verbatim}
+# 后端
+cd services
+./mvnw.cmd -B -ntp verify
+cd ..
+
+# 数据面
+$env:PYTHONPATH = "data-plane"
+python -m pytest `
+  tests/unit tests/etl tests/events tests/collector tests/bulk -q
+
+# 前端
+npm ci
+npm run typecheck
+npm run build
+npm run test --workspace @asp/web -- --run
+
+# 文档门禁
+npm run check:docs
+git diff --check
+\end{verbatim}
+
+全栈复验在最终工作目录执行 \texttt{python scripts/stage2.py init}、\code{config}、\code{build}、\code{up}、\code{ps}，确认统一后的容器数，建议 14，全部健康；检查首页、检索、统计快照 \code{ready}、门户读写、认领与审核、治理预览与执行、审计和 \code{governance.applied} 消费；在空库和 V1 至 V2 至 V3 升级库各跑一次，并保留命令、提交号和环境。统计发布周期、MySQL 备份恢复、ES 别名切换和撤权后的检索可见性单独记录。
+
+\subsection{复验边界}
+
+本建议以提交树为输入，合并后的构建、容器、浏览器和百万级数据结果在整合分支复验。A、B 文档中的测试计数作为分支证据使用，合并后的结果按最终命令重新统计；真实 OpenAlex 访问、云端部署、百万级性能和去重真值按各组 C2-10、C2-11 报告的阻塞项处理。A 的契约和 SPEC 改动需要接口负责人确认；数据库迁移由数据库负责人审查；B 的 OpenAlex 适配器默认 \code{pending}，测试使用样本和夹具。合并后的命令、提交号、环境和通过、跳过、阻塞项统一登记。
+
+\section{比较范围与风险}
+
+同名判定覆盖路径相同的文件；同功能但不同名的实现，如 A 的 \code{SnapshotQueries} 与 B 的 \code{StatsService}、A 的 \code{etl/incremental} 与 B 的 \code{bulk}、A 的 \code{TerrainMap} 与 B 的 \code{TerrainCanvas}，按前文单独分析。
+
+A 的契约和 SPEC 改动在分支内记录了 C2-02 负责人确认和 SPEC v0.11；合并仍按接口评审流程确认。A 的 \code{V3__portal_output_fields.sql} 涉及核心事实表；B 的 \code{V3__admin_governance_state.sql} 已在基线，但与 A 的输出 V3 同号、不同目录。最终按服务目录挂载并验证升级，两个同名文件分别放到对应的服务扫描目录。
+
+A 的 Maven 记录 162 项，B 的 Maven 记录 120 项；两侧 Python 和前端计数来自不同提交、不同环境与不同测试批次。合并后按最终命令重新统计，两组计数按最终命令统一登记。
+
+产出范围是建议文档；比较对象只读。组分支、实现、数据库和接口决策由整合人按流程处理。
+
+\appendix
+
+\section{同名新增文件逐项处置}
+
+\begin{longtable}{|c|p{0.63\textwidth}|p{0.25\textwidth}|}
+\hline
+\textbf{序号} & \textbf{路径} & \textbf{推荐} \\
+\hline
+\endfirsthead
+\hline
+\textbf{序号} & \textbf{路径} & \textbf{推荐} \\
+\hline
+\endhead
+\hline
+\multicolumn{3}{|r|}{（续表）} \\
+\hline
+\endfoot
+\hline
+\endlastfoot
+1 & \code{.github/workflows/stage2.yml} & 合并 A 的 HTTP 冒烟与清理、B 的失败日志和 bulk 测试 \\
+\hline
+2 & \code{data-plane/etl/merge/governance.py} & B 命令契约与重放加 A 的 \code{deleted=1}、关系和回读 \\
+\hline
+3 & C2-03-20261217-交接.md & 按组别保留，避免同名覆盖 \\
+\hline
+4 & C2-05-20261216-交接.md & 按组别保留，避免同名覆盖 \\
+\hline
+5 & \code{infra/compose/stage2/bootstrap.py} & B 的 ES 就绪与投影，扩展完整学者投影 \\
+\hline
+6 & \code{infra/compose/stage2/compose.yaml} & A 的统计发布加 B 的启动和镜像，补输出 V3 挂载 \\
+\hline
+7 & \code{infra/compose/stage2/default.conf} & 字节相同，保留一份 \\
+\hline
+8 & \code{infra/compose/stage2/Dockerfile} & B 的 \code{bulk} 和投影复制，统一构建输入 \\
+\hline
+9 & \code{infra/compose/stage2/Dockerfile.dockerignore} & 取并集，确保 \code{bulk} 与输出迁移可用 \\
+\hline
+10 & \code{infra/compose/stage2/env.example} & 统一端口和统计发布间隔，删除组名 \\
+\hline
+11 & \code{scripts/stage2.py} & 取一份，统一项目名、目录、日志尾数 \\
+\hline
+12 & \code{services/admin-service/.../MergeGovernance.java} & A 的临时文件和上限加 B 的环境净化和夹具 \\
+\hline
+13 & \code{services/output-service/.../RelatedOutputRanker.java} & A 的字段输入与 \code{BigInteger}，加 B 的并列排序测试 \\
+\hline
+14 & \code{services/output-service/.../RelatedOutputRankerTest.java} & 保留 B 的并列用例，改到 A 的标识类型 \\
+\hline
+15 & \code{services/scholar-service/examples/03-completeness.json} & 取 B 的多字段缺失，补 A 单字段用例 \\
+\hline
+16 & \code{services/scholar-service/examples/03-forbidden.json} & 取一份，动态校验追踪号 \\
+\hline
+17 & \code{services/scholar-service/examples/03-version-conflict.json} & 取一份，动态校验追踪号 \\
+\hline
+18 & \code{services/scholar-service/.../ScholarWriteErrors.java} & 两侧异常处理并集，统一 40906 \code{Retry-After} \\
+\hline
+19 & \code{services/stats-service/.../Publication.java} & 取 A 的发布模型，吸收 B 的序列化与状态兼容字段 \\
+\hline
+\end{longtable}
+
+\section{关键依据索引}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|l|X|}
+\hline
+\textbf{主题} & \textbf{依据} \\
+\hline
+阶段边界与任务要求 & 第二阶段分工安排、SPEC 索引、统计契约、学者契约、output 契约 \\
+\hline
+上一阶段合并经验 & 代码编写第一阶段双组合并建议 \\
+\hline
+统计快照与同一快照要求 & \code{SPEC-STAT-001}、\code{stats.openapi.yaml} \\
+\hline
+合并源逻辑删除 & \code{SPEC-ETL-002} \\
+\hline
+治理命令与事件 & \code{contracts/governance-command.md}、\code{scholaris.asyncapi.yaml} \\
+\hline
+项目组规则与 DDL 审查 & \code{AGENTS.md} \\
+\hline
+A 侧验证记录 & A 组集成回归、A 组阻塞项复核 \\
+\hline
+B 侧验证记录 & B 组集成回归记录、B 组需求与创新验收证据矩阵 \\
+\hline
+\end{tabularx}
+\end{table}
+
+\end{document}
