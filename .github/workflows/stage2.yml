@@ -51,6 +51,11 @@ jobs:
           assert body["code"] == 0, body
           assert body["data"]["state"] in ("not_generated", "ready"), body
           PY
+      - name: 失败时输出容器日志
+        if: failure()
+        run: |
+          python scripts/stage2.py ps
+          python scripts/stage2.py logs
       - name: 停止全栈
         if: always()
         run: python scripts/stage2.py down
