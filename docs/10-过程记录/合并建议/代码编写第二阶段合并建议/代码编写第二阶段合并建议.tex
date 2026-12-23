@@ -1,0 +1,965 @@
+% !TEX program = xelatex
+% ============================================================
+%  课程报告通用模板 —— 软件系统分析与设计
+%  格物志 SCHOLARIS 点击输入文字
+% ============================================================
+\documentclass[12pt,a4paper]{ctexart}
+
+% ========== 页面与边距 ==========
+\usepackage[top=2.5cm,bottom=2.5cm,left=2.8cm,right=2.8cm]{geometry}
+
+% ========== 行距与段落 ==========
+\usepackage{setspace}
+\onehalfspacing
+\setlength{\parskip}{0.3em}
+\setlength{\parindent}{2em}
+\setlength{\emergencystretch}{2em}
+
+% ========== 页眉页脚 ==========
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{14pt}
+\fancyhead[L]{\small 软件系统分析与设计}
+\fancyhead[R]{\small 第二阶段合并建议}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% ========== 标题样式 ==========
+\usepackage{titlesec}
+\titleformat{\section}{\centering\bfseries\Large\heiti}{第\,\chinese{section}\,章}{0.5em}{}
+\titleformat{\subsection}{\bfseries\large\heiti}{\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}{\bfseries\normalsize\heiti}{\thesubsubsection}{0.5em}{}
+\titlespacing{\section}{0pt}{1.5ex plus 1ex minus .2ex}{1.5ex plus .2ex}
+\titlespacing{\subsection}{0pt}{1.2ex plus 1ex minus .2ex}{1ex plus .2ex}
+
+% ========== 表格 ==========
+\usepackage{etoolbox}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{float}
+\renewcommand{\arraystretch}{1.3}
+\setlength{\tabcolsep}{4pt}
+\AtBeginEnvironment{table}{\normalsize}
+
+% ========== 图表与目录 ==========
+\usepackage{graphicx}
+\usepackage{caption}
+\captionsetup{font={small},labelfont={bf}}
+\usepackage{tocloft}
+\renewcommand{\cftsecfont}{\bfseries}
+\renewcommand{\cftsecpagefont}{\bfseries}
+\setlength{\cftparskip}{2pt}
+
+% ========== 超链接 ==========
+\usepackage[hidelinks]{hyperref}
+
+% ============================================================
+
+\AtBeginEnvironment{tabularx}{\xeCJKsetup{PunctStyle=plain}}
+\AtBeginEnvironment{longtable}{\xeCJKsetup{PunctStyle=plain}}
+
+
+\usepackage{fvextra}
+\setCJKfamilyfont{zhhei}[AutoFakeBold=2]{SimHei}
+\newlength{\reviewtablewidth}
+\DefineVerbatimEnvironment{reviewcode}{Verbatim}{breaklines=true,breakanywhere=true,fontsize=\normalsize,frame=single}
+\hypersetup{pdftitle={代码编写第二阶段合并建议},pdfauthor={雷俊杰}}
+\begin{document}
+\begin{titlepage}
+\thispagestyle{empty}
+\vspace*{1.5cm}
+\begin{center}
+{\heiti\zihao{1} 软件系统分析与设计\par}
+\vspace{0.8cm}
+{\heiti\zihao{2} 课程作业\par}
+\vspace{1.5cm}
+{\bfseries\zihao{2} 学术成果分享平台——格物志\par}
+\vspace{0.6cm}
+{\bfseries\zihao{2} 代码编写第二阶段合并建议\par}
+\vspace{1.5cm}
+\begin{tabularx}{0.92\textwidth}{|l|X|}\hline
+课程名称 & 软件系统分析与设计 \\ \hline
+小组编号 & 第 17 组 \\ \hline
+小组名称 & 点击输入文字 \\ \hline
+指导教师 & 谭火彬 \\ \hline
+编制人 & 雷俊杰 \\ \hline
+提交日期 & 2026 年 12 月 23 日 \\ \hline
+版本 & v1.2 \\ \hline
+\end{tabularx}
+\vfill
+二〇二六年十二月
+\end{center}
+\end{titlepage}
+\section*{项目组成员}
+\addcontentsline{toc}{section}{项目组成员}
+本报告编制归属雷俊杰。成员表沿用项目岗位；作业占比仅指本份个人报告。
+\begin{table}[H]\centering
+\begin{tabularx}{\textwidth}{|l|c|X|c|}\hline
+\textbf{学号} & \textbf{姓名} & \textbf{主要承担工作} & \textbf{作业占比} \\ \hline
+24371379 & 吴昌骏 & 项目协调、前端 & — \\ \hline
+24373150 & 雷俊杰 & 本报告编制与代码对比 & 100\% \\ \hline
+24373146 & 林绍宁 & 测试 & — \\ \hline
+24371078 & 张曹远臻 & 后端 & — \\ \hline
+22376204 & 王立斌 & 采集 & — \\ \hline
+24373192 & 吕海齐 & PR 协调、前端 & — \\ \hline
+24371355 & 邹恒洲 & 测试 & — \\ \hline
+24373526 & 吴文轩 & 后端 & — \\ \hline
+24371380 & 刘凯文 & 采集 & — \\ \hline
+24373343 & 刘正阳 & 前端 & — \\ \hline
+\end{tabularx}
+\end{table}
+\section*{版本变更历史}\addcontentsline{toc}{section}{版本变更历史}
+{\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.3}
+\setlength{\reviewtablewidth}{\dimexpr\textwidth-8\tabcolsep-5\arrayrulewidth\relax}
+\par\noindent\begin{tabularx}{\textwidth}{|>{\hsize=0.48\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.04\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.24\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.24\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{版本} & \textbf{提交日期} & \textbf{主要编制人·审核人} & \textbf{版本说明} \\ \hline
+v1.0 & 2026-12-23 & 雷俊杰 & 建立冻结范围与全量新增文件清单 \\ \hline
+v1.1 & 2026-12-23 & 雷俊杰 & 完成等价片段、功能差异与逐模块取舍 \\ \hline
+v1.2 & 2026-12-23 & 雷俊杰 & 补充定向验证、反例与合并前置条件 \\ \hline
+\end{tabularx}\par}
+
+\newpage\tableofcontents\newpage
+\section{结论与比较范围}
+
+建议按模块整合：统计发布与固定快照、预测评估、成果详情和集成回归以 A 为主要来源；吸收 B 的真实源适配、配置化样本、独立展示组件、审计调度分层和 CI 启动诊断。两组实现均有应修复或核准的边界，不宜整支覆盖。最先处理候选召回漏判、统计双数据源、来源完整度口径、写入字段与迁移、治理协议和上传状态。
+
+引用行号均对应本章冻结树。
+
+\subsection{冻结输入与统计}
+
+{\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.3}
+\setlength{\reviewtablewidth}{\dimexpr\textwidth-6\tabcolsep-4\arrayrulewidth\relax}
+\par\noindent\begin{tabularx}{\textwidth}{|>{\hsize=0.66\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.11\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.23\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{输入} & \textbf{引用} & \textbf{完整提交号} \\ \hline
+A 组第二阶段总分支 & \texttt{origin\allowbreak{}/\allowbreak{}group-\allowbreak{}a/\allowbreak{}stage2\allowbreak{}-\allowbreak{}code} & \texttt{4c4f94\allowbreak{}3f5cc9\allowbreak{}ec30d4\allowbreak{}3a19f7\allowbreak{}4150a0\allowbreak{}3b656c\allowbreak{}59b7} \\ \hline
+B 组第二阶段总分支 & \texttt{origin\allowbreak{}/\allowbreak{}group-\allowbreak{}b/\allowbreak{}stage2\allowbreak{}-\allowbreak{}code} & \texttt{94f166\allowbreak{}7d35a3\allowbreak{}8e0a16\allowbreak{}f2539c\allowbreak{}d47fde\allowbreak{}83b8d7\allowbreak{}4d39} \\ \hline
+两组共同祖先 & 比较基线 & \texttt{b10440\allowbreak{}7ff10e\allowbreak{}1f0ad3\allowbreak{}50d349\allowbreak{}2b6106\allowbreak{}6a657b\allowbreak{}a9ba} \\ \hline
+\end{tabularx}\par}
+
+
+2026-12-23 实际执行 \texttt{git fetch origin\allowbreak{} group-\allowbreak{}a/\allowbreak{}stage2\allowbreak{}-\allowbreak{}code group-\allowbreak{}b/\allowbreak{}stage2\allowbreak{}-\allowbreak{}code} 后锁定以上对象。A 组已包含 C2-11 补证；本次冻结 B 树只看到 C2-10 交接与对应实现，不能把个人分支或任务安排中的 C2-11、C2-12 当作已进入总分支的成果。
+
+{\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.3}
+\setlength{\reviewtablewidth}{\dimexpr\textwidth-6\tabcolsep-4\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.22\reviewtablewidth}|>{\raggedright\arraybackslash}p{0.37\reviewtablewidth}|>{\raggedright\arraybackslash}p{0.41\reviewtablewidth}|}
+\hline
+\textbf{集合} & \textbf{数量} & \textbf{定义} \\ \hline
+\endfirsthead
+\multicolumn{3}{c}{（续表）} \\ \hline
+\textbf{集合} & \textbf{数量} & \textbf{定义} \\ \hline
+\endhead
+\endfoot
+\endlastfoot
+A 新增 / 修改 & 120 / 104 & 各自相对共同祖先，关闭重命名推断 \\ \hline
+B 新增 / 修改 & 99 / 69 & 同上；两树均无删除 \\ \hline
+新增路径并集 & 200 & 两组任一方状态为 A；每条见附录 A \\ \hline
+两组同路径新增 & 19 & 其中 1 个 blob 完全相同，18 个内容不同 \\ \hline
+仅 A / 仅 B 新增路径 & 101 / 80 & 路径独有不等于功能独有 \\ \hline
+基线已有修改路径并集 & 114 & 作为新增模块的调用链与依赖补查，见附录 B \\ \hline
+新增工程与测试路径 & 142 & apps、services、\texttt{data-\allowbreak{}plane}、tests、scripts、infra、.github \\ \hline
+其他新增路径 & 58 & docs 34、prompts 23、contracts 1；同样纳入处置清单 \\ \hline
+\end{longtable}}
+
+
+这里的 200 是唯一路径数；两组新增条目相加为 219。文件清点、结构检查和关键调用链审查覆盖全部新增范围；深入行为验证集中于第 4 章列出的分歧，未逐一执行所有业务文件。共同基线中已有的相同代码只列为继承，不能归功于本阶段独立实现。
+
+\subsection{判定依据与定位方法}
+
+{\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.3}
+\setlength{\reviewtablewidth}{\dimexpr\textwidth-6\tabcolsep-4\arrayrulewidth\relax}
+\par\noindent\begin{tabularx}{\textwidth}{|>{\hsize=0.66\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.11\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.23\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{主题} & \textbf{依据} & \textbf{使用方式} \\ \hline
+阶段边界 & 第二阶段分工 v1.6，C2-01～C2-12 & 万条四类数据、八条回归、门户维护、管理接入与视觉优化分别核查 \\ \hline
+统计与推荐 & \texttt{specs/\allowbreak{}stats/\allowbreak{}SPEC-\allowbreak{}STAT-\allowbreak{}001-\allowbreak{}统计指标口径与共现网络.\allowbreak{}md} R1～R11 & 计数、范围、固定快照、预测、TF-IDF 与来源完整度 \\ \hline
+门户 & \texttt{specs/\allowbreak{}portal\allowbreak{}/\allowbreak{}SPEC-\allowbreak{}PORT-\allowbreak{}001-\allowbreak{}门户认领与审核流程.\allowbreak{}md} §2.8 S～W & 权限、版本、写入、可见性和完善度 \\ \hline
+采集与归并 & \texttt{COLL-\allowbreak{}001/\allowbreak{}002}、\texttt{ETL-\allowbreak{}001/\allowbreak{}002/\allowbreak{}003} & 准入、限速、候选判定、事务、幂等与发件箱 \\ \hline
+管理 & \texttt{specs/\allowbreak{}admin/\allowbreak{}SPEC-\allowbreak{}ADM-\allowbreak{}001-\allowbreak{}数据治理与审计.\allowbreak{}md}；admin 契约 & 预览执行、四权限、审计保留和错误状态 \\ \hline
+接口 & 冻结树 \texttt{contra\allowbreak{}cts/\allowbreak{}openap\allowbreak{}i/\allowbreak{}} 与 \texttt{contra\allowbreak{}cts/\allowbreak{}events\allowbreak{}/\allowbreak{}} & 与 SPEC 分别核对，冲突单列，禁止用调用方改动掩盖 \\ \hline
+架构 & 根 AGENTS §4、项目架构、ADR-004 & 业务事实写入口、跨服务读写、派生视图与 Outbox \\ \hline
+\end{tabularx}\par}
+
+
+A 树修改了统计 SPEC 和 stats OpenAPI，新增固定分析快照与预测标识，并有 2026-12-17 的增量记录；B 沿用旧版。阶段分工要求 MAE“不高于基线”，旧规范使用更严格措辞。F02 按任务要求提出取舍，F03 将契约增量列为整合核准项，契约增量与共同基线分别核准。
+
+证据写法如 \texttt{A:\allowbreak{}servic\allowbreak{}es/\allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{}/\allowbreak{}Foreca\allowbreak{}stEval\allowbreak{}uator.\allowbreak{}java:\allowbreak{}34}，表示冻结 A 的该文件第 34 行。以下命令均在仓库根执行，完整提交号以上表为准：
+
+\begin{reviewcode}
+git merge-base 4c4f943 94f1667
+git diff --name-status --no-renames b104407 4c4f943
+git diff --name-status --no-renames b104407 94f1667
+git show 4c4f943:services/stats-service/src/main/java/com/asp/stats/domain/ForecastEvaluator.java
+git show 94f1667:data-plane/etl/merge/__init__.py
+\end{reviewcode}
+
+\section{完全相同及近似等价片段}
+
+以下仅在给定输入域或子步骤内判定等价，不把整个同名文件都归为重复。无证据证明存在整文件“仅变量名不同”的第二对；命名差异主要发生在方法内部。
+
+{\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.3}
+\setlength{\reviewtablewidth}{\dimexpr\textwidth-8\tabcolsep-5\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.12\reviewtablewidth}|>{\raggedright\arraybackslash}p{0.26\reviewtablewidth}|>{\raggedright\arraybackslash}p{0.31\reviewtablewidth}|>{\raggedright\arraybackslash}p{0.31\reviewtablewidth}|}
+\hline
+\textbf{编号} & \textbf{A / B 定位} & \textbf{等价范围与差别} & \textbf{合并建议} \\ \hline
+\endfirsthead
+\multicolumn{4}{c}{（续表）} \\ \hline
+\textbf{编号} & \textbf{A / B 定位} & \textbf{等价范围与差别} & \textbf{合并建议} \\ \hline
+\endhead
+\endfoot
+\endlastfoot
+E01 & 两树 \texttt{infra/\allowbreak{}compos\allowbreak{}e/\allowbreak{}stage2\allowbreak{}/\allowbreak{}defaul\allowbreak{}t.\allowbreak{}conf} 全文 & Git blob 相同；本次唯一字节相同的同路径新增文件 & 只保留一份 \\ \hline
+E02 & \texttt{Relate\allowbreak{}dOutpu\allowbreak{}tRanke\allowbreak{}r.\allowbreak{}java} A:81～100 / B:84～103 & \texttt{collec\allowbreak{}t} 的 codePoint 遍历、中文与英文段切换完全相同 & 合并为一份公共分词实现；保留真实二元组注释 \\ \hline
+E03 & 同文件 \texttt{flushH\allowbreak{}an} A:102～115 / B:106～119 & \texttt{index} 与 \texttt{i} 命名不同，均保留单字或相邻二元组；复杂度相同 & 采用任一写法；修 B 类头“单字和二元组”的不准确描述 \\ \hline
+E04 & 同文件 \texttt{vector\allowbreak{}/\allowbreak{}norm/\allowbreak{}dot} A:130～150 / B:134～163 & \texttt{lambda\allowbreak{}/\allowbreak{}stream\allowbreak{}} 与 for 循环实现相同 TF-IDF、范数和稀疏点积；浮点求和次序可有末位差异 & 采用统一风格，无吞吐提升承诺；排序平局另测 \\ \hline
+E05 & \texttt{Schola\allowbreak{}rWrite\allowbreak{}Servic\allowbreak{}e.\allowbreak{}java} A:104～109 / B:110～116 & unlink 前均要求登录、正版本，再委派 Store；仅换行和参数布局不同 & 采用配套 Store 的版本，避免重复业务入口 \\ \hline
+E06 & \texttt{infra/\allowbreak{}compos\allowbreak{}e/\allowbreak{}stage2\allowbreak{}/\allowbreak{}Docker\allowbreak{}file} A/B:2～9 & Java 服务镜像阶段相同；B 的整个文件多复制 bulk 包 & 公共阶段去重；其余内容按 D01 结合选择的包复制 \\ \hline
+E07 & \texttt{Snapsh\allowbreak{}otQuer\allowbreak{}ies.\allowbreak{}rank} A:78～118 / \texttt{StatsS\allowbreak{}ervice\allowbreak{}.\allowbreak{}rank} B:185～225 & 同成果同机构用 Set 去重、已认领另计，同分保留 1、1、3 的名次 & 保留一套机构排名，测试并集；A 另一个 \texttt{StatsS\allowbreak{}ervice\allowbreak{}} 的副本清理 \\ \hline
+E08 & \texttt{Schola\allowbreak{}rGraph\allowbreak{}.\allowbreak{}degree\allowbreak{}Centra\allowbreak{}lity} A:147～151 / B \texttt{StatsS\allowbreak{}ervice\allowbreak{}.\allowbreak{}centra\allowbreak{}lity}:126～128 & 对已校验存在的节点，均为 degree/(n-1)，单点为 0 & 采用 A 领域方法；节点存在校验留应用层 \\ \hline
+E09 & \texttt{script\allowbreak{}s/\allowbreak{}stage2\allowbreak{}.\allowbreak{}py} 两树全文；\texttt{infra/\allowbreak{}compos\allowbreak{}e/\allowbreak{}stage2\allowbreak{}/\allowbreak{}env.\allowbreak{}exampl\allowbreak{}e} & 脚本只在组别说明、本地隔离目录、Compose 项目名不同；环境样例只在 Web 端口不同。其余备份恢复与命令分发逻辑相同 & 统一脚本，隔离项目名和端口配置化；不据此判定两组实际部署结果相同 \\ \hline
+\end{longtable}}
+
+
+例如 E03 的差别可以直接缩成：
+
+\begin{reviewcode}
+// A
+for (int index = 0; index + 1 < run.length(); index++) {
+    add(frequencies, run.substring(index, index + 2));
+}
+// B
+for (int i = 0; i + 1 < run.length(); i++) {
+    add(frequencies, run.substring(i, i + 2));
+}
+\end{reviewcode}
+
+上述片段均按 UTF-16 下标截取汉字段。扩展汉字的代理对测试可作为共同增强；不能仅凭前面按 codePoint 读取，就宣称后续截取对所有 Unicode 汉字正确。
+
+\section{功能相同子问题的性能与可读性取舍}
+
+{\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.3}
+\setlength{\reviewtablewidth}{\dimexpr\textwidth-8\tabcolsep-5\arrayrulewidth\relax}
+\par\noindent\begin{tabularx}{\textwidth}{|>{\hsize=0.48\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.04\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.24\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.24\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{编号} & \textbf{对照片段与相同功能} & \textbf{差异及依据} & \textbf{建议与验证条件} \\ \hline
+P01 & A \texttt{domain\allowbreak{}/\allowbreak{}Schola\allowbreak{}rGraph\allowbreak{}.\allowbreak{}java} 与 B \texttt{StatsS\allowbreak{}ervice\allowbreak{}.\allowbreak{}java} 的建图、BFS、中心度 & A 将纯图逻辑独立为 169 行领域类；B 约 254～294、399～429 内联应用服务。BFS 都用队列、seen 与 previous，非两种复杂度不同的算法 & 采 A 领域拆分，沿用图边界单测；A 邻接排序增加稳定遍历成本，换来确定路径，不声称更快 \\ \hline
+P02 & A \texttt{Foreca\allowbreak{}stEval\allowbreak{}uator.\allowbreak{}java} 与 B \texttt{StatsS\allowbreak{}ervice\allowbreak{}.\allowbreak{}java}:152～164 的滚动误差计算 & 对整数年度计数，两者都累积三倍绝对误差后统一除法，时间 O(T)、额外空间常量；A 训练/验证结果有明确类型，B 与 HTTP 状态拼装耦合 & 采 A 纯评估类及评估记录；门槛和输入连续性按 F02 核对，不能把整个 forecast 方法视为等价 \\ \hline
+P03 & A \texttt{AdminS\allowbreak{}ervice\allowbreak{}.\allowbreak{}java}:268～270 与 B \texttt{AuditA\allowbreak{}rchive\allowbreak{}r.\allowbreak{}java}:7～11 的每日归档触发 & 都定时调用 180 天保留逻辑。A 把 Spring 注解放应用类，B 在基础设施单独调度；UTC 00:00 与 02:00 的差别不改变保留期定义 & 采 B 调度分层，复用选定的 archive 事务；全项目保留一个调度器，验证到期边界与重跑 \\ \hline
+P04 & 给定最终相关成果 ID 后的摘要装配：A \texttt{JdbcOu\allowbreak{}tputs.\allowbreak{}relate\allowbreak{}dByIds\allowbreak{}}:132～147；B \texttt{relate\allowbreak{}d}:94～95 先 \texttt{cores} 全部候选 & A 排序后只装配入选至多 10 条署名；B 在排名前装配最多 50 条署名。同一选中集合的返回摘要功能一致，A 减少无用署名处理；候选与评分本身另见 F04 & 采 A 先轻量候选后批量装配的分层。以相同入选 ID 测摘要一致和 SQL 次数，性能限于此步骤 \\ \hline
+\end{tabularx}\par}
+
+
+P01 的可读性收益来自职责划分，P04 的成本收益来自延迟装配。没有在相同全栈环境执行两组吞吐对照，因此本报告不写“提升百分之多少”。候选算法、固定快照和请求竞态会改变功能，统一放第 4 章，不包装成纯性能优化。
+
+\section{功能差异、错误与合并条件}
+
+\subsection{F01 候选召回在大于 500 条后漏掉应复核对象}
+
+定位：B \texttt{data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}merge/\allowbreak{}\_\allowbreak{}\_\allowbreak{}init\_\allowbreak{}\_\allowbreak{}.\allowbreak{}py}:48～147 的 \texttt{\_\allowbreak{}FactIn\allowbreak{}dex.\allowbreak{}candid\allowbreak{}ate\_\allowbreak{}ids}；A \texttt{data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}merge/\allowbreak{}candid\allowbreak{}ates.\allowbreak{}py}:12～77。B 小语料全量比较，大语料只召回 DOI、公开号、精确键、标题和最多八个稀有四字符片段，且跳过大于 32 的桶。四字符片段并不是 \texttt{Jaro-\allowbreak{}Winkle\allowbreak{}r} 判定的完整必要条件。
+
+本次直接调用冻结代码：构造 501 条索引项，其中一个正常记录标题为 \texttt{abcd}，查询记录为 \texttt{abce}，清空强标识、其余作者年份等保持一致。结果如下：
+
+\begin{reviewcode}
+size=501
+jaro_winkler=0.8833333333333334
+compare.action=review, compare.reason=title_similarity
+candidate_ids=[]
+\end{reviewcode}
+
+这证明召回子步骤与既有 compare 不等价，后续可能新增重复事实。A 按类型、年份和字符重叠上界做安全排除，保留缺失标题和跨年强标识冲突候选，更符合 ETL-002 的复核阈值语义。建议采用 A 的安全召回；B 的缓存组织可以吸收，但删除硬编码 500/32/8 导致的无保证裁剪，或增加保证完整性的回退。验收加入该反例、500/501 临界、强标识冲突、缺失年、缺失标题与高频桶，不能只用特意有稀有片段的合成标题证明正确。
+
+\subsection{F02 预测误差相等时的展示规则}
+
+定位：A \texttt{Foreca\allowbreak{}stEval\allowbreak{}uator.\allowbreak{}java}:22～40；B \texttt{StatsS\allowbreak{}ervice\allowbreak{}.\allowbreak{}java}:152～180。A 仅在 \texttt{scaled\allowbreak{}Foreca\allowbreak{}stErro\allowbreak{}r > WINDOW\allowbreak{} * baseli\allowbreak{}neErro\allowbreak{}r} 时拒绝，B 在 \texttt{triple\allowbreak{}Error >= 3 * baseli\allowbreak{}neErro\allowbreak{}r} 时拒绝。
+
+\begin{reviewcode}
+// A：相等时进入 READY
+if (scaledForecastError > WINDOW * baselineError) { /* UNAVAILABLE */ }
+// B：相等时进入 prediction_unavailable
+if (tripleError >= 3 * baselineError) { /* unavailable */ }
+\end{reviewcode}
+
+阶段任务 C2-02 文字是“不高于基线才展示”；B 沿用旧规范更严格的比较。八年恒定计数 10 时，预测 MAE 与基线 MAE 均为 0，本次实际编译运行 A 评估器返回 READY；B 的分支必然拒绝。建议以 A 的边界实现对齐任务，同时在整合 PR 明确统计 SPEC R9 的统一版本与确认记录。保留 B 的连续年份检查、A \texttt{foreca\allowbreak{}stPeri\allowbreak{}ods} 的输入处理与评估落盘，不让均值跨断年冒充连续期。验收包括小于、等于、大于基线和不足八期四组数据。
+
+\subsection{F03 固定分析快照与统计事实供给仍需统一}
+
+定位：A \texttt{Snapsh\allowbreak{}otCont\allowbreak{}roller\allowbreak{}}、\texttt{Snapsh\allowbreak{}otQuer\allowbreak{}ies}、\texttt{FileSt\allowbreak{}atsFac\allowbreak{}ts}、\texttt{StatsS\allowbreak{}ervice\allowbreak{}}、\texttt{JdbcSt\allowbreak{}atsFac\allowbreak{}ts}；B \texttt{Snapsh\allowbreak{}otFile\allowbreak{}s}、\texttt{Publis\allowbreak{}hStats\allowbreak{}} 和 \texttt{StatsS\allowbreak{}ervice\allowbreak{}}。
+
+A 基础统计通过 \texttt{Snapsh\allowbreak{}otQuer\allowbreak{}ies} 读取数据面发布卷；分析通过 \texttt{StatsS\allowbreak{}ervice\allowbreak{}} 注入带 \texttt{@Reposi\allowbreak{}tory} 的 \texttt{JdbcSt\allowbreak{}atsFac\allowbreak{}ts}，仍直接读取 \texttt{out\_\allowbreak{}*}、\texttt{sch\_\allowbreak{}*}、认领授权业务表并缓存 30 秒。分析输入可持久化，但与基础统计的发布代次未统一。B HTTP 只读 \texttt{Public\allowbreak{}ation.\allowbreak{}Reader\allowbreak{}}，职责更集中；其旧分页标识依赖 current 代次，刷新后拒绝旧页，而非继续读取旧快照，也没有接收四项分析的 \texttt{snapsh\allowbreak{}otId} 参数。
+
+建议采用 A 的不可变历史读取与固定分析快照，吸收 B 的 HTTP 只读发布输入边界；将全部统计入口收敛到同一事实发布源。统计服务避免跨服务直接读业务表，发布方留在数据面或经已批准的数据契约。A \texttt{manife\allowbreak{}st.\allowbreak{}json} 与 B \texttt{curren\allowbreak{}t.\allowbreak{}json} 的文件布局不能互换，需要成套选择发布器、读取器、卷挂载和环境变量。
+
+A 的 \texttt{StatsS\allowbreak{}ervice\allowbreak{}.\allowbreak{}trends\allowbreak{}Of}:216～239 虽会跨缺年比较，但对外 \texttt{/\allowbreak{}trends\allowbreak{}} 实际在 \texttt{Snapsh\allowbreak{}otCont\allowbreak{}roller\allowbreak{}}:48～54 调用 \texttt{Snapsh\allowbreak{}otQuer\allowbreak{}ies.\allowbreak{}trends\allowbreak{}Of}:120～144，后者正确检查上一自然年。这里应删除冗余错误方法，不应误报为 A 当前对外同比错误。合并后验证刷新前后历史页、网络/路径/中心度/预测一致、损坏回退与刷新失败状态。
+
+\subsection{F04 相关成果的候选字段与 ID 处理}
+
+定位：A \texttt{ReadOu\allowbreak{}tputs.\allowbreak{}java}:86～110、\texttt{JdbcOu\allowbreak{}tputs.\allowbreak{}java}:98～147；B \texttt{ReadOu\allowbreak{}tputs.\allowbreak{}java}:69～102、\texttt{JdbcOu\allowbreak{}tputs.\allowbreak{}java}:76～95。
+
+A 将候选公开标题、关键词、领域送入 TF-IDF，并使用 \texttt{BigInt\allowbreak{}eger} 排序；B 虽先用关键词和领域召回最多 50 条，却为每个候选传 \texttt{List.\allowbreak{}of(), List.\allowbreak{}of()}，实际候选评分只有标题。仅共享关键词而标题无交集的成果会得 0 分，和 R10 的字段语义不符。B \texttt{numeri\allowbreak{}cId} 在 Long 解析失败时退回 \texttt{hashCo\allowbreak{}de}，会把标识混同，不能作为无符号 BIGINT 或不透明字符串标识的正确替代。
+
+建议采 A 完整字段与延迟摘要装配；\texttt{BigInt\allowbreak{}eger} 只适用于当前数据库数字 ID，公共契约允许的非数字标识还需明确映射，避免继续使用散列替代身份。A 当前读取全部公开候选，随数据量增长存在内存、参数列表和全排序成本；可在保持已批准召回语义的前提下做离线向量或可证明不漏选的优化，不能换回 B 的任意 50 条截断。
+
+\subsection{F05 来源完整度不是来源记录数或学术质量分}
+
+定位：A \texttt{ReadOu\allowbreak{}tputs.\allowbreak{}java}:113～145；B 同文件:105～124；A \texttt{Publis\allowbreak{}hedRef\allowbreak{}erence\allowbreak{}s} 及 \texttt{tests/\allowbreak{}unit/\allowbreak{}etl/\allowbreak{}test\_\allowbreak{}refere\allowbreak{}nces.\allowbreak{}py}。契约要求独立来源数量、准入登记、字段完整与规则版本，STAT R11、C2-06 要求与质量评分分离。
+
+A 检查标题、日期、署名、机构、领域、摘要、来源七项缺失，并按发布的 \texttt{approv\allowbreak{}edSour\allowbreak{}ces} 计算准入数。B 只检查每条来源的 URL、许可、\texttt{attrib\allowbreak{}ution}；将 \texttt{facts.\allowbreak{}size()} 作为来源数、distinct(sourceId) 作为 \texttt{regist\allowbreak{}ered}，没核对批准状态。两组同一 sourceId 多条引用均可能把“独立来源数”算成引用条数。
+
+建议采用 A 的字段缺失清单和批准状态投影，独立来源数明确按 sourceId 去重；保留 B 的许可、署名缺失作为来源诊断，先与缺失字段 Schema 对齐，不直接混入未约定字段。验收至少含同源多链接、未批准源、失效 URL、空摘要、缺机构。完整度只解释数据覆盖，不进入学术排名。
+
+\subsection{F06 门户维护字段校验、幂等与迁移必须成套合并}
+
+定位：A/B \texttt{Schola\allowbreak{}rWrite\allowbreak{}Servic\allowbreak{}e}、\texttt{JdbcSc\allowbreak{}holarW\allowbreak{}rites}、\texttt{Schola\allowbreak{}rWrite\allowbreak{}Errors\allowbreak{}}；A 新增 \texttt{servic\allowbreak{}es/\allowbreak{}output\allowbreak{}-\allowbreak{}servic\allowbreak{}e/\allowbreak{}db/\allowbreak{}migrat\allowbreak{}ion/\allowbreak{}V3\_\allowbreak{}\_\allowbreak{}portal\allowbreak{}\_\allowbreak{}output\allowbreak{}\_\allowbreak{}fields\allowbreak{}.\allowbreak{}sql}。
+
+A 对 \texttt{typeDe\allowbreak{}tails} 内字符串、数组、引用、专属日期、\texttt{citati\allowbreak{}onCoun\allowbreak{}t} 与 awardYear 做细化校验，并补非论文摘要关键词、发明人、负责人等持久字段和读取适配。B \texttt{valida\allowbreak{}teDeta\allowbreak{}ilsSha\allowbreak{}pe}:218～236 主要验证判别字段存在，后续映射容易出现强制转换或字段丢失。B 日期校验显式限制年份 1～9999；A 年正则可接受 \texttt{0000}，需要补范围检查。采用 A 的字段闭环并吸收 B 年范围检查。
+
+B 有独立 \texttt{Schola\allowbreak{}rWrite\allowbreak{}Proble\allowbreak{}m} 和较明确的幂等冲突响应；A 已有 40906、\texttt{Retry-\allowbreak{}After} 和无缓存映射，也有重放处理。建议合并冲突、过期、同键异体、事务失败回滚与重启重放测试，不能把“B 多一个异常类”误判为 A 完全没有幂等。DDL 涉及多个表，必须逐行核准并执行实际迁移与读取回归后采用；不能只复制新增 SQL，遗漏 Store、\texttt{ReadOu\allowbreak{}tputs}、\texttt{Publis\allowbreak{}hedOut\allowbreak{}putInd\allowbreak{}ex}、SQLite/H2 夹具等修改。
+
+\subsection{F07 治理进程协议不兼容及管道读取}
+
+定位：A \texttt{MergeG\allowbreak{}overna\allowbreak{}nce.\allowbreak{}java}:23～35 与 \texttt{etl/\allowbreak{}merge/\allowbreak{}govern\allowbreak{}ance.\allowbreak{}py}:41～128；B Java:32～61 与 Python:85～147；B \texttt{contra\allowbreak{}cts/\allowbreak{}govern\allowbreak{}ance-\allowbreak{}comman\allowbreak{}d.\allowbreak{}md}。
+
+A 用有无 key 区分 \texttt{inspec\allowbreak{}t/\allowbreak{}apply}、字段名 preview、退出码 9 表示冲突；B 显式 mode、previewId，JSON \texttt{code=40901} 表示冲突。数据结构为 \texttt{Applie\allowbreak{}d/\allowbreak{}Receip\allowbreak{}t}，\texttt{before\allowbreak{}/\allowbreak{}after} 的形状也不同。任取一侧 Java 配另一侧 Python 将发生协议或错误状态不匹配。
+
+B 先异步读取 stdout 再等待进程退出，A 先 waitFor 再读 stdout；较大响应超过管道缓冲时，A 有等待至超时的风险，尚未执行大报文复现。建议采 B 显式协议、响应校验和并行排空思路，吸收 A 的必要诊断与配套错误测试；设响应大小边界，保留中断与超时清理。协议文档、Java、Python、测试与部署变量一次修改，新增版本和错误用例，勿以同名文件自动解决冲突。
+
+\subsection{F08 治理合并、纠错证据和审计各有增益与缺口}
+
+定位：A Python \texttt{govern\allowbreak{}ance}:60～112；B:55～135。A merge 同时置 \texttt{merged\allowbreak{}\_\allowbreak{}into}、\texttt{delete\allowbreak{}d=1}，发 \texttt{output\allowbreak{}.\allowbreak{}ingest\allowbreak{}ed}；B 只置 \texttt{merged\allowbreak{}\_\allowbreak{}into}，发 \texttt{govern\allowbreak{}ance.\allowbreak{}applie\allowbreak{}d}。两种事件下游路径不同，需对照选定消费者验证移除与刷新。A search 影响计数固定 1，B 按 is\_public 计，后者更接近实际索引影响。
+
+B 纠错从治理项 \texttt{decisi\allowbreak{}on\_\allowbreak{}note} 中读取 approved、原版本和结构化 patch；A 从 \texttt{ASP\_\allowbreak{}ADMIN\_\allowbreak{}CORREC\allowbreak{}TIONS} 指向的映射取标题，绑定成果但该分支未显式校验 approved 和旧版本。B 更适合作为结构化纠错证据入口。审计方面，A 保存 \texttt{before\allowbreak{}/\allowbreak{}after} 快照；B \texttt{sys\_\allowbreak{}audit\_\allowbreak{}log} 只存 version，完整快照留在 \texttt{gov\_\allowbreak{}govern\allowbreak{}ance\_\allowbreak{}action\allowbreak{}}。建议采用 B 的证据绑定与幂等作用域，整合 A 可查询的脱敏前后值；禁止将普通 reason 文本用作 patch。执行后检索一致性需区分“Outbox 已提交”和“ES 已消费”，\texttt{differ\allowbreak{}ence=0} 不能扩大成全系统已收敛。
+
+\subsection{F09 权限、归档与调度去重}
+
+定位：A/B \texttt{Permis\allowbreak{}sionAd\allowbreak{}minSer\allowbreak{}vice}、\texttt{JdbcPe\allowbreak{}rmissi\allowbreak{}onAdmi\allowbreak{}n}；A \texttt{AdminS\allowbreak{}ervice\allowbreak{}.\allowbreak{}java}:238～270；B \texttt{AuditA\allowbreak{}rchive\allowbreak{}r}。两组均校验 CONFIGURE、账号范围、禁止本人变更与四项权限，且均有事务性权限持久化测试。B 返回可带审计的 Result；A 查询权限审计与脱敏归档有补充，适合合并测试与审计来源。
+
+采纳 B 独立调度器时移除 A 应用类的 Scheduled 注解，否则每日会运行两次。统一 \texttt{ASP\_\allowbreak{}ADMIN\_\allowbreak{}AUDIT\_\allowbreak{}DAYS} / \texttt{ASP\_\allowbreak{}AUDIT\_\allowbreak{}RETENT\allowbreak{}ION\_\allowbreak{}DAYS} 环境变量，保留 180 天默认、UTC 截止、重复运行与归档前后检索测试。不得将两份 \texttt{archiv\allowbreak{}edAudi\allowbreak{}ts} 数组简单拼接制造重复审计。
+
+\subsection{F10 上传成功引用可能丢失或重复}
+
+定位：A \texttt{apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}api/\allowbreak{}task.\allowbreak{}ts}:30～42；B \texttt{Eviden\allowbreak{}ceUplo\allowbreak{}ader.\allowbreak{}vue}:72～88。A 只计算本次选择总量，且全部成功后才返回 ids，第二个文件失败时第一个成功引用没有交给页面。B 会逐件 emit 并包含已有关联材料的总量，更接近申请全量 20 MB 约束；但 emit 使用 \texttt{[.\allowbreak{}.\allowbreak{}.\allowbreak{}props.\allowbreak{}eviden\allowbreak{}ce, .\allowbreak{}.\allowbreak{}.\allowbreak{}added]}，父组件更新 props 后下一次又追加全部 added，可能重复首件。
+
+建议以 B 组件交互为基础，开始上传时复制固定基线，后续始终发“固定基线 + 已成功列表”；保留 A 的非空校验和服务端字节校验。补多文件成功、第二件失败、保留已有材料、20 MB 边界与父组件响应式更新用例。此项为源码控制流判断，本次未执行浏览器复现。
+
+\subsection{F11 面板竞态、图组件和同快照调用}
+
+定位：A \texttt{usePan\allowbreak{}el.\allowbreak{}ts}:7～26、\texttt{StatsV\allowbreak{}iew.\allowbreak{}vue}:57～72；B \texttt{StatsV\allowbreak{}iew.\allowbreak{}vue}:179～250、\texttt{Schola\allowbreak{}rNetwo\allowbreak{}rkGrap\allowbreak{}h.\allowbreak{}vue}。A 通过 sequence 丢弃迟到响应，B 多个 load 直接覆盖 ref；连续快速切筛选时，B 可能让旧响应覆盖新范围。A 路径与中心度传网络 \texttt{snapsh\allowbreak{}otId}，B 主要仅对排名携带标识，分析之间可能跨发布代次。
+
+建议采 A 请求失效机制与固定分析快照的调用方式，统一 \texttt{api/\allowbreak{}statis\allowbreak{}tics/\allowbreak{}workbe\allowbreak{}nch} 与 \texttt{client\allowbreak{}/\allowbreak{}contra\allowbreak{}ct} 的生成来源。吸收 B 图节点键盘选择、文本边列表、\texttt{StatsS\allowbreak{}napsho\allowbreak{}tMeta}、\texttt{FieldF\allowbreak{}orecas\allowbreak{}tPanel\allowbreak{}}、\texttt{Visibi\allowbreak{}lityCo\allowbreak{}ntrol}、\texttt{Portal\allowbreak{}Comple\allowbreak{}teness\allowbreak{}}、\texttt{Schola\allowbreak{}rOutpu\allowbreak{}tList}；保留 A 路径高亮、\texttt{Schola\allowbreak{}rTimel\allowbreak{}ine} 的日期精度语义。不要并存两套类型和两套同名操作以规避编译冲突。验收延迟响应乱序、403、空态、刷新失败、同快照范围与键盘操作。
+
+\subsection{F12 部署构建成功不等于业务可用}
+
+定位：两组 \texttt{infra/\allowbreak{}compos\allowbreak{}e/\allowbreak{}stage2\allowbreak{}/\allowbreak{}}、\texttt{script\allowbreak{}s/\allowbreak{}stage2\allowbreak{}.\allowbreak{}py}、\texttt{.\allowbreak{}github\allowbreak{}/\allowbreak{}workfl\allowbreak{}ows/\allowbreak{}stage2\allowbreak{}.\allowbreak{}yml}。B 比 A 多 \texttt{tests/\allowbreak{}bulk} 门禁和从零启动全栈健康检查；bootstrap 增加 ES 等待、单副本调整和参考快照发布，宜吸收。A 有 V3 字段迁移挂载、对象存储与较完整的 C2-11 验证入口，按实际依赖保留。
+
+两组 Compose 均未见定期执行统计发布器；A stats 默认目录 \texttt{.\allowbreak{}/\allowbreak{}data/\allowbreak{}public\allowbreak{}ations\allowbreak{}}，B 以 \texttt{ASP\_\allowbreak{}STATS\_\allowbreak{}DIR} 指 \texttt{.\allowbreak{}/\allowbreak{}data}，ETL 均未挂相应 stats 发布卷。/\texttt{actuat\allowbreak{}or/\allowbreak{}health\allowbreak{}} 成功可与 \texttt{not\_\allowbreak{}genera\allowbreak{}ted} 并存。建议补发布任务、共享只读卷、原子替换和查询内容断言，核对四类事实和权限后的统计结果，保留缺失状态。B 关闭 ES 磁盘水位是单节点 CI 的场景配置，移到 CI 覆盖文件，不扩展为部署默认；恢复演练只在独立项目卷执行。
+
+\subsection{F13 质量报告的不同分母应并列解释}
+
+定位：A \texttt{etl/\allowbreak{}increm\allowbreak{}ental/\allowbreak{}report\allowbreak{}.\allowbreak{}py}:13～63；B \texttt{bulk/\allowbreak{}report\allowbreak{}.\allowbreak{}py}、\texttt{bulk/\allowbreak{}real\_\allowbreak{}report\allowbreak{}.\allowbreak{}py}。A 报告短小、可从持久事实复算，七项统一槽位标 \texttt{SRC-\allowbreak{}COMP-\allowbreak{}1}，并分别列首次重复、重抓重复；B 有多源、真值抽样、真实源报告，但计算与渲染集中在大文件中，维护负担较重。
+
+建议保留 A 的简洁基线与 B 多源、真实源、抽样诊断，拆开统计计算和 Markdown 渲染。A 七槽位包括所有类型摘要，属于来源覆盖提示，不能直接当 SRS 的“适用单元格完整率”；合成输入重复率也不能代替真值抽样后的残留重复率。报告同时列分母、合成标识、过滤范围与来源许可，禁止凭率值接近就判为同口径。
+
+\section{单组独有文件与异路径同功能文件}
+
+{\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.3}
+\setlength{\reviewtablewidth}{\dimexpr\textwidth-8\tabcolsep-5\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.12\reviewtablewidth}|>{\raggedright\arraybackslash}p{0.26\reviewtablewidth}|>{\raggedright\arraybackslash}p{0.31\reviewtablewidth}|>{\raggedright\arraybackslash}p{0.31\reviewtablewidth}|}
+\hline
+\textbf{编号} & \textbf{文件族} & \textbf{对方对应与预期判断} & \textbf{采纳建议} \\ \hline
+\endfirsthead
+\multicolumn{4}{c}{（续表）} \\ \hline
+\textbf{编号} & \textbf{文件族} & \textbf{对方对应与预期判断} & \textbf{采纳建议} \\ \hline
+\endhead
+\endfoot
+\endlastfoot
+U01 & A \texttt{collec\allowbreak{}tor/\allowbreak{}bulk.\allowbreak{}py}、\texttt{etl/\allowbreak{}increm\allowbreak{}ental} 六文件、\texttt{merge/\allowbreak{}synthe\allowbreak{}tic.\allowbreak{}py} & B bulk、catalog、cursor、local 完成类似采集回归；A 不是功能独占 & A 作为简洁确定性基线；B 多源和游标覆盖保留作补充，复用同一 Merger \\ \hline
+U02 & B \texttt{source\allowbreak{}s/\allowbreak{}openal\allowbreak{}ex.\allowbreak{}py}、real.py、errors.py、\texttt{bulk/\allowbreak{}real\_\allowbreak{}}*、配置和样例 & A 没有真实源适配；C2-03 允许合规来源或合成，不要求为数量强制联网 & 条件采纳适配器与离线传输替身；真实调用须逐源准入、许可与限速确认，本次不发采集请求 \\ \hline
+U03 & A \texttt{merge/\allowbreak{}candid\allowbreak{}ates.\allowbreak{}py} & B \texttt{\_\allowbreak{}FactIn\allowbreak{}dex} 为异路径同功能，存在 F01 & 采安全剪枝并扩展反例；不拼接两种裁剪叠加漏召回 \\ \hline
+U04 & A \texttt{stats\_\allowbreak{}snapsh\allowbreak{}ot.\allowbreak{}py}、\texttt{Public\allowbreak{}ationS\allowbreak{}tore}、\texttt{Snapsh\allowbreak{}otQuer\allowbreak{}ies}、\texttt{FileSt\allowbreak{}atsFac\allowbreak{}ts} & B \texttt{Publis\allowbreak{}hStats\allowbreak{}/\allowbreak{}Snapsh\allowbreak{}otFile\allowbreak{}s/\allowbreak{}Public\allowbreak{}ation.\allowbreak{}Reader\allowbreak{}} & 成套择优整合，统一发布 Schema、历史版本、mock 隔离与供给方；见 F03 \\ \hline
+U05 & A \texttt{Schola\allowbreak{}rGraph\allowbreak{}}、\texttt{Foreca\allowbreak{}stEval\allowbreak{}uator}、\texttt{Analys\allowbreak{}isSnap\allowbreak{}shots}、\texttt{Foreca\allowbreak{}stAudi\allowbreak{}t} 与四类文件适配器 & B 在 \texttt{StatsS\allowbreak{}ervice\allowbreak{}} 内联；A 持久输入与评估记录属增益 & 采 A 职责拆分和落盘接口，消除 JDBC 直接取业务事实；保留故障状态 \\ \hline
+U06 & A \texttt{search\allowbreak{}-\allowbreak{}servic\allowbreak{}e} 新学者查询与 ES 适配、单测 & B 沿用基线的占位路径；\texttt{SRS-\allowbreak{}SRCH-\allowbreak{}005} 要求学者检索 & 采 A \texttt{Search\allowbreak{}Schola\allowbreak{}rs/\allowbreak{}Elasti\allowbreak{}csearc\allowbreak{}hSchol\allowbreak{}arInde\allowbreak{}x}；同时补公开档案索引发布和撤权同步 \\ \hline
+U07 & B \texttt{Eviden\allowbreak{}ceUplo\allowbreak{}ader}、labels 与七类管理视图测试 & A \texttt{task/\allowbreak{}workbe\allowbreak{}nch}、\texttt{ClaimQ\allowbreak{}ueue/\allowbreak{}WorkPa\allowbreak{}nel}、工作台测试为同功能 & 采 B 上传展示和状态标签，修 F10；A 任务互斥、迟到失效和类型生成器保留 \\ \hline
+U08 & B 六类统计门户展示组件；A \texttt{Schola\allowbreak{}rTimel\allowbreak{}ine}、\texttt{StatsP\allowbreak{}anel}、\texttt{Schola\allowbreak{}rNetwo\allowbreak{}rk} & 覆盖互补，均符合 C2-08，非两套页面同时上线 & 吸收 B 小组件和键盘可达性，A 时间线与路径高亮；以同一契约适配 \\ \hline
+U09 & A V3 迁移、输出持久化和参考快照测试 & B 未增加相同字段迁移 & 条件采纳完整字段闭环；先做 DDL 核准与真实迁移，测试夹具同步 \\ \hline
+U10 & A \texttt{C2-\allowbreak{}10/\allowbreak{}C2-\allowbreak{}11} 万条网关、三中间件恢复、需求证据矩阵 & B C2-10 报告明确跨服务 E2E、万条响应时间等缺口 & 保留两侧原始报告，A 入口纳入联合回归；本次不搬用旧覆盖率为当前结论 \\ \hline
+U11 & B \texttt{AuditA\allowbreak{}rchive\allowbreak{}r}、\texttt{govern\allowbreak{}ance-\allowbreak{}comman\allowbreak{}d.\allowbreak{}md} & A 已有应用类调度与另一治理协议 & 独立基础设施调度和协议说明可采，必须与所选 \texttt{Java/\allowbreak{}Python\allowbreak{}} 成套转换 \\ \hline
+U12 & B \texttt{script\allowbreak{}s/\allowbreak{}check-\allowbreak{}c2-\allowbreak{}05.\allowbreak{}mjs} 及浏览器证据 & A \texttt{Portal\allowbreak{}WriteH\allowbreak{}ttpTes\allowbreak{}t}、\texttt{Failin\allowbreak{}gWrite\allowbreak{}Trigge\allowbreak{}r} 等故障注入 & 两类证据互补；浏览器证据保留来源，静态 API 示例不能替代真实权限测试 \\ \hline
+U13 & 两组各自响应样例、README、交接、提示词和质量报告 PDF & 路径相同的交接也可能为不同作者不同任务时点 & 分组归档、链接保留，修示例至最终契约；不覆盖或伪造非作者复核 \\ \hline
+U14 & A \texttt{genera\allowbreak{}te\_\allowbreak{}workbe\allowbreak{}nch.\allowbreak{}py} 与 \texttt{report\allowbreak{}-\allowbreak{}c203.\allowbreak{}py} & 前者生成契约客户端，后者生成合成报告；B 分别在 client 与 report 内实现 & 采生成可复现入口，增加生成后 diff 检查；报告排版复用课程模板 \\ \hline
+\end{longtable}}
+
+
+附录 A 的每个新增路径都指向上述一个处置项或相应 F/D 项。特别是 \texttt{\_\allowbreak{}\_\allowbreak{}init\_\allowbreak{}\_\allowbreak{}.\allowbreak{}py}、示例、测试、运维与提示词也列入，避免只比较 Java 与 Vue 主文件。
+
+\section{合并顺序、文档微调与验收}
+
+\subsection{建议的整合单元}
+
+{\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.3}
+\setlength{\reviewtablewidth}{\dimexpr\textwidth-8\tabcolsep-5\arrayrulewidth\relax}
+\par\noindent\begin{tabularx}{\textwidth}{|>{\hsize=0.48\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.04\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.24\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.24\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{顺序} & \textbf{单元} & \textbf{采纳来源} & \textbf{合入条件} \\ \hline
+D01 & 共享目录、镜像、配置、客户端与过程编号 & B CI 启动诊断 + A 业务依赖 & 固定 \texttt{npm/\allowbreak{}Maven/\allowbreak{}Python\allowbreak{}} 入口，映射环境变量和提示词，部署目标只保留一套 \\ \hline
+D02 & 数据面采集、归并、来源登记、Outbox & A 安全候选 + B 源适配与配置 & F01 反例通过；唯一 merge 写入口、同键重放、游标恢复和四类万条验证 \\ \hline
+D03 & 统计发布、历史分页、分析与预测 & A 历史快照/算法 + B 只读输入边界 & 统一发布输入和契约确认；刷新中/失败、MAE 平局、固定范围、权限统计验证 \\ \hline
+D04 & 门户维护、成果详情、治理与审计 & A 字段闭环 + B 证据/协议/调度 & 迁移核准并实跑；权限、版本、事务回滚、来源完整度、事件消费闭环 \\ \hline
+D05 & 统计、门户和管理前端 & A 数据流失效控制 + B 展示组件 & 统一类型生成，F10 上传与 F11 乱序响应通过，加载/空/失败/403 可操作 \\ \hline
+D06 & 集成回归与视觉收口 & A C2-11 + B CI/测试 & 两侧测试去重并集、八链路同部署联调；C2-12 在总分支有真实产出后另行比较 \\ \hline
+\end{tabularx}\par}
+
+
+\subsection{建议的文档微调}
+
+本章给出规范对齐建议，适用于整合 PR 的版本核准与验证。
+
+{\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.3}
+\setlength{\reviewtablewidth}{\dimexpr\textwidth-6\tabcolsep-4\arrayrulewidth\relax}
+\par\noindent\begin{tabularx}{\textwidth}{|>{\hsize=0.66\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.11\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.23\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{项} & \textbf{建议文字或行动} & \textbf{责任与触发条件} \\ \hline
+预测平局 & R9 与 C2-02 统一为“验证 MAE 不高于上一期基线时展示”；保留训练、验证与失败语义 & 统计与接口负责人在 D03 核准 A 的现有增量 \\ \hline
+发布格式 & 增加统计发布卷 Schema/状态/历史保留和 mock 隔离说明，约定一个供给入口 & 统计、数据面、部署负责人整合；不增加公开业务操作 \\ \hline
+来源计数 & 将“独立来源数量”明确为去重 sourceId 数；准入数为其中已批准来源数；引用数独列 & 接口负责人核准；若字段含义变化同步契约与消费者 \\ \hline
+完整率 & \texttt{SRC-\allowbreak{}COMP-\allowbreak{}1} 覆盖提示、四类适用字段完整率、抽样残留重复率分别命名和标明分母 & 数据质量负责人核准最终报告，不更换验收阈值 \\ \hline
+治理协议 & 固定 \texttt{inspec\allowbreak{}t/\allowbreak{}apply} 输入输出、版本、错误与重复执行约定；统一事件消费路径 & 治理与数据面负责人完成 D04 兼容性测试 \\ \hline
+现状导航 & 整合后按实际验证更新新增模块、命令和状态；清除正文中“无业务测试”等历史现状冲突 & 整合人凭本次实际命令回填，历史记录原样保留 \\ \hline
+\end{tabularx}\par}
+
+
+\subsection{本次实际验证与验证边界}
+
+{\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.3}
+\setlength{\reviewtablewidth}{\dimexpr\textwidth-6\tabcolsep-4\arrayrulewidth\relax}
+\par\noindent\begin{tabularx}{\textwidth}{|>{\hsize=0.66\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.11\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.23\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{检查} & \textbf{本次结果} & \textbf{说明} \\ \hline
+远端同步、共同祖先、文件状态与 blob & 200 新增、19 重叠、1 相同、114 基线修改路径 & 使用冻结 Git 对象，新增逐路径核对附录 A \\ \hline
+A 定向 Python & 12 passed & \texttt{test\_\allowbreak{}bulk\_\allowbreak{}increm\allowbreak{}ental}、\texttt{test\_\allowbreak{}govern\allowbreak{}ance}、\texttt{test\_\allowbreak{}refere\allowbreak{}nces}；临时隔离目录，未联网 \\ \hline
+B 定向 Python & 22 passed & \texttt{test\_\allowbreak{}catalo\allowbreak{}g}、\texttt{test\_\allowbreak{}cursor\allowbreak{}\_\allowbreak{}regist\allowbreak{}ration\allowbreak{}}、\texttt{test\_\allowbreak{}real\_\allowbreak{}source\allowbreak{}}、\texttt{test\_\allowbreak{}govern\allowbreak{}ance\_\allowbreak{}comman\allowbreak{}d}；真实源使用离线 \texttt{FakeTr\allowbreak{}anspor\allowbreak{}t} \\ \hline
+B 候选召回反例 & 已复现 & 501 项、原 \texttt{compar\allowbreak{}e=review\allowbreak{}}、候选为空；属于新增诊断，不在原测试通过数内 \\ \hline
+A 恒定序列预测 & 已编译运行 & JDK 25 编译原 \texttt{Foreca\allowbreak{}stEval\allowbreak{}uator}，八期值 10，READY、MAE=0、\texttt{baseli\allowbreak{}ne=0} \\ \hline
+文档与 PDF & 文档检查通过；PDF 48 页 & XeLaTeX 两遍退出 0，0 Overfull、0 缺字；200/114 编号完整，全页缩略图与页面边界检查通过 \\ \hline
+\end{tabularx}\par}
+
+
+测试从冻结树导出到隔离目录，\texttt{PYTHON\allowbreak{}PATH} 指向各自 \texttt{data-\allowbreak{}plane}，pytest basetemp 指向各自可写目录。首次默认临时目录权限导致夹具错误；重设目录后 A 通过，B 两项因导出副本遗漏 ES 模板而失败，补入冻结树原模板后 22 项全部通过。这两次准备错误不计为原实现缺陷。
+
+本次未复跑全部 Java/Vue 测试、真实 \texttt{MySQL/\allowbreak{}Rabbit\allowbreak{}MQ/\allowbreak{}ES}、Docker 构建、八链路同环境 E2E、压力或覆盖率测试。A C2-11 复核与 B C2-10 报告中的数据属于原分支历史证据。A 仍有跨浏览器、全角色、百万级性能等 17 行阻塞，B 也明确全栈 E2E 和万条性能缺口；第二阶段万条基线与最终百万级验收分别评价。
+
+复跑本次定向测试时，先将对应冻结树导出到独立目录，再在该目录执行以下命令；配置 \texttt{PYTHON\allowbreak{}PATH} 为其 \texttt{data-\allowbreak{}plane}，指定新的可写 basetemp：
+
+\begin{reviewcode}
+python -m pytest tests/etl/test_bulk_incremental.py tests/etl/test_governance.py tests/unit/etl/test_references.py -q --disable-warnings --basetemp=build/review-a
+python -m pytest tests/bulk/test_catalog.py tests/bulk/test_cursor_registration.py tests/bulk/test_real_source.py tests/etl/test_governance_command.py -q --disable-warnings --basetemp=build/review-b
+\end{reviewcode}
+
+\subsection{整合回归的最低证据}
+
+{\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.3}
+\setlength{\reviewtablewidth}{\dimexpr\textwidth-4\tabcolsep-3\arrayrulewidth\relax}
+\par\noindent\begin{tabularx}{\textwidth}{|>{\hsize=0.5\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.5\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{场景} & \textbf{具体断言} \\ \hline
+数据面 & 四类总量不少于万条；重抓新增 0；增量只更新目标；故障后游标不越过未确认事务；Outbox 同事件重投保持结果 \\ \hline
+统计 & 当前、历史分页和分析输入同代；同成果同机构一次、未认领不剔除、同分并列、断年无错误同比；预测平局展示 \\ \hline
+门户成果 & 六操作的有权、无权、旧版本、同键异体、事务失败、读回字段和精度；撤关系不删成果追溯 \\ \hline
+管理 & 四权限各自有效；过期预览与新键重复执行拒绝；同键合法重放；审计脱敏前后值、180 天归档；ES 实际消费对账 \\ \hline
+前端 & 乱序响应、部分上传失败、总量限制、键盘节点、403、失败重试、历史与预测标识及来源完整度解释 \\ \hline
+部署 & 从空卷到业务查询、重启、隔离备份恢复；健康探针和业务内容均验；统计发布及参考快照卷能读到真实数据 \\ \hline
+\end{tabularx}\par}
+
+
+\section{参考资料}
+
+\begin{enumerate}
+\item 第二阶段分工 v1.6：\texttt{docs/\allowbreak{}00-\allowbreak{}课程要求/\allowbreak{}04-\allowbreak{}代码编写/\allowbreak{}03-\allowbreak{}代码编写第二阶段分工安排.\allowbreak{}md}。
+\item \texttt{specs/\allowbreak{}stats/\allowbreak{}SPEC-\allowbreak{}STAT-\allowbreak{}001-\allowbreak{}统计指标口径与共现网络.\allowbreak{}md}，基线与 A 增量对照。
+\item \texttt{specs/\allowbreak{}portal\allowbreak{}/\allowbreak{}}、\texttt{specs/\allowbreak{}collec\allowbreak{}tor/\allowbreak{}}、\texttt{specs/\allowbreak{}etl/\allowbreak{}}、\texttt{specs/\allowbreak{}admin/\allowbreak{}} 对应有效规范。
+\item 两冻结树 \texttt{contra\allowbreak{}cts/\allowbreak{}openap\allowbreak{}i/\allowbreak{}}、\texttt{contra\allowbreak{}cts/\allowbreak{}events\allowbreak{}/\allowbreak{}}，B 治理进程协议。
+\item A \texttt{docs/\allowbreak{}10-\allowbreak{}过程记录/\allowbreak{}交接/\allowbreak{}C2-\allowbreak{}11-\allowbreak{}A组集成回归.\allowbreak{}md}、\texttt{C2-\allowbreak{}11-\allowbreak{}A组阻塞项复核.\allowbreak{}md} 与需求证据矩阵。
+\item B \texttt{docs/\allowbreak{}10-\allowbreak{}过程记录/\allowbreak{}交接/\allowbreak{}C2-\allowbreak{}10-\allowbreak{}202612\allowbreak{}20-\allowbreak{}交接.\allowbreak{}md} 及测试报告。
+\item 根 AGENTS、协作规范 00/06/07/08、课程报告模板与分组名单。
+\end{enumerate}
+
+
+
+\section{附录 A 全部新增文件与逐项处置}
+
+本表以路径并集排序，共 200 行；来源 A/B 表示两树均新增。处置编号回指正文，表示建议及其前置条件。示例和测试随对应实现一起取舍；它们的存在本身不构成运行通过证据。
+
+\subsection{.github 新增清单}
+
+{\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.3}
+\setlength{\reviewtablewidth}{\dimexpr\textwidth-8\tabcolsep-5\arrayrulewidth\relax}
+\par\noindent\begin{tabularx}{\textwidth}{|>{\hsize=0.34\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.96\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.34\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.36\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{序号} & \textbf{新增路径} & \textbf{来源} & \textbf{逐项处置} \\ \hline
+N001 & \texttt{.\allowbreak{}github\allowbreak{}/\allowbreak{}workfl\allowbreak{}ows/\allowbreak{}stage2\allowbreak{}.\allowbreak{}yml} & A/B & D01/F12：整合构建、启动、发布卷及健康断言 \\ \hline
+\end{tabularx}\par}
+
+
+\subsection{apps 新增清单}
+
+{\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.3}
+\setlength{\reviewtablewidth}{\dimexpr\textwidth-8\tabcolsep-5\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.085\reviewtablewidth}|>{\raggedright\arraybackslash}p{0.49\reviewtablewidth}|>{\raggedright\arraybackslash}p{0.085\reviewtablewidth}|>{\raggedright\arraybackslash}p{0.34\reviewtablewidth}|}
+\hline
+\textbf{序号} & \textbf{新增路径} & \textbf{来源} & \textbf{逐项处置} \\ \hline
+\endfirsthead
+\multicolumn{4}{c}{（续表）} \\ \hline
+\textbf{序号} & \textbf{新增路径} & \textbf{来源} & \textbf{逐项处置} \\ \hline
+\endhead
+\endfoot
+\endlastfoot
+N002 & \texttt{apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}\_\allowbreak{}\_\allowbreak{}tests\_\allowbreak{}\_\allowbreak{}/\allowbreak{}claim-\allowbreak{}admin-\allowbreak{}views.\allowbreak{}spec.\allowbreak{}ts} & B & U10：保留场景并集，按整合实现调整夹具后复跑 \\ \hline
+N003 & \texttt{apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}\_\allowbreak{}\_\allowbreak{}tests\_\allowbreak{}\_\allowbreak{}/\allowbreak{}profil\allowbreak{}e-\allowbreak{}manage\allowbreak{}.\allowbreak{}spec.\allowbreak{}ts} & A & U10：保留场景并集，按整合实现调整夹具后复跑 \\ \hline
+N004 & \texttt{apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}\_\allowbreak{}\_\allowbreak{}tests\_\allowbreak{}\_\allowbreak{}/\allowbreak{}stats-\allowbreak{}portal\allowbreak{}-\allowbreak{}views.\allowbreak{}spec.\allowbreak{}ts} & B & U10：保留场景并集，按整合实现调整夹具后复跑 \\ \hline
+N005 & \texttt{apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}\_\allowbreak{}\_\allowbreak{}tests\_\allowbreak{}\_\allowbreak{}/\allowbreak{}stats-\allowbreak{}timeli\allowbreak{}ne.\allowbreak{}spec.\allowbreak{}ts} & A & U10：保留场景并集，按整合实现调整夹具后复跑 \\ \hline
+N006 & \texttt{apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}\_\allowbreak{}\_\allowbreak{}tests\_\allowbreak{}\_\allowbreak{}/\allowbreak{}workbe\allowbreak{}nch.\allowbreak{}spec.\allowbreak{}ts} & A & U10：保留场景并集，按整合实现调整夹具后复跑 \\ \hline
+N007 & \texttt{apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}api/\allowbreak{}labels\allowbreak{}.\allowbreak{}ts} & B & F11：统一生成来源、失效控制与状态标签 \\ \hline
+N008 & \texttt{apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}api/\allowbreak{}statis\allowbreak{}tics.\allowbreak{}ts} & A & F11：统一生成来源、失效控制与状态标签 \\ \hline
+N009 & \texttt{apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}api/\allowbreak{}task.\allowbreak{}ts} & A & F11：统一生成来源、失效控制与状态标签 \\ \hline
+N010 & \texttt{apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}api/\allowbreak{}usePan\allowbreak{}el.\allowbreak{}ts} & A & F11：统一生成来源、失效控制与状态标签 \\ \hline
+N011 & \texttt{apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}api/\allowbreak{}workbe\allowbreak{}nch.\allowbreak{}ts} & A & F11：统一生成来源、失效控制与状态标签 \\ \hline
+N012 & \texttt{apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}compon\allowbreak{}ents/\allowbreak{}ClaimQ\allowbreak{}ueue.\allowbreak{}vue} & A & U07/U08：组合展示组件，保留日期、路径与键盘语义 \\ \hline
+N013 & \texttt{apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}compon\allowbreak{}ents/\allowbreak{}Eviden\allowbreak{}ceUplo\allowbreak{}ader.\allowbreak{}vue} & B & F10：修复重复引用与部分失败后采纳 \\ \hline
+N014 & \texttt{apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}compon\allowbreak{}ents/\allowbreak{}FieldF\allowbreak{}orecas\allowbreak{}tPanel\allowbreak{}.\allowbreak{}vue} & B & U07/U08：组合展示组件，保留日期、路径与键盘语义 \\ \hline
+N015 & \texttt{apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}compon\allowbreak{}ents/\allowbreak{}Portal\allowbreak{}Comple\allowbreak{}teness\allowbreak{}.\allowbreak{}vue} & B & U07/U08：组合展示组件，保留日期、路径与键盘语义 \\ \hline
+N016 & \texttt{apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}compon\allowbreak{}ents/\allowbreak{}Schola\allowbreak{}rNetwo\allowbreak{}rk.\allowbreak{}vue} & A & U07/U08：组合展示组件，保留日期、路径与键盘语义 \\ \hline
+N017 & \texttt{apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}compon\allowbreak{}ents/\allowbreak{}Schola\allowbreak{}rNetwo\allowbreak{}rkGrap\allowbreak{}h.\allowbreak{}vue} & B & U07/U08：组合展示组件，保留日期、路径与键盘语义 \\ \hline
+N018 & \texttt{apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}compon\allowbreak{}ents/\allowbreak{}Schola\allowbreak{}rOutpu\allowbreak{}tList.\allowbreak{}vue} & B & U07/U08：组合展示组件，保留日期、路径与键盘语义 \\ \hline
+N019 & \texttt{apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}compon\allowbreak{}ents/\allowbreak{}Schola\allowbreak{}rTimel\allowbreak{}ine.\allowbreak{}vue} & A & U07/U08：组合展示组件，保留日期、路径与键盘语义 \\ \hline
+N020 & \texttt{apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}compon\allowbreak{}ents/\allowbreak{}StatsP\allowbreak{}anel.\allowbreak{}vue} & A & U07/U08：组合展示组件，保留日期、路径与键盘语义 \\ \hline
+N021 & \texttt{apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}compon\allowbreak{}ents/\allowbreak{}StatsS\allowbreak{}napsho\allowbreak{}tMeta.\allowbreak{}vue} & B & U07/U08：组合展示组件，保留日期、路径与键盘语义 \\ \hline
+N022 & \texttt{apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}compon\allowbreak{}ents/\allowbreak{}Visibi\allowbreak{}lityCo\allowbreak{}ntrol.\allowbreak{}vue} & B & U07/U08：组合展示组件，保留日期、路径与键盘语义 \\ \hline
+N023 & \texttt{apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}compon\allowbreak{}ents/\allowbreak{}WorkPa\allowbreak{}nel.\allowbreak{}vue} & A & U07/U08：组合展示组件，保留日期、路径与键盘语义 \\ \hline
+\end{longtable}}
+
+
+\subsection{contracts 新增清单}
+
+{\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.3}
+\setlength{\reviewtablewidth}{\dimexpr\textwidth-8\tabcolsep-5\arrayrulewidth\relax}
+\par\noindent\begin{tabularx}{\textwidth}{|>{\hsize=0.34\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.96\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.34\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.36\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{序号} & \textbf{新增路径} & \textbf{来源} & \textbf{逐项处置} \\ \hline
+N024 & \texttt{contra\allowbreak{}cts/\allowbreak{}govern\allowbreak{}ance-\allowbreak{}comman\allowbreak{}d.\allowbreak{}md} & B & F07：与选定双端实现同步采用 \\ \hline
+\end{tabularx}\par}
+
+
+\subsection{\texttt{data-\allowbreak{}plane} 新增清单}
+
+{\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.3}
+\setlength{\reviewtablewidth}{\dimexpr\textwidth-8\tabcolsep-5\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.085\reviewtablewidth}|>{\raggedright\arraybackslash}p{0.49\reviewtablewidth}|>{\raggedright\arraybackslash}p{0.085\reviewtablewidth}|>{\raggedright\arraybackslash}p{0.34\reviewtablewidth}|}
+\hline
+\textbf{序号} & \textbf{新增路径} & \textbf{来源} & \textbf{逐项处置} \\ \hline
+\endfirsthead
+\multicolumn{4}{c}{（续表）} \\ \hline
+\textbf{序号} & \textbf{新增路径} & \textbf{来源} & \textbf{逐项处置} \\ \hline
+\endhead
+\endfoot
+\endlastfoot
+N025 & \texttt{data-\allowbreak{}plane/\allowbreak{}bulk/\allowbreak{}\_\allowbreak{}\_\allowbreak{}init\_\allowbreak{}\_\allowbreak{}.\allowbreak{}py} & B & U01/U02：整合配置、游标及合成基线，复用归并链 \\ \hline
+N026 & \texttt{data-\allowbreak{}plane/\allowbreak{}bulk/\allowbreak{}\_\allowbreak{}\_\allowbreak{}main\_\allowbreak{}\_\allowbreak{}.\allowbreak{}py} & B & U01/U02：整合配置、游标及合成基线，复用归并链 \\ \hline
+N027 & \texttt{data-\allowbreak{}plane/\allowbreak{}bulk/\allowbreak{}pipeli\allowbreak{}ne.\allowbreak{}py} & B & U01/U02：整合配置、游标及合成基线，复用归并链 \\ \hline
+N028 & \texttt{data-\allowbreak{}plane/\allowbreak{}bulk/\allowbreak{}real\_\allowbreak{}pipeli\allowbreak{}ne.\allowbreak{}py} & B & U02：保留离线测试，真实源准入后启用 \\ \hline
+N029 & \texttt{data-\allowbreak{}plane/\allowbreak{}bulk/\allowbreak{}real\_\allowbreak{}report\allowbreak{}.\allowbreak{}py} & B & U02：保留离线测试，真实源准入后启用 \\ \hline
+N030 & \texttt{data-\allowbreak{}plane/\allowbreak{}bulk/\allowbreak{}report\allowbreak{}.\allowbreak{}py} & B & F13：保留复算，拆渲染并标清分母 \\ \hline
+N031 & \texttt{data-\allowbreak{}plane/\allowbreak{}collec\allowbreak{}tor/\allowbreak{}bulk.\allowbreak{}py} & A & U01/U02：整合配置、游标及合成基线，复用归并链 \\ \hline
+N032 & \texttt{data-\allowbreak{}plane/\allowbreak{}collec\allowbreak{}tor/\allowbreak{}source\allowbreak{}s/\allowbreak{}catalo\allowbreak{}g.\allowbreak{}py} & B & U01/U02：整合配置、游标及合成基线，复用归并链 \\ \hline
+N033 & \texttt{data-\allowbreak{}plane/\allowbreak{}collec\allowbreak{}tor/\allowbreak{}source\allowbreak{}s/\allowbreak{}cursor\allowbreak{}.\allowbreak{}py} & B & U01/U02：整合配置、游标及合成基线，复用归并链 \\ \hline
+N034 & \texttt{data-\allowbreak{}plane/\allowbreak{}collec\allowbreak{}tor/\allowbreak{}source\allowbreak{}s/\allowbreak{}errors\allowbreak{}.\allowbreak{}py} & B & U02：保留离线测试，真实源准入后启用 \\ \hline
+N035 & \texttt{data-\allowbreak{}plane/\allowbreak{}collec\allowbreak{}tor/\allowbreak{}source\allowbreak{}s/\allowbreak{}openal\allowbreak{}ex.\allowbreak{}py} & B & U02：保留离线测试，真实源准入后启用 \\ \hline
+N036 & \texttt{data-\allowbreak{}plane/\allowbreak{}collec\allowbreak{}tor/\allowbreak{}source\allowbreak{}s/\allowbreak{}real.\allowbreak{}py} & B & U02：保留离线测试，真实源准入后启用 \\ \hline
+N037 & \texttt{data-\allowbreak{}plane/\allowbreak{}config\allowbreak{}/\allowbreak{}c2-\allowbreak{}03-\allowbreak{}openal\allowbreak{}ex.\allowbreak{}json} & B & U01/U02：整合配置、游标及合成基线，复用归并链 \\ \hline
+N038 & \texttt{data-\allowbreak{}plane/\allowbreak{}config\allowbreak{}/\allowbreak{}c2-\allowbreak{}03-\allowbreak{}synthe\allowbreak{}tic-\allowbreak{}catalo\allowbreak{}g.\allowbreak{}json} & B & U01/U02：整合配置、游标及合成基线，复用归并链 \\ \hline
+N039 & \texttt{data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}increm\allowbreak{}ental/\allowbreak{}\_\allowbreak{}\_\allowbreak{}init\_\allowbreak{}\_\allowbreak{}.\allowbreak{}py} & A & U01/U02：整合配置、游标及合成基线，复用归并链 \\ \hline
+N040 & \texttt{data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}increm\allowbreak{}ental/\allowbreak{}\_\allowbreak{}\_\allowbreak{}main\_\allowbreak{}\_\allowbreak{}.\allowbreak{}py} & A & U01/U02：整合配置、游标及合成基线，复用归并链 \\ \hline
+N041 & \texttt{data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}increm\allowbreak{}ental/\allowbreak{}local\_\allowbreak{}index.\allowbreak{}py} & A & U01：统一离线索引能力，保留真实 ES 验证 \\ \hline
+N042 & \texttt{data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}increm\allowbreak{}ental/\allowbreak{}pipeli\allowbreak{}ne.\allowbreak{}py} & A & U01/U02：整合配置、游标及合成基线，复用归并链 \\ \hline
+N043 & \texttt{data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}increm\allowbreak{}ental/\allowbreak{}real\_\allowbreak{}es.\allowbreak{}py} & A & U02：保留离线测试，真实源准入后启用 \\ \hline
+N044 & \texttt{data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}increm\allowbreak{}ental/\allowbreak{}report\allowbreak{}.\allowbreak{}py} & A & F13：保留复算，拆渲染并标清分母 \\ \hline
+N045 & \texttt{data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}index/\allowbreak{}local.\allowbreak{}py} & B & U01：统一离线索引能力，保留真实 ES 验证 \\ \hline
+N046 & \texttt{data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}merge/\allowbreak{}candid\allowbreak{}ates.\allowbreak{}py} & A & F01：采用安全剪枝并补漏召回反例 \\ \hline
+N047 & \texttt{data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}merge/\allowbreak{}govern\allowbreak{}ance.\allowbreak{}py} & A/B & F07/F08：协议、证据、事件与测试成套整合 \\ \hline
+N048 & \texttt{data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}merge/\allowbreak{}regist\allowbreak{}ration\allowbreak{}.\allowbreak{}py} & B & U01/U02：整合配置、游标及合成基线，复用归并链 \\ \hline
+N049 & \texttt{data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}merge/\allowbreak{}synthe\allowbreak{}tic.\allowbreak{}py} & A & U01/U02：整合配置、游标及合成基线，复用归并链 \\ \hline
+N050 & \texttt{data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}stats\_\allowbreak{}snapsh\allowbreak{}ot.\allowbreak{}py} & A & F03：与只读发布卷及供给配置成套采用 \\ \hline
+N051 & \texttt{data-\allowbreak{}plane/\allowbreak{}sample\allowbreak{}s/\allowbreak{}openal\allowbreak{}ex-\allowbreak{}works-\allowbreak{}mock.\allowbreak{}json} & B & U02：保留离线测试，真实源准入后启用 \\ \hline
+\end{longtable}}
+
+
+\subsection{docs 新增清单}
+
+{\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.3}
+\setlength{\reviewtablewidth}{\dimexpr\textwidth-8\tabcolsep-5\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.085\reviewtablewidth}|>{\raggedright\arraybackslash}p{0.49\reviewtablewidth}|>{\raggedright\arraybackslash}p{0.085\reviewtablewidth}|>{\raggedright\arraybackslash}p{0.34\reviewtablewidth}|}
+\hline
+\textbf{序号} & \textbf{新增路径} & \textbf{来源} & \textbf{逐项处置} \\ \hline
+\endfirsthead
+\multicolumn{4}{c}{（续表）} \\ \hline
+\textbf{序号} & \textbf{新增路径} & \textbf{来源} & \textbf{逐项处置} \\ \hline
+\endhead
+\endfoot
+\endlastfoot
+N052 & \texttt{docs/\allowbreak{}06-\allowbreak{}测试/\allowbreak{}C2-\allowbreak{}01统计接口测试报告.\allowbreak{}md} & B & U13：分组归档并修正最终契约引用 \\ \hline
+N053 & \texttt{docs/\allowbreak{}06-\allowbreak{}测试/\allowbreak{}C2-\allowbreak{}02统计接口测试报告.\allowbreak{}md} & B & U13：分组归档并修正最终契约引用 \\ \hline
+N054 & \texttt{docs/\allowbreak{}06-\allowbreak{}测试/\allowbreak{}C2-\allowbreak{}03-\allowbreak{}B组万级合成数据采集质量报告.\allowbreak{}md} & B & U13：分组归档并修正最终契约引用 \\ \hline
+N055 & \texttt{docs/\allowbreak{}06-\allowbreak{}测试/\allowbreak{}C2-\allowbreak{}07管理权限治理与审计测试报告.\allowbreak{}md} & B & U13：分组归档并修正最终契约引用 \\ \hline
+N056 & \texttt{docs/\allowbreak{}06-\allowbreak{}测试/\allowbreak{}C2-\allowbreak{}08统计与门户前端接入测试报告.\allowbreak{}md} & B & U13：分组归档并修正最终契约引用 \\ \hline
+N057 & \texttt{docs/\allowbreak{}06-\allowbreak{}测试/\allowbreak{}C2-\allowbreak{}09认领审核与管理后台前端接入测试报告.\allowbreak{}md} & B & U13：分组归档并修正最终契约引用 \\ \hline
+N058 & \texttt{docs/\allowbreak{}06-\allowbreak{}测试/\allowbreak{}C2-\allowbreak{}10全链路回归与性能安全测试报告.\allowbreak{}md} & B & U10：保留历史证据，接入联合复跑 \\ \hline
+N059 & \texttt{docs/\allowbreak{}06-\allowbreak{}测试/\allowbreak{}证据/\allowbreak{}2026-\allowbreak{}12-\allowbreak{}17-\allowbreak{}C2-\allowbreak{}05/\allowbreak{}README\allowbreak{}.\allowbreak{}md} & B & U13：分组归档并修正最终契约引用 \\ \hline
+N060 & \texttt{docs/\allowbreak{}06-\allowbreak{}测试/\allowbreak{}证据/\allowbreak{}2026-\allowbreak{}12-\allowbreak{}17-\allowbreak{}C2-\allowbreak{}05/\allowbreak{}check-\allowbreak{}c2-\allowbreak{}05-\allowbreak{}01.\allowbreak{}html} & B & U13：分组归档并修正最终契约引用 \\ \hline
+N061 & \texttt{docs/\allowbreak{}06-\allowbreak{}测试/\allowbreak{}证据/\allowbreak{}2026-\allowbreak{}12-\allowbreak{}17-\allowbreak{}C2-\allowbreak{}05/\allowbreak{}check-\allowbreak{}c2-\allowbreak{}05-\allowbreak{}01.\allowbreak{}png} & B & U13：分组归档并修正最终契约引用 \\ \hline
+N062 & \texttt{docs/\allowbreak{}06-\allowbreak{}测试/\allowbreak{}证据/\allowbreak{}C2-\allowbreak{}03/\allowbreak{}qualit\allowbreak{}y.\allowbreak{}json} & A & U13：分组归档并修正最终契约引用 \\ \hline
+N063 & \texttt{docs/\allowbreak{}06-\allowbreak{}测试/\allowbreak{}证据/\allowbreak{}C2-\allowbreak{}03/\allowbreak{}数据质量报告.\allowbreak{}md} & A & U13：分组归档并修正最终契约引用 \\ \hline
+N064 & \texttt{docs/\allowbreak{}06-\allowbreak{}测试/\allowbreak{}证据/\allowbreak{}C2-\allowbreak{}03/\allowbreak{}数据质量报告.\allowbreak{}pdf} & A & U13：分组归档并修正最终契约引用 \\ \hline
+N065 & \texttt{docs/\allowbreak{}06-\allowbreak{}测试/\allowbreak{}证据/\allowbreak{}C2-\allowbreak{}03/\allowbreak{}数据质量报告.\allowbreak{}tex} & A & U13：分组归档并修正最终契约引用 \\ \hline
+N066 & \texttt{docs/\allowbreak{}06-\allowbreak{}测试/\allowbreak{}证据/\allowbreak{}C2-\allowbreak{}10/\allowbreak{}README\allowbreak{}.\allowbreak{}md} & B & U10：保留历史证据，接入联合复跑 \\ \hline
+N067 & \texttt{docs/\allowbreak{}07-\allowbreak{}部署与运维/\allowbreak{}A组二阶段部署.\allowbreak{}md} & A & F12：归并实际启动命令与配置边界 \\ \hline
+N068 & \texttt{docs/\allowbreak{}07-\allowbreak{}部署与运维/\allowbreak{}B组二阶段部署.\allowbreak{}md} & B & F12：归并实际启动命令与配置边界 \\ \hline
+N069 & \texttt{docs/\allowbreak{}10-\allowbreak{}过程记录/\allowbreak{}交接/\allowbreak{}C2-\allowbreak{}01-\allowbreak{}A组统计验收报告.\allowbreak{}md} & A & U13：分组归档并修正最终契约引用 \\ \hline
+N070 & \texttt{docs/\allowbreak{}10-\allowbreak{}过程记录/\allowbreak{}交接/\allowbreak{}C2-\allowbreak{}02-\allowbreak{}202612\allowbreak{}17-\allowbreak{}交接.\allowbreak{}md} & A & U13：分组归档并修正最终契约引用 \\ \hline
+N071 & \texttt{docs/\allowbreak{}10-\allowbreak{}过程记录/\allowbreak{}交接/\allowbreak{}C2-\allowbreak{}03-\allowbreak{}202612\allowbreak{}17-\allowbreak{}交接.\allowbreak{}md} & A/B & U13：分组归档并修正最终契约引用 \\ \hline
+N072 & \texttt{docs/\allowbreak{}10-\allowbreak{}过程记录/\allowbreak{}交接/\allowbreak{}C2-\allowbreak{}03-\allowbreak{}202612\allowbreak{}18-\allowbreak{}真实源接入交接.\allowbreak{}md} & B & U13：分组归档并修正最终契约引用 \\ \hline
+N073 & \texttt{docs/\allowbreak{}10-\allowbreak{}过程记录/\allowbreak{}交接/\allowbreak{}C2-\allowbreak{}04-\allowbreak{}A组部署验收.\allowbreak{}md} & A & F12：归并实际启动命令与配置边界 \\ \hline
+N074 & \texttt{docs/\allowbreak{}10-\allowbreak{}过程记录/\allowbreak{}交接/\allowbreak{}C2-\allowbreak{}05-\allowbreak{}202612\allowbreak{}16-\allowbreak{}交接.\allowbreak{}md} & A/B & U13：分组归档并修正最终契约引用 \\ \hline
+N075 & \texttt{docs/\allowbreak{}10-\allowbreak{}过程记录/\allowbreak{}交接/\allowbreak{}C2-\allowbreak{}06-\allowbreak{}202612\allowbreak{}17-\allowbreak{}交接.\allowbreak{}md} & A & U13：分组归档并修正最终契约引用 \\ \hline
+N076 & \texttt{docs/\allowbreak{}10-\allowbreak{}过程记录/\allowbreak{}交接/\allowbreak{}C2-\allowbreak{}07-\allowbreak{}202612\allowbreak{}18-\allowbreak{}交接.\allowbreak{}md} & A & U13：分组归档并修正最终契约引用 \\ \hline
+N077 & \texttt{docs/\allowbreak{}10-\allowbreak{}过程记录/\allowbreak{}交接/\allowbreak{}C2-\allowbreak{}08-\allowbreak{}202612\allowbreak{}18-\allowbreak{}交接.\allowbreak{}md} & A & U13：分组归档并修正最终契约引用 \\ \hline
+N078 & \texttt{docs/\allowbreak{}10-\allowbreak{}过程记录/\allowbreak{}交接/\allowbreak{}C2-\allowbreak{}08-\allowbreak{}202612\allowbreak{}19-\allowbreak{}交接.\allowbreak{}md} & B & U13：分组归档并修正最终契约引用 \\ \hline
+N079 & \texttt{docs/\allowbreak{}10-\allowbreak{}过程记录/\allowbreak{}交接/\allowbreak{}C2-\allowbreak{}09-\allowbreak{}202612\allowbreak{}19-\allowbreak{}交接.\allowbreak{}md} & B & U13：分组归档并修正最终契约引用 \\ \hline
+N080 & \texttt{docs/\allowbreak{}10-\allowbreak{}过程记录/\allowbreak{}交接/\allowbreak{}C2-\allowbreak{}09-\allowbreak{}A组前端验收.\allowbreak{}md} & A & U13：分组归档并修正最终契约引用 \\ \hline
+N081 & \texttt{docs/\allowbreak{}10-\allowbreak{}过程记录/\allowbreak{}交接/\allowbreak{}C2-\allowbreak{}10-\allowbreak{}202612\allowbreak{}20-\allowbreak{}交接.\allowbreak{}md} & B & U10：保留历史证据，接入联合复跑 \\ \hline
+N082 & \texttt{docs/\allowbreak{}10-\allowbreak{}过程记录/\allowbreak{}交接/\allowbreak{}C2-\allowbreak{}10-\allowbreak{}A组全链路回归.\allowbreak{}md} & A & U10：保留历史证据，接入联合复跑 \\ \hline
+N083 & \texttt{docs/\allowbreak{}10-\allowbreak{}过程记录/\allowbreak{}交接/\allowbreak{}C2-\allowbreak{}11-\allowbreak{}A组阻塞项复核.\allowbreak{}md} & A & U10：保留历史证据，接入联合复跑 \\ \hline
+N084 & \texttt{docs/\allowbreak{}10-\allowbreak{}过程记录/\allowbreak{}交接/\allowbreak{}C2-\allowbreak{}11-\allowbreak{}A组集成回归.\allowbreak{}md} & A & U10：保留历史证据，接入联合复跑 \\ \hline
+N085 & \texttt{docs/\allowbreak{}10-\allowbreak{}过程记录/\allowbreak{}交接/\allowbreak{}C2-\allowbreak{}11-\allowbreak{}A组需求证据矩阵.\allowbreak{}md} & A & U10：保留历史证据，接入联合复跑 \\ \hline
+\end{longtable}}
+
+
+\subsection{infra 新增清单}
+
+{\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.3}
+\setlength{\reviewtablewidth}{\dimexpr\textwidth-8\tabcolsep-5\arrayrulewidth\relax}
+\par\noindent\begin{tabularx}{\textwidth}{|>{\hsize=0.34\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.96\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.34\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.36\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{序号} & \textbf{新增路径} & \textbf{来源} & \textbf{逐项处置} \\ \hline
+N086 & \texttt{infra/\allowbreak{}compos\allowbreak{}e/\allowbreak{}stage2\allowbreak{}/\allowbreak{}Docker\allowbreak{}file} & A/B & D01/F12：整合构建、启动、发布卷及健康断言 \\ \hline
+N087 & \texttt{infra/\allowbreak{}compos\allowbreak{}e/\allowbreak{}stage2\allowbreak{}/\allowbreak{}Docker\allowbreak{}file.\allowbreak{}docker\allowbreak{}ignore\allowbreak{}} & A/B & D01/F12：整合构建、启动、发布卷及健康断言 \\ \hline
+N088 & \texttt{infra/\allowbreak{}compos\allowbreak{}e/\allowbreak{}stage2\allowbreak{}/\allowbreak{}bootst\allowbreak{}rap.\allowbreak{}py} & A/B & D01/F12：整合构建、启动、发布卷及健康断言 \\ \hline
+N089 & \texttt{infra/\allowbreak{}compos\allowbreak{}e/\allowbreak{}stage2\allowbreak{}/\allowbreak{}compos\allowbreak{}e.\allowbreak{}yaml} & A/B & D01/F12：整合构建、启动、发布卷及健康断言 \\ \hline
+N090 & \texttt{infra/\allowbreak{}compos\allowbreak{}e/\allowbreak{}stage2\allowbreak{}/\allowbreak{}defaul\allowbreak{}t.\allowbreak{}conf} & A/B & E01：完全相同，保留一份 \\ \hline
+N091 & \texttt{infra/\allowbreak{}compos\allowbreak{}e/\allowbreak{}stage2\allowbreak{}/\allowbreak{}env.\allowbreak{}exampl\allowbreak{}e} & A/B & D01/F12：整合构建、启动、发布卷及健康断言 \\ \hline
+\end{tabularx}\par}
+
+
+\subsection{prompts 新增清单}
+
+{\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.3}
+\setlength{\reviewtablewidth}{\dimexpr\textwidth-8\tabcolsep-5\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.085\reviewtablewidth}|>{\raggedright\arraybackslash}p{0.49\reviewtablewidth}|>{\raggedright\arraybackslash}p{0.085\reviewtablewidth}|>{\raggedright\arraybackslash}p{0.34\reviewtablewidth}|}
+\hline
+\textbf{序号} & \textbf{新增路径} & \textbf{来源} & \textbf{逐项处置} \\ \hline
+\endfirsthead
+\multicolumn{4}{c}{（续表）} \\ \hline
+\textbf{序号} & \textbf{新增路径} & \textbf{来源} & \textbf{逐项处置} \\ \hline
+\endhead
+\endfoot
+\endlastfoot
+N092 & \texttt{prompt\allowbreak{}s/\allowbreak{}codege\allowbreak{}n/\allowbreak{}PRM-\allowbreak{}CODEGE\allowbreak{}N-\allowbreak{}026-\allowbreak{}A组门户维护与成果管理.\allowbreak{}md} & A & U13：原始来源材料归档保留 \\ \hline
+N093 & \texttt{prompt\allowbreak{}s/\allowbreak{}codege\allowbreak{}n/\allowbreak{}PRM-\allowbreak{}CODEGE\allowbreak{}N-\allowbreak{}026-\allowbreak{}B组C2-\allowbreak{}06成果详情增强与来源治理.\allowbreak{}md} & B & U13：原始来源材料归档保留 \\ \hline
+N094 & \texttt{prompt\allowbreak{}s/\allowbreak{}codege\allowbreak{}n/\allowbreak{}PRM-\allowbreak{}CODEGE\allowbreak{}N-\allowbreak{}027-\allowbreak{}A组成果详情增强与来源治理.\allowbreak{}md} & A & U13：原始来源材料归档保留 \\ \hline
+N095 & \texttt{prompt\allowbreak{}s/\allowbreak{}codege\allowbreak{}n/\allowbreak{}PRM-\allowbreak{}CODEGE\allowbreak{}N-\allowbreak{}027-\allowbreak{}B组门户维护与成果管理.\allowbreak{}md} & B & U13：原始来源材料归档保留 \\ \hline
+N096 & \texttt{prompt\allowbreak{}s/\allowbreak{}codege\allowbreak{}n/\allowbreak{}PRM-\allowbreak{}CODEGE\allowbreak{}N-\allowbreak{}028-\allowbreak{}A组专家网络与热点预测.\allowbreak{}md} & A & U13：原始来源材料归档保留 \\ \hline
+N097 & \texttt{prompt\allowbreak{}s/\allowbreak{}codege\allowbreak{}n/\allowbreak{}PRM-\allowbreak{}CODEGE\allowbreak{}N-\allowbreak{}028-\allowbreak{}B组统计服务与快照.\allowbreak{}md} & B & U13：原始来源材料归档保留 \\ \hline
+N098 & \texttt{prompt\allowbreak{}s/\allowbreak{}codege\allowbreak{}n/\allowbreak{}PRM-\allowbreak{}CODEGE\allowbreak{}N-\allowbreak{}029-\allowbreak{}A组万级采集与增量更新.\allowbreak{}md} & A & U13：原始来源材料归档保留 \\ \hline
+N099 & \texttt{prompt\allowbreak{}s/\allowbreak{}codege\allowbreak{}n/\allowbreak{}PRM-\allowbreak{}CODEGE\allowbreak{}N-\allowbreak{}029-\allowbreak{}B组管理与治理执行.\allowbreak{}md} & B & U13：原始来源材料归档保留 \\ \hline
+N100 & \texttt{prompt\allowbreak{}s/\allowbreak{}codege\allowbreak{}n/\allowbreak{}PRM-\allowbreak{}CODEGE\allowbreak{}N-\allowbreak{}030-\allowbreak{}A组治理执行与审计归档.\allowbreak{}md} & A & U13：原始来源材料归档保留 \\ \hline
+N101 & \texttt{prompt\allowbreak{}s/\allowbreak{}codege\allowbreak{}n/\allowbreak{}PRM-\allowbreak{}CODEGE\allowbreak{}N-\allowbreak{}030-\allowbreak{}B组C2-\allowbreak{}08统计与门户前端接入.\allowbreak{}md} & B & U13：原始来源材料归档保留 \\ \hline
+N102 & \texttt{prompt\allowbreak{}s/\allowbreak{}codege\allowbreak{}n/\allowbreak{}PRM-\allowbreak{}CODEGE\allowbreak{}N-\allowbreak{}031-\allowbreak{}A组统计与门户接入.\allowbreak{}md} & A & U13：原始来源材料归档保留 \\ \hline
+N103 & \texttt{prompt\allowbreak{}s/\allowbreak{}codege\allowbreak{}n/\allowbreak{}PRM-\allowbreak{}CODEGE\allowbreak{}N-\allowbreak{}031-\allowbreak{}B组C2-\allowbreak{}09认领审核与管理后台前端接入.\allowbreak{}md} & B & U13：原始来源材料归档保留 \\ \hline
+N104 & \texttt{prompt\allowbreak{}s/\allowbreak{}codege\allowbreak{}n/\allowbreak{}PRM-\allowbreak{}CODEGE\allowbreak{}N-\allowbreak{}032-\allowbreak{}A组部署编排与持续集成.\allowbreak{}md} & A & U13：原始来源材料归档保留 \\ \hline
+N105 & \texttt{prompt\allowbreak{}s/\allowbreak{}codege\allowbreak{}n/\allowbreak{}PRM-\allowbreak{}CODEGE\allowbreak{}N-\allowbreak{}032-\allowbreak{}B组C2-\allowbreak{}03万级采集与增量更新.\allowbreak{}md} & B & U13：原始来源材料归档保留 \\ \hline
+N106 & \texttt{prompt\allowbreak{}s/\allowbreak{}codege\allowbreak{}n/\allowbreak{}PRM-\allowbreak{}CODEGE\allowbreak{}N-\allowbreak{}033-\allowbreak{}A组认领审核与管理后台接入.\allowbreak{}md} & A & U13：原始来源材料归档保留 \\ \hline
+N107 & \texttt{prompt\allowbreak{}s/\allowbreak{}codege\allowbreak{}n/\allowbreak{}PRM-\allowbreak{}CODEGE\allowbreak{}N-\allowbreak{}033-\allowbreak{}B组C2-\allowbreak{}03真实公开源接入.\allowbreak{}md} & B & U13：原始来源材料归档保留 \\ \hline
+N108 & \texttt{prompt\allowbreak{}s/\allowbreak{}codege\allowbreak{}n/\allowbreak{}PRM-\allowbreak{}CODEGE\allowbreak{}N-\allowbreak{}034-\allowbreak{}A组统计快照.\allowbreak{}md} & A & U13：原始来源材料归档保留 \\ \hline
+N109 & \texttt{prompt\allowbreak{}s/\allowbreak{}codege\allowbreak{}n/\allowbreak{}PRM-\allowbreak{}CODEGE\allowbreak{}N-\allowbreak{}034-\allowbreak{}B组部署编排与持续集成.\allowbreak{}md} & B & U13：原始来源材料归档保留 \\ \hline
+N110 & \texttt{prompt\allowbreak{}s/\allowbreak{}test/\allowbreak{}PRM-\allowbreak{}TEST-\allowbreak{}005-\allowbreak{}C2-\allowbreak{}05门户维护补充验证.\allowbreak{}md} & A & U13：原始来源材料归档保留 \\ \hline
+N111 & \texttt{prompt\allowbreak{}s/\allowbreak{}test/\allowbreak{}PRM-\allowbreak{}TEST-\allowbreak{}005-\allowbreak{}C2-\allowbreak{}10第二阶段全链路回归与性能安全测试.\allowbreak{}md} & B & U13：原始来源材料归档保留 \\ \hline
+N112 & \texttt{prompt\allowbreak{}s/\allowbreak{}test/\allowbreak{}PRM-\allowbreak{}TEST-\allowbreak{}006-\allowbreak{}A组回归.\allowbreak{}md} & A & U13：原始来源材料归档保留 \\ \hline
+N113 & \texttt{prompt\allowbreak{}s/\allowbreak{}test/\allowbreak{}PRM-\allowbreak{}TEST-\allowbreak{}007-\allowbreak{}A组集成回归.\allowbreak{}md} & A & U13：原始来源材料归档保留 \\ \hline
+N114 & \texttt{prompt\allowbreak{}s/\allowbreak{}test/\allowbreak{}PRM-\allowbreak{}TEST-\allowbreak{}008-\allowbreak{}A组阻塞项复核.\allowbreak{}md} & A & U13：原始来源材料归档保留 \\ \hline
+\end{longtable}}
+
+
+\subsection{scripts 新增清单}
+
+{\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.3}
+\setlength{\reviewtablewidth}{\dimexpr\textwidth-8\tabcolsep-5\arrayrulewidth\relax}
+\par\noindent\begin{tabularx}{\textwidth}{|>{\hsize=0.34\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.96\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.34\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.36\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{序号} & \textbf{新增路径} & \textbf{来源} & \textbf{逐项处置} \\ \hline
+N115 & \texttt{script\allowbreak{}s/\allowbreak{}check-\allowbreak{}c2-\allowbreak{}05.\allowbreak{}mjs} & B & U12：保留页面验证入口 \\ \hline
+N116 & \texttt{script\allowbreak{}s/\allowbreak{}genera\allowbreak{}te\_\allowbreak{}workbe\allowbreak{}nch.\allowbreak{}py} & A & U14：保留可复现生成入口 \\ \hline
+N117 & \texttt{script\allowbreak{}s/\allowbreak{}report\allowbreak{}-\allowbreak{}c203.\allowbreak{}py} & A & U14：保留可复现生成入口 \\ \hline
+N118 & \texttt{script\allowbreak{}s/\allowbreak{}stage2\allowbreak{}.\allowbreak{}py} & A/B & D01/F12：整合构建、启动、发布卷及健康断言 \\ \hline
+\end{tabularx}\par}
+
+
+\subsection{services 新增清单}
+
+{\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.3}
+\setlength{\reviewtablewidth}{\dimexpr\textwidth-8\tabcolsep-5\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.085\reviewtablewidth}|>{\raggedright\arraybackslash}p{0.49\reviewtablewidth}|>{\raggedright\arraybackslash}p{0.085\reviewtablewidth}|>{\raggedright\arraybackslash}p{0.34\reviewtablewidth}|}
+\hline
+\textbf{序号} & \textbf{新增路径} & \textbf{来源} & \textbf{逐项处置} \\ \hline
+\endfirsthead
+\multicolumn{4}{c}{（续表）} \\ \hline
+\textbf{序号} & \textbf{新增路径} & \textbf{来源} & \textbf{逐项处置} \\ \hline
+\endhead
+\endfoot
+\endlastfoot
+N119 & \texttt{servic\allowbreak{}es/\allowbreak{}admin-\allowbreak{}servic\allowbreak{}e/\allowbreak{}exampl\allowbreak{}es/\allowbreak{}c2-\allowbreak{}07/\allowbreak{}09-\allowbreak{}execut\allowbreak{}e.\allowbreak{}json} & B & U13：按最终契约校验并保留原例来源 \\ \hline
+N120 & \texttt{servic\allowbreak{}es/\allowbreak{}admin-\allowbreak{}servic\allowbreak{}e/\allowbreak{}exampl\allowbreak{}es/\allowbreak{}c2-\allowbreak{}07/\allowbreak{}09-\allowbreak{}previe\allowbreak{}w.\allowbreak{}json} & B & U13：按最终契约校验并保留原例来源 \\ \hline
+N121 & \texttt{servic\allowbreak{}es/\allowbreak{}admin-\allowbreak{}servic\allowbreak{}e/\allowbreak{}exampl\allowbreak{}es/\allowbreak{}c2-\allowbreak{}07/\allowbreak{}10-\allowbreak{}audit.\allowbreak{}json} & B & U13：按最终契约校验并保留原例来源 \\ \hline
+N122 & \texttt{servic\allowbreak{}es/\allowbreak{}admin-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}admin/\allowbreak{}infras\allowbreak{}tructu\allowbreak{}re/\allowbreak{}AuditA\allowbreak{}rchive\allowbreak{}r.\allowbreak{}java} & B & P03/F09：独立调度，移除重复触发 \\ \hline
+N123 & \texttt{servic\allowbreak{}es/\allowbreak{}admin-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}admin/\allowbreak{}infras\allowbreak{}tructu\allowbreak{}re/\allowbreak{}MergeG\allowbreak{}overna\allowbreak{}nce.\allowbreak{}java} & A/B & F07/F08：与治理双端协议成套采用 \\ \hline
+N124 & \texttt{servic\allowbreak{}es/\allowbreak{}admin-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}admin/\allowbreak{}Govern\allowbreak{}anceFl\allowbreak{}owTest\allowbreak{}.\allowbreak{}java} & B & U10：保留场景并集，按整合实现调整夹具后复跑 \\ \hline
+N125 & \texttt{servic\allowbreak{}es/\allowbreak{}admin-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}admin/\allowbreak{}infras\allowbreak{}tructu\allowbreak{}re/\allowbreak{}JdbcPe\allowbreak{}rmissi\allowbreak{}onAdmi\allowbreak{}nTest.\allowbreak{}java} & A & U10：保留场景并集，按整合实现调整夹具后复跑 \\ \hline
+N126 & \texttt{servic\allowbreak{}es/\allowbreak{}admin-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}admin/\allowbreak{}infras\allowbreak{}tructu\allowbreak{}re/\allowbreak{}Permis\allowbreak{}sionPe\allowbreak{}rsiste\allowbreak{}nceTes\allowbreak{}t.\allowbreak{}java} & B & U10：保留场景并集，按整合实现调整夹具后复跑 \\ \hline
+N127 & \texttt{servic\allowbreak{}es/\allowbreak{}output\allowbreak{}-\allowbreak{}servic\allowbreak{}e/\allowbreak{}04-\allowbreak{}respon\allowbreak{}ses.\allowbreak{}json} & A & U13：按最终契约校验并保留原例来源 \\ \hline
+N128 & \texttt{servic\allowbreak{}es/\allowbreak{}output\allowbreak{}-\allowbreak{}servic\allowbreak{}e/\allowbreak{}db/\allowbreak{}migrat\allowbreak{}ion/\allowbreak{}V3\_\allowbreak{}\_\allowbreak{}portal\allowbreak{}\_\allowbreak{}output\allowbreak{}\_\allowbreak{}fields\allowbreak{}.\allowbreak{}sql} & A & U09/F06：核准并实跑迁移后成套采用 \\ \hline
+N129 & \texttt{servic\allowbreak{}es/\allowbreak{}output\allowbreak{}-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}output\allowbreak{}/\allowbreak{}applic\allowbreak{}ation/\allowbreak{}Relate\allowbreak{}dOutpu\allowbreak{}tRanke\allowbreak{}r.\allowbreak{}java} & A/B & F04/F05：采用完整字段排序及来源口径修正 \\ \hline
+N130 & \texttt{servic\allowbreak{}es/\allowbreak{}output\allowbreak{}-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}output\allowbreak{}/\allowbreak{}applic\allowbreak{}ation/\allowbreak{}Relate\allowbreak{}dOutpu\allowbreak{}tRanke\allowbreak{}rTest.\allowbreak{}java} & A/B & U10：保留场景并集，按整合实现调整夹具后复跑 \\ \hline
+N131 & \texttt{servic\allowbreak{}es/\allowbreak{}output\allowbreak{}-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}output\allowbreak{}/\allowbreak{}applic\allowbreak{}ation/\allowbreak{}Relate\allowbreak{}dSuppl\allowbreak{}ementT\allowbreak{}est.\allowbreak{}java} & B & U10：保留场景并集，按整合实现调整夹具后复跑 \\ \hline
+N132 & \texttt{servic\allowbreak{}es/\allowbreak{}output\allowbreak{}-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}output\allowbreak{}/\allowbreak{}infras\allowbreak{}tructu\allowbreak{}re/\allowbreak{}persis\allowbreak{}tence/\allowbreak{}JdbcCo\allowbreak{}rrecti\allowbreak{}onsTes\allowbreak{}t.\allowbreak{}java} & A & U10：保留场景并集，按整合实现调整夹具后复跑 \\ \hline
+N133 & \texttt{servic\allowbreak{}es/\allowbreak{}output\allowbreak{}-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}output\allowbreak{}/\allowbreak{}infras\allowbreak{}tructu\allowbreak{}re/\allowbreak{}persis\allowbreak{}tence/\allowbreak{}JdbcOu\allowbreak{}tputsT\allowbreak{}est.\allowbreak{}java} & A & U10：保留场景并集，按整合实现调整夹具后复跑 \\ \hline
+N134 & \texttt{servic\allowbreak{}es/\allowbreak{}output\allowbreak{}-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}output\allowbreak{}/\allowbreak{}infras\allowbreak{}tructu\allowbreak{}re/\allowbreak{}refere\allowbreak{}nces/\allowbreak{}Publis\allowbreak{}hedRef\allowbreak{}erence\allowbreak{}sTest.\allowbreak{}java} & A & U10：保留场景并集，按整合实现调整夹具后复跑 \\ \hline
+N135 & \texttt{servic\allowbreak{}es/\allowbreak{}schola\allowbreak{}r-\allowbreak{}servic\allowbreak{}e/\allowbreak{}docs/\allowbreak{}页面03-\allowbreak{}学者门户-\allowbreak{}接口说明.\allowbreak{}md} & B & U13：按最终契约校验并保留原例来源 \\ \hline
+N136 & \texttt{servic\allowbreak{}es/\allowbreak{}schola\allowbreak{}r-\allowbreak{}servic\allowbreak{}e/\allowbreak{}exampl\allowbreak{}es/\allowbreak{}03-\allowbreak{}comple\allowbreak{}teness\allowbreak{}.\allowbreak{}json} & A/B & U13：按最终契约校验并保留原例来源 \\ \hline
+N137 & \texttt{servic\allowbreak{}es/\allowbreak{}schola\allowbreak{}r-\allowbreak{}servic\allowbreak{}e/\allowbreak{}exampl\allowbreak{}es/\allowbreak{}03-\allowbreak{}forbid\allowbreak{}den.\allowbreak{}json} & A/B & U13：按最终契约校验并保留原例来源 \\ \hline
+N138 & \texttt{servic\allowbreak{}es/\allowbreak{}schola\allowbreak{}r-\allowbreak{}servic\allowbreak{}e/\allowbreak{}exampl\allowbreak{}es/\allowbreak{}03-\allowbreak{}idempo\allowbreak{}tent-\allowbreak{}confli\allowbreak{}ct.\allowbreak{}json} & B & U13：按最终契约校验并保留原例来源 \\ \hline
+N139 & \texttt{servic\allowbreak{}es/\allowbreak{}schola\allowbreak{}r-\allowbreak{}servic\allowbreak{}e/\allowbreak{}exampl\allowbreak{}es/\allowbreak{}03-\allowbreak{}output\allowbreak{}-\allowbreak{}create\allowbreak{}.\allowbreak{}json} & B & U13：按最终契约校验并保留原例来源 \\ \hline
+N140 & \texttt{servic\allowbreak{}es/\allowbreak{}schola\allowbreak{}r-\allowbreak{}servic\allowbreak{}e/\allowbreak{}exampl\allowbreak{}es/\allowbreak{}03-\allowbreak{}output\allowbreak{}-\allowbreak{}create\allowbreak{}d.\allowbreak{}json} & A & U13：按最终契约校验并保留原例来源 \\ \hline
+N141 & \texttt{servic\allowbreak{}es/\allowbreak{}schola\allowbreak{}r-\allowbreak{}servic\allowbreak{}e/\allowbreak{}exampl\allowbreak{}es/\allowbreak{}03-\allowbreak{}output\allowbreak{}-\allowbreak{}unlink\allowbreak{}.\allowbreak{}json} & B & U13：按最终契约校验并保留原例来源 \\ \hline
+N142 & \texttt{servic\allowbreak{}es/\allowbreak{}schola\allowbreak{}r-\allowbreak{}servic\allowbreak{}e/\allowbreak{}exampl\allowbreak{}es/\allowbreak{}03-\allowbreak{}output\allowbreak{}-\allowbreak{}unlink\allowbreak{}ed.\allowbreak{}json} & A & U13：按最终契约校验并保留原例来源 \\ \hline
+N143 & \texttt{servic\allowbreak{}es/\allowbreak{}schola\allowbreak{}r-\allowbreak{}servic\allowbreak{}e/\allowbreak{}exampl\allowbreak{}es/\allowbreak{}03-\allowbreak{}output\allowbreak{}-\allowbreak{}update\allowbreak{}.\allowbreak{}json} & B & U13：按最终契约校验并保留原例来源 \\ \hline
+N144 & \texttt{servic\allowbreak{}es/\allowbreak{}schola\allowbreak{}r-\allowbreak{}servic\allowbreak{}e/\allowbreak{}exampl\allowbreak{}es/\allowbreak{}03-\allowbreak{}output\allowbreak{}-\allowbreak{}update\allowbreak{}d.\allowbreak{}json} & A & U13：按最终契约校验并保留原例来源 \\ \hline
+N145 & \texttt{servic\allowbreak{}es/\allowbreak{}schola\allowbreak{}r-\allowbreak{}servic\allowbreak{}e/\allowbreak{}exampl\allowbreak{}es/\allowbreak{}03-\allowbreak{}portal\allowbreak{}-\allowbreak{}update\allowbreak{}.\allowbreak{}json} & B & U13：按最终契约校验并保留原例来源 \\ \hline
+N146 & \texttt{servic\allowbreak{}es/\allowbreak{}schola\allowbreak{}r-\allowbreak{}servic\allowbreak{}e/\allowbreak{}exampl\allowbreak{}es/\allowbreak{}03-\allowbreak{}portal\allowbreak{}-\allowbreak{}update\allowbreak{}d.\allowbreak{}json} & A & U13：按最终契约校验并保留原例来源 \\ \hline
+N147 & \texttt{servic\allowbreak{}es/\allowbreak{}schola\allowbreak{}r-\allowbreak{}servic\allowbreak{}e/\allowbreak{}exampl\allowbreak{}es/\allowbreak{}03-\allowbreak{}portal\allowbreak{}-\allowbreak{}visibi\allowbreak{}lity.\allowbreak{}json} & B & U13：按最终契约校验并保留原例来源 \\ \hline
+N148 & \texttt{servic\allowbreak{}es/\allowbreak{}schola\allowbreak{}r-\allowbreak{}servic\allowbreak{}e/\allowbreak{}exampl\allowbreak{}es/\allowbreak{}03-\allowbreak{}versio\allowbreak{}n-\allowbreak{}confli\allowbreak{}ct.\allowbreak{}json} & A/B & U13：按最终契约校验并保留原例来源 \\ \hline
+N149 & \texttt{servic\allowbreak{}es/\allowbreak{}schola\allowbreak{}r-\allowbreak{}servic\allowbreak{}e/\allowbreak{}exampl\allowbreak{}es/\allowbreak{}03-\allowbreak{}visibi\allowbreak{}lity-\allowbreak{}update\allowbreak{}d.\allowbreak{}json} & A & U13：按最终契约校验并保留原例来源 \\ \hline
+N150 & \texttt{servic\allowbreak{}es/\allowbreak{}schola\allowbreak{}r-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}schola\allowbreak{}r/\allowbreak{}api/\allowbreak{}Schola\allowbreak{}rWrite\allowbreak{}Errors\allowbreak{}.\allowbreak{}java} & A/B & F06：与权限、幂等、字段和事务实现配套 \\ \hline
+N151 & \texttt{servic\allowbreak{}es/\allowbreak{}schola\allowbreak{}r-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}schola\allowbreak{}r/\allowbreak{}domain\allowbreak{}/\allowbreak{}Schola\allowbreak{}rWrite\allowbreak{}Proble\allowbreak{}m.\allowbreak{}java} & B & F06：与权限、幂等、字段和事务实现配套 \\ \hline
+N152 & \texttt{servic\allowbreak{}es/\allowbreak{}schola\allowbreak{}r-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}schola\allowbreak{}r/\allowbreak{}Failin\allowbreak{}gWrite\allowbreak{}Trigge\allowbreak{}r.\allowbreak{}java} & A & U10：保留场景并集，按整合实现调整夹具后复跑 \\ \hline
+N153 & \texttt{servic\allowbreak{}es/\allowbreak{}schola\allowbreak{}r-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}schola\allowbreak{}r/\allowbreak{}Portal\allowbreak{}WriteH\allowbreak{}ttpTes\allowbreak{}t.\allowbreak{}java} & A & U10：保留场景并集，按整合实现调整夹具后复跑 \\ \hline
+N154 & \texttt{servic\allowbreak{}es/\allowbreak{}schola\allowbreak{}r-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}schola\allowbreak{}r/\allowbreak{}Schola\allowbreak{}rWrite\allowbreak{}HttpTe\allowbreak{}st.\allowbreak{}java} & B & U10：保留场景并集，按整合实现调整夹具后复跑 \\ \hline
+N155 & \texttt{servic\allowbreak{}es/\allowbreak{}search\allowbreak{}-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}search\allowbreak{}/\allowbreak{}applic\allowbreak{}ation/\allowbreak{}Search\allowbreak{}Schola\allowbreak{}rs.\allowbreak{}java} & A & U06：采用学者检索并补发布与撤权闭环 \\ \hline
+N156 & \texttt{servic\allowbreak{}es/\allowbreak{}search\allowbreak{}-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}search\allowbreak{}/\allowbreak{}infras\allowbreak{}tructu\allowbreak{}re/\allowbreak{}search\allowbreak{}/\allowbreak{}Elasti\allowbreak{}csearc\allowbreak{}hSchol\allowbreak{}arInde\allowbreak{}x.\allowbreak{}java} & A & U06：采用学者检索并补发布与撤权闭环 \\ \hline
+N157 & \texttt{servic\allowbreak{}es/\allowbreak{}search\allowbreak{}-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}search\allowbreak{}/\allowbreak{}applic\allowbreak{}ation/\allowbreak{}Search\allowbreak{}Output\allowbreak{}sTest.\allowbreak{}java} & A & U10：保留场景并集，按整合实现调整夹具后复跑 \\ \hline
+N158 & \texttt{servic\allowbreak{}es/\allowbreak{}search\allowbreak{}-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}search\allowbreak{}/\allowbreak{}applic\allowbreak{}ation/\allowbreak{}Search\allowbreak{}Schola\allowbreak{}rsTest\allowbreak{}.\allowbreak{}java} & A & U10：保留场景并集，按整合实现调整夹具后复跑 \\ \hline
+N159 & \texttt{servic\allowbreak{}es/\allowbreak{}stats-\allowbreak{}servic\allowbreak{}e/\allowbreak{}06-\allowbreak{}foreca\allowbreak{}st-\allowbreak{}evalua\allowbreak{}tion.\allowbreak{}json} & A & U13：按最终契约校验并保留原例来源 \\ \hline
+N160 & \texttt{servic\allowbreak{}es/\allowbreak{}stats-\allowbreak{}servic\allowbreak{}e/\allowbreak{}06-\allowbreak{}respon\allowbreak{}ses.\allowbreak{}json} & A & U13：按最终契约校验并保留原例来源 \\ \hline
+N161 & \texttt{servic\allowbreak{}es/\allowbreak{}stats-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}stats/\allowbreak{}api/\allowbreak{}Snapsh\allowbreak{}otCont\allowbreak{}roller\allowbreak{}.\allowbreak{}java} & A & F03：统一发布格式与历史快照读取 \\ \hline
+N162 & \texttt{servic\allowbreak{}es/\allowbreak{}stats-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}stats/\allowbreak{}applic\allowbreak{}ation/\allowbreak{}Snapsh\allowbreak{}otQuer\allowbreak{}ies.\allowbreak{}java} & A & F03：统一发布格式与历史快照读取 \\ \hline
+N163 & \texttt{servic\allowbreak{}es/\allowbreak{}stats-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}stats/\allowbreak{}domain\allowbreak{}/\allowbreak{}Analys\allowbreak{}isSnap\allowbreak{}shots.\allowbreak{}java} & A & U05：采用领域拆分、持久输入与评估记录 \\ \hline
+N164 & \texttt{servic\allowbreak{}es/\allowbreak{}stats-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}stats/\allowbreak{}domain\allowbreak{}/\allowbreak{}Foreca\allowbreak{}stAudi\allowbreak{}t.\allowbreak{}java} & A & U05：采用领域拆分、持久输入与评估记录 \\ \hline
+N165 & \texttt{servic\allowbreak{}es/\allowbreak{}stats-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}stats/\allowbreak{}domain\allowbreak{}/\allowbreak{}Foreca\allowbreak{}stEval\allowbreak{}uator.\allowbreak{}java} & A & U05：采用领域拆分、持久输入与评估记录 \\ \hline
+N166 & \texttt{servic\allowbreak{}es/\allowbreak{}stats-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}stats/\allowbreak{}domain\allowbreak{}/\allowbreak{}Public\allowbreak{}ation.\allowbreak{}java} & A/B & F03：统一发布格式与历史快照读取 \\ \hline
+N167 & \texttt{servic\allowbreak{}es/\allowbreak{}stats-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}stats/\allowbreak{}domain\allowbreak{}/\allowbreak{}Public\allowbreak{}ationS\allowbreak{}tore.\allowbreak{}java} & A & F03：统一发布格式与历史快照读取 \\ \hline
+N168 & \texttt{servic\allowbreak{}es/\allowbreak{}stats-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}stats/\allowbreak{}domain\allowbreak{}/\allowbreak{}Schola\allowbreak{}rGraph\allowbreak{}.\allowbreak{}java} & A & U05：采用领域拆分、持久输入与评估记录 \\ \hline
+N169 & \texttt{servic\allowbreak{}es/\allowbreak{}stats-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}stats/\allowbreak{}infras\allowbreak{}tructu\allowbreak{}re/\allowbreak{}FileAn\allowbreak{}alysis\allowbreak{}Snapsh\allowbreak{}ots.\allowbreak{}java} & A & U05：采用领域拆分、持久输入与评估记录 \\ \hline
+N170 & \texttt{servic\allowbreak{}es/\allowbreak{}stats-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}stats/\allowbreak{}infras\allowbreak{}tructu\allowbreak{}re/\allowbreak{}FileFo\allowbreak{}recast\allowbreak{}Audit.\allowbreak{}java} & A & U05：采用领域拆分、持久输入与评估记录 \\ \hline
+N171 & \texttt{servic\allowbreak{}es/\allowbreak{}stats-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}stats/\allowbreak{}infras\allowbreak{}tructu\allowbreak{}re/\allowbreak{}FileSt\allowbreak{}atsFac\allowbreak{}ts.\allowbreak{}java} & A & F03：统一发布格式与历史快照读取 \\ \hline
+N172 & \texttt{servic\allowbreak{}es/\allowbreak{}stats-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}stats/\allowbreak{}infras\allowbreak{}tructu\allowbreak{}re/\allowbreak{}Publis\allowbreak{}hStats\allowbreak{}.\allowbreak{}java} & B & F03：统一发布格式与历史快照读取 \\ \hline
+N173 & \texttt{servic\allowbreak{}es/\allowbreak{}stats-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}stats/\allowbreak{}infras\allowbreak{}tructu\allowbreak{}re/\allowbreak{}Snapsh\allowbreak{}otFile\allowbreak{}s.\allowbreak{}java} & B & F03：统一发布格式与历史快照读取 \\ \hline
+N174 & \texttt{servic\allowbreak{}es/\allowbreak{}stats-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}stats/\allowbreak{}StatsH\allowbreak{}ttpTes\allowbreak{}t.\allowbreak{}java} & A & U10：保留场景并集，按整合实现调整夹具后复跑 \\ \hline
+N175 & \texttt{servic\allowbreak{}es/\allowbreak{}stats-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}stats/\allowbreak{}applic\allowbreak{}ation/\allowbreak{}Snapsh\allowbreak{}otQuer\allowbreak{}iesTes\allowbreak{}t.\allowbreak{}java} & A & U10：保留场景并集，按整合实现调整夹具后复跑 \\ \hline
+N176 & \texttt{servic\allowbreak{}es/\allowbreak{}stats-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}stats/\allowbreak{}applic\allowbreak{}ation/\allowbreak{}StatsH\allowbreak{}ttpTes\allowbreak{}t.\allowbreak{}java} & B & U10：保留场景并集，按整合实现调整夹具后复跑 \\ \hline
+N177 & \texttt{servic\allowbreak{}es/\allowbreak{}stats-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}stats/\allowbreak{}domain\allowbreak{}/\allowbreak{}Foreca\allowbreak{}stEval\allowbreak{}uatorT\allowbreak{}est.\allowbreak{}java} & A & U10：保留场景并集，按整合实现调整夹具后复跑 \\ \hline
+N178 & \texttt{servic\allowbreak{}es/\allowbreak{}stats-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}stats/\allowbreak{}domain\allowbreak{}/\allowbreak{}Schola\allowbreak{}rGraph\allowbreak{}Test.\allowbreak{}java} & A & U10：保留场景并集，按整合实现调整夹具后复跑 \\ \hline
+N179 & \texttt{servic\allowbreak{}es/\allowbreak{}stats-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}stats/\allowbreak{}infras\allowbreak{}tructu\allowbreak{}re/\allowbreak{}Analys\allowbreak{}isPers\allowbreak{}istenc\allowbreak{}eTest.\allowbreak{}java} & A & U10：保留场景并集，按整合实现调整夹具后复跑 \\ \hline
+N180 & \texttt{servic\allowbreak{}es/\allowbreak{}stats-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}stats/\allowbreak{}infras\allowbreak{}tructu\allowbreak{}re/\allowbreak{}JdbcSt\allowbreak{}atsFac\allowbreak{}tsTest\allowbreak{}.\allowbreak{}java} & A & U10：保留场景并集，按整合实现调整夹具后复跑 \\ \hline
+N181 & \texttt{servic\allowbreak{}es/\allowbreak{}stats-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}stats/\allowbreak{}infras\allowbreak{}tructu\allowbreak{}re/\allowbreak{}Snapsh\allowbreak{}otFile\allowbreak{}sTest.\allowbreak{}java} & B & U10：保留场景并集，按整合实现调整夹具后复跑 \\ \hline
+\end{longtable}}
+
+
+\subsection{tests 新增清单}
+
+{\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.3}
+\setlength{\reviewtablewidth}{\dimexpr\textwidth-8\tabcolsep-5\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.085\reviewtablewidth}|>{\raggedright\arraybackslash}p{0.49\reviewtablewidth}|>{\raggedright\arraybackslash}p{0.085\reviewtablewidth}|>{\raggedright\arraybackslash}p{0.34\reviewtablewidth}|}
+\hline
+\textbf{序号} & \textbf{新增路径} & \textbf{来源} & \textbf{逐项处置} \\ \hline
+\endfirsthead
+\multicolumn{4}{c}{（续表）} \\ \hline
+\textbf{序号} & \textbf{新增路径} & \textbf{来源} & \textbf{逐项处置} \\ \hline
+\endhead
+\endfoot
+\endlastfoot
+N182 & \texttt{tests/\allowbreak{}bulk/\allowbreak{}test\_\allowbreak{}catalo\allowbreak{}g.\allowbreak{}py} & B & U10：保留场景并集，按整合实现调整夹具后复跑 \\ \hline
+N183 & \texttt{tests/\allowbreak{}bulk/\allowbreak{}test\_\allowbreak{}cursor\allowbreak{}\_\allowbreak{}regist\allowbreak{}ration\allowbreak{}.\allowbreak{}py} & B & U10：保留场景并集，按整合实现调整夹具后复跑 \\ \hline
+N184 & \texttt{tests/\allowbreak{}bulk/\allowbreak{}test\_\allowbreak{}local\_\allowbreak{}index.\allowbreak{}py} & B & U10：保留场景并集，按整合实现调整夹具后复跑 \\ \hline
+N185 & \texttt{tests/\allowbreak{}bulk/\allowbreak{}test\_\allowbreak{}pipeli\allowbreak{}ne.\allowbreak{}py} & B & U10：保留场景并集，按整合实现调整夹具后复跑 \\ \hline
+N186 & \texttt{tests/\allowbreak{}bulk/\allowbreak{}test\_\allowbreak{}real\_\allowbreak{}source\allowbreak{}.\allowbreak{}py} & B & U10：保留场景并集，按整合实现调整夹具后复跑 \\ \hline
+N187 & \texttt{tests/\allowbreak{}contra\allowbreak{}ct/\allowbreak{}test\_\allowbreak{}c211\_\allowbreak{}bounda\allowbreak{}ries.\allowbreak{}py} & A & U10：保留场景并集，按整合实现调整夹具后复跑 \\ \hline
+N188 & \texttt{tests/\allowbreak{}contra\allowbreak{}ct/\allowbreak{}test\_\allowbreak{}c2\_\allowbreak{}02\_\allowbreak{}contra\allowbreak{}cts.\allowbreak{}py} & A & U10：保留场景并集，按整合实现调整夹具后复跑 \\ \hline
+N189 & \texttt{tests/\allowbreak{}contra\allowbreak{}ct/\allowbreak{}test\_\allowbreak{}c2\_\allowbreak{}05\_\allowbreak{}contra\allowbreak{}cts.\allowbreak{}py} & A & U10：保留场景并集，按整合实现调整夹具后复跑 \\ \hline
+N190 & \texttt{tests/\allowbreak{}e2e/\allowbreak{}fixtur\allowbreak{}es/\allowbreak{}c2-\allowbreak{}01.\allowbreak{}json} & A & U10：保留场景并集，按整合实现调整夹具后复跑 \\ \hline
+N191 & \texttt{tests/\allowbreak{}e2e/\allowbreak{}test\_\allowbreak{}c2\_\allowbreak{}01\_\allowbreak{}stats.\allowbreak{}py} & A & U10：保留场景并集，按整合实现调整夹具后复跑 \\ \hline
+N192 & \texttt{tests/\allowbreak{}etl/\allowbreak{}run\_\allowbreak{}c211\_\allowbreak{}live.\allowbreak{}ps1} & A & U10：保留场景并集，按整合实现调整夹具后复跑 \\ \hline
+N193 & \texttt{tests/\allowbreak{}etl/\allowbreak{}test\_\allowbreak{}bulk\_\allowbreak{}es\_\allowbreak{}live.\allowbreak{}py} & A & U10：保留场景并集，按整合实现调整夹具后复跑 \\ \hline
+N194 & \texttt{tests/\allowbreak{}etl/\allowbreak{}test\_\allowbreak{}bulk\_\allowbreak{}increm\allowbreak{}ental.\allowbreak{}py} & A & U10：保留场景并集，按整合实现调整夹具后复跑 \\ \hline
+N195 & \texttt{tests/\allowbreak{}etl/\allowbreak{}test\_\allowbreak{}c210\_\allowbreak{}baseli\allowbreak{}ne.\allowbreak{}py} & A & U10：保留场景并集，按整合实现调整夹具后复跑 \\ \hline
+N196 & \texttt{tests/\allowbreak{}etl/\allowbreak{}test\_\allowbreak{}c211\_\allowbreak{}recove\allowbreak{}ry.\allowbreak{}py} & A & U10：保留场景并集，按整合实现调整夹具后复跑 \\ \hline
+N197 & \texttt{tests/\allowbreak{}etl/\allowbreak{}test\_\allowbreak{}govern\allowbreak{}ance.\allowbreak{}py} & A & U10：保留场景并集，按整合实现调整夹具后复跑 \\ \hline
+N198 & \texttt{tests/\allowbreak{}etl/\allowbreak{}test\_\allowbreak{}govern\allowbreak{}ance\_\allowbreak{}comman\allowbreak{}d.\allowbreak{}py} & B & U10：保留场景并集，按整合实现调整夹具后复跑 \\ \hline
+N199 & \texttt{tests/\allowbreak{}perfor\allowbreak{}mance/\allowbreak{}c210\_\allowbreak{}sessio\allowbreak{}n.\allowbreak{}py} & A & U10：保留场景并集，按整合实现调整夹具后复跑 \\ \hline
+N200 & \texttt{tests/\allowbreak{}unit/\allowbreak{}etl/\allowbreak{}test\_\allowbreak{}refere\allowbreak{}nces.\allowbreak{}py} & A & U10：保留场景并集，按整合实现调整夹具后复跑 \\ \hline
+\end{longtable}}
+
+
+\section{附录 B 已有文件的修改依赖}
+
+下表补查 114 个共同基线已有路径。A/M 状态已经计入新增附录的路径不会重复列出；本次两树均无删除。M 表示该组相对基线修改，继承表示沿用基线。此清单用于避免只复制新文件而漏掉调用方、夹具、依赖和规范变更。
+
+{\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.3}
+\setlength{\reviewtablewidth}{\dimexpr\textwidth-8\tabcolsep-5\arrayrulewidth\relax}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{0.085\reviewtablewidth}|>{\raggedright\arraybackslash}p{0.49\reviewtablewidth}|>{\raggedright\arraybackslash}p{0.085\reviewtablewidth}|>{\raggedright\arraybackslash}p{0.34\reviewtablewidth}|}
+\hline
+\textbf{序号} & \textbf{基线已有路径} & \textbf{A / B} & \textbf{整合处理} \\ \hline
+\endfirsthead
+\multicolumn{4}{c}{（续表）} \\ \hline
+\textbf{序号} & \textbf{基线已有路径} & \textbf{A / B} & \textbf{整合处理} \\ \hline
+\endhead
+\endfoot
+\endlastfoot
+M001 & \texttt{apps/\allowbreak{}web/\allowbreak{}README\allowbreak{}.\allowbreak{}md} & M / M & U07/U08：组合展示组件，保留日期、路径与键盘语义 \\ \hline
+M002 & \texttt{apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}\_\allowbreak{}\_\allowbreak{}tests\_\allowbreak{}\_\allowbreak{}/\allowbreak{}detail\allowbreak{}-\allowbreak{}views.\allowbreak{}spec.\allowbreak{}ts} & M / M & U10：保留场景并集，按整合实现调整夹具后复跑 \\ \hline
+M003 & \texttt{apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}\_\allowbreak{}\_\allowbreak{}tests\_\allowbreak{}\_\allowbreak{}/\allowbreak{}routes\allowbreak{}.\allowbreak{}smoke.\allowbreak{}spec.\allowbreak{}ts} & M / 继承 & U10：保留场景并集，按整合实现调整夹具后复跑 \\ \hline
+M004 & \texttt{apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}\_\allowbreak{}\_\allowbreak{}tests\_\allowbreak{}\_\allowbreak{}/\allowbreak{}search\allowbreak{}-\allowbreak{}view.\allowbreak{}spec.\allowbreak{}ts} & M / 继承 & U10：保留场景并集，按整合实现调整夹具后复跑 \\ \hline
+M005 & \texttt{apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}api/\allowbreak{}client\allowbreak{}.\allowbreak{}ts} & M / M & F11：统一生成来源、失效控制与状态标签 \\ \hline
+M006 & \texttt{apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}api/\allowbreak{}contra\allowbreak{}ct.\allowbreak{}ts} & M / M & F11：统一生成来源、失效控制与状态标签 \\ \hline
+M007 & \texttt{apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}compon\allowbreak{}ents/\allowbreak{}AdminN\allowbreak{}av.\allowbreak{}vue} & M / 继承 & U07/U08：组合展示组件，保留日期、路径与键盘语义 \\ \hline
+M008 & \texttt{apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}compon\allowbreak{}ents/\allowbreak{}AppHea\allowbreak{}der.\allowbreak{}vue} & M / 继承 & U07/U08：组合展示组件，保留日期、路径与键盘语义 \\ \hline
+M009 & \texttt{apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}views/\allowbreak{}Access\allowbreak{}View.\allowbreak{}vue} & M / M & U07/U08：组合展示组件，保留日期、路径与键盘语义 \\ \hline
+M010 & \texttt{apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}views/\allowbreak{}AuditV\allowbreak{}iew.\allowbreak{}vue} & M / M & U07/U08：组合展示组件，保留日期、路径与键盘语义 \\ \hline
+M011 & \texttt{apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}views/\allowbreak{}ClaimS\allowbreak{}tatusV\allowbreak{}iew.\allowbreak{}vue} & M / M & U07/U08：组合展示组件，保留日期、路径与键盘语义 \\ \hline
+M012 & \texttt{apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}views/\allowbreak{}ClaimV\allowbreak{}iew.\allowbreak{}vue} & M / M & U07/U08：组合展示组件，保留日期、路径与键盘语义 \\ \hline
+M013 & \texttt{apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}views/\allowbreak{}Collec\allowbreak{}tionVi\allowbreak{}ew.\allowbreak{}vue} & M / M & U07/U08：组合展示组件，保留日期、路径与键盘语义 \\ \hline
+M014 & \texttt{apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}views/\allowbreak{}Govern\allowbreak{}anceVi\allowbreak{}ew.\allowbreak{}vue} & M / M & U07/U08：组合展示组件，保留日期、路径与键盘语义 \\ \hline
+M015 & \texttt{apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}views/\allowbreak{}LoginV\allowbreak{}iew.\allowbreak{}vue} & M / 继承 & U07/U08：组合展示组件，保留日期、路径与键盘语义 \\ \hline
+M016 & \texttt{apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}views/\allowbreak{}Profil\allowbreak{}eManag\allowbreak{}eView.\allowbreak{}vue} & M / M & U07/U08：组合展示组件，保留日期、路径与键盘语义 \\ \hline
+M017 & \texttt{apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}views/\allowbreak{}Review\allowbreak{}View.\allowbreak{}vue} & M / M & U07/U08：组合展示组件，保留日期、路径与键盘语义 \\ \hline
+M018 & \texttt{apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}views/\allowbreak{}Schola\allowbreak{}rView.\allowbreak{}vue} & M / M & U07/U08：组合展示组件，保留日期、路径与键盘语义 \\ \hline
+M019 & \texttt{apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}views/\allowbreak{}Search\allowbreak{}View.\allowbreak{}vue} & M / 继承 & U07/U08：组合展示组件，保留日期、路径与键盘语义 \\ \hline
+M020 & \texttt{apps/\allowbreak{}web/\allowbreak{}src/\allowbreak{}views/\allowbreak{}StatsV\allowbreak{}iew.\allowbreak{}vue} & M / M & U07/U08：组合展示组件，保留日期、路径与键盘语义 \\ \hline
+M021 & \texttt{contra\allowbreak{}cts/\allowbreak{}README\allowbreak{}.\allowbreak{}md} & M / 继承 & \texttt{F02/\allowbreak{}F03/\allowbreak{}D03}：确认规范和契约版本，同步生成索引 \\ \hline
+M022 & \texttt{contra\allowbreak{}cts/\allowbreak{}openap\allowbreak{}i/\allowbreak{}bundle\allowbreak{}.\allowbreak{}openap\allowbreak{}i.\allowbreak{}json} & M / 继承 & \texttt{F02/\allowbreak{}F03/\allowbreak{}D03}：确认规范和契约版本，同步生成索引 \\ \hline
+M023 & \texttt{contra\allowbreak{}cts/\allowbreak{}openap\allowbreak{}i/\allowbreak{}schola\allowbreak{}ris.\allowbreak{}openap\allowbreak{}i.\allowbreak{}yaml} & M / 继承 & \texttt{F02/\allowbreak{}F03/\allowbreak{}D03}：确认规范和契约版本，同步生成索引 \\ \hline
+M024 & \texttt{contra\allowbreak{}cts/\allowbreak{}openap\allowbreak{}i/\allowbreak{}stats.\allowbreak{}openap\allowbreak{}i.\allowbreak{}yaml} & M / 继承 & \texttt{F02/\allowbreak{}F03/\allowbreak{}D03}：确认规范和契约版本，同步生成索引 \\ \hline
+M025 & \texttt{data-\allowbreak{}plane/\allowbreak{}README\allowbreak{}.\allowbreak{}md} & M / M & U01/U02：整合配置、游标及合成基线，复用归并链 \\ \hline
+M026 & \texttt{data-\allowbreak{}plane/\allowbreak{}collec\allowbreak{}tor/\allowbreak{}schedu\allowbreak{}ler/\allowbreak{}engine\allowbreak{}.\allowbreak{}py} & M / 继承 & U01/U02：整合配置、游标及合成基线，复用归并链 \\ \hline
+M027 & \texttt{data-\allowbreak{}plane/\allowbreak{}collec\allowbreak{}tor/\allowbreak{}schedu\allowbreak{}ler/\allowbreak{}worker\allowbreak{}.\allowbreak{}py} & M / M & U01/U02：整合配置、游标及合成基线，复用归并链 \\ \hline
+M028 & \texttt{data-\allowbreak{}plane/\allowbreak{}collec\allowbreak{}tor/\allowbreak{}source\allowbreak{}s/\allowbreak{}\_\allowbreak{}\_\allowbreak{}init\_\allowbreak{}\_\allowbreak{}.\allowbreak{}py} & M / M & U01/U02：整合配置、游标及合成基线，复用归并链 \\ \hline
+M029 & \texttt{data-\allowbreak{}plane/\allowbreak{}collec\allowbreak{}tor/\allowbreak{}source\allowbreak{}s/\allowbreak{}synthe\allowbreak{}tic.\allowbreak{}py} & M / M & U01/U02：整合配置、游标及合成基线，复用归并链 \\ \hline
+M030 & \texttt{data-\allowbreak{}plane/\allowbreak{}config\allowbreak{}/\allowbreak{}synthe\allowbreak{}tic-\allowbreak{}source\allowbreak{}s.\allowbreak{}json} & M / 继承 & U01/U02：整合配置、游标及合成基线，复用归并链 \\ \hline
+M031 & \texttt{data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}\_\allowbreak{}\_\allowbreak{}main\_\allowbreak{}\_\allowbreak{}.\allowbreak{}py} & M / 继承 & U01/U02：整合配置、游标及合成基线，复用归并链 \\ \hline
+M032 & \texttt{data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}clean/\allowbreak{}\_\allowbreak{}\_\allowbreak{}init\_\allowbreak{}\_\allowbreak{}.\allowbreak{}py} & M / M & U01/U02：整合配置、游标及合成基线，复用归并链 \\ \hline
+M033 & \texttt{data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}events\allowbreak{}.\allowbreak{}py} & 继承 / M & U01/U02：整合配置、游标及合成基线，复用归并链 \\ \hline
+M034 & \texttt{data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}index/\allowbreak{}elasti\allowbreak{}csearc\allowbreak{}h.\allowbreak{}py} & 继承 / M & U01/U02：整合配置、游标及合成基线，复用归并链 \\ \hline
+M035 & \texttt{data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}index/\allowbreak{}refere\allowbreak{}nces.\allowbreak{}py} & M / 继承 & U01/U02：整合配置、游标及合成基线，复用归并链 \\ \hline
+M036 & \texttt{data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}merge/\allowbreak{}\_\allowbreak{}\_\allowbreak{}init\_\allowbreak{}\_\allowbreak{}.\allowbreak{}py} & M / M & U01/U02：整合配置、游标及合成基线，复用归并链 \\ \hline
+M037 & \texttt{data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}merge/\allowbreak{}outbox\allowbreak{}.\allowbreak{}py} & 继承 / M & U01/U02：整合配置、游标及合成基线，复用归并链 \\ \hline
+M038 & \texttt{data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}merge/\allowbreak{}sqlite\allowbreak{}.\allowbreak{}sql} & M / M & U01/U02：整合配置、游标及合成基线，复用归并链 \\ \hline
+M039 & \texttt{data-\allowbreak{}plane/\allowbreak{}etl/\allowbreak{}models\allowbreak{}.\allowbreak{}py} & M / M & U01/U02：整合配置、游标及合成基线，复用归并链 \\ \hline
+M040 & \texttt{data-\allowbreak{}plane/\allowbreak{}pyproj\allowbreak{}ect.\allowbreak{}toml} & 继承 / M & U01/U02：整合配置、游标及合成基线，复用归并链 \\ \hline
+M041 & \texttt{docs/\allowbreak{}05-\allowbreak{}构件设计/\allowbreak{}ui/\allowbreak{}pages/\allowbreak{}04-\allowbreak{}成果详情页.\allowbreak{}md} & M / 继承 & U13：保留历史并按本次整合事实更新当前入口 \\ \hline
+M042 & \texttt{docs/\allowbreak{}05-\allowbreak{}构件设计/\allowbreak{}ui/\allowbreak{}pages/\allowbreak{}06-\allowbreak{}统计分析页.\allowbreak{}md} & M / 继承 & U13：保留历史并按本次整合事实更新当前入口 \\ \hline
+M043 & \texttt{docs/\allowbreak{}06-\allowbreak{}测试/\allowbreak{}README\allowbreak{}.\allowbreak{}md} & 继承 / M & U13：保留历史并按本次整合事实更新当前入口 \\ \hline
+M044 & \texttt{docs/\allowbreak{}10-\allowbreak{}过程记录/\allowbreak{}AI使用日志.\allowbreak{}md} & M / M & U13：保留历史并按本次整合事实更新当前入口 \\ \hline
+M045 & \texttt{docs/\allowbreak{}项目现状与开发导航.\allowbreak{}md} & M / M & U13：保留历史并按本次整合事实更新当前入口 \\ \hline
+M046 & \texttt{prompt\allowbreak{}s/\allowbreak{}README\allowbreak{}.\allowbreak{}md} & M / M & U13：原始来源材料归档保留 \\ \hline
+M047 & \texttt{prompt\allowbreak{}s/\allowbreak{}\_\allowbreak{}evalua\allowbreak{}tion/\allowbreak{}效果评估记录.\allowbreak{}md} & M / M & U13：原始来源材料归档保留 \\ \hline
+M048 & \texttt{script\allowbreak{}s/\allowbreak{}README\allowbreak{}.\allowbreak{}md} & M / M & U14：保留可复现生成入口 \\ \hline
+M049 & \texttt{script\allowbreak{}s/\allowbreak{}build-\allowbreak{}api-\allowbreak{}bundle\allowbreak{}.\allowbreak{}mjs} & M / 继承 & U14：保留可复现生成入口 \\ \hline
+M050 & \texttt{servic\allowbreak{}es/\allowbreak{}README\allowbreak{}.\allowbreak{}md} & M / M & U13：保留来源后按最终整合结果校准 \\ \hline
+M051 & \texttt{servic\allowbreak{}es/\allowbreak{}admin-\allowbreak{}servic\allowbreak{}e/\allowbreak{}README\allowbreak{}.\allowbreak{}md} & M / M & F07/F08：与治理双端协议成套采用 \\ \hline
+M052 & \texttt{servic\allowbreak{}es/\allowbreak{}admin-\allowbreak{}servic\allowbreak{}e/\allowbreak{}exampl\allowbreak{}es/\allowbreak{}09-\allowbreak{}execut\allowbreak{}e.\allowbreak{}json} & M / 继承 & U13：按最终契约校验并保留原例来源 \\ \hline
+M053 & \texttt{servic\allowbreak{}es/\allowbreak{}admin-\allowbreak{}servic\allowbreak{}e/\allowbreak{}exampl\allowbreak{}es/\allowbreak{}09-\allowbreak{}previe\allowbreak{}w.\allowbreak{}json} & M / 继承 & U13：按最终契约校验并保留原例来源 \\ \hline
+M054 & \texttt{servic\allowbreak{}es/\allowbreak{}admin-\allowbreak{}servic\allowbreak{}e/\allowbreak{}exampl\allowbreak{}es/\allowbreak{}10-\allowbreak{}audit.\allowbreak{}json} & M / 继承 & U13：按最终契约校验并保留原例来源 \\ \hline
+M055 & \texttt{servic\allowbreak{}es/\allowbreak{}admin-\allowbreak{}servic\allowbreak{}e/\allowbreak{}exampl\allowbreak{}es/\allowbreak{}README\allowbreak{}.\allowbreak{}md} & 继承 / M & U13：按最终契约校验并保留原例来源 \\ \hline
+M056 & \texttt{servic\allowbreak{}es/\allowbreak{}admin-\allowbreak{}servic\allowbreak{}e/\allowbreak{}pom.\allowbreak{}xml} & 继承 / M & F07/F08：与治理双端协议成套采用 \\ \hline
+M057 & \texttt{servic\allowbreak{}es/\allowbreak{}admin-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}admin/\allowbreak{}api/\allowbreak{}AdminC\allowbreak{}ontrol\allowbreak{}ler.\allowbreak{}java} & M / M & F07/F08：与治理双端协议成套采用 \\ \hline
+M058 & \texttt{servic\allowbreak{}es/\allowbreak{}admin-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}admin/\allowbreak{}applic\allowbreak{}ation/\allowbreak{}AdminP\allowbreak{}orts.\allowbreak{}java} & M / M & F07/F08：与治理双端协议成套采用 \\ \hline
+M059 & \texttt{servic\allowbreak{}es/\allowbreak{}admin-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}admin/\allowbreak{}applic\allowbreak{}ation/\allowbreak{}AdminS\allowbreak{}ervice\allowbreak{}.\allowbreak{}java} & M / M & F07/F08：与治理双端协议成套采用 \\ \hline
+M060 & \texttt{servic\allowbreak{}es/\allowbreak{}admin-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}admin/\allowbreak{}applic\allowbreak{}ation/\allowbreak{}AdminS\allowbreak{}tate.\allowbreak{}java} & M / M & F07/F08：与治理双端协议成套采用 \\ \hline
+M061 & \texttt{servic\allowbreak{}es/\allowbreak{}admin-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}admin/\allowbreak{}applic\allowbreak{}ation/\allowbreak{}Permis\allowbreak{}sionAd\allowbreak{}min.\allowbreak{}java} & 继承 / M & F07/F08：与治理双端协议成套采用 \\ \hline
+M062 & \texttt{servic\allowbreak{}es/\allowbreak{}admin-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}admin/\allowbreak{}applic\allowbreak{}ation/\allowbreak{}Permis\allowbreak{}sionAd\allowbreak{}minSer\allowbreak{}vice.\allowbreak{}java} & M / M & F07/F08：与治理双端协议成套采用 \\ \hline
+M063 & \texttt{servic\allowbreak{}es/\allowbreak{}admin-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}admin/\allowbreak{}applic\allowbreak{}ation/\allowbreak{}Redact\allowbreak{}or.\allowbreak{}java} & M / 继承 & F07/F08：与治理双端协议成套采用 \\ \hline
+M064 & \texttt{servic\allowbreak{}es/\allowbreak{}admin-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}admin/\allowbreak{}infras\allowbreak{}tructu\allowbreak{}re/\allowbreak{}AdminC\allowbreak{}onfigu\allowbreak{}ration\allowbreak{}.\allowbreak{}java} & M / M & F07/F08：与治理双端协议成套采用 \\ \hline
+M065 & \texttt{servic\allowbreak{}es/\allowbreak{}admin-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}admin/\allowbreak{}infras\allowbreak{}tructu\allowbreak{}re/\allowbreak{}JdbcPe\allowbreak{}rmissi\allowbreak{}onAdmi\allowbreak{}n.\allowbreak{}java} & M / M & F07/F08：与治理双端协议成套采用 \\ \hline
+M066 & \texttt{servic\allowbreak{}es/\allowbreak{}admin-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}admin/\allowbreak{}AdminH\allowbreak{}ttpTes\allowbreak{}t.\allowbreak{}java} & 继承 / M & U10：保留场景并集，按整合实现调整夹具后复跑 \\ \hline
+M067 & \texttt{servic\allowbreak{}es/\allowbreak{}admin-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}admin/\allowbreak{}AdminS\allowbreak{}ervice\allowbreak{}Test.\allowbreak{}java} & M / 继承 & U10：保留场景并集，按整合实现调整夹具后复跑 \\ \hline
+M068 & \texttt{servic\allowbreak{}es/\allowbreak{}admin-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}admin/\allowbreak{}applic\allowbreak{}ation/\allowbreak{}Permis\allowbreak{}sionAd\allowbreak{}minSer\allowbreak{}viceTe\allowbreak{}st.\allowbreak{}java} & M / M & U10：保留场景并集，按整合实现调整夹具后复跑 \\ \hline
+M069 & \texttt{servic\allowbreak{}es/\allowbreak{}output\allowbreak{}-\allowbreak{}servic\allowbreak{}e/\allowbreak{}README\allowbreak{}.\allowbreak{}md} & M / 继承 & F04/F05：采用完整字段排序及来源口径修正 \\ \hline
+M070 & \texttt{servic\allowbreak{}es/\allowbreak{}output\allowbreak{}-\allowbreak{}servic\allowbreak{}e/\allowbreak{}pom.\allowbreak{}xml} & M / 继承 & F04/F05：采用完整字段排序及来源口径修正 \\ \hline
+M071 & \texttt{servic\allowbreak{}es/\allowbreak{}output\allowbreak{}-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}output\allowbreak{}/\allowbreak{}api/\allowbreak{}Correc\allowbreak{}tionCo\allowbreak{}ntroll\allowbreak{}er.\allowbreak{}java} & M / 继承 & F04/F05：采用完整字段排序及来源口径修正 \\ \hline
+M072 & \texttt{servic\allowbreak{}es/\allowbreak{}output\allowbreak{}-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}output\allowbreak{}/\allowbreak{}applic\allowbreak{}ation/\allowbreak{}Correc\allowbreak{}tionSe\allowbreak{}rvice.\allowbreak{}java} & M / 继承 & F04/F05：采用完整字段排序及来源口径修正 \\ \hline
+M073 & \texttt{servic\allowbreak{}es/\allowbreak{}output\allowbreak{}-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}output\allowbreak{}/\allowbreak{}applic\allowbreak{}ation/\allowbreak{}Correc\allowbreak{}tionSt\allowbreak{}ore.\allowbreak{}java} & M / 继承 & F04/F05：采用完整字段排序及来源口径修正 \\ \hline
+M074 & \texttt{servic\allowbreak{}es/\allowbreak{}output\allowbreak{}-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}output\allowbreak{}/\allowbreak{}applic\allowbreak{}ation/\allowbreak{}ReadOu\allowbreak{}tputs.\allowbreak{}java} & M / M & F04/F05：采用完整字段排序及来源口径修正 \\ \hline
+M075 & \texttt{servic\allowbreak{}es/\allowbreak{}output\allowbreak{}-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}output\allowbreak{}/\allowbreak{}domain\allowbreak{}/\allowbreak{}Output\allowbreak{}Read.\allowbreak{}java} & M / 继承 & F04/F05：采用完整字段排序及来源口径修正 \\ \hline
+M076 & \texttt{servic\allowbreak{}es/\allowbreak{}output\allowbreak{}-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}output\allowbreak{}/\allowbreak{}infras\allowbreak{}tructu\allowbreak{}re/\allowbreak{}persis\allowbreak{}tence/\allowbreak{}JdbcCo\allowbreak{}rrecti\allowbreak{}ons.\allowbreak{}java} & M / 继承 & F04/F05：采用完整字段排序及来源口径修正 \\ \hline
+M077 & \texttt{servic\allowbreak{}es/\allowbreak{}output\allowbreak{}-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}output\allowbreak{}/\allowbreak{}infras\allowbreak{}tructu\allowbreak{}re/\allowbreak{}persis\allowbreak{}tence/\allowbreak{}JdbcOu\allowbreak{}tputs.\allowbreak{}java} & M / M & F04/F05：采用完整字段排序及来源口径修正 \\ \hline
+M078 & \texttt{servic\allowbreak{}es/\allowbreak{}output\allowbreak{}-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}output\allowbreak{}/\allowbreak{}infras\allowbreak{}tructu\allowbreak{}re/\allowbreak{}refere\allowbreak{}nces/\allowbreak{}Publis\allowbreak{}hedRef\allowbreak{}erence\allowbreak{}s.\allowbreak{}java} & M / 继承 & F04/F05：采用完整字段排序及来源口径修正 \\ \hline
+M079 & \texttt{servic\allowbreak{}es/\allowbreak{}output\allowbreak{}-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}output\allowbreak{}/\allowbreak{}applic\allowbreak{}ation/\allowbreak{}Correc\allowbreak{}tionSe\allowbreak{}rviceT\allowbreak{}est.\allowbreak{}java} & M / 继承 & U10：保留场景并集，按整合实现调整夹具后复跑 \\ \hline
+M080 & \texttt{servic\allowbreak{}es/\allowbreak{}output\allowbreak{}-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}output\allowbreak{}/\allowbreak{}applic\allowbreak{}ation/\allowbreak{}ReadOu\allowbreak{}tputsT\allowbreak{}est.\allowbreak{}java} & M / 继承 & U10：保留场景并集，按整合实现调整夹具后复跑 \\ \hline
+M081 & \texttt{servic\allowbreak{}es/\allowbreak{}schola\allowbreak{}r-\allowbreak{}servic\allowbreak{}e/\allowbreak{}README\allowbreak{}.\allowbreak{}md} & M / M & F06：与权限、幂等、字段和事务实现配套 \\ \hline
+M082 & \texttt{servic\allowbreak{}es/\allowbreak{}schola\allowbreak{}r-\allowbreak{}servic\allowbreak{}e/\allowbreak{}exampl\allowbreak{}es/\allowbreak{}README\allowbreak{}.\allowbreak{}md} & M / M & U13：按最终契约校验并保留原例来源 \\ \hline
+M083 & \texttt{servic\allowbreak{}es/\allowbreak{}schola\allowbreak{}r-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}schola\allowbreak{}r/\allowbreak{}Schola\allowbreak{}rAppli\allowbreak{}cation\allowbreak{}.\allowbreak{}java} & 继承 / M & F06：与权限、幂等、字段和事务实现配套 \\ \hline
+M084 & \texttt{servic\allowbreak{}es/\allowbreak{}schola\allowbreak{}r-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}schola\allowbreak{}r/\allowbreak{}api/\allowbreak{}Schola\allowbreak{}rWrite\allowbreak{}Contro\allowbreak{}ller.\allowbreak{}java} & M / M & F06：与权限、幂等、字段和事务实现配套 \\ \hline
+M085 & \texttt{servic\allowbreak{}es/\allowbreak{}schola\allowbreak{}r-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}schola\allowbreak{}r/\allowbreak{}applic\allowbreak{}ation/\allowbreak{}ReadSc\allowbreak{}holarP\allowbreak{}ortal.\allowbreak{}java} & M / 继承 & F06：与权限、幂等、字段和事务实现配套 \\ \hline
+M086 & \texttt{servic\allowbreak{}es/\allowbreak{}schola\allowbreak{}r-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}schola\allowbreak{}r/\allowbreak{}applic\allowbreak{}ation/\allowbreak{}Schola\allowbreak{}rWrite\allowbreak{}Servic\allowbreak{}e.\allowbreak{}java} & M / M & F06：与权限、幂等、字段和事务实现配套 \\ \hline
+M087 & \texttt{servic\allowbreak{}es/\allowbreak{}schola\allowbreak{}r-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}schola\allowbreak{}r/\allowbreak{}applic\allowbreak{}ation/\allowbreak{}Schola\allowbreak{}rWrite\allowbreak{}Store.\allowbreak{}java} & M / M & F06：与权限、幂等、字段和事务实现配套 \\ \hline
+M088 & \texttt{servic\allowbreak{}es/\allowbreak{}schola\allowbreak{}r-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}schola\allowbreak{}r/\allowbreak{}domain\allowbreak{}/\allowbreak{}Schola\allowbreak{}rWrite\allowbreak{}.\allowbreak{}java} & M / M & F06：与权限、幂等、字段和事务实现配套 \\ \hline
+M089 & \texttt{servic\allowbreak{}es/\allowbreak{}schola\allowbreak{}r-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}schola\allowbreak{}r/\allowbreak{}infras\allowbreak{}tructu\allowbreak{}re/\allowbreak{}persis\allowbreak{}tence/\allowbreak{}JdbcPr\allowbreak{}ofiles\allowbreak{}.\allowbreak{}java} & M / M & F06：与权限、幂等、字段和事务实现配套 \\ \hline
+M090 & \texttt{servic\allowbreak{}es/\allowbreak{}schola\allowbreak{}r-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}schola\allowbreak{}r/\allowbreak{}infras\allowbreak{}tructu\allowbreak{}re/\allowbreak{}persis\allowbreak{}tence/\allowbreak{}JdbcSc\allowbreak{}holarW\allowbreak{}rites.\allowbreak{}java} & M / M & F06：与权限、幂等、字段和事务实现配套 \\ \hline
+M091 & \texttt{servic\allowbreak{}es/\allowbreak{}schola\allowbreak{}r-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}schola\allowbreak{}r/\allowbreak{}infras\allowbreak{}tructu\allowbreak{}re/\allowbreak{}search\allowbreak{}/\allowbreak{}Publis\allowbreak{}hedOut\allowbreak{}putInd\allowbreak{}ex.\allowbreak{}java} & M / 继承 & F06：与权限、幂等、字段和事务实现配套 \\ \hline
+M092 & \texttt{servic\allowbreak{}es/\allowbreak{}schola\allowbreak{}r-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}schola\allowbreak{}r/\allowbreak{}ClaimH\allowbreak{}ttpFix\allowbreak{}ture.\allowbreak{}java} & M / M & U10：保留场景并集，按整合实现调整夹具后复跑 \\ \hline
+M093 & \texttt{servic\allowbreak{}es/\allowbreak{}schola\allowbreak{}r-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}schola\allowbreak{}r/\allowbreak{}ClaimS\allowbreak{}chema.\allowbreak{}java} & M / M & U10：保留场景并集，按整合实现调整夹具后复跑 \\ \hline
+M094 & \texttt{servic\allowbreak{}es/\allowbreak{}schola\allowbreak{}r-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}schola\allowbreak{}r/\allowbreak{}applic\allowbreak{}ation/\allowbreak{}ReadSc\allowbreak{}holarP\allowbreak{}ortalT\allowbreak{}est.\allowbreak{}java} & M / 继承 & U10：保留场景并集，按整合实现调整夹具后复跑 \\ \hline
+M095 & \texttt{servic\allowbreak{}es/\allowbreak{}schola\allowbreak{}r-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}schola\allowbreak{}r/\allowbreak{}applic\allowbreak{}ation/\allowbreak{}Schola\allowbreak{}rWrite\allowbreak{}Servic\allowbreak{}eTest.\allowbreak{}java} & M / M & U10：保留场景并集，按整合实现调整夹具后复跑 \\ \hline
+M096 & \texttt{servic\allowbreak{}es/\allowbreak{}search\allowbreak{}-\allowbreak{}servic\allowbreak{}e/\allowbreak{}README\allowbreak{}.\allowbreak{}md} & M / 继承 & U06：采用学者检索并补发布与撤权闭环 \\ \hline
+M097 & \texttt{servic\allowbreak{}es/\allowbreak{}search\allowbreak{}-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}search\allowbreak{}/\allowbreak{}api/\allowbreak{}Output\allowbreak{}Search\allowbreak{}Contro\allowbreak{}ller.\allowbreak{}java} & M / 继承 & U06：采用学者检索并补发布与撤权闭环 \\ \hline
+M098 & \texttt{servic\allowbreak{}es/\allowbreak{}search\allowbreak{}-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}search\allowbreak{}/\allowbreak{}infras\allowbreak{}tructu\allowbreak{}re/\allowbreak{}search\allowbreak{}/\allowbreak{}Elasti\allowbreak{}csearc\allowbreak{}hOutpu\allowbreak{}tIndex\allowbreak{}Test.\allowbreak{}java} & M / 继承 & U10：保留场景并集，按整合实现调整夹具后复跑 \\ \hline
+M099 & \texttt{servic\allowbreak{}es/\allowbreak{}stats-\allowbreak{}servic\allowbreak{}e/\allowbreak{}README\allowbreak{}.\allowbreak{}md} & M / M & U05：采用领域拆分、持久输入与评估记录 \\ \hline
+M100 & \texttt{servic\allowbreak{}es/\allowbreak{}stats-\allowbreak{}servic\allowbreak{}e/\allowbreak{}pom.\allowbreak{}xml} & M / M & U05：采用领域拆分、持久输入与评估记录 \\ \hline
+M101 & \texttt{servic\allowbreak{}es/\allowbreak{}stats-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}stats/\allowbreak{}api/\allowbreak{}StatsC\allowbreak{}ontrol\allowbreak{}ler.\allowbreak{}java} & M / M & U05：采用领域拆分、持久输入与评估记录 \\ \hline
+M102 & \texttt{servic\allowbreak{}es/\allowbreak{}stats-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}stats/\allowbreak{}applic\allowbreak{}ation/\allowbreak{}StatsS\allowbreak{}ervice\allowbreak{}.\allowbreak{}java} & M / M & U05：采用领域拆分、持久输入与评估记录 \\ \hline
+M103 & \texttt{servic\allowbreak{}es/\allowbreak{}stats-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}stats/\allowbreak{}domain\allowbreak{}/\allowbreak{}StatsD\allowbreak{}ataset\allowbreak{}.\allowbreak{}java} & M / M & U05：采用领域拆分、持久输入与评估记录 \\ \hline
+M104 & \texttt{servic\allowbreak{}es/\allowbreak{}stats-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}stats/\allowbreak{}domain\allowbreak{}/\allowbreak{}StatsV\allowbreak{}iew.\allowbreak{}java} & M / 继承 & U05：采用领域拆分、持久输入与评估记录 \\ \hline
+M105 & \texttt{servic\allowbreak{}es/\allowbreak{}stats-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}main/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}stats/\allowbreak{}infras\allowbreak{}tructu\allowbreak{}re/\allowbreak{}JdbcSt\allowbreak{}atsFac\allowbreak{}ts.\allowbreak{}java} & M / M & U05：采用领域拆分、持久输入与评估记录 \\ \hline
+M106 & \texttt{servic\allowbreak{}es/\allowbreak{}stats-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}main/\allowbreak{}resour\allowbreak{}ces/\allowbreak{}applic\allowbreak{}ation.\allowbreak{}yml} & M / M & U05：采用领域拆分、持久输入与评估记录 \\ \hline
+M107 & \texttt{servic\allowbreak{}es/\allowbreak{}stats-\allowbreak{}servic\allowbreak{}e/\allowbreak{}src/\allowbreak{}test/\allowbreak{}java/\allowbreak{}com/\allowbreak{}asp/\allowbreak{}stats/\allowbreak{}applic\allowbreak{}ation/\allowbreak{}StatsS\allowbreak{}ervice\allowbreak{}Test.\allowbreak{}java} & M / M & U10：保留场景并集，按整合实现调整夹具后复跑 \\ \hline
+M108 & \texttt{specs/\allowbreak{}README\allowbreak{}.\allowbreak{}md} & M / M & \texttt{F02/\allowbreak{}F03/\allowbreak{}D03}：确认规范和契约版本，同步生成索引 \\ \hline
+M109 & \texttt{specs/\allowbreak{}stats/\allowbreak{}SPEC-\allowbreak{}STAT-\allowbreak{}001-\allowbreak{}统计指标口径与共现网络.\allowbreak{}md} & M / 继承 & \texttt{F02/\allowbreak{}F03/\allowbreak{}D03}：确认规范和契约版本，同步生成索引 \\ \hline
+M110 & \texttt{tests/\allowbreak{}collec\allowbreak{}tor/\allowbreak{}test\_\allowbreak{}admin\_\allowbreak{}live.\allowbreak{}py} & M / 继承 & U10：保留场景并集，按整合实现调整夹具后复跑 \\ \hline
+M111 & \texttt{tests/\allowbreak{}collec\allowbreak{}tor/\allowbreak{}test\_\allowbreak{}synthe\allowbreak{}tic\_\allowbreak{}pipeli\allowbreak{}ne.\allowbreak{}py} & M / 继承 & U10：保留场景并集，按整合实现调整夹具后复跑 \\ \hline
+M112 & \texttt{tests/\allowbreak{}etl/\allowbreak{}test\_\allowbreak{}merge.\allowbreak{}py} & M / 继承 & U10：保留场景并集，按整合实现调整夹具后复跑 \\ \hline
+M113 & \texttt{tests/\allowbreak{}etl/\allowbreak{}test\_\allowbreak{}output\allowbreak{}\_\allowbreak{}search\allowbreak{}\_\allowbreak{}live.\allowbreak{}py} & M / 继承 & U10：保留场景并集，按整合实现调整夹具后复跑 \\ \hline
+M114 & \texttt{tests/\allowbreak{}unit/\allowbreak{}etl/\allowbreak{}test\_\allowbreak{}clean.\allowbreak{}py} & M / 继承 & U10：保留场景并集，按整合实现调整夹具后复跑 \\ \hline
+\end{longtable}}
+
+
+
+\end{document}
