@@ -78,7 +78,7 @@ def main() -> None:
         run("down", "-v")
     else:
         options = {"up": ["up", "-d", "--wait", "--wait-timeout", "360"],
-                   "config": ["config", "--quiet"], "logs": ["logs", "--tail=60"]}
+                   "config": ["config", "--quiet"], "logs": ["logs", "--tail=300"]}
         run(*options.get(args.action, [args.action]))
 
 

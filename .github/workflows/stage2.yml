@@ -56,6 +56,9 @@ jobs:
         run: |
           python scripts/stage2.py ps
           python scripts/stage2.py logs
+          docker compose --env-file .c204.local/runtime.env -p scholaris-a2 \
+            -f infra/compose/stage2/compose.yaml exec -T es sh -c \
+            "curl -s 'http://localhost:9200/_cluster/health?level=indices'; echo; curl -s 'http://localhost:9200/_cat/shards?v'; echo; curl -s 'http://localhost:9200/_cluster/allocation/explain?index=asp_outputs_v1'" || true
       - name: 停止全栈
         if: always()
         run: python scripts/stage2.py down
