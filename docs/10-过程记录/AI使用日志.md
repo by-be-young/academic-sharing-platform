@@ -1728,3 +1728,40 @@ C2-03 Git执行结果（2026-12-18，王立斌）：按用户指令“按要求�
 | 启动阶段缺陷 | C2-10-D01 建索引超时（078c350a）、D02 单节点副本（cebadd73、1d971bea）、D03 ES 磁盘水位（4e5a7be8），复测 #16 通过 |
 | 缺口 | 8 条链路未做跨服务全栈 e2e；检索/统计 1 万条响应时间未测；output/gateway/auth/search 无 JaCoCo；Python 覆盖率未收集 |
 | 人工状态 | 【未评审】；审核人由组长统一填写 |
+
+## LOG-20261220-002 · B 组 C2-11 第二阶段集成回归
+
+| 项 | 内容 |
+| --- | --- |
+| 使用者 / 工具 | 邹恒洲 / Codex |
+| 提示词 | PRM-TEST-006，版本 1.0.0 |
+| 输入与范围 | 94f1667d、C2-10 报告、需求追溯矩阵、创新验收规则 |
+| 产出 | 隔离回归脚本、编排与用例修正、回归记录、逐项矩阵及脱敏证据 |
+| 核对 | 13 容器、10436 条成果、治理审计差异为零；并发落盘修正后另存 123 条性能记录 |
+| 自审 | 已核对测试摘要、样本数量与证据边界，环境和人工验收缺口已登记 |
+
+## LOG-20261222-001 · B 组 C2-12 前端统一优化与 YHMX 借鉴
+
+| 项 | 内容 |
+| --- | --- |
+| 使用者 / 小组 | 王立斌 / B 组 |
+| 工具 / 模型 | Antigravity / Gemini Hydrogen |
+| 提示词 | PRM-CODEGEN-035 v1.0.0 |
+| 基线 / 分支 | `group-b/stage2-code` @ `94f1667`；工作分支 `feature/frontend/c2-12-b` |
+| 产出 | `tokens.css` 中性测绘纸墨与 v3.0 令牌、`navigation.ts` 三分区导航、`AppHeader`/`AppFooter`/`AdminNav`/`StatePanel`/`App` 壳层重构、`lib/contours.ts`（YHMX MIT 等值线移植）、`useCanvasSurface.ts` 共用画布基座、`TerrainCanvas.vue` 与 `ScholarNetworkGraph.vue` 画布层、`useShortcuts.ts` 与 `ShortcutsModal.vue`、根 `NOTICE`、`docs/05-构件设计/ui/素材许可清单.md`、`docs/05-构件设计/ui/视觉规范.md` v3.0、`c212-shell-canvas.spec.ts` |
+| 实测 | `npm run typecheck` 通过；`npm run build` 通过（116 modules，1.77s）；`npm run test --workspace @asp/web` 8 文件 54 项全部通过；`npm run check:docs` 待登记后复跑 |
+| 边界 / 缺口 | 未修改后端契约、SPEC、DDL 或页面业务字段；未复制任何 YHMX CC BY-NC 素材或虚构地景正文；未在无头浏览器执行 `npm run check:ui` 截图检查，留待本地有 Playwright/Chrome 时复验 |
+| 人工状态 | 【已通过】；2026-12-23，任务发起人在当前会话确认 |
+| 交接 | [C2-12 交接](../10-过程记录/交接/C2-12-20261222-交接.md)；[测试报告](../06-测试/C2-12前端统一优化测试报告.md) |
+
+## LOG-20261223-001 · B 组第二阶段最终整合
+
+| 项 | 内容 |
+| --- | --- |
+| 工具 / 小组 | Codex / B 组 |
+| 提示词 | PRM-TEST-007 v1.0.0 |
+| 输入 | 目标基线 94f1667，C2-11 76f4252，C2-12 d310672 |
+| 产出 | 合并候选、两处留痕冲突解析、最终整合交接 |
+| 实测 | 前端 54 项、Java 19 项、Python 184 项通过，Python 跳过 6 项 |
+| 人工状态 | 已通过。2026-12-23，任务发起人在当前会话确认 |
+| 交接 | [最终整合交接](./交接/B组代码第二阶段最终整合-20261223.md) |

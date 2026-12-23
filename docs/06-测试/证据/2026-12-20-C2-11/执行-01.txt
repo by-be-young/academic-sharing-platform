@@ -1,0 +1,145 @@
+[full.log]
+[INFO] Running com.asp.commons.security.JwtTokensTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Running com.asp.gateway.api.GatewaySecurityTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Running com.asp.auth.api.AuthControllerTest
+[INFO] Running com.asp.auth.application.AuthServiceTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Running com.asp.scholar.AppealHttpTest
+[INFO] Running com.asp.scholar.application.ReadScholarPortalTest
+[INFO] Running com.asp.scholar.application.ScholarWriteServiceTest
+[INFO] Running com.asp.scholar.ClaimHttpTest
+[INFO] Running com.asp.scholar.ScholarWriteHttpTest
+[INFO] Tests run: 33, Failures: 0, Errors: 0, Skipped: 1
+[INFO] Running com.asp.search.api.OutputSearchControllerTest
+[INFO] Running com.asp.search.application.SearchCursorTest
+[INFO] Running com.asp.search.infrastructure.search.ElasticsearchOutputIndexTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Running com.asp.output.application.CorrectionServiceTest
+[INFO] Running com.asp.output.application.ReadOutputsTest
+[INFO] Running com.asp.output.application.RelatedOutputRankerTest
+[INFO] Running com.asp.output.application.RelatedSupplementTest
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Running com.asp.admin.AdminHttpTest
+[INFO] Running com.asp.admin.AdminServiceTest
+[INFO] Running com.asp.admin.application.PermissionAdminServiceTest
+[INFO] Running com.asp.admin.GovernanceFlowTest
+[INFO] Running com.asp.admin.infrastructure.JdbcStoreTest
+[INFO] Running com.asp.admin.infrastructure.PermissionPersistenceTest
+[INFO] Running com.asp.admin.ReceiptAdapterTest
+[INFO] Tests run: 30, Failures: 0, Errors: 0, Skipped: 0
+[INFO] Running com.asp.stats.application.StatsHttpTest
+[INFO] Running com.asp.stats.application.StatsServiceTest
+[INFO] Running com.asp.stats.infrastructure.SnapshotFilesTest
+[INFO] Tests run: 19, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[claim.log]
+[INFO] Running com.asp.scholar.ClaimHttpTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+[python.log]
+data-plane\etl\clean\__init__.py               153      0   100%
+data-plane\etl\disambig\__init__.py             14      0   100%
+data-plane\etl\merge\governance.py              97      8    92%
+TOTAL                                         4433    614    86%
+184 passed, 6 skipped in 52.60s
+[live.log]
+1 failed, 4 passed in 55.70s
+[admin-live.log]
+1 passed in 9.04s
+[es-live.log]
+1 passed in 14.38s
+[test.log]
+ Test Files  7 passed (7)
+      Tests  48 passed (48)
+[typecheck.log]
+> vue-tsc --noEmit
+[build.log]
+> vue-tsc --noEmit && vite build
+✓ built in 2.56s
+[restore.log]
+10436
+[final.log]
+{"phase": "base", "counts": {"award": 2600, "patent": 2600, "project": 2600, "paper": 2600}}
+{"phase": "incremental", "counts": {"award": 2609, "patent": 2609, "project": 2609, "paper": 2609}}
+{"phase": "refetch", "counts": {"award": 2609, "patent": 2609, "project": 2609, "paper": 2609}}
+["admin healthy", "auth healthy", "es healthy", "etl healthy", "gateway healthy", "mysql healthy", "output healthy", "rabbitmq healthy", "redis healthy", "scholar healthy", "search healthy", "stats healthy", "web healthy"]
+Published 489ea73c374d2aec03dadef926c72d65db5cf342589b61c022e174db4e44177f
+auth login + refresh + identity OK
+search/outputs?type=paper n=40 concurrency=4 median_ms= 52.325 p95_ms= 139.59
+search/outputs?type=paper&facets=year n=40 concurrency=4 median_ms= 94.25999999999999 p95_ms= 192.64
+stats/overview?field=SYN-F01 n=40 concurrency=4 median_ms= 23.015 p95_ms= 63.91
+claim approved, portal claimed timeline 83 missing 3
+governance readback ok b211-0a4b4ee8d817452da4e726b4751e8509
+audit difference=0 2453493827028414838
+[perf.log]
+search/outputs?type=paper n=40 concurrency=4 median_ms= 70.02000000000001 p95_ms= 115.24
+search/outputs?type=paper&facets=year n=40 concurrency=4 median_ms= 70.63 p95_ms= 100.97
+stats/overview?field=SYN-F01 n=40 concurrency=4 median_ms= 66.595 p95_ms= 113.97
+[bulk.log]
+{
+  "synthetic": true,
+  "effective_outputs": 10436,
+  "by_type": {
+    "award": 2609,
+    "paper": 2609,
+    "patent": 2609,
+    "project": 2609
+  },
+  "source_records_base": 11000,
+  "source_records_incremental": 144,
+  "source_records_refetched": 1200,
+  "duplicate_source_record_ratio": 0.054545,
+  "residual_duplicate_rate": 0.0,
+  "duplicate_sample_size": 1000,
+  "completeness_rate": 0.993061,
+  "cells_valid": 101045,
+  "cells_total": 101751,
+  "retry_count": 24,
+  "refetch_idempotent": true,
+  "index_mode": "offline-local-projection",
+  "index_documents": 10436,
+  "acceptance_all_passed": true,
+  "failed_acceptance": [],
+  "report": "build/c211/bulk/report.md",
+  "report_json": "build/c211/bulk/report.json"
+}
+[pytest XML]
+tests.bulk.test_catalog
+tests.bulk.test_cursor_registration
+tests.bulk.test_local_index
+tests.bulk.test_pipeline
+tests.bulk.test_real_source
+tests.collector.test_admin_adapter
+tests.collector.test_admin_contract_examples
+tests.collector.test_admin_live
+tests.collector.test_synthetic_pipeline
+tests.etl.test_governance_command
+tests.etl.test_merge
+tests.etl.test_mysql
+tests.etl.test_output_index
+tests.etl.test_output_search_live
+tests.events.test_outbox
+tests.unit.collector.test_limiter
+tests.unit.collector.test_source_registry
+tests.unit.collector.test_state_machine
+tests.unit.etl.test_adapters
+tests.unit.etl.test_clean
+tests.unit.etl.test_dedup
+tests.unit.etl.test_disambig
+[JaCoCo LINE]
+admin-service 597/735
+  AdminService 206/209
+auth-service 102/207
+commons 61/198
+gateway 60/85
+output-service 269/582
+  RelatedOutputRanker 95/99
+  ReadOutputs 136/155
+scholar-service 1582/2058
+  ReadScholarPortal 59/62
+  ScholarWriteService 109/136
+search-service 186/334
+stats-service 482/516
+  StatsService 272/284

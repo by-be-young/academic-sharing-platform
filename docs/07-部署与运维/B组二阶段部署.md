@@ -34,3 +34,11 @@ python scripts/stage2.py ps
 ## 验证记录
 
 2026-12-20 在 B 组分支 4e5a7be8 由 GitHub Actions Stage 2 verification #16 从零启动 13 个容器并全部健康；备份恢复与索引重建尚未在实机演练，列入 C2-10 报告未执行项。
+
+## 学者认领投影
+
+单节点 ETL 启动时从学者与有效门户授权生成检索所需的 scholar_id 和 claim_status，核对数量后切换 asp_scholars 读别名。认领与撤销后如需立即同步，在仓库根手动执行以下命令。每次生成独立版本，旧索引保留供核对，注意检查磁盘余量。投影仅供成果检索读取认领状态。
+
+```powershell
+docker compose --env-file .c204b.local/runtime.env -p scholaris-b2 -f infra/compose/stage2/compose.yaml exec -T etl python scholar_projection.py
+```
