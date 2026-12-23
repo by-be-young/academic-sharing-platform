@@ -58,8 +58,8 @@ def search_http(tmp_path, live_es):
     log = tmp_path / "search.log"
     with log.open("wb") as output:
         process = subprocess.Popen(["java", "-jar", str(JAR)], stdout=output, stderr=subprocess.STDOUT,
-                                   env={**os.environ, "ASP_SERVER_ADDRESS": "127.0.0.1",
-                                        "ASP_SERVER_PORT": str(port), "ASP_ES_ENDPOINT": live_es.endpoint,
+                                   env={**os.environ, "ASP_SEARCH_BIND": "127.0.0.1",
+                                        "ASP_SEARCH_PORT": str(port), "ASP_ES_ENDPOINT": live_es.endpoint,
                                         "ASP_ES_USER": "", "ASP_ES_PASSWORD": ""})
         try:
             def http(path):
@@ -173,7 +173,7 @@ def test_live_search_projection_switch_and_rollback(live_es, search_http, etl_da
         db.execute("INSERT INTO sch_scholar (id,display_name,name_norm) VALUES (1,'样本作者','样本作者')")
         db.execute("INSERT INTO sch_scholar (id,display_name,name_norm) VALUES (2,'作者乙','作者乙')")
         for field, code in enumerate("ABC", 1):
-            db.execute("INSERT INTO sch_field VALUES (?,?,'fixture')", (field, code))
+            db.execute("INSERT INTO sch_field(id,code,taxonomy_version) VALUES (?,?,'fixture')", (field, code))
         for institution in range(11, 14):
             db.execute("INSERT INTO sch_institution VALUES (?,?,?)",
                        (institution, f"样本机构{institution}", f"样本机构{institution}"))

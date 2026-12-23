@@ -36,6 +36,7 @@ def main() -> None:
         Path("template.json").write_text(json.dumps(template, ensure_ascii=False), encoding="utf-8")
         subprocess.run([sys.executable, "-m", "etl.index", "rebuild", "--version", "1",
                         "--template", "template.json"], check=True)
+    subprocess.run([sys.executable, "scholar_projection.py"], check=True)
     references = os.environ.get("ASP_OUTPUT_REFERENCES")
     if references:
         Path(references).parent.mkdir(parents=True, exist_ok=True)

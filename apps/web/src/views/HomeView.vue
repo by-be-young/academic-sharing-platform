@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import ActionButton from '@/components/ActionButton.vue'
 import OutputList from '@/components/OutputList.vue'
+import TerrainCanvas from '@/components/TerrainCanvas.vue'
 import { fields, outputs, scholars } from '@/data/demo'
 const query = ref('')
 const router = useRouter()
@@ -22,8 +23,9 @@ function search(): void {
                 <input id="home-query" v-model="query" type="search" placeholder="检索成果标题、作者或研究关键词" />
                 <ActionButton text="检索" variant="signal" type="submit" />
             </form>
-            <div class="restored-summary"><p>汇聚论文、专利、科研项目与获奖信息，沿着成果与学者的关联，发现研究方向，整理学术足迹。</p><div><span class="eyebrow">ARCHIVE / UI PREVIEW</span><p>当前展示虚构样例</p><small>浏览档案，体验检索与认领流程。</small></div></div>
+            <div class="restored-summary"><p>汇聚论文、专利、科研项目与获奖信息，沿着成果与学者的关联，发现研究方向，整理学术足迹。</p><div><span class="eyebrow">PORTAL / STATIC DEMO SAMPLES</span><p>首页概览展示静态样例</p><small>检索、统计、认领与管理工作台已接入业务接口。</small></div></div>
         </section>
+        <TerrainCanvas />
         <section class="overview-band" aria-label="本地样例数据概况">
             <div class="overview-label">
                 <span class="eyebrow">ARCHIVE OVERVIEW</span><strong>知识在此汇聚</strong

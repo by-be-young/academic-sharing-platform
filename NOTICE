@@ -1,0 +1,20 @@
+格物志 SCHOLARIS · 第三方代码与素材许可声明（NOTICE）
+
+1. 自建前端与设计令牌
+- 仓库内 Vue 3 组件、TypeScript 模块、CSS 设计令牌（apps/packages/ui-tokens/tokens.css）及自绘品牌标识（apps/web/src/assets/brand/logo.png、apps/web/public/favicon*）由项目组原创制作，归格物志 SCHOLARIS 项目所有。
+
+2. 借鉴与移植的开源代码（MIT License）
+- 等值线网格追踪（apps/web/src/lib/contours.ts 中的 traceContours 与程序化噪点地形思路）及全局键盘/手势分发模式（apps/web/src/composables/useShortcuts.ts）借鉴并移植自：
+  项目：YHMX（https://github.com/Yhmx6/YHMX，提交 bf356537acc4a16eaa1f3c57a5946316db4f0755）
+  作者：Copyright (c) 2026 YHMX
+  许可：MIT License
+
+3. 明确排除的 CC BY-NC 4.0 素材
+- YHMX 仓库中的视觉美术素材、渲染静帧、模型图（media/visual、media/models、docs/images）及 README/指南正文采用 CC BY-NC 4.0 许可，本项目**未复制、未引入**任何上述 CC BY-NC 素材或虚构地景正文；所有地形预设均改为项目自拟的学科测绘参数与程序化矢量绘制。
+
+4. 前端运行时与构建依赖
+- Vue 3 / Vue Router / Pinia（MIT License）
+- Vite / TypeScript / Vitest（MIT / Apache-2.0 License）
+- 系统回退字体栈：HarmonyOS Sans、Source Han Sans SC、Noto Sans SC、JetBrains Mono、Space Grotesk 等，不打包商业字体文件。
+
+详细逐项溯源表见：docs/05-构件设计/ui/素材许可清单.md

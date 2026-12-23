@@ -17,3 +17,5 @@
 .c204b.local
 node_modules
 **/node_modules
+!infra/compose/stage2/scholar_projection.py
+!docs/05-构件设计/database/es/mappings/asp_scholars.template.json
