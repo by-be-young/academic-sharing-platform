@@ -1,0 +1,47 @@
+{
+  "getRelatedOutputs": {
+    "code": 0,
+    "message": "ok",
+    "traceId": "trace-output-related",
+    "data": {
+      "items": [],
+      "basis": "publicTitleAndKeywords"
+    }
+  },
+  "getOutputSupplement": {
+    "code": 0,
+    "message": "ok",
+    "traceId": "trace-output-supplement",
+    "data": {
+      "questions": ["该方法能否用于跨领域学术成果消歧？"],
+      "contributions": ["本文提出结合标题、关键词和领域特征的成果匹配方法。"],
+      "links": [
+        {
+          "kind": "source",
+          "url": "https://example.org/records/output-101"
+        }
+      ],
+      "generated": true
+    }
+  },
+  "getSourceCompleteness": {
+    "code": 0,
+    "message": "ok",
+    "traceId": "trace-output-completeness",
+    "data": {
+      "sourceCount": 1,
+      "registeredSourceCount": 1,
+      "missingFields": ["summary.relatedDate", "institutions", "abstract"],
+      "ruleVersion": "SRC-COMP-1"
+    }
+  },
+  "submitOutputCorrection": {
+    "code": 0,
+    "message": "ok",
+    "traceId": "trace-output-correction",
+    "data": {
+      "id": "731204",
+      "status": "submitted"
+    }
+  }
+}

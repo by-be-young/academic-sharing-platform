@@ -1,12 +1,12 @@
 /* ============================================================================
  * 学术成果分享平台 · 设计令牌（唯一来源）
- * 风格：档案工业风 Archive Industrial（v2.0）
+ * 风格：档案工业风 · 测绘终端（v3.0）
  * 规范依据：docs/05-构件设计/ui/视觉规范.md · docs/01-项目框架与架构设计.md §9.3 · ADR-007
  *
  * 用法：<link rel="stylesheet" href=".../ui-tokens/tokens.css">
  *       <html data-theme="light|dark">
  * 约束：apps/** 只消费本文件的变量，禁止硬编码颜色/圆角/间距
- * 版本：v2.0（2026-10-30）直角体系 + 双底对置 + 黄块信号
+ * 版本：v3.0（2026-12-22）中性测绘纸墨 + 分区壳层 + 画布等高线 + 快捷键交互
  * ========================================================================= */
 
 /* ---------------------------------------------------------------
@@ -15,33 +15,33 @@
  * --------------------------------------------------------------- */
 :root,
 [data-theme="light"] {
-    --asp-paper: #f0eeec;
-    /* 纸底：应用背景 */
+    --asp-paper: #f3f3f0;
+    /* 纸底：应用背景（v3.0 由暖灰改为中性测绘纸） */
     --asp-panel: #ffffff;
     /* 面板 / 卡片：纯白 */
-    --asp-sunken: #e4e2df;
+    --asp-sunken: #e7e7e2;
     /* 沉底块：分类项、输入底 */
     --asp-overlay: #ffffff;
-    /* 浮层：菜单、弹层 */
-    --asp-line: #d5d2cd;
+    /* 浮层：菜单、弹层、快捷键面板 */
+    --asp-line: #d3d3cc;
     /* 细线 / 分隔线 */
-    --asp-line-strong: #1a1a1a;
+    --asp-line-strong: #17181a;
     /* 重线 / 主描边 */
-    --asp-ink: #111111;
+    --asp-ink: #17181a;
     /* 正文文字 */
-    --asp-ink-muted: #6b6b6b;
-    /* 次要文字 */
+    --asp-ink-muted: #63656a;
+    /* 次要文字：纸底对比 5.6:1 */
 }
 
 [data-theme="dark"] {
-    --asp-paper: #050505;
-    --asp-panel: #1c1c1c;
-    --asp-sunken: #262626;
-    --asp-overlay: #141414;
-    --asp-line: #333333;
-    --asp-line-strong: #f2f0ee;
-    --asp-ink: #f2f0ee;
-    --asp-ink-muted: #9a9a9a;
+    --asp-paper: #0b0c0d;
+    --asp-panel: #17181a;
+    --asp-sunken: #222326;
+    --asp-overlay: #121314;
+    --asp-line: #2f3134;
+    --asp-line-strong: #ecece8;
+    --asp-ink: #ecece8;
+    --asp-ink-muted: #9a9ca0;
 }
 
 /* ---------------------------------------------------------------
@@ -221,6 +221,8 @@
  * --------------------------------------------------------------- */
 :root {
     --asp-topbar-h: 64px;
+    --asp-bottom-bar-h: 60px;
+    /* 窄屏底部分区栏高度 */
     --asp-rail-w: 280px;
     /* 左侧分类栏 */
     --asp-queue-w: 360px;
@@ -281,6 +283,7 @@
     --asp-dur-ambient: 64s;
     --asp-ease: cubic-bezier(.22, .61, .36, 1);
     --asp-ease-reveal: cubic-bezier(.16, .84, .28, 1);
+    --asp-ease-survey: cubic-bezier(.18, .78, .21, 1);
 }
 
 /* ---------------------------------------------------------------

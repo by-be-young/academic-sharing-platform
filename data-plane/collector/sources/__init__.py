@@ -1,11 +1,21 @@
-"""版本化合成来源注册及准入校验，不执行网络探测。"""
+"""版本化来源注册及准入校验，不执行网络探测。
+
+既有合成来源保持 ``synthetic=true`` + ``.invalid`` 域名的强隔离；真实公开来源
+显式声明 ``synthetic=false`` 与 ``access_method=http_json``，仍需通过同一套
+robots/许可/速率/红线与人工准入校验。
+"""
 import json
+import re
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from collector.models import Id, Model
+
+SYNTHETIC_DOMAIN = re.compile(r"^[a-z0-9.-]+\.invalid$")
+PUBLIC_DOMAIN = re.compile(r"^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$")
+RELATIVE_MOCK_REF = re.compile(r"^(?!/)(?!.*://)(?!.*(?:^|/)\.\.(?:/|$)).+$")
 
 
 class RateLimit(Model):
@@ -16,21 +26,42 @@ class RateLimit(Model):
 class Source(Model):
     source_id: Id
     source_name: str = Field(min_length=1)
+    attribution: str | None = Field(default=None, max_length=255)
     source_type: Literal["paper", "patent", "project", "award"]
-    access_method: Literal["synthetic"]
-    domain: str = Field(pattern=r"^[a-z0-9.-]+\.invalid$")
+    access_method: Literal["synthetic", "http_json"]
+    domain: str = Field(min_length=1, max_length=253)
     config_version: str = Field(min_length=1)
     permission_status: Literal["approved", "pending", "rejected"]
-    mock_data_ref: str = Field(pattern=r"synthetic")
+    mock_data_ref: str = Field(min_length=1, max_length=255)
     status: Literal["active", "inactive", "degraded"]
     robots_allowed: bool | None = None
     license: str | None = None
+    attribution: str | None = Field(default=None, min_length=1)
     rate_limit: RateLimit | None = None
     crawl_delay: float | None = Field(default=None, ge=0, allow_inf_nan=False)
     paid: bool = False
     requires_login: bool = False
     requires_captcha: bool = False
-    synthetic: Literal[True] = True
+    synthetic: bool = True
+
+    @model_validator(mode="after")
+    def validate_source_binding(self) -> "Source":
+        """按来源性质校验访问方式、域名与离线替身引用，防止合成与真实混淆。"""
+        if self.synthetic:
+            if self.access_method != "synthetic":
+                raise ValueError("合成来源 access_method 必须为 synthetic")
+            if not SYNTHETIC_DOMAIN.fullmatch(self.domain):
+                raise ValueError("合成来源域名必须为 .invalid")
+            if "synthetic" not in self.mock_data_ref.lower():
+                raise ValueError("合成来源 mock_data_ref 必须明确标识 synthetic")
+        else:
+            if self.access_method != "http_json":
+                raise ValueError("真实来源 access_method 必须为 http_json")
+            if self.domain.endswith(".invalid") or not PUBLIC_DOMAIN.fullmatch(self.domain):
+                raise ValueError("真实来源域名必须为合法公网域名")
+            if not RELATIVE_MOCK_REF.fullmatch(self.mock_data_ref):
+                raise ValueError("真实来源 mock_data_ref 必须为仓库相对路径")
+        return self
 
 
 class ValidationResult(Model):
@@ -70,7 +101,7 @@ def validate_source(source: Source, *, formal: bool = False) -> ValidationResult
         reasons.append("收费/登录/验证码红线")
     if source.permission_status != "approved" or source.status != "active":
         reasons.append("来源未准入或未启用")
-    if formal:
+    if formal and source.synthetic:
         reasons.append("合成来源禁止进入正式链路")
     interval = source.rate_limit.request_interval_seconds if source.rate_limit else None
     return ValidationResult(

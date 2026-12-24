@@ -8,7 +8,9 @@ const theme = ref<ThemeName>('light')
 
 /** 系统开启「减少动效」时跳过圆环动画，直接切换 */
 const prefersReducedMotion =
-    typeof window !== 'undefined' ? window.matchMedia('(prefers-reduced-motion: reduce)') : null
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+        ? window.matchMedia('(prefers-reduced-motion: reduce)')
+        : null
 
 function apply(next: ThemeName): void {
     if (theme.value === next) {
@@ -44,9 +46,11 @@ export function initTheme(): void {
     const initial: ThemeName =
         saved === 'light' || saved === 'dark'
             ? saved
-            : window.matchMedia('(prefers-color-scheme: dark)').matches
-                ? 'dark'
-                : 'light'
+            : typeof window !== 'undefined' &&
+                typeof window.matchMedia === 'function' &&
+                window.matchMedia('(prefers-color-scheme: dark)').matches
+              ? 'dark'
+              : 'light'
 
     theme.value = initial
     document.documentElement.setAttribute('data-theme', initial)

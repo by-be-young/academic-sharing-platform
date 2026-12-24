@@ -161,9 +161,11 @@ def _clean_record(raw: dict[str, Any] | None, source: SourceSpec, *, formal: boo
         fetched = data.get("fetched_at")
         return CleanedRecord(
             external_id=field(data.get("external_id"), "external_id", 255), source_id=source.source_id,
-            source_code=source.source_code, source_url=field(data.get("source_url"), "source_url", 1024),
+            source_code=source.source_code,
+            source_url=field(data.get("source_url"), "source_url", 1024),
             fetched_at=datetime.fromisoformat(fetched.replace("Z", "+00:00")) if fetched else None,
             source_version=data.get("source_version", 1), snapshot_key=field(data.get("snapshot_key"), "snapshot_key", 512),
+            attribution=field(data.get("attribution") or source.attribution, "attribution", 255),
             synthetic=source.synthetic or bool(data.get("synthetic")), output_type=kind, title=title,
             title_norm=title_normalize(title), related_year=year, related_month=month, related_date=day,
             date_precision=precision, authors=authors, doi_norm=field(doi, "doi", 128),
@@ -177,21 +179,38 @@ def _clean_record(raw: dict[str, Any] | None, source: SourceSpec, *, formal: boo
         return None
 
 
+class Rejection(Model):
+    """按原批次的行号定位拒绝记录，不复制可能含个人信息的原文。"""
+    row: int
+    reason: str
+
+
 class CleanResult(Model):
+    """成功记录、拒绝明细及告警数量分列，告警不重复计为拒绝。"""
     records: list[CleanedRecord]
     skipped: int
+    rejections: list[Rejection]
     warning_count: int
 
 
 def clean_batch(records: Iterable[dict[str, Any] | None], source: SourceSpec, *, formal: bool = True) -> CleanResult:
-    cleaned, skipped = [], 0
-    for raw in records:
+    cleaned, rejected = [], []
+    for row, raw in enumerate(records, 1):
         result = clean_record(raw, source, formal=formal)
         if result is None:
-            skipped += 1
+            if not isinstance(raw, dict):
+                reason = "invalid_record"
+            elif raw.get("title") is None or (isinstance(raw["title"], str) and not raw["title"].strip()):
+                reason = "missing_title"
+            elif isinstance(raw["title"], bytes):
+                reason = "invalid_binary_field"
+            else:
+                reason = "invalid_fields"
+            rejected.append(Rejection(row=row, reason=reason))
         else:
             cleaned.append(result)
-    return CleanResult(records=cleaned, skipped=skipped, warning_count=sum(len(r.warnings) for r in cleaned))
+    return CleanResult(records=cleaned, skipped=len(rejected), rejections=rejected,
+                       warning_count=sum(len(r.warnings) for r in cleaned))
 
 
 def clean_record(raw: dict[str, Any] | None, source: SourceSpec, *, formal: bool = True) -> CleanedRecord | None:

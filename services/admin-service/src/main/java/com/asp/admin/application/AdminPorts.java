@@ -13,10 +13,17 @@ public final class AdminPorts {
         boolean available();
         void publish(Object event);
     }
+    public interface PermissionAudits {
+        java.util.List<Audit> since(java.time.Instant cutoff);
+    }
     public interface Governance {
         /** 返回当前影响快照；execute 必须与外部事实写入保持事务，骨架只支持隔离模型。 */
         Impact inspect(Item item, Change change);
     }
+    public interface Writer extends Governance {
+        Applied apply(Item item, Change change, Impact expected, String actor, String preview, String key, String trace);
+    }
+    public record Applied(String auditId, Impact impact) { }
     public record Impact(long outputs, long scholars, long search, java.util.List<String> ids,
                          Object before, Object after) { }
 }

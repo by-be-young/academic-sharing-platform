@@ -9,6 +9,8 @@
 
 `node scripts/check-c1-02.mjs` 在新建的独立测试库和 Redis 前缀上验证认证、刷新、撤销及权限。脚本生成合成凭据并启动/停止测试进程，仅打印测试结果。依赖与端口见 [认证服务说明](../services/auth-service/README.md)。
 
+`node scripts/check-c2-05.mjs` 在 `services` 下运行 `scholar-service` 的 Maven `verify`，解析 `ScholarWriteHttpTest` 的 8 个必需 HTTP 场景并输出结论。需要报告或截图时再传 `--html <路径> --png <路径> --browser <本机 Edge/Chrome 可执行文件>`；浏览器路径由运行时提供，不写入仓库。截图依赖本机 Chromium 系浏览器，报告只写入传入路径。
+
 ### 文档与 Agent 规范检查
 
 在仓库根执行，Git + Node ≥ 20 即可，不依赖 node_modules：
@@ -39,7 +41,9 @@ GitHub 工作流 docs.yml 调用同样命令；当前课程 CodeArts 流水线�
 
 在仓库根执行 `node scripts/build-api-bundle.mjs`，从分域 YAML 生成认证 JSON、聚合 JSON 和单文件 OpenAPI YAML。
 同一命令加 `--check` 可检查聚合是否与输入一致。Python 环境需安装 PyYAML 和 jsonschema。
-如需明确解释器路径，可在运行时设置 `API_CONTRACT_PYTHON`。
+如需明确解释器路径，可在运行时设置 `API_CONTRACT_PYTHON`。生成器显式按 UTF-8 解码标准输入 JSON，保持 Windows 与其他系统的中文聚合一致。
+
+修订说明（2026-12-17，雷俊杰）：C2-02 契约聚合验证修复 Python 标准输入编码，原生成与检查命令保留。
 
 - `python scripts/check-api-drafts.py` 检查操作数、引用、Schema、示例、聚合一致性及事件角色和幂等键。
 - `python scripts/check-api-decisions.py` 检查标识、材料、错误码、分页与快照、多值筛选、认证和审核等约束的边界；包括申请快照必填、材料限定授权、治理依据结构和专属日期精度。
@@ -150,3 +154,7 @@ Node 版本要求 ≥ 20，见根目录 `.nvmrc`；版本不符时 `.npmrc` 的 
 ## 兼容接口检查入口
 
 `node scripts/check-api-draft.mjs` 转发到分域和聚合的结构检查。加 `--self-test` 时也运行契约边界检查。
+
+## A 组二阶段部署
+
+从仓库根运行 `python scripts/stage2.py init` 生成隔离配置。构建、启动、备份恢复与排错见[部署步骤](../docs/07-部署与运维/A组二阶段部署.md)。

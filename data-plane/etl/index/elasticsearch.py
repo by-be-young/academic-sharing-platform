@@ -47,7 +47,7 @@ class Elasticsearch:
     def request(self, method: str, path: str, data: Any = None) -> dict[str, Any]:
         body = None if data is None else json.dumps(data, ensure_ascii=False).encode()
         try:
-            with urlopen(Request(self.endpoint + path, body, self.headers, method=method), timeout=15) as response:
+            with urlopen(Request(self.endpoint + path, body, self.headers, method=method), timeout=60) as response:
                 return json.load(response)
         except HTTPError as error:
             content = error.read()
@@ -80,9 +80,15 @@ class Elasticsearch:
         template = json.loads(template_path.read_text(encoding="utf-8"))
         template["template"].pop("aliases", None)
         self.request("PUT", "/_index_template/" + ALIAS, template)
-        result = self.request("PUT", "/" + index + "?wait_for_active_shards=1", {"aliases": {}})
-        if not result["acknowledged"] or not result["shards_acknowledged"]:
+        body: dict[str, Any] = {"aliases": {}}
+        if self.request("GET", "/_cluster/health")["number_of_data_nodes"] == 1:
+            body["settings"] = {"number_of_replicas": 0}
+        result = self.request("PUT", "/" + index + "?wait_for_active_shards=1", body)
+        if not result["acknowledged"]:
             raise RuntimeError(f"物理索引创建未确认 {index}")
+        if not result["shards_acknowledged"]:
+            # 单节点开发编排暂时无法分配全部副本，至少等待主分片可写后再继续。
+            self.request("GET", f"/_cluster/health/{index}?wait_for_status=yellow&timeout=60s")
 
     def write(self, index: str, projection: Projection) -> None:
         """ES 外部版本比较在主分片原子执行，同版本及更旧版本绝不覆盖。"""

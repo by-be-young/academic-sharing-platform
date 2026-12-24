@@ -2,7 +2,7 @@
 import logging
 from pathlib import Path
 
-from etl.events import OutputEvent
+from etl.events import GovernanceEvent, OutputEvent
 from etl.index.elasticsearch import Elasticsearch, require_index
 from etl.index.facts import batches, load, tombstone
 from etl.index.references import publish_snapshot
@@ -52,6 +52,24 @@ class OutputIndex:
                 raise InvalidEvent("移除事件对应的同版本事实仍为公开")
             self._publish_references(db)
             self.es.write(index, projection)
+
+    def consume_governance(self, event: GovernanceEvent) -> None:
+        """治理生效后按受影响成果重读事实，重新投影并同步公开参考快照。"""
+        with self.database.transaction() as db:
+            index = self.es.active()
+            if index is None:
+                raise FactUnavailable("成果索引尚未发布")
+            for raw_id in event.payload.affectedOutputIds:
+                if not raw_id.isascii() or not raw_id.isdecimal():
+                    raise InvalidEvent("治理事件成果标识不是十进制整数")
+                output_id = int(raw_id)
+                if str(output_id) != raw_id or not 0 < output_id < 2**64:
+                    raise InvalidEvent("治理事件成果标识超出事实键范围")
+                projection = load(db, output_id)
+                if projection is None:
+                    raise FactUnavailable("治理影响成果事实不可读")
+                self.es.write(index, projection)
+            self._publish_references(db)
 
     def rebuild(self, target: str, template: Path, batch_size: int) -> None:
         with self.database.transaction() as db:

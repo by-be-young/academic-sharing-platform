@@ -13,6 +13,6 @@ const entries = [
     <nav class="admin-nav" aria-label="管理工作台导航">
         <RouterLink v-for="(e, i) in entries" :key="e.to" :to="e.to" active-class="is-active"
             ><span class="mono">0{{ i + 1 }}</span> {{ e.name }}</RouterLink
-        ><span class="admin-nav-note">界面预览 · 无实际执行权限</span>
+        ><span class="admin-nav-note">管理工作台 · 写操作受服务端权限与审计约束</span>
     </nav>
 </template>

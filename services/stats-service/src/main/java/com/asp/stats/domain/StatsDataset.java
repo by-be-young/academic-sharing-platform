@@ -9,11 +9,26 @@ import java.util.Set;
 public record StatsDataset(List<OutputFact> outputs, List<Institution> institutions,
                            Map<Long, String> fieldCodes, Set<Long> claimedScholarIds,
                            Instant dataAsOf, boolean mock, boolean publishedSnapshot) {
+    public StatsDataset {
+        outputs = List.copyOf(outputs);
+        institutions = List.copyOf(institutions);
+        fieldCodes = Map.copyOf(fieldCodes);
+        claimedScholarIds = Set.copyOf(claimedScholarIds);
+    }
 
     public record OutputFact(long id, String type, Integer year, boolean simulated,
-                             List<Authorship> authorships, List<Long> fieldIds) {}
+                             List<Authorship> authorships, List<Long> fieldIds) {
+        public OutputFact {
+            authorships = List.copyOf(authorships);
+            fieldIds = List.copyOf(fieldIds);
+        }
+    }
 
-    public record Authorship(long scholarId, String scholarName, Long institutionId) {}
+    public record Authorship(long scholarId, String scholarName, Set<Long> institutionIds) {
+        public Authorship {
+            institutionIds = Set.copyOf(institutionIds);
+        }
+    }
 
     public record Institution(long id, String name) {}
 }

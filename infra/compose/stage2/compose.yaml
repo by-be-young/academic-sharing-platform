@@ -1,0 +1,249 @@
+name: scholaris-stage2
+x-base: &base
+  logging: { driver: local, options: { max-size: "10m", max-file: "3" } }
+x-build: &build
+  context: ${ASP_BUILD_CONTEXT:-.}
+  dockerfile: infra/compose/stage2/Dockerfile
+  target: service
+x-health: &health
+  interval: 5s
+  timeout: 5s
+  retries: 36
+x-db: &db
+  ASP_DB_URL: jdbc:mysql://mysql:3306/asp?connectionTimeZone=UTC&allowPublicKeyRetrieval=true&sslMode=DISABLED
+  ASP_DB_USER: asp
+  ASP_DB_PASSWORD: ${ASP_DB_PASSWORD:?}
+x-auth: &auth
+  ASP_AUTH_JWT_SECRET: ${ASP_AUTH_JWT_SECRET:?}
+  ASP_SERVICE_TOKEN: ${ASP_SERVICE_TOKEN:?}
+  ASP_AUTH_URL: http://auth:8081
+x-etl: &etl
+  ASP_ETL_MYSQL_HOST: mysql
+  ASP_ETL_MYSQL_PORT: "3306"
+  ASP_ETL_MYSQL_DATABASE: asp
+  ASP_ETL_MYSQL_USER: asp
+  ASP_ETL_MYSQL_PASSWORD: ${ASP_DB_PASSWORD:?}
+services:
+  mysql:
+    <<: *base
+    image: mysql:8.0.45
+    environment:
+      MYSQL_DATABASE: asp
+      MYSQL_USER: asp
+      MYSQL_PASSWORD: ${ASP_DB_PASSWORD:?}
+      MYSQL_ROOT_PASSWORD: ${ASP_ROOT_PASSWORD:?}
+    volumes:
+      - db:/var/lib/mysql
+      - ../../db/migration/V1__baseline.sql:/docker-entrypoint-initdb.d/01.sql:ro
+      - ../../../services/scholar-service/db/migration/V2__claim_workflow.sql:/docker-entrypoint-initdb.d/02.sql:ro
+      - ../../db/migration/V3__admin_governance_state.sql:/docker-entrypoint-initdb.d/03.sql:ro
+      - ../../../services/output-service/db/migration/V3__portal_output_fields.sql:/docker-entrypoint-initdb.d/04.sql:ro
+    healthcheck:
+      <<: *health
+      test: ["CMD-SHELL", "MYSQL_PWD=$${MYSQL_PASSWORD} mysql -h127.0.0.1 -uasp asp -e 'SELECT 1 FROM out_output LIMIT 1'"]
+  redis:
+    <<: *base
+    image: redis:7.4-alpine
+    healthcheck: { <<: *health, test: ["CMD", "redis-cli", "ping"] }
+  rabbitmq:
+    <<: *base
+    image: rabbitmq:4.1-management-alpine
+    hostname: rabbitmq
+    volumes: [mq:/var/lib/rabbitmq]
+    environment:
+      RABBITMQ_DEFAULT_USER: asp
+      RABBITMQ_DEFAULT_PASS: ${ASP_MQ_PASSWORD:?}
+    healthcheck: { <<: *health, test: ["CMD", "rabbitmq-diagnostics", "-q", "check_running"] }
+  es:
+    <<: *base
+    build: ../elasticsearch
+    volumes:
+      - index:/usr/share/elasticsearch/data
+      - ../../../data/seeds/synonyms.txt:/usr/share/elasticsearch/config/analysis/synonyms.txt:ro
+    environment:
+      discovery.type: single-node
+      cluster.routing.allocation.disk.threshold_enabled: "${ASP_ES_DISK_THRESHOLD:-true}"
+      xpack.security.enabled: "false"
+      ES_JAVA_OPTS: "-Xms512m -Xmx512m"
+    healthcheck: { <<: *health, test: ["CMD-SHELL", "curl -fsS 'localhost:9200/_cluster/health?wait_for_status=yellow&timeout=3s' | grep -q 'timed_out.:false'"] }
+  etl:
+    <<: *base
+    build: { <<: *build, target: etl }
+    environment:
+      <<: *etl
+      ASP_ES_ENDPOINT: http://es:9200
+      ASP_OUTPUT_REFERENCES: /refs/public.json
+      ASP_ETL_MQ_HOST: rabbitmq
+      ASP_ETL_MQ_PORT: "5672"
+      ASP_ETL_MQ_USER: asp
+      ASP_ETL_MQ_PASSWORD: ${ASP_MQ_PASSWORD:?}
+      ASP_ETL_MQ_VHOST: /
+      ASP_ETL_MQ_EXCHANGE: scholaris.events
+    depends_on:
+      mysql: { condition: service_healthy }
+      es: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+    volumes: [refs:/refs]
+    command: ["python", "bootstrap.py"]
+    healthcheck: { <<: *health, test: ["CMD", "test", "-f", "/work/initialized"] }
+  auth:
+    <<: *base
+    build:
+      <<: *build
+      args: { MODULE: auth-service }
+    environment:
+      <<: [*db, *auth]
+      ASP_AUTH_BIND: 0.0.0.0
+      ASP_REDIS_HOST: redis
+      ASP_AUTH_ALLOWED_ORIGINS: http://127.0.0.1:${ASP_WEB_PORT:-18081}
+    depends_on:
+      mysql: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      <<: *health
+      test: ["CMD","bash","-ec","exec 3<>/dev/tcp/127.0.0.1/8081; printf 'GET /actuator/health HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3; read -r proto code rest <&3; test $$code = 200"]
+  scholar:
+    <<: *base
+    build:
+      <<: *build
+      args: { MODULE: scholar-service }
+    environment:
+      <<: [*db, *auth]
+      ASP_SCHOLAR_BIND: 0.0.0.0
+      ASP_AUTH_SERVICE_URL: http://auth:8081
+      ASP_OUTPUT_SERVICE_URL: http://output:8084
+      ASP_CLAIM_PRIVATE_DIR: ./data/claim-private
+      ASP_CLAIM_PRIVATE_KEY: ${ASP_CLAIM_PRIVATE_KEY:?}
+      ASP_ES_ENDPOINT: http://es:9200
+    volumes: [claims:/app/data]
+    depends_on:
+      auth: { condition: service_healthy }
+      etl: { condition: service_healthy }
+    healthcheck:
+      <<: *health
+      test: ["CMD","bash","-ec","exec 3<>/dev/tcp/127.0.0.1/8082; printf 'GET /health/ready HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3; read -r proto code rest <&3; test $$code = 200"]
+  search:
+    <<: *base
+    build:
+      <<: *build
+      args: { MODULE: search-service }
+    environment:
+      <<: *auth
+      ASP_SEARCH_BIND: 0.0.0.0
+      ASP_ES_ENDPOINT: http://es:9200
+      ASP_SEARCH_CURSOR_KEY: ${ASP_SEARCH_CURSOR_KEY:?}
+    depends_on:
+      auth: { condition: service_healthy }
+      etl: { condition: service_healthy }
+    healthcheck:
+      <<: *health
+      test: ["CMD","bash","-ec","exec 3<>/dev/tcp/127.0.0.1/8083; printf 'GET /health/ready HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3; read -r proto code rest <&3; test $$code = 200"]
+  output:
+    <<: *base
+    build:
+      <<: *build
+      args: { MODULE: output-service }
+    environment:
+      <<: [*db, *auth]
+      ASP_OUTPUT_BIND: 0.0.0.0
+      ASP_AUTH_SERVICE_URL: http://auth:8081
+      ASP_OUTPUT_REFERENCES: /refs/public.json
+    volumes: [refs:/refs:ro]
+    depends_on:
+      auth: { condition: service_healthy }
+      etl: { condition: service_healthy }
+    healthcheck:
+      <<: *health
+      test: ["CMD","bash","-ec","exec 3<>/dev/tcp/127.0.0.1/8084; printf 'GET /health/ready HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3; read -r proto code rest <&3; test $$code = 200"]
+  admin:
+    <<: *base
+    build:
+      <<: *build
+      target: management
+      args: { MODULE: admin-service }
+    environment:
+      <<: [*db, *etl]
+      ASP_ADMIN_BIND: 0.0.0.0
+      ASP_ADMIN_STATE: ./data/admin.json
+      ASP_ADMIN_LIVE: "1"
+      ASP_ADMIN_TRANSPORT: rabbit
+      ASP_ADMIN_MQ_HOST: rabbitmq
+      ASP_ADMIN_MQ_USERNAME: asp
+      ASP_ADMIN_MQ_PASSWORD: ${ASP_MQ_PASSWORD:?}
+      ASP_ADMIN_MQ_EXCHANGE: scholaris.events
+      ASP_ADMIN_MQ_RECEIPTS_QUEUE: asp.admin.receipts
+      ASP_AUTH_BASE_URL: http://auth:8081
+      ASP_GOV_PYTHON: python
+      ASP_DATA_PLANE: /work
+    volumes: [admin:/app/data]
+    depends_on:
+      auth: { condition: service_healthy }
+      etl: { condition: service_healthy }
+    healthcheck:
+      <<: *health
+      test: ["CMD-SHELL","python -c \"from urllib.request import urlopen; urlopen('http://localhost:8085/health/ready')\""]
+  stats:
+    <<: *base
+    build:
+      <<: *build
+      args: { MODULE: stats-service }
+    environment:
+      <<: [*db, *auth]
+      ASP_STATS_BIND: 0.0.0.0
+      ASP_STATS_DIRECTORY: ./data/publications
+    volumes: [stats:/app/data]
+    depends_on:
+      auth: { condition: service_healthy }
+      etl: { condition: service_healthy }
+    healthcheck:
+      <<: *health
+      test: ["CMD","bash","-ec","exec 3<>/dev/tcp/127.0.0.1/8086; printf 'GET /actuator/health HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3; read -r proto code rest <&3; test $$code = 200"]
+  stats-publisher:
+    <<: *base
+    build: { <<: *build, target: etl }
+    user: "10001:10001"
+    environment:
+      <<: *etl
+      ASP_STATS_PUBLISH_INTERVAL: ${ASP_STATS_PUBLISH_INTERVAL:-60}
+    volumes: [stats:/work/data]
+    depends_on:
+      mysql: { condition: service_healthy }
+      etl: { condition: service_healthy }
+    command: ["sh", "-c", "cd data && while true; do python -m etl.stats_snapshot --output publications || echo 'stats publish failed'; sleep $$ASP_STATS_PUBLISH_INTERVAL; done"]
+  gateway:
+    <<: *base
+    build:
+      <<: *build
+      args: { MODULE: gateway }
+    environment:
+      <<: *auth
+      ASP_GATEWAY_BIND: 0.0.0.0
+      ASP_SCHOLAR_URL: http://scholar:8082
+      ASP_SEARCH_URL: http://search:8083
+      ASP_OUTPUT_URL: http://output:8084
+      ASP_ADMIN_URL: http://admin:8085
+      ASP_STATS_URL: http://stats:8086
+    depends_on:
+      auth: { condition: service_healthy }
+      scholar: { condition: service_healthy }
+      search: { condition: service_healthy }
+      output: { condition: service_healthy }
+      admin: { condition: service_healthy }
+      stats: { condition: service_healthy }
+    healthcheck:
+      <<: *health
+      test: ["CMD","bash","-ec","exec 3<>/dev/tcp/127.0.0.1/8080; printf 'GET /health/ready HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3; read -r proto code rest <&3; test $$code = 200"]
+  web:
+    <<: *base
+    build: { <<: *build, target: web }
+    ports: ["127.0.0.1:${ASP_WEB_PORT:-18080}:80"]
+    depends_on: { gateway: { condition: service_healthy } }
+    healthcheck: { <<: *health, test: ["CMD", "wget", "-qO-", "http://127.0.0.1/"] }
+volumes:
+  db:
+  mq:
+  index:
+  refs:
+  claims:
+  admin:
+  stats:

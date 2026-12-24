@@ -1,0 +1,6 @@
+{
+  "code": 40902,
+  "message": "同一幂等键的请求内容不同",
+  "details": [],
+  "traceId": "example-03-idempotent-conflict"
+}

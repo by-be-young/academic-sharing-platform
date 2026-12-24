@@ -4815,6 +4815,12 @@ paths:
         description: 署名机构范围。
         schema:
           $ref: '#/components/schemas/Id'
+      - name: snapshotId
+        in: query
+        required: false
+        description: 固定快照及完整筛选范围；省略时读取当前快照，指定快照缺失或显式筛选冲突返回400，禁止静默换新。
+        schema:
+          $ref: '#/components/schemas/Id'
       x-request-example:
         method: GET
         path: /api/v1/stats/network/scholarId-example
@@ -4895,7 +4901,7 @@ paths:
     get:
       operationId: getNetworkPath
       summary: 查询学者合作路径
-      description: 在指定快照和筛选范围内计算合作路径，区分无路径和快照不可用。
+      description: 按边数求最短路径；指定snapshotId时继承原年份/领域/机构范围，显式条件冲突400；无路径返回no_path，超过500节点或5000边返回422。
       security: []
       responses:
         '200':
@@ -4939,6 +4945,8 @@ paths:
           $ref: '#/components/responses/Error400'
         '404':
           $ref: '#/components/responses/Error404'
+        '422':
+          $ref: '#/components/responses/Error422'
         '429':
           $ref: '#/components/responses/Error429'
         '500':
@@ -4971,6 +4979,12 @@ paths:
         schema:
           type: string
           minLength: 1
+      - name: snapshotId
+        in: query
+        required: false
+        description: 固定快照及完整筛选范围；省略时读取当前快照，指定快照缺失或显式筛选冲突返回400，禁止静默换新。
+        schema:
+          $ref: '#/components/schemas/Id'
       x-request-example:
         method: GET
         path: /api/v1/stats/network/scholarId-example/path
@@ -4980,7 +4994,7 @@ paths:
     get:
       operationId: getNetworkCentrality
       summary: 查询学者度中心度
-      description: 按当前筛选范围和统计快照计算度中心度；孤立节点为零。
+      description: 度数除以完整筛选图节点数减一，单节点为零；指定snapshotId时继承原年份/领域/机构范围，显式条件冲突400；超过500节点或5000边返回422。
       security: []
       responses:
         '200':
@@ -5024,6 +5038,8 @@ paths:
           $ref: '#/components/responses/Error400'
         '404':
           $ref: '#/components/responses/Error404'
+        '422':
+          $ref: '#/components/responses/Error422'
         '429':
           $ref: '#/components/responses/Error429'
         '500':
@@ -5050,6 +5066,12 @@ paths:
         schema:
           type: string
           minLength: 1
+      - name: snapshotId
+        in: query
+        required: false
+        description: 固定快照及完整筛选范围；省略时读取当前快照，指定快照缺失或显式筛选冲突返回400，禁止静默换新。
+        schema:
+          $ref: '#/components/schemas/Id'
       x-request-example:
         method: GET
         path: /api/v1/stats/network/scholarId-example/centrality
@@ -5057,7 +5079,7 @@ paths:
     get:
       operationId: getFieldForecast
       summary: 查询领域热度预测
-      description: 区分历史观测、预测和基线误差；未通过质量门槛时返回对应状态。
+      description: 前三期均值预测，至少5期训练和最后3期顺序验证；MAE不高于上一期值基线才展示，否则prediction_unavailable。指定snapshotId时继承原年份和机构范围，领域及显式年份冲突400；回显snapshotId。
       security: []
       responses:
         '200':
@@ -5095,6 +5117,7 @@ paths:
                 traceId: trace-example
                 data:
                   state: insufficient_data
+                  snapshotId: null
                   history: []
                   forecast: []
                   method: null
@@ -5133,6 +5156,12 @@ paths:
           type: integer
           minimum: 1
           maximum: 9999
+      - name: snapshotId
+        in: query
+        required: false
+        description: 固定快照及完整筛选范围；省略时读取当前快照，指定快照缺失或显式筛选冲突返回400，禁止静默换新。
+        schema:
+          $ref: '#/components/schemas/Id'
       x-request-example:
         method: GET
         path: /api/v1/stats/fields/fieldCode-example/forecast
@@ -7704,6 +7733,10 @@ components:
           - ready
           - insufficient_data
           - prediction_unavailable
+        snapshotId:
+          anyOf:
+          - $ref: '#/components/schemas/Id'
+          - type: 'null'
         history:
           type: array
           items:
@@ -7751,6 +7784,7 @@ components:
           - type: 'null'
       required:
       - state
+      - snapshotId
       - history
       - forecast
       - method

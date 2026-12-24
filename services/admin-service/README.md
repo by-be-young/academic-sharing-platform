@@ -1,6 +1,6 @@
 # admin-service
 
-代码第一阶段 C1-09 A 组管理闭环，负责人雷俊杰，审核人吴昌骏。默认监听 `127.0.0.1:8085`，通过网关访问 `/api/v1/admin`。
+B 组 C2-07，负责人邹恒洲，审核人 TODO。默认监听 `127.0.0.1:8085`，通过网关访问 `/api/v1/admin`。
 
 ## 实现与范围
 
@@ -12,13 +12,13 @@
 | listGovernanceItems/previewGovernance/executeGovernance | 队列、依据、保存动作/目标/操作人、快照摘要、版本和影响清单复验、并发只执行一次、脱敏审计 |
 | listAuditEvents | data:govern 入口权限、对象范围过滤、traceId/actorId/objectType/objectId/result/from/to、180 天边界、倒序分页 |
 
-身份逐请求调用冻结 `getCurrentUser`，不读取调用方的身份头；会话失效、撤权、依赖不可用时拒绝访问。四类权限码由枚举限制，治理权限不能替代采集、认领或权限配置权限。本阶段没有实现授撤销权或认领操作。
+身份逐请求调用 getCurrentUser。grantPermission、revokePermission 要求 permission:configure、非本人目标账号和 Idempotency-Key。四码为 collection:manage、claim:review、data:govern、permission:configure。权限库事务保存角色、授权和审计。管理工作集按相同审计 ID 保存脱敏查询副本，查询账号变更须同时具备治理和配置权限。
 
-存储为**单进程隔离骨架**：本地 JSON 工作集采用进程锁、文件刷盘、原子替换，任务、Outbox、幂等结果、动作与审计一起提交；失败回滚后单独记录拒绝审计。适用于本阶段小样本，MySQL 私表映射、生产容量与多实例事务由后续集成完成。没有修改 DDL，也没有直连他域库表。
+管理工作集默认使用本地文件。配置 ASP_ADMIN_JDBC_URL 时使用管理快照表。每天 UTC 02:00 将达到 ASP_AUDIT_RETENTION_DAYS（默认 180，正整数）的记录移至工作集 archivedAudits。查询只返回保留期内记录，数据库原始审计持续保留。
 
-治理执行默认返回 503。显式设置 `ASP_ADMIN_ISOLATED_GOVERNANCE=true` 才可执行合成管理状态模型，其成果/学者/检索影响数均为 0，不发布 `governance.applied`，不修改成果事实。真实治理须经 `data-plane/etl/merge`；现有事件只有执行后的通知，缺少管理端到 merge 的命令及事务衔接契约，见 [交接 GAP](../../docs/10-过程记录/交接/C1-09-20261207-交接.md)。
+真实治理配置 ASP_GOV_PYTHON 为安装 data-plane 及 mysql 扩展的 Python 3.12 解释器路径，ASP_DATA_PLANE 为 data-plane 绝对路径，并向进程提供 ASP_ETL_MYSQL_HOST、PORT、USER、PASSWORD、DATABASE（均使用 ASP_ETL_MYSQL_ 前缀）。[内部命令](../../contracts/governance-command.md)按管理队列授权范围匹配治理项 ID、成果 ID、版本及证据。管理队列通过既有工作集或 ASP_ADMIN_FIXTURE 装入，目标成果也需在授权范围内。来源记录需先完成成果映射。未配置命令时默认拒绝，ASP_ADMIN_ISOLATED_GOVERNANCE=true 仅供模拟。
 
-预览作废由数据版本或快照变化决定，没有增加时间 TTL。相同主体/操作/键/载荷在 24 小时内重放原结果与 traceId；换键再执行已处理治理项返回 409。审计保存结构化业务快照，密钥、个人信息及自由文本替换为 `[REDACTED]`；原始对象快照只保存比较摘要。查询不返回达到 180 天的记录，本阶段不运行审计归档/清理任务。
+版本或快照变化使预览失效。同键同载荷在 24 小时内返回首次结果，换键重复执行返回 409。merge 事务提交事实、审计、动作和 Outbox，管理端独立保存回执。管理端持久化中断时沿用原键及预览重试。测试入口见 [C2-07 验收记录](../../docs/06-测试/C2-07管理权限治理与审计测试报告.md)。
 
 ## 构建与验证
 
@@ -70,3 +70,4 @@ Python [AdminCommandAdapter](../../data-plane/collector/admin_adapter.py) 消费
 | v1.0 | 2026-12-07 | 吴昌骏 | C1-09 管理闭环、隔离运行边界、配置与验证入口；本次按仓库默认署名约定记录，未评审 |
 | v1.1 | 2026-12-07 | 雷俊杰 / 吴昌骏 | 按用户补充指令更正当前负责人及审核人；未评审，验证结果沿用本次实测 |
 | v1.2 | 2026-12-07 | 雷俊杰 / 吴昌骏 | 负责人确认完成提交前检查，留痕评审已通过并授权发布分支；审核人登记为吴昌骏，审核结论待填写 |
+| v2.0 | 2026-12-16 | 邹恒洲 | C2-07 权限、治理命令、归档与验证入口 |

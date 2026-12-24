@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from etl.clean import clean_record
+from etl.clean import clean_batch, clean_record
 from etl.config import load_policy
 from etl.merge import Conflict, Merger, state
 from etl.merge.database import Database
@@ -21,6 +21,20 @@ def receipt(index=1, **changes):
 def count(database,table):
     with database.transaction() as db:
         return db.one("SELECT COUNT(*) AS n FROM " + table)["n"]
+
+
+def test_batch_quality_accounting(etl_database, etl_sample):
+    """拒绝和待治理互斥，已入库的未分类提示只计一次成功。"""
+    paper, patent = etl_sample["records"][:2]
+    records = [paper, {**patent, "external_id": None}, None, {"title": "", "email": "private@invalid.test"}]
+    cleaned = clean_batch(records, SourceSpec.model_validate(etl_sample["source"]), formal=False)
+    assert [(r.row, r.reason) for r in cleaned.rejections] == [(3, "invalid_record"), (4, "missing_title")]
+    assert "private@invalid.test" not in cleaned.model_dump_json()
+    result = Merger(etl_database, formal=False).apply(cleaned.records, receipt())
+    assert (result.created, result.governance, result.notices, cleaned.skipped) == (1, 1, 1, 2)
+    assert len(records) == cleaned.skipped + result.created + result.updated + result.unchanged + result.governance
+    with etl_database.transaction() as db:
+        assert {r["kind"] for r in db.all("SELECT kind FROM gov_governance_item")} == {"missing_identity", "unclassified"}
 
 
 def test_four_types_and_restart(etl_database,etl_records):

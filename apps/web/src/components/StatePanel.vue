@@ -13,8 +13,9 @@ defineProps<{
 <template>
     <div class="empty-state" :role="kind === 'error' || kind === 'forbidden' ? 'alert' : 'status'"
         :aria-busy="kind === 'loading'">
-        <span class="empty-symbol" aria-hidden="true">{{
-            symbol ?? (kind === 'loading' ? '…' : kind === 'forbidden' ? '⛔' : kind === 'error' ? '!' : '∅')
+        <span v-if="kind === 'loading'" class="loading-track" aria-hidden="true"><i /></span>
+        <span v-else class="empty-symbol" aria-hidden="true">{{
+            symbol ?? (kind === 'forbidden' ? '⛔' : kind === 'error' ? '!' : '∅')
         }}</span>
         <span class="eyebrow">{{
             kind === 'loading'

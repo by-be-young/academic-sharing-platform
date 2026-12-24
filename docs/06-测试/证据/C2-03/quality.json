@@ -1,0 +1,229 @@
+{
+  "byType": {
+    "award": 2500,
+    "paper": 2500,
+    "patent": 2500,
+    "project": 2500
+  },
+  "completeness": {
+    "applicableFields": 7,
+    "completeRecordRate": 0.25,
+    "completeRecords": 2500,
+    "fieldRate": 0.8928571428571429,
+    "missingByField": {
+      "abstract": 7500,
+      "authorships": 0,
+      "fields": 0,
+      "institutions": 0,
+      "sources": 0,
+      "summary.relatedDate": 0,
+      "summary.title": 0
+    },
+    "presentSlots": 62500,
+    "ruleVersion": "SRC-COMP-1",
+    "totalSlots": 70000
+  },
+  "dataset": "synthetic-c2-03-v1",
+  "downstreamAvailable": true,
+  "duplicateSourceIdentities": 0,
+  "governance": 0,
+  "indexBackend": "durable offline OutputIndex adapter",
+  "initialDuplicateRate": 0.0,
+  "licenses": {
+    "CC0-1.0（原创合成元数据）": 10000
+  },
+  "outbox": 10004,
+  "pendingOutbox": 0,
+  "phases": {
+    "full": {
+      "acknowledgedPages": 12,
+      "created": 10000,
+      "governance": 0,
+      "input": 10000,
+      "unchanged": 0,
+      "updated": 0
+    },
+    "incremental": {
+      "acknowledgedPages": 4,
+      "created": 0,
+      "governance": 0,
+      "input": 4,
+      "unchanged": 0,
+      "updated": 4
+    },
+    "repeat": {
+      "acknowledgedPages": 12,
+      "created": 0,
+      "governance": 0,
+      "input": 10000,
+      "unchanged": 10000,
+      "updated": 0
+    }
+  },
+  "provenanceMissing": 0,
+  "repeatedCaptureDuplicateRate": 1.0,
+  "simulated": 10000,
+  "sources": [
+    {
+      "attribution": "SCHOLARIS C2-03 原创合成元数据；非真实学术成果",
+      "id": 9101,
+      "license": "CC0-1.0（原创合成元数据）",
+      "n": 2500,
+      "name": "SYNTHETIC C2-03 paper"
+    },
+    {
+      "attribution": "SCHOLARIS C2-03 原创合成元数据；非真实学术成果",
+      "id": 9102,
+      "license": "CC0-1.0（原创合成元数据）",
+      "n": 2500,
+      "name": "SYNTHETIC C2-03 patent"
+    },
+    {
+      "attribution": "SCHOLARIS C2-03 原创合成元数据；非真实学术成果",
+      "id": 9103,
+      "license": "CC0-1.0（原创合成元数据）",
+      "n": 2500,
+      "name": "SYNTHETIC C2-03 project"
+    },
+    {
+      "attribution": "SCHOLARIS C2-03 原创合成元数据；非真实学术成果",
+      "id": 9104,
+      "license": "CC0-1.0（原创合成元数据）",
+      "n": 2500,
+      "name": "SYNTHETIC C2-03 award"
+    }
+  ],
+  "storage": "isolated SQLite",
+  "synthetic": true,
+  "tasks": [
+    {
+      "cursors": [
+        "offset:1000",
+        "offset:2000",
+        "offset:2500"
+      ],
+      "fetched": 2500,
+      "retries": 1,
+      "state": "SUCCESS",
+      "taskId": "c203-full-award"
+    },
+    {
+      "cursors": [
+        "offset:1000",
+        "offset:2000",
+        "offset:2500"
+      ],
+      "fetched": 2500,
+      "retries": 1,
+      "state": "SUCCESS",
+      "taskId": "c203-full-paper"
+    },
+    {
+      "cursors": [
+        "offset:1000",
+        "offset:2000",
+        "offset:2500"
+      ],
+      "fetched": 2500,
+      "retries": 1,
+      "state": "SUCCESS",
+      "taskId": "c203-full-patent"
+    },
+    {
+      "cursors": [
+        "offset:1000",
+        "offset:2000",
+        "offset:2500"
+      ],
+      "fetched": 2500,
+      "retries": 1,
+      "state": "SUCCESS",
+      "taskId": "c203-full-project"
+    },
+    {
+      "cursors": [
+        "revision:2"
+      ],
+      "fetched": 1,
+      "retries": 0,
+      "state": "SUCCESS",
+      "taskId": "c203-incremental-award"
+    },
+    {
+      "cursors": [
+        "revision:2"
+      ],
+      "fetched": 1,
+      "retries": 0,
+      "state": "SUCCESS",
+      "taskId": "c203-incremental-paper"
+    },
+    {
+      "cursors": [
+        "revision:2"
+      ],
+      "fetched": 1,
+      "retries": 0,
+      "state": "SUCCESS",
+      "taskId": "c203-incremental-patent"
+    },
+    {
+      "cursors": [
+        "revision:2"
+      ],
+      "fetched": 1,
+      "retries": 0,
+      "state": "SUCCESS",
+      "taskId": "c203-incremental-project"
+    },
+    {
+      "cursors": [
+        "offset:1000",
+        "offset:2000",
+        "offset:2500"
+      ],
+      "fetched": 2500,
+      "retries": 1,
+      "state": "SUCCESS",
+      "taskId": "c203-repeat-award"
+    },
+    {
+      "cursors": [
+        "offset:1000",
+        "offset:2000",
+        "offset:2500"
+      ],
+      "fetched": 2500,
+      "retries": 1,
+      "state": "SUCCESS",
+      "taskId": "c203-repeat-paper"
+    },
+    {
+      "cursors": [
+        "offset:1000",
+        "offset:2000",
+        "offset:2500"
+      ],
+      "fetched": 2500,
+      "retries": 1,
+      "state": "SUCCESS",
+      "taskId": "c203-repeat-patent"
+    },
+    {
+      "cursors": [
+        "offset:1000",
+        "offset:2000",
+        "offset:2500"
+      ],
+      "fetched": 2500,
+      "retries": 1,
+      "state": "SUCCESS",
+      "taskId": "c203-repeat-project"
+    }
+  ],
+  "total": 10000,
+  "versions": {
+    "1": 9996,
+    "2": 4
+  }
+}

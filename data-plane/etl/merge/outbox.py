@@ -3,13 +3,13 @@ import json
 import os
 from typing import Callable, Protocol
 
-from etl.events import OutputEvent
+from etl.events import GovernanceEvent, OutputEvent
 from etl.merge.database import Database
 from etl.merge import now
 
 
 class Transport(Protocol):
-    def publish(self, event: OutputEvent) -> bool:
+    def publish(self, event: OutputEvent | GovernanceEvent) -> bool:
         """只有可靠发布确认才返回 True；失败抛异常或返回 False。"""
         ...
 
@@ -25,7 +25,8 @@ class Publisher:
             rows = db.all("SELECT * FROM evt_outbox WHERE published_at IS NULL ORDER BY created_at,event_id LIMIT ?", (limit,))
         for row in rows:
             payload = row["payload"] if isinstance(row["payload"], str) else json.dumps(row["payload"])
-            event = OutputEvent.model_validate_json(payload)
+            model = GovernanceEvent if row["event_type"] == "governance.applied" else OutputEvent
+            event = model.model_validate_json(payload)
             if not self.transport.publish(event):
                 raise ConnectionError("消息未获发布确认，保留 Outbox 待重试")
             self.checkpoint()
@@ -48,7 +49,7 @@ class RabbitTransport:
         self.channel = self.connection.channel()
         self.channel.confirm_delivery()
 
-    def publish(self, event: OutputEvent) -> bool:
+    def publish(self, event: OutputEvent | GovernanceEvent) -> bool:
         self.channel.basic_publish(exchange=os.environ["ASP_ETL_MQ_EXCHANGE"], routing_key=event.eventType,
                                    body=event.model_dump_json().encode("utf-8"), mandatory=True,
                                    properties=self.pika.BasicProperties(content_type="application/json", delivery_mode=2,

@@ -18,8 +18,23 @@ public final class AdminService {
     private final boolean isolatedGovernance;
     private final ObjectMapper json;
     private final Clock clock;
+    private final Duration retention;
+    private final Set<String> masked;
+    private final PermissionAudits permissionAudits;
     public AdminService(Store store, Transport transport, Governance governance, boolean isolatedGovernance,
                         ObjectMapper json, Clock clock) {
+        this(store, transport, governance, isolatedGovernance, json, clock, 180, Set.of(), cutoff -> List.of());
+    }
+    public AdminService(Store store, Transport transport, Governance governance, boolean isolatedGovernance,
+                        ObjectMapper json, Clock clock, int days) {
+        this(store, transport, governance, isolatedGovernance, json, clock, days, Set.of(), cutoff -> List.of());
+    }
+    public AdminService(Store store, Transport transport, Governance governance, boolean isolatedGovernance,
+                        ObjectMapper json, Clock clock, int days, Set<String> masked, PermissionAudits permissionAudits) {
+        if (days <= 0) throw new IllegalArgumentException("审计保留期须为正数");
+        this.retention = Duration.ofDays(days);
+        this.masked = masked;
+        this.permissionAudits = permissionAudits;
         this.store = store; this.transport = transport; this.governance = governance;
         this.isolatedGovernance = isolatedGovernance; this.json = json; this.clock = clock;
     }
@@ -168,7 +183,7 @@ public final class AdminService {
             var impact = governance.inspect(item, change);
             require(impact.before() != null || !change.action().equals("restore"), 40901, "缺少恢复依据");
             var preview = new Preview(id(), item.version(), impact.outputs(), impact.scholars(), impact.search(), List.copyOf(impact.ids()));
-            s.previews.put(preview.previewId(), new SavedPreview(id, actor.accountId(), change, preview, fingerprint(impact)));
+            s.previews.put(preview.previewId(), new SavedPreview(id, actor.accountId(), change, preview, fingerprint(impact), governance instanceof Writer ? impact : null));
             audit(s, actor, "governance.preview", "governance", id, null, Map.of("version", item.version()), "success", trace);
             return new Reply<>(preview, trace);
         });
@@ -186,32 +201,82 @@ public final class AdminService {
                         && saved.value().version() == request.version(), 40901, "预览已失效，请重新预览");
                 if (saved.change().targetId() != null)
                     require(s.items.values().stream().anyMatch(x -> x.value().objectId().equals(saved.change().targetId()) && scoped(x.actors(), actor)), 40301, "目标对象权限已变化");
-                var impact = governance.inspect(item, saved.change());
+                Impact impact;
+                String auditId;
+                if (governance instanceof Writer writer) {
+                    require(saved.expected() != null, 40901, "请重新生成事实预览");
+                    var applied = writer.apply(item, saved.change(), saved.expected(), actor.accountId(),
+                            request.previewId(), fingerprint(List.of(actor.accountId(), id, key)), trace);
+                    impact = applied.impact();
+                    auditId = applied.auditId();
+                } else {
+                    require(isolatedGovernance, 50301, "治理事实写入口尚未连接");
+                    impact = governance.inspect(item, saved.change());
+                    auditId = id();
+                }
                 require(saved.snapshot().equals(fingerprint(impact)), 40901, "对象快照已变化，请重新预览");
                 require(impact.ids().equals(saved.value().affectedIds()) && impact.outputs() == saved.value().affectedOutputs()
                         && impact.scholars() == saved.value().affectedScholars() && impact.search() == saved.value().affectedSearch(), 40901, "影响范围已变化，请重新预览");
-                require(isolatedGovernance, 50301, "治理事实写入口尚未连接");
-                // 本阶段隔离骨架只推进管理模型；生产事实必须由后续 ETL merge 命令契约执行。
                 var updated = new Item(id, item.kind(), "applied", item.objectId(), item.version() + 1, item.evidence());
                 s.items.put(id, new ItemEntry(updated, entry.actors(), entry.createdAt()));
-                String auditId = audit(s, actor, "governance." + saved.change().action(), "governance", id,
-                        impact.before(), impact.after(), "success", trace);
+                s.audits.add(new Audit(auditId, trace, "account", actor.accountId(), "governance." + saved.change().action(),
+                        "governance", id, "difference=0", mask(impact.before()), mask(impact.after()), "success", clock.instant()));
                 return new Execution(id, updated.version(), auditId, saved.value().affectedIds());
             });
+        });
+    }
+    /** 权限成功审计与角色在同一 JDBC 事务写入，拒绝记录由管理工作集保存。 */
+    public Reply<PermissionReceipt> permission(Actor actor, String id, PermissionChange change, boolean grant,
+                                               String key, String trace, PermissionAdminService permissions) {
+        String action = grant ? "permission.grant" : "permission.revoke";
+        return audited(actor, action, "account", id, trace, state -> {
+            actor.require(Permission.CONFIGURE);
+            // 管理工作集仅保存请求摘要，避免将变更理由作为幂等载荷明文保存。
+            return once(state, actor, action, key, fingerprint(List.of(id, change)), PermissionReceipt.class, trace,
+                    () -> permissions.change(actor, id, change, grant, trace));
         });
     }
     public Page<Audit> audits(Actor actor, AuditFilter filter, int page, int size) {
         actor.require(Permission.GOVERN); // admin.openapi listAuditEvents 的入口权限。
         require(filter.from() == null || filter.to() == null || !filter.to().isBefore(filter.from()), 40001, "时间范围无效");
-        return store.transact(s -> page(s.audits.stream().filter(a -> a.createdAt().isAfter(clock.instant().minus(Duration.ofDays(180))))
+        Instant cutoff = clock.instant().minus(retention);
+        var permissions = actor.permissions().contains(Permission.CONFIGURE)
+                && matches(filter.objectType(), "account") ? permissionAudits.since(cutoff) : List.<Audit>of();
+        return store.transact(s -> page(java.util.stream.Stream.concat(
+                s.audits.stream().filter(a -> a.createdAt().isAfter(cutoff)), permissions.stream())
                 .filter(a -> visible(s, actor, a)).filter(a -> matches(filter.traceId(), a.traceId()) && matches(filter.actorId(), a.actorId())
                         && matches(filter.objectType(), a.objectType()) && matches(filter.objectId(), a.objectId()) && matches(filter.result(), a.result()))
                 .filter(a -> filter.from() == null || !a.createdAt().isBefore(filter.from()))
                 .filter(a -> filter.to() == null || !a.createdAt().isAfter(filter.to()))
-                .sorted(Comparator.comparing(Audit::createdAt).reversed().thenComparing(Audit::id)).toList(), page, size));
+                .sorted(Comparator.comparing(Audit::createdAt).reversed().thenComparing(Audit::id))
+                .map(this::sanitized).toList(), page, size));
+    }
+    private Audit sanitized(Audit row) {
+        return new Audit(row.id(), row.traceId(), row.actorType(), row.actorId(), row.action(), row.objectType(),
+                row.objectId(), "difference=0".equals(row.detail()) ? row.detail() : null, mask(row.beforeValue()), mask(row.afterValue()), row.result(), row.createdAt());
+    }
+    private Object mask(Object raw) {
+        Object safe = Redactor.mask(raw);
+        if (safe instanceof Map<?, ?> fields) fields.keySet().removeAll(masked);
+        return safe;
+    }
+    private int archive(AdminState state, Instant cutoff) {
+        int before = state.audits.size();
+        state.audits.removeIf(row -> {
+            if (row.createdAt().isAfter(cutoff)) return false;
+            state.archivedAudits.add(sanitized(row));
+            return true;
+        });
+        return before - state.audits.size();
+    }
+    /** 在相同持久化事务中将到期记录移入历史分区；调度入口统一由 AuditArchiver 提供。 */
+    public int archive() {
+        Instant cutoff = clock.instant().minus(retention);
+        return store.transact(s -> archive(s, cutoff));
     }
     private boolean visible(AdminState s, Actor actor, Audit a) {
         return switch (a.objectType()) {
+            case "account" -> actor.permissions().contains(Permission.CONFIGURE);
             case "governance" -> s.items.containsKey(a.objectId()) && scoped(s.items.get(a.objectId()).actors(), actor);
             case "task" -> actor.permissions().contains(Permission.COLLECTION) && s.tasks.containsKey(a.objectId()) && scoped(s.tasks.get(a.objectId()).actors(), actor);
             case "source" -> actor.permissions().contains(Permission.COLLECTION) && s.sources.containsKey(a.objectId()) && scoped(s.sources.get(a.objectId()).actors(), actor);
@@ -255,7 +320,7 @@ public final class AdminService {
     public String audit(AdminState s, Actor actor, String action, String type, String objectId, Object before, Object after, String result, String trace) {
         String id = id();
         s.audits.add(new Audit(id, trace, actor == null ? "system" : "account", actor == null ? null : actor.accountId(),
-                action, type, objectId, null, Redactor.mask(before), Redactor.mask(after), result, clock.instant()));
+                action, type, objectId, null, mask(before), mask(after), result, clock.instant()));
         return id;
     }
 }

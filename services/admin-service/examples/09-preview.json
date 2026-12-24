@@ -1,13 +1,13 @@
 {
   "code" : 0,
+  "message" : "ok",
+  "traceId" : "f96ac681-a509-40f7-bba9-2a86c8585f71",
   "data" : {
-    "previewId" : "fe800716-07cf-48da-bbc6-af81a3dcbd28",
+    "previewId" : "7821c8b3-273f-4acf-bb04-1905a7d574c2",
     "version" : 1,
     "affectedOutputs" : 1,
     "affectedScholars" : 0,
     "affectedSearch" : 1,
     "affectedIds" : [ "output-1" ]
-  },
-  "traceId" : "407c2d19-bc22-446b-9b9b-145942303c3c",
-  "message" : "ok"
+  }
 }

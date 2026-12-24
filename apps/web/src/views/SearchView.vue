@@ -174,7 +174,7 @@ function selectValue(event: Event): string {
                         @change="push({ field: selectValue($event) ? [selectValue($event)] : [] })">
                         <option value="">全部学科</option>
                         <option v-for="bucket in result?.facets.field ?? []" :key="bucket.value" :value="bucket.value">
-                            {{ bucket.value }}（{{ bucket.count }}）
+                            {{ bucket.value === 'UNCLASSIFIED' ? '未分类' : bucket.value }}（{{ bucket.count }}）
                         </option>
                     </select>
                 </div>

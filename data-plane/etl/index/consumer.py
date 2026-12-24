@@ -5,12 +5,14 @@ from typing import Callable
 
 from pydantic import ValidationError
 
-from etl.events import OutputEvent
+from etl.events import GovernanceEvent, OutputEvent
 from etl.index.elasticsearch import EsError
 from etl.index.operations import FactUnavailable, InvalidEvent, OutputIndex
 
 QUEUE = "asp.search.output.ingested"
+GOVERNANCE_QUEUE = "asp.search.governance.applied"
 DEAD_QUEUE = QUEUE + ".dead"
+GOVERNANCE_DEAD_QUEUE = GOVERNANCE_QUEUE + ".dead"
 LOG = logging.getLogger(__name__)
 
 
@@ -39,6 +41,32 @@ def deliver(project: Callable[[OutputEvent], None], body: bytes, sleep: Callable
     return False
 
 
+def deliver_governance(project: Callable[[GovernanceEvent], None], body: bytes,
+                       sleep: Callable[[float], None]) -> bool:
+    """治理事件与成果事件共享重试/死信语义，永久错误不阻塞后续消息。"""
+    try:
+        event = GovernanceEvent.model_validate_json(body)
+    except ValidationError:
+        LOG.warning("隔离无法解析或不支持版本的 governance.applied")
+        return False
+
+    for attempt in range(6):
+        try:
+            project(event)
+            return True
+        except InvalidEvent:
+            LOG.warning("隔离不符合成果事实的治理事件 eventId=%s", event.eventId)
+            return False
+        except (EsError, FactUnavailable, TimeoutError) as failure:
+            if isinstance(failure, EsError) and failure.status not in (408, 429) and failure.status < 500:
+                LOG.error("隔离 Elasticsearch 拒绝的治理事件 eventId=%s error=%s", event.eventId, failure)
+                return False
+            LOG.warning("治理投影暂时失败 eventId=%s attempt=%s error=%s", event.eventId, attempt + 1, failure)
+            if attempt < 5:
+                sleep(2**attempt)
+    return False
+
+
 def run(index: OutputIndex) -> None:
     import pika
     import pymysql
@@ -51,12 +79,20 @@ def run(index: OutputIndex) -> None:
     try:
         channel = connection.channel()
         channel.queue_declare(DEAD_QUEUE, durable=True, arguments={"x-queue-type": "quorum"})
+        channel.queue_declare(GOVERNANCE_DEAD_QUEUE, durable=True, arguments={"x-queue-type": "quorum"})
         channel.queue_declare(QUEUE, durable=True, arguments={
             "x-queue-type": "quorum", "x-overflow": "reject-publish", "x-delivery-limit": 6,
             "x-dead-letter-strategy": "at-least-once", "x-dead-letter-exchange": "",
             "x-dead-letter-routing-key": DEAD_QUEUE,
         })
+        channel.queue_declare(GOVERNANCE_QUEUE, durable=True, arguments={
+            "x-queue-type": "quorum", "x-overflow": "reject-publish", "x-delivery-limit": 6,
+            "x-dead-letter-strategy": "at-least-once", "x-dead-letter-exchange": "",
+            "x-dead-letter-routing-key": GOVERNANCE_DEAD_QUEUE,
+        })
         channel.queue_bind(QUEUE, os.environ["ASP_ETL_MQ_EXCHANGE"], routing_key="output.ingested")
+        channel.queue_bind(GOVERNANCE_QUEUE, os.environ["ASP_ETL_MQ_EXCHANGE"],
+                           routing_key="governance.applied")
         channel.basic_qos(prefetch_count=1)
 
         def project(event: OutputEvent) -> None:
@@ -71,7 +107,20 @@ def run(index: OutputIndex) -> None:
             else:
                 channel.basic_reject(method.delivery_tag, requeue=False)
 
+        def project_governance(event: GovernanceEvent) -> None:
+            try:
+                index.consume_governance(event)
+            except pymysql.err.OperationalError as failure:
+                raise FactUnavailable("成果事实数据库暂不可用") from failure
+
+        def receive_governance(channel, method, _properties, body):
+            if deliver_governance(project_governance, body, connection.sleep):
+                channel.basic_ack(method.delivery_tag)
+            else:
+                channel.basic_reject(method.delivery_tag, requeue=False)
+
         channel.basic_consume(QUEUE, receive)
+        channel.basic_consume(GOVERNANCE_QUEUE, receive_governance)
         channel.start_consuming()
     finally:
         connection.close()

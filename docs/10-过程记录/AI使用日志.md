@@ -23,6 +23,19 @@
 | v1.13 | 2026-12-04 | 吴昌骏 | 追加 C1-04 采集与 ETL 全量测试及覆盖率实测记录；共享任务台账状态待核验 |
 | v1.16 | 2026-12-04 | 王立斌 | 追加 C1-04 审查问题修正与全量复测记录 |
 | v1.17 | 2026-12-10 | 王立斌 | C1-10 实现缺口补齐后全量重验，六链路通过，原位覆盖验收结论 |
+| v1.18 | 2026-12-16 | 吴文轩 | 追加 LOG-20261216-001，记录 B 组 C2-05 门户维护与成果管理实现、测试和页面 03 样例 |
+| v1.19 | 2026-12-17 | 吴文轩 | 记录 C2-05 变基后实现提交 1703131 已推送至 origin/C2-05 |
+| v1.20 | 2026-12-17 | 吴文轩 | 记录工作分支 C2-05 重命名为 B-C2-05，远端旧名已删除 |
+| v1.21 | 2026-12-17 | 吴文轩 | 新增 C2-05 验证程序、报告与截图，记录实际验证通过 |
+| v1.22 | 2026-12-18 | 王立斌 / 待评审 | 追加 C2-03 万级合成采集与离线投影质量报告执行记录；新增留痕标【未评审】 |
+| v1.23 | 2026-12-18 | 王立斌 / 待评审 | 追加 C2-03 真实公开源（OpenAlex API）接入与离线测试执行记录；新增留痕标【未评审】 |
+| v1.24 | 2026-12-18 | 王立斌 / 待评审 | 追加 C2-03 真实公开源在线有限只读烟测、付费增量过滤 403 修正与复跑记录；新增留痕标【未评审】 |
+| v1.25 | 2026-12-19 | 刘正阳 | 追加 LOG-20261219-001，记录前置 C2-01/02/05/07 核对合入与 B 组 C2-08 统计与门户前端接入实现、测试；新增提示词 PRM-CODEGEN-030 |
+| v1.26 | 2026-12-19 | 刘正阳 | 追加 LOG-20261219-002，记录 B 组 C2-09 认领审核与管理后台前端接入实现、测试；新增提示词 PRM-CODEGEN-031 |
+| v1.27 | 2026-12-19 | 刘凯文 | 补齐 C2-04 部署编排、CI 与恢复脚本，新增提示词 PRM-CODEGEN-034 |
+| v1.28 | 2026-12-20 | 刘凯文 | 追加 C2-10 全链路回归与性能安全测试报告、提示词 PRM-TEST-005，并登记启动阶段缺陷与复测 |
+| v1.29 | 2026-12-24 | 吴昌骏 | 合入 A 组第二阶段执行日志，按 D-06 将 A 组提示词重编为 PRM-CODEGEN-037～047 与 PRM-TEST-009～012，拆分同名交接 |
+| v1.30 | 2026-12-24 | 吴昌骏 | 记录第二阶段双组代码按定稿建议完成整合、冲突处理与门禁验证 |
 
 ## 修订记录
 
@@ -40,6 +53,17 @@
 | 2026-11-30 | 吴昌骏 | 追加 LOG-20261130-002；代码第一阶段分工与共享工作表已建立，正式认领与团队复核未发生 |
 | 2026-12-04 | 王立斌 | 追加 C1-04 审查修正记录与验证结果 |
 | 2026-12-10 | 王立斌 | C1-10 实现缺口补齐后全量重验，六链路通过，原位覆盖验收报告、证据索引与交接 |
+| 2026-12-16 | 吴文轩 | 追加 LOG-20261216-001；新增提示词 PRM-CODEGEN-027（原 PRM-CODEGEN-026，因与 C2-06 冲突重编）、C2-05 实现、测试与页面 03 样例，人工评审尚未发生 |
+| 2026-12-17 | 吴文轩 | 记录 C2-05 变基到 group-b/stage2-code@8608a7a 并推送至 origin/C2-05 |
+| 2026-12-17 | 吴文轩 | 工作分支 C2-05 重命名为 B-C2-05，远端旧名已删除 |
+| 2026-12-17 | 吴文轩 | 新增 scripts/check-c2-05.mjs，运行验证并归档报告与截图 |
+| 2026-12-18 | 王立斌 | 追加 C2-03 万级合成采集、增量游标、来源登记与离线投影质量报告记录；新增留痕标【未评审】，待人工评审 |
+| 2026-12-18 | 王立斌 | 追加 C2-03 真实公开源（OpenAlex API）接入、人工准入门禁与离线测试记录；新增留痕标【未评审】，待人工评审 |
+| 2026-12-18 | 王立斌 | 追加 C2-03 真实公开源在线有限只读烟测记录（首次付费过滤 403 后修正为免费过滤并复跑通过）；新增留痕标【未评审】，待人工评审 |
+| 2026-12-19 | 刘正阳 | 核对并合入 C2-01/02/05/07 前置到 group-b/stage2-code（提示词 026/027 冲突重编为 028/029）；新增 PRM-CODEGEN-030、C2-08 前端接入与测试报告，人工评审尚未发生 |
+| 2026-12-19 | 刘正阳 | 新增 PRM-CODEGEN-031、C2-09 七组页面接入与测试报告；人工评审尚未发生 |
+| 2026-12-19 | 刘凯文 | 按 C2-10 前置规则补齐 C2-04 缺口；新增二阶段 Compose、CI 门禁与备份恢复脚本，待本机 Docker 复验 |
+| 2026-12-20 | 刘凯文 | 完成 C2-10 回归报告：后端 132 项、Python 184 passed/6 skipped、前端 48 项；CI Stage 2 #16 全栈 13 容器健康；登记未执行缺口 |
 
 这是 AI 流水唯一维护位置。测试报告和修正案例放 `docs/06-测试/`，引用本日志；不另建平行流水。
 只追加实际执行记录，未知模型/人工评价写明未提供或未完成评审。
@@ -1556,3 +1580,344 @@ LOG-20261112-B-API-001 UI v3接续：依据本地最新答复更新对接记录�
 | 产出 | 整合建议 Markdown、LaTeX、PDF：6 项前置裁决、C2-01～C2-12 整合处置、10 项关键实现裁决、15 项必改项、整合顺序与复测门禁 |
 | 验证范围 | 核对分支提交、差异计数、共同改动哈希与冲突路径；XeLaTeX 两遍生成 17 页 A4 PDF，逐页渲染检查，0 溢出；npm run check:docs 检查 795 个文本文件、88 份提示词，本轮新增文档 0 问题，工作区未提交的 infra/deploy 与 PRM-CODEGEN-026 另报 9 项既有问题。合并代码运行留待实施整合 |
 | 人工评审 | 待团队评审 |
+
+## 2026-12-17 · B 组 C2-06 成果详情增强与来源治理（二阶段结构移植）
+
+| 项 | 内容 |
+| --- | --- |
+| 使用者 / 小组 | 刘凯文 / B 组 |
+| 工具 / 模型 | deepseek-flash（DeepSeek Harness） |
+| 提示词 | PRM-CODEGEN-026 v1.0.0 |
+| 产出 | 二阶段结构上的相关成果 TF-IDF 排序、补充说明生成标记与对应测试 |
+| 基线 | group-b/stage2-code b104407f |
+| 人工评审 | 已完成 AI 记录与提示词自查，验证证据如上 |
+| 验证范围 | services/mvnw.cmd -pl output-service -am verify：commons 5 个、output-service 12 个测试通过，BUILD SUCCESS；按契约常量返回空列表处理无相关结果 |
+
+## LOG-20261216-001 · B 组 C2-01 统计快照
+
+| 项 | 内容 |
+| --- | --- |
+| 使用者 / 基线 | 邹恒洲 / 764569f |
+| 工具 / 提示词 | Codex，精确部署版本未提供，PRM-CODEGEN-028 v1.0.0（原编号 026 因与 C2-06 冲突重编） |
+| 产出 | stats-service 离线发布与只读查询、总览、机构排名和自然年趋势 |
+| 自审 | 已核对提示词、分页和故障恢复，见[测试报告](../06-测试/C2-01统计接口测试报告.md) |
+
+## LOG-20261216-002 · B 组 C2-02 网络与预测
+
+| 项 | 内容 |
+| --- | --- |
+| 使用者 / 基线 | 邹恒洲 / 130bb01 |
+| 工具 / 提示词 | Codex，精确部署版本未提供，PRM-CODEGEN-028 v1.0.0（原编号 026 因与 C2-06 冲突重编） |
+| 产出 | stats-service 网络、路径、中心度和预测测试 |
+| 实测 | Maven verify 通过，统计模块 19 项，行覆盖率 93.4%。MySQL 8.0.45 隔离样本与打包服务七条请求成功，见[测试报告](../06-测试/C2-02统计接口测试报告.md) |
+| 自审 | 已核对提示词、测试输出与服务返回。预测平局和不可用状态的文件差异列入报告，未改共享契约 |
+
+## LOG-20261216-001 · B 组 C2-05 门户维护与成果管理
+
+| 字段 | 内容 |
+| --- | --- |
+| 日期 / 任务 | 2026-12-16 / C2-05（B 组，代码编写第二阶段） |
+| 使用者 / 小组 | 吴文轩 / B 组 |
+| 工具 / 模型 | DeepSeek Harness / deepseek-flash |
+| 提示词 | PRM-CODEGEN-027 v1.0.0 |
+| 基线 | `group-b/stage2-code` @ `8608a7a`（变基前 `b104407`）；工作分支 `B-C2-05`（原 `C2-05`） |
+| 前置核验 | 第一阶段验收报告记录六条最小链路通过、Java 97 项测试；C1-06 读接口与 C1-08 认领闭环代码已在基线。C1-06 B 组交接列出的页面 03 接口说明未随基线找到，本次在 C2-05 范围内补齐页面 03 说明与维护样例。 |
+| 产出 | `scholar-service` 六项门户维护操作接入认证回查与统一错误信封；对象授权、版本推进、审计空值、论文部分更新、来源证据复用与按类型更新；按共享策略接入 `clm_idempotency` 与命名锁；新增 [ScholarWriteHttpTest](../../services/scholar-service/src/test/java/com/asp/scholar/ScholarWriteHttpTest.java) 和 [页面 03 接口说明](../../services/scholar-service/docs/页面03-学者门户-接口说明.md) 及 9 份响应样例；同步服务 README、提示词清单和本日志。 |
+| 实测 | 在 `services` 执行 `.\mvnw.cmd -B -ntp -pl scholar-service -am verify`，`cmd /c` 重跑 `MAVEN_EXIT=0`，Maven 输出 BUILD SUCCESS；scholar-service 33 项测试通过、1 项 MySQL 专属用例按设计跳过；commons 5 项通过。新增 8 项 HTTP 测试覆盖 403、40901、40902、审计前后值、可见性两类对象、完善度字段与幂等重放。 |
+| 自审 | 已对照 `scholar.openapi.yaml`、`SPEC-PORT-001` 与任务分工逐项核对；未修改契约、SPEC、DDL、其他服务或前端。测试使用 H2 MySQL 模式与认证、ES 替身；真实 MySQL 并发命名锁、真实网关/ES 联调与 C2-08 前端接入未在本轮执行。 |
+| 人工修改量 / 采纳状态 | 2026-12-17 用户授权提交、变基、重命名分支并推送；新增验证程序与截图；人工内容修正记录未提供，审核人仍待负责人统一填写 |
+| 检查点 | 未新增业务口径；对象权限 403、版本冲突 409、可见性两类对象整体控制、完善度不展示排名/评分沿用已批准条款。 |
+| 编号说明 | 原提示词编号 PRM-CODEGEN-026 在变基到 `group-b/stage2-code@8608a7a` 时与 C2-06 冲突，按 `prompts/README.md` §7 重编为 PRM-CODEGEN-027；变基前实现提交 `459efd3`。 |
+| 交接 | [C2-05 交接](./交接/C2-05-20261216-B组交接.md) |
+
+2026-12-17，用户回复“现在可以完成并推送了”，随后要求将 `C2-05` 变基到 `group-b/stage2-code@8608a7a`。变基前实现提交为 `459efd3`、记录提交为 `1d54590`；变基后实现提交为 `1703131dcff3c80d5731c7568b3ebc3d4cfc665b`，记录提交为分支 HEAD，已推送至 `origin/C2-05`；远端分支已更新，等待负责人审核与合并。
+
+2026-12-17，按用户要求将工作分支 `C2-05` 重命名为 `B-C2-05`；原远端 `C2-05` 已删除，新远端为 `origin/B-C2-05`，本次记录提交为分支 HEAD。
+
+2026-12-17，新增验证程序 [scripts/check-c2-05.mjs](../../scripts/check-c2-05.mjs) 并运行 `node scripts/check-c2-05.mjs --html ... --png ... --browser ...`；验证时 HEAD 为 `c8f9d7d`，`scholar-service` 33 项测试通过、1 项 MySQL 专属跳过，C2-05 HTTP 8/8 场景通过，Maven `BUILD SUCCESS`。验证报告与截图见 [证据目录](../06-测试/证据/2026-12-17-C2-05/README.md)。
+
+## 2026-12-16 · LOG-20261216-003 · C2-07 管理权限与治理
+
+| 项 | 内容 |
+| --- | --- |
+| 使用者 / 小组 | 邹恒洲 / B 组 |
+| 工具与用途 | Codex，权限持久化、治理命令、审计归档和测试 |
+| 提示词 | PRM-CODEGEN-029 v1.0.0（原编号 027，因与 C2-05 冲突重编） |
+| 基线 | group-b/stage2-code b104407，前置 C1-09 |
+| 核对与局限 | 已确认内部命令和结构化纠错方案。自动验证管理服务 30 项、ETL 70 项，采用 H2 与 SQLite，未连接共享环境。 |
+## 2026-12-18 · B 组 C2-03 万级合成数据采集与增量更新
+
+| 项 | 内容 |
+| --- | --- |
+| 使用者 / 小组 | 王立斌 / B 组 |
+| 工具 / 模型 | deepseek-flash（DeepSeek Harness） |
+| 提示词 | [PRM-CODEGEN-032](../../prompts/codegen/PRM-CODEGEN-032-B组C2-03万级采集与增量更新.md) v1.0.0 |
+| 基线 / 分支 | `group-b/stage2-code@8608a7a`（含合并的 B 组 C2-06）；工作分支 `feature/code/c2-03-b`，改动均未提交 |
+| 产出 | `data-plane/bulk` 全链路 CLI 与报告、12 个合成来源清单、确定性分页/增量源与游标存储、来源登记校验、SQLite 离线投影适配器、merge 候选索引优化与缓存、4 个新增测试文件、C2-03 质量报告、交接与评估记录 |
+| 实测 | 全新运行 52.984 秒、同目录重跑 8.096 秒；有效成果 10436（四类各 2609）、基础源记录 11000、增量 144、重复抓取 1200；采集阶段重复源记录 600/11000=5.4545%；SRS 残余重复率 0.0000%（种子分层抽样 1000，合成构造真值非人工核验）；完整率 101045/101751=99.3061%；重试 24 次，36 个任务全部 SUCCESS；重抓 unchanged 1200、新增 Outbox 0；来源许可与归属可查，隐私正则命中 0；离线投影 10436 条对账一致；12 项验收布尔值全部为 true |
+| 测试 | `PYTHONPATH=data-plane python -m pytest tests/unit/etl tests/etl tests/unit/collector tests/collector tests/events tests/bulk -q`：167 passed、6 skipped、1 warning（环境插件弃用提示） |
+| 局限 | 未运行真实 MySQL 基线迁移/事务与真实 Elasticsearch/RabbitMQ 联调；事实库为隔离 SQLite 夹具，索引为 `offline-local-projection` 适配器；合成许可/归属不是真实来源结论；报告已固定标注 |
+| 自审 | 已核对分支基线、改动文件、脚本输出与报告复算；未把离线投影写成真实 ES 结果，未冒充人工评审或人工核验 |
+| 人工状态 | 【未评审】待人工评审；未提交、未推送、未合并；提示词评估为本轮 Agent 自评 4/5（待人工评审） |
+| 交接 / 报告 | [C2-03 交接](./交接/C2-03-20261217-B组交接.md)、[C2-03 质量报告](../06-测试/C2-03-B组万级合成数据采集质量报告.md)、[提示词评估](../../prompts/_evaluation/效果评估记录.md) |
+
+## 2026-12-18 · B 组 C2-03 真实公开源（OpenAlex API）接入
+
+| 项 | 内容 |
+| --- | --- |
+| 使用者 / 小组 | 王立斌 / B 组 |
+| 工具 / 模型 | deepseek-flash（DeepSeek Harness） |
+| 提示词 | [PRM-CODEGEN-033](../../prompts/codegen/PRM-CODEGEN-033-B组C2-03真实公开源接入.md) v1.0.0 |
+| 基线 / 分支 | `group-b/stage2-code@8608a7a`（含合并的 B 组 C2-06）；工作分支 `feature/code/c2-03-b`，改动均未提交 |
+| 产出 | 真实源模型/登记分支（`collector/sources/real.py`、`collector/sources/__init__.py`、`etl/merge/registration.py`）、OpenAlex HTTP 适配器（`collector/sources/openalex.py`）、Worker 真实快照标记与页面 synthetic 标记校验、`Merger` 真实公开策略、正式链路与报告（`bulk/real_pipeline.py`、`bulk/real_report.py`）、OpenAlex 配置与空响应边界样本、`tests/bulk/test_real_source.py` 11 项测试、README 与交接 |
+| 实测 | `PYTHONPATH=data-plane python -m pytest tests/bulk/test_real_source.py -q`：11 passed；`PYTHONPATH=data-plane python -m pytest tests/unit tests/bulk tests/collector tests/etl tests/events tests/contract -q`：178 passed、6 skipped、1 warning。全部真实源测试使用注入 HTTP transport 与虚拟时钟，未访问真实网络；仓库配置保持 `permission_status=pending`、`publish_real=false`，默认运行在来源登记阶段失败关闭 |
+| 测试 | 见上；全仓未加 `PYTHONPATH` 的 `pytest -q` 在无关套件因环境缺少 `bcrypt` 收集失败，未修改无关测试 |
+| 局限 | 未执行在线 OpenAlex 烟测，需数据负责人/合规责任人人工审批许可与公开范围；事实库为隔离 SQLite 夹具、索引为 `offline-local-projection`，未联调真实 MySQL/Elasticsearch/RabbitMQ；OpenAlex `select` 字段未在本轮在线复核 |
+| 自审 | 保留合成源 `.invalid`/`SYNTHETIC`/`synthetic=true` 与正式链路隔离；真实源仅采公开元数据白名单且 robots 失败关闭；未把离线替身或本地投影写成在线/真实 ES 验证；未自行批准真实源许可或开启公开投影；未切换分支、未提交、未推送、未合并 |
+| 人工状态 | 【未评审】待人工评审；未提交、未推送、未合并；提示词评估为本轮 Agent 自评 4/5（待人工评审） |
+| 交接 / 报告 | [C2-03 真实源接入交接](./交接/C2-03-20261218-真实源接入交接.md)、[data-plane/README.md](../../data-plane/README.md)、[提示词评估](../../prompts/_evaluation/效果评估记录.md) |
+
+## 2026-12-18 · B 组 C2-03 真实公开源在线有限只读烟测
+
+| 项 | 内容 |
+| --- | --- |
+| 使用者 / 小组 | 王立斌 / B 组 |
+| 工具 / 模型 | deepseek-flash（DeepSeek Harness） |
+| 提示词 | [PRM-CODEGEN-033](../../prompts/codegen/PRM-CODEGEN-033-B组C2-03真实公开源接入.md) v1.0.1（【未评审】） |
+| 基线 / 分支 | `feature/code/c2-03-b`（基线 `8608a7a`），改动均未提交；`.coverage`、`.worktrees/` 未触碰 |
+| 触发与授权边界 | 用户明确指令“执行在线测试”“go on 并实时汇报进度”；仅用 `build/c2-03-openalex-smoke.json` 临时批准副本（`per_page=5`、`max_pages=1`、`publish_real=false`）做有限只读烟测；仓库配置保持 `permission_status=pending`、`publish_real=false`；未申请/保存 API key，未绕过付费限制 |
+| 产出 | 增量过滤由 `from_updated_date` 修正为免费公开 API 的 `from_publication_date`（`data-plane/config/c2-03-openalex.json`、`data-plane/collector/sources/real.py` 校验、`openalex.py` 文档）；`real_report.py` 增量口径说明；`tests/bulk/test_real_source.py` 适配并新增拒绝付费过滤测试；`data-plane/README.md`、交接、提示词与评估留痕同步 |
+| 实测 | 首次：基础阶段抓取 5 条真实 OpenAlex 作品成功，增量阶段 `from_updated_date:2026-12-17` 返回 `OPENALEX_HTTP_403`（daily sync 付费计划）；诊断 `from_created_date` 亦 403、`from_publication_date` HTTP 200。修正后重跑退出 0：`transport_mode=http`、`synthetic=false`、3 任务 SUCCESS、robots 预检 3/3、每次源记录 5、有效成果 3（paper 3，基础 5 中 2 条及增量 5 条进入既有作者消歧治理队列，`out_source_record=10` 均保留、`gov_governance_item=8`）、公开投影 0（符合 `publish_real=false`）、完整率 29/30=96.6667%、重抓幂等 `true`、10 项验收全 `true`；同目录再次运行退出 0 且核心指标一致 |
+| 测试 | `PYTHONPATH=data-plane python -m pytest tests/bulk/test_real_source.py -q`：11 passed；`tests/unit tests/bulk tests/collector tests/etl tests/events tests/contract`：178 passed、6 skipped、1 warning |
+| 局限 | 匿名免费 API 共享日预算，仅做最小分页烟测，不代表生产规模；事实为隔离 SQLite 夹具、索引为 `offline-local-projection`，未联调真实 MySQL/Elasticsearch/RabbitMQ；仓库正式源配置仍待人工许可/公开审批；在线烟测产物位于被忽略的 `build/c2-03-real-smoke/`，不提交 |
+| 自审 | 未把本地投影或 mock 报告写成在线/真实 ES 验证；未以代码代替人工批准 `permission_status` 或公开投影；未输出或保存真实密钥；未触碰他人未提交改动；未切换分支、未提交、未推送、未合并 |
+| 人工状态 | 【未评审】待人工评审 |
+| 交接 / 报告 | [C2-03 真实源接入交接](./交接/C2-03-20261218-真实源接入交接.md)、[data-plane/README.md](../../data-plane/README.md)、[提示词评估](../../prompts/_evaluation/效果评估记录.md) |
+
+C2-03 Git执行结果（2026-12-18，王立斌）：按用户指令“按要求上传分支记得是B组”，将实现与留痕提交 `c1e680d9da35aa11ac3071a5ff95828a37c09cf4` 推送至个人任务分支 `origin/feature/code/c2-03-b`；本状态补记随同分支后续文档提交。未直接推送或合并 B 组阶段分支 `group-b/stage2-code` 或 `develop`，PR 目标为 `group-b/stage2-code`。提交前 `tests/bulk` 20 passed、数据面相关套件 178 passed/6 skipped、`npm run check:docs` 0 问题、`git diff --check` 通过。新增留痕保持【未评审】，请人工评审后按流程提交 PR；`.coverage`、`.worktrees/` 与他人改动未触碰。
+
+## LOG-20261219-001 · B 组 C2-08 统计与门户前端接入
+
+## LOG-20261219-002 · B 组 C2-09 认领审核与管理后台前端接入
+
+| 项 | 内容 |
+| --- | --- |
+| 使用者 / 小组 | 刘正阳 / B 组 |
+| 工具 / 模型 | DeepSeek Harness / deepseek-flash |
+| 提示词 | PRM-CODEGEN-030 v1.0.0 |
+| 基线 | `group-b/stage2-code` @ `62f2c3f`；工作分支 `feature/frontend/c2-08-stats-portal` |
+| 前置核验 | 第一阶段 C1-07 客户端与成果/学者读接口已在基线；C2-01/C2-02/C2-05/C2-07 分支经检查后合入组主分支：`462f358`（统计，提示词 026→028）、`80140e6`（门户维护，027）、`62f2c3f`（管理治理，027→029）。合并后 `stats-service` 19 项、`scholar-service` 33 项（1 项 MySQL 专属跳过）、`admin-service` 30 项测试通过，`commons` 5 项通过。 |
+| 产出 | 扩展 `apps/web/src/api/contract.ts` 与 `client.ts`：统计七项接口、学者成果/时间线/合作者/完善度读接口与门户资料/可见性/成果新增写接口，支持 `Idempotency-Key` 与合作者响应头快照；重写 `StatsView`、`ScholarView`、`ProfileManageView` 接入真实接口；新增网络图、预测标注、快照元信息、成果列表/时间线、完善度与可见性组件；新增 C2-08 组件/客户端测试与失败态样例。 |
+| 实测 | 仓库根执行 `npm run typecheck`（exit 0）、`npm run build`（exit 0）、`npm run test --workspace @asp/web -- --run`（6 文件 32 项通过）、`npm run check:docs`（837 文本文件、91 提示词、0 问题）。前置合并后 `services/mvnw.cmd -B -ntp -pl stats-service,scholar-service,admin-service -am clean verify` 通过；2026-12-19 人工安装 Python 依赖后复跑：`cd data-plane` 的 `python -m pytest -q` 164 项通过、6 项跳过，Maven `clean verify` 仍为 `BUILD SUCCESS`。 |
+| 自审 / 边界 | 已对照 `stats.openapi.yaml`、`scholar.openapi.yaml`、`SPEC-STAT-001`、`SPEC-PORT-001` 与页面 03/06 设计核对；未修改契约、SPEC、DDL 或后端代码。未连接真实网关/MySQL/ES，真实联调留给 C2-10；成果修改/解除关联因读契约未暴露成果版本字段留作缺口登记。 |
+| 交接 | [C2-08 交接](./交接/C2-08-20261219-交接.md)；[测试报告](../06-测试/C2-08统计与门户前端接入测试报告.md) |
+| 提示词 | PRM-CODEGEN-031 v1.0.0 |
+| 基线 | `group-b/stage2-code` @ `62f2c3f`；独立工作分支 `feature/frontend/c2-09-claim-admin`（不含 C2-08 分支） |
+| 前置核验 | 基线包含 C1-07 客户端、C1-08 认领闭环、C1-09 管理与审计闭环、C2-07 权限/治理/归档；前置 `scholar-service` 与 `admin-service` clean verify 通过，data-plane 测试 164 项通过、6 项跳过 |
+| 产出 | 扩展类型化客户端：认领申请/材料上传/补件/申诉/审核与采集任务/来源/治理/审计/权限；新增 `EvidenceUploader` 上传组件与 `labels` 展示标签；重写 `ClaimView`、`ClaimStatusView`、`ReviewView`、`CollectionView`、`GovernanceView`、`AuditView`、`AccessView`；新增 `claim-admin-views.spec.ts` 16 项测试与失败态样例 |
+| 实测 | 仓库根执行 `npm run typecheck`（exit 0）、`npm run build`（exit 0）、`npm run test --workspace @asp/web -- --run`（6 文件 33 项通过）、`npm run check:docs`（0 个问题）、`git diff --check`（无输出）；`data-plane` 目录 `python -m pytest -q` 164 项通过、6 项跳过 |
+| 自审 / 边界 | 已对照 `scholar.openapi.yaml`、`admin.openapi.yaml`、SPEC-PORT-001、SPEC-ADM-001 与页面设计核对；未修改契约、SPEC、DDL 或后端代码。未连接真实网关、认证会话与中间件，真实联调留给 C2-10；LoginView 仍为演示页。 |
+| 交接 | [C2-09 交接](./交接/C2-09-20261219-交接.md)；[测试报告](../06-测试/C2-09认领审核与管理后台前端接入测试报告.md) |
+## 2026-12-19 · B 组 C2-04 部署编排与持续集成（补前置缺口）
+
+| 项 | 内容 |
+| --- | --- |
+| 使用者 / 小组 | 刘凯文 / B 组 |
+| 工具 / 模型 | deepseek-flash（DeepSeek Harness） |
+| 提示词 | PRM-CODEGEN-034 v1.0.0 |
+| 基线 / 分支 | group-b/stage2-code @ c296414e；工作分支 eature/backend/c2-10（按 C2-10 前置规则先补 C2-04） |
+| 产出 | infra/compose/stage2/ 编排、Dockerfile 与 Dockerfile.dockerignore、bootstrap.py、default.conf、env.example；scripts/stage2.py；.github/workflows/stage2.yml；docs/07-部署与运维/B组二阶段部署.md |
+| 验证 | Compose 与 workflow 已用 YAML 解析器检查，stage2.py、ootstrap.py 通过 py_compile；沙箱无 Docker，compose up 与健康检查未执行，待本机按文档复验 |
+| 边界 | 未改契约、SPEC、DDL、迁移与业务代码；环境模板仅变量名，真实密钥由本机 init 生成并落在忽略目录 |
+| 人工状态 | 【未评审】；审核人由组长统一填写 |
+## LOG-20261220-001 · B 组 C2-10 全链路回归与性能安全测试
+
+| 项 | 内容 |
+| --- | --- |
+| 使用者 / 小组 | 刘凯文 / B 组 |
+| 工具 / 模型 | deepseek-flash（DeepSeek Harness） |
+| 提示词 | PRM-TEST-005 v1.0.0 |
+| 基线 / 分支 | group-b/stage2-code @ c296414e；工作分支 eature/backend/c2-10 @ 4e5a7be8 |
+| 产出 | docs/06-测试/C2-10全链路回归与性能安全测试报告.md、docs/06-测试/证据/C2-10/README.md、docs/10-过程记录/交接/C2-10-20261220-交接.md |
+| 实测 | 后端 mvnw verify 132 项（2 跳过）；Python 184 passed、6 skipped；前端 7 文件 48 项；JaCoCo stats 93.4%、admin 76.9%、scholar 76.9%；CI Stage 2 verification #16 全栈 13 容器健康通过 |
+| 启动阶段缺陷 | C2-10-D01 建索引超时（078c350a）、D02 单节点副本（cebadd73、1d971bea）、D03 ES 磁盘水位（4e5a7be8），复测 #16 通过 |
+| 缺口 | 8 条链路未做跨服务全栈 e2e；检索/统计 1 万条响应时间未测；output/gateway/auth/search 无 JaCoCo；Python 覆盖率未收集 |
+| 人工状态 | 【未评审】；审核人由组长统一填写 |
+
+## LOG-20261220-002 · B 组 C2-11 第二阶段集成回归
+
+| 项 | 内容 |
+| --- | --- |
+| 使用者 / 工具 | 邹恒洲 / Codex |
+| 提示词 | PRM-TEST-006，版本 1.0.0 |
+| 输入与范围 | 94f1667d、C2-10 报告、需求追溯矩阵、创新验收规则 |
+| 产出 | 隔离回归脚本、编排与用例修正、回归记录、逐项矩阵及脱敏证据 |
+| 核对 | 13 容器、10436 条成果、治理审计差异为零；并发落盘修正后另存 123 条性能记录 |
+| 自审 | 已核对测试摘要、样本数量与证据边界，环境和人工验收缺口已登记 |
+
+## LOG-20261222-001 · B 组 C2-12 前端统一优化与 YHMX 借鉴
+
+| 项 | 内容 |
+| --- | --- |
+| 使用者 / 小组 | 王立斌 / B 组 |
+| 工具 / 模型 | Antigravity / Gemini Hydrogen |
+| 提示词 | PRM-CODEGEN-035 v1.0.0 |
+| 基线 / 分支 | `group-b/stage2-code` @ `94f1667`；工作分支 `feature/frontend/c2-12-b` |
+| 产出 | `tokens.css` 中性测绘纸墨与 v3.0 令牌、`navigation.ts` 三分区导航、`AppHeader`/`AppFooter`/`AdminNav`/`StatePanel`/`App` 壳层重构、`lib/contours.ts`（YHMX MIT 等值线移植）、`useCanvasSurface.ts` 共用画布基座、`TerrainCanvas.vue` 与 `ScholarNetworkGraph.vue` 画布层、`useShortcuts.ts` 与 `ShortcutsModal.vue`、根 `NOTICE`、`docs/05-构件设计/ui/素材许可清单.md`、`docs/05-构件设计/ui/视觉规范.md` v3.0、`c212-shell-canvas.spec.ts` |
+| 实测 | `npm run typecheck` 通过；`npm run build` 通过（116 modules，1.77s）；`npm run test --workspace @asp/web` 8 文件 54 项全部通过；`npm run check:docs` 待登记后复跑 |
+| 边界 / 缺口 | 未修改后端契约、SPEC、DDL 或页面业务字段；未复制任何 YHMX CC BY-NC 素材或虚构地景正文；未在无头浏览器执行 `npm run check:ui` 截图检查，留待本地有 Playwright/Chrome 时复验 |
+| 人工状态 | 【已通过】；2026-12-23，任务发起人在当前会话确认 |
+| 交接 | [C2-12 交接](../10-过程记录/交接/C2-12-20261222-交接.md)；[测试报告](../06-测试/C2-12前端统一优化测试报告.md) |
+
+## LOG-20261223-001 · B 组第二阶段最终整合
+
+| 项 | 内容 |
+| --- | --- |
+| 工具 / 小组 | Codex / B 组 |
+| 提示词 | PRM-TEST-007 v1.0.0 |
+| 输入 | 目标基线 94f1667，C2-11 76f4252，C2-12 d310672 |
+| 产出 | 合并候选、两处留痕冲突解析、最终整合交接 |
+| 实测 | 前端 54 项、Java 19 项、Python 184 项通过，Python 跳过 6 项 |
+| 人工状态 | 已通过。2026-12-23，任务发起人在当前会话确认 |
+| 交接 | [最终整合交接](./交接/B组代码第二阶段最终整合-20261223.md) |
+
+<!-- A 组第二阶段执行日志（按 D-06 重编） -->
+
+## 2026-12-16 · A 组 C2-05 学者门户维护与成果管理
+
+| 项 | 内容 |
+| --- | --- |
+| 使用者 / 小组 | 雷俊杰 / A 组任务负责人 |
+| 工具 / 模型 | Codex / GPT-6 |
+| 提示词 | PRM-CODEGEN-037 v1.0.0，Agent 自评 3/5 |
+| 基线与分支 | `group-a/stage2-code` 的 `b104407ff10e1f0ad350d3492b61066a657ba9ba`；`codex/c2-05-scholar-portal` |
+| 用户决定 | 沿用现有骨架同事务写成果与审计；可见性采用契约的门户展示信息与认领材料两类 |
+| 产出 | 六项门户/成果操作、权限与版本/幂等/审计回归、页面 03 维护入口及响应样例 |
+| 实测 | 学者服务 Maven H2 42 项通过、2 项 MySQL 专属跳过；独立 MySQL 42 项全通过。成果服务 H2/MySQL 读取共 8 项全通过；前端 6 文件 23 项、契约 9 项通过；类型检查、生产构建通过 |
+| 覆盖率 | ScholarWriteService 87.8%，JdbcScholarWrites 85.1%，ReadScholarPortal 96.5%，JdbcProfiles 69.2%，依据本轮 JaCoCo 报告 |
+| 环境与缺口 | MySQL 空库验证 V1/V2/V3 迁移与门户事务；Docker CLI 不可用，真实网关、认证服务端到端及 ES 联调待补。浏览器 smoke 使用 API mock |
+| 人工状态 | 新增提示词、日志与交接记录已由吴昌骏于2026-12-23审核通过，工作区保留本轮改动 |
+| 接续 | 详见 [C2-05 交接](./交接/C2-05-20261216-A组交接.md) |
+
+## 2026-12-17 · A 组 C2-06 成果详情增强与来源治理
+
+| 项 | 内容 |
+| --- | --- |
+| 使用者 / 小组 | 雷俊杰 / A 组任务负责人 |
+| 工具 / 模型 | Codex；未提供精确模型标识 |
+| 提示词 | PRM-CODEGEN-038 v1.0.1，Agent 自评 4/5 |
+| 基线与分支 | 最新 `origin/group-a/stage2-code` `03dd2b9143351077b1cae8e14ab4bfd32e652584`；`codex/c2-06-output-detail` |
+| 产出 | output-service 四项增强：公开标题/关键词/领域 TF-IDF Top10 与空推荐、摘要补充说明生成标记和来源链接、SRC-COMP-1 来源完整度与规则版本、纠错受理幂等与 40902；数据面来源准入快照；页面04响应样例与说明 |
+| 实测 | `mvn -B -pl output-service -am test -DskipTests=false`：commons 5 项通过，output-service 共 19 项、18 项通过、1 项 MySQL 专属跳过，BUILD SUCCESS；`python -m pytest ../tests/unit/etl/test_references.py -q -p no:cacheprovider`：1 项通过；提交前 `npm run check:docs`：811 个文本文件、89 份提示词、0 个问题；页面04 JSON 解析通过；`git diff --check` 通过 |
+| 口径 | 相关结果不足两条时按冻结契约 `items: []` 表示 `no_related`；完整度只展示来源/著录缺项，不作为质量评分；仅年份日期不列为缺失；规则版本由 `ASP_OUTPUT_COMPLETENESS_RULE_VERSION` 回显 |
+| 缺口 | 未做真实 MySQL 写入、网关认证、浏览器和 ES 联调；纠错幂等使用现有审计日志与连接级锁，未新增 DDL |
+| 人工状态 | 2026-12-17 雷俊杰确认“我已完成人工检查”，授权提交、推送和解决签出工作树问题；本次材料检查已通过，吴昌骏于2026-12-23审核通过 |
+| 提交前修正 | 修复纠错审计幂等标记未按实际存储前缀匹配的问题；新增 3 项 JDBC 回归测试验证重复提交只落一单、异载荷拒绝、审计失败整笔回滚及成果不存在不落单 |
+| Git 执行结果 | 实现提交 `f98a691409e218b024b8c31b5109fab1b664956c` 已推送至 `origin/codex/c2-06-output-detail`，远端提交号核验一致；独立工作树 detached 到该提交，主项目目录已签出任务分支并跟踪远端，分支占用问题已解决 |
+| 阶段合并授权 | 2026-12-17 雷俊杰在本会话明确请求“请帮我合并至a组基线”；核对目标 `group-a/stage2-code` 仍为 `03dd2b9`，是任务分支祖先，无新增冲突；按授权通过 GitHub PR 合并，实际 PR 状态作为合入结果证据，未代签非作者意见 |
+| 接续 | 详见 [C2-06 交接](./交接/C2-06-20261217-交接.md) |
+
+## 2026-12-17 · A 组 C2-02 专家网络、合作路径与热点预测
+
+| 项 | 内容 |
+| --- | --- |
+| 使用者 / 小组 / 阶段 | 雷俊杰 / A 组 / 代码二阶段 |
+| 工具 / 模型 | Codex；未提供精确部署版本 |
+| 提示词 | PRM-CODEGEN-039 v1.0.1，Agent 自评4/5 |
+| 基线与分支 | group-a/stage2-code 的 05ecd7bf796ce2b1115a0181891b01102e7836c7；codex/c2-02-scholar-network |
+| 用户确认 | 本次会话明确责任人为雷俊杰；对四项可选snapshotId、预测回显标识、继承原范围、缺失/冲突400、路径/中心度422的最小契约提案答复“确认，按最小提案修改并实现” |
+| 产出 | 四项HTTP接口、共同成果去重/BFS/完整图度中心度、500/5000限制、前三期均值与5/3验证、固定输入快照/校验和/重启恢复、全部预测评估留存、页面06的32项HTTP响应及评估样例；SPEC v0.11、契约/聚合与索引同步 |
+| 实测 | services下mvn -B -pl stats-service -am verify -DskipTests=false：统计34项、commons5项全通过，无跳过；根目录pytest定向契约3项通过；契约结构/示例检查与101项边界通过 |
+| 覆盖率 | ScholarGraph 100%，ForecastEvaluator 100%，StatsService 96.9%，FileAnalysisSnapshots 90.5%，FileForecastAudit 94.4%，JdbcStatsFacts 99.0%，依据本轮JaCoCo报告 |
+| 本轮修正 | 浮点均值必须为double；保留作者全部署名机构；快照ID遵守公共Id的64字符上限；相等MAE用三倍误差比较防舍入误拒绝；聚合生成器在Windows显式UTF-8解码标准输入；HTTP按公共Id保留字符串语义并校验预测年份1～9999 |
+| 环境与缺口 | Wrapper解析本机Maven缓存失败，改用安装好的Maven3.9.11/JDK25；JUnit临时目录清理获工具批准后沙箱外复跑。HTTP固定模拟事实、SQL用H2；真实MySQL/网关/浏览器未联调；C2-01发布/事件层不在本次A组基线，保留端口接入边界 |
+| 人工与Git状态 | 2026-12-17 雷俊杰在本次会话确认“我已完成评审，请帮我提交并推送”；本次代码与材料人工评审已通过，授权提交至 codex/c2-02-scholar-network 并推送同名 origin 分支；未授权阶段合入；吴昌骏于2026-12-23审核通过；未读取其他任务分支的未冻结实现 |
+| Git执行结果 | 实现提交 `3ae2ee3e2bf5e4e85dc9ce1638ebf52b63e3d516` 已推送至 `origin/codex/c2-02-scholar-network`，本地与远端提交号一致，工作区干净 |
+| 后续阶段合并授权 | 2026-12-17 雷俊杰在本次会话追加“请帮我合并至A组二阶段基线”；远端 `group-a/stage2-code` 仍为 `05ecd7bf796ce2b1115a0181891b01102e7836c7`，是任务提交祖先；按授权通过 PR 合入，实际合并状态以 GitHub PR 和目标分支提交为准，未代签非作者意见 |
+| 接续 | [C2-02交接](./交接/C2-02-20261217-交接.md)，包含文件范围、实际命令、页面调用顺序与C2-01/C2-08集成事项；外部共享任务台账未回写 |
+
+C2-02 收尾验证（2026-12-17，雷俊杰）：`npm run check:docs` 检查827个文本文件、90份提示词，0个问题；`git diff --check` 通过；同源聚合56个操作一致。页面06已归档32项HTTP捕获，训练/验证评估时间按UTC ISO-8601传输。
+
+## 2026-12-17 · A 组 C2-03 万级数据采集与增量更新
+
+| 项 | 内容 |
+| --- | --- |
+| 负责人 / 工具 | 雷俊杰；2026-12-18 用户明确提供本次任务负责人姓名；Codex GPT-6 |
+| 提示词 | PRM-CODEGEN-040 v1.0.1；Agent自评3/5，真实 ES 环境缺口保留 |
+| 授权 / 分支 / 基线 | 用户要求在 A 组二阶段新建分支并完成 C2-03；已创建 `codex/c2-03-bulk-incremental`，基于最新远端 `9aed37722612e364047fc62e44015e9725be5e75`；未提交、推送或合入 |
+| 产出 | 四类确定性合成来源与分页快照、原 Worker 故障重试、事务候选缓存与来源署名、全量/跨任务重投/版本增量、Outbox确认与持久离线投影、质量复算脚本和 Markdown/LaTeX/PDF |
+| 数据 | 10,000唯一成果，四类各2,500；重复抓取10,000新增0；4条更新；Outbox10,004、未确认0；模拟标记100%，来源身份重复及来源/署名缺项0 |
+| 可复现性 | 第二次执行同一万条工作目录后，与首次quality.json及独立report复算完全一致；SRC-COMP-1字段完整率62,500/70,000=89.2857%，完整记录2,500，非论文摘要缺项7,500 |
+| 自动化 | 既有149项通过；新增首轮6项通过；定向回归165通过、2项外部服务配置跳过。新增本地索引版本/损坏检测用例后继续复核，最终数见本条后续记录 |
+| 覆盖率 | 首轮选定模块合计88%，clean/dedup/disambig均100%，report100%，pipeline97%，候选缓存97%；原始JSON/JUnit保存在build |
+| 环境 | 沙箱终端无法创建进程，相关执行经工具升级批准后完成。Docker CLI不可用、未找到ES；官方固定版本下载连接失败。真实ES命令和环境门禁用例已准备，未实际连接ES/MQ/OBS |
+| 文档 | 课程模板封面、小组名称、十人表与版本历史保留；质量PDF由latex-compile技能调用XeLaTeX两遍生成。正式文档内容来自Markdown及同一数据复算 |
+| 人工 / 接续 | 2026-12-18 雷俊杰确认完成人工检查，本次代码与材料检查已通过并授权提交推送；吴昌骏于2026-12-23审核通过；接口事件producer历史冲突沿C1-04登记，具体复现与剩余边界见C2-03交接 |
+
+C2-03 最终复核（2026-12-17，雷俊杰）：新增索引版本重启和损坏检测用例后166通过、2跳过；选定模块总覆盖率89%，clean/dedup/disambig与report均100%，pipeline/候选缓存/离线索引各97%。质量PDF6页，编译日志无Overfull/Undefined/Missing character；check:docs检查843个文本文件、91份提示词，0问题，git diff --check通过。当前保留全部未提交改动供评审。
+
+C2-03 署名修订（2026-12-18，雷俊杰）：根据用户“本次任务负责人姓名为雷俊杰，请帮我修改”，将当前负责人更正为雷俊杰，同步提示词、资产清单、评估、交接及质量报告生成器与 Markdown/LaTeX/PDF。此前采用吴昌骏默认署名的历史条目保留，本次更正为当前署名依据。
+
+C2-03 署名验证（2026-12-18，雷俊杰）：质量报告 v1.3 的 Markdown/LaTeX/PDF 已同步，7页PDF封面含“任务负责人：雷俊杰”；质量JSON校验和与修改前一致。latex-compile助手遇到中文日志GBK/UTF-8混合解码失败，改直接调用本机XeLaTeX两遍成功。check:docs检查843个文本文件、91份提示词，0问题；git diff --check通过。仅更正署名，未重跑业务测试，未提交推送。
+
+C2-03 提交推送授权（2026-12-18，雷俊杰）：本次会话明确“我已完成人工检查，请帮我提交并推送”，本次代码、提示词与材料检查已通过，授权提交和推送同名任务分支。提交前核对发现报告Markdown的既有署名已由使用者修订，生成器仍有旧默认姓名；按当前材料同步生成器与LaTeX/PDF以保持复现一致。真实ES/MQ/OBS未实跑的边界保留，非作者复核及阶段合入单独执行。
+
+C2-03 Git执行结果（2026-12-18，雷俊杰）：实现提交 `313c0fa2110b898039891f31259169c98e64a646` 已推送至 `origin/codex/c2-03-bulk-incremental`，本地HEAD与远端提交号一致，工作区干净。提交前quality.json与数据库复算一致，PDF7页且署名/版本核对通过；check:docs检查843个文本文件、91份提示词，0问题，diff --check通过。既有JUnit证据168项中166通过、2跳过，未把本次证据读取写成重新运行业务测试。
+
+C2-03阶段合入授权（2026-12-18，雷俊杰）：用户追加“请帮我合并至A组基线”，目标为 `group-a/stage2-code`。远端仍为 `9aed37722612e364047fc62e44015e9725be5e75`，是任务提交祖先，目标侧无新增差异；通过GitHub PR执行合并，保留源分支和提交历史。本条记录操作授权，未代签非作者技术审核；真实ES/MQ/OBS及其余既有集成边界保留。
+
+2026-12-18 · A 组 C2-07 · 张曹远臻 · PRM-CODEGEN-041 · Codex GPT-6。管理端权限、治理事务和归档。admin-service 32 项、commons 5 项、Python 4 项通过，跨进程差异为零。H2 和 SQLite 隔离验证，未实跑 MySQL、网关或 MQ。吴昌骏于2026-12-23审核通过。
+
+## 2026-12-19 · A 组 C2-04 部署编排与持续集成
+
+林绍宁使用 Codex GPT-6，提示词 PRM-CODEGEN-043 v1.0.0，基线 d35b0cff。按第二阶段分工完成部署编排与持续集成与交接。14 个容器健康，独立恢复空库 39 表，ES 读别名切换到 v2。Python 170 项通过、7 项跳过。JRE 镜像没有 curl，改用 Bash HTTP 探针。空库演练未覆盖真实数据。提示词与本条记录已由独立子 Agent 复核，吴昌骏于2026-12-23审核通过。
+
+## 2026-12-19 · A 组 C2-09 认领审核与管理后台接入
+
+林绍宁使用 Codex GPT-6，提示词 PRM-CODEGEN-044 v1.0.0，基线 d35b0cff。按第二阶段分工完成认领审核与管理后台接入与交接。七页接入，typecheck 和 build 通过，Vitest 28 项通过。原客户端统一序列化 JSON，已补 multipart 分支。接口测试使用 fetch 替身，未执行正式账号写操作。提示词与本条记录已由独立子 Agent 复核，吴昌骏于2026-12-23审核通过。
+2026-12-18 · A 组 C2-08 · 张曹远臻 · PRM-CODEGEN-042 · Codex GPT-6。统计与门户通过类型化客户端接入。类型检查、构建和 26 项 Vitest 通过。自评 4/5。覆盖分区失败、无路径、空快照和权限，网关及浏览器联调未执行。吴昌骏于2026-12-23审核通过。
+
+
+## 2026-12-16 · A 组 C2-01 统计快照
+
+| 项 | 内容 |
+| --- | --- |
+| 使用者 / 小组 | 林绍宁 / A 组 |
+| 工具 / 模型 | Codex / GPT-6 |
+| 提示词 | PRM-CODEGEN-045 v1.0.0 |
+| 基线 | group-a/stage2-code b104407 |
+| 产出 | 数据面事实快照、stats-service 总览、机构排名、领域趋势与响应样例 |
+| 验证范围 | Maven verify 统计模块 10 项通过。隔离 SQLite 夹具与打包服务验证三项 HTTP 响应和损坏回退，未连接正式库 |
+| 记录复核 | 独立子 Agent 审查提示词与使用记录；吴昌骏于2026-12-23审核通过（结论：通过） |
+
+## 2026-12-20 · A 组 C2-10 · 林绍宁
+
+Codex GPT-6 使用 PRM-TEST-010。先核对 d35b0cf 与各任务分支，在 PR #55 整合 C2-01/04/08/09，拆分统计卷读接口与网络分析，保留两套测试。原 C2-01 提示词 026 与门户重号，集成版改为 034。以 0627750 为回归基线，补万条网关查询、隔离会话与日志检查，修正管理和检索测试端口。Maven verify 通过，Python 171 通过、7 跳过，前端 31 项通过。单独启动实进程验证治理和审计，网关并发、限流和会话撤销结果见[回归报告](交接/C2-10-A组全链路回归.md)。采集源为合成夹具，管理链路使用身份替身和文件回执。
+独立子 Agent 核对提示词、评估与运行结果后，按意见明确 80 次计时请求的分组并补充旧认证脚本的替代验证方式。
+
+## 2026-12-21 · 林绍宁 · C2-11
+
+Codex GPT-6 按 PRM-TEST-011 核对 A 组 9b6da36，补写检索分页、异常清理与排序聚合测试，整理[集成回归记录](交接/C2-11-A组集成回归.md)和[需求证据矩阵](交接/C2-11-A组需求证据矩阵.md)。Maven 158 通过、4 跳过，Python 主集 184 通过、7 跳过，另用两个独立 ES 实例各复测一项，前端 31 项通过。保留身份替身、空授权表及真实队列缺口。
+
+## 2026-12-22 · 林绍宁 · C2-11 补测
+
+Codex GPT-6 使用 PRM-TEST-012，按 SRS 和创新验收规则复核 37 条阻塞，补学者目录、驳回重申、预测时间标注、采集错误追踪及批次质量明细。真实 MySQL、RabbitMQ、ES 复测补投与重建。初测发现拒绝明细二次解码错误、审计断言依赖顺序、静态扫描误读构建副本，均修正重跑。门户 HTTP 夹具缺时间轴索引，记录 503 并分层验证。Python 主集 190 通过、8 跳过，独立环境补跑八项，Web 35 通过，Maven verify 成功。详见[复核记录](交接/C2-11-A组阻塞项复核.md)。
+
+## 2026-12-22 · A 组 C2-12 · PRM-CODEGEN-046
+
+Codex GPT-6 基于 9b6da36 实现学科地形、全站壳层、主题与图表操作，回填视觉规范 v3.0 并登记许可。Chrome 走查定位旧样式高度上限、过渡期间焦点和窄屏提示截断，修复后四档各 17 路由通过。类型检查、生产构建和 33 项前端测试通过。使用网关替身，未执行真实写入。见[交接](交接/C2-12-A组全站视觉与交互.md)。吴昌骏于2026-12-23审核通过。
+
+## 2026-12-23 · A 组二阶段整合 · PRM-CODEGEN-047
+
+Doubao Work Agent 按用户“全部合入分组主分支，并且修复完善”要求，在独立 worktree 将 `origin/group-a/frontend/c2-12`（e4e5205d）合并到 `group-a/stage2-code`（4c4f943f）得到 0bdea777，仅 `AI使用日志.md` 与 `效果评估记录.md` 两处冲突并保留双方记录。随后修复：StatsService 删除未被控制器使用的 overview/rankings/trends 及跨缺年比较的 trendsOf；ScholarWriteService 日期年份限制 1～9999；MergeGovernance 回执改临时文件并设 4 MB 上限；governance.py 按 is_public 计 search 影响、非公开不写 Outbox、correct 校验 approved/version；task.ts 上传重试复用成功引用；compose 新增 stats-publisher 共享发布卷并将 stats 目录显式设为 ./data/publications；CI 新增全栈启动与健康检查。验证：`mvnw verify` 全模块成功，`pytest tests/etl` 41 通过 8 跳过，`npm run typecheck`、Web 38 项 Vitest、`npm run build` 通过，`scripts/stage2.py config` 通过；Docker 守护进程未启动，镜像构建/全栈启动未本地执行。保留：F05 sourceCount 口径需升级 SRC-COMP 规则版本并确认，F04 全量候选优化，F13 质量报告分母说明及 C2-11 的 17 项人工/环境/契约阻塞。
+
+## 2026-12-24 · 代码编写第二阶段双组代码整合（PRM-ANALYSIS-058 定稿建议执行）
+
+| 项 | 内容 |
+| --- | --- |
+| 任务 | 按定稿《代码编写第二阶段双组合并建议》以 B 提交 `abd474e` 为骨架吸收 A 提交 `aab2487`，处理 G-01～G-15 与 D-01～D-06，完成验证并合入 `develop` |
+| 提示词 | `prompts/analysis/PRM-ANALYSIS-058-代码第二阶段双组合并建议整合.md`（执行阶段沿用定稿决议与仓库规范） |
+| 使用者 / 工具 | 吴昌骏 / Codex |
+| 验证 | 后端 10 模块 Maven 全量测试、数据面 Python 回归（含治理与索引事件消费）、前端 typecheck/build/Vitest 55 项；Docker 守护进程未启动，Compose 冷启动与容器冒烟在 CI 执行 |
+| 主要裁决 | 统计统一发布快照 ID 与不可变事实卷；治理统一 `mode=inspect/apply` 协议并补 `governance.applied` 索引消费；有效公开成果口径统一为未删除、未归并、`is_public=1`；前端取 B 页面/壳层/视觉并吸收 A 的 `usePanel`、真实登录、`useTask` 上传复用、二进制流与 `statistics.ts`；A 提示词 037～047 / TEST 009～012 重编，同名交接按组别拆分 |
+| 局限与待确认 | D-01～D-06 保留为推荐裁决，待模块负责人书面追认；真实 Docker 全栈、MySQL/ES/MQ 联调与浏览器截图未在本机执行；真实 MySQL、部署卷与百万级压测结论沿用各组边界说明 |

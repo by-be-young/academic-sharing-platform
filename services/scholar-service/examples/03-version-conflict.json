@@ -1,0 +1,6 @@
+{
+  "code": 40901,
+  "message": "对象版本已变化，请重新读取",
+  "details": [],
+  "traceId": "portal-conflict-example"
+}
