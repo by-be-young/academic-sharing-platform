@@ -1,0 +1,446 @@
+% !TEX program = xelatex
+% ============================================================
+%  课程报告通用模板 —— 软件系统分析与设计
+%  格物志 SCHOLARIS 点击输入文字
+% ============================================================
+\documentclass[12pt,a4paper]{ctexart}
+
+% ========== 页面与边距 ==========
+\usepackage[top=2.5cm,bottom=2.5cm,left=2.8cm,right=2.8cm]{geometry}
+
+% ========== 行距与段落 ==========
+\usepackage{setspace}
+\onehalfspacing
+\setlength{\parskip}{0.3em}
+\setlength{\parindent}{2em}
+\setlength{\emergencystretch}{3em}
+
+% ========== 页眉页脚 ==========
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{14pt}
+\fancyhead[L]{\small 软件系统分析与设计}
+\fancyhead[R]{\small 代码编写第二阶段双组合并建议}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% ========== 标题样式 ==========
+\usepackage{titlesec}
+\titleformat{\section}{\centering\bfseries\Large\heiti}{第\,\chinese{section}\,章}{0.5em}{}
+\titleformat{\subsection}{\bfseries\large\heiti}{\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}{\bfseries\normalsize\heiti}{\thesubsubsection}{0.5em}{}
+\titlespacing{\section}{0pt}{1.5ex plus 1ex minus .2ex}{1.5ex plus .2ex}
+\titlespacing{\subsection}{0pt}{1.2ex plus 1ex minus .2ex}{1ex plus .2ex}
+
+% ========== 表格 ==========
+\usepackage{etoolbox}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{float}
+\renewcommand{\arraystretch}{1.3}
+\setlength{\tabcolsep}{4pt}
+\AtBeginEnvironment{table}{\normalsize}
+
+% ========== 图表与目录 ==========
+\usepackage{graphicx}
+\usepackage{caption}
+\captionsetup{font={small},labelfont={bf}}
+\usepackage{tocloft}
+\renewcommand{\cftsecfont}{\bfseries}
+\renewcommand{\cftsecpagefont}{\bfseries}
+\setlength{\cftparskip}{2pt}
+
+% ========== 超链接 ==========
+\usepackage[hidelinks]{hyperref}
+
+% ============================================================
+
+\AtBeginEnvironment{tabularx}{\xeCJKsetup{PunctStyle=plain}}
+\AtBeginEnvironment{longtable}{\xeCJKsetup{PunctStyle=plain}}
+
+\begin{document}
+\sloppy
+
+% ========== 封面 ==========
+\begin{titlepage}
+\thispagestyle{empty}
+\vspace*{2cm}
+\begin{center}
+{\heiti\zihao{1} 软件系统分析与设计\par}
+\vspace{0.8cm}
+{\heiti\zihao{2} 课程作业\par}
+\vspace{2cm}
+{\bfseries\zihao{2} 学术成果分享平台——格物志\par}
+\vspace{0.5cm}
+{\bfseries\zihao{2} 代码编写第二阶段双组合并建议\par}
+\vspace{3cm}
+
+\begin{flushright}\zihao{3}
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{ll}
+课程名称： & 软件系统分析与设计 \\
+小组编号： & 第 17 组 \\
+小组名称： & 点击输入文字 \\
+指导教师： & 谭火彬 \\
+提交日期： & 2026 年 12 月 24 日 \\
+版　　本： & v1.0 \\
+\end{tabular}
+\end{flushright}
+
+\vfill
+\begin{center}\zihao{4}
+二〇二六年十二月
+\end{center}
+\end{center}
+\end{titlepage}
+
+% ========== 项目组成员 ==========
+\section*{项目组成员}
+\addcontentsline{toc}{section}{项目组成员}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|c|c|X|c|}
+\hline
+\textbf{学号} & \textbf{姓名} & \textbf{主要承担工作} & \textbf{作业占比}  \\
+\hline
+24371379 & 吴昌骏 & 前端与整合 & 按阶段分工  \\
+\hline
+24373150 & 雷俊杰 & 采集 & 按阶段分工  \\
+\hline
+24373146 & 林绍宁 & 测试 & 按阶段分工  \\
+\hline
+24371078 & 张曹远臻 & 后端 & 按阶段分工  \\
+\hline
+22376204 & 王立斌 & 采集 & 按阶段分工  \\
+\hline
+24373192 & 吕海齐 & 前端与整合 & 按阶段分工  \\
+\hline
+24371355 & 邹恒洲 & 测试 & 按阶段分工  \\
+\hline
+24373526 & 吴文轩 & 后端 & 按阶段分工  \\
+\hline
+24371380 & 刘凯文 & 采集 & 按阶段分工  \\
+\hline
+24373343 & 刘正阳 & 前端 & 按阶段分工  \\
+\hline
+\end{tabularx}
+\end{table}
+
+% ========== 版本变更历史 ==========
+\section*{版本变更历史}
+\addcontentsline{toc}{section}{版本变更历史}
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|c|c|X|X|}
+\hline
+\textbf{版本} & \textbf{提交日期} & \textbf{主要编制人 / 审核人} & \textbf{版本说明}  \\
+\hline
+v1.0 & 2026-12-24 & 吴昌骏 / 吴昌骏 & 汇总 7 份个人合并建议并择优整合，锁定阶段输入、整合基线与逐任务处置 \\
+\hline
+\end{tabularx}
+\end{table}
+
+\newpage
+% ========== 目录 ==========
+\tableofcontents
+\newpage
+
+% ============================================================
+\section{比较范围}
+
+A 组阶段分支为 \path{origin/group-a/stage2-code}，提交 \path{aab2487}，相对共同祖先 \path{b104407} 改动 246 个文件，其中新增 130 个、修改 116 个。B 组阶段分支为 \path{origin/group-b/stage2-code}，提交 \path{abd474e}（PR \#59），相对共同祖先 \path{b104407} 改动 208 个文件，其中新增 126 个、修改 82 个。
+
+两组共同改动 89 个路径。字节级相同的只有 3 个文件：\path{infra/compose/stage2/default.conf}、\path{services/admin-service/src/main/java/com/asp/admin/application/AdminState.java}、\path{tests/collector/test_admin_live.py}；其余 86 个路径内容不同。仅 A 组改动 157 个路径，仅 B 组改动 119 个路径。在最终提交上执行 \texttt{git merge-tree --write-tree}，预演冲突路径 74 个：\path{apps/web} 18 个、\path{services/scholar-service} 15 个、\path{services/stats-service} 8 个、\path{services/admin-service} 7 个、\path{infra/compose} 5 个、\path{data-plane} 6 个、\path{docs} 5 个、\path{services/output-service} 3 个、\path{prompts} 3 个、\path{services/search-service} 1 个，其余 3 个。
+
+比较对象只取两组阶段分支的最终提交，个人功能分支、\path{integration/b-stage2-final} 与 \path{develop} 不作为代码来源，只用于核对任务归属与历史证据。团队共收到 7 份个人合并建议：A 组 2 份，作者为雷俊杰、林绍宁；B 组 5 份，作者为王立斌、刘凯文、吴文轩、邹恒洲、刘正阳。4 份基于最终提交编写；雷俊杰、林绍宁、邹恒洲 3 份使用较早的 B 组快照，其文件行号按各自快照理解，结论已在最终提交上复核。吴昌骏、张曹远臻、吕海齐未单独提交个人建议。
+
+\section{总体结论与整合基线}
+
+\subsection{总体结论}
+
+\begin{enumerate}
+\item 两组均完成 C2-01 至 C2-12，任何一组都不能整树替代另一组，两组代码也不能机械叠加。整合以 B 组阶段树为仓库骨架，以 A 组后端口径与算法为增量，前端以 B 组页面与视觉为基线吸收 A 组可靠性改进。
+\item 第二阶段的主要风险集中在同一能力存在两套互斥实现：统计快照发布与读取、治理命令协议、数据面采集入口、提示词编号、\path{is_public} 统计口径、预测 MAE 相等边界。这些事项在合并前须按前置裁决一次性定案。
+\item 两组各有不能沿用的缺陷。A 组存在统计双 ID 空间、分析直连业务表、\path{is_public} 漏过滤、契约与 DDL 未评审先改；B 组存在候选召回截断、\path{long} 学者 ID、缺少分析快照参数、V3 字段缺口、治理事件无消费方、部署缺统计发布容器。整合后须逐项关闭。
+\end{enumerate}
+
+\subsection{整合基线与模块归属}
+
+\begin{table}[H]
+\centering
+\caption{模块归属}
+\begin{tabularx}{\textwidth}{|p{3.4cm}|p{2.2cm}|X|}
+\hline
+\textbf{范围} & \textbf{基线} & \textbf{说明}  \\
+\hline
+公共基线、网关、认证、冻结契约文本 & B & 保持冻结契约与公共装配，A 的契约改动按裁决评审后迁入  \\
+\hline
+部署编排、CI、构建脚本 & B & 13 容器编排与 \path{stage2.yml} 为底，补 \path{stats-publisher} 后为 14 容器  \\
+\hline
+统计服务、数据发布协议、预测与网络分析 & A & 按 D-01、D-03、D-04 评审后迁入，吸收 B 的校验与原子发布修补  \\
+\hline
+采集与 ETL 运行主线 & B & \path{bulk} 与 \path{collector/sources} 为唯一正式入口，A 的候选召回、真实 ES 回放、断点恢复与质量口径为必须增量  \\
+\hline
+检索服务与学者投影 & A & 检索端点与索引取 A，扩展 B 的 \path{scholar_projection.py} 公开字段与别名切换  \\
+\hline
+门户写入、输出详情、来源治理 & A & V3 迁移按 D-02 审查，完整度、纠错幂等与批准来源核对取 A  \\
+\hline
+管理服务 & B 协议与 A 语义 & B 的治理命令协议、归档调度与测试，A 的合并源逻辑删除、脱敏、权限审计合并与回执保护  \\
+\hline
+前端页面、壳层、视觉与测试 & B & 页面与视觉取 B，A 的登录、请求保护、上传复用、二进制流、全链路 \path{snapshotId} 与走查脚本按需并入  \\
+\hline
+文档、提示词与过程留痕 & 按组保留 & 提示词按 D-06 统一编号，历史报告与证据按原批次留档  \\
+\hline
+\end{tabularx}
+\end{table}
+
+\subsection{分歧与取舍}
+
+\begin{itemize}
+\item 仓库骨架：刘正阳、王立斌、刘凯文主张以 B 为骨架，吴文轩、邹恒洲主张以 A 为起点，林绍宁主张从 \path{develop} 按模块取用，雷俊杰主张按模块整合。裁决以 B \path{abd474e} 为骨架、A 为增量：B 保持冻结的 SRS、SPEC、OpenAPI 与 DDL，CI 13 容器全栈健康与前端 54 项测试已在树上，C2-11 证据矩阵与 C2-12 视觉回填已在 B；以 A 为骨架要重做前端测试与编排，且 A 的契约与 DDL 改动仍需评审。
+\item 统计快照协议：吴文轩、邹恒洲、林绍宁、雷俊杰、王立斌以 A 接口与发布协议为主，刘正阳、刘凯文以 B 统一发布器与读取器为主。裁决采用 A 的清单式不可变快照与字符串 ID 协议，吸收 B 的单快照 ID、数据时点、\path{is_public} 过滤、原子发布与损坏回退。A 协议已覆盖历史快照、按摘要读取、四项分析共享 \path{snapshotId} 与 422 校验，B 的修补项可平移进 A 的发布器。
+\item 提示词编号：刘正阳主张保留 B 的 026 至 035 与 005 至 007，吴文轩主张保留 A 的 026 至 036 与 005 至 008，其余主张建立映射后统一重编。裁决保留 B 的 026 至 035 与 005 至 007，A 的 codegen 重编为 037 至 047、test 重编为 009 至 012。骨架采用 B，B 的导航、README 与评估记录已引用原编号，保留 B 编号改动面最小。
+\item C2-12 视觉与壳层：刘正阳、吴文轩、王立斌、刘凯文、雷俊杰认可 B 的壳层、画布与视觉回填，林绍宁、邹恒洲主张采用 A 的 PlotFrame 与视觉体系。裁决采用 B 的三分区壳层、TerrainCanvas 与视觉规范 v3.0，吸收 A 的浏览器走查脚本、素材许可与键盘交互。B 的视觉材料已按课程品牌红线回填，并带 54 项回归与素材许可清单。
+\item 治理命令协议：雷俊杰、吴文轩、邹恒洲、刘凯文主张 B 协议，林绍宁主张 A 事务内校验与写后回读，王立斌主张 A 临时文件回执结合 B 环境隔离。裁决采用 B 的 \path{governance-command.md} 协议与 \path{governance.applied} 事件，吸收 A 的 \path{deleted=1}、关系回读、脱敏与回执保护。B 协议已成文并覆盖预览、结构化批准补丁、重复执行与事件契约，A 的事务一致性与脱敏是语义增量。
+\end{itemize}
+
+\subsection{合并前置裁决}
+
+\begin{longtable}{|p{1.05cm}|p{2.55cm}|p{8.0cm}|p{2.5cm}|}
+\caption{合并前置裁决}\\
+\hline
+\textbf{编号} & \textbf{事项} & \textbf{整合结论与放行条件} & \textbf{责任方}  \\
+\hline
+\endfirsthead
+\hline
+\textbf{编号} & \textbf{事项} & \textbf{整合结论与放行条件} & \textbf{责任方}  \\
+\hline
+\endhead
+D-01 & 统计契约附加项 & A 为四项分析接口增加可选 \path{snapshotId}、路径与中心度 422，并修改 \path{stats.openapi.yaml} 与聚合 bundle；B 保持冻结。建议评审通过后采纳，并与单一快照 ID 同时落地：四项分析沿用 C2-01 发布快照的同一 \path{publication.id}，删除 A 的 61 字符独立分析 ID，同步修订 SPEC、OpenAPI、样例、前端类型与契约测试并登记 GAP。 & 接口负责人书面确认，统计口径负责人确认字段语义，测试负责人补契约用例  \\
+\hline
+D-02 & 输出服务 V3 迁移 & A 的 \path{V3__portal_output_fields.sql} 保存契约要求的摘要、关键词、发明人、授权精度、负责人与获奖年份；B 无该迁移并拒绝为非论文写入摘要与关键词。建议采纳 A 的字段闭环；数据库维护者逐行审查，完成空库 V1 至 V2 至 V3、旧库升级、备份与回滚验证后合入；保留 B 的年份 1 至 9999 校验；admin 服务的 V3 与本迁移分目录挂载，避免 Flyway 同号冲突。 & 数据库维护者审查记录，组长确认，迁移在 MySQL 实跑通过  \\
+\hline
+D-03 & 统计有效成果范围 & A 只过滤 \texttt{deleted=0 AND merged\_into IS NULL}；B 额外过滤 \path{is_public=1}；SPEC-STAT-001 第 2.2 节 R4 只写非删除主成果计有效。建议统一为未删除、未归并且 \path{is_public=1} 的主成果；同步修订 SPEC-STAT-001 与 B 组 README 及测试，发布、读取、分析与质量报告共用同一分母。 & 统计口径负责人与产品负责人确认，测试负责人补公开与未公开对照用例  \\
+\hline
+D-04 & 预测 MAE 相等边界 & 任务文字为 MAE 不高于基线才展示，冻结 SPEC-STAT-001 AC-8 与 B 实现为相等不展示，A 实现相等展示。建议采纳任务文字与 A 实现，即趋势 MAE 小于或等于基线时展示；同一提交同步修订 SPEC R9 与 AC-8、设计依据、样例与测试。 & 统计口径负责人与接口负责人确认，验收覆盖小于、等于、大于基线与不足 8 期四组  \\
+\hline
+D-05 & 治理命令协议与事件 & A 用键存在与否区分命令、退出码 9，并发出 \path{output.ingested}；B 使用 \path{mode=inspect/apply}、\path{previewId}、\path{decision_note} 与 \path{governance.applied}，附 \path{contracts/governance-command.md}。建议成对采用 B 协议，文档、Java、Python、测试与部署变量一次迁移；吸收 A 的 \path{deleted=1}、关系回读、事务内校验、4 MiB 回执上限与脱敏；修复 B 恢复流程读不到 \path{deleted=1} 记录的问题；按 AsyncAPI 实现 \path{governance.applied} 的检索与统计消费，不再发出 \path{output.ingested}。 & 管理服务与数据面负责人共同确认，消息契约负责人确认事件生产与消费方  \\
+\hline
+D-06 & 提示词与过程编号 & A 的 codegen 026 至 036、test 005 至 008 与 B 的 codegen 026 至 035、test 005 至 007 同号不同文，两组各有同名 C2-03、C2-05 交接。建议保留 B 的 026 至 035 与 005 至 007，A 的 codegen 重编为 037 至 047、test 重编为 009 至 012；同名交接按组别改名；重编前用 \texttt{git grep} 确认目标号段未占用，同步 \path{prompts/README.md}、评估记录、AI 日志与正文引用；合并后 codegen 41 份、test 11 份。 & 文档负责人完成编号表与登记检查，文档门禁 0 问题  \\
+\hline
+\end{longtable}
+
+\section{按任务整合建议}
+
+\subsection{C2-01 统计快照、总览与机构排名}
+
+主实现取 A 的清单式不可变发布、\path{PublicationStore}、\path{SnapshotQueries} 与 \path{StatsController} 字符串 ID。吸收 B 的 \path{MAX(updated_at)} 数据时点、\path{is_public=1} 过滤、临时文件原子移动与损坏回退测试。统计由 \path{stats-publisher} 定时执行 \path{etl.stats_snapshot} 发布，B 的 \path{PublishStats} 与 \path{SnapshotFiles} 不再作为第二写入器，A 的 \path{JdbcStatsFacts} 不进入读取路径。
+
+复测要求：同一发布代内翻页一致；刷新后旧快照可读；同分并列 1/1/3；同成果同机构只计一次；未认领保留、未公开剔除；未生成、生成失败与令牌错误状态可辨。
+
+\subsection{C2-02 专家网络、合作路径与热点预测}
+
+主实现取 A 的 \path{ScholarGraph}、\path{ForecastEvaluator}、\path{ForecastAudit} 与固定分析快照。分析快照统一引用 C2-01 的 \path{publication.id}，删除 61 字符独立 ID 空间；分析输入只读已发布快照或发布卷，不直连业务表；\path{getScholarNetwork} 必填 \path{field}，字符串参数非法返回 400，路径与中心度超限返回 422；预测 MAE 按 D-04 处理；保留 B 的 500 节点、5000 边与连续年份校验用例。
+
+复测要求：榜单、网络、路径、中心度与预测使用同一快照；刷新前后结果一致；无路径返回 \path{no_path}；图规模超限 422；样本不足 8 期（5 期训练加 3 期验证）、MAE 小于等于大于基线；筛选后子图重算；中心度与路径确定性排序。
+
+\subsection{C2-03 万级采集与增量}
+
+主实现取 B 的 \path{data-plane/bulk}、\path{collector/sources}、真实 OpenAlex 适配与 12 个合成来源 10436 条。吸收 A 的 \path{etl/merge/candidates.py} 候选安全召回作为正确性底线，B 的 \path{_FactIndex} 只做加速且不得漏召回；并入 A 的 \path{etl/incremental/real_es.py}、检查点恢复、候选召回测试与 \path{test_bulk_incremental.py}。质量报告以 SRC-COMP-1 七项完整率 89.29\% 为规范口径，B 的按类型适用字段 99.3061\% 列为辅助口径；来源登记补 attribution 非空校验；删除 A 的第二采集入口，保留 \texttt{python -m bulk} 唯一入口。
+
+复测要求：万条四类入库；重复率、完整率、许可分布与拒绝回执可复算；重抓新增 0；增量只更新目标；故障恢复游标不越界；501 条候选反例全部召回；强标识冲突、缺年与缺标题分支通过；事实、事件与 ES 对账一致。
+
+\subsection{C2-04 部署编排与 CI}
+
+主实现取 B 的 \path{infra/compose/stage2} 13 容器与 \path{.github/workflows/stage2.yml}。增加 A 的 \path{stats-publisher} 容器、输出服务 V3 迁移挂载、\path{ASP_STATS_PUBLISH_INTERVAL}、HTTP 冒烟与 \path{down} 清理，合计 14 容器；A 的 15 容器方案中未被引用的 \path{storage}（S3Mock）不进入默认栈；ES 磁盘水位关闭只保留在 CI 覆盖文件；\path{bootstrap.py} 保留 B 的 ES 就绪等待、副本调整与参考快照发布，并调用扩展后的学者投影；统一项目名 \path{scholaris-stage2}、工作目录 \path{.stage2.local}、网关端口 18080。
+
+复测要求：空卷冷启动 14 容器全部健康；统计 \path{ready}；首页 200；搜索姓名命中；输出 V3 升级成功；备份与恢复可用；CI 区分统计 \path{ready} 与 \path{not_generated}，失败打印日志并清理。
+
+\subsection{C2-05 学者门户维护与成果管理}
+
+主实现取 A 的 \path{ScholarWriteController}、\path{ScholarWriteService}、\path{JdbcScholarWrites}、\path{JdbcProfiles}、\path{ReadScholarPortal}、\path{PublishedOutputIndex} 与 V3 迁移。按 D-02 审查采纳 V3；保留 B 的年份 1 至 9999 校验、\path{ScholarWriteProblem} 统一错误信封与 40906 Retry-After 映射、幂等冲突与重放测试；删除 B 拒绝为非论文写摘要与关键词的限制；保留 A 的严格白名单、未知字段拒绝、非法 null 拒绝、超长整数拒绝、旧版本拒绝审计、可见性整体控制与 MySQL 现势事实计算完善度。
+
+复测要求：六项操作覆盖有权、无权、旧版本、同键异体、未知字段、非法 null、超大整数与事务回滚；读回专利发明人、授权日期精度、负责人姓名与获奖年份；非论文摘要与关键词可写；可见性控制生效；完善度与当前事实一致；H2 与 MySQL 双模式通过。
+
+\subsection{C2-06 成果详情增强与来源治理}
+
+主实现取 A 的 \path{ReadOutputs}、\path{CorrectionService}、\path{JdbcCorrections}、\path{JdbcOutputs}、\path{PublishedReferences}、\path{RelatedOutputRanker} 与 \path{data-plane/etl/index/references.py}。采用 A 的 SRC-COMP-1 七项完整度与 \path{ruleVersion}、标题与关键词及领域 TF-IDF、\path{BigInteger} 主键处理、延迟装配与纠错幂等；借用 B 的 SQL 预筛但不得做任意 50 条截断；复用 B 的推荐与补充边界断言并按七项完整度改写；独立来源数按不同 \path{sourceId} 去重，批准来源数为其中已批准子集，引用条数单列；领域是否参与打分由接口负责人确认并在契约中固定。
+
+复测要求：第 51 条最相关命中；超长数值 ID 正确映射；同分按小编号优先；无相关返回 \path{no_related}；同源多链接、未批准源、失效 URL、空摘要与缺机构均有诊断；纠错幂等且事务回滚；页面注明完整度不是质量评分。
+
+\subsection{C2-07 管理权限、治理执行与审计归档}
+
+主实现取 B 的治理命令协议、\path{AuditArchiver} 独立调度、权限持久化与治理测试。采用 B 的 \path{contracts/governance-command.md}、\path{mode}、\path{previewId}、结构化 \path{decision_note} 补丁与 \path{governance.applied}；吸收 A 的临时文件回执、4 MiB 上限、退出码 9 映射 40901、\path{deleted=1}、关系回读、事务内校验、权限审计 JDBC 合并、脱敏白名单与拒绝审计顺序；只保留 \path{AuditArchiver} 一个调度器；修复 B 恢复流程读不到已删除记录的问题。
+
+复测要求：四类权限有效与越权 403；本人拒绝生效；预览过期与重复执行被拒；同键重放安全；合并后 \path{deleted=1} 且可恢复；审计前后值脱敏；180 天边界准确；重跑归档不重复；\path{governance.applied} 实际被检索与统计消费。
+
+\subsection{C2-08 统计与门户前端接入}
+
+主实现取 B 的统计页、学者页、门户管理页、\path{FieldForecastPanel}、\path{StatsSnapshotMeta}、\path{ScholarNetworkGraph}、\path{ScholarOutputList}、\path{PortalCompleteness} 与 \path{VisibilityControl}。吸收 A 的请求迟到响应保护、\path{statistics.ts} 全链路传递同一 \path{snapshotId}、任务并发锁、真实登录会话、二进制流与 \path{traceId} 错误呈现；网络、路径、中心度与预测请求均带 \path{snapshotId}；\path{StatsView} 840 行拆为编排组件与子组件；只保留一套 API 类型与封装。
+
+复测要求：乱序响应不覆盖新筛选；快速切换无竞态；403、空态、失败与加载态齐全；同一操作快照 ID 一致；同分展示正确；键盘可操作网络节点与边列表；时间线日期精度正确。
+
+\subsection{C2-09 认领、审核与管理后台前端接入}
+
+主实现取 B 的认领、审核、采集、治理、审计与权限页面及测试。吸收 A 的真实登录与退出会话、任务互斥锁、上传重试复用、二进制下载与统一 \path{traceId}；\path{EvidenceUploader} 修正重复触发与部分失败问题，以固定基线与成功列表为准；保留 B 的申请人、审核人分角色页面与六态任务、治理预览失效、审计脱敏与权限授予撤销。
+
+复测要求：各角色权限态正确；申请、补件、申诉与三项审核闭环；采集六态完整；治理预览失效后重新预览；审计筛选与脱敏；上传 5MB、20MB、多文件第二件失败与已有材料保留；迟到响应不覆盖。
+
+\subsection{C2-10 全链路回归与性能安全测试}
+
+合并两组测试与证据：A 的真实 MySQL、RabbitMQ、ES 恢复与停采检索、万条网关 P95 与恢复脚本；B 的本地八链路、10436 条数据、123 条性能明细与 CI 13 容器全栈。保留各自环境门禁，不改为默认跳过或伪通过；在最终整合树统一重跑，不把两组数字相加；输出缺陷清单、复测记录与覆盖率；A 的 17 行阻塞项逐条复查；万条结论不外推到百万级。
+
+复测要求：八条端到端链路通过；检索、统计性能基线达标；限流、越权、上传边界与脱敏用例通过；清洗、消歧、排序、统计四类至少三类行覆盖率不低于 80\%。
+
+\subsection{C2-11 第二阶段集成联调与回归}
+
+合并两组需求、创新验收项与证据矩阵：B 的 77 条需求证据与八链路，A 的 79 行矩阵与 20 行补证。阻塞编号统一登记并逐项关闭；学者检索与 ID 类型合并后重跑对应行；每组历史证据按原批次留档，最终以整合树重跑结果为准；并入 B 的 \path{tests/e2e/c211_*.py} 与 A 的契约测试及恢复测试。
+
+复测要求：最终提交全量重跑；两名非作者复核；未执行项如实标注并登记，不用旧结果充数。
+
+\subsection{C2-12 前端统一优化与 YHMX 借鉴}
+
+主实现取 B 的三分区壳层、全局快捷键与手势、\path{TerrainCanvas}、\path{useCanvasSurface}、\path{contours.ts}、视觉规范 v3.0、根 \path{NOTICE} 与素材许可清单。吸收 A 的 \path{tools/ui/check-atlas.cjs} 浏览器走查并适配 B 的 DOM；合并 A 的 \path{ASSETS.md}、\path{mark.svg}、\path{NOTICE.txt} 与 B 的许可清单；键盘节点、单指切换、图表坐标与路径高亮交互落到 B 的统一画布基座，不再维护 A 的 PlotFrame 与 TerrainMap 第二套地形；补登 \path{mark.svg} 与 \path{logo.png} 的主从关系。
+
+复测要求：17 个路由在桌面与移动视口通过；深浅主题、快捷键、窄屏、键盘循环与滑动正常；空态与失败态齐全；许可清单逐项可追溯；与 C2-08、C2-09 的前端回归一同通过。
+
+\section{关键实现裁决}
+
+\begin{itemize}
+\item 统计发布与读取：A 的 \texttt{manifest + PublicationStore + FileStatsFacts} 为唯一统计协议，由 \path{stats-publisher} 周期执行 \path{etl.stats_snapshot}；B 的 \path{PublishStats} 与 \path{SnapshotFiles} 撤出写路径，只吸收原子移动、损坏回退与 HTTP 边界测试；\path{AnalysisSnapshots} 引用同一 \path{publication.id}，不再另立 61 字符 ID 空间。
+\item 统计接口：采用 A 的 \path{StatsController} 字符串 ID 规则，四个分析接口可选 \path{snapshotId}，\path{getScholarNetwork} 必填 \path{field}，路径与中心度 422 和字符串参数校验；B 的 \path{long} 型学者 ID 与无快照分析入口撤出。
+\item 预测口径：采用 A 的 \path{ForecastEvaluator} 与 \path{ForecastAudit}；MAE 相等按 D-04 展示；保留 B 的连续年份检查与整数误差交叉校验；不足 8 期返回不可用；每次评估记录落盘。
+\item 数据面唯一入口与召回：B 的 \path{bulk} 与 \path{sources} 为正式采集路径；A 的 \path{Candidates} 安全召回为正确性底线，B 的 \path{_FactIndex} 仅作加速，501 条候选反例必须通过；并入 A 的 \path{real_es.py}、检查点恢复与候选测试；删除 A 的第二入口；质量报告并列 SRC-COMP-1 规范口径与 B 适用字段辅助口径，补 attribution 非空检查。
+\item 学者检索与投影：采用 A 的 \path{SearchScholars} 与 \path{ElasticsearchScholarIndex}；扩展 B 的 \path{scholar_projection.py} 发布姓名、机构、领域与认领状态等公开字段，\path{bootstrap} 等待 ES 就绪后创建投影并切换读别名；补撤权与公开状态变化同步测试。
+\item 相关成果与来源完整度：采用 A 的全字段候选、\path{BigInteger} 主键、延迟装配、SRC-COMP-1 七项完整度、批准来源核对与纠错幂等；借用 B 的 SQL 预筛但禁止 50 条截断；独立来源按不同 \path{sourceId} 计数，批准来源为其子集，引用条数单列；B 的缺许可、缺署名与缺 URL 诊断并入。
+\item 治理与审计：采用 B 的治理命令协议和 \path{governance.applied} 事件，吸收 A 的 \path{deleted=1}、关系回读、4 MiB 回执上限、退出码 9 与脱敏白名单；只保留 B 的 \path{AuditArchiver} 调度入口；修复 B 恢复流程与事件消费缺口。
+\item 前端体系：B 的页面、壳层、视觉与许可清单为基线；移植 A 的请求保护、真实登录、任务锁、上传复用、二进制流、\path{traceId} 与全链路 \path{snapshotId}；\path{EvidenceUploader} 以固定基线与成功列表修正重复触发与部分失败；\path{StatsView} 拆分编排与子组件。
+\item 部署与 CI：B 的 13 容器编排与 \path{stage2.yml} 为底，增加 \path{stats-publisher} 与输出 V3 挂载后为 14 容器；\path{storage}（S3Mock）暂不进入默认栈；\path{bootstrap} 合并 B 的就绪等待与扩展学者投影；CI 合并 B 的失败日志、超时与 tests/bulk 步骤和 A 的 HTTP 冒烟与清理步骤；统一项目名、端口与工作目录。
+\item 提示词与留痕：按 D-06 重编号；同名交接按组别改名归档；AI 日志与评估记录按提交去重；README 与导航按最终实现改写；两组历史报告与证据原样留档，不改写历史验证数字。
+\end{itemize}
+
+\subsection{文件级处置摘要}
+
+\begin{itemize}
+\item 契约与规范：采纳 B 的治理命令契约；A 的统计附加项按 D-01、学者检索与输出详情条款评审后合入；统计有效范围与预测边界按 D-03、D-04 修订；撤出以 A 版本直接替换冻结契约文本与 \path{output.ingested} 生产声明。
+\item 数据库迁移：采纳 A 的输出 V3；admin V3 保留 B 版本并分目录挂载；撤出两组同号迁移的并行挂载。
+\item 统计服务：采纳 A 的发布、快照查询、网络、预测与审计实现，迁入 B 的 HTTP 边界测试；撤出 B 的 \path{PublishStats}、\path{SnapshotFiles} 写路径与 A 的 \path{JdbcStatsFacts} 读取路径及独立分析 ID。
+\item 数据面：采纳 B 的 \path{bulk/**}、\path{sources/**}、\path{index/local.py} 与报告，以及 A 的 \path{candidates.py}、\path{real_es.py}、\path{references.py}、恢复与测试；撤出 A 的第二采集入口、\path{local_index.py} 重复实现与 B 的 50 条候选截断。
+\item 门户、成果与检索：采纳 A 的写入、详情、纠错、相关排序与检索实现，保留 B 的门户现有投影结构与边界测试；撤出 B 的非论文字段限制与 A 的 N+1 查询。
+\item 管理服务：采纳 B 的治理命令、归档调度、权限持久化与测试，以及 A 的合并源逻辑删除、脱敏、权限审计合并与回执保护；撤出 A 的退出码直出协议、违规事件与重复调度器。
+\item 前端：采纳 B 的全部页面、壳层、画布、视觉规范、许可清单与 54 项测试，以及 A 的 \path{usePanel}、登录、\path{useTask}、上传复用、二进制流、\path{statistics.ts} 与 \path{check-atlas.cjs}；撤出 A 的 PlotFrame 与 TerrainMap 第二套地形及 B 的重复上传触发与演示登录。
+\item 部署与 CI：采纳 B 的 13 容器、\path{stage2.yml}、\path{bootstrap.py} 与测试脚本，以及 A 的 \path{stats-publisher}、HTTP 冒烟与清理；撤出 A 的 \path{storage} 默认服务与写入部署文件的 ES 水位覆盖。
+\item 提示词与文档：采纳 B 的 026 至 035 与 005 至 007 编号、A 的重编文件，以及两组历史报告、证据与 AI 日志；撤出同号未重编的提示词、同名交接与重复登记。
+\end{itemize}
+
+\section{双方缺陷与必改项}
+
+\begin{longtable}{|p{1.05cm}|p{2.4cm}|p{6.5cm}|p{4.2cm}|}
+\caption{双方缺陷与必改项}\\
+\hline
+\textbf{编号} & \textbf{位置} & \textbf{问题} & \textbf{处置}  \\
+\hline
+\endfirsthead
+\hline
+\textbf{编号} & \textbf{位置} & \textbf{问题} & \textbf{处置}  \\
+\hline
+\endhead
+G-01 & A 统计服务 & C2-01 使用 64 字符发布 ID，C2-02 另立 61 字符分析 ID，跨接口翻页失效；分析接口直连业务表 & 统一 \path{publication.id}；分析只读已发布快照  \\
+\hline
+G-02 & A 统计快照 & 生成快照未过滤 \path{is_public}；\path{dataAsOf} 取发布时间而非数据更新时间 & 按 D-03 过滤；数据时点取 \path{MAX(updated_at)}  \\
+\hline
+G-03 & B 统计与预测 & 学者 ID 为 \path{long}；分析接口无 \path{snapshotId}；\path{getScholarNetwork} 未校验必填 \path{field}；422 未写入契约；MAE 相等不展示 & 按 D-01、D-04 迁移；补齐参数校验与契约用例  \\
+\hline
+G-04 & B 候选召回 & \path{_FactIndex} 超出容量后候选为空，501 条反例即触发；按类型适用字段完整率与 SRC-COMP-1 七项口径混用 & 引入 A 的 \path{Candidates} 安全召回与 501 反例；报告并列两种口径并注明定义  \\
+\hline
+G-05 & A 数据面 & 存在 \path{etl.incremental} 与 \path{bulk} 两个采集入口；学者图构建对机构逐行 N+1 查询 & 保留 \texttt{python -m bulk}；机构查询改用 B 的批量缓存  \\
+\hline
+G-06 & B 门户写入 & 拒绝非论文写入摘要与关键词，导致专利、软著字段无法闭环；无 V3 迁移；年份校验正则允许 0000 & 按 D-02 采纳 A 的 V3 与字段；保留年份 1 至 9999 校验；删除非论文限制  \\
+\hline
+G-07 & A 门户写入 & 年份正则允许 0000；\path{principal_id} 固定为当前学者；缺少 B 的统一错误信封与 40906 重试头 & 移植 B 的年份范围、错误信封与重试映射；按契约核对负责人字段语义  \\
+\hline
+G-08 & B 成果详情 & 相关成果候选传入空关键词与空领域；\path{long} 哈希回退；独立来源数与引用条数未分开 & 采用 A 的全字段候选与完整度；独立来源、批准来源与引用条数分列  \\
+\hline
+G-09 & A 治理服务 & 临时文件单路径多实例冲突；无回执大小上限；发出不符合契约的 \path{output.ingested}；定时器与 B 重复 & 采用 B 的请求、预览与决定协议和临时目录；吸收 A 的 4 MiB 上限与退出码 9；删除违规事件与重复定时器  \\
+\hline
+G-10 & B 治理服务 & 合并源未写 \path{deleted=1}，恢复流程读不到已删除记录；\path{governance.applied} 无消费方；治理预览不重算 & 结合 A 的合并源逻辑删除与关系回读；补恢复读取；实现事件消费；每次执行重算预览  \\
+\hline
+G-11 & 前端上传 & B 的 \path{EvidenceUploader} 重复触发且第二件失败后丢失首件状态；A 的 \path{task.ts} 在部分失败时丢失已成功文件 ID & 采用固定基线加成功列表；失败保留已成功项并允许重试  \\
+\hline
+G-12 & 前端统计与登录 & B 的 \path{StatsView} 840 行；派生网络请求不带 \path{snapshotId}；迟到响应可覆盖新结果；登录页为演示态 & 拆分组件；全链路传 \path{snapshotId}；移植 A 的请求保护与真实登录  \\
+\hline
+G-13 & 部署与 CI & B 编排无 \path{stats-publisher}；A 编排含未使用的 \path{storage} 且缺 \path{bulk} 与学者投影；A 的统计断言可能早于首次发布；ES 磁盘水位关闭写入部署文件 & 14 容器；去掉未引用服务；\path{bootstrap} 等待首次发布成功；水位关闭只留 CI 覆盖  \\
+\hline
+G-14 & 学者检索 & A 的 \path{SearchScholars} 依赖公开学者投影，B 的 \path{scholar_projection.py} 只写编号与状态 & 扩展投影字段；\path{bootstrap} 等 ES 就绪；补撤权与公开状态同步测试  \\
+\hline
+G-15 & 提示词与交接 & 两组提示词同号不同文；两份同名 C2-03 交接与两份同名 C2-05 交接 & 按 D-06 重编；同名交接按组别改名；更新登记与引用  \\
+\hline
+\end{longtable}
+
+\section{整合顺序与复测门禁}
+
+\subsection{整合顺序}
+
+\begin{enumerate}
+\item 冻结输入：确认 A \path{aab2487}、B \path{abd474e}、共同祖先 \path{b104407} 与 7 份建议的哈希，完成 D-01 至 D-06 书面确认。
+\item 建立整合分支：从 \path{abd474e} 创建 \path{integration/code-stage2}，先完成提示词重编号、AI 日志与评估登记、README 与测试索引更新，使文档门禁通过。
+\item 统计与数据面：迁入 A 的统计协议与算法，按 G-01 至 G-05 修正；接入 \path{stats-publisher} 与 501 候选反例；运行统计服务、数据面、契约样例与万条基线。
+\item 门户、成果与管理：按 C2-05、C2-06、C2-07 逐模块迁移与测试；执行 V3 迁移与治理事件闭环验证。
+\item 检索与投影：迁移 A 的检索服务，扩展 B 的学者投影与别名切换，重跑检索与同步测试。
+\item 前端收口：以 B 页面与壳层为底迁入 A 的可靠性改进，完成 C2-08、C2-09、C2-12 与 54 项回归及走查。
+\item 部署与 CI 收口：将编排调整为 14 容器，验证空卷冷启动、V3 升级、备份恢复与 CI 全流程。
+\item 全量复测与交接：按 C2-10、C2-11 汇总证据矩阵，完成两名非作者复核并更新共享任务条目与交接单。
+\end{enumerate}
+
+\subsection{复测门禁}
+
+整合后的提交按以下顺序执行，任一条失败即停止整合并登记缺陷。
+
+\begin{verbatim}
+npm ci
+npm run typecheck
+npm run test --workspace @asp/web -- --run
+npm run build
+npm run check:docs
+git diff --check
+
+cd services
+./mvnw.cmd -B -ntp clean verify
+
+$env:PYTHONPATH = "data-plane"
+python -m pytest tests/unit tests/etl tests/events -q
+python -m pytest tests/collector tests/bulk -q
+
+python scripts/stage2.py init
+python scripts/stage2.py config
+python scripts/stage2.py build
+python scripts/stage2.py up
+python scripts/stage2.py ps
+python scripts/stage2.py down
+\end{verbatim}
+
+所有测试计数以整合树实际输出为准，不引用两组分支的旧数字；跳过的用例逐条注明环境原因。统计、预测、治理与迁移的验收覆盖 D-01 至 D-05 的正反例，响应字段与错误码以评审后的契约为准。前端验收由 \path{check-atlas.cjs} 对 17 个路由逐一留证，并与 Vitest 回归一并归档。文档门禁要求 0 问题，提示词登记、评估记录与 AI 日志随最终提交同步。
+
+\section{验证边界与参考资料}
+
+7 份建议分别基于各自快照完成静态对照与分项实跑；本建议未在合并后的树上执行测试，所引测试数、覆盖率与性能数字均来自两组各自分支。真实 OpenAlex 采集需要负责人批准后启用，当前以 12 个合成来源与离线样本为证据。CI 中 13 容器健康与本地万条数据属于集成验证，业务口径验收与百万级容量结论以负责人评审为准。统计口径、契约附加项、V3 迁移与治理协议属于需要负责人确认的变更，确认记录附在整合提交中。
+
+原始建议如下：
+
+\begin{itemize}
+\item 雷俊杰，A 组，《代码编写第二阶段合并建议》，分支 \path{origin/merge-suggestions/Adonis}，提交 \path{8f451c4f}。
+\item 林绍宁，A 组，《代码编写第二阶段合并建议》，分支 \path{origin/feature/docs/c2-merge-linshaoning}，提交 \path{0f171e2e}。
+\item 王立斌，B 组，《代码编写第二阶段合并建议》，分支 \path{origin/feature/docs/stage2-merge-recommendation-wlb}，提交 \path{017070c3}。
+\item 刘凯文，B 组，《代码编写第二阶段合并建议》，分支 \path{origin/feature/docs/code-stage2-merge-recommendation-liukaiwen}，提交 \path{2a8ee8ef}。
+\item 吴文轩，B 组，《代码编写第二阶段合并建议》，分支 \path{origin/feature/docs/code-stage2-merge-recommendation-wuwenxuan}，提交 \path{b72b54f8}。
+\item 邹恒洲，B 组，《代码编写第二阶段合并建议》，分支 \path{origin/codex/c2-merge-zouhengzhou}，提交 \path{2de37961}。
+\item 刘正阳，B 组，《代码编写第二阶段合并建议》，微信提交压缩包，正文 SHA256 \path{A25EC44E...5451}。
+\item 代码编写第二阶段分工安排、SPEC 索引、OpenAPI 契约与第一阶段双组合并建议。
+\end{itemize}
+
+\end{document}

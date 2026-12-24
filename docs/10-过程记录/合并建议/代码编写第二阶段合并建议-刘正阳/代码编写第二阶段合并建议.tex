@@ -1,0 +1,294 @@
+% !TEX program = xelatex
+% ============================================================
+%  课程报告通用模板 —— 软件系统分析与设计
+%  格物志 SCHOLARIS
+% ============================================================
+\documentclass[12pt,a4paper]{ctexart}
+
+% ========== 页面与边距 ==========
+\usepackage[top=2.5cm,bottom=2.5cm,left=2.8cm,right=2.8cm]{geometry}
+
+% ========== 行距与段落 ==========
+\usepackage{setspace}
+\onehalfspacing
+\setlength{\parskip}{0.3em}
+\setlength{\parindent}{2em}
+\setlength{\emergencystretch}{2em}
+
+% ========== 页眉页脚 ==========
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{14pt}
+\fancyhead[L]{\small 软件系统分析与设计}
+\fancyhead[R]{\small 代码编写第二阶段收尾合并建议}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% ========== 标题样式 ==========
+\usepackage{titlesec}
+\titleformat{\section}{\centering\bfseries\Large\heiti}{第\,\chinese{section}\,章}{0.5em}{}
+\titleformat{\subsection}{\bfseries\large\heiti}{\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}{\bfseries\normalsize\heiti}{\thesubsubsection}{0.5em}{}
+\titlespacing{\section}{0pt}{1.5ex plus 1ex minus .2ex}{1.5ex plus 2ex}
+\titlespacing{\subsection}{0pt}{1.2ex plus 1ex minus .2ex}{1ex plus 2ex}
+
+% ========== 表格 ==========
+\usepackage{etoolbox}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{float}
+\renewcommand{\arraystretch}{1.3}
+\setlength{\tabcolsep}{4pt}
+\AtBeginEnvironment{table}{\normalsize}
+
+% ========== 图表与目录 ==========
+\usepackage{graphicx}
+\usepackage{caption}
+\captionsetup{font={small},labelfont={bf}}
+\usepackage{tocloft}
+\renewcommand{\cftsecfont}{\bfseries}
+\renewcommand{\cftsecpagefont}{\bfseries}
+\setlength{\cftparskip}{2pt}
+
+% ========== 超链接 ==========
+\usepackage[hidelinks]{hyperref}
+
+% ============================================================
+
+\AtBeginEnvironment{tabularx}{\xeCJKsetup{PunctStyle=plain}}
+\AtBeginEnvironment{longtable}{\xeCJKsetup{PunctStyle=plain}}
+
+\begin{document}
+
+% ========== 封面 ==========
+\begin{titlepage}
+\thispagestyle{empty}
+\vspace*{2cm}
+\begin{center}
+{\heiti\zihao{1} 软件系统分析与设计\par}
+\vspace{0.8cm}
+{\heiti\zihao{2} 课程作业\par}
+\vspace{2cm}
+{\bfseries\zihao{2} 学术成果分享平台——格物志\par}
+\vspace{0.5cm}
+{\bfseries\zihao{2} 代码编写第二阶段收尾合并建议\par}
+\vspace{3cm}
+
+\begin{flushright}\zihao{3}
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{ll}
+课程名称： & 软件系统分析与设计 \\
+小组编号： & 第 17 组 \\
+小组名称： & 点击输入文字 \\
+指导教师： & 谭火彬 \\
+提交日期： & 2026 年 12 月 24 日 \\
+版　　本： & v1.0 \\
+\end{tabular}
+\end{flushright}
+
+\vfill
+\begin{center}\zihao{4}
+二〇二六年十二月
+\end{center}
+\end{center}
+\end{titlepage}
+
+% ========== 项目组成员 ==========
+\section*{项目组成员}
+\addcontentsline{toc}{section}{项目组成员}
+
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|c|c|X|c|}
+\hline
+\textbf{学号} & \textbf{姓名} & \textbf{主要承担工作} & \textbf{作业占比}  \\
+\hline
+24371379 & 吴昌骏 & 前端与整合 & 按阶段分工  \\
+\hline
+24373150 & 雷俊杰 & 采集 & 按阶段分工  \\
+\hline
+24373146 & 林绍宁 & 测试 & 按阶段分工  \\
+\hline
+24371078 & 张曹远臻 & 后端 & 按阶段分工  \\
+\hline
+22376204 & 王立斌 & 采集 & 按阶段分工  \\
+\hline
+24373192 & 吕海齐 & 前端与整合 & 按阶段分工  \\
+\hline
+24371355 & 邹恒洲 & 测试 & 按阶段分工  \\
+\hline
+24373526 & 吴文轩 & 后端 & 按阶段分工  \\
+\hline
+24371380 & 刘凯文 & 采集 & 按阶段分工  \\
+\hline
+24373343 & 刘正阳 & 前端 & 按阶段分工  \\
+\hline
+\end{tabularx}
+\end{table}
+
+% ========== 版本变更历史 ==========
+\section*{版本变更历史}
+\addcontentsline{toc}{section}{版本变更历史}
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|c|c|X|X|}
+\hline
+\textbf{版本} & \textbf{提交日期} & \textbf{主要编制人·审核人} & \textbf{版本说明}  \\
+\hline
+v1.0 & 2026-12-24 & 刘正阳 / TODO & 第二阶段两组代码对比与合并建议  \\
+\hline
+\end{tabularx}
+\end{table}
+
+\newpage
+
+% ========== 目录 ==========
+\tableofcontents
+\newpage
+
+\section{比较范围}
+
+本建议比较代码编写第二阶段两组总分支的最新提交：A 组为 \path{origin/group-a/stage2-code} 的 \texttt{aab2487}，B 组为 \path{origin/group-b/stage2-code} 的 \texttt{abd474e}，共同祖先为 \texttt{b104407}。比较对象是两组阶段总分支，不含个人任务分支、整合预合并分支与 \texttt{develop}。
+
+按文件路径和内容摘要核对，A 组相对共同祖先改动 246 个文件，B 组改动 208 个文件；两组都改动的路径 89 个，其中仅 3 个文件内容完全相同，86 个文件存在差异。仅 A 组改动的路径 157 个，仅 B 组改动的路径 119 个。完全相同的是 \path{infra/compose/stage2/default.conf}、\texttt{AdminState.java} 和 \path{tests/collector/test_admin_live.py}，直接保留单份。
+
+两组差异集中在三个方向：统计与数据面的实现路径、门户与成果的契约字段持久化、部署编排和前端测试覆盖。文件数量不直接代表完成度，以下按任务和模块给出取舍。
+
+\section{整合基线}
+
+建议以 B 组阶段树 \texttt{abd474e} 作为仓库骨架，把 A 组的后端、数据面、统计、检索和门户字段作为模块增量。B 树保持冻结的 SRS、SPEC、OpenAPI 与 V1/V2 DDL，包含 13 个容器的从零启动 CI、C2-08/C2-09 前端页面与 54 项前端测试、C2-12 三分区壳层和本地八链路证据；以它作为回归基线可以保持契约与部署面的稳定。
+
+A 组的优势集中在可独立验证的领域能力：统计的 \texttt{ScholarGraph}、\texttt{ForecastEvaluator} 与预测评估记录，检索的 \texttt{SearchScholars}、\texttt{ElasticsearchScholarIndex}，门户维护的契约字段与 V3 迁移，成果服务的七项完整度与纠错幂等，真实 MySQL、RabbitMQ、ES 恢复测试，以及浏览器走查脚本。上述能力按任务移植到 B 骨架，不以 B 树的现有缺口为由保留空实现或旧 schema。
+
+统计服务保留 B 的统一 \texttt{Publication.Reader}、\texttt{SnapshotFiles} 与 \texttt{PublishStats}，在同一份发布快照上接入 A 的领域算法、历史摘要读取和评估记录。A 的 C2-02 使用独立的 61 字符分析快照 ID，C2-01 榜单使用 64 字符 ID，两个空间分别维护；合并时使用 B 的同一快照 ID 空间，并补跨刷新分页回归。
+
+C2-03 以 B 的 \texttt{bulk} 为运行主线：12 个合成来源、10,436 条成果、游标/增量/重抓、离线投影与 OpenAlex 真实源均保留。A 的 \texttt{etl.incremental/real\_es.py}、检查点恢复、候选召回正确性测试与 SRC-COMP-1 七项完整率口径移植到该主线，只保留一个运行入口。
+
+\clearpage
+\section{按任务整合建议}
+
+\begin{longtable}{|p{1.2cm}|p{3.2cm}|p{3.2cm}|p{5.2cm}|p{1.6cm}|}
+\hline
+\textbf{任务} & \textbf{A 组贡献} & \textbf{B 组贡献} & \textbf{合并建议} & \textbf{来源} \\
+\hline
+\endfirsthead
+\hline
+\multicolumn{5}{|c|}{（续表）} \\
+\hline
+\textbf{任务} & \textbf{A 组贡献} & \textbf{B 组贡献} & \textbf{合并建议} & \textbf{来源} \\
+\hline
+\endhead
+\hline
+\endfoot
+C2-01 & 数据面发布、历史快照读取、总览/排名/趋势算法 & 统一发布快照、校验回退、公开成果过滤、19 项统计测试 & 保留 B 的发布/校验与数据时间点，移植 A 的历史读取和查询算法 & 合并 \\
+\hline
+C2-02 & 图/路径/中心度、预测、评估记录、字符串 ID、500/5000 边界 & 七接口共用发布快照、路径/中心度算法基础、快照状态 & 移植 A 的领域算法、评估记录和边界测试；补必填 field、422 契约与字符串 ID & 合并 \\
+\hline
+C2-03 & 增量/重复/断点恢复、真实 ES 回放、候选召回、SRC-COMP-1 七项完整率 & 12 源目录、10,436 条、游标/增量/重抓、OpenAlex 真实源与合规校验 & 以 B 为运行主线，移植 A 的恢复、真实 ES、候选召回与完整率口径 & 合并 \\
+\hline
+C2-04 & 15 容器（含 storage、stats-publisher）、健康检查与 ES 诊断 & 13 容器、从零启动 CI、学者认领投影、失败日志 & 以 B 编排为底，补统计发布容器、健康检查与清理步骤；统一项目名和端口 & 合并 \\
+\hline
+C2-05 & 契约字段读写、V3 迁移、版本拒绝审计、42 项服务测试 & V1/V2 兼容、33 项服务测试、页面 03 接口说明 & 采用 A 的字段、严格校验、拒绝审计与测试；V3 按 V1→V2→V3 审查迁移 & 采用 A 并审 V3 \\
+\hline
+C2-06 & 七项完整度、关键词/领域参与排序、纠错幂等、JDBC/来源快照测试 & 相关成果预过滤、补充说明测试、读取路径增强 & 采用 A 的完整度、排序、纠错与来源快照实现；保留 B 的预过滤性能思路 & 采用 A \\
+\hline
+C2-07 & 脱敏字段、JDBC 权限审计、拒绝审计、治理临时文件与回执上限 & 定时归档、持久化测试、环境变量白名单、目标范围幂等键 & 合成 B 的调度/持久化/白名单与 A 的审计/脱敏/回执保护；治理协议两侧同时切换 & 合并 \\
+\hline
+C2-08 & 统计/门户页面、URL 深链、相关成果面板、15 项页面测试 & 统计查询/门户维护页面、54 项前端测试基础 & 页面功能与测试以 B 为基线，补 A 的并发保护、上传复用与浏览器走查 & 采用 B 页面 \\
+\hline
+C2-09 & 真实登录、\texttt{usePanel}、上传重试复用、管理组件 & 认领/审核/采集/治理/审计/权限页面、证据上传与 16 项测试 & 保留 B 页面与错误状态；接真实登录、取消保护和上传复用 & 采用 B 页面 + A 登录 \\
+\hline
+C2-10 & 真实中间件八链路、万条网关基线、会话/限流/日志检查 & 13 容器 CI 健康、10,436 条数据与性能记录、回归报告 & 保留 A 的真实环境脚本和 B 的 CI/证据组织，最终提交统一重跑 & 合并 \\
+\hline
+C2-11 & 79 行需求矩阵、62 行证据、17 行阻塞、真实 MQ/ES 恢复 & 77 条需求/创新矩阵、本地八链路、123 条性能明细 & 合并矩阵与阻塞编号；先修学者检索、ID 类型后重跑对应行 & 合并 \\
+\hline
+C2-12 & 图框/地形组件、学科地形配色、浏览器 17 路由走查 & 三分区壳层、快捷键、画布、等值线、素材许可清单、54 项测试 & 视觉以 B 的壳层/画布/快捷键为基线，移植 A 的浏览器验收工具 & 采用 B 视觉 \\
+\hline
+\end{longtable}
+
+\clearpage
+\section{需要同步确认的规范与数据边界}
+
+合并版本涉及四项需要项目组统一确认的边界，确认后同步修改规范、契约、实现、测试和索引，避免两组各自保留一套口径。
+
+\begin{longtable}{|p{2.2cm}|p{6.0cm}|p{6.4cm}|}
+\hline
+\textbf{事项} & \textbf{现状} & \textbf{合并处理} \\
+\hline
+\endfirsthead
+\hline
+\multicolumn{3}{|c|}{（续表）} \\
+\hline
+\textbf{事项} & \textbf{现状} & \textbf{合并处理} \\
+\hline
+\endhead
+\hline
+\endfoot
+统计契约扩展 & A 在 \texttt{stats.openapi.yaml} 为四项分析接口增加可选 \texttt{snapshotId}、路径/中心度 422，并把预测 \texttt{snapshotId} 设为必填可空；B 保持冻结 v1.2 & 由接口负责人和统计口径负责人确认；采纳则同步更新 OpenAPI、SPEC、Bundle、样例、前端类型和全部测试；保持冻结则从合并版本去掉附加契约能力，保留 B 的 v1.2 接口 \\
+\hline
+MAE 相等边界 & A 按任务说明“MAE 不高于基线才展示”实现，并修改 SPEC AC-8；B 按冻结 AC-8 将相等判为不可用 & 项目组统一确认后同步 SPEC、任务说明、README、样例与测试；合并时只保留一个判定 \\
+\hline
+统计有效成果范围 & A 的发布/分析只排除删除和归并；B 额外过滤 \texttt{is\_public=1} & 明确“有效成果”是否含非公开成果；确认后统一 SPEC、README、SQL 和测试，保证概览、排名、网络、预测使用同一分母 \\
+\hline
+输出 V3 迁移 & A 的 V3 保存专利发明人、授权日期精度、项目负责人姓名、获奖年份、非论文摘要与关键词；B 使用 V1/V2 并拒绝或忽略部分字段 & 由数据库维护者逐行审查 V3，按 V1→V2→V3 验证空库与旧库升级、备份和回退；确认后保证门户写读闭环与契约字段一致 \\
+\hline
+治理命令协议 & A 使用 \texttt{expected}/\texttt{key} 与退出码 9，B 使用 \texttt{mode}/\texttt{saved}/\texttt{previewId}/\texttt{expected} 与 JSON 40901；两侧 Java/Python 协议互斥 & 选择一套作为合并协议，同时修改 \texttt{AdminPorts}、\texttt{MergeGovernance}、\texttt{AdminService}、\texttt{data-plane/etl/merge/governance.py} 和两侧测试；保留 B 的环境变量白名单与 A 的临时文件/回执上限 \\
+\hline
+提示词编号 & A 的 codegen 026～036、test 005～008 与 B 的 026～035、005～007 重叠 & 保留 B 的 026～035 与 005～007，A 重编为 codegen 037～047、test 009～012；合并后登记 41 份 codegen、11 份 test，并同步日志与索引 \\
+\hline
+\end{longtable}
+
+\section{跨组文件采纳}
+
+A 组需移植的文件包括：\texttt{ScholarGraph}、\texttt{ForecastEvaluator}、\texttt{ForecastAudit}、历史快照读取逻辑、\texttt{SearchScholars} 与 \texttt{ElasticsearchScholarIndex}、门户契约字段与严格校验、输出服务七项完整度与纠错幂等、管理服务的脱敏/权限审计/回执保护、真实中间件测试、浏览器走查脚本、\texttt{quality.json} 与契约测试。移植时保留对应的领域测试和边界数据。
+
+B 组需保留的文件包括：\texttt{PublishStats}、\texttt{SnapshotFiles}、统一 \texttt{StatsService}、\texttt{bulk} 与 OpenAlex 真实源、13 容器编排、\texttt{AuditArchiver}、\texttt{PermissionPersistenceTest}、\texttt{GovernanceFlowTest}、\texttt{RelatedSupplementTest} 的推荐/补充边界部分、C2-08/C2-09 页面与测试、C2-12 壳层/画布/快捷键与素材许可清单、C2-11 证据矩阵与归档校验脚本。B 的完整度断言按 SRC-COMP-1 七项改写。
+
+两套统计发布器、两套分析快照 ID、两套治理协议、两套视觉体系和两套前端 API 客户端合并时各保留一套。B 的 \texttt{contracts/governance-command.md} 与 A 的 V3 迁移作为边界事项按上一节的确认结果处理。
+
+\section{整合顺序与验收}
+
+\begin{enumerate}
+\item 固定输入提交与文件清单，完成统计契约、MAE 边界、统计公开范围、V3 迁移、治理协议与提示词编号的确认。
+\item 以 B 阶段树建立整合分支，先合并提示词、过程记录、测试报告、交接单与 README，运行文档检查。
+\item 移植统计领域算法与历史读取，保持 B 的唯一发布快照；再移植 C2-05、C2-06、C2-07 的字段、完整度、纠错、审计和治理协议，每个模块合并后立即运行服务测试。
+\item 把 A 的 \texttt{real\_es}、检查点恢复、候选召回、真实中间件测试接入 B 的 C2-03 与 C2-10/11 流程，保留 B 的 OpenAlex 源与 10,436 条数据基线。
+\item 前端以 B 页面和 54 项测试为基线，接入 A 的真实登录、\texttt{usePanel}、上传复用和浏览器走查；视觉只保留 B 的壳层/画布/快捷键方案。
+\item 在 B 的 13 容器上增加统计发布容器与完整学者投影，合并 CI 的清理、失败日志与超时设置；统一项目名、端口和部署文档。
+\item 在最终提交上重跑全部验收，包括 Maven 全模块、Python 数据面、前端类型检查/测试/构建、文档检查、空卷全栈启动、学者检索、认领/撤权同步、统计固定快照分页和真实中间件恢复。
+\end{enumerate}
+
+\begin{verbatim}
+npm ci
+npm run typecheck
+npm run test --workspace @asp/web -- --run
+npm run build
+npm run check:docs
+git diff --check
+
+cd services
+./mvnw.cmd -B -ntp clean verify
+
+cd ..
+set PYTHONPATH=data-plane
+python -m pytest tests/unit tests/etl tests/events tests/collector tests/bulk -q
+
+python scripts/stage2.py init
+python scripts/stage2.py config
+python scripts/stage2.py build
+python scripts/stage2.py up
+python scripts/stage2.py ps
+python scripts/stage2.py down
+\end{verbatim}
+
+验收记录应包含最终提交号、命令、退出结果、跳过的用例及原因，并把 A 的真实中间件测试和 B 的全栈/性能证据归档到同一提交。统计总览、学者检索、认领与撤权后的索引切换、固定快照跨页刷新分别保留独立断言。
+
+\section{结论}
+
+第二阶段两组代码可以合并为一份综合版本：以 B 组的阶段树保持契约、部署和前端测试的连续性，以 A 组的领域算法、检索、门户字段、成果治理和真实环境测试补齐功能深度。统计服务统一到 B 的发布快照，C2-03 统一到 B 的批量数据与真实源主线，前端统一到 B 的页面与视觉体系，真实中间件和浏览器走查采用 A 的验证能力。合并前完成契约、MAE 边界、统计公开范围、V3 迁移、治理协议和提示词编号的确认，并在最终提交上重跑全部门禁，即可进入第二阶段收尾合并。
+
+\end{document}
