@@ -22,7 +22,16 @@ public final class OutputRead {
 
     public record Person(String name, String claimState) {}
     public record References(Map<String, Person> scholars, Map<String, String> institutions,
-                             Map<String, String> fields, Map<String, String> sourceLicenses) {}
+                             Map<String, String> fields, Map<String, String> sourceLicenses,
+                             Map<String, Boolean> approvedSources) {
+        public References(Map<String, Person> scholars, Map<String, String> institutions,
+                          Map<String, String> fields, Map<String, String> sourceLicenses) {
+            this(scholars, institutions, fields, sourceLicenses, Map.of());
+        }
+        public References {
+            approvedSources = approvedSources == null ? Map.of() : Map.copyOf(approvedSources);
+        }
+    }
     public record Author(String id, String name, List<String> institutionNames, String claimState) {}
     public record Summary(String id, String type, String title, List<Author> authors,
                           RelatedDate relatedDate, Long citationCount) {}
@@ -35,7 +44,19 @@ public final class OutputRead {
                          List<Authorship> authorships, List<Institution> institutions, List<String> fields,
                          List<String> keywords, List<Summary> relatedOutputs) {}
     public record VersionedDetail(Detail detail, String version) {}
+    /** 冻结契约以空 items 表示 no_related，避免增加未定义响应字段。 */
     public record Related(List<Summary> items, String basis) {}
+    public record RelatedCandidate(Head head, List<String> keywords, List<String> fields) {
+        public RelatedCandidate {
+            keywords = keywords == null ? List.of() : List.copyOf(keywords);
+            fields = fields == null ? List.of() : List.copyOf(fields);
+        }
+    }
+    public record SupplementFacts(String abstractText, List<SourceFact> sources) {
+        public SupplementFacts {
+            sources = sources == null ? List.of() : List.copyOf(sources);
+        }
+    }
     public record Completeness(int sourceCount, long registeredSourceCount, List<String> missingFields,
                                String ruleVersion) {}
     public record Supplement(List<String> questions, List<String> contributions, List<Link> links, boolean generated) {}

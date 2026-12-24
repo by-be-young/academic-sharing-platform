@@ -19,14 +19,22 @@ public final class AdminService {
     private final ObjectMapper json;
     private final Clock clock;
     private final Duration retention;
+    private final Set<String> masked;
+    private final PermissionAudits permissionAudits;
     public AdminService(Store store, Transport transport, Governance governance, boolean isolatedGovernance,
                         ObjectMapper json, Clock clock) {
-        this(store, transport, governance, isolatedGovernance, json, clock, 180);
+        this(store, transport, governance, isolatedGovernance, json, clock, 180, Set.of(), cutoff -> List.of());
     }
     public AdminService(Store store, Transport transport, Governance governance, boolean isolatedGovernance,
                         ObjectMapper json, Clock clock, int days) {
-        if (days < 1) throw new IllegalArgumentException("审计保留期必须为正数");
-        retention = Duration.ofDays(days);
+        this(store, transport, governance, isolatedGovernance, json, clock, days, Set.of(), cutoff -> List.of());
+    }
+    public AdminService(Store store, Transport transport, Governance governance, boolean isolatedGovernance,
+                        ObjectMapper json, Clock clock, int days, Set<String> masked, PermissionAudits permissionAudits) {
+        if (days <= 0) throw new IllegalArgumentException("审计保留期须为正数");
+        this.retention = Duration.ofDays(days);
+        this.masked = masked;
+        this.permissionAudits = permissionAudits;
         this.store = store; this.transport = transport; this.governance = governance;
         this.isolatedGovernance = isolatedGovernance; this.json = json; this.clock = clock;
     }
@@ -160,22 +168,6 @@ public final class AdminService {
                 .sorted(Comparator.comparing(ItemEntry::createdAt).thenComparing(x -> x.value().id())).map(ItemEntry::value)
                 .filter(x -> status == null || status.equals(x.status())).toList(), page, size));
     }
-    public Reply<PermissionReceipt> permission(PermissionAdminService permissions, Actor actor, String account,
-            PermissionChange change, boolean grant, String key, String trace) {
-        actor.require(Permission.CONFIGURE);
-        return audited(actor, grant ? "permission.grant" : "permission.revoke", "account", account, trace,
-                s -> once(s, actor, (grant ? "grant/" : "revoke/") + account, key,
-                fingerprint(change), PermissionReceipt.class, trace,
-                () -> {
-                      var result = permissions.changeWithAudit(actor, account, change, grant, trace);
-                      s.audits.add(new Audit(result.auditId(), trace, "account", actor.accountId(),
-                              grant ? "permission.grant" : "permission.revoke", "account", account, "[REDACTED]",
-                              Map.of("permission", change.permission(), "granted", result.before()),
-                              Map.of("permission", change.permission(), "granted", grant), "success", clock.instant()));
-                      return result.receipt();
-                  }));
-    }
-
     public Reply<Preview> preview(Actor actor, String id, Change change, String trace) {
         return audited(actor, "governance.preview", "governance", id, trace, s -> {
             actor.require(Permission.GOVERN);
@@ -209,54 +201,78 @@ public final class AdminService {
                         && saved.value().version() == request.version(), 40901, "预览已失效，请重新预览");
                 if (saved.change().targetId() != null)
                     require(s.items.values().stream().anyMatch(x -> x.value().objectId().equals(saved.change().targetId()) && scoped(x.actors(), actor)), 40301, "目标对象权限已变化");
-                Receipt receipt = null;
                 Impact impact;
+                String auditId;
                 if (governance instanceof Writer writer) {
-                    require(saved.expected() != null && saved.snapshot().equals(fingerprint(saved.expected())),
-                            40901, "预览需重新生成");
-                    receipt = writer.apply(item, saved, key, trace);
-                    require(receipt.difference() == 0 && receipt.auditId() != null, 40901, "执行核对失败");
-                    impact = receipt.impact();
+                    require(saved.expected() != null, 40901, "请重新生成事实预览");
+                    var applied = writer.apply(item, saved.change(), saved.expected(), actor.accountId(),
+                            request.previewId(), fingerprint(List.of(actor.accountId(), id, key)), trace);
+                    impact = applied.impact();
+                    auditId = applied.auditId();
                 } else {
                     require(isolatedGovernance, 50301, "治理事实写入口尚未连接");
                     impact = governance.inspect(item, saved.change());
+                    auditId = id();
                 }
                 require(saved.snapshot().equals(fingerprint(impact)), 40901, "对象快照已变化，请重新预览");
                 require(impact.ids().equals(saved.value().affectedIds()) && impact.outputs() == saved.value().affectedOutputs()
                         && impact.scholars() == saved.value().affectedScholars() && impact.search() == saved.value().affectedSearch(), 40901, "影响范围已变化，请重新预览");
                 var updated = new Item(id, item.kind(), "applied", item.objectId(), item.version() + 1, item.evidence());
                 s.items.put(id, new ItemEntry(updated, entry.actors(), entry.createdAt()));
-                String auditId = receipt == null ? id() : receipt.auditId();
-                s.audits.add(new Audit(auditId, trace, "account", actor.accountId(),
-                        "governance." + saved.change().action(), "governance", id,
-                        receipt == null ? "isolated" : "difference=0",
-                        Redactor.mask(impact.before()), Redactor.mask(impact.after()), "success", clock.instant()));
+                s.audits.add(new Audit(auditId, trace, "account", actor.accountId(), "governance." + saved.change().action(),
+                        "governance", id, "difference=0", mask(impact.before()), mask(impact.after()), "success", clock.instant()));
                 return new Execution(id, updated.version(), auditId, saved.value().affectedIds());
             });
         });
     }
-    /** 在相同持久化事务中将到期记录移入历史分区，保留全部历史。 */
-    public int archive() {
-        Instant cutoff = clock.instant().minus(retention);
-        return store.transact(s -> {
-            int count = s.audits.size();
-            s.audits.removeIf(record -> {
-                if (record.createdAt().isAfter(cutoff)) return false;
-                s.archivedAudits.add(record);
-                return true;
-            });
-            return count - s.audits.size();
+    /** 权限成功审计与角色在同一 JDBC 事务写入，拒绝记录由管理工作集保存。 */
+    public Reply<PermissionReceipt> permission(Actor actor, String id, PermissionChange change, boolean grant,
+                                               String key, String trace, PermissionAdminService permissions) {
+        String action = grant ? "permission.grant" : "permission.revoke";
+        return audited(actor, action, "account", id, trace, state -> {
+            actor.require(Permission.CONFIGURE);
+            // 管理工作集仅保存请求摘要，避免将变更理由作为幂等载荷明文保存。
+            return once(state, actor, action, key, fingerprint(List.of(id, change)), PermissionReceipt.class, trace,
+                    () -> permissions.change(actor, id, change, grant, trace));
         });
     }
     public Page<Audit> audits(Actor actor, AuditFilter filter, int page, int size) {
         actor.require(Permission.GOVERN); // admin.openapi listAuditEvents 的入口权限。
         require(filter.from() == null || filter.to() == null || !filter.to().isBefore(filter.from()), 40001, "时间范围无效");
-        return store.transact(s -> page(s.audits.stream().filter(a -> a.createdAt().isAfter(clock.instant().minus(retention)))
+        Instant cutoff = clock.instant().minus(retention);
+        var permissions = actor.permissions().contains(Permission.CONFIGURE)
+                && matches(filter.objectType(), "account") ? permissionAudits.since(cutoff) : List.<Audit>of();
+        return store.transact(s -> page(java.util.stream.Stream.concat(
+                s.audits.stream().filter(a -> a.createdAt().isAfter(cutoff)), permissions.stream())
                 .filter(a -> visible(s, actor, a)).filter(a -> matches(filter.traceId(), a.traceId()) && matches(filter.actorId(), a.actorId())
                         && matches(filter.objectType(), a.objectType()) && matches(filter.objectId(), a.objectId()) && matches(filter.result(), a.result()))
                 .filter(a -> filter.from() == null || !a.createdAt().isBefore(filter.from()))
                 .filter(a -> filter.to() == null || !a.createdAt().isAfter(filter.to()))
-                .sorted(Comparator.comparing(Audit::createdAt).reversed().thenComparing(Audit::id)).toList(), page, size));
+                .sorted(Comparator.comparing(Audit::createdAt).reversed().thenComparing(Audit::id))
+                .map(this::sanitized).toList(), page, size));
+    }
+    private Audit sanitized(Audit row) {
+        return new Audit(row.id(), row.traceId(), row.actorType(), row.actorId(), row.action(), row.objectType(),
+                row.objectId(), "difference=0".equals(row.detail()) ? row.detail() : null, mask(row.beforeValue()), mask(row.afterValue()), row.result(), row.createdAt());
+    }
+    private Object mask(Object raw) {
+        Object safe = Redactor.mask(raw);
+        if (safe instanceof Map<?, ?> fields) fields.keySet().removeAll(masked);
+        return safe;
+    }
+    private int archive(AdminState state, Instant cutoff) {
+        int before = state.audits.size();
+        state.audits.removeIf(row -> {
+            if (row.createdAt().isAfter(cutoff)) return false;
+            state.archivedAudits.add(sanitized(row));
+            return true;
+        });
+        return before - state.audits.size();
+    }
+    /** 在相同持久化事务中将到期记录移入历史分区；调度入口统一由 AuditArchiver 提供。 */
+    public int archive() {
+        Instant cutoff = clock.instant().minus(retention);
+        return store.transact(s -> archive(s, cutoff));
     }
     private boolean visible(AdminState s, Actor actor, Audit a) {
         return switch (a.objectType()) {
@@ -304,7 +320,7 @@ public final class AdminService {
     public String audit(AdminState s, Actor actor, String action, String type, String objectId, Object before, Object after, String result, String trace) {
         String id = id();
         s.audits.add(new Audit(id, trace, actor == null ? "system" : "account", actor == null ? null : actor.accountId(),
-                action, type, objectId, null, Redactor.mask(before), Redactor.mask(after), result, clock.instant()));
+                action, type, objectId, null, mask(before), mask(after), result, clock.instant()));
         return id;
     }
 }

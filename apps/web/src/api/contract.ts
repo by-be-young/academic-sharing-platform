@@ -305,6 +305,7 @@ export interface ForecastPoint {
 
 export interface FieldForecast {
     state: 'ready' | 'insufficient_data' | 'prediction_unavailable'
+    snapshotId: string | null
     history: ForecastPoint[]
     forecast: ForecastPoint[]
     method: string | null
@@ -662,3 +663,27 @@ export const ERROR_CODES = {
     server: 50001,
     unavailable: 50301,
 } as const
+
+/** 页面 03 维护回执和可跳转的完善清单，字段与 scholar 契约一致。 */
+export interface ChangeReceipt {
+    id: string
+    version: number
+}
+export interface PortalUpdate {
+    version: number
+    name?: string
+    orcid?: string | null
+    researchFields?: string[]
+}
+export interface PortalVisibility {
+    version: number
+    portalInformation: 'public' | 'restricted'
+    claimEvidence: 'authorized_only'
+}
+export interface PortalCompleteness {
+    missingItems: {
+        kind: 'missingField' | 'unlinkedOutput' | 'missingSource'
+        field: string | null
+        targetId: string | null
+    }[]
+}

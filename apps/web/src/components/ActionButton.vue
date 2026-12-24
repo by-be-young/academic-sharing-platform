@@ -8,7 +8,7 @@ const props = withDefaults(
         text: string
         /** 右侧圆形徽章内的符号 */
         icon?: string
-        /** quiet = 浅灰（默认，无强调）｜plate = 深灰（对比项）｜signal = 黄（强调 / 推荐项） */
+        /** quiet = 浅灰（默认，无强调）｜plate = 深灰（对比项）｜signal = 暖橙（强调 / 推荐项） */
         variant?: 'quiet' | 'plate' | 'signal'
         /** md 常规｜sm 紧凑（顶栏）｜xs 小尺寸（卡片内 / 列表行内） */
         size?: 'md' | 'sm' | 'xs'

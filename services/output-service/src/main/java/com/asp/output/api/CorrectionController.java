@@ -12,6 +12,7 @@ import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 /** 成果纠错受理入口；登录账号仅作为提交人记录，不直接改事实。 */
@@ -38,11 +39,19 @@ public class CorrectionController {
         String description = text(body, "description");
         List<String> sources = strings(body.get("sourceReferences"));
         var receipt = service.submit(id, identity.account(authorization).orElse(null), description, sources,
-                TraceFilter.traceId(request));
+                TraceFilter.traceId(request), key);
         String trace = TraceFilter.traceId(request);
         return ResponseEntity.created(URI.create("/api/v1/outputs/" + id))
                 .header("X-Trace-Id", trace)
                 .body(ApiResponse.success(receipt, trace));
+    }
+
+    /** 区分 OpenAPI 约定的 40902 幂等载荷冲突与通用 40901。 */
+    @ExceptionHandler(CorrectionStore.IdempotencyConflict.class)
+    ResponseEntity<ApiResponse.Error> idempotencyConflict(CorrectionStore.IdempotencyConflict failure,
+                                                           HttpServletRequest request) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(new ApiResponse.Error(40902, failure.getMessage(), List.of(), TraceFilter.traceId(request)));
     }
 
     private static String text(JsonNode body, String field) {

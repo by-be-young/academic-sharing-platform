@@ -67,6 +67,21 @@ const forecastError = ref<ApiError | null>(null)
 const relatedStatus = ref<PanelStatus>('idle')
 const related = ref<RelatedResults | null>(null)
 const relatedError = ref<ApiError | null>(null)
+const analysisSnapshotId = ref<string | null>(null)
+
+/** 每类请求独立编号；刷新或范围切换后，迟到的旧响应不得覆盖新状态。 */
+let overviewSeq = 0
+let rankSeq = 0
+let trendsSeq = 0
+let forecastSeq = 0
+let networkSeq = 0
+let centralitySeq = 0
+let pathSeq = 0
+let relatedSeq = 0
+
+function adoptSnapshot(snapshotId: string | null | undefined): void {
+    if (snapshotId) analysisSnapshotId.value = snapshotId
+}
 
 const TYPE_OPTIONS: Array<{ value: OutputType | ''; label: string }> = [
     { value: '', label: '全部类型' },
@@ -119,6 +134,15 @@ const selectedNode = computed(
 )
 
 function resetPanelState(): void {
+    overviewSeq++
+    rankSeq++
+    trendsSeq++
+    forecastSeq++
+    networkSeq++
+    centralitySeq++
+    pathSeq++
+    relatedSeq++
+    analysisSnapshotId.value = null
     overview.value = null
     overviewStatus.value = 'idle'
     overviewError.value = null
@@ -179,12 +203,17 @@ function buildScopeQuery() {
 async function loadOverview(): Promise<void> {
     const query = buildScopeQuery()
     if (!query) return
+    const seq = ++overviewSeq
     overviewStatus.value = 'loading'
     overviewError.value = null
     try {
-        overview.value = await api.getStatsOverview(query)
+        const data = await api.getStatsOverview(query)
+        if (seq !== overviewSeq) return
+        overview.value = data
+        adoptSnapshot(data.snapshot?.meta.snapshotId)
         overviewStatus.value = 'ready'
     } catch (error) {
+        if (seq !== overviewSeq) return
         overviewError.value = toApiError(error, '统计总览读取失败')
         overviewStatus.value = errorStatus(overviewError.value)
     }
@@ -202,6 +231,7 @@ async function loadRankings(reset: boolean): Promise<void> {
             void router.replace({ query: next })
         }
     }
+    const seq = ++rankSeq
     rankStatus.value = 'loading'
     rankError.value = null
     try {
@@ -210,12 +240,15 @@ async function loadRankings(reset: boolean): Promise<void> {
             type: rankType.value || undefined,
             page: rankPage.value,
             size: rankSize,
-            snapshotId: rankSnapshotId.value ?? undefined,
+            snapshotId: rankSnapshotId.value ?? analysisSnapshotId.value ?? undefined,
         })
+        if (seq !== rankSeq) return
         rankings.value = data
         rankSnapshotId.value = data.snapshot?.meta.snapshotId ?? rankSnapshotId.value
+        adoptSnapshot(data.snapshot?.meta.snapshotId)
         rankStatus.value = 'ready'
     } catch (error) {
+        if (seq !== rankSeq) return
         rankError.value = toApiError(error, '机构排名读取失败')
         rankStatus.value = errorStatus(rankError.value)
     }
@@ -224,12 +257,17 @@ async function loadRankings(reset: boolean): Promise<void> {
 async function loadTrends(): Promise<void> {
     const query = buildScopeQuery()
     if (!query) return
+    const seq = ++trendsSeq
     trendsStatus.value = 'loading'
     trendsError.value = null
     try {
-        trends.value = await api.getFieldTrends(query)
+        const data = await api.getFieldTrends(query)
+        if (seq !== trendsSeq) return
+        trends.value = data
+        adoptSnapshot(data.snapshot?.meta.snapshotId)
         trendsStatus.value = 'ready'
     } catch (error) {
+        if (seq !== trendsSeq) return
         trendsError.value = toApiError(error, '领域趋势读取失败')
         trendsStatus.value = errorStatus(trendsError.value)
     }
@@ -238,15 +276,21 @@ async function loadTrends(): Promise<void> {
 async function loadForecast(): Promise<void> {
     const query = buildScopeQuery()
     if (!query) return
+    const seq = ++forecastSeq
     forecastStatus.value = 'loading'
     forecastError.value = null
     try {
-        forecast.value = await api.getFieldForecast(query.field, {
+        const data = await api.getFieldForecast(query.field, {
             yearFrom: query.yearFrom,
             yearTo: query.yearTo,
+            snapshotId: analysisSnapshotId.value ?? undefined,
         })
+        if (seq !== forecastSeq) return
+        forecast.value = data
+        adoptSnapshot(data.snapshotId)
         forecastStatus.value = 'ready'
     } catch (error) {
+        if (seq !== forecastSeq) return
         forecastError.value = toApiError(error, '领域预测读取失败')
         forecastStatus.value = errorStatus(forecastError.value)
     }
@@ -255,12 +299,20 @@ async function loadForecast(): Promise<void> {
 async function loadNetwork(): Promise<void> {
     const query = buildScopeQuery()
     if (!query || !startScholarId.value) return
+    const seq = ++networkSeq
     networkStatus.value = 'loading'
     networkError.value = null
     try {
-        network.value = await api.getScholarNetwork(startScholarId.value, query)
+        const data = await api.getScholarNetwork(startScholarId.value, {
+            ...query,
+            snapshotId: analysisSnapshotId.value ?? undefined,
+        })
+        if (seq !== networkSeq) return
+        network.value = data
+        adoptSnapshot(data.snapshot?.meta.snapshotId)
         networkStatus.value = 'ready'
     } catch (error) {
+        if (seq !== networkSeq) return
         networkError.value = toApiError(error, '合作网络读取失败')
         networkStatus.value = errorStatus(networkError.value)
     }
@@ -269,15 +321,21 @@ async function loadNetwork(): Promise<void> {
 async function loadCentrality(): Promise<void> {
     const query = buildScopeQuery()
     if (!query || !startScholarId.value) return
+    const seq = ++centralitySeq
     centralityStatus.value = 'loading'
     centralityError.value = null
     try {
-        centrality.value = await api.getNetworkCentrality(startScholarId.value, {
+        const data = await api.getNetworkCentrality(startScholarId.value, {
             field: query.field,
             institutionId: query.institutionId,
+            snapshotId: analysisSnapshotId.value ?? undefined,
         })
+        if (seq !== centralitySeq) return
+        centrality.value = data
+        adoptSnapshot(data.snapshotId)
         centralityStatus.value = 'ready'
     } catch (error) {
+        if (seq !== centralitySeq) return
         centralityError.value = toApiError(error, '中心度读取失败')
         centralityStatus.value = errorStatus(centralityError.value)
     }
@@ -286,16 +344,22 @@ async function loadCentrality(): Promise<void> {
 async function loadPath(): Promise<void> {
     const query = buildScopeQuery()
     if (!query || !startScholarId.value || !targetScholarId.value.trim()) return
+    const seq = ++pathSeq
     pathStatus.value = 'loading'
     pathError.value = null
     try {
-        path.value = await api.getNetworkPath(startScholarId.value, {
+        const data = await api.getNetworkPath(startScholarId.value, {
             targetScholarId: targetScholarId.value.trim(),
             field: query.field,
             institutionId: query.institutionId,
+            snapshotId: analysisSnapshotId.value ?? undefined,
         })
+        if (seq !== pathSeq) return
+        path.value = data
+        adoptSnapshot(data.snapshotId)
         pathStatus.value = 'ready'
     } catch (error) {
+        if (seq !== pathSeq) return
         pathError.value = toApiError(error, '合作路径读取失败')
         pathStatus.value = errorStatus(pathError.value)
     }
@@ -308,12 +372,16 @@ async function loadRelated(): Promise<void> {
         related.value = null
         return
     }
+    const seq = ++relatedSeq
     relatedStatus.value = 'loading'
     relatedError.value = null
     try {
-        related.value = await api.getRelated(id)
+        const data = await api.getRelated(id)
+        if (seq !== relatedSeq) return
+        related.value = data
         relatedStatus.value = 'ready'
     } catch (error) {
+        if (seq !== relatedSeq) return
         relatedError.value = toApiError(error, '相关成果读取失败')
         relatedStatus.value = errorStatus(relatedError.value)
     }

@@ -45,14 +45,10 @@ class Clock:
 
 
 def _seed_fields(database: Database, config: CatalogConfig, timestamp: str = "2026-12-17 00:00:00") -> None:
-    with database.transaction() as db:
-        for index, code in enumerate(config.field_codes, start=1):
-            existing = db.one("SELECT id FROM sch_field WHERE code=? AND taxonomy_version=?",
-                              (code, config.taxonomy_version))
-            if existing is None:
-                field_id = identifier("field", config.taxonomy_version, code)
-                db.execute("INSERT INTO sch_field (id,code,name,taxonomy_version) VALUES (?,?,?,?)",
-                           (field_id, code, f"合成领域 {code}", config.taxonomy_version))
+    from etl.merge import seed_field_catalog
+
+    seed_field_catalog(database, config.taxonomy_version, list(config.field_codes),
+                       {code: f"合成领域 {code}" for code in config.field_codes})
 
 
 def _run_task(engine: Engine, worker: Worker, task_id: str, clock: Clock, max_steps: int = 200000) -> Any:

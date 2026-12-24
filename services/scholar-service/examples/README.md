@@ -1,43 +1,37 @@
 # 页面 03、05 和 08 响应样例
 
-以下 JSON 为合成样例，使用同一组申请和材料标识。请求路径均从网关发起。
-
 ## 页面 03 门户维护
 
-页面 03 的门户维护与成果管理请求均携带 `Idempotency-Key` 和服务端签发的认证令牌；成功响应的 `traceId` 对应响应头 `X-Trace-Id`。
+以下 JSON 为合成响应。页面从 `/scholars/10` 的维护按钮进入 `/profile/manage?scholar=10`，所有 API 请求通过网关。五项写操作携带 `Authorization`、`Idempotency-Key` 和 `X-Trace-Id`。修改门户、可见性与已有成果时提交当前对象 `version`，新增成果返回初始版本 1。
 
-| 页面 | 操作 | HTTP | JSON |
+| operationId | 请求 | HTTP | 响应 |
 | --- | --- | --- | --- |
-| 03 | `PATCH /api/v1/scholars/10` | 200 | [更新门户资料回执](03-portal-update.json) |
-| 03 | `PUT /api/v1/scholars/10/visibility` | 200 | [设置两类对象可见性回执](03-portal-visibility.json) |
-| 03 | `POST /api/v1/scholars/10/outputs` | 201 | [新增成果回执](03-output-create.json) |
-| 03 | `PATCH /api/v1/scholars/10/outputs/9101` | 200 | [修改成果回执](03-output-update.json) |
-| 03 | `DELETE /api/v1/scholars/10/outputs/9101` | 200 | [解除成果关联回执](03-output-unlink.json) |
-| 03 | `GET /api/v1/scholars/10/completeness` | 200 | [完善度缺失项](03-completeness.json) |
-| 03 | 旧版本提交门户或成果 | 409 | [版本冲突](03-version-conflict.json) |
-| 03 | 同一幂等键提交不同载荷 | 409 | [幂等载荷冲突](03-idempotent-conflict.json) |
-| 03 | 非本人或没有对象维护授权 | 403 | [越权](03-forbidden.json) |
+| updateScholarPortal | `PATCH /api/v1/scholars/10` | 200 | [门户信息已保存](03-portal-updated.json) |
+| createOutput | `POST /api/v1/scholars/10/outputs` | 201 | [成果已新增](03-output-created.json) |
+| updateOutput | `PATCH /api/v1/scholars/10/outputs/501` | 200 | [成果已修改](03-output-updated.json) |
+| unlinkScholarOutput | `DELETE /api/v1/scholars/10/outputs/501?version=2` | 200 | [关联已解除](03-output-unlinked.json) |
+| setPortalVisibility | `PUT /api/v1/scholars/10/visibility` | 200 | [整体可见性已保存](03-visibility-updated.json) |
+| getPortalCompleteness | `GET /api/v1/scholars/10/completeness` | 200 | [完善提示列表](03-completeness.json) |
+| 五项写入及完善度 | 相同路径，使用他人账号或已撤销资格 | 403 | [无维护资格](03-forbidden.json) |
+| 四项携带版本的写入 | 相同路径，提交旧版本 | 409 | [版本冲突](03-version-conflict.json) |
 
-新增成果成功的 `Location` 为 `/api/v1/outputs/{id}`。版本冲突返回 `40901`，同一幂等键的请求仍在处理时返回 `40906` 并携带 `Retry-After`。成功请求的幂等记录与业务写入在同一事务提交，完成后 24 小时内相同载荷重放首次响应。
+可见性请求示例为 `{"version":1797379200000001,"portalInformation":"restricted","claimEvidence":"authorized_only"}`。门户展示信息整体应用 `public/restricted`，认领材料整体采用 `authorized_only`。完善度返回 `missingItems`，页面将缺失字段跳到表单项，将成果项跳到成果详情。
 
-门户完善度只返回 `missingItems`，每项包含 `kind`、`field`、`targetId`，页面据此列举并跳转到对应字段或成果；不返回排名、评分或质量结论。可见性只维护 `portalInformation` 与 `claimEvidence` 两类对象整体，不提供字段级开关。
+| HTTP / code | 触发条件 |
+| --- | --- |
+| 400 / 40001 | 参数类型、日期精度、扩展类型不匹配、未知顶层字段或可见性值无效 |
+| 401 / 40101 | 未登录或凭据失效 |
+| 403 / 40301 | 本人有效门户资格或成果署名关联缺失 |
+| 404 / 40401 | 门户或成果不存在 |
+| 409 / 40901 | 对象版本、唯一键或引用约束冲突 |
+| 409 / 40902 | 同主体、操作和幂等键对应不同载荷 |
+| 409 / 40906 | 相同幂等键正在处理，响应携带 `Retry-After: 1` |
+| 422 / 42201 | 研究领域或机构引用不存在 |
+| 503 / 50301 | 数据库、认证依赖或私有回执密钥不可用 |
 
-### 页面 03 错误码
+## 页面 05 与 08 认领和审核
 
-| HTTP | code | 场景 | 样例 |
-| --- | --- | --- | --- |
-| 400 | 40001 | 缺少 `Idempotency-Key`、字段格式或取值不合法、未提交可更新字段 | — |
-| 401 | 40101 | 未登录或身份校验未通过 | — |
-| 403 | 40301 | 非本人、没有有效门户维护授权，或成果不属于该门户 | [03-forbidden.json](03-forbidden.json) |
-| 404 | 40401 | 学者或成果不存在 | — |
-| 409 | 40901 | 门户或成果版本落后，需要重新读取后提交 | [03-version-conflict.json](03-version-conflict.json) |
-| 409 | 40902 | 同一幂等键携带了不同请求载荷 | [03-idempotent-conflict.json](03-idempotent-conflict.json) |
-| 409 | 40906 | 同一幂等键的请求仍在处理，按 `Retry-After` 重试 | — |
-| 422 | 42201 | 研究领域代码或机构引用无效 | — |
-| 429 | 42901 | 认证或对象服务限流 | — |
-| 503 | 50301 | 门户写操作、身份回查或幂等数据存储暂不可用 | — |
-
-## 页面 05 和 08
+以下 JSON 为合成样例，使用同一组申请和材料标识。请求路径均从网关发起。
 
 | 页面 | 操作 | HTTP | JSON |
 | --- | --- | --- | --- |

@@ -12,14 +12,16 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.sql.Types;
+import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Repository;
+import com.asp.admin.domain.Models.Audit;
 
 /** 使用认证域角色表落地权限变更；每类权限使用独立角色，撤销不会误伤其他权限。 */
 @Repository
-class JdbcPermissionAdmin implements PermissionAdmin {
+class JdbcPermissionAdmin implements PermissionAdmin, com.asp.admin.application.AdminPorts.PermissionAudits {
     private static final SecureRandom IDS = new SecureRandom();
     private final String url;
     private final Properties connection = new Properties();
@@ -192,6 +194,29 @@ class JdbcPermissionAdmin implements PermissionAdmin {
             command.setString(9, write(Map.of("permission", permission, "granted", grant)));
             command.executeUpdate();
             return Long.toString(id);
+        }
+    }
+
+    /** 历史授权留在原始审计表，在线窗口与治理审计一致。 */
+    @Override
+    public List<Audit> since(java.time.Instant cutoff) {
+        try (Connection c = DriverManager.getConnection(url, connection);
+             var query = c.prepareStatement("""
+                     SELECT id,trace_id,actor_id,action,object_id,before_value,after_value,result,created_at
+                     FROM sys_audit_log WHERE object_type='account'
+                     AND action IN ('permission.grant','permission.revoke') AND created_at>?
+                     """)) {
+            query.setTimestamp(1, java.sql.Timestamp.from(cutoff));
+            var result = new java.util.ArrayList<Audit>();
+            try (var rows = query.executeQuery()) {
+                while (rows.next()) result.add(new Audit(rows.getString(1), rows.getString(2), "account",
+                        rows.getString(3), rows.getString(4), "account", rows.getString(5), null,
+                        json.readValue(rows.getString(6), Object.class), json.readValue(rows.getString(7), Object.class),
+                        rows.getString(8), rows.getTimestamp(9).toInstant()));
+            }
+            return result;
+        } catch (SQLException | JsonProcessingException failure) {
+            throw new com.asp.admin.domain.AdminProblem(50301, "权限审计查询不可用");
         }
     }
 

@@ -2,5 +2,5 @@
   "code": 40301,
   "message": "没有门户维护授权",
   "details": [],
-  "traceId": "example-03-forbidden"
+  "traceId": "portal-forbidden-example"
 }

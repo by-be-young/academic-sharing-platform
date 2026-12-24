@@ -95,3 +95,5 @@ def test_type_details_dates(sample, etl_source):
 def test_illegal_row_does_not_break_batch(etl_source):
     result=clean_batch(["invalid",{"title":"x","authors":[None]}, {"title":b"\xff"}, {"title":"x","authors":[{"name":"x","order":-1}]}],etl_source,formal=False)
     assert result.skipped==4
+    assert [item.reason for item in result.rejections] == [
+        "invalid_record", "invalid_fields", "invalid_binary_field", "invalid_fields"]

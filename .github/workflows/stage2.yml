@@ -40,10 +40,30 @@ jobs:
           python scripts/stage2.py build
       - name: 从零启动全栈并检查健康
         run: |
+          echo "ASP_ES_DISK_THRESHOLD=false" >> .stage2.local/runtime.env
           if ! python scripts/stage2.py up; then
-            docker compose --env-file .c204b.local/runtime.env -p scholaris-b2 -f infra/compose/stage2/compose.yaml ps || true
-            docker compose --env-file .c204b.local/runtime.env -p scholaris-b2 -f infra/compose/stage2/compose.yaml logs --tail=150 es || true
-            docker compose --env-file .c204b.local/runtime.env -p scholaris-b2 -f infra/compose/stage2/compose.yaml logs --tail=200 etl || true
+            python scripts/stage2.py ps || true
+            python scripts/stage2.py logs || true
+            docker compose --env-file .stage2.local/runtime.env -p scholaris-stage2 -f infra/compose/stage2/compose.yaml logs --tail=150 es || true
+            docker compose --env-file .stage2.local/runtime.env -p scholaris-stage2 -f infra/compose/stage2/compose.yaml logs --tail=200 etl || true
             exit 1
           fi
           python scripts/stage2.py ps
+          python - <<'PY'
+          import json
+          from urllib.request import urlopen
+          with urlopen("http://127.0.0.1:18080/", timeout=15) as home:
+              assert home.status == 200
+          with urlopen("http://127.0.0.1:18080/api/v1/stats/overview?field=SYNTHETIC", timeout=15) as reply:
+              body = json.load(reply)
+          assert body["code"] == 0, body
+          assert body["data"]["state"] in ("not_generated", "ready"), body
+          PY
+      - name: 失败时输出容器日志
+        if: failure()
+        run: |
+          python scripts/stage2.py ps || true
+          python scripts/stage2.py logs || true
+      - name: 停止全栈
+        if: always()
+        run: python scripts/stage2.py down

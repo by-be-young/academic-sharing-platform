@@ -12,6 +12,7 @@
       "status": "active",
       "robots_allowed": true,
       "license": "CC0-1.0（本仓库合成样例）",
+      "attribution": "SCHOLARIS 标记合成数据集",
       "rate_limit": {"request_interval_seconds": 10, "concurrency": 2},
       "crawl_delay": 10,
       "synthetic": true

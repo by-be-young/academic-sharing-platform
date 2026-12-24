@@ -7,6 +7,7 @@ from etl.clean import clean_batch
 from etl.merge import Merger
 from etl.merge.database import Database
 from etl.merge.outbox import Publisher, RabbitTransport
+from etl.merge.synthetic import register_demo_source
 from etl.models import Receipt, SourceSpec
 
 
@@ -26,15 +27,14 @@ def main() -> None:
     sample = json.loads(args.sample.read_text(encoding="utf-8"))
     source = SourceSpec.model_validate(sample["source"])
     database = Database(args.db)
-    database.initialize_fixture()
-    with database.transaction() as db:
-        if not db.one("SELECT id FROM col_source WHERE id=?", (source.source_id,)):
-            db.execute("INSERT INTO col_source (id,name) VALUES (?,?)", (source.source_id, source.source_code))
+    register_demo_source(database, source)
     cleaned = clean_batch(sample["records"], source, formal=False)
     result = Merger(database, formal=False).apply(cleaned.records, Receipt.model_validate(sample["receipt"]))
     with database.transaction() as db:
         events = [json.loads(r["payload"]) for r in db.all("SELECT payload FROM evt_outbox ORDER BY created_at")]
-    output = {"result": result.model_dump(), "skipped": cleaned.skipped, "events": events, "synthetic": True}
+    output = {"result": result.model_dump(), "input": result.input + cleaned.skipped,
+              "skipped": cleaned.skipped, "rejections": [r.model_dump() for r in cleaned.rejections],
+              "events": events, "synthetic": True}
     print(json.dumps(output, ensure_ascii=False))
 
 

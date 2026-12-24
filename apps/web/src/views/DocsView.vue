@@ -18,8 +18,8 @@ const entries = [
             description="面向集成的能力目录，帮助定位对应页面与交互范围。"
         />
         <div class="notice">
-            <strong>业务接口尚未发布</strong>
-            <p>当前没有可调用的业务 API。路径、字段、权限、错误码与异步任务契约以正式发布的接口文档为准。</p>
+            <strong>通过网关访问业务服务</strong>
+            <p>检索和统计结果由服务返回。认领与工作台操作需要相应的账号权限。</p>
         </div>
         <div class="analytics-grid">
             <article v-for="(e, i) in entries" :key="e.name" class="content-panel">

@@ -3,6 +3,7 @@ package com.asp.search.api;
 import com.asp.commons.web.ApiResponse;
 import com.asp.commons.http.TraceFilter;
 import com.asp.search.application.SearchOutputs;
+import com.asp.search.application.SearchScholars;
 import com.asp.search.domain.OutputSearch.*;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
@@ -26,7 +27,10 @@ class OutputSearchController {
     private static final Logger LOG = LoggerFactory.getLogger(OutputSearchController.class);
     private final SearchOutputs search;
 
-    OutputSearchController(SearchOutputs search) {
+    private final SearchScholars directory;
+
+    OutputSearchController(SearchOutputs search, SearchScholars directory) {
+        this.directory = directory;
         this.search = search;
     }
 
@@ -36,23 +40,18 @@ class OutputSearchController {
         return new Success(0, "ok", search.execute(parse(parameters, traceId)), traceId);
     }
 
-    /**
-     * 学者检索按契约保留端点：本阶段检索域只覆盖成果，返回空结果并在响应中保留分页字段，
-     * 不把未接入伪装成 404 或 501。
-     */
+    /** 学者姓名必填，分面和排序使用学者契约的独立枚举。 */
     @GetMapping("/api/v1/search/scholars")
     Envelope scholars(@RequestParam MultiValueMap<String, String> parameters, HttpServletRequest http) {
-        int page = Math.max(1, integer(parameters, "page", 1));
-        int size = Math.min(Math.max(1, integer(parameters, "size", 20)), 100);
-        var data = new java.util.LinkedHashMap<String, Object>();
-        data.put("items", List.of());
-        data.put("total", 0);
-        data.put("page", page);
-        data.put("size", size);
-        data.put("nextCursor", null);
-        data.put("effectiveSort", "relevance");
-        data.put("facets", java.util.Map.of());
-        return new Envelope(0, "ok", data, TraceFilter.traceId(http));
+        if (parameters.containsKey("cursor")) throw new InvalidQuery("cursor", "page_only");
+        var query = new SearchScholars.Query(
+                parameters.getFirst("q") == null ? "" : parameters.getFirst("q"),
+                values(parameters, "institutionId", value -> value.matches("[A-Za-z0-9_-]{1,64}")),
+                values(parameters, "field", value -> !value.isBlank()),
+                parameters.getFirst("sort") == null ? "relevance" : parameters.getFirst("sort"),
+                values(parameters, "facets", Set.of("field", "institutionId")::contains),
+                integer(parameters, "page", 1), integer(parameters, "size", 20));
+        return new Envelope(0, "ok", directory.execute(query), TraceFilter.traceId(http));
     }
 
     @ExceptionHandler(InvalidQuery.class)
@@ -64,7 +63,7 @@ class OutputSearchController {
     @ExceptionHandler(SearchOutputs.Unavailable.class)
     ResponseEntity<ApiResponse.Error> unavailable(SearchOutputs.Unavailable failure, HttpServletRequest http) {
         String traceId = TraceFilter.traceId(http);
-        LOG.warn("traceId={} 成果检索依赖失败", traceId, failure);
+        LOG.warn("traceId={} 检索依赖失败", traceId, failure);
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
                 .body(ApiResponse.fromStatus(HttpStatus.SERVICE_UNAVAILABLE, traceId));
     }

@@ -41,6 +41,33 @@ def validate_events(events):
         Draft202012Validator(schema, format_checker=FormatChecker()).validate(event.model_dump(mode="json"))
 
 
+@pytest.mark.parametrize("fault", ["denied", "schema", "html"])
+def test_failed_page_is_traceable(engine, source, task, tmp_path, monkeypatch, fault, caplog):
+    """拒绝访问、字段变化和错误页都必须留下可定位的失败回执，且不保存原文。"""
+    path = tmp_path / "bad-page.json"
+    page = "<html>private@invalid.test</html>" if fault == "html" else {"renamed": [], "checkpoint": None}
+    path.write_text(json.dumps({"page-1": page}), encoding="utf-8")
+    adapter = SyntheticSource(path)
+    if fault == "denied":
+        def denied(*args):
+            raise PermissionError("private@invalid.test")
+        monkeypatch.setattr(adapter, "fetch", denied)
+    Worker(engine, source, adapter).step("task")
+    result = engine.get("task")
+    assert result.state == State.FAILED and result.retries == 0
+    assert not any(shard.snapshot_path for shard in result.shards)
+    events = engine.events()
+    validate_events(events)
+    failure = events[-1]
+    assert failure.eventType == "collection.task.failed" and failure.traceId == result.trace_id
+    assert failure.payload["taskId"] == "task" and not failure.payload["retryable"]
+    assert failure.payload["reasonCode"] == ("ACCESS_DENIED" if fault == "denied" else "SYNTHETIC_INVALID_PAGE")
+    failed = [entry for entry in result.audit if entry["action"] == "failure"]
+    assert [(entry["shardId"], entry["reason"]) for entry in failed] == [("page-1", failure.payload["reasonCode"])]
+    assert f"traceId={result.trace_id} taskId=task eventId={failure.eventId}" in caplog.text
+    assert "private@invalid.test" not in result.model_dump_json() + failure.model_dump_json() + caplog.text
+
+
 def test_offline_retry_snapshot_contract_and_replay(engine, source, task, clock, tmp_path, monkeypatch):
     def reject_network(*args, **kwargs):
         raise AssertionError("合成采集不应访问网络")

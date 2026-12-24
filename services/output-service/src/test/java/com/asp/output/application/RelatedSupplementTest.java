@@ -91,10 +91,11 @@ class RelatedSupplementTest {
 
     @Test
     void reportsMissingLicenseAndTheActiveRule() {
-        var value = service("学术成果治理", Map.of(), List.of()).completeness("101");
+        var service = service("学术成果治理", Map.of(), List.of());
+        var value = service.completeness("101");
         assertEquals(1, value.sourceCount());
-        assertEquals(1, value.registeredSourceCount());
-        assertEquals(List.of("license"), value.missingFields());
+        assertEquals(0, value.registeredSourceCount());
+        assertEquals(List.of("authorships", "institutions", "abstract"), value.missingFields());
         assertEquals("rule-1", value.ruleVersion());
     }
 }

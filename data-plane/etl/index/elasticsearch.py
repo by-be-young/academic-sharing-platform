@@ -80,7 +80,10 @@ class Elasticsearch:
         template = json.loads(template_path.read_text(encoding="utf-8"))
         template["template"].pop("aliases", None)
         self.request("PUT", "/_index_template/" + ALIAS, template)
-        result = self.request("PUT", "/" + index + "?wait_for_active_shards=1", {"aliases": {}})
+        body: dict[str, Any] = {"aliases": {}}
+        if self.request("GET", "/_cluster/health")["number_of_data_nodes"] == 1:
+            body["settings"] = {"number_of_replicas": 0}
+        result = self.request("PUT", "/" + index + "?wait_for_active_shards=1", body)
         if not result["acknowledged"]:
             raise RuntimeError(f"物理索引创建未确认 {index}")
         if not result["shards_acknowledged"]:

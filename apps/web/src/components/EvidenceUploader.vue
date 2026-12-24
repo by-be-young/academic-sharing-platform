@@ -4,7 +4,8 @@
  * 只保存服务端返回的材料引用与元信息；不生成公开地址，不绕过服务端签名与字节校验。
  */
 import { ref } from 'vue'
-import { api, newIdempotencyKey, toApiError } from '@/api/client'
+import { toApiError } from '@/api/client'
+import { uploadOne } from '@/api/task'
 import type { Evidence } from '@/api/contract'
 
 const props = withDefaults(
@@ -76,12 +77,13 @@ async function pickFiles(event: Event): Promise<void> {
     }
     uploading.value = true
     emit('busy', true)
+    const base = [...props.evidence]
     const added: Evidence[] = []
     try {
         for (const file of files) {
-            const uploaded = await api.uploadClaimEvidence(file, newIdempotencyKey())
+            const uploaded = await uploadOne(file)
             added.push(uploaded)
-            emit('update:evidence', [...props.evidence, ...added])
+            emit('update:evidence', [...base, ...added])
         }
     } catch (error) {
         const text = describe(error)

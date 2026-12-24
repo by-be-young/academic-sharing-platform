@@ -96,6 +96,30 @@ python -m etl publish
 - 基线未建专利类型、卷期、页码、项目分类和获奖颁奖单位列；其来源原值保留在归一审计快照，按缺失语义置空，不擅自扩列。没有发布的领域字典对应记录回滚并明确失败，未知领域入事实并创建治理通知。
 - 本次完成四类最小事务与离线幂等分流；MinHash/LSH 百万级候选召回、授权来源的 OBS 执行编排、RabbitMQ 真实路由联通与 ETL 性能门槛需在相应基础设施可用时继续实测。
 
+## C2-03 万级合成采集与增量
+
+仓库根执行，安装要求沿用上面的数据面依赖。新目录名称必须包含 `synthetic`，生产 MySQL 写入口拒绝此验收夹具。
+
+```powershell
+python -m etl.incremental run --work-dir build/c2-03-synthetic
+python -m etl.incremental run --work-dir build/c2-03-synthetic
+python -m etl.incremental report --work-dir build/c2-03-synthetic
+```
+
+默认四类各 2,500 条，1,000 条分页；连续执行初采、不同任务重复抓取和每类第 1 条版本 2 增量。首次页面各注入一次可重试故障，原 Worker 按配置退避；虚拟时钟只用于 `.invalid` 本地来源。来源登记、原始输入、采集快照/回执、事实库、Outbox、ETL 游标与质量 JSON 都保存在指定目录。重复执行使用稳定任务与分片键；修改数量或分页参数使用新目录。旧 C1-04 SQLite 夹具不用于该命令。
+
+来源、许可与署名通过 `col_source`、`out_source_ref` 关联查询；`attribution` 在清洗后进入既有来源引用列，不加入 v1 内容指纹。事实写入始终经 `etl/merge`；隔离验收发布函数只公开 `is_simulated=1` 的本地事实。`synthetic-index.sqlite3` 是持久离线索引适配器，消费真实生成的 Outbox 并使用既有 OutputIndex 投影与外部版本语义；它不提供 ES 分词或检索性能验收。
+
+真实 ES 复现要求全新独立的本机 ES 8.15.3，安装仓库 IK/Pinyin 插件及 `data/seeds/synonyms.txt`。该命令使用冻结 Mapping、版本化物理索引、读别名、逐条/计数对账，重放全部 Outbox；首跑拒绝覆盖已有成果索引。
+
+```powershell
+python -m etl.incremental index --work-dir build/c2-03-synthetic --es-url http://127.0.0.1:9200
+```
+
+`report` 只从事实、来源、索引和执行日志复算：初采重复率为 `(输入数−新建数)/输入数`，重复抓取命中率为 `UNCHANGED/输入数`；分别报告，避免把重投放大成新增数据。完整率沿用 SRC-COMP-1 七项，输出字段槽位分母、逐字段缺失和整条完整比例。非论文的摘要为空，报告保留这些缺项。
+
+实现/验证边界见 [C2-03 交接](../docs/10-过程记录/交接/C2-03-20261217-A组交接.md)。
+
 ## C1-05 成果索引投影
 
 从仓库根执行。使用现有 MySQL 基线和包含 IK 插件、种子词典的 Elasticsearch 8.15.3。连接配置沿用 `ASP_ETL_MYSQL_*`、`ASP_ETL_MQ_*` 与 `ASP_ES_*`，RabbitMQ 使用部署提供的 exchange。
@@ -106,7 +130,7 @@ python -m etl.index rebuild --version 1
 python -m etl.index consume
 ```
 
-在另一个进程运行 `python -m etl publish` 投递已提交的 Outbox。消费队列是 `asp.search.output.ingested`，永久失败和重试耗尽进入 `asp.search.output.ingested.dead`。消费者用事实版本作为 ES 外部版本，成果标识作为文档 ID。事实授权公开后才投影详情，私有和已删除成果只保留用于版本比较的隐藏标记。已有 C1-04 归并默认不将 `is_public` 置为真，验收时使用明确标记可公开的合成事实。
+在另一个进程运行 `python -m etl publish` 投递已提交的 Outbox。消费队列是 `asp.search.output.ingested`，治理事件消费队列是 `asp.search.governance.applied`，永久失败和重试耗尽分别进入 `asp.search.output.ingested.dead` 与 `asp.search.governance.applied.dead`；`consume` 同时消费两类队列并按受影响成果重读事实、更新检索投影与引用。消费者用事实版本作为 ES 外部版本，成果标识作为文档 ID。事实授权公开后才投影详情，私有和已删除成果只保留用于版本比较的隐藏标记。已有 C1-04 归并默认不将 `is_public` 置为真，验收时使用明确标记可公开的合成事实。
 
 C1-06 部署在 `etl.index` 和成果服务配置同一 `ASP_OUTPUT_REFERENCES` 文件。父目录由部署创建，数据面可写，成果服务只读。重建、回退及读取到同版本增量事件时，先原子发布参考快照，再开放索引切换或写入的结果。门户计数使用冻结 Mapping 中的 `updated_at` 取得发布事实的时间水位。独立刷新参考数据可用 `python -m etl.index.references --output <快照文件>`。
 
@@ -141,7 +165,7 @@ python -m pytest tests/bulk -q
 
 全链路默认在 `build/c2-03/` 生成 `report.md`、`report.json`、`duplicate-audit-sample.json`、`source-registration.json`、`collector-events.jsonl`、隔离事实库 `facts.sqlite3`、采集执行库 `collector/` 与离线投影库 `index/local-index.sqlite3`；`build/` 已在 `.gitignore` 忽略，不入库。重复执行同一命令复用执行库、事实库与投影索引，采集回执与 merge receipt 幂等重放，不增加重复事实或 Outbox。固定口径：
 
-- **有效成果**：`deleted=0 AND merged_into IS NULL`，按 `out_output.output_type` 分类；报告同时列四类成果数、采集源记录、来源引用、Outbox 与隐私正则扫描结果。
+- **有效成果**：`deleted=0 AND merged_into IS NULL AND is_public=1`，按 `out_output.output_type` 分类；本合成报告全部成果均为公开合成数据，与统计发布、读取、分析共用同一分母；报告同时列四类成果数、采集源记录、来源引用、Outbox 与隐私正则扫描结果。
 - **采集阶段重复源记录比例**：`out_source_ref 总数 - 关联的不同成果数` 除以固定的基础采集源记录数（任务回执 `fetched` 总和，11000）。该口径不等同于 SRS 残余重复率，禁止替换分母。
 - **SRS §7.3.4 残余重复率**：固定种子分层抽样（每类 250 条，合计 1000 条），按合成构造真值判定同一类型内 `external_id` 尾 6 位规范键是否重复。该真值不是人工逐条核验，报告与抽样文件均明确标注。
 - **完整率**：按固定必填字段集合计算有效非空格子数 / 适用必填格子数（获奖 9 格，论文、专利、项目各 10 格）；不适用字段不进入分母，空值与占位符不算有效，不使用默认文本填充。
@@ -149,7 +173,7 @@ python -m pytest tests/bulk -q
 - **索引投影**：本机无可用 Docker/Elasticsearch 时，`etl.index.local.LocalElasticsearch` 复用 `OutputIndex` 重建、对账、别名与回滚契约，将投影写入隔离 SQLite；报告固定标注 `index_mode=offline-local-projection` 与 `real_elasticsearch_verified=false`，不冒充真实 ES 联调。
 - **运行边界**：事实写入只经 `data-plane/etl/merge`（`Merger(formal=False, publish_synthetic=True)`）；运行使用隔离 SQLite 夹具与虚拟时钟，未在真实 MySQL 基线执行迁移或事务验证。
 
-本次实测指标、复现命令、限制与验收核对见 [C2-03 B 组万级合成数据采集质量报告](../docs/06-测试/C2-03-B组万级合成数据采集质量报告.md) 与 [C2-03 交接](../docs/10-过程记录/交接/C2-03-20261217-交接.md)。
+本次实测指标、复现命令、限制与验收核对见 [C2-03 B 组万级合成数据采集质量报告](../docs/06-测试/C2-03-B组万级合成数据采集质量报告.md) 与 [C2-03 交接](../docs/10-过程记录/交接/C2-03-20261217-B组交接.md)。
 
 修订：2026-12-18，王立斌，新增 C2-03 万级合成数据采集、增量游标、来源登记与离线投影质量报告说明，【未评审】。
 

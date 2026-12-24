@@ -48,7 +48,6 @@ abstract class ClaimHttpFixture {
     @TempDir static Path privateRoot;
     static ServletWebServerApplicationContext app;
     private static HttpServer auth;
-    private static HttpServer es;
     private static String base;
 
     @BeforeAll
@@ -81,25 +80,10 @@ abstract class ClaimHttpFixture {
             }
         });
         auth.start();
-        // 门户完善度读取公开成果投影；测试用空命中替身避免依赖真实 Elasticsearch。
-        es = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
-        es.createContext("/asp_outputs/_search", exchange -> {
-            try (exchange) {
-                exchange.getRequestBody().readAllBytes();
-                var reply = JSON.createObjectNode().put("timed_out", false);
-                reply.set("hits", JSON.valueToTree(Map.of("total", Map.of("value", 0), "hits", List.of())));
-                byte[] payload = JSON.writeValueAsBytes(reply);
-                exchange.getResponseHeaders().set("Content-Type", "application/json");
-                exchange.sendResponseHeaders(200, payload.length);
-                exchange.getResponseBody().write(payload);
-            }
-        });
-        es.start();
         app = (ServletWebServerApplicationContext) SpringApplication.run(ScholarApplication.class,
                 "--server.port=0", "--spring.main.banner-mode=off",
                 "--asp.mysql.url=" + DB, "--asp.mysql.user=" + USER, "--asp.mysql.password=" + PASSWORD,
                 "--asp.claim.auth-url=http://127.0.0.1:" + auth.getAddress().getPort(),
-                "--ASP_ES_ENDPOINT=http://127.0.0.1:" + es.getAddress().getPort(),
                 "--asp.claim.private-dir=" + privateRoot,
                 "--asp.claim.private-key=" + Base64.getEncoder().encodeToString(new byte[32]));
         base = "http://127.0.0.1:" + app.getWebServer().getPort();
@@ -113,21 +97,23 @@ abstract class ClaimHttpFixture {
         if (auth != null) {
             auth.stop(0);
         }
-        if (es != null) {
-            es.stop(0);
-        }
     }
 
     @BeforeEach
     void reset() throws Exception {
         try (var conn = db(); var sql = conn.createStatement()) {
             sql.executeUpdate("UPDATE clm_claim_request SET previous_application_id=NULL WHERE previous_application_id IS NOT NULL");
-            for (String table : List.of("out_output_author_institution", "out_output_source", "out_award_recipient",
-                    "out_award_output", "out_paper", "out_patent", "out_project", "out_award", "out_source_ref",
-                    "out_output_author", "out_output", "col_source", "clm_idempotency", "clm_portal_grant",
-                    "clm_claim_review", "clm_claim_material", "clm_claim_request", "clm_account_guard",
-                    "sys_audit_log", "evt_outbox", "sch_scholar_field", "sch_scholar_institution", "sch_field",
-                    "sch_institution", "sch_scholar", "sys_user")) {
+            for (String table : List.of("clm_idempotency", "clm_portal_grant", "clm_claim_review", "clm_claim_material")) {
+                sql.executeUpdate("DELETE FROM " + table);
+            }
+            sql.executeUpdate("DELETE FROM clm_claim_request WHERE request_kind='appeal'");
+            sql.executeUpdate("DELETE FROM clm_claim_request");
+            sql.executeUpdate("UPDATE out_output SET merged_into=NULL WHERE merged_into IS NOT NULL");
+            for (String table : List.of("clm_account_guard", "sys_audit_log", "evt_outbox", "out_output_author_institution", "out_output_author",
+                    "out_award_output", "out_award_recipient", "out_award", "out_project", "out_patent", "out_paper",
+                    "out_output_source", "out_source_record", "out_source_ref", "col_source",
+                    "out_output", "sch_scholar_field", "sch_field", "sch_scholar_institution", "sch_institution",
+                    "sch_scholar", "sys_user")) {
                 sql.executeUpdate("DELETE FROM " + table);
             }
             sql.executeUpdate("INSERT INTO sys_user(id,username,password_hash) VALUES(1,'s1','x'),(2,'s2','x'),(3,'review','x')");
@@ -214,7 +200,7 @@ abstract class ClaimHttpFixture {
     }
 
     static HttpResponse<byte[]> request(String method, String path, String user, String key,
-                                        String type, byte[] body) throws Exception {
+                                                String type, byte[] body) throws Exception {
         var request = HttpRequest.newBuilder(URI.create(base + path)).timeout(Duration.ofSeconds(15))
                 .header("X-Trace-Id", "claim-http-test").header("X-User-Id", "3");
         if (user != null) request.header("Authorization", "Bearer " + user);

@@ -67,7 +67,7 @@ class ReadScholarPortalTest {
                 }
                 return List.of("0812");
             }
-            @Override public List<String> verifiedCandidates(Profile current) { return List.of(); }
+            @Override public List<MissingItem> outputMaintenance(Profile current) { return List.of(); }
             @Override public Map<String, String> claimStates(Set<String> ids) { return Map.of(); }
         };
         var service = new ReadScholarPortal(changingProfiles, outputs(broken));
@@ -95,7 +95,9 @@ class ReadScholarPortalTest {
         var service = new ReadScholarPortal(profiles(false, null, false), outputs(false));
         assertEquals(100, service.outputs("1", null, "award", 2, 300).size());
         assertNull(service.outputs("1", null, null, 1, 20).nextCursor());
-        assertEquals(2, service.timeline("1", null, "paper", 2, 10).page());
+        var timeline = service.timeline("1", null, "paper", 2, 10);
+        assertEquals(2, timeline.page());
+        assertEquals(timeline, service.timeline("1", null, "paper", 2, 10));
         assertThrows(Invalid.class, () -> service.outputs("1", null, "other", 1, 20));
         assertThrows(Invalid.class, () -> service.outputs("1", null, "award", 0, 20));
         assertThrows(Invalid.class, () -> service.outputs("1", null, null, 1, 0));
@@ -112,7 +114,7 @@ class ReadScholarPortalTest {
                 if (failFields) throw new Unavailable("测试板块不可用");
                 return List.of("0812");
             }
-            @Override public List<String> verifiedCandidates(Profile profile) { return List.of("102"); }
+            @Override public List<MissingItem> outputMaintenance(Profile profile) { return List.of(new MissingItem("unlinkedOutput", null, "102"), new MissingItem("missingSource", null, "101")); }
             @Override public Map<String, String> claimStates(Set<String> ids) { return Map.of(); }
         };
     }
@@ -128,11 +130,9 @@ class ReadScholarPortalTest {
                 return new PanelData<>(Map.of("paper", 0L, "patent", 0L, "project", 0L, "award", 0L),
                         Instant.parse("2026-12-06T03:00:00Z"));
             }
-            @Override public List<String> unlinked(String id, List<String> candidates) { return candidates; }
             @Override public OutputPage page(String id, String type, int page, int size) {
                 return new OutputPage(List.of(), 0);
             }
-            @Override public List<String> missingSources(String id) { return List.of("101"); }
         };
     }
 }

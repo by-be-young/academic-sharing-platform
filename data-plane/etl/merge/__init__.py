@@ -11,6 +11,7 @@ from etl.dedup import compare, content_fingerprint, digest, exact_key
 from etl.disambig import disambiguate
 from etl.models import Author, CleanedRecord, Decision, MergeResult, Receipt, Scholar
 from etl.merge.database import Database, Session
+from etl.merge.candidates import Candidates
 
 
 class Conflict(ValueError):
@@ -23,6 +24,19 @@ def json_text(value: object) -> str:
 
 def identifier(*parts: object) -> int:
     return int(digest(parts)[:15], 16) + 1
+
+
+def seed_field_catalog(database: Database, taxonomy_version: str, codes: list[str],
+                       names: dict[str, str] | None = None) -> None:
+    """批量入口通过归并域登记领域词典，避免数据面其他模块直写业务表。"""
+    with database.transaction() as db:
+        for code in codes:
+            if db.one("SELECT id FROM sch_field WHERE code=? AND taxonomy_version=?",
+                      (code, taxonomy_version)) is not None:
+                continue
+            db.execute("INSERT INTO sch_field (id,code,name,taxonomy_version) VALUES (?,?,?,?)",
+                       (identifier("field", taxonomy_version, code), code,
+                        (names or {}).get(code, code), taxonomy_version))
 
 
 def now() -> str:
@@ -45,108 +59,6 @@ def state(db: Session, output_id: int) -> dict | None:
 
 
 
-SMALL_CORPUS = 500
-GRAM_BUCKET_LIMIT = 32
-
-
-def _title_grams(value: str) -> set[str]:
-    """标题四字符片段，用于万级语料下召回近似标题候选。"""
-    return {value[index:index + 4] for index in range(max(0, len(value) - 3))} if value else set()
-
-
-class _FactIndex:
-    """事务内成果候选索引；小语料全量比对，大语料按标识/精确键/标题片段召回。"""
-
-    def __init__(self) -> None:
-        self.signature: tuple[int, int, int, int, int] | None = None
-        self.snapshots: dict[int, list[CleanedRecord]] = {}
-        self.by_doi: dict[str, set[int]] = defaultdict(set)
-        self.by_patent: dict[str, set[int]] = defaultdict(set)
-        self.by_exact: dict[str, set[int]] = defaultdict(set)
-        self.by_title: dict[str, set[int]] = defaultdict(set)
-        self.by_gram: dict[str, set[int]] = defaultdict(set)
-        self._grams_by_output: dict[int, set[str]] = {}
-
-    @staticmethod
-    def db_signature(db: Session) -> tuple[int, int, int, int, int]:
-        row = db.one("SELECT COUNT(*) AS n, COALESCE(SUM(version),0) AS sv, COALESCE(MAX(id),0) AS mid, "
-                     "COALESCE(MAX(version),0) AS mv FROM out_output WHERE deleted=0 AND merged_into IS NULL")
-        audits = db.one("SELECT COUNT(*) AS n FROM sys_audit_log WHERE action='etl.merge' AND object_type='output'")
-        return (int(row["n"]), int(row["sv"]), int(row["mid"]), int(row["mv"]), int(audits["n"]))
-
-    @classmethod
-    def build(cls, db: Session) -> "_FactIndex":
-        """从最近一次归并审计快照重建候选索引，保持重启后的等价判定。"""
-        index = cls()
-        latest: dict[str, object] = {}
-        for row in db.all("SELECT object_id, after_value FROM sys_audit_log "
-                          "WHERE action='etl.merge' AND object_type='output' ORDER BY created_at, id"):
-            latest[row["object_id"]] = row["after_value"]
-        for row in db.all("SELECT id FROM out_output WHERE deleted=0 AND merged_into IS NULL ORDER BY id"):
-            raw = latest.get(str(row["id"]))
-            if raw is None:
-                # 与原逐条扫描行为一致：事实缺少 ETL 归一快照时拒绝猜测。
-                raise Conflict("事实缺少 ETL 归一快照，需回源建基线")
-            saved = json.loads(raw) if isinstance(raw, str) else raw
-            records = [CleanedRecord.model_validate(item) for item in saved["records"]]
-            index.put(int(row["id"]), records)
-        index.signature = index.db_signature(db)
-        return index
-
-    def _remove(self, output_id: int) -> None:
-        for record in self.snapshots.pop(output_id, []):
-            for mapping, value in (
-                (self.by_doi, record.doi_norm), (self.by_patent, record.patent_no),
-                (self.by_exact, exact_key(record)), (self.by_title, record.title_norm),
-            ):
-                if value:
-                    bucket = mapping.get(value)
-                    if bucket is not None:
-                        bucket.discard(output_id)
-        for gram in self._grams_by_output.pop(output_id, set()):
-            bucket = self.by_gram.get(gram)
-            if bucket is not None:
-                bucket.discard(output_id)
-
-    def put(self, output_id: int, records: list[CleanedRecord]) -> None:
-        self._remove(output_id)
-        self.snapshots[output_id] = list(records)
-        grams: set[str] = set()
-        for record in records:
-            for mapping, value in (
-                (self.by_doi, record.doi_norm), (self.by_patent, record.patent_no),
-                (self.by_exact, exact_key(record)), (self.by_title, record.title_norm),
-            ):
-                if value:
-                    mapping[value].add(output_id)
-            grams.update(_title_grams(record.title_norm))
-        for gram in grams:
-            self.by_gram[gram].add(output_id)
-        self._grams_by_output[output_id] = grams
-
-    def candidate_ids(self, record: CleanedRecord) -> set[int]:
-        if len(self.snapshots) <= SMALL_CORPUS:
-            return set(self.snapshots)
-        candidates: set[int] = set()
-        for mapping, value in (
-            (self.by_doi, record.doi_norm), (self.by_patent, record.patent_no),
-            (self.by_exact, exact_key(record)), (self.by_title, record.title_norm),
-        ):
-            if value:
-                candidates.update(mapping.get(value, ()))
-        grams = _title_grams(record.title_norm)
-        if grams:
-            # 只取最稀有且已入库、且桶大小受控的片段；公共前缀桶过大直接跳过。
-            ranked = sorted(
-                ((len(bucket), gram, bucket) for gram, bucket in
-                 ((gram, self.by_gram.get(gram)) for gram in grams)
-                 if bucket is not None and len(bucket) <= GRAM_BUCKET_LIMIT),
-                key=lambda item: (item[0], item[1]))
-            for _, _, bucket in ranked[:8]:
-                candidates.update(bucket)
-        return candidates
-
-
 class Merger:
     def __init__(self, database: Database, policy: Policy | None = None, *, formal: bool = True,
                  checkpoint: Callable[[str], None] = lambda stage: None,
@@ -160,7 +72,6 @@ class Merger:
         self.database, self.policy, self.formal, self.checkpoint = database, policy or load_policy(), formal, checkpoint
         self.publish_synthetic = publish_synthetic
         self.publish_real = publish_real
-        self._index: _FactIndex | None = None
         self._scholar_signature: tuple[int, int] | None = None
         self._scholar_catalog: list[tuple[int, str, str | None, frozenset[int]]] | None = None
         self._scholar_decisions: dict[tuple[str, str | None, tuple[int, ...]], tuple[list[int], list[dict]]] = {}
@@ -193,12 +104,6 @@ class Merger:
         if (int(row["n"]), int(row["m"])) != self._scholar_signature:
             self._load_scholars(db)
 
-    def _ensure_index(self, db: Session) -> _FactIndex:
-        signature = _FactIndex.db_signature(db)
-        if self._index is None or self._index.signature != signature:
-            self._index = _FactIndex.build(db)
-        return self._index
-
     def apply(self, records: list[CleanedRecord], receipt: Receipt, *, expected_versions: dict[int, int] | None = None) -> MergeResult:
         """一次分片一事务；不同事件 ID 重放同分片也不重复写。"""
         if self.formal and any(r.synthetic for r in records):
@@ -218,30 +123,23 @@ class Merger:
                 if db.one("SELECT event_id FROM evt_consumed WHERE consumer_code='etl-merge' AND event_id=?", (receipt.event_id,)):
                     raise Conflict("eventId 被不同分片复用")
                 result = MergeResult(input=len(records))
+                try:
+                    candidates = Candidates(db)
+                except ValueError as error:
+                    raise Conflict(str(error)) from error
                 if records:
-                    self._ensure_index(db)
                     self._sync_scholars(db)
                     for record in records:
-                        self._record(db, record, receipt, result, expected_versions or {})
+                        self._record(db, record, receipt, result, expected_versions or {}, candidates)
                 self.checkpoint("before_receipt")
                 audit(db, receipt, "etl.receipt", "etl_shard", shard_key, None, {"hash": batch_hash, "result": result.model_dump()})
                 for key in (receipt.event_id, shard_key):
                     db.execute("INSERT INTO evt_consumed (consumer_code,event_id,aggregate_version,completed_at) VALUES (?,?,?,?)", ("etl-merge", key, 1, now()))
-                outcome = result
+                return result
         except BaseException:
-            # 事务回滚时内存候选一并丢弃，防止把未提交的成果用于下一次匹配。
-            self._index = None
+            # 事务回滚时丢弃内存学者缓存，防止把未提交的学者用于下一次匹配。
             self._reset_scholars()
             raise
-        if self._index is not None:
-            try:
-                with self.database.transaction() as db:
-                    self._index.signature = _FactIndex.db_signature(db)
-            except BaseException:
-                self._index = None
-                self._reset_scholars()
-                raise
-        return outcome
 
     def _govern(self, db: Session, record: CleanedRecord, receipt: Receipt, reason: str, evidence: object, result: MergeResult) -> None:
         object_id = (identifier(record.source_id, record.external_id, record.source_version) if record.external_id
@@ -281,7 +179,7 @@ class Merger:
             resolved.append(author.model_copy(update={"scholar_id": matches[0] if len(matches) == 1 else identifier("scholar", record.source_id, record.external_id, author.name_norm)}))
         return resolved, reviews
 
-    def _record(self, db: Session, record: CleanedRecord, receipt: Receipt, result: MergeResult, expected: dict[int, int]) -> None:
+    def _record(self, db: Session, record: CleanedRecord, receipt: Receipt, result: MergeResult, expected: dict[int, int], candidates: Candidates) -> None:
         if (not record.external_id or record.output_type == "UNKNOWN" or record.fetched_at is None
                 or (not record.title_norm and not record.doi_norm and not record.patent_no)):
             self._govern(db, record, receipt, "missing_identity", {}, result)
@@ -299,15 +197,12 @@ class Merger:
                        (source_record_id, record.source_id, record.external_id, source_hash, record.source_version, record.fetched_at.replace(tzinfo=None)))
         linked = db.one("SELECT s.output_id FROM out_output_source s JOIN out_source_ref r ON r.id=s.source_ref_id WHERE r.source_id=? AND r.external_id=?", (record.source_id, record.external_id))
         match_ids, reviews = [], []
-        if self._index is None:
-            self._index = self._ensure_index(db)
-        for output_id in sorted(self._index.candidate_ids(record)):
-            for candidate in self._index.snapshots.get(output_id, []):
-                decision = compare(record, candidate, self.policy)
-                if decision.action == "match":
-                    match_ids.append(output_id)
-                elif decision.action == "review":
-                    reviews.append({"output_id": output_id, **decision.model_dump()})
+        for candidate_id, saved in candidates.find(record, self.policy):
+            decision = compare(record, saved, self.policy)
+            if decision.action == "match":
+                match_ids.append(candidate_id)
+            elif decision.action == "review":
+                reviews.append({"output_id": candidate_id, **decision.model_dump()})
         ids = set(match_ids)
         if linked:
             ids.add(linked["output_id"])
@@ -382,6 +277,7 @@ class Merger:
         else:
             db.execute("INSERT INTO out_output (output_type,title,title_norm,related_year,related_month,related_date,date_precision,content_hash,is_simulated,version,is_public,id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)", (*values, public, output_id))
         self._relations(db, output_id, saved_records, all_fields, next(iter(primary), None))
+        candidates.put(output_id, saved_records)
         self.checkpoint("after_fact")
         audit(db, receipt, "etl.merge", "output", output_id, before, after)
         event = {"eventId": uuid4().hex, "eventType": "output.ingested", "occurredAt": datetime.now(timezone.utc).isoformat(),
@@ -392,9 +288,6 @@ class Merger:
         db.execute("INSERT INTO evt_outbox (event_id,aggregate_type,aggregate_id,aggregate_version,event_type,payload,created_at) VALUES (?,?,?,?,?,?,?)",
                    (event["eventId"], "output", str(output_id), version, event["eventType"], json_text(event), now()))
         self.checkpoint("after_outbox")
-        if self._index is None:
-            self._index = self._ensure_index(db)
-        self._index.put(output_id, saved_records)
         result.updated += int(existing is not None)
         result.created += int(existing is None)
         result.output_ids.append(output_id)

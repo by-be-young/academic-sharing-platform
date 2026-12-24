@@ -61,7 +61,7 @@ class JdbcOutputs implements Store {
             var extension = extension(db, head);
             var sources = sources(db, id);
             var recipients = head.head().type().equals("award") ? query(db, """
-                    SELECT recipient_name FROM out_award_recipient WHERE award_id=? ORDER BY id
+                    SELECT recipient_name FROM out_award_recipient WHERE award_id=? ORDER BY COALESCE(recipient_order,2147483647),id
                     """, List.of(ownKey), row -> row.getString(1)) : List.<String>of();
             var linked = query(db, HEAD + """
                      AND o.is_public=TRUE
@@ -97,10 +97,74 @@ class JdbcOutputs implements Store {
     }
 
     @Override
+    public List<RelatedCandidate> relatedCandidates(String id) {
+        return read(db -> {
+            requirePublic(db, id);
+            var heads = query(db, HEAD + " AND o.is_public=TRUE AND o.id<>? ORDER BY o.id",
+                    List.of(key(id)), JdbcOutputs::head);
+            Map<String, List<String>> keywords = new LinkedHashMap<>();
+            var paperIds = heads.stream().filter(core -> "paper".equals(core.head().type()))
+                    .map(core -> key(core.head().id())).toList();
+            if (!paperIds.isEmpty()) {
+                var marks = String.join(",", Collections.nCopies(paperIds.size(), "?"));
+                query(db, "SELECT output_id,keywords FROM out_paper WHERE output_id IN (" + marks + ")",
+                        paperIds, row -> {
+                            keywords.put(row.getString("output_id"), readStrings(row.getString("keywords")));
+                            return null;
+                        });
+            }
+            Map<String, List<String>> fields = new LinkedHashMap<>();
+            if (!heads.isEmpty()) {
+                var marks = String.join(",", Collections.nCopies(heads.size(), "?"));
+                query(db, "SELECT output_id,field_id FROM out_output_field WHERE output_id IN (" + marks
+                                + ") ORDER BY output_id,field_id", heads.stream().map(core -> key(core.head().id())).toList(),
+                        row -> {
+                            fields.computeIfAbsent(row.getString("output_id"), ignored -> new ArrayList<>())
+                                    .add(row.getString("field_id"));
+                            return null;
+                        });
+            }
+            return heads.stream().map(core -> new RelatedCandidate(core.head(),
+                    keywords.getOrDefault(core.head().id(), List.of()), fields.getOrDefault(core.head().id(), List.of())))
+                    .toList();
+        });
+    }
+
+    @Override
+    public List<Core> relatedByIds(String id, List<String> candidateIds) {
+        return read(db -> {
+            requirePublic(db, id);
+            if (candidateIds.isEmpty()) {
+                return List.of();
+            }
+            var ids = candidateIds.stream().map(JdbcOutputs::key).filter(java.util.Objects::nonNull).toList();
+            if (ids.isEmpty()) {
+                return List.of();
+            }
+            var marks = String.join(",", Collections.nCopies(ids.size(), "?"));
+            var selected = query(db, HEAD + " AND o.is_public=TRUE AND o.id IN (" + marks + ") ORDER BY o.id",
+                    ids, JdbcOutputs::head);
+            var byId = new LinkedHashMap<String, Core>();
+            cores(db, selected).forEach(core -> byId.put(core.head().id(), core));
+            return candidateIds.stream().map(byId::get).filter(java.util.Objects::nonNull).toList();
+        });
+    }
+
+    @Override
     public List<SourceFact> sources(String id) {
         return read(db -> {
             requirePublic(db, id);
             return sources(db, id);
+        });
+    }
+
+    @Override
+    public SupplementFacts supplementFacts(String id) {
+        return read(db -> {
+            var head = requirePublic(db, id);
+            var extension = extension(db, head);
+            String abstractText = extension.get("abstract") instanceof String text ? text : null;
+            return new SupplementFacts(abstractText, sources(db, id));
         });
     }
 
@@ -181,15 +245,17 @@ class JdbcOutputs implements Store {
         String sql = switch (core.head().type()) {
             case "paper" -> "SELECT doi, venue, abstract, keywords FROM out_paper WHERE output_id=?";
             case "patent" -> """
-                    SELECT patent_no AS number, applicants, application_date AS startDate,
-                           grant_date AS endDate, legal_status AS legalStatus FROM out_patent WHERE output_id=?
+                    SELECT patent_no AS number, applicants, inventor_names AS inventors, application_date AS `startDate`,
+                           grant_date AS `endDate`, grant_date_value AS `grantValue`, grant_date_precision AS `grantPrecision`,
+                           legal_status AS `legalStatus` FROM out_patent WHERE output_id=?
                     """;
             case "project" -> """
-                    SELECT project_no AS number, principal_id AS principalId, institution_id AS institutionId,
-                           category, starts_on AS startDate, ends_on AS endDate FROM out_project WHERE output_id=?
+                    SELECT project_no AS number, principal_id AS `principalId`, principal_name AS `principalName`, institution_id AS `institutionId`,
+                           category, starts_on AS `startDate`, ends_on AS `endDate` FROM out_project WHERE output_id=?
                     """;
             case "award" -> """
-                    SELECT award_name AS name, award_level AS level, institution_id AS institutionId
+                    SELECT award_name AS name, award_level AS level, institution_id AS `institutionId`,
+                           award_year AS `awardYear`, award_year_set AS `awardYearSet`
                       FROM out_award WHERE output_id=?
                     """;
             default -> throw new Unavailable("成果类型无效");
@@ -198,16 +264,45 @@ class JdbcOutputs implements Store {
             var result = new LinkedHashMap<String, Object>();
             var columns = row.getMetaData();
             for (int pos = 1; pos <= columns.getColumnCount(); pos++) {
-                String field = columns.getColumnLabel(pos);
+                String field = extensionField(columns.getColumnLabel(pos));
                 String value = row.getString(pos);
-                result.put(field, field.equals("applicants") || field.equals("keywords") ? readStrings(value) : value);
+                boolean array = field.equals("applicants") || field.equals("keywords") || field.equals("inventors");
+                result.put(field, array && value != null ? readStrings(value) : value);
             }
             return result;
         });
         if (rows.isEmpty()) {
             throw new Unavailable("成果类型扩展缺失");
         }
-        return rows.getFirst();
+        var extension = rows.getFirst();
+        if (!core.head().type().equals("paper")) {
+            try (var statement = db.prepareStatement("SELECT abstract_text,keywords FROM out_output WHERE id=?")) {
+                statement.setBigDecimal(1, key(core.head().id()));
+                try (var row = statement.executeQuery()) {
+                    row.next();
+                    extension.put("abstract", row.getString(1));
+                    extension.put("keywords", readStrings(row.getString(2)));
+                }
+            }
+        }
+        return extension;
+    }
+
+    /** Makes JDBC column labels deterministic across MySQL and other compatible drivers. */
+    private static String extensionField(String label) {
+        return switch (label.toLowerCase(Locale.ROOT)) {
+            case "startdate" -> "startDate";
+            case "enddate" -> "endDate";
+            case "grantvalue" -> "grantValue";
+            case "grantprecision" -> "grantPrecision";
+            case "legalstatus" -> "legalStatus";
+            case "principalid" -> "principalId";
+            case "principalname" -> "principalName";
+            case "institutionid" -> "institutionId";
+            case "awardyear" -> "awardYear";
+            case "awardyearset" -> "awardYearSet";
+            default -> label.toLowerCase(Locale.ROOT);
+        };
     }
 
     private List<String> readStrings(String value) {

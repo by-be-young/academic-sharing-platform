@@ -16,6 +16,7 @@ COPY data-plane/commons commons
 COPY data-plane/collector collector
 COPY data-plane/bulk bulk
 RUN pip install --no-cache-dir ".[mysql,mq]" cryptography
+RUN mkdir -p /app/data /work/data && chown -R 10001:10001 /app/data /work/data
 COPY infra/compose/stage2/bootstrap.py infra/compose/stage2/scholar_projection.py ./
 COPY docs/05-构件设计/database/es/mappings/asp_scholars.template.json scholars.json
 COPY docs/05-构件设计/database/es/mappings/asp_outputs.template.json template.json

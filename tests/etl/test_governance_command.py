@@ -18,14 +18,6 @@ def seed(path):
     database = Database(path)
     database.initialize_fixture()
     with database.transaction() as conn:
-        conn.execute("ALTER TABLE gov_governance_item ADD COLUMN decided_by INTEGER")
-        conn.execute("ALTER TABLE gov_governance_item ADD COLUMN decided_at TEXT")
-        conn.execute("ALTER TABLE sys_audit_log ADD COLUMN actor_id INTEGER")
-        conn.execute("""CREATE TABLE gov_governance_action (
-            id INTEGER PRIMARY KEY, item_id INTEGER, action_code TEXT, idempotency_key TEXT UNIQUE,
-            preview_id TEXT, preview_version INTEGER, affected_outputs INTEGER, affected_scholars INTEGER,
-            affected_search INTEGER, affected_ids TEXT, before_value TEXT, after_value TEXT, result TEXT,
-            audit_id INTEGER, executed_by INTEGER, executed_at TEXT)""")
         conn.execute("INSERT INTO sch_scholar(id,display_name,name_norm) VALUES(7,'合成学者','合成学者')")
         conn.execute("""INSERT INTO out_output(id,output_type,title,title_norm,version,is_public)
             VALUES(10,'paper','旧题名','旧题名',3,1),(11,'paper','主成果','主成果',1,1)""")

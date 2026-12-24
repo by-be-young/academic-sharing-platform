@@ -9,7 +9,7 @@ created: "2026-12-17"
 lastEvaluated: "2026-12-18"
 effectScore: 4
 inputs: ["docs/00-课程要求/04-代码编写/03-代码编写第二阶段分工安排.md C2-03", "data-plane/collector/**", "data-plane/etl/**", "specs/collector/SPEC-COLL-001-数据源接入与合规准入.md", "specs/collector/SPEC-COLL-002-采集任务状态机与限速重试.md", "specs/etl/SPEC-ETL-001-清洗去重与成果归并.md", "docs/05-构件设计/algorithms/其他构件设计说明书.md §5.5", "contracts/openapi/output.openapi.yaml", "infra/db/migration/V1__baseline.sql"]
-outputs: ["data-plane/collector/sources/catalog.py", "data-plane/collector/sources/cursor.py", "data-plane/etl/merge/registration.py", "data-plane/etl/index/local.py", "data-plane/bulk/**", "tests/bulk/**", "data-plane/README.md", "docs/06-测试/C2-03-B组万级合成数据采集质量报告.md", "docs/10-过程记录/交接/C2-03-20261217-交接.md"]
+outputs: ["data-plane/collector/sources/catalog.py", "data-plane/collector/sources/cursor.py", "data-plane/etl/merge/registration.py", "data-plane/etl/index/local.py", "data-plane/bulk/**", "tests/bulk/**", "data-plane/README.md", "docs/06-测试/C2-03-B组万级合成数据采集质量报告.md", "docs/10-过程记录/交接/C2-03-20261217-B组交接.md"]
 relatedSpec: "SPEC-COLL-001、SPEC-COLL-002、SPEC-ETL-001、SRS §7.3.4"
 notes: "合成数据必须保留 SYNTHETIC 标题、.invalid 域名、synthetic=true 与 is_simulated；不编造真实来源或许可；写业务事实只经 etl/merge；质量报告固定分母并可由脚本复算；没有真实 ES 时使用明确标注的离线投影适配器，不冒充真实 ES 验收。2026-12-18 Agent 自评 4/5（待人工评审）：实测发现并修正共前缀标题触发 Jaro-Winkler 误报、缺年份重复目标触发 missing_year 治理、重复抓取旧版本覆盖冲突、归并审计/来源关联全表扫描与本地投影逐文档重开连接等失效模式；真实 MySQL/ES 仍未联调。"
 taskId: "C2-03"
@@ -22,7 +22,7 @@ baseline: "8608a7a"
 
 > **版本** v1.0　|　**日期** 2026-12-17　|　**负责人** 王立斌　|　**评审状态** 【未评审】
 > **上游依据**：`docs/00-课程要求/04-代码编写/03-代码编写第二阶段分工安排.md` C2-03、COLL-001/002、ETL-001、SRS §7.3.4
-> **下游文档**：`prompts/README.md` 资产清单、[C2-03 交接](../../docs/10-过程记录/交接/C2-03-20261217-交接.md)
+> **下游文档**：`prompts/README.md` 资产清单、[C2-03 交接](../../docs/10-过程记录/交接/C2-03-20261217-B组交接.md)
 
 ## 1. 使用场景
 
@@ -75,7 +75,7 @@ baseline: "8608a7a"
 
 ## 4. 输出格式要求
 
-实现落在 `data-plane/collector`、`data-plane/etl`、`data-plane/bulk` 与 `tests/bulk`；运行产物写入相对路径 `build/c2-03/`。交接记录写入 `docs/10-过程记录/交接/C2-03-20261217-交接.md`，说明改动文件、命令、实测数字、限制与复现步骤。
+实现落在 `data-plane/collector`、`data-plane/etl`、`data-plane/bulk` 与 `tests/bulk`；运行产物写入相对路径 `build/c2-03/`。交接记录写入 `docs/10-过程记录/交接/C2-03-20261217-B组交接.md`，说明改动文件、命令、实测数字、限制与复现步骤。
 
 ## 5. 人工检查点
 

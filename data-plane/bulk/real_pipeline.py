@@ -46,15 +46,10 @@ INCREMENTAL_GENERATION = 1
 def _seed_fields_real(database: Database, config: OpenAlexConfig,
                       timestamp: str = "2026-12-18 00:00:00") -> None:
     """写入真实领域词典；名称来自配置，缺失时使用明确标识的占位名称。"""
-    with database.transaction() as db:
-        for code in config.field_codes:
-            existing = db.one("SELECT id FROM sch_field WHERE code=? AND taxonomy_version=?",
-                              (code, config.taxonomy_version))
-            if existing is None:
-                field_id = identifier("field", config.taxonomy_version, code)
-                name = config.field_names.get(code, f"真实领域 {code}")
-                db.execute("INSERT INTO sch_field (id,code,name,taxonomy_version) VALUES (?,?,?,?)",
-                           (field_id, code, name, config.taxonomy_version))
+    from etl.merge import seed_field_catalog
+
+    names = {code: config.field_names.get(code, f"真实领域 {code}") for code in config.field_codes}
+    seed_field_catalog(database, config.taxonomy_version, list(config.field_codes), names)
 
 
 def _phase_specs(config: OpenAlexConfig, phase: str) -> tuple[int, str, str, str | None, list[str]]:

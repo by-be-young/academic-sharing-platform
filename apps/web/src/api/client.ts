@@ -287,9 +287,11 @@ export async function downloadEvidence(
     if (!response.ok) {
         await parse<never>(response)
     }
+    const contentType = response.headers.get('Content-Type') ?? 'application/octet-stream'
+    const buffer = await response.arrayBuffer()
     return {
-        blob: await response.blob(),
-        contentType: response.headers.get('Content-Type') ?? 'application/octet-stream',
+        blob: new Blob([buffer], { type: contentType }),
+        contentType,
         traceId: response.headers.get('X-Trace-Id'),
     }
 }
@@ -365,14 +367,23 @@ export const api = {
         request<Rankings>('/api/v1/stats/rankings', { query: { ...query } as Record<string, unknown> }),
     getFieldTrends: (query: StatsQuery) =>
         request<Trends>('/api/v1/stats/trends', { query: { ...query } as Record<string, unknown> }),
-    getScholarNetwork: (scholarId: string, query: StatsQuery) =>
+    getScholarNetwork: (scholarId: string, query: StatsQuery & { snapshotId?: string }) =>
         request<Network>(`/api/v1/stats/network/${pathId(scholarId)}`, { query: { ...query } as Record<string, unknown> }),
-    getNetworkPath: (scholarId: string, query: { targetScholarId: string; field?: string; institutionId?: string }) =>
-        request<NetworkPath>(`/api/v1/stats/network/${pathId(scholarId)}/path`, { query: { ...query } as Record<string, unknown> }),
-    getNetworkCentrality: (scholarId: string, query: { field?: string; institutionId?: string }) =>
-        request<NetworkCentrality>(`/api/v1/stats/network/${pathId(scholarId)}/centrality`, { query: { ...query } as Record<string, unknown> }),
-    getFieldForecast: (fieldCode: string, query: { yearFrom?: number; yearTo?: number } = {}) =>
-        request<FieldForecast>(`/api/v1/stats/fields/${pathId(fieldCode)}/forecast`, { query: { ...query } as Record<string, unknown> }),
+    getNetworkPath: (
+        scholarId: string,
+        query: { targetScholarId: string; field?: string; institutionId?: string; snapshotId?: string },
+    ) =>
+        request<NetworkPath>(`/api/v1/stats/network/${pathId(scholarId)}/path`, {
+            query: { ...query } as Record<string, unknown>,
+        }),
+    getNetworkCentrality: (scholarId: string, query: { field?: string; institutionId?: string; snapshotId?: string }) =>
+        request<NetworkCentrality>(`/api/v1/stats/network/${pathId(scholarId)}/centrality`, {
+            query: { ...query } as Record<string, unknown>,
+        }),
+    getFieldForecast: (fieldCode: string, query: { yearFrom?: number; yearTo?: number; snapshotId?: string } = {}) =>
+        request<FieldForecast>(`/api/v1/stats/fields/${pathId(fieldCode)}/forecast`, {
+            query: { ...query } as Record<string, unknown>,
+        }),
 
     /** C1-06/C2-05：门户读接口与门户维护写接口。 */
     listScholarOutputs: (id: string, query: OutputListQuery = {}) =>

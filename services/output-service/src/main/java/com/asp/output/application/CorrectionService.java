@@ -16,8 +16,9 @@ public class CorrectionService {
         this.store = store;
     }
 
+    /** 校验请求并交由存储端在事务中持久化纠错单、审计及幂等回执。 */
     public CorrectionStore.Receipt submit(String outputId, String accountId, String description,
-                                          List<String> sources, String trace) {
+                                           List<String> sources, String trace, String idempotencyKey) {
         if (description == null || description.isBlank()) {
             throw new ApiException(400, "问题描述不能为空");
         }
@@ -37,6 +38,11 @@ public class CorrectionService {
         if (sources.stream().map(value -> value.toLowerCase(Locale.ROOT)).distinct().count() != sources.size()) {
             throw new ApiException(400, "来源引用不得重复");
         }
-        return store.submit(outputId, accountId, description.trim(), List.copyOf(sources), trace);
+        String normalizedDescription = description.trim();
+        List<String> normalizedSources = List.copyOf(sources);
+        if (idempotencyKey == null || idempotencyKey.isBlank()) {
+            throw new ApiException(400, "缺少 Idempotency-Key");
+        }
+        return store.submit(outputId, accountId, normalizedDescription, normalizedSources, trace, idempotencyKey);
     }
 }

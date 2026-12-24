@@ -6,77 +6,74 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.math.BigInteger;
 
 /**
- * 相关成果排序：只使用公开标题、关键词和领域字段，计算 TF-IDF 余弦相似度。
- * 中文按单字和相邻二元组切分，英文数字按连续词切分；同分按成果标识升序，冷启动不足两条时返回空列表。
+ * 依据公开标题、关键词和领域计算 TF-IDF 余弦相似度。
+ * 中文使用相邻二元组，拉丁字母与数字按连续词切分；结果同分按成果数字标识稳定排序。
  */
 public final class RelatedOutputRanker {
-
     static final int MIN_RESULTS = 2;
     private static final double SMOOTHING = 1.0;
 
-    public record Document(long id, String title, List<String> keywords, List<String> fields) {
+    public record Document(BigInteger id, String title, List<String> keywords, List<String> fields) {
+        public Document {
+            keywords = keywords == null ? List.of() : List.copyOf(keywords);
+            fields = fields == null ? List.of() : List.copyOf(fields);
+        }
     }
 
-    private record Ranked(long id, double score) {
-    }
+    private record Ranked(BigInteger id, double score) {}
 
-    public List<Long> rank(Document source, List<Document> candidates, int limit) {
+    /** 返回最多 limit 个正相似候选；结果不足两项时以空列表表示 no_related。 */
+    public List<BigInteger> rank(Document source, List<Document> candidates, int limit) {
         if (source == null || candidates == null || candidates.isEmpty() || limit <= 0) {
             return List.of();
         }
-
         List<Document> documents = new ArrayList<>(candidates.size() + 1);
         documents.add(source);
         documents.addAll(candidates);
-
-        List<Map<String, Integer>> termFrequencies = new ArrayList<>(documents.size());
+        List<Map<String, Integer>> frequencies = new ArrayList<>(documents.size());
         Map<String, Integer> documentFrequency = new HashMap<>();
         for (Document document : documents) {
-            Map<String, Integer> frequencies = tokenize(document);
-            termFrequencies.add(frequencies);
-            for (String term : frequencies.keySet()) {
-                documentFrequency.merge(term, 1, Integer::sum);
-            }
+            Map<String, Integer> terms = tokenize(document);
+            frequencies.add(terms);
+            terms.keySet().forEach(term -> documentFrequency.merge(term, 1, Integer::sum));
         }
 
         int documentCount = documents.size();
-        Map<String, Double> sourceVector = vector(termFrequencies.get(0), documentFrequency, documentCount);
+        Map<String, Double> sourceVector = vector(frequencies.getFirst(), documentFrequency, documentCount);
         double sourceNorm = norm(sourceVector);
         if (sourceNorm == 0.0) {
             return List.of();
         }
-
         List<Ranked> ranked = new ArrayList<>();
-        for (int i = 1; i < documents.size(); i++) {
-            Document candidate = documents.get(i);
-            if (candidate.id() == source.id()) {
+        for (int index = 1; index < documents.size(); index++) {
+            Document candidate = documents.get(index);
+            if (candidate.id().equals(source.id())) {
                 continue;
             }
-            Map<String, Double> candidateVector = vector(termFrequencies.get(i), documentFrequency, documentCount);
+            Map<String, Double> candidateVector = vector(frequencies.get(index), documentFrequency, documentCount);
             double candidateNorm = norm(candidateVector);
             if (candidateNorm == 0.0) {
                 continue;
             }
             double score = dot(sourceVector, candidateVector) / (sourceNorm * candidateNorm);
             if (score > 0.0) {
-                ranked.add(new Ranked(candidate.id(), score));
+            ranked.add(new Ranked(candidate.id(), score));
             }
         }
         if (ranked.size() < MIN_RESULTS) {
             return List.of();
         }
-        ranked.sort(Comparator.comparingDouble(Ranked::score).reversed().thenComparingLong(Ranked::id));
+        ranked.sort(Comparator.comparingDouble(Ranked::score).reversed().thenComparing(Ranked::id));
         return ranked.stream().limit(limit).map(Ranked::id).toList();
     }
 
     private static Map<String, Integer> tokenize(Document document) {
         Map<String, Integer> frequencies = new HashMap<>();
-        String text = String.join(" ",
-            safe(document.title()),
-            String.join(" ", safeList(document.keywords())),
-            String.join(" ", safeList(document.fields())));
+        String text = String.join(" ", safe(document.title()), String.join(" ", safe(document.keywords())),
+                String.join(" ", safe(document.fields())));
         collect(text.toLowerCase(Locale.ROOT), frequencies);
         return frequencies;
     }
@@ -102,7 +99,6 @@ public final class RelatedOutputRanker {
         flushHan(han, frequencies);
     }
 
-    /** 中文使用相邻二元组，单字词保留单字，避免“学”这类单字造成虚假相关。 */
     private static void flushHan(StringBuilder han, Map<String, Integer> frequencies) {
         if (han.isEmpty()) {
             return;
@@ -111,8 +107,8 @@ public final class RelatedOutputRanker {
         if (run.length() == 1) {
             add(frequencies, run);
         } else {
-            for (int i = 0; i + 1 < run.length(); i++) {
-                add(frequencies, run.substring(i, i + 2));
+            for (int index = 0; index + 1 < run.length(); index++) {
+                add(frequencies, run.substring(index, index + 2));
             }
         }
         han.setLength(0);
@@ -132,42 +128,33 @@ public final class RelatedOutputRanker {
     }
 
     private static Map<String, Double> vector(Map<String, Integer> frequencies,
-            Map<String, Integer> documentFrequency, int documentCount) {
+                                               Map<String, Integer> documentFrequency,
+                                               int documentCount) {
         Map<String, Double> values = new HashMap<>();
-        for (Map.Entry<String, Integer> entry : frequencies.entrySet()) {
-            int frequency = documentFrequency.getOrDefault(entry.getKey(), 0);
+        frequencies.forEach((term, count) -> {
+            int frequency = documentFrequency.getOrDefault(term, 0);
             double idf = Math.log((documentCount + SMOOTHING) / (frequency + SMOOTHING)) + 1.0;
-            values.put(entry.getKey(), entry.getValue() * idf);
-        }
+            values.put(term, count * idf);
+        });
         return values;
     }
 
     private static double norm(Map<String, Double> vector) {
-        double sum = 0.0;
-        for (double value : vector.values()) {
-            sum += value * value;
-        }
-        return Math.sqrt(sum);
+        return Math.sqrt(vector.values().stream().mapToDouble(value -> value * value).sum());
     }
 
     private static double dot(Map<String, Double> left, Map<String, Double> right) {
         Map<String, Double> smaller = left.size() <= right.size() ? left : right;
         Map<String, Double> larger = left.size() <= right.size() ? right : left;
-        double sum = 0.0;
-        for (Map.Entry<String, Double> entry : smaller.entrySet()) {
-            Double other = larger.get(entry.getKey());
-            if (other != null) {
-                sum += entry.getValue() * other;
-            }
-        }
-        return sum;
+        return smaller.entrySet().stream().mapToDouble(entry ->
+                entry.getValue() * larger.getOrDefault(entry.getKey(), 0.0)).sum();
     }
 
     private static String safe(String value) {
         return value == null ? "" : value;
     }
 
-    private static List<String> safeList(List<String> values) {
+    private static List<String> safe(List<String> values) {
         return values == null ? List.of() : values;
     }
 }

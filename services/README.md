@@ -72,7 +72,7 @@ Vite 可用 `npm run dev --workspace @asp/web -- --host 127.0.0.1 --port 15173 -
 | `scholar-service/` | 学者档案、门户只读模型、**认领申请与审核** | MySQL |
 | `output-service/` | 成果详情、关联成果与来源完整度只读模型 | MySQL |
 | `search-service/` | 成果检索、分面过滤、游标翻页（ES PIT） | Elasticsearch |
-| `stats-service/` | [统计快照、机构排名、领域趋势、合作网络与预测](./stats-service/README.md) | 只读快照卷，离线发布读取 MySQL 一致性副本 |
+| `stats-service/` | [统计快照、机构排名、领域趋势、合作网络与预测](./stats-service/README.md) | [统计发布快照卷](./stats-service/README.md)（只读，`stats-publisher` 周期发布） |
 | `admin-service/` | 采集任务管理、治理工作台、审计日志；消息经 RabbitMQ 确认投递 | 本地状态文件, RabbitMQ |
 
 ## 分层与依赖

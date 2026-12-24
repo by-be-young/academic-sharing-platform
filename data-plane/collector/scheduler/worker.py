@@ -86,6 +86,8 @@ class Worker:
                                    failed=page.failed, checkpoint=page.checkpoint)
             engine.report(Event(eventId=uuid4().hex, eventType="collection.shard.reported", occurredAt=engine.now(),
                                 traceId=task.trace_id, payload=receipt.model_dump(mode="json")), path.as_posix())
+        except PermissionError:
+            return engine.fail(task_id, shard.shard_id, "ACCESS_DENIED", retryable=False)
         except FetchFailure as error:
             return engine.fail(task_id, shard.shard_id, str(error), retryable=error.retryable)
         except OSError:

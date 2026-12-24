@@ -47,9 +47,14 @@ public class AdminConfiguration {
                     java.util.Map.of("status", "applied", "version", item.version() + 1));
         };
     }
-    @Bean public AdminService adminService(Store store, Transport transport, Governance governance, ObjectMapper mapper, Environment env) {
-        return new AdminService(store, transport, governance, env.getProperty("ASP_ADMIN_ISOLATED_GOVERNANCE", Boolean.class, false), mapper, Clock.systemUTC(),
+    @Bean public AdminService adminService(Store store, Transport transport, Governance governance, ObjectMapper mapper,
+                                           Environment env, PermissionAudits permissionAudits) {
+        var masked = java.util.Arrays.stream(env.getProperty("ASP_ADMIN_MASK_FIELDS", "").split(","))
+                .map(String::trim).filter(s -> !s.isEmpty()).collect(java.util.stream.Collectors.toSet());
+        int days = env.getProperty("ASP_ADMIN_AUDIT_DAYS", Integer.class,
                 env.getProperty("ASP_AUDIT_RETENTION_DAYS", Integer.class, 180));
+        return new AdminService(store, transport, governance, env.getProperty("ASP_ADMIN_ISOLATED_GOVERNANCE", Boolean.class, false), mapper, Clock.systemUTC(),
+                days, masked, permissionAudits);
     }
     @Bean public ReceiptAdapter receipts(Store store, ObjectMapper mapper, AdminService service) { return new ReceiptAdapter(store, mapper, service); }
 }

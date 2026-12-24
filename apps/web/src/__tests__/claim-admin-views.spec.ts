@@ -47,7 +47,10 @@ function respond(handler: (url: string, init?: RequestInit) => MockResult): Reco
             calls.push({ url, method, headers, body, contentType: headers['Content-Type'] ?? null })
             const result = handler(url, init)
             if (result.raw) {
-                return new Response(result.body as BodyInit, {
+                // jsdom 的 Blob 缺少 Node Response 所需的 stream 方法，先转为 ArrayBuffer 构造二进制响应。
+                const rawBody =
+                    result.body instanceof Blob ? await result.body.arrayBuffer() : (result.body as BodyInit)
+                return new Response(rawBody, {
                     status: result.status,
                     headers: { ...(result.headers ?? {}) },
                 })

@@ -11,7 +11,17 @@ class PermissionAdminServiceTest {
     private PermissionReceipt receipt;
     private final PermissionAdminService service = new PermissionAdminService(
             (actorId, accountId, permission, grant, reason, trace) ->
-                    new com.asp.admin.application.PermissionAdmin.Result(receipt = new PermissionReceipt(accountId, permission, grant), !grant, trace));
+                    new PermissionAdmin.Result(receipt = new PermissionReceipt(accountId, permission, grant), !grant, trace));
+
+    @Test
+    void deniesOwnAccount() {
+        for (boolean grant : new boolean[]{true, false}) {
+            var error = assertThrows(AdminProblem.class, () -> service.change(new Actor("1", Set.of(Permission.CONFIGURE)),
+                    "1", new PermissionChange("data:govern", "调整"), grant, "t"));
+            assertEquals(403, error.status());
+            assertNull(receipt);
+        }
+    }
 
     @Test
     void requiresConfigurePermission() {

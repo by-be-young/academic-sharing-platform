@@ -1,4 +1,4 @@
-"""B 组隔离部署。密钥仅在本地生成，备份和恢复使用二进制流。"""
+"""第二阶段整合隔离部署。密钥仅在本地生成，备份和恢复使用二进制流。"""
 import argparse
 import base64
 import os
@@ -11,7 +11,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "infra/compose/stage2"
-LOCAL = ROOT / ".c204b.local"
+LOCAL = ROOT / ".stage2.local"
 
 
 def main() -> None:
@@ -31,7 +31,7 @@ def main() -> None:
                     print(key, value or base64.b64encode(secrets.token_bytes(32)).decode(), sep="=", file=f)
         return
     drill = args.action in ("restore", "stop-drill")
-    project = "scholaris-b2-drill" if drill else "scholaris-b2"
+    project = "scholaris-stage2-drill" if drill else "scholaris-stage2"
     command = ["docker", "compose", "--env-file", str(env), "-p", project, "-f", str(CONFIG / "compose.yaml")]
 
     def run(*options: str, stdin=None, stdout=None) -> None:
@@ -78,7 +78,7 @@ def main() -> None:
         run("down", "-v")
     else:
         options = {"up": ["up", "-d", "--wait", "--wait-timeout", "360"],
-                   "config": ["config", "--quiet"], "logs": ["logs", "--tail=60"]}
+                   "config": ["config", "--quiet"], "logs": ["logs", "--tail=300"]}
         run(*options.get(args.action, [args.action]))
 
 

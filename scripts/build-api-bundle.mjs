@@ -68,7 +68,7 @@ function build(names, title) {
 const { bundle, operationIds } = build(sourceNames, 'SCHOLARIS 接口契约');
 const standaloneAuth = build(['common', 'auth'], 'SCHOLARIS 认证接口').bundle;
 const yaml = execFileSync(python, ['-c',
-  'import json,sys,yaml; sys.stdout.buffer.write(yaml.safe_dump(json.load(sys.stdin),allow_unicode=True,sort_keys=False,width=125).encode("utf-8"))'],
+  'import json,sys,yaml; sys.stdout.buffer.write(yaml.safe_dump(json.loads(sys.stdin.buffer.read().decode("utf-8")),allow_unicode=True,sort_keys=False,width=125).encode("utf-8"))'],
   { input: JSON.stringify(bundle), encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 });
 const asJson = data => JSON.stringify(data, null, 2) + '\n';
 const outputs = {
