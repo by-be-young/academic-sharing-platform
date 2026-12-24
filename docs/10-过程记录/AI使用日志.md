@@ -1921,3 +1921,14 @@ Doubao Work Agent 按用户“全部合入分组主分支，并且修复完善�
 | 验证 | 后端 10 模块 Maven 全量测试、数据面 Python 回归（含治理与索引事件消费）、前端 typecheck/build/Vitest 55 项；Docker 守护进程未启动，Compose 冷启动与容器冒烟在 CI 执行 |
 | 主要裁决 | 统计统一发布快照 ID 与不可变事实卷；治理统一 `mode=inspect/apply` 协议并补 `governance.applied` 索引消费；有效公开成果口径统一为未删除、未归并、`is_public=1`；前端取 B 页面/壳层/视觉并吸收 A 的 `usePanel`、真实登录、`useTask` 上传复用、二进制流与 `statistics.ts`；A 提示词 037～047 / TEST 009～012 重编，同名交接按组别拆分 |
 | 局限与待确认 | D-01～D-06 保留为推荐裁决，待模块负责人书面追认；真实 Docker 全栈、MySQL/ES/MQ 联调与浏览器截图未在本机执行；真实 MySQL、部署卷与百万级压测结论沿用各组边界说明 |
+
+## 2026-12-25 · 前端整体切换为 A 组实现（PRM-CODEGEN-048）
+
+| 项 | 内容 |
+| --- | --- |
+| 任务 | 按用户“除了背景底色、提示色的黄色色号之外，全采用 A 组前端到 develop”的要求，将 `apps/web` 与 `apps/packages/ui-tokens` 整体恢复为 A 组 `aab2487` 实现 |
+| 提示词 | `prompts/codegen/PRM-CODEGEN-048-前端切换A组实现并沿用主分支底色与信号黄.md` |
+| 使用者 / 工具 | 吴昌骏 / Doubao Work Agent |
+| 主要改动 | 仅替换亮暗背景底色为 `#f3f3f0/#0b0c0d`、信号黄为 `#ffd600/#f0c400/#ffe94d`、底纹 `rgba(255,214,0,0.16)`；保留 A 组 `--asp-signal-ink:#122e32` 及全部页面、组件、圆角、字体与布局；同步标记日轮色、入口页 theme-color、令牌说明，并移除仅属 B 组前端的组件、组合式函数、数据与测试 |
+| 验证 | `npm run typecheck`、`npm run test --workspace @asp/web -- --run`（9 文件 38 项通过）、`npm run build` 通过；预览截图确认首页为 A 组布局，实际背景 `rgb(243,243,240)`、信号黄 `#ffd600`；`npm run check:docs` 仅剩用户未提交 `infra/deploy/` 与 `PRM-CODEGEN-026-单ECS` 导致的 8 项既有问题 |
+| 局限 | 仅改前端与令牌，未改后端、数据面及用户未提交文件；真实后端联调未在本轮执行 |

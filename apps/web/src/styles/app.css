@@ -1,4 +1,4 @@
-/* 页面只消费设计令牌；直角面板与胶囊操作共同构成档案工业风。 */
+/* 页面只消费设计令牌；公共布局和控件随主题切换。 */
 .wrap {
     width: 100%;
     max-width: var(--asp-container);
@@ -179,9 +179,7 @@ fieldset {
     height: var(--asp-switch-height);
     object-fit: contain;
 }
-[data-theme='dark'] .brand img {
-    filter: invert(1);
-}
+
 .brand strong {
     display: block;
     font-size: var(--asp-fs-h2);
@@ -202,35 +200,6 @@ fieldset {
     display: flex;
     gap: var(--asp-space-1);
     align-items: center;
-}
-.primary-nav a {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: calc(var(--asp-space-1) / 4);
-    padding: var(--asp-space-1) var(--asp-space-2);
-    border-radius: var(--asp-radius-pill);
-    min-height: var(--asp-input-h);
-}
-.primary-nav a > span {
-    font-size: var(--asp-fs-body);
-    font-weight: 500;
-}
-.primary-nav small {
-    font: 500 var(--asp-fs-nano)/1.2 var(--asp-font-latin);
-    letter-spacing: 0.08em;
-    color: var(--asp-ink-muted);
-}
-.primary-nav a.is-active {
-    background: var(--asp-ink);
-    color: var(--asp-paper);
-}
-.primary-nav a.is-active small {
-    color: inherit;
-}
-.primary-nav a:hover:not(.is-active) {
-    background: var(--asp-sunken);
 }
 .header-tools {
     display: flex;
@@ -543,37 +512,6 @@ fieldset {
     letter-spacing: 0.1em;
     padding-bottom: var(--asp-space-2);
     border-bottom: 1px solid var(--asp-archive-line);
-}
-.atlas {
-    display: block;
-    width: 100%;
-    height: auto;
-    margin-block: auto;
-}
-.atlas-grid {
-    fill: none;
-    stroke: var(--asp-archive-line);
-    stroke-width: 0.6;
-}
-.atlas-links {
-    fill: none;
-    stroke: var(--asp-archive-muted);
-    stroke-width: 1;
-}
-.atlas-nodes {
-    fill: var(--asp-archive-ink);
-}
-.atlas-core {
-    fill: var(--asp-signal);
-}
-.atlas-cross {
-    fill: none;
-    stroke: var(--asp-signal);
-}
-.atlas-labels {
-    font: 8px var(--asp-font-mono);
-    fill: var(--asp-archive-muted);
-    letter-spacing: 0.08em;
 }
 .visual-bottom {
     display: flex;
@@ -1909,9 +1847,6 @@ fieldset {
     .archive-visual {
         padding: var(--asp-space-3);
     }
-    .atlas {
-        min-height: calc(var(--asp-space-6) * 4);
-    }
     .discipline-grid {
         gap: var(--asp-space-2);
     }
@@ -2034,10 +1969,6 @@ fieldset {
     }
     .archive-visual {
         padding: var(--asp-space-3);
-    }
-    .atlas {
-        min-height: 0;
-        max-height: calc(var(--asp-space-6) * 3);
     }
     .visual-side {
         display: none;
@@ -2433,9 +2364,6 @@ fieldset {
 .pagination button[aria-label^='第'] {
     min-width: calc(var(--asp-btn-height) * 2.2);
 }
-.atlas-labels {
-    font-size: var(--asp-fs-nano);
-}
 
 h1,
 h2,
@@ -2694,353 +2622,145 @@ h3,
     }
 }
 
-
-/* 首屏恢复品牌字标；公共页面降低纹理干扰，强化文本与操作层级。 */
+/* v3 学科地形。导航常驻，正文仅在进入新路由时过渡。 */
 body { background-image: none; }
-.site-header { background:var(--asp-panel); border-bottom-color:var(--asp-line); }
-.brand strong { font-size:var(--asp-fs-h3); font-weight:700; letter-spacing:.02em; }
-.brand small { color:var(--asp-ink-muted); font-weight:500; letter-spacing:.22em; }
-.primary-nav { gap:0; }
-.primary-nav a { position:relative; align-items:flex-start; min-width:0; padding-inline:var(--asp-space-2); border-radius:0; }
-.primary-nav a > span { font-size:var(--asp-fs-meta); color:var(--asp-ink-muted); }
-.primary-nav a small { font-size:var(--asp-fs-meta); color:var(--asp-ink); letter-spacing:.12em; }
-.primary-nav a.is-active, .primary-nav a:hover:not(.is-active) { background:transparent; color:var(--asp-ink); }
-.primary-nav a::after { content:''; position:absolute; left:var(--asp-space-2); right:var(--asp-space-2); bottom:4px; height:2px; background:var(--asp-signal); transform:scaleX(0); transform-origin:left; transition:transform var(--asp-dur-fast) var(--asp-ease); }
-.primary-nav a.is-active::after, .primary-nav a:hover::after { transform:scaleX(1); }
-.primary-nav a.is-active > span { color:var(--asp-ink); }
-.demo-banner { background:var(--asp-paper); }
-.restored-hero { padding:var(--asp-space-6) 0 var(--asp-space-5); }
-.restored-eyebrow { display:flex; align-items:center; gap:var(--asp-space-2); color:var(--asp-ink-muted); font:500 var(--asp-fs-meta)/1.7 var(--asp-font-mono); letter-spacing:.1em; text-transform:uppercase; }
-.restored-eyebrow .rule { flex:1; height:1px; background:var(--asp-line); }
-.restored-lockup { display:flex; flex-direction:column; margin:var(--asp-space-4) 0 0; font-size:clamp(64px,13vw,172px); font-weight:900; line-height:.96; letter-spacing:-.02em; }
-.restored-lockup-tail { display:flex; align-items:flex-end; gap:clamp(14px,2.4vw,36px); }
-.restored-latin { display:flex; flex-direction:column; gap:var(--asp-space-1); border-top:1px solid var(--asp-ink); padding-top:var(--asp-space-2); margin-bottom:var(--asp-space-2); font:700 clamp(20px,2.6vw,38px)/1.1 var(--asp-font-latin); letter-spacing:.08em; text-transform:uppercase; }
-.restored-latin small { font:500 clamp(11px,1.25vw,16px)/1.3 var(--asp-font-mono); letter-spacing:.26em; color:var(--asp-ink-muted); }
-.restored-sub { margin:var(--asp-space-3) 0 0; font-size:clamp(14px,1.35vw,18px); letter-spacing:.3em; color:var(--asp-ink-muted); }
-.restored-search { display:flex; align-items:stretch; gap:var(--asp-space-2); margin-top:var(--asp-space-4); }
-.restored-search input { flex:1; min-width:0; border-color:var(--asp-line-strong); padding-inline:var(--asp-space-3); }
-.restored-summary { display:grid; grid-template-columns:1.55fr 1fr; gap:var(--asp-space-5); margin-top:var(--asp-space-4); align-items:end; }
-.restored-summary > p { max-width:48ch; margin:0; color:var(--asp-ink-muted); font-size:var(--asp-fs-body); line-height:1.9; }
-.restored-summary > div { border-left:1px solid var(--asp-line); padding-left:var(--asp-space-3); }
-.restored-summary > div p { margin:var(--asp-space-1) 0; }
-.restored-summary small { color:var(--asp-ink-muted); }
-.workspace .page-heading { padding-bottom:var(--asp-space-3); }
-.content-panel, .queue-detail, .record-body { line-height:1.8; }
-.output-row { transition:border-color var(--asp-dur-fast) var(--asp-ease),background-color var(--asp-dur-fast) var(--asp-ease); }
-.output-row:hover { border-color:var(--asp-line-strong); }
-.table-scroll:focus-visible { outline:2px solid var(--asp-signal); outline-offset:2px; }
-.data-table tbody tr:hover { background:var(--asp-sunken); }
-.footer-links { row-gap:var(--asp-space-2); }
-@media(max-width:600px) {
- .header-login { display:none; }
- .restored-hero { padding-top:var(--asp-space-4); }
- .restored-eyebrow { align-items:flex-start; flex-direction:column; gap:var(--asp-space-1); }
- .restored-eyebrow .rule { display:none; }
- .restored-lockup { font-size:clamp(88px,23vw,138px); }
- .restored-search { flex-wrap:wrap; }
- .restored-search input { flex-basis:100%; min-height:var(--asp-action-min-height); }
- .restored-search .btn { width:100%; }
- .restored-summary { grid-template-columns:1fr; gap:var(--asp-space-3); }
- .restored-summary > div { padding-left:var(--asp-space-2); }
+.site-header {
+    background: color-mix(in srgb, var(--asp-paper) 94%, transparent);
+    backdrop-filter: blur(16px);
+    border-color: var(--asp-line);
 }
-
-/* ============================================================================
- * C2-12 v3.0 统一壳层：分区切换、路由过渡、共用测绘画布与快捷键面板
- * 全部消费 @asp/ui-tokens 令牌，尊重 prefers-reduced-motion。
- * ========================================================================== */
-
-.section-switcher {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    padding: 4px;
-    background: var(--asp-sunken);
-    border: 1px solid var(--asp-line);
-    border-radius: var(--asp-radius-pill);
-}
-
-.section-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 14px;
-    border-radius: var(--asp-radius-pill);
-    font-size: var(--asp-fs-meta);
-    font-weight: 600;
-    color: var(--asp-ink-muted);
-    transition:
-        background-color var(--asp-dur-fast) var(--asp-ease-survey),
-        color var(--asp-dur-fast) var(--asp-ease-survey);
-}
-
-.section-pill small {
-    font-size: var(--asp-fs-nano);
-    opacity: 0.75;
-}
-
-.section-pill:hover:not(.is-active) {
-    color: var(--asp-ink);
-}
-
-.section-pill.is-active {
-    background: var(--asp-ink);
-    color: var(--asp-paper);
-}
-
-.help-button {
-    font-size: var(--asp-fs-body);
-    font-weight: 700;
-}
-
-.footer-shortcut-btn {
-    padding: 0;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    color: inherit;
-    font: inherit;
-}
-
-.footer-shortcut-btn:hover {
-    text-decoration: underline;
-}
-
-/* 移动端底部分区栏：仅在 <= 900px 启用 */
-.mobile-section-bar {
-    display: none;
-}
-
-/* 路由过渡（默认温和擦除，减弱动效时由全局媒体查询降为瞬时） */
-.page-fade-enter-active,
-.page-fade-leave-active {
-    transition:
-        opacity var(--asp-dur-fast) var(--asp-ease-survey),
-        transform var(--asp-dur-fast) var(--asp-ease-survey);
-}
-
-.page-fade-enter-from {
-    opacity: 0;
-    transform: translateY(6px);
-}
-
-.page-fade-leave-to {
-    opacity: 0;
-    transform: translateY(-4px);
-}
-
-/* 首页测绘地形画布与统计网络图共用绘制层 */
-.terrain-surface {
-    margin-block: var(--asp-space-4);
-    border: 1px solid var(--asp-line-strong);
-    background: var(--asp-panel);
-}
-
-.terrain-surface-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: var(--asp-space-2);
-    padding: var(--asp-space-2) var(--asp-space-3);
-    border-bottom: 1px solid var(--asp-line);
-}
-
-.terrain-surface-head strong {
-    display: block;
-    font-size: var(--asp-fs-h3);
-    margin-top: 2px;
-}
-
-.terrain-canvas-frame {
-    position: relative;
-    height: clamp(220px, 28vw, 320px);
-    background: var(--asp-panel);
-}
-
-.terrain-canvas {
-    display: block;
-    width: 100%;
-    height: 100%;
-}
-
-.terrain-hud {
-    position: absolute;
-    left: var(--asp-space-2);
-    right: var(--asp-space-2);
-    bottom: var(--asp-space-1);
-    display: flex;
-    justify-content: space-between;
-    font-size: var(--asp-fs-nano);
-    color: var(--asp-ink-muted);
-    pointer-events: none;
-}
-
-.network-canvas-stage {
-    position: relative;
-    width: 100%;
-    min-height: 280px;
-    border: 1px solid var(--asp-line);
-    background: var(--asp-panel);
-    margin-bottom: var(--asp-space-2);
-}
-
-.network-backdrop-canvas {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-}
-
-.network-canvas-stage .network-figure {
-    position: relative;
-    z-index: 1;
-    border: 0;
-    background: transparent;
-}
-
-/* 快捷键说明弹层：零圆角、硬描边、无阴影 */
-.shortcut-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 140;
+.primary-nav { gap: 0; }
+.primary-nav a.mobile-login { display: none; }
+.section-links { display: grid; grid-template-columns: 1fr 1fr; gap: var(--asp-space-1); color: var(--asp-coast); }
+.section-links a:hover { text-decoration: underline; }
+.primary-nav a {
     display: grid;
     place-items: center;
-    padding: var(--asp-space-3);
-    background: rgba(11, 12, 13, 0.72);
+    min-height: 44px;
+    padding-inline: var(--asp-space-2);
+    font-weight: 600;
+    font-size: var(--asp-fs-meta);
+    border-radius: var(--asp-radius-pill);
+    color: var(--asp-ink-muted);
+    transition: background var(--asp-dur-fast);
 }
-
-.shortcut-dialog {
-    width: min(680px, 100%);
-    max-height: 86vh;
-    overflow-y: auto;
-    background: var(--asp-overlay);
+.primary-nav a:hover, .plot button:hover, .atlas-link:hover { background: var(--asp-sunken); }
+.primary-nav a.is-active { background: var(--asp-ink); color: var(--asp-paper); }
+.header-tools .icon-button { border-radius: var(--asp-radius-circle); }
+.shortcut-help {
+    margin: auto;
+    max-width: min(90vw, 30rem);
     color: var(--asp-ink);
-    border: 1px solid var(--asp-line-strong);
-    padding: var(--asp-space-4);
-}
-
-.shortcut-dialog-head {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: var(--asp-space-2);
-    padding-bottom: var(--asp-space-2);
-    border-bottom: 1px solid var(--asp-line);
-}
-
-.shortcut-dialog-head h2 {
-    margin: 4px 0 0;
-}
-
-.shortcut-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--asp-space-2);
-    margin: var(--asp-space-3) 0;
-}
-
-.shortcut-row {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--asp-space-2);
-    padding: var(--asp-space-2);
+    background: var(--asp-panel);
     border: 1px solid var(--asp-line);
+    padding: var(--asp-space-4);
+    border-radius: var(--asp-radius-lg);
+    line-height: 1.8;
+}
+.shortcut-help::backdrop { background: color-mix(in srgb, var(--asp-archive) 60%, transparent); }
+.shortcut-help p { margin-block: var(--asp-space-2); }
+kbd { background: var(--asp-sunken); padding: 3px var(--asp-space-1); border-radius: var(--asp-radius-sm); }
+.atlas {
+    display: grid;
+    grid-template-columns: 0.94fr 1.06fr;
+    align-items: center;
+    gap: var(--asp-space-5);
+    padding-block: var(--asp-space-6) var(--asp-space-4);
+}
+.atlas > *, .plot { min-width: 0; }
+.atlas .eyebrow { color: var(--asp-coast); }
+.atlas h1 {
+    font: 700 var(--asp-fs-display)/1.2 "Songti SC", "SimSun", serif;
+    letter-spacing: .08em;
+    margin-block: var(--asp-space-3) var(--asp-space-2);
+}
+.atlas p { line-height: 1.8; }
+.atlas form {
+    display: flex;
+    align-items: center;
+    padding: var(--asp-space-1);
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-pill);
+    margin-block: var(--asp-space-4) var(--asp-space-2);
     background: var(--asp-panel);
 }
-
-.shortcut-row dt {
-    flex-shrink: 0;
-}
-
-.shortcut-row kbd {
-    display: inline-block;
-    min-width: 44px;
-    padding: 4px 8px;
-    text-align: center;
-    font-size: var(--asp-fs-meta);
-    font-weight: 700;
-    background: var(--asp-signal);
-    color: var(--asp-signal-ink);
-    border: 1px solid var(--asp-line-strong);
-}
-
-.shortcut-row dd {
+.atlas form input { min-width: 0; flex: 1; background: transparent; border: none; }
+.atlas small, .plot small { color: var(--asp-ink-muted); font-size: var(--asp-fs-meta); }
+.plot {
     margin: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
+    background: var(--asp-panel);
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-lg);
+    overflow: hidden;
+    text-align: center;
 }
-
-.shortcut-row dd strong {
-    font-size: var(--asp-fs-body);
+.plot-surface {
+    background: radial-gradient(var(--asp-line) 1px, transparent 1px) 0 0 / 18px 18px, var(--asp-paper);
+    touch-action: pan-y pinch-zoom;
 }
-
-.shortcut-row dd span {
-    font-size: var(--asp-fs-meta);
-    color: var(--asp-ink-muted);
-}
-
-.shortcut-dialog-foot {
+.plot svg { display: block; width: 100%; margin: 0; font: 18px var(--asp-font-mono); }
+.plot-mark { cursor: pointer; }
+.plot-mark:hover { opacity: .78; }
+.plot figcaption {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: var(--asp-space-1);
+    padding: var(--asp-space-1) var(--asp-space-2);
     border-top: 1px solid var(--asp-line);
-    padding-top: var(--asp-space-2);
+    overflow-wrap: anywhere;
 }
-
-.shortcut-dialog-foot .fine-print {
-    margin-top: 0;
+.plot small { margin-inline-end: var(--asp-space-1); }
+.plot button, .atlas-link {
+    background: var(--asp-panel);
+    color: var(--asp-coast);
+    min-height: 44px;
+    min-width: 44px;
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-pill);
+    cursor: pointer;
 }
-
+.plot button { font-size: var(--asp-fs-h2); }
+.atlas-link {
+    display: inline-grid;
+    place-items: center;
+    padding-inline: var(--asp-space-2);
+    margin-bottom: var(--asp-space-2);
+    font-size: var(--asp-fs-meta);
+}
+.workspace { padding-top: clamp(var(--asp-space-3), 4vw, var(--asp-space-6)); }
+.page-heading { border-bottom: 1px solid var(--asp-line); padding-bottom: var(--asp-space-3); }
+.page-heading > .eyebrow { color: var(--asp-coast); }
+.content-panel, .queue-detail, .record-body { line-height: 1.8; }
+.content-panel, .queue-detail, .record-body, .empty-state, .overview-band, .discipline-card, .archive-note {
+    border-radius: var(--asp-radius-md);
+    border-color: var(--asp-line);
+}
+:is(.work-panel, .content-panel) > :is([role=status], [role=alert]), .empty-state {
+    background: var(--asp-sunken);
+    padding: var(--asp-space-2);
+    border-radius: var(--asp-radius-md);
+}
+:is(.work-panel, .content-panel) > [role=alert], .empty-state[role=alert] { border-inline-start: 4px solid var(--asp-danger); }
+.output-row:hover, .data-table tbody tr:hover { background: var(--asp-sunken); }
+.site-footer { border-color: var(--asp-line); background: var(--asp-sunken); }
+.footer-links { flex-wrap: wrap; row-gap: var(--asp-space-2); }
+.footer-bottom { font-size: var(--asp-fs-meta); }
+:focus-visible { outline: var(--asp-focus-ring); outline-offset: var(--asp-focus-offset); scroll-margin-top: 10rem; }
+@media (prefers-reduced-motion: no-preference) {
+    .page-body { animation: page-arrive var(--asp-dur-base) var(--asp-ease); }
+    @keyframes page-arrive { from { opacity: 0; transform: translateY(var(--asp-space-1)); } }
+}
 @media (max-width: 900px) {
-    .section-switcher {
-        display: none;
-    }
-
-    body {
-        padding-bottom: var(--asp-bottom-bar-h);
-    }
-
-    .mobile-section-bar {
-        position: fixed;
-        inset: auto 0 0 0;
-        z-index: 40;
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        height: var(--asp-bottom-bar-h);
-        background: var(--asp-panel);
-        border-top: 1px solid var(--asp-line-strong);
-    }
-
-    .mobile-section-item {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 2px;
-        font-size: var(--asp-fs-meta);
-        color: var(--asp-ink-muted);
-        border-top: 2px solid transparent;
-    }
-
-    .mobile-section-item small {
-        font-size: var(--asp-fs-nano);
-    }
-
-    .mobile-section-item.is-active {
-        color: var(--asp-ink);
-        background: var(--asp-sunken);
-        border-top-color: var(--asp-signal);
-        font-weight: 700;
-    }
+    .atlas { grid-template-columns: 1fr; gap: var(--asp-space-3); padding-block: var(--asp-space-4) 0; }
+    .primary-nav.is-open { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--asp-space-1); }
+    .primary-nav a { min-width: 0; }
+    .header-inner { gap: var(--asp-space-1); }
 }
-
 @media (max-width: 600px) {
-    .shortcut-grid {
-        grid-template-columns: minmax(0, 1fr);
-    }
-    .terrain-surface-head {
-        padding: var(--asp-space-2);
-    }
-    .network-canvas-stage {
-        min-height: 200px;
-    }
+    .primary-nav a.mobile-login { display: grid; }
+    .header-login, .brand small { display: none; }
+    .atlas form input { font-size: var(--asp-fs-meta); padding-inline: var(--asp-space-1); }
+    .plot small { display: block; }
+    .plot figcaption { font-size: var(--asp-fs-meta); }
 }

@@ -1,6 +1,6 @@
 import { ref } from 'vue'
-import { ApiError, api, downloadEvidence, newIdempotencyKey } from './client'
-import type { Evidence } from './contract'
+import { ApiError, request } from './client'
+import { uploadClaimEvidence } from './workbench'
 
 /** 一次只允许一次写入；冲突时要求重新加载版本，不自动重放。 */
 export function useTask() {
@@ -28,37 +28,35 @@ export function useTask() {
 }
 
 /** 同一次选中的文件对象在重试时复用已成功引用，避免第二件失败后丢失首件或重复上传。 */
-const uploaded = new WeakMap<File, Evidence>()
-
-/** 上传单件材料；同一文件对象成功后再次提交直接复用服务端引用。 */
-export async function uploadOne(file: File): Promise<Evidence> {
-    const previous = uploaded.get(file)
-    if (previous) return previous
-    const evidence = await api.uploadClaimEvidence(file, newIdempotencyKey())
-    uploaded.set(file, evidence)
-    return evidence
-}
+const uploaded = new WeakMap<File, string>()
 
 /** 全部校验后再逐个上传；已绑定材料总量由服务端再次核对。 */
-export async function upload(files: File[]): Promise<Evidence[]> {
-    if (files.some((file) => !['application/pdf', 'image/jpeg', 'image/png'].includes(file.type) || !file.size)) {
+export async function upload(files: File[]) {
+    if (files.some(f => !['application/pdf','image/jpeg','image/png'].includes(f.type) || !f.size))
         throw new Error('请选择非空 PDF、JPG 或 PNG')
-    }
-    if (files.some((file) => file.size > 5_000_000) || files.reduce((sum, file) => sum + file.size, 0) > 20_000_000) {
+    if (files.some(f => f.size > 5_000_000) || files.reduce((n,f) => n + f.size, 0) > 20_000_000)
         throw new Error('单件上限 5 MB，合计上限 20 MB')
-    }
-    const items: Evidence[] = []
+    const ids: string[] = []
     for (const file of files) {
-        items.push(await uploadOne(file))
+        const previous = uploaded.get(file)
+        if (previous) {
+            ids.push(previous)
+            continue
+        }
+        const body = new FormData()
+        body.append('file', file)
+        const id = (await uploadClaimEvidence(body)).id
+        uploaded.set(file, id)
+        ids.push(id)
     }
-    return items
+    return ids
 }
 
 /** 材料经鉴权网关下载，页面不保存永久地址。 */
 export async function download(id: string) {
-    const file = await downloadEvidence(id)
+    const blob = await request<Blob>('/api/v1/claim-evidence/' + encodeURIComponent(id), { binary: true })
     const link = document.createElement('a')
-    link.href = URL.createObjectURL(file.blob)
+    link.href = URL.createObjectURL(blob)
     link.download = id
     link.click()
     setTimeout(() => URL.revokeObjectURL(link.href), 1000)

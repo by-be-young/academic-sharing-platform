@@ -6,6 +6,7 @@ import { configureForTest, resetForTest } from '@/api/client'
 import type { Envelope } from '@/api/contract'
 import OutputView from '@/views/OutputView.vue'
 import ScholarView from '@/views/ScholarView.vue'
+import ScholarsView from '@/views/ScholarsView.vue'
 
 function respond(handler: (url: string) => { status: number; body: unknown }): void {
     configureForTest({
@@ -32,10 +33,7 @@ function routerAt(path: string) {
             { path: '/scholars/:id', component: ScholarView },
             { path: '/outputs/:id', component: OutputView },
             { path: '/search', component: { template: '<div />' } },
-            { path: '/scholars', component: { template: '<div />' } },
-            { path: '/profile/manage', component: { template: '<div />' } },
-            { path: '/stats', component: { template: '<div />' } },
-            { path: '/claim', component: { template: '<div />' } },
+            { path: '/scholars', component: ScholarsView },
         ],
     })
     router.push(path)
@@ -51,31 +49,44 @@ async function settle(wrapper: ReturnType<typeof mount>): Promise<void> {
 describe('页面 03 门户：局部失败', () => {
     afterEach(() => resetForTest())
 
+    it('同名学者按机构区分，点击第二张卡进入对应门户', async () => {
+        const items = ['样本机构11', '样本机构12'].map((name, i) =>
+            ({ id: String(i + 1), name: '林一', institutionNames: [name], claimState: i ? 'unclaimed' : 'claimed' }))
+        respond(url => ({ status: 200, body: envelope({
+            items: new URL(url, 'https://gateway.invalid').searchParams.get('q') === '林一' ? items : [],
+            total: 2, page: 1, size: 20,
+        }) }))
+        const router = routerAt('/scholars')
+        await router.isReady()
+        const wrapper = mount(ScholarsView, { global: { plugins: [router] } })
+        await wrapper.get('#scholar-query').setValue('林一')
+        await wrapper.get('form').trigger('submit')
+        await settle(wrapper)
+        const cards = wrapper.findAll('.scholar-card')
+        expect(cards).toHaveLength(2)
+        expect(cards[0]!.text()).toContain('样本机构11')
+        expect(cards[1]!.text()).toContain('样本机构12')
+        await cards[1]!.trigger('click')
+        await settle(wrapper)
+        expect(router.currentRoute.value.path).toBe('/scholars/2')
+    })
+
     it('研究领域不可用时仅该板块降级，成果计数照常展示', async () => {
-        respond((url) => {
-            if (url.includes('/outputs')) {
-                return { status: 200, body: envelope({ items: [], total: 0, page: 1, size: 20, nextCursor: null }) }
-            }
-            if (url.includes('/coauthors')) {
-                return { status: 200, body: envelope([]) }
-            }
-            if (url.includes('/timeline')) {
-                return { status: 200, body: envelope({ items: [], total: 0, page: 1, size: 20 }) }
-            }
-            return {
-                status: 200,
-                body: envelope({
-                    scholar: { id: '900001', name: '林一', institutionNames: ['示例大学'], claimState: 'claimed', orcid: null },
-                    researchFields: null,
-                    outputCounts: { paper: 3, patent: 1, project: 0, award: 0 },
-                    panelStatus: {
-                        researchFields: { state: 'unavailable', dataAsOf: null },
-                        outputCounts: { state: 'ready', dataAsOf: '2026-12-07T10:00:00Z' },
-                    },
-                    version: 1,
-                }),
-            }
-        })
+        respond(url => url.includes('/timeline')
+            ? { status: 200, body: envelope({ items: [], page: 1, size: 20, total: 0 }) }
+            : ({
+            status: 200,
+            body: envelope({
+                scholar: { id: '900001', name: '林一', institutionNames: ['示例大学'], claimState: 'claimed', orcid: null },
+                researchFields: null,
+                outputCounts: { paper: 3, patent: 1, project: 0, award: 0 },
+                panelStatus: {
+                    researchFields: { state: 'unavailable', dataAsOf: null },
+                    outputCounts: { state: 'ready', dataAsOf: '2026-12-07T10:00:00Z' },
+                },
+                version: 1,
+            }),
+        }))
         const router = routerAt('/scholars/900001')
         await router.isReady()
         const wrapper = mount(ScholarView, { global: { plugins: [router] } })
@@ -147,6 +158,10 @@ describe('页面 04 成果详情：权限与局部失败', () => {
 
         expect(wrapper.text()).toContain('学术成果平台的数据治理方法研究')
         expect(wrapper.text()).toContain('来源追溯')
+        const notice = wrapper.get('.notice').text().replace(/\s+/g, '')
+        for (const label of ['已挂接1条来源', '已准入0条', '缺失字段：无', 'SRC-COMP-1', '不是学术质量评分']) {
+            expect(notice).toContain(label)
+        }
         expect(wrapper.text()).toContain('相关成果暂时无法读取')
     })
 })

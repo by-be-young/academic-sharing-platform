@@ -17,15 +17,15 @@
 ## 消费规则
 
 1. **只消费不重定义**：`apps/web` 与 `apps/admin-web` 不得覆盖令牌值，只能使用 `var(--asp-*)`；
-2. **禁止硬编码**：不允许在组件里写 `#ffb66b`、`52px`、`box-shadow: ...` 这类字面值；
+2. **禁止硬编码**：不允许在组件里写 `#ffd600`、`52px`、`box-shadow: ...` 这类字面值；
 3. **改配色改这一处**：切换强调色只需改 `--asp-signal` 及其派生三档。
 
 ## 令牌分组
 
 | 分组 | 前缀 | 说明 |
 | --- | --- | --- |
-| 中性色（纸/墨/线） | `--asp-paper` `--asp-panel` `--asp-sunken` `--asp-overlay` `--asp-line` `--asp-line-strong` `--asp-ink` `--asp-ink-muted` | 亮色 `#f5f6ef/#ffffff`、暗色 `#0c2024/#142f35`，图形和焦点用 `--asp-coast` |
-| 暖橙 | `--asp-signal`（#ffb66b）`--asp-signal-deep` `--asp-signal-soft` `--asp-signal-ink` `--asp-signal-wash` | 全站唯一行动色；三档 + 底纹；兼容别名 `--asp-signal-weak` |
+| 中性色（纸/墨/线） | `--asp-paper` `--asp-panel` `--asp-sunken` `--asp-overlay` `--asp-line` `--asp-line-strong` `--asp-ink` `--asp-ink-muted` | 亮色 `#f3f3f0/#ffffff`、暗色 `#0b0c0d/#142f35`，图形和焦点用 `--asp-coast` |
+| 信号黄 | `--asp-signal`（#ffd600）`--asp-signal-deep` `--asp-signal-soft` `--asp-signal-ink` `--asp-signal-wash` | 全站唯一行动色；三档 + 底纹；兼容别名 `--asp-signal-weak` |
 | 语义色 | `--asp-info` `--asp-accent-lime` `--asp-danger` `--asp-success` `--asp-verified` | 信息蓝 #2660ce、荧光黄绿 #cedc46、危险 #e5484d |
 | 圆角 | `--asp-radius-sm/md/lg`（6/12/20px）`--asp-radius-pill`（9999px）`--asp-radius-circle` `--asp-radius-input` | **面板 12px，图框 20px，按钮胶囊** |
 | 切角 | `--asp-cut-sm/md/lg` `--asp-corner-len/gap/w` | 仅标签与角标，不用于按钮 |
@@ -67,7 +67,7 @@
   border: var(--asp-action-frame) solid var(--asp-action-signal-frame);   /* 外 2px 墨黑 */
   border-radius: var(--asp-action-radius);   /* 9999px，胶囊 */
   box-shadow: inset 0 0 0 var(--asp-action-ring) var(--asp-action-signal-ring); /* 内压印环 */
-  background-color: var(--asp-action-signal-bg);   /* #ffb66b */
+  background-color: var(--asp-action-signal-bg);   /* #ffd600 */
   color: var(--asp-action-signal-fg);             /* #111 */
 }
 /* 三态：默认 = 信号态；.is-plate = 石墨板态（#111 底 + 白胶囊框）；
