@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import { RouterLink } from 'vue-router'
 import { authorNames, fieldName, typeName, scholars, type OutputRecord } from '@/data/demo'
-/** 成果列表只展示静态样例，所有详情使用同一份类型化数据。 */
+/** 成果列表只展示静态样例，样例编号没有线上详情。 */
 defineProps<{ items: OutputRecord[]; compact?: boolean }>()
 </script>
 <template>
@@ -16,9 +15,7 @@ defineProps<{ items: OutputRecord[]; compact?: boolean }>()
                     ><span>{{ item.year }}</span
                     ><span>{{ fieldName(item.field) }}</span>
                 </div>
-                <h3>
-                    <RouterLink :to="`/outputs/${item.id}`">{{ item.title }}</RouterLink>
-                </h3>
+                <h3>{{ item.title }}</h3>
                 <p class="output-english">{{ item.englishTitle }}</p>
                 <p class="output-authors">
                     {{ authorNames(item.authors)
@@ -35,10 +32,7 @@ defineProps<{ items: OutputRecord[]; compact?: boolean }>()
             </div>
             <div class="output-end">
                 <span class="mono">{{ item.type === 'paper' ? item.citations : '—' }}</span
-                ><small>{{ item.type === 'paper' ? '示例引用' : '档案记录' }}</small
-                ><RouterLink :to="`/outputs/${item.id}`" class="round-link" :aria-label="`查看${item.title}`"
-                    >↗</RouterLink
-                >
+                ><small>{{ item.type === 'paper' ? '示例引用' : '档案记录' }}</small>
             </div>
         </article>
     </div>

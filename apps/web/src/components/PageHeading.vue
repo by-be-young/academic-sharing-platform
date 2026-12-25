@@ -5,8 +5,8 @@ defineProps<{ code: string; en: string; title: string; description?: string }>()
 <template>
     <div class="page-heading">
         <div class="eyebrow">
-            <span>// {{ en }}</span
-            ><span class="mono">{{ code }}</span>
+            <span>{{ en }}</span>
+            <span class="mono">{{ code }}</span>
         </div>
         <div class="heading-line">
             <h1>{{ title }}</h1>

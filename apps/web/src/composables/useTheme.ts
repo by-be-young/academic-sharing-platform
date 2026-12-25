@@ -7,9 +7,6 @@ const STORAGE_KEY = 'asp.theme'
 const theme = ref<ThemeName>('light')
 
 /** 系统开启「减少动效」时跳过圆环动画，直接切换 */
-const prefersReducedMotion =
-    typeof window !== 'undefined' ? window.matchMedia('(prefers-reduced-motion: reduce)') : null
-
 function apply(next: ThemeName): void {
     if (theme.value === next) {
         return
@@ -18,8 +15,13 @@ function apply(next: ThemeName): void {
 
     const swap = (): void => document.documentElement.setAttribute('data-theme', next)
 
-    if (typeof document.startViewTransition === 'function' && !(prefersReducedMotion?.matches ?? false)) {
-        // 从页面中心扩大的圆环揭示：动画定义在 styles/app.css（::view-transition-*）
+    if (typeof document.startViewTransition === 'function' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        // 鼠标与键盘均以主题开关为圆心，首屏初始化不参与过渡。
+        const box = document.querySelector('.theme-button')?.getBoundingClientRect()
+        if (box) {
+            document.documentElement.style.setProperty('--theme-x', box.left + box.width / 2 + 'px')
+            document.documentElement.style.setProperty('--theme-y', box.top + box.height / 2 + 'px')
+        }
         document.startViewTransition(swap)
     } else {
         swap()

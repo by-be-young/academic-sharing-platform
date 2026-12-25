@@ -92,6 +92,69 @@ describe('页面 01/02 检索页状态', () => {
         expect(router.currentRoute.value.path).toBe('/outputs/900001')
     })
 
+    it('空分面仍显示学科，清除只移除学科和翻页状态', async () => {
+        respond(() => ({ status: 200, body: envelope(emptyResult) }))
+        const filters = { q: 'SYNTHETIC', type: 'paper', yearFrom: '2018', sort: 'recency' }
+        const { wrapper, router } = await mountSearch({ ...filters, field: '0812', page: '2' })
+        expect(wrapper.get<HTMLSelectElement>('#field-select').element.value).toBe('0812')
+        await wrapper.get('.rail-fields button').trigger('click')
+        await flushPromises()
+        expect(router.currentRoute.value.query).toEqual(filters)
+    })
+
+    it('超过万条窗口使用不透明游标连续翻页，变更条件时重新开始', async () => {
+        const requests: URLSearchParams[] = []
+        respond(url => {
+            requests.push(new URL(url, 'https://gateway.invalid').searchParams)
+            return { status: 200, body: envelope({ ...oneResult, page: null, total: 10436,
+                nextCursor: 'token+/=' + requests.length }) }
+        })
+        const filters = { q: 'SYNTHETIC', type: 'paper', sort: 'recency', field: '0812' }
+        const { wrapper, router } = await mountSearch({ ...filters, page: '1000' })
+        expect(requests[0]?.get('page')).toBe('1000')
+        for (const step of [1, 2]) {
+            await wrapper.get('[aria-label="下一页"]').trigger('click')
+            await flushPromises()
+            const cursor = 'token+/=' + step
+            expect(requests[step]?.has('page')).toBe(false)
+            expect(Object.fromEntries(requests[step]!)).toMatchObject({ ...filters, cursor })
+            expect(router.currentRoute.value.query).toEqual({ ...filters, page: String(1000 + step), cursor })
+            expect(wrapper.get('.pagination').text()).toContain(String(1000 + step))
+        }
+        await wrapper.get('#sort-select').setValue('citations')
+        await flushPromises()
+        expect(requests[3]?.get('page')).toBe('1')
+        expect(requests[3]?.has('cursor')).toBe(false)
+    })
+
+    it('缺少游标的深页不发送越界页码，可保留关键词重新检索', async () => {
+        const requests: string[] = []
+        respond(url => {
+            requests.push(url)
+            return { status: 200, body: envelope(oneResult) }
+        })
+        const { wrapper, router } = await mountSearch({ q: 'SYNTHETIC', page: '1001' })
+        expect(requests).toHaveLength(0)
+        expect(wrapper.text()).toContain('分页游标缺失或已失效')
+        await wrapper.get('.results-panel button').trigger('click')
+        await flushPromises()
+        expect(router.currentRoute.value.query).toEqual({ q: 'SYNTHETIC' })
+        expect(requests).toHaveLength(1)
+    })
+
+    it('倒置年份按错误原因提示，修正即恢复', async () => {
+        respond(url => url.includes('yearFrom=2025')
+            ? { status: 400, body: { code: 40001, message: 'Invalid query',
+                details: [{ field: 'yearTo', reason: 'year_to_before_year_from' }] } }
+            : { status: 200, body: envelope(oneResult) })
+        const { wrapper } = await mountSearch({ yearFrom: '2025', yearTo: '2020' })
+        expect(wrapper.text()).toContain('起始年份应早于或等于结束年份')
+        expect(wrapper.text()).not.toMatch(/暂时不可用|重试/)
+        await wrapper.get('#year-from').setValue('2018')
+        await flushPromises()
+        expect(wrapper.find('.output-row').exists()).toBe(true)
+    })
+
     it('成功：渲染契约字段、被引数与分面计数', async () => {
         respond(() => ({ status: 200, body: envelope(oneResult) }))
         const { wrapper } = await mountSearch({ q: '数据治理' })

@@ -3,6 +3,7 @@ import { createApp } from 'vue'
 
 import '@asp/ui-tokens/tokens.css'
 import './styles/app.css'
+import './styles/atlas.css'
 
 import App from './App.vue'
 import { initTheme } from './composables/useTheme'

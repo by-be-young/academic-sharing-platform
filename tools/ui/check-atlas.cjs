@@ -28,16 +28,85 @@ async function check() {
                     return [root.scrollWidth - innerWidth, root.dataset.theme, document.querySelector('main').innerText.length]
                 })
                 if (issue[0] > 1 || issue[1] !== (dark ? 'dark' : 'light') || !issue[2]) errors.push([url, width, issue])
-                if (['/', '/stats', '/admin/claims'].includes(url)) {
-                    await page.waitForTimeout(350)
+                // 防止筛选项、年份和管理操作在窄屏意外换行，挤掉首屏内容。
+                const rows = {
+                    '/search': ['.year-range input', ...(width <= 900 ? ['.category-item'] : [])],
+                    '/stats': ['.filter-bar input[type=number]'],
+                    '/admin/claims': ['.admin-nav a', 'fieldset > section > .btn'],
+                }
+                for (const selector of rows[url] ?? []) {
+                    const positions = await page.locator(selector).evaluateAll(nodes =>
+                        nodes.map(node => Math.round(node.getBoundingClientRect().top)))
+                    assert.ok(positions.length >= 2 && new Set(positions).size === 1, width + ' ' + url + ' ' + selector)
+                }
+                if (['/', '/stats', '/admin/claims', '/search'].includes(url)) {
+                    await page.waitForTimeout(520)
                     await page.screenshot({ path: path.join('build/ui', width + url.replaceAll('/', '-') + '.png') })
                 }
             }
             await page.goto('/')
+            // 场景控制不改变业务路由，也不能占用输入框的快捷键。
+            await page.waitForSelector('.model')
+            await page.keyboard.press('g')
+            await page.waitForSelector('.dial[open] a[href="/"]:focus')
+            await page.keyboard.press('ArrowLeft')
+            await page.waitForSelector('.dial a[href="/admin/collection"]:focus')
+            if (width === 1366 || width === 320) {
+                await page.locator('.dial').evaluate(el => Promise.all(el.getAnimations({ subtree: true }).map(a => a.finished)))
+                await page.screenshot({ path: 'build/ui/' + width + '-dial.png' })
+            }
+            await page.keyboard.press('ArrowRight')
+            await page.keyboard.press('Escape')
+            await page.waitForSelector('.dial[open]', { state: 'detached' })
+            await page.waitForSelector('.compass-trigger:focus')
+            await page.keyboard.press('t')
+            await page.waitForSelector(dark ? 'html[data-theme=light]' : 'html[data-theme=dark]')
+            await page.keyboard.press('t')
+            await page.waitForSelector(dark ? 'html[data-theme=dark]' : 'html[data-theme=light]')
+            await page.waitForFunction(() => !document.getAnimations().some(a => a.animationName === 'theme-reveal'))
+            const angle = page.getByRole('slider', { name: '地形旋转角度' })
+            await angle.press('ArrowRight')
+            assert.equal(await angle.inputValue(), '37')
+            assert.match(await page.locator('figcaption').innerText(), /计算机/)
+            const model = await page.locator('.model').boundingBox()
+            const x = model.x + model.width / 2, y = model.y + model.height / 2
+            await page.locator('.model').hover()
+            await page.mouse.move(x, y)
+            await page.mouse.down()
+            await page.mouse.move(x + 70, y, { steps: 4 })
+            await page.mouse.up()
+            assert.ok(Number(await angle.inputValue()) > 37)
+            await page.getByRole('button', { name: '放大模型' }).click()
+            await page.waitForSelector('.model.magnified')
+            await page.getByRole('button', { name: '回正视角' }).click()
+            assert.equal(await angle.inputValue(), '36')
+            assert.equal(await page.locator('.model.magnified').count(), 0)
+            await page.getByRole('button', { name: '切换到数学' }).click()
+            assert.match(await page.locator('figcaption').innerText(), /数学/)
+            if (width === 1366) {
+                for (const [label, name] of [['数学', 'dome'], ['材料科学与工程', 'crystal']]) {
+                    await page.getByRole('button', { name: '切换到' + label, exact: true }).click()
+                    await page.locator('.model-stage').screenshot({ path: 'build/ui/terrain-' + name + '.png', animations: 'disabled' })
+                }
+            }
+            await page.getByRole('button', { name: '切换到计算机科学与技术' }).click()
+            // 静态档案与学科不携带样例 ID 或学科码跳转，地形图保留真实检索入口。
+            assert.equal(await page.locator('.home-latest .output-row').count(), 3)
+            assert.equal(await page.locator('.discipline-card .demo-label').count(), 3)
+            assert.equal(await page.locator('.home-latest .output-row a, .discipline-grid a, main a[href*="field="]').count(), 0)
+            if (width === 1366) {
+                await page.locator('.browse-index').click()
+                await page.waitForFunction(() => window.scrollY > 100)
+                await page.locator('.site-footer a[href="#main-content"]').click()
+                await page.waitForFunction(() => window.scrollY < 100)
+            }
             assert.ok(await page.evaluate(() => document.querySelector('.plot').getBoundingClientRect().bottom <=
                 document.querySelector('.overview-band').getBoundingClientRect().top))
             await page.keyboard.press('/')
             await page.waitForSelector('#home-query:focus')
+            await page.keyboard.type('gt?')
+            assert.equal(await page.locator('#home-query').inputValue(), 'gt?')
+            assert.equal(await page.locator('dialog[open]').count(), 0)
             assert.ok(await page.locator('#home-query').evaluate(input => {
                 const css = getComputedStyle(input)
                 const ctx = document.createElement('canvas').getContext('2d')
@@ -54,7 +123,7 @@ async function check() {
             }
             await page.waitForFunction(() => document.querySelector('figcaption').innerText.includes('材料'))
             await page.locator('a.atlas-link').click()
-            await page.waitForURL('**/search?field=0805')
+            await page.waitForURL('**/search')
             await page.waitForSelector('main:focus')
             await page.keyboard.press('?')
             await page.waitForSelector('dialog[open]')

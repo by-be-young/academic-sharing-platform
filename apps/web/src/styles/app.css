@@ -85,7 +85,7 @@ input[type='checkbox'] {
     accent-color: var(--asp-ink);
     flex-shrink: 0;
 }
-label:not(.checkbox-row):not(.file-picker):not(.sort-label):not(.sr-only) {
+label:not(.checkbox-row):not(.file-picker):not(.sort-label):not(.sr-only):not(:where(.bearing, .rail-fields label)) {
     display: block;
     margin-block: var(--asp-space-2) var(--asp-space-1);
     font-size: var(--asp-fs-body);
@@ -577,7 +577,7 @@ fieldset {
     border-left: 1px solid var(--asp-line);
 }
 .overview-stat > .mono {
-    font-size: var(--asp-fs-display);
+    font-size: clamp(38px, 4.2vw, 68px);
     line-height: 1;
     font-weight: 500;
 }
@@ -634,11 +634,9 @@ fieldset {
     transform-origin: left;
     transition: transform var(--asp-dur-base) var(--asp-ease);
 }
-.discipline-card:hover,
 .scholar-card:hover {
     border-color: var(--asp-line-strong);
 }
-.discipline-card:hover::before,
 .scholar-card:hover::before {
     transform: scaleX(1);
 }
@@ -721,12 +719,12 @@ fieldset {
     min-height: 70vh;
 }
 .page-heading {
-    margin-bottom: var(--asp-space-4);
+    margin-bottom: var(--asp-space-3);
 }
 .page-heading > .eyebrow {
     justify-content: space-between;
     color: var(--asp-ink-muted);
-    margin-bottom: var(--asp-space-2);
+    margin-bottom: var(--asp-space-1);
 }
 .heading-line {
     display: flex;
@@ -738,14 +736,16 @@ fieldset {
 .heading-line h1,
 .heading-line h2 {
     margin-bottom: 0;
+    text-wrap: balance;
 }
 .page-heading > p {
     color: var(--asp-ink-muted);
     font-size: var(--asp-fs-body);
     margin: var(--asp-space-1) 0 0;
+    text-wrap: pretty;
 }
 .search-toolbar {
-    margin-bottom: var(--asp-space-4);
+    margin-bottom: var(--asp-space-3);
     max-width: 100%;
 }
 .archive-layout {
@@ -756,7 +756,7 @@ fieldset {
 }
 .filter-rail {
     border-right: 1px solid var(--asp-line);
-    padding-top: var(--asp-space-3);
+    padding-top: var(--asp-space-2);
     padding-right: var(--asp-space-3);
 }
 .rail-heading {
@@ -778,9 +778,9 @@ fieldset {
     justify-content: space-between;
     gap: var(--asp-space-1);
     width: 100%;
-    min-height: var(--asp-topbar-h);
+    min-height: var(--asp-action-min-height);
     margin-bottom: var(--asp-space-1);
-    padding: calc(var(--asp-space-1) * 1.5) var(--asp-space-2);
+    padding: var(--asp-space-1) var(--asp-space-2);
     background: var(--asp-sunken);
     border: 0;
     border-left: var(--asp-progress-h) solid transparent;
@@ -800,6 +800,13 @@ fieldset {
     font: var(--asp-fs-nano)/1.8 var(--asp-font-latin);
     letter-spacing: 0.08em;
 }
+@media (min-width: 901px) {
+    .category-item > span:first-child {
+        display: flex;
+        align-items: baseline;
+        gap: var(--asp-space-1);
+    }
+}
 .category-item.is-selected,
 .category-item:hover {
     background: var(--asp-ink);
@@ -811,10 +818,33 @@ fieldset {
     color: inherit;
 }
 .rail-fields {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--asp-space-1);
     padding-top: var(--asp-space-1);
 }
-.rail-fields select {
+.rail-fields label {
+    margin: 0;
+    font-size: var(--asp-fs-nav);
+}
+.rail-fields .year-range {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--asp-space-1);
+}
+.rail-fields :is(input[type=number], select) {
+    padding: var(--asp-space-1);
+    height: 44px;
+    border-radius: var(--asp-radius-input);
     font-size: var(--asp-fs-body);
+}
+.rail-fields .text-button {
+    grid-column: 1 / -1;
+    margin-top: var(--asp-space-1);
+    overflow-wrap: anywhere;
+    text-decoration: underline;
 }
 .rail-note {
     border-top: 1px solid var(--asp-line);
@@ -998,6 +1028,8 @@ fieldset {
     font-size: var(--asp-fs-body);
     color: var(--asp-ink-muted);
     max-width: 50ch;
+    margin-bottom: 0;
+    text-wrap: balance;
 }
 .empty-symbol {
     font-family: var(--asp-font-mono);
@@ -1238,6 +1270,12 @@ fieldset {
 }
 .record-section p {
     font-size: var(--asp-fs-body);
+}
+.supplement {
+    overflow-wrap: anywhere;
+}
+.supplement a {
+    text-decoration: underline;
 }
 .related-section {
     margin-top: var(--asp-space-6);
@@ -1866,9 +1904,11 @@ fieldset {
         gap: var(--asp-space-1);
         padding-right: 0;
         border-right: 0;
+        padding-top: var(--asp-space-2);
     }
     .rail-heading {
         grid-column: 1/-1;
+        margin-bottom: 0;
     }
     .category-item {
         flex-wrap: wrap;
@@ -1880,13 +1920,10 @@ fieldset {
     }
     .rail-fields {
         grid-column: 1/-1;
-        display: grid;
-        grid-template-columns: auto 1fr auto 1fr;
-        align-items: center;
-        gap: var(--asp-space-1);
+        grid-template-columns: auto minmax(0, 1fr) auto minmax(0, 1fr);
     }
-    .rail-fields label:not(.sr-only) {
-        margin: 0;
+    .rail-fields #field-select {
+        grid-column: 2/-1;
     }
     .rail-note {
         display: none;
@@ -2067,7 +2104,11 @@ fieldset {
         padding-bottom: var(--asp-space-4);
     }
     .page-heading {
-        margin-bottom: var(--asp-space-3);
+        margin-bottom: var(--asp-space-2);
+    }
+    .page-heading > p {
+        font-size: var(--asp-fs-nav);
+        text-wrap: balance;
     }
     .page-heading > .eyebrow {
         font-size: var(--asp-fs-nano);
@@ -2082,35 +2123,44 @@ fieldset {
         font-size: var(--asp-fs-meta);
     }
     .search-toolbar {
-        margin-bottom: var(--asp-space-3);
+        margin-bottom: var(--asp-space-2);
+        gap: 0;
     }
+    .search-toolbar input[type=search] { padding-inline: var(--asp-space-1); }
     .search-toolbar .btn {
-        min-width: calc(var(--asp-btn-min-width) - var(--asp-space-2));
-        padding-left: var(--asp-space-1);
+        min-width: auto;
+        padding-inline: var(--asp-space-2);
+        font-size: var(--asp-fs-nav);
     }
     .search-toolbar .action-icon {
         display: none;
     }
     .filter-rail {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        column-gap: var(--asp-dock-pad);
     }
     .category-item {
+        flex-direction: column;
+        justify-content: center;
+        gap: 0;
+        padding: var(--asp-dock-pad) 0;
+        border-left: 0;
+        border-bottom: var(--asp-progress-h) solid transparent;
         min-height: var(--asp-row-h);
     }
+    .category-item:is(.is-selected,:hover) { border-bottom-color: var(--asp-signal); }
+    .category-item .mono { font-size: var(--asp-fs-tool); }
+    .category-item strong { font-size: var(--asp-fs-tool); }
     .category-item small {
         display: none;
     }
     .rail-fields {
         grid-template-columns: auto minmax(0, 1fr);
     }
-    .rail-fields select {
+    .results-toolbar {
         padding-block: var(--asp-space-1);
     }
-    .results-toolbar {
-        align-items: flex-start;
-    }
     .results-toolbar > span {
-        padding-top: var(--asp-space-1);
         font-size: var(--asp-fs-meta);
     }
     .sort-label {
@@ -2148,7 +2198,7 @@ fieldset {
     }
     .empty-state {
         padding: var(--asp-space-3);
-        min-height: calc(var(--asp-space-6) * 4);
+        min-height: calc(var(--asp-space-6) * 3);
     }
     .scholar-grid,
     .detail-layout {
@@ -2288,10 +2338,10 @@ fieldset {
 }
 @keyframes theme-reveal {
     from {
-        clip-path: circle(0 at 50% 50%);
+        clip-path: circle(0 at var(--theme-x, 50%) var(--theme-y, 50%));
     }
     to {
-        clip-path: circle(150% at 50% 50%);
+        clip-path: circle(150% at var(--theme-x, 50%) var(--theme-y, 50%));
     }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -2622,31 +2672,8 @@ h3,
     }
 }
 
-/* v3 学科地形。导航常驻，正文仅在进入新路由时过渡。 */
-body { background-image: none; }
-.site-header {
-    background: color-mix(in srgb, var(--asp-paper) 94%, transparent);
-    backdrop-filter: blur(16px);
-    border-color: var(--asp-line);
-}
-.primary-nav { gap: 0; }
-.primary-nav a.mobile-login { display: none; }
 .section-links { display: grid; grid-template-columns: 1fr 1fr; gap: var(--asp-space-1); color: var(--asp-coast); }
 .section-links a:hover { text-decoration: underline; }
-.primary-nav a {
-    display: grid;
-    place-items: center;
-    min-height: 44px;
-    padding-inline: var(--asp-space-2);
-    font-weight: 600;
-    font-size: var(--asp-fs-meta);
-    border-radius: var(--asp-radius-pill);
-    color: var(--asp-ink-muted);
-    transition: background var(--asp-dur-fast);
-}
-.primary-nav a:hover, .plot button:hover, .atlas-link:hover { background: var(--asp-sunken); }
-.primary-nav a.is-active { background: var(--asp-ink); color: var(--asp-paper); }
-.header-tools .icon-button { border-radius: var(--asp-radius-circle); }
 .shortcut-help {
     margin: auto;
     max-width: min(90vw, 30rem);
@@ -2660,32 +2687,6 @@ body { background-image: none; }
 .shortcut-help::backdrop { background: color-mix(in srgb, var(--asp-archive) 60%, transparent); }
 .shortcut-help p { margin-block: var(--asp-space-2); }
 kbd { background: var(--asp-sunken); padding: 3px var(--asp-space-1); border-radius: var(--asp-radius-sm); }
-.atlas {
-    display: grid;
-    grid-template-columns: 0.94fr 1.06fr;
-    align-items: center;
-    gap: var(--asp-space-5);
-    padding-block: var(--asp-space-6) var(--asp-space-4);
-}
-.atlas > *, .plot { min-width: 0; }
-.atlas .eyebrow { color: var(--asp-coast); }
-.atlas h1 {
-    font: 700 var(--asp-fs-display)/1.2 "Songti SC", "SimSun", serif;
-    letter-spacing: .08em;
-    margin-block: var(--asp-space-3) var(--asp-space-2);
-}
-.atlas p { line-height: 1.8; }
-.atlas form {
-    display: flex;
-    align-items: center;
-    padding: var(--asp-space-1);
-    border: 1px solid var(--asp-line);
-    border-radius: var(--asp-radius-pill);
-    margin-block: var(--asp-space-4) var(--asp-space-2);
-    background: var(--asp-panel);
-}
-.atlas form input { min-width: 0; flex: 1; background: transparent; border: none; }
-.atlas small, .plot small { color: var(--asp-ink-muted); font-size: var(--asp-fs-meta); }
 .plot {
     margin: 0;
     background: var(--asp-panel);
@@ -2698,7 +2699,7 @@ kbd { background: var(--asp-sunken); padding: 3px var(--asp-space-1); border-rad
     background: radial-gradient(var(--asp-line) 1px, transparent 1px) 0 0 / 18px 18px, var(--asp-paper);
     touch-action: pan-y pinch-zoom;
 }
-.plot svg { display: block; width: 100%; margin: 0; font: 18px var(--asp-font-mono); }
+.plot-surface > svg { display: block; width: 100%; margin: 0; font: 18px var(--asp-font-mono); }
 .plot-mark { cursor: pointer; }
 .plot-mark:hover { opacity: .78; }
 .plot figcaption {
@@ -2728,8 +2729,8 @@ kbd { background: var(--asp-sunken); padding: 3px var(--asp-space-1); border-rad
     margin-bottom: var(--asp-space-2);
     font-size: var(--asp-fs-meta);
 }
-.workspace { padding-top: clamp(var(--asp-space-3), 4vw, var(--asp-space-6)); }
-.page-heading { border-bottom: 1px solid var(--asp-line); padding-bottom: var(--asp-space-3); }
+.workspace { padding-top: clamp(var(--asp-space-3), 3vw, var(--asp-space-5)); }
+.page-heading { border-bottom: 1px solid var(--asp-line); padding-bottom: var(--asp-space-2); }
 .page-heading > .eyebrow { color: var(--asp-coast); }
 .content-panel, .queue-detail, .record-body { line-height: 1.8; }
 .content-panel, .queue-detail, .record-body, .empty-state, .overview-band, .discipline-card, .archive-note {
@@ -2748,19 +2749,15 @@ kbd { background: var(--asp-sunken); padding: 3px var(--asp-space-1); border-rad
 .footer-bottom { font-size: var(--asp-fs-meta); }
 :focus-visible { outline: var(--asp-focus-ring); outline-offset: var(--asp-focus-offset); scroll-margin-top: 10rem; }
 @media (prefers-reduced-motion: no-preference) {
-    .page-body { animation: page-arrive var(--asp-dur-base) var(--asp-ease); }
-    @keyframes page-arrive { from { opacity: 0; transform: translateY(var(--asp-space-1)); } }
+    .page-body { animation: page-arrive var(--asp-dur-fast) var(--asp-ease); }
+    @keyframes page-arrive { from { opacity: .65; } }
 }
 @media (max-width: 900px) {
-    .atlas { grid-template-columns: 1fr; gap: var(--asp-space-3); padding-block: var(--asp-space-4) 0; }
     .primary-nav.is-open { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--asp-space-1); }
     .primary-nav a { min-width: 0; }
     .header-inner { gap: var(--asp-space-1); }
 }
 @media (max-width: 600px) {
-    .primary-nav a.mobile-login { display: grid; }
-    .header-login, .brand small { display: none; }
-    .atlas form input { font-size: var(--asp-fs-meta); padding-inline: var(--asp-space-1); }
     .plot small { display: block; }
     .plot figcaption { font-size: var(--asp-fs-meta); }
 }

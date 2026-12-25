@@ -15,22 +15,25 @@ function search(): void {
     <div class="home wrap">
 
         <section class="atlas">
-            <div>
-                <span class="eyebrow">SCHOLARIS　 /　学术成果分享平台</span>
+            <div class="atlas-intro">
+                <div class="atlas-kicker mono"><i aria-hidden="true"></i> SCHOLARIS <span>/</span> 学术成果分享平台</div>
                 <h1>格物志</h1>
-                <p>从一篇论文出发，循着作者与学科，探寻研究的脉络。</p>
-                <form @submit.prevent="search">
+                <p>从一篇论文出发，循着作者与学科，<br class="narrow-break" />探寻研究的脉络。</p>
+                <form role="search" @submit.prevent="search">
                     <label class="sr-only" for="home-query">检索学术成果</label>
-                    <input id="home-query" v-model="query" type="search" placeholder="标题、作者、关键词" />
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+                    <input id="home-query" v-model="query" type="search" placeholder="标题、作者、关键词" aria-keyshortcuts="/" />
+                    <kbd aria-hidden="true">/</kbd>
                     <ActionButton text="检索" :rail="false" size="sm" variant="signal" type="submit" />
                 </form>
-                <small>按 / 快速检索　·　首页图示与档案为静态样例</small>
+                <small>首页图示与档案为静态样例</small>
             </div>
             <TerrainMap />
+            <a class="browse-index" href="#archive-overview"><span aria-hidden="true">↓</span> 浏览档案 <small class="mono">ARCHIVE INDEX</small></a>
         </section>
-        <section class="overview-band" aria-label="本地样例数据概况">
+        <section id="archive-overview" class="overview-band" aria-label="本地样例数据概况">
             <div class="overview-label">
-                <span class="eyebrow">ARCHIVE OVERVIEW</span><strong>知识在此汇聚</strong
+                <span class="eyebrow">ARCHIVE OVERVIEW</span><strong>档案概览</strong
                 ><span class="demo-label">静态样例</span>
             </div>
             <div
@@ -52,19 +55,18 @@ function search(): void {
             <div class="section-heading">
                 <div>
                     <span class="eyebrow">01 / EXPLORE BY DISCIPLINE</span>
-                    <h2>从你的研究领域出发</h2>
+                    <h2>按学科浏览</h2>
                 </div>
                 <RouterLink class="text-link" to="/search">全部成果 ↗</RouterLink>
             </div>
             <div class="discipline-grid">
-                <RouterLink
+                <article
                     v-for="(field, i) in fields"
                     :key="field.code"
-                    :to="{ path: '/search', query: { field: field.code } }"
                     class="discipline-card"
                     ><div class="record-meta">
                         <span class="mono">0{{ i + 1 }} / {{ field.code }}</span
-                        ><span aria-hidden="true">↗</span>
+                        ><span class="demo-label">静态样例</span>
                     </div>
                     <h3>{{ field.name }}</h3>
                     <span class="eyebrow">{{ field.en }}</span>
@@ -72,15 +74,15 @@ function search(): void {
                         <span class="mono">{{
                             String(outputs.filter((o) => o.field === field.code).length).padStart(2, '0')
                         }}</span><span>项样例成果</span>
-                    </div></RouterLink
-                >
+                    </div>
+                </article>
             </div>
         </section>
         <section class="home-section home-latest">
             <div class="section-heading">
                 <div>
                     <span class="eyebrow">02 / RECENT ADDITIONS</span>
-                    <h2>最近归档</h2>
+                    <h2>最近归档 <span class="demo-label">静态样例</span></h2>
                 </div>
                 <RouterLink
                     class="text-link"
@@ -91,8 +93,8 @@ function search(): void {
             <div class="latest-layout">
                 <div class="archive-note">
                     <span class="eyebrow">A LIVING ARCHIVE</span>
-                    <h3>知识的价值，<br />在于被发现。</h3>
-                    <p>在成果之间建立连接，让研究的脉络更加清晰。</p>
+                    <h3>成果档案</h3>
+                    <p>查看论文的作者、学科与来源。</p>
                     <span class="mono">SCHOLARIS — 001</span>
                 </div>
                 <OutputList :items="outputs.slice(0, 3)" compact />
@@ -101,7 +103,7 @@ function search(): void {
         <section class="claim-banner">
             <div>
                 <span class="eyebrow">YOUR RESEARCH, YOUR PROFILE</span>
-                <h2>为你的研究，建立一个坐标。</h2>
+                <h2>认领学者门户</h2>
                 <p>找到你的学者档案，了解门户认领与维护流程。</p>
             </div>
             <ActionButton to="/scholars" text="发现学者门户" variant="signal" />
