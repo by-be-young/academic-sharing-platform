@@ -1953,5 +1953,5 @@ Doubao Work Agent 按用户“全部合入分组主分支，并且修复完善�
 | 测试边界 | mvn -pl search-service,scholar-service -am test 曾因 Windows 对 target/c2-05-live-responses.json 与 JUnit 临时目录的 AccessDeniedException 失败；相关定向测试通过，未改无关既有测试 |
 | 本机 HTTP 复测 | 8082/8083 live、ready 均 HTTP 200；按仓库模板创建三个 ES _v1 索引及别名，状态 green。两个读别名文档数均为 0；SYN 与凶凷 suggest 均 HTTP 200、code=0、空数组；公网缺陷清单的两个学者 ID 在本地 MySQL 不存在，门户和 coauthors 返回 40401 |
 | 采纳状态 / 评分 | Agent 自评 4/5：实现与相关测试通过，真实样本数据链路尚未验证；人工评审未发生 |
-| 提示词留痕缺口 | 提示词资产按用户要求补存于实现之后；没有将其伪称为实现前登记。用户要求仅写提示词、日志与交接，因此未改 prompts/README.md、效果评估记录或服务 README |
+| 提示词留痕缺口 | 提示词资产在实现后补存，不能证明实现前登记；应用户后续请求已登记 prompts/README.md 并追加评估记录。服务 README 未改 |
 | Git 与接续 | 工作区改动未提交、未推送、未合并；服务 README 未改。真实命中与合作者分页复测需先准备本地业务记录及公开 ES 投影，见 [F1-02 交接](交接/F1-02-20261225-交接.md) |
