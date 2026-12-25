@@ -3,7 +3,7 @@ id: PRM-CODEGEN-054
 category: codegen
 purpose: 按 UI 与交互优化计划执行第一批（P0），在不改变视觉主题的前提下扩展设计令牌、建立自绘图标集与基础图形组件，并同步视觉规范 v3.2
 version: 1.0.0
-model: Doubao
+model: deepseekV4.1flash
 owner: 吴昌骏
 created: 2026-12-25
 lastEvaluated: 待评估

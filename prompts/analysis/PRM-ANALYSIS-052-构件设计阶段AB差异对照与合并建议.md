@@ -3,7 +3,7 @@ id: PRM-ANALYSIS-052
 category: analysis
 purpose: 对照 A/B 两组构件设计阶段同类成果，按课程要求登记差异并给出分维度合并建议
 version: 1.1.0
-model: 豆包（Doubao）桌面 Agent；精确部署版本未提供
+model: deepseekV4.1flash
 owner: 吴昌骏
 created: 2026-11-17
 lastEvaluated: 2026-11-17

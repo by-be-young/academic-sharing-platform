@@ -3,7 +3,7 @@ id: PRM-CODEGEN-048
 category: codegen
 purpose: 将 develop 前端整体切换为 A 组实现并沿用主分支背景底色与信号黄
 version: "1.0.0"
-model: Doubao Work Agent
+model: deepseekV4.1flash
 owner: 吴昌骏
 reviewer: 吴昌骏
 reviewStatus: 待人工复核

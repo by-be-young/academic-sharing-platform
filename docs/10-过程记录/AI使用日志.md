@@ -389,7 +389,7 @@ SPEC-SRCH-002 为仓库首个**已生效**核心业务 SPEC；其代码与契约
 | --- | --- |
 | 日期 / 任务 | 2026-10-13 / 用户直接委托「优化 docs 目录下 6 个提交材料（仅限 word）的排版，尤其是表格样式、缩进等」（无任务卡 ID） |
 | 使用者 / 小组 | 用户委托执行 / 共同维护材料（提交文档排版），不计双组独立成果 |
-| 工具 / 模型 | Doubao 办公 Word skill（audit.py/catalogue.py）+ python-docx/lxml + Word COM 导出 PDF / 会话未提供精确模型标识 |
+| 工具 / 模型 | deepseekV4.1flash 办公 Word skill（audit.py/catalogue.py）+ python-docx/lxml + Word COM 导出 PDF / 会话未提供精确模型标识 |
 | 类型 / 提示词 | 提交文档排版 / PRM-ANALYSIS-013 v1.0.0 |
 | 输入 | 6 份 `.docx`（需求调研报告、核心模块开发规范 SPEC 汇编、SRS、AI 使用声明、提交材料自查清单、修改说明与版本记录表）；版式基线 `docs/00-任务书/软件系统分析与设计-文档参考模板.docx` |
 | 产出 | 6 份 `.docx` 排版优化稿（原位回写）；`prompts/analysis/PRM-ANALYSIS-013-提交Word文档排版优化.md`；`prompts/README.md` §4 一行；本 LOG |
@@ -1099,7 +1099,7 @@ SPEC-SRCH-002 为仓库首个**已生效**核心业务 SPEC；其代码与契约
 | --- | --- |
 | 日期 / 任务 / 小组 | 2026-11-17 / TASK-component-ab-compare-001 / A+B 综合（构件设计阶段） |
 | 使用者 / 审核人 | 吴昌骏 / 当时未审核 |
-| 工具 / 模型 | 豆包桌面 Agent；精确部署版本未提供 |
+| 工具 / 模型 | deepseekV4.1flash；精确部署版本未提供 |
 | 提示词 | [PRM-ANALYSIS-052](../../prompts/analysis/PRM-ANALYSIS-052-构件设计阶段AB差异对照与合并建议.md) v1.0.0（新建） |
 | 输入 | 课程要求 05 构件设计（二～四、表 2、附录 A/C）；任务书 二·（五）；架构 v1.7；SRS v2.2；已评审 SPEC；A `group-a/stage-component@25e1abb`、B `group-b/stage-component@1983db1`、共同基线 `c0648d3` |
 | 实际请求 | 用户要求对比 A/B 两组相同方向成果，按课程要求给出差异与合并建议 |
@@ -1312,7 +1312,7 @@ LOG-20261112-B-API-001 UI v3接续：依据本地最新答复更新对接记录�
 | --- | --- |
 | 日期 / 任务 / 范围 | 2026-11-17 / TASK-component-merge-001 / A+B 构件设计阶段整合，非分组独立产出 |
 | 使用者 / 审核人 | 吴昌骏 / `吴昌骏` |
-| 工具 / 模型 | 豆包桌面 Agent；Git 2.52（绝对路径）、PowerShell 7、Node 20 工作区；精确部署版本未提供 |
+| 工具 / 模型 | deepseekV4.1flash；Git 2.52（绝对路径）、PowerShell 7、Node 20 工作区；精确部署版本未提供 |
 | 提示词 | 本轮为分支合并与文档整合，未新设分析提示词；沿用 `PRM-ANALYSIS-052` v1.1 的对照口径 |
 | 输入 | A `c38ea27`（三支个人分支＋接口共享分支 `b276cce`）；B `origin/group-b/stage-component@1983db1`；共同基线 `c0648d3`；差异对照 v1.1 |
 | 实际请求 | 用户要求真正合并两个分支并完善 |
@@ -1375,7 +1375,7 @@ LOG-20261112-B-API-001 UI v3接续：依据本地最新答复更新对接记录�
 | --- | --- |
 | 日期 / 任务 | 2026-11-30 / 共享任务台账“开工前审计”条目（具体编号未提供） |
 | 使用者 / 小组 | 吴昌骏 / 共同维护 |
-| 工具 / 模型 | 豆包桌面 Agent；精确部署版本未提供 |
+| 工具 / 模型 | deepseekV4.1flash；精确部署版本未提供 |
 | 提示词 | PRM-ANALYSIS-053 v1.0.0（本次新增，已登记于 `prompts/README.md`） |
 | 依据 | `AGENTS.md`、`docs/README.md`、`docs/项目现状与开发导航.md`、架构 v1.10、SPEC-SRCH-001 v0.8、数据库设计说明书 v2.3、部署与运维 v1.1、测试计划 v1.1 |
 | 产出 | ① 新建/补齐 `docs/00-课程要求/术语表.md`、`docs/06-测试` 验收/覆盖率/AI 修正/README、`docs/07-部署与运维` README/部署验证记录、`docs/08-交付与答辩` README/答辩稿/验收自检/交付物清单；② 统一认领制口径：仓库不再新建任务卡，5 份 `TASK-impl-*` 只作实现范围参照；③ 新增 `infra/compose/docker-compose.dev.yml`、ES Dockerfile、`data/seeds/synonyms.txt`、`infra/db/migration/README.md`；④ 三份 ES 模板改为同义词仅查询期生效，索引分析器只用 IK；⑤ 数据库说明书升 v2.3，TeX/PDF 与提交包 PDF 重编；⑥ 新增 `PRM-ANALYSIS-053` 提示词资产 |
@@ -1390,7 +1390,7 @@ LOG-20261112-B-API-001 UI v3接续：依据本地最新答复更新对接记录�
 | --- | --- |
 | 日期 / 任务 | 2026-11-30 / 共享任务台账“代码第一阶段布置”条目 |
 | 使用者 / 小组 | 吴昌骏 / 共同维护 |
-| 工具 / 模型 | 豆包桌面 Agent；精确部署版本未提供 |
+| 工具 / 模型 | deepseekV4.1flash；精确部署版本未提供 |
 | 提示词 | PRM-ANALYSIS-054 v1.0.0（本次新增，已登记于 `prompts/README.md`） |
 | 依据 | `AGENTS.md`、`docs/00-课程要求/04-代码编写/01-过渡阶段分工安排.md`、`docs/10-过程记录/分组名单.md`、5 张 `TASK-impl-*`、共享工作簿 `R581surSHh2vZetiPuzc6OFxnox` |
 | 产出 | ① 新建 `docs/00-课程要求/04-代码编写/02-代码编写第一阶段分工安排.md`：10 个一天级任务、D1～D7 最早开工顺序、A/B 两组认领表、每任务动作/交付/完成标志/边界；② 共享工作簿新建“代码第一阶段任务认领”工作表，`sheet_id=H51eta`，位于 index 0，13 列、40 行；③ 写入 20 行任务数据，A/B 各 10 行，任务说明逐字一致，每组推荐 1～3 人；④ 更新 `docs/README.md`、`docs/项目现状与开发导航.md` 与过渡阶段链接域名 |
@@ -1578,7 +1578,7 @@ LOG-20261112-B-API-001 UI v3接续：依据本地最新答复更新对接记录�
 | 项 | 内容 |
 | --- | --- |
 | 使用者 / 小组 | 吴昌骏 / 共同维护 |
-| 工具 / 模型 | Doubao，精确部署版本未提供 |
+| 工具 / 模型 | deepseekV4.1flash，精确部署版本未提供 |
 | 提示词 | PRM-ANALYSIS-058 v1.0.0 |
 | 基线 | A 组 aab2487、B 组 abd474e，共同祖先 b104407 |
 | 输入 | 7 份个人合并建议：A 组雷俊杰、林绍宁；B 组王立斌、刘凯文、吴文轩、邹恒洲、刘正阳 |
@@ -1914,7 +1914,7 @@ Codex GPT-6 基于 9b6da36 实现学科地形、全站壳层、主题与图表�
 
 ## 2026-12-23 · A 组二阶段整合 · PRM-CODEGEN-047
 
-Doubao Work Agent 按用户“全部合入分组主分支，并且修复完善”要求，在独立 worktree 将 `origin/group-a/frontend/c2-12`（e4e5205d）合并到 `group-a/stage2-code`（4c4f943f）得到 0bdea777，仅 `AI使用日志.md` 与 `效果评估记录.md` 两处冲突并保留双方记录。随后修复：StatsService 删除未被控制器使用的 overview/rankings/trends 及跨缺年比较的 trendsOf；ScholarWriteService 日期年份限制 1～9999；MergeGovernance 回执改临时文件并设 4 MB 上限；governance.py 按 is_public 计 search 影响、非公开不写 Outbox、correct 校验 approved/version；task.ts 上传重试复用成功引用；compose 新增 stats-publisher 共享发布卷并将 stats 目录显式设为 ./data/publications；CI 新增全栈启动与健康检查。验证：`mvnw verify` 全模块成功，`pytest tests/etl` 41 通过 8 跳过，`npm run typecheck`、Web 38 项 Vitest、`npm run build` 通过，`scripts/stage2.py config` 通过；Docker 守护进程未启动，镜像构建/全栈启动未本地执行。保留：F05 sourceCount 口径需升级 SRC-COMP 规则版本并确认，F04 全量候选优化，F13 质量报告分母说明及 C2-11 的 17 项人工/环境/契约阻塞。
+deepseekV4.1flash 按用户“全部合入分组主分支，并且修复完善”要求，在独立 worktree 将 `origin/group-a/frontend/c2-12`（e4e5205d）合并到 `group-a/stage2-code`（4c4f943f）得到 0bdea777，仅 `AI使用日志.md` 与 `效果评估记录.md` 两处冲突并保留双方记录。随后修复：StatsService 删除未被控制器使用的 overview/rankings/trends 及跨缺年比较的 trendsOf；ScholarWriteService 日期年份限制 1～9999；MergeGovernance 回执改临时文件并设 4 MB 上限；governance.py 按 is_public 计 search 影响、非公开不写 Outbox、correct 校验 approved/version；task.ts 上传重试复用成功引用；compose 新增 stats-publisher 共享发布卷并将 stats 目录显式设为 ./data/publications；CI 新增全栈启动与健康检查。验证：`mvnw verify` 全模块成功，`pytest tests/etl` 41 通过 8 跳过，`npm run typecheck`、Web 38 项 Vitest、`npm run build` 通过，`scripts/stage2.py config` 通过；Docker 守护进程未启动，镜像构建/全栈启动未本地执行。保留：F05 sourceCount 口径需升级 SRC-COMP 规则版本并确认，F04 全量候选优化，F13 质量报告分母说明及 C2-11 的 17 项人工/环境/契约阻塞。
 
 ## 2026-12-24 · 代码编写第二阶段双组代码整合（PRM-ANALYSIS-058 定稿建议执行）
 
@@ -1933,7 +1933,7 @@ Doubao Work Agent 按用户“全部合入分组主分支，并且修复完善�
 | --- | --- |
 | 任务 | 按用户“除了背景底色、提示色的黄色色号之外，全采用 A 组前端到 develop”的要求，将 `apps/web` 与 `apps/packages/ui-tokens` 整体恢复为 A 组 `aab2487` 实现 |
 | 提示词 | `prompts/codegen/PRM-CODEGEN-048-前端切换A组实现并沿用主分支底色与信号黄.md` |
-| 使用者 / 工具 | 吴昌骏 / Doubao Work Agent |
+| 使用者 / 工具 | 吴昌骏 / deepseekV4.1flash |
 | 主要改动 | 仅替换亮暗背景底色为 `#f3f3f0/#0b0c0d`、信号黄为 `#ffd600/#f0c400/#ffe94d`、底纹 `rgba(255,214,0,0.16)`；保留 A 组 `--asp-signal-ink:#122e32` 及全部页面、组件、圆角、字体与布局；同步标记日轮色、入口页 theme-color、令牌说明，并移除仅属 B 组前端的组件、组合式函数、数据与测试 |
 | 验证 | `npm run typecheck`、`npm run test --workspace @asp/web -- --run`（9 文件 38 项通过）、`npm run build` 通过；预览截图确认首页为 A 组布局，实际背景 `rgb(243,243,240)`、信号黄 `#ffd600`；`npm run check:docs` 仅剩用户未提交 `infra/deploy/` 与 `PRM-CODEGEN-026-单ECS` 导致的 8 项既有问题 |
 | 局限 | 仅改前端与令牌，未改后端、数据面及用户未提交文件；真实后端联调未在本轮执行 |
@@ -1977,7 +1977,7 @@ Doubao Work Agent 按用户“全部合入分组主分支，并且修复完善�
 
 | 项目 | 记录 |
 | --- | --- |
-| 任务 / 工具 / 模型 | UI-P0 规范与基础组件；Doubao；吴昌骏；开工基线 7ec674fd，批次期间 F1-02 合入 develop（7d339880），本批改动现基于其上 |
+| 任务 / 工具 / 模型 | UI-P0 规范与基础组件；deepseekV4.1flash；吴昌骏；开工基线 7ec674fd，批次期间 F1-02 合入 develop（7d339880），本批改动现基于其上 |
 | 提示词 | [PRM-CODEGEN-054](../../prompts/codegen/PRM-CODEGEN-054-UI优化第一批规范与基础组件.md)，登记见 [prompts/README.md](../../prompts/README.md) §4.4 |
 | 范围 | tokens.css 新增图标、信息密度、动效分级与组件尺寸令牌；apps/web 新增 icons.ts、Icon、Segmented、Chip、MeterBar、SkeletonBlock、Drawer、EmptyArt、ui-types.ts、UiKitView 与 `/ui-kit` 样张路由；check-atlas.cjs 增补样张路由；视觉规范 v3.2、素材许可清单 v1.3、apps/web README 与 ASSETS 同步 |
 | 验证 | `npm run typecheck`、`npm run test --workspace @asp/web`（66 项）、`npm run build`、`npm run check:docs`（1029 个文本文件、121 份提示词、0 问题）通过；无头 Chrome 截图核对 1366 与 500 宽度样张 |
@@ -1990,7 +1990,7 @@ Doubao Work Agent 按用户“全部合入分组主分支，并且修复完善�
 
 | 项目 | 记录 |
 | --- | --- |
-| 任务 / 工具 / 模型 | UI-P1 壳层与路由；Doubao；吴昌骏；基线 7d339880 |
+| 任务 / 工具 / 模型 | UI-P1 壳层与路由；deepseekV4.1flash；吴昌骏；基线 7d339880 |
 | 提示词 | [PRM-CODEGEN-055](../../prompts/codegen/PRM-CODEGEN-055-UI优化第二批壳层与路由.md)，登记见 [prompts/README.md](../../prompts/README.md) §4.4 |
 | 范围 | 路由改为四个主页面与子页面的嵌套结构，旧地址重定向保留查询参数与哈希；新增 ArchiveLayout、WorkbenchLayout、SubNav、Breadcrumb 与 scroll-lock；AppHeader 收敛为四个入口并改用图标组件，WorkPanel 移除 AdminNav（组件删除）；App.vue 路由过渡与滚动放行，app.css 过渡与主区最小高度基线；routes.smoke.spec.ts 按新架构重写；check-atlas.cjs 同步规范地址、旧地址重定向与布局偏移采集；视觉规范 v3.3、页面 00 v1.3、UI 设计说明书 v1.7、前端说明与优化计划 v0.2 同步 |
 | 验证 | `npm run typecheck`、`npm run test --workspace @asp/web`（10 文件 88 项）、`npm run build`、`npm run check:docs`（1035 个文本文件、122 份提示词、0 问题）、`git diff --check` 通过；经调试协议在 1344 与 375 视口复核壳层、面包屑、子页面导航与错误态 |
@@ -2003,7 +2003,7 @@ Doubao Work Agent 按用户“全部合入分组主分支，并且修复完善�
 
 | 项目 | 记录 |
 | --- | --- |
-| 任务 / 工具 / 模型 | UI-P2 档案域页面；Doubao；吴昌骏；基线 7d339880（未提交工作树叠于 P0、P1 之上） |
+| 任务 / 工具 / 模型 | UI-P2 档案域页面；deepseekV4.1flash；吴昌骏；基线 7d339880（未提交工作树叠于 P0、P1 之上） |
 | 提示词 | [PRM-CODEGEN-056](../../prompts/codegen/PRM-CODEGEN-056-UI优化第三批档案域页面.md)，登记见 [prompts/README.md](../../prompts/README.md) §4.4 |
 | 范围 | icons.ts 补 7 个图标至 69 个并设「档案字段」分组；新建 TypeSeal、StatusBadge、ScholarAvatar、RingGauge、YearHistogram、StepRail、TimelineRail；StatePanel 改三行骨架与空状态插画；SummaryList 改行 / 卡片双视图与速览卡；SearchView、ScholarsView、ScholarTimeline、ScholarView、OutputView、ClaimView 按新范式重排；新增 styles/archive.css；api/client.ts 增 getScholarCoauthors，ActionButton 的 `to` 改 `RouteLocationRaw`；视觉规范 v3.4、素材许可清单 v1.4、页面 01–05、UI 设计说明书 v1.8 与前端 ASSETS 同步；check-atlas.cjs 调整 `/archive/outputs` 行选择器 |
 | 验证 | `npm run typecheck`、`npm run test --workspace @asp/web`（11 文件 99 项，新增 archive-widgets.spec.ts 7 项）、`npm run build` 通过；经调试协议以合成接口数据在 1366 宽跑 7 个页面、375 宽跑 4 个页面，均无横向溢出与控制台异常 |

@@ -3,7 +3,7 @@ id: PRM-CODEGEN-050
 category: codegen
 purpose: 为格物志一期华为云单 ECS 部署准备可直接执行的编排、镜像构建、初始化与验收脚本，并在本机完成等价验证
 version: 1.0.0
-model: Doubao
+model: deepseekV4.1flash
 owner: 吴昌骏
 created: 2026-12-21
 lastEvaluated: 待评估

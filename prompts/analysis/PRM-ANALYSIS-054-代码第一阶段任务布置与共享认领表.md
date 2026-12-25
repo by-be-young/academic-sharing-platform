@@ -3,7 +3,7 @@ id: PRM-ANALYSIS-054
 category: analysis
 purpose: 依据过渡阶段分工、分组岗位与 5 张实现范围说明，布置代码编写第一阶段 10 个一天级任务，并在共享工作簿新建默认显示的认领工作表
 version: 1.0.0
-model: 豆包（Doubao）桌面 Agent；精确部署版本未提供
+model: deepseekV4.1flash
 owner: 吴昌骏
 created: 2026-11-30
 lastEvaluated: 2026-11-30

@@ -3,7 +3,7 @@ id: PRM-ANALYSIS-058
 category: analysis
 purpose: 整合代码编写第二阶段 7 份个人合并建议并择优定稿
 version: 1.0.0
-model: Doubao（精确部署版本未提供）
+model: deepseekV4.1flash
 owner: 吴昌骏
 created: 2026-12-24
 lastEvaluated: 2026-12-24

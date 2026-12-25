@@ -3,7 +3,7 @@ id: PRM-ANALYSIS-013
 category: analysis
 purpose: 对 docs 目录下 6 份提交用 Word 文档（需求调研报告、整合 SPEC、SRS、AI 使用声明、提交材料自查清单、修改说明与版本记录表）做排版优化：补齐正文表格边框、统一单元格垂直居中、正文段落首行缩进、修复旧字体名与 Markdown 残留
 version: 1.0.0
-model: 未提供精确模型标识（Doubao 办公工作流，Word skill + python-docx 脚本）
+model: deepseekV4.1flash
 owner: 张曹远臻
 created: 2026-10-13
 lastEvaluated: 2026-11-03

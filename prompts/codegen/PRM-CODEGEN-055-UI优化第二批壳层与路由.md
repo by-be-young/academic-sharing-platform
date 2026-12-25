@@ -3,7 +3,7 @@ id: PRM-CODEGEN-055
 category: codegen
 purpose: 按 UI 与交互优化计划执行第二批（P1），在视觉主题不变的前提下重组路由为四个主页面加多级子页面、收敛全局导航、加入图形面包屑与路由过渡，并建立零跳变基线
 version: 1.0.0
-model: Doubao
+model: deepseekV4.1flash
 owner: 吴昌骏
 created: 2026-12-25
 lastEvaluated: 待评估

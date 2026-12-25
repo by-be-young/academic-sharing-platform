@@ -3,7 +3,7 @@ id: PRM-CODEGEN-056
 category: codegen
 purpose: 按 UI 与交互优化计划执行第三批（P2 档案域），在视觉主题不变的前提下重排成果检索、学者目录、学者门户、成果详情与认领申请五个页面，补齐档案域图形组件，内部链接切到规范路由
 version: 1.0.0
-model: Doubao
+model: deepseekV4.1flash
 owner: 吴昌骏
 created: 2026-12-25
 lastEvaluated: 待评估

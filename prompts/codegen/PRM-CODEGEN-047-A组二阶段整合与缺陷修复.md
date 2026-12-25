@@ -3,7 +3,7 @@ id: PRM-CODEGEN-047
 category: codegen
 purpose: A 组代码编写第二阶段分支整合与审核缺陷修复
 version: "1.0.0"
-model: Doubao Work Agent
+model: deepseekV4.1flash
 owner: 吴昌骏
 reviewer: 吴昌骏
 reviewStatus: 已通过

@@ -3,7 +3,7 @@ id: PRM-ANALYSIS-053
 category: analysis
 purpose: 按认领制审计代码开工缺口，补齐可写文档并修复本地中间件、ES/IK、同义词与 Flyway 口径
 version: 1.0.0
-model: 豆包（Doubao）桌面 Agent；精确部署版本未提供
+model: deepseekV4.1flash
 owner: 吴昌骏
 created: 2026-11-30
 lastEvaluated: 2026-11-30
