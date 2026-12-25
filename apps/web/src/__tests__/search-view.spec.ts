@@ -53,28 +53,33 @@ function envelope<T>(data: T): Envelope<T> {
     return { code: 0, message: 'ok', data, traceId: 'trace-search' }
 }
 
+async function settle(wrapper: ReturnType<typeof mount>): Promise<void> {
+    await flushPromises()
+    await wrapper.vm.$nextTick()
+}
+
+/** 档案域路由：检索、成果详情、学者门户都使用命名路由，测试路由与正式路由同名。 */
 async function mountSearch(query: Record<string, string>) {
     const router = createRouter({
         history: createMemoryHistory(),
         routes: [
-            { path: '/search', component: SearchView },
-            { path: '/outputs/:id', component: { template: '<div />' } },
-            { path: '/scholars/:id', component: { template: '<div />' } },
+            { path: '/archive/outputs', name: 'search', component: SearchView },
+            { path: '/archive/outputs/:id', name: 'output-detail', component: { template: '<div />' } },
+            { path: '/archive/scholars/:id', name: 'scholar-detail', component: { template: '<div />' } },
             { path: '/', component: { template: '<div />' } },
         ],
     })
-    router.push({ path: '/search', query })
+    await router.push({ name: 'search', query })
     await router.isReady()
     const wrapper = mount(SearchView, { global: { plugins: [router] } })
-    await new Promise((resolve) => setTimeout(resolve, 0))
-    await wrapper.vm.$nextTick()
+    await settle(wrapper)
     return { wrapper, router }
 }
 
 describe('页面 01/02 检索页状态', () => {
     afterEach(() => resetForTest())
 
-    it('切换领域后传递分类码，保留未分类标记并能进入详情', async () => {
+    it('切换学科芯片后传递分类码，保留未分类标记并能进入详情', async () => {
         const fields = [{ value: 'UNCLASSIFIED', count: 1 }, { value: '0812', count: 1 }]
         respond(url => {
             const field = new URL(url, 'https://gateway.invalid').searchParams.get('field')
@@ -83,22 +88,28 @@ describe('页面 01/02 检索页状态', () => {
             return { status: 200, body: envelope(data) }
         })
         const { wrapper, router } = await mountSearch({ type: 'paper' })
-        expect(wrapper.get('#field-select').text()).toContain('未分类')
-        await wrapper.get('#field-select').setValue('0812')
-        await flushPromises()
+        expect(wrapper.text()).toContain('其他记录')
+        const chips = wrapper.findAll('.arc-chips .chip-main')
+        expect(chips.some((chip) => chip.text().includes('未分类'))).toBe(true)
+        await chips.find((chip) => chip.text().includes('0812'))!.trigger('click')
+        await settle(wrapper)
         expect(wrapper.text()).not.toContain('其他记录')
-        await wrapper.get('a[href="/outputs/900001"]').trigger('click')
-        await flushPromises()
-        expect(router.currentRoute.value.path).toBe('/outputs/900001')
+        await wrapper.get('a[href="/archive/outputs/900001"]').trigger('click')
+        await settle(wrapper)
+        expect(router.currentRoute.value.path).toBe('/archive/outputs/900001')
     })
 
-    it('空分面仍显示学科，清除只移除学科和翻页状态', async () => {
+    it('空分面仍显示学科芯片，清除只移除学科和翻页状态', async () => {
         respond(() => ({ status: 200, body: envelope(emptyResult) }))
         const filters = { q: 'SYNTHETIC', type: 'paper', yearFrom: '2018', sort: 'recency' }
         const { wrapper, router } = await mountSearch({ ...filters, field: '0812', page: '2' })
-        expect(wrapper.get<HTMLSelectElement>('#field-select').element.value).toBe('0812')
-        await wrapper.get('.rail-fields button').trigger('click')
-        await flushPromises()
+        const chips = wrapper.findAll('.arc-chips .chip-main')
+        expect(chips).toHaveLength(1)
+        expect(chips[0]!.text()).toContain('0812')
+        expect(chips[0]!.attributes('aria-pressed')).toBe('true')
+        const fieldBlock = wrapper.findAll('.arc-rail-block').find((block) => block.text().includes('学科方向'))!
+        await fieldBlock.get('.arc-clear').trigger('click')
+        await settle(wrapper)
         expect(router.currentRoute.value.query).toEqual(filters)
     })
 
@@ -112,17 +123,20 @@ describe('页面 01/02 检索页状态', () => {
         const filters = { q: 'SYNTHETIC', type: 'paper', sort: 'recency', field: '0812' }
         const { wrapper, router } = await mountSearch({ ...filters, page: '1000' })
         expect(requests[0]?.get('page')).toBe('1000')
+        expect(wrapper.findAll('.arc-page-num').some((button) => button.text() === '1000')).toBe(true)
         for (const step of [1, 2]) {
             await wrapper.get('[aria-label="下一页"]').trigger('click')
-            await flushPromises()
+            await settle(wrapper)
             const cursor = 'token+/=' + step
             expect(requests[step]?.has('page')).toBe(false)
             expect(Object.fromEntries(requests[step]!)).toMatchObject({ ...filters, cursor })
             expect(router.currentRoute.value.query).toEqual({ ...filters, page: String(1000 + step), cursor })
             expect(wrapper.get('.pagination').text()).toContain(String(1000 + step))
         }
-        await wrapper.get('#sort-select').setValue('citations')
-        await flushPromises()
+        expect(wrapper.findAll('.arc-page-num').some((button) => button.text() === '1002')).toBe(true)
+        const sortGroup = wrapper.get('[role="radiogroup"][aria-label="排序方式"]')
+        await sortGroup.findAll('[role="radio"]').find((button) => button.text().includes('被引'))!.trigger('click')
+        await settle(wrapper)
         expect(requests[3]?.get('page')).toBe('1')
         expect(requests[3]?.has('cursor')).toBe(false)
     })
@@ -136,8 +150,8 @@ describe('页面 01/02 检索页状态', () => {
         const { wrapper, router } = await mountSearch({ q: 'SYNTHETIC', page: '1001' })
         expect(requests).toHaveLength(0)
         expect(wrapper.text()).toContain('分页游标缺失或已失效')
-        await wrapper.get('.results-panel button').trigger('click')
-        await flushPromises()
+        await wrapper.findAll('button').find((button) => button.text().includes('返回第一页'))!.trigger('click')
+        await settle(wrapper)
         expect(router.currentRoute.value.query).toEqual({ q: 'SYNTHETIC' })
         expect(requests).toHaveLength(1)
     })
@@ -150,12 +164,14 @@ describe('页面 01/02 检索页状态', () => {
         const { wrapper } = await mountSearch({ yearFrom: '2025', yearTo: '2020' })
         expect(wrapper.text()).toContain('起始年份应早于或等于结束年份')
         expect(wrapper.text()).not.toMatch(/暂时不可用|重试/)
-        await wrapper.get('#year-from').setValue('2018')
-        await flushPromises()
-        expect(wrapper.find('.output-row').exists()).toBe(true)
+        const from = wrapper.get('#year-from')
+        await from.setValue('2018')
+        await from.trigger('change')
+        await settle(wrapper)
+        expect(wrapper.find('.arc-row').exists()).toBe(true)
     })
 
-    it('成功：渲染契约字段、被引数与分面计数', async () => {
+    it('成功：渲染契约字段、被引刻度、分面计数与方章', async () => {
         respond(() => ({ status: 200, body: envelope(oneResult) }))
         const { wrapper } = await mountSearch({ q: '数据治理' })
 
@@ -163,7 +179,22 @@ describe('页面 01/02 检索页状态', () => {
         expect(wrapper.text()).toContain('林一')
         expect(wrapper.text()).toContain('2024')
         expect(wrapper.text()).toContain('论文')
-        expect(wrapper.find('a[href="/outputs/900001"]').exists()).toBe(true)
+        expect(wrapper.find('a[href="/archive/outputs/900001"]').exists()).toBe(true)
+        expect(wrapper.findAll('.arc-row')).toHaveLength(1)
+        expect(wrapper.get('.arc-typebar').text()).toContain('论文')
+        expect(wrapper.get('.arc-typebar').text()).toContain('1')
+        expect(wrapper.find('.arc-row-meter .meter-track').exists()).toBe(true)
+        expect(wrapper.find('.arc-peek').attributes('aria-hidden')).toBe('true')
+    })
+
+    it('卡片视图：切换后以网格卡片渲染同一条结果', async () => {
+        respond(() => ({ status: 200, body: envelope(oneResult) }))
+        const { wrapper } = await mountSearch({ q: '数据治理' })
+        const view = wrapper.get('[role="radiogroup"][aria-label="结果视图"]')
+        await view.findAll('[role="radio"]').find((button) => button.text().includes('卡片'))!.trigger('click')
+        await wrapper.vm.$nextTick()
+        expect(wrapper.findAll('.arc-card')).toHaveLength(1)
+        expect(wrapper.find('a[href="/archive/outputs/900001"]').exists()).toBe(true)
     })
 
     it('空态：合法查询无命中时显示空结果提示', async () => {
@@ -178,7 +209,7 @@ describe('页面 01/02 检索页状态', () => {
         const { wrapper } = await mountSearch({ q: '数据治理' })
 
         expect(wrapper.text()).toContain('无权访问该检索范围')
-        expect(wrapper.findAll('a[href^="/outputs/"]')).toHaveLength(0)
+        expect(wrapper.findAll('a[href^="/archive/outputs/"]')).toHaveLength(0)
     })
 
     it('版本/刷新后输入保留：输入框由 URL 还原', async () => {
@@ -187,9 +218,8 @@ describe('页面 01/02 检索页状态', () => {
 
         expect(wrapper.get<HTMLInputElement>('#archive-query').element.value).toBe('知识图谱')
 
-        await router.push({ path: '/search', query: { q: '知识图谱', page: '2' } })
-        await new Promise((resolve) => setTimeout(resolve, 0))
-        await wrapper.vm.$nextTick()
+        await router.push({ name: 'search', query: { q: '知识图谱', page: '2' } })
+        await settle(wrapper)
         expect(wrapper.get<HTMLInputElement>('#archive-query').element.value).toBe('知识图谱')
     })
 })

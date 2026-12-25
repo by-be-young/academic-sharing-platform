@@ -1,26 +1,67 @@
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 
-import { createMemoryHistory, createRouter } from 'vue-router'
 import { mount } from '@vue/test-utils'
-import HomeView from '@/views/HomeView.vue'
-import { router } from '@/router'
+import { nextTick } from 'vue'
+import { createMemoryHistory, createRouter, type RouteLocationNormalizedLoaded } from 'vue-router'
 
-/** 与 UI 说明书信息架构一致的必需路由：首页、检索、学者门户、成果详情。 */
-const REQUIRED_ROUTES: Array<{ name: string; path: string }> = [
-    { name: 'home', path: '/' },
-    { name: 'search', path: '/search' },
-    { name: 'scholars', path: '/scholars' },
-    { name: 'scholar-detail', path: '/scholars/:id' },
-    { name: 'output-detail', path: '/outputs/:id' },
-    { name: 'claim', path: '/claim' },
-    { name: 'admin-collection', path: '/admin/collection' },
-    { name: 'admin-claims', path: '/admin/claims' },
+import AppHeader from '@/components/AppHeader.vue'
+import Breadcrumb from '@/components/Breadcrumb.vue'
+import ArchiveLayout from '@/layouts/ArchiveLayout.vue'
+import WorkbenchLayout from '@/layouts/WorkbenchLayout.vue'
+import { releaseScroll, router, scrollBehavior } from '@/router'
+import ClaimView from '@/views/ClaimView.vue'
+import HomeView from '@/views/HomeView.vue'
+
+/** 四个主页面与全部子页面；路径即 UI 设计说明书信息架构的规范地址。 */
+const CANONICAL_ROUTES: Array<{ name: string; path: string; section: string }> = [
+    { name: 'home', path: '/', section: 'home' },
+    { name: 'search', path: '/archive/outputs', section: 'archive' },
+    { name: 'output-detail', path: '/archive/outputs/:id', section: 'archive' },
+    { name: 'scholars', path: '/archive/scholars', section: 'archive' },
+    { name: 'scholar-detail', path: '/archive/scholars/:id', section: 'archive' },
+    { name: 'claim', path: '/archive/scholars/:id/claim', section: 'archive' },
+    { name: 'stats', path: '/stats', section: 'stats' },
+    { name: 'claim-status', path: '/workbench/claims', section: 'workbench' },
+    { name: 'profile-manage', path: '/workbench/profile', section: 'workbench' },
+    { name: 'admin-collection', path: '/workbench/admin/collection', section: 'workbench' },
+    { name: 'admin-claims', path: '/workbench/admin/claims', section: 'workbench' },
+    { name: 'admin-governance', path: '/workbench/admin/governance', section: 'workbench' },
+    { name: 'admin-audit', path: '/workbench/admin/audit', section: 'workbench' },
+    { name: 'admin-access', path: '/workbench/admin/access', section: 'workbench' },
+    { name: 'api-docs', path: '/docs', section: 'account' },
+    { name: 'login', path: '/login', section: 'account' },
 ]
 
-describe('路由冒烟', () => {
+/** 旧路径到规范地址的重定向；查询参数必须原样保留。 */
+const REDIRECTS: Array<{ from: string; to: string; query: Record<string, string>; kept: Record<string, string> }> = [
+    { from: '/search', to: '/archive/outputs', query: { q: '知识图谱', page: '2' }, kept: { q: '知识图谱', page: '2' } },
+    { from: '/scholars', to: '/archive/scholars', query: { q: '林' }, kept: { q: '林' } },
+    { from: '/scholars/900001', to: '/archive/scholars/900001', query: {}, kept: {} },
+    { from: '/outputs/OP1', to: '/archive/outputs/OP1', query: {}, kept: {} },
+    { from: '/claim/status', to: '/workbench/claims', query: { page: '2' }, kept: { page: '2' } },
+    { from: '/profile/manage', to: '/workbench/profile', query: { scholar: '10' }, kept: { scholar: '10' } },
+    { from: '/admin/collection', to: '/workbench/admin/collection', query: {}, kept: {} },
+    { from: '/admin/claims', to: '/workbench/admin/claims', query: {}, kept: {} },
+    { from: '/admin/governance', to: '/workbench/admin/governance', query: {}, kept: {} },
+    { from: '/admin/audit', to: '/workbench/admin/audit', query: { traceId: 't1' }, kept: { traceId: 't1' } },
+    { from: '/admin/access', to: '/workbench/admin/access', query: {}, kept: {} },
+]
+
+function memoryRouter() {
+    return createRouter({ history: createMemoryHistory(), routes: router.options.routes })
+}
+
+const at = (path: string) => ({ path }) as unknown as RouteLocationNormalizedLoaded
+
+beforeAll(() => {
+    // jsdom 未实现滚动，滚动策略只验证解析结果
+    window.scrollTo = () => undefined
+})
+
+describe('路由结构', () => {
     it('首页样例无详情或学科跳转，保留浏览论文入口', () => {
-        const memoryRouter = createRouter({ history: createMemoryHistory(), routes: router.options.routes })
-        const home = mount(HomeView, { global: { plugins: [memoryRouter], stubs: { TerrainMap: true } } })
+        const memory = memoryRouter()
+        const home = mount(HomeView, { global: { plugins: [memory], stubs: { TerrainMap: true } } })
         expect(home.findAll('.home-latest .output-row')).toHaveLength(3)
         expect(home.get('.home-latest').text()).toContain('静态样例')
         expect(home.get('.discipline-grid').text()).toContain('静态样例')
@@ -28,21 +69,157 @@ describe('路由冒烟', () => {
         expect(home.get('.home-latest a').attributes('href')).toContain('type=paper')
     })
 
-    it('页面 01～04 依赖的路由全部存在且路径未变', () => {
+    it('四个主页面与全部子页面按规范地址存在，并标记所属分区', () => {
         const routes = router.getRoutes()
-        for (const expected of REQUIRED_ROUTES) {
+        for (const expected of CANONICAL_ROUTES) {
             const found = routes.find((route) => route.name === expected.name)
             expect(found, `缺少路由 ${expected.name}`).toBeTruthy()
-            expect(found?.path, `路由 ${expected.name} 的路径被改动`).toBe(expected.path)
+            expect(found?.path, `路由 ${expected.name} 的路径不符`).toBe(expected.path)
+            // 分区与标题按匹配链合并后的 meta 判定，与顶栏高亮使用同一来源
+            const resolved = router.resolve(expected.path.replace(':id', 'X'))
+            expect(resolved.name, `地址 ${expected.path} 未解析到 ${expected.name}`).toBe(expected.name)
+            expect(resolved.meta.section, `路由 ${expected.name} 缺少分区`).toBe(expected.section)
+            expect(resolved.meta.title, `路由 ${expected.name} 缺少标题`).toBeTruthy()
         }
     })
 
-    it('每位路由都带页面标题，未匹配路径落到 not-found', () => {
-        for (const expected of REQUIRED_ROUTES) {
-            const found = router.getRoutes().find((route) => route.name === expected.name)
-            expect(found?.meta.title, `路由 ${expected.name} 缺少标题`).toBeTruthy()
-        }
-        const wildcard = router.getRoutes().find((route) => route.name === 'not-found')
-        expect(wildcard?.path).toBe('/:pathMatch(.*)*')
+    it('主页面入口落到默认子页面，未匹配路径落到 not-found', async () => {
+        const memory = memoryRouter()
+        await memory.push('/archive')
+        expect(memory.currentRoute.value.name).toBe('search')
+        await memory.push('/workbench')
+        expect(memory.currentRoute.value.name).toBe('claim-status')
+        await memory.push('/missing-page')
+        expect(memory.currentRoute.value.name).toBe('not-found')
+        expect(router.getRoutes().find((route) => route.name === 'not-found')?.path).toBe('/:pathMatch(.*)*')
+    })
+})
+
+describe('旧路径重定向', () => {
+    it.each(REDIRECTS)('$from 重定向到 $to 并保留查询参数', async ({ from, to, query, kept }) => {
+        const memory = memoryRouter()
+        await memory.push({ path: from, query })
+        expect(memory.currentRoute.value.path).toBe(to)
+        expect(memory.currentRoute.value.query).toEqual(kept)
+    })
+
+    it('认领旧链接按学者编号进入门户下的认领子页，其余参数保留', async () => {
+        const memory = memoryRouter()
+        await memory.push({ path: '/claim', query: { scholar: '42', previous: 'old' } })
+        expect(memory.currentRoute.value.path).toBe('/archive/scholars/42/claim')
+        expect(memory.currentRoute.value.query).toEqual({ previous: 'old' })
+        expect(memory.currentRoute.value.name).toBe('claim')
+    })
+
+    it('认领旧链接缺少学者编号时回到学者目录', async () => {
+        const memory = memoryRouter()
+        await memory.push('/claim')
+        expect(memory.currentRoute.value.path).toBe('/archive/scholars')
+    })
+})
+
+describe('滚动策略', () => {
+    it('同页筛选与分页保留位置', () => {
+        expect(scrollBehavior(at('/archive/outputs'), at('/archive/outputs'), null)).toBe(false)
+    })
+
+    it('跨页在放行后回到顶部，后退恢复原位置', async () => {
+        const pending = scrollBehavior(at('/archive/outputs/OP1'), at('/archive/outputs'), null)
+        expect(pending).toBeInstanceOf(Promise)
+        releaseScroll()
+        await expect(pending).resolves.toEqual({ left: 0, top: 0 })
+        const restored = scrollBehavior(at('/archive/outputs'), at('/archive/outputs/OP1'), { left: 0, top: 240 })
+        releaseScroll()
+        await expect(restored).resolves.toEqual({ left: 0, top: 240 })
+    })
+})
+
+describe('壳层', () => {
+    it('面包屑给出可回退的上一级与当前页', async () => {
+        const memory = memoryRouter()
+        await memory.push('/archive/outputs/OP2026091201')
+        const wrapper = mount(Breadcrumb, { global: { plugins: [memory] } })
+        const items = wrapper.findAll('.breadcrumb-item')
+        expect(items).toHaveLength(3)
+        expect(items[0].find('a').attributes('href')).toBe('/archive')
+        expect(items[1].find('a').attributes('href')).toBe('/archive/outputs')
+        expect(items[2].find('a').exists()).toBe(false)
+        expect(items[2].find('[aria-current="page"]').text()).toContain('OP2026091201')
+    })
+
+    it('认领子页的面包屑可回到学者门户', async () => {
+        const memory = memoryRouter()
+        await memory.push('/archive/scholars/42/claim')
+        const wrapper = mount(Breadcrumb, { global: { plugins: [memory] } })
+        const links = wrapper.findAll('.breadcrumb-item a')
+        expect(links.map((link) => link.attributes('href'))).toEqual([
+            '/archive',
+            '/archive/scholars',
+            '/archive/scholars/42',
+        ])
+        // 列表上级显示学者目录自己的名称，不与当前页同名
+        expect(links.map((link) => link.text())).toEqual(['档案', '学者', '42'])
+        expect(wrapper.find('[aria-current="page"]').text()).toBe('认领')
+    })
+
+    it('列表页的面包屑只有分区与当前页', async () => {
+        const memory = memoryRouter()
+        await memory.push('/archive/outputs')
+        const wrapper = mount(Breadcrumb, { global: { plugins: [memory] } })
+        const items = wrapper.findAll('.breadcrumb-item')
+        expect(items).toHaveLength(2)
+        expect(items[0].find('a').text()).toBe('档案')
+        expect(items[1].find('[aria-current="page"]').text()).toBe('成果')
+    })
+
+    it('档案外壳提供成果与学者分区，详情页仍高亮所属分区', async () => {
+        const memory = memoryRouter()
+        await memory.push('/archive/outputs/OP1')
+        const wrapper = mount(ArchiveLayout, { global: { plugins: [memory], stubs: { RouterView: true } } })
+        const links = wrapper.findAll('.subnav a')
+        expect(links).toHaveLength(2)
+        expect(links[0].attributes('aria-current')).toBe('true')
+        expect(links[1].attributes('aria-current')).toBeUndefined()
+        await memory.push('/archive/scholars')
+        await nextTick()
+        expect(wrapper.findAll('.subnav a')[1].attributes('aria-current')).toBe('page')
+    })
+
+    it('工作台外壳列出全部模块并高亮当前模块', async () => {
+        const memory = memoryRouter()
+        await memory.push('/workbench/admin/audit')
+        const wrapper = mount(WorkbenchLayout, { global: { plugins: [memory], stubs: { RouterView: true } } })
+        const links = wrapper.findAll('.subnav a')
+        expect(links).toHaveLength(7)
+        expect(links[5].attributes('aria-current')).toBe('page')
+        expect(links[5].text()).toContain('审计记录')
+    })
+
+    it('顶栏与窄屏底栏收敛为四个主页面入口', async () => {
+        const memory = memoryRouter()
+        await memory.push('/stats')
+        const wrapper = mount(AppHeader, { global: { plugins: [memory] } })
+        const primary = wrapper.findAll('.primary-nav a:not(.mobile-login)')
+        expect(primary.map((link) => link.attributes('href'))).toEqual([
+            '/',
+            '/archive/outputs',
+            '/stats',
+            '/workbench',
+        ])
+        expect(wrapper.find('.primary-nav a.is-active').text()).toContain('统计')
+        expect(wrapper.findAll('.quick-dock a')).toHaveLength(4)
+        // 路由变化会关闭浮层并释放滚动锁，未打开的弹窗不触发关闭调用
+        await memory.push('/archive/outputs')
+        await nextTick()
+        expect(wrapper.find('.primary-nav a.is-active').text()).toContain('档案')
+        wrapper.unmount()
+    })
+
+    it('认领子页按路径参数预填学者编号', async () => {
+        const memory = memoryRouter()
+        await memory.push('/archive/scholars/42/claim?previous=old')
+        const wrapper = mount(ClaimView, { global: { plugins: [memory] } })
+        expect(wrapper.find('input').element.value).toBe('42')
+        wrapper.unmount()
     })
 })

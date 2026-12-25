@@ -1,16 +1,14 @@
 <script setup lang="ts">
 import PageHeading from './PageHeading.vue'
-import AdminNav from './AdminNav.vue'
 import ActionButton from './ActionButton.vue'
 
-/** 工作台统一反馈、分页和忙碌状态，写入期间锁定表单。 */
+/** 工作台统一反馈、分页和忙碌状态，写入期间锁定表单。模块导航由工作台外壳提供。 */
 defineProps<{title:string; admin?:boolean; message:string; failed:boolean; busy:boolean; page?:number; total?:number}>()
 defineEmits<{load:[page:number]}>()
 </script>
 <template>
     <div class="workspace wrap work-panel">
         <PageHeading :title="title" :code="admin ? 'ADMIN' : 'CLAIM'" en="SCHOLARIS" />
-        <AdminNav v-if="admin" />
         <p v-if="message" :role="failed ? 'alert' : 'status'">{{ message }}</p>
         <fieldset :disabled="busy" :aria-busy="busy">
             <slot />

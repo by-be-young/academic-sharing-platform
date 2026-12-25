@@ -108,18 +108,21 @@ export interface PageEntry {
 }
 
 export const pageIndex: PageEntry[] = [
-    { route: '/', name: '首页', note: '平台指标、热门领域、最新成果、全部入口', done: true },
-    { route: '/search', name: '成果检索页', note: '关键词 + 分面过滤 + 排序 + 分页（筛选条件同步 URL）' },
-    { route: '/scholars', name: '学者检索页', note: '按姓名、机构、领域检索科研人员' },
-    { route: '/scholars/S0000123', name: '学者门户页', note: '基本信息、指标卡、分类成果、合作网络入口' },
-    { route: '/outputs/OP2026091201', name: '成果详情页', note: '作者与机构、领域、引用、相关推荐、纠错入口' },
-    { route: '/claim', name: '认领申请页', note: '身份校验 → 成果勾选 → 材料上传 → 进度查看' },
-    { route: '/stats', name: '统计分析页', note: '排行榜、合作网络图谱、领域热点时序' },
-    { route: '/admin/collection', name: '管理后台 · 采集任务', note: '任务创建、进度与状态机、停止 / 重试' },
-    { route: '/admin/claims', name: '管理后台 · 认领审核', note: '待审列表、证据核验、通过 / 驳回（含理由）' },
-    { route: '/admin/governance', name: '管理后台 · 消歧工作台', note: '可疑合并审核、机构别名维护、数据质量看板' },
-    { route: '/admin/audit', name: '管理后台 · 审计日志', note: '管理操作全量留痕与检索' },
-    { route: '/docs', name: '接口文档（Swagger）', note: '由 contracts/openapi 聚合生成' },
+    { route: '/', name: '总览', note: '平台指标、热门领域、最新成果、全部入口', done: true },
+    { route: '/archive/outputs', name: '档案 · 成果检索', note: '关键词 + 分面过滤 + 排序 + 分页（筛选条件同步 URL）' },
+    { route: '/archive/scholars', name: '档案 · 学者目录', note: '按姓名、机构、领域检索科研人员' },
+    { route: '/archive/scholars/S0000123', name: '档案 · 学者门户', note: '基本信息、指标卡、分类成果、合作网络入口' },
+    { route: '/archive/outputs/OP2026091201', name: '档案 · 成果详情', note: '作者与机构、领域、引用、相关推荐、纠错入口' },
+    { route: '/archive/scholars/S0000123/claim', name: '档案 · 认领申请', note: '身份校验 → 成果勾选 → 材料上传 → 进度查看' },
+    { route: '/stats', name: '统计分析', note: '排行榜、合作网络图谱、领域热点时序' },
+    { route: '/workbench/claims', name: '工作台 · 我的申请', note: '申请进度、补交材料与申诉' },
+    { route: '/workbench/profile', name: '工作台 · 门户维护', note: '维护本人门户档案' },
+    { route: '/workbench/admin/collection', name: '工作台 · 采集任务', note: '任务创建、进度与状态机、停止 / 重试' },
+    { route: '/workbench/admin/claims', name: '工作台 · 认领审核', note: '待审列表、证据核验、通过 / 驳回（含理由）' },
+    { route: '/workbench/admin/governance', name: '工作台 · 数据治理', note: '可疑合并审核、机构别名维护、数据质量看板' },
+    { route: '/workbench/admin/audit', name: '工作台 · 审计记录', note: '管理操作全量留痕与检索' },
+    { route: '/workbench/admin/access', name: '工作台 · 权限范围', note: '授权与回收、版本与审计' },
+    { route: '/docs', name: '能力目录', note: '由 contracts/openapi 聚合生成' },
 ]
 
 export interface NavItem {
@@ -129,10 +132,8 @@ export interface NavItem {
 }
 
 export const navItems: NavItem[] = [
-    { to: '/', en: 'Index', cn: '首页' },
-    { to: '/search', en: 'Search', cn: '成果检索' },
-    { to: '/scholars', en: 'Scholars', cn: '学者' },
+    { to: '/', en: 'Index', cn: '总览' },
+    { to: '/archive/outputs', en: 'Archive', cn: '档案' },
     { to: '/stats', en: 'Stats', cn: '统计' },
-    { to: '/claim', en: 'Claim', cn: '认领' },
-    { to: '/admin/collection', en: 'Admin', cn: '后台' },
+    { to: '/workbench', en: 'Workbench', cn: '工作台' },
 ]

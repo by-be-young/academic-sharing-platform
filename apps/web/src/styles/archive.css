@@ -1,0 +1,2721 @@
+/*
+ * 档案域排版（P2）：成果检索、成果行与卡片、学者目录、学者门户、成果详情、认领向导。
+ * 只使用 ui-tokens 令牌与既有深色档案底色；不引入渐变与新色值。
+ * 类名统一 arc- 前缀，避免与 legacy 样式（.output-row/.scholar-card/.record-body 等）互相覆盖。
+ */
+
+/* —— 深色面板内的图形组件变量：弧段四档灰阶、方章反白、徽章中性色 —— */
+.dark-panel {
+    --arc-ink: var(--asp-archive-ink);
+    --arc-coast: var(--asp-archive-ink);
+    --arc-muted: var(--asp-archive-muted);
+    --arc-soft: var(--asp-archive-line);
+    --arc-line: var(--asp-archive-line);
+    --arc-rail-line: var(--asp-archive-line);
+    --arc-seal-bg: var(--asp-archive);
+    --arc-seal-fg: var(--asp-archive-ink);
+    --arc-seal-glyph-bg: var(--asp-archive-ink);
+    --arc-seal-glyph-fg: var(--asp-archive);
+    --arc-avatar-bg: var(--asp-archive);
+    --arc-avatar-fg: var(--asp-archive-ink);
+    --arc-avatar-border: var(--asp-archive-ink);
+    --arc-ring-track: var(--asp-archive-line);
+    --arc-ring-ink: var(--asp-archive-ink);
+    --arc-ring-coast: color-mix(in srgb, var(--asp-archive-ink) 68%, var(--asp-archive));
+    --arc-ring-muted: color-mix(in srgb, var(--asp-archive-ink) 42%, var(--asp-archive));
+    --arc-ring-soft: color-mix(in srgb, var(--asp-archive-ink) 20%, var(--asp-archive));
+    --arc-badge-neutral: var(--asp-archive-muted);
+    --arc-badge-neutral-border: var(--asp-archive-line);
+}
+
+.dark-panel .ring-gauge .ring-arc.is-soft {
+    stroke-opacity: 1;
+}
+
+.dark-panel .ring-gauge .ring-swatch.is-soft {
+    opacity: 1;
+}
+
+.dark-panel .ring-gauge .ring-center span,
+.dark-panel .ring-gauge .ring-legend-value small {
+    color: var(--asp-archive-muted);
+}
+
+.dark-panel .status-badge.is-success {
+    --arc-badge-fg: color-mix(in srgb, var(--asp-success) 58%, var(--asp-archive-ink));
+    --arc-badge-border: color-mix(in srgb, var(--asp-success) 58%, var(--asp-archive-ink));
+}
+
+.dark-panel .status-badge.is-info {
+    --arc-badge-fg: color-mix(in srgb, var(--asp-info) 55%, var(--asp-archive-ink));
+    --arc-badge-border: color-mix(in srgb, var(--asp-info) 55%, var(--asp-archive-ink));
+}
+
+/* —— 页面骨架：页头、统计、检索条 —— */
+.arc-page {
+    display: grid;
+    gap: var(--asp-space-3);
+    align-content: start;
+    padding-top: var(--asp-space-3);
+    padding-bottom: var(--asp-space-5);
+    min-width: 0;
+}
+
+.arc-masthead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--asp-space-2);
+    padding-bottom: var(--asp-space-2);
+    border-bottom: 1px solid var(--asp-line-strong);
+}
+
+.arc-masthead-main {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+}
+
+.arc-masthead h1 {
+    font-size: clamp(28px, 3.2vw, 42px);
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+}
+
+.arc-masthead-stats {
+    display: flex;
+    gap: var(--asp-space-3);
+    margin: 0;
+}
+
+.arc-masthead-stats > div {
+    display: grid;
+    gap: 2px;
+    justify-items: end;
+    min-width: 44px;
+}
+
+.arc-masthead-stats dt {
+    color: var(--asp-ink-muted);
+    font-size: var(--asp-fs-nano);
+    letter-spacing: 0.12em;
+}
+
+.arc-masthead-stats dd {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+
+.arc-stat-dim {
+    color: var(--asp-ink-muted);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.arc-masthead-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--asp-space-1);
+}
+
+/* 检索条：与旧 .search-toolbar 同形，但输入框使用档案域自有边框与焦点样式 */
+.arc-searchbar {
+    display: flex;
+    align-items: center;
+    gap: var(--asp-space-1);
+    padding: 5px 5px 5px var(--asp-space-2);
+    background: var(--asp-panel);
+    border: 1px solid var(--asp-line-strong);
+    border-radius: var(--asp-radius-pill);
+    min-width: 0;
+}
+
+.arc-searchbar:focus-within {
+    outline: 2px solid var(--asp-signal);
+    outline-offset: 1px;
+}
+
+.arc-searchbar-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    color: var(--asp-ink-muted);
+}
+
+.arc-searchbar input {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 38px;
+    border: 0;
+    background: transparent;
+    color: var(--asp-ink);
+    font-size: var(--asp-fs-sub);
+}
+
+.arc-searchbar input:focus-visible {
+    outline: none;
+}
+
+.arc-searchbar input::placeholder {
+    color: var(--asp-ink-muted);
+    opacity: 0.8;
+}
+
+.arc-searchbar-clear {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 30px;
+    height: 30px;
+    border: 0;
+    border-radius: var(--asp-radius-circle);
+    background: var(--asp-sunken);
+    color: var(--asp-ink-muted);
+    cursor: pointer;
+}
+
+.arc-searchbar-clear:hover {
+    color: var(--asp-ink);
+}
+
+.arc-typebar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--asp-space-1);
+    min-width: 0;
+}
+
+/* —— 成果检索：左栏 + 结果 —— */
+.arc-search-layout {
+    display: grid;
+    grid-template-columns: var(--asp-rail-w) minmax(0, 1fr);
+    gap: var(--asp-space-3);
+    align-items: start;
+    min-width: 0;
+}
+
+.arc-rail {
+    display: grid;
+    gap: var(--asp-space-3);
+    min-width: 0;
+}
+
+.arc-rail-block {
+    display: grid;
+    gap: var(--asp-space-1);
+    padding: var(--asp-space-2);
+    background: var(--asp-panel);
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-md);
+}
+
+.arc-rail-head {
+    display: flex;
+    align-items: center;
+    gap: var(--asp-space-1);
+    min-height: 24px;
+}
+
+.arc-rail-title {
+    font-size: var(--asp-fs-sub);
+    font-weight: 700;
+}
+
+.arc-clear {
+    margin-left: auto;
+    padding: 2px 8px;
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-pill);
+    background: transparent;
+    color: var(--asp-ink-muted);
+    font-size: 12px;
+    cursor: pointer;
+    transition:
+        color var(--asp-dur-fast) var(--asp-ease),
+        border-color var(--asp-dur-fast) var(--asp-ease);
+}
+
+.arc-clear:hover {
+    color: var(--asp-ink);
+    border-color: var(--asp-line-strong);
+}
+
+.arc-year-range {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 6px;
+    color: var(--asp-ink-muted);
+}
+
+.arc-year-range input {
+    width: 100%;
+    min-width: 0;
+    height: 34px;
+    padding: 0 8px;
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-input);
+    background: var(--asp-paper);
+    color: var(--asp-ink);
+    font-family: var(--asp-font-mono);
+    font-size: 13px;
+    text-align: center;
+}
+
+.arc-year-range input:focus-visible {
+    outline: 2px solid var(--asp-signal);
+    outline-offset: 0;
+}
+
+.arc-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-width: 0;
+}
+
+.arc-rail-empty {
+    margin: 0;
+    color: var(--asp-ink-muted);
+    font-size: var(--asp-fs-meta);
+}
+
+.arc-results {
+    display: grid;
+    gap: var(--asp-space-2);
+    min-width: 0;
+}
+
+.arc-results-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--asp-space-1);
+    min-height: 44px;
+}
+
+.arc-results-count {
+    display: flex;
+    align-items: baseline;
+    gap: var(--asp-space-1);
+    min-width: 0;
+}
+
+.arc-results-count strong {
+    font-size: 30px;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+
+.arc-results-count > span {
+    color: var(--asp-ink-muted);
+    font-size: var(--asp-fs-meta);
+}
+
+.arc-results-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--asp-space-1);
+    min-width: 0;
+}
+
+.arc-results-body {
+    transition: opacity var(--asp-dur-fast) var(--asp-ease);
+    min-width: 0;
+}
+
+.arc-results-body.is-updating {
+    opacity: 0.55;
+}
+
+/* 结果整批替换时自下而上淡入 8px；不叠加旧列表，避免两套行同时占位 */
+.arc-swap {
+    animation: arc-fade-up var(--asp-dur-base) var(--asp-ease-decelerate) both;
+    min-width: 0;
+}
+
+@keyframes arc-fade-up {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* —— 分页：页码条 + 跳页 —— */
+.arc-pager {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--asp-space-1) var(--asp-space-2);
+    padding-top: var(--asp-space-2);
+    border-top: 1px solid var(--asp-line);
+}
+
+.arc-pager-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--asp-space-2);
+    margin: 0;
+    color: var(--asp-ink-muted);
+    font-size: var(--asp-fs-meta);
+}
+
+.arc-pager-info strong {
+    color: var(--asp-ink);
+}
+
+.arc-pager-nav {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.arc-page-btn {
+    display: inline-grid;
+    place-items: center;
+    min-width: 34px;
+    height: 34px;
+    padding: 0 8px;
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-sm);
+    background: var(--asp-panel);
+    color: var(--asp-ink);
+    font-size: 13px;
+    cursor: pointer;
+    transition:
+        background-color var(--asp-dur-fast) var(--asp-ease),
+        color var(--asp-dur-fast) var(--asp-ease),
+        border-color var(--asp-dur-fast) var(--asp-ease);
+}
+
+.arc-page-btn:hover:not(:disabled):not(.is-current) {
+    background: var(--asp-sunken);
+    border-color: var(--asp-line-strong);
+}
+
+.arc-page-btn:disabled {
+    cursor: default;
+    opacity: 0.42;
+}
+
+.arc-page-num {
+    font-variant-numeric: tabular-nums;
+}
+
+.arc-page-btn.is-current {
+    background: var(--asp-ink);
+    border-color: var(--asp-ink);
+    color: var(--asp-paper);
+    opacity: 1;
+}
+
+.arc-page-gap {
+    min-width: 16px;
+    text-align: center;
+    color: var(--asp-ink-muted);
+}
+
+.arc-page-go {
+    padding-inline: 12px;
+    font-weight: 600;
+}
+
+.arc-pager-jump {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.arc-pager-jump input {
+    width: 64px;
+    height: 34px;
+    padding: 0 8px;
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-input);
+    background: var(--asp-panel);
+    color: var(--asp-ink);
+    font-size: 13px;
+    text-align: center;
+}
+
+.arc-hint {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    margin: 0;
+    color: var(--asp-ink-muted);
+    font-size: var(--asp-fs-meta);
+    line-height: 1.6;
+}
+
+.arc-hint svg {
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.arc-quiet {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    margin: 0;
+    color: var(--asp-ink-muted);
+    font-size: var(--asp-fs-meta);
+    line-height: 1.6;
+}
+
+.arc-quiet svg {
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+/* —— 成果行与速览卡（SummaryList） —— */
+.arc-list {
+    min-width: 0;
+}
+
+.arc-list.is-rows {
+    background: var(--asp-panel);
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-md);
+    overflow: hidden;
+}
+
+.arc-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 26px 26px minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--asp-space-2);
+    min-height: 92px;
+    padding: 14px 20px;
+    background: var(--asp-panel);
+    overflow: hidden;
+    transition: background-color var(--asp-dur-fast) var(--asp-ease);
+}
+
+.arc-row + .arc-row {
+    border-top: 1px solid var(--asp-line);
+}
+
+/* 左缘刻线：悬停或键盘聚焦时自上而下展开，只做 scaleY 过渡 */
+.arc-row::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 3px;
+    background: var(--asp-signal);
+    transform: scaleY(0);
+    transform-origin: top center;
+    transition: transform var(--asp-dur-base) var(--asp-ease-decelerate);
+}
+
+.arc-row:hover,
+.arc-row:focus-within {
+    background: var(--asp-sunken);
+}
+
+.arc-row:hover::before,
+.arc-row:focus-within::before {
+    transform: scaleY(1);
+}
+
+.arc-row-index {
+    color: var(--asp-ink-muted);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+}
+
+.arc-row-main {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+}
+
+.arc-row-title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.35;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.arc-row-title a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.arc-row:hover .arc-row-title a,
+.arc-row:focus-within .arc-row-title a {
+    text-decoration: underline;
+    text-decoration-color: var(--asp-line-strong);
+    text-underline-offset: 4px;
+    text-decoration-thickness: 1px;
+}
+
+.arc-row-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--asp-space-2);
+    row-gap: 4px;
+    min-width: 0;
+    color: var(--asp-ink-muted);
+    font-size: var(--asp-fs-meta);
+    line-height: 1.3;
+}
+
+.arc-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+}
+
+.arc-meta svg {
+    flex-shrink: 0;
+    opacity: 0.75;
+}
+
+.arc-meta-inst span,
+.arc-meta-authors span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.arc-meta-authors {
+    max-width: 32ch;
+}
+
+.arc-meta-inst {
+    max-width: 22ch;
+}
+
+.arc-row-side {
+    display: grid;
+    grid-template-columns: auto 34px;
+    align-items: center;
+    column-gap: var(--asp-space-2);
+    padding-left: var(--asp-space-2);
+    border-left: 1px solid var(--asp-line);
+}
+
+.arc-cite {
+    display: grid;
+    justify-items: end;
+    gap: 2px;
+    min-width: 64px;
+}
+
+.arc-cite strong {
+    font-size: 22px;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+
+.arc-cite.is-unknown strong {
+    color: var(--asp-ink-muted);
+}
+
+.arc-cite-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--asp-ink-muted);
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.arc-row-meter {
+    grid-column: 1;
+    width: 84px;
+}
+
+.arc-row-arrow {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-circle);
+    color: var(--asp-ink);
+    transition:
+        background-color var(--asp-dur-fast) var(--asp-ease),
+        color var(--asp-dur-fast) var(--asp-ease),
+        border-color var(--asp-dur-fast) var(--asp-ease),
+        transform var(--asp-dur-base) var(--asp-ease-decelerate);
+}
+
+.arc-row:hover .arc-row-arrow,
+.arc-row:focus-within .arc-row-arrow {
+    background: var(--asp-ink);
+    border-color: var(--asp-ink);
+    color: var(--asp-paper);
+    transform: translateX(2px);
+}
+
+/* 悬停或聚焦时从右侧滑出的速览卡：绝对定位，不参与排版，重复行内信息，装饰用途 */
+.arc-peek {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 2;
+    display: grid;
+    align-content: center;
+    gap: 6px;
+    width: min(340px, 46%);
+    padding: 12px 18px;
+    background: var(--asp-panel);
+    border-left: 1px solid var(--asp-line-strong);
+    opacity: 0;
+    transform: translateX(100%);
+    transition:
+        transform var(--asp-dur-base) var(--asp-ease-decelerate),
+        opacity var(--asp-dur-fast) var(--asp-ease);
+    pointer-events: none;
+}
+
+.arc-row:hover .arc-peek,
+.arc-row:focus-within .arc-peek {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.arc-peek-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--asp-space-1);
+    color: var(--asp-ink-muted);
+    font-size: 11px;
+}
+
+.arc-peek-title {
+    margin: 0;
+    font-size: var(--asp-fs-sub);
+    font-weight: 600;
+    line-height: 1.35;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.arc-peek-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--asp-space-1);
+    margin: 0;
+}
+
+.arc-peek-grid dt {
+    color: var(--asp-ink-muted);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+}
+
+.arc-peek-grid dd {
+    margin: 2px 0 0;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.arc-peek-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--asp-ink-muted);
+    font-size: 11px;
+}
+
+/* —— 成果卡片视图 —— */
+.arc-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(268px, 1fr));
+    gap: var(--asp-space-2);
+}
+
+.arc-card {
+    position: relative;
+    display: grid;
+    grid-template-rows: auto auto auto 1fr auto;
+    gap: 10px;
+    padding: var(--asp-space-2);
+    background: var(--asp-panel);
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-md);
+    overflow: hidden;
+    transition:
+        transform var(--asp-dur-base) var(--asp-ease-decelerate),
+        border-color var(--asp-dur-fast) var(--asp-ease),
+        box-shadow var(--asp-dur-base) var(--asp-ease);
+}
+
+.arc-card:hover,
+.arc-card:focus-within {
+    transform: translateY(-3px);
+    border-color: var(--asp-line-strong);
+    box-shadow: var(--asp-search-shadow);
+}
+
+.arc-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--asp-space-1);
+    min-height: 26px;
+}
+
+.arc-card-title {
+    margin: 0;
+    font-size: var(--asp-fs-sub);
+    font-weight: 700;
+    line-height: 1.45;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: calc(1.45em * 2);
+}
+
+.arc-card-title a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.arc-card:hover .arc-card-title a,
+.arc-card:focus-within .arc-card-title a {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-thickness: 1px;
+}
+
+.arc-card-authors {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin: 0;
+    color: var(--asp-ink-muted);
+    font-size: var(--asp-fs-meta);
+    min-width: 0;
+}
+
+.arc-card-authors span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.arc-card-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--asp-space-1);
+    padding-top: 10px;
+    border-top: 1px solid var(--asp-line);
+    color: var(--asp-ink-muted);
+    font-size: var(--asp-fs-meta);
+}
+
+.arc-card-cite {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 110px;
+    min-width: 0;
+}
+
+.arc-cite-mini {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    flex-shrink: 0;
+    color: var(--asp-ink);
+}
+
+.arc-cite-mini.is-unknown {
+    color: var(--asp-ink-muted);
+}
+
+.arc-card-arrow {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: var(--asp-radius-circle);
+    color: var(--asp-ink-muted);
+    opacity: 0;
+    transform: translateX(-4px);
+    transition:
+        opacity var(--asp-dur-fast) var(--asp-ease),
+        transform var(--asp-dur-base) var(--asp-ease-decelerate),
+        color var(--asp-dur-fast) var(--asp-ease);
+}
+
+.arc-card:hover .arc-card-arrow,
+.arc-card:focus-within .arc-card-arrow {
+    opacity: 1;
+    transform: translateX(0);
+    color: var(--asp-ink);
+}
+
+/* —— 学者目录卡片 —— */
+.arc-scholar-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(236px, 1fr));
+    gap: var(--asp-space-2);
+}
+
+.arc-scholar {
+    position: relative;
+    display: grid;
+    grid-template-rows: auto auto auto 1fr;
+    gap: 8px;
+    padding: var(--asp-space-2);
+    padding-bottom: calc(var(--asp-space-2) + 6px);
+    background: var(--asp-panel);
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-md);
+    color: inherit;
+    text-decoration: none;
+    overflow: hidden;
+    transition:
+        transform var(--asp-dur-base) var(--asp-ease-decelerate),
+        border-color var(--asp-dur-fast) var(--asp-ease),
+        box-shadow var(--asp-dur-base) var(--asp-ease);
+}
+
+.arc-scholar:hover,
+.arc-scholar:focus-visible {
+    transform: translateY(-3px);
+    border-color: var(--asp-line-strong);
+    box-shadow: var(--asp-search-shadow);
+}
+
+.arc-scholar-index {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    color: var(--asp-ink-muted);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+}
+
+.arc-scholar-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--asp-space-1);
+    padding-right: 26px;
+}
+
+.arc-scholar-name {
+    margin: 0;
+    font-size: 20px;
+    line-height: 1.2;
+}
+
+.arc-scholar-inst {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin: 0;
+    color: var(--asp-ink-muted);
+    font-size: var(--asp-fs-meta);
+    min-width: 0;
+}
+
+.arc-scholar-inst span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.arc-scholar-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 6px;
+    padding-top: 8px;
+    border-top: 1px solid var(--asp-line);
+}
+
+.arc-scholar-id {
+    color: var(--asp-ink-muted);
+    font-size: 11px;
+}
+
+.arc-scholar .arc-card-arrow {
+    position: static;
+    width: 30px;
+    height: 30px;
+}
+
+.arc-scholar-rule {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 3px;
+    background: var(--asp-signal);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform var(--asp-dur-base) var(--asp-ease-decelerate);
+}
+
+.arc-scholar:hover .arc-scholar-rule,
+.arc-scholar:focus-visible .arc-scholar-rule {
+    transform: scaleX(1);
+}
+
+.arc-scholar:focus-visible {
+    outline: var(--asp-focus-ring);
+    outline-offset: 2px;
+}
+
+/* —— 学者门户 —— */
+.arc-profile-layout {
+    display: grid;
+    grid-template-columns: minmax(300px, 360px) minmax(0, 1fr);
+    gap: var(--asp-space-3);
+    align-items: start;
+    min-width: 0;
+}
+
+.arc-profile-card {
+    display: grid;
+    gap: var(--asp-space-2);
+    padding: var(--asp-space-3);
+    border-radius: var(--asp-radius-md);
+    min-width: 0;
+}
+
+.arc-profile-id {
+    display: flex;
+    align-items: center;
+    gap: var(--asp-space-2);
+    min-width: 0;
+}
+
+.arc-profile-id-text {
+    display: grid;
+    gap: 4px;
+    justify-items: start;
+    min-width: 0;
+}
+
+.arc-profile-id-text h2 {
+    margin: 0;
+    font-size: 28px;
+    line-height: 1.1;
+    color: var(--asp-archive-ink);
+    overflow-wrap: anywhere;
+}
+
+.arc-profile-inst {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin: 0;
+    color: var(--asp-archive-muted);
+    font-size: var(--asp-fs-meta);
+    min-width: 0;
+}
+
+.arc-profile-inst span {
+    overflow-wrap: anywhere;
+}
+
+.arc-profile-facts {
+    display: grid;
+    gap: 0;
+    margin: 0;
+}
+
+.arc-profile-facts > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--asp-space-2);
+    padding-block: 7px;
+    border-bottom: 1px solid var(--asp-archive-line);
+    font-size: var(--asp-fs-meta);
+}
+
+.arc-profile-facts dt {
+    color: var(--asp-archive-muted);
+    flex-shrink: 0;
+}
+
+.arc-profile-facts dd {
+    margin: 0;
+    color: var(--asp-archive-ink);
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.arc-profile-rule {
+    height: 1px;
+    background: var(--asp-archive-line);
+}
+
+.arc-profile-block {
+    display: grid;
+    gap: var(--asp-space-1);
+    min-width: 0;
+}
+
+.arc-profile-block-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--asp-space-1);
+    min-height: 24px;
+}
+
+.arc-profile-block-head h3 {
+    margin: 0;
+    color: var(--asp-archive-ink);
+    font-size: var(--asp-fs-sub);
+    font-weight: 700;
+}
+
+.arc-profile-note {
+    margin: 0;
+    color: var(--asp-archive-muted);
+    font-size: var(--asp-fs-meta);
+    line-height: 1.6;
+}
+
+.arc-profile-fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.arc-profile-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 32px;
+    padding: 0 10px;
+    border: 1px solid var(--asp-archive-line);
+    border-radius: var(--asp-radius-pill);
+    color: var(--asp-archive-ink);
+    font-size: var(--asp-fs-meta);
+    text-decoration: none;
+    transition:
+        background-color var(--asp-dur-fast) var(--asp-ease),
+        color var(--asp-dur-fast) var(--asp-ease),
+        border-color var(--asp-dur-fast) var(--asp-ease);
+}
+
+.arc-profile-chip svg {
+    opacity: 0.7;
+}
+
+.arc-profile-chip:hover,
+.arc-profile-chip:focus-visible {
+    background: var(--asp-signal);
+    border-color: var(--asp-signal);
+    color: var(--asp-signal-ink);
+}
+
+.arc-profile-chip:hover svg,
+.arc-profile-chip:focus-visible svg {
+    opacity: 1;
+}
+
+.arc-profile-main {
+    display: grid;
+    gap: var(--asp-space-2);
+    min-width: 0;
+}
+
+.arc-profile-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--asp-space-1);
+    min-width: 0;
+}
+
+.arc-panel {
+    background: var(--asp-panel);
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-md);
+    padding: var(--asp-space-3);
+    min-width: 0;
+}
+
+.arc-tab-panel {
+    display: grid;
+    gap: var(--asp-space-2);
+    align-content: start;
+    min-height: 360px;
+}
+
+.arc-coauthor-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.arc-coauthor {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 64px;
+    padding: 10px 12px;
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-sm);
+    background: var(--asp-paper);
+    color: inherit;
+    text-decoration: none;
+    transition:
+        border-color var(--asp-dur-fast) var(--asp-ease),
+        background-color var(--asp-dur-fast) var(--asp-ease),
+        transform var(--asp-dur-base) var(--asp-ease-decelerate);
+}
+
+.arc-coauthor:hover,
+.arc-coauthor:focus-visible {
+    border-color: var(--asp-line-strong);
+    background: var(--asp-panel);
+    transform: translateY(-2px);
+}
+
+.arc-coauthor-main {
+    display: grid;
+    gap: 2px;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.arc-coauthor-main strong {
+    font-size: var(--asp-fs-sub);
+    line-height: 1.2;
+}
+
+.arc-coauthor-main small {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--asp-ink-muted);
+    font-size: 12px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.arc-load-more {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--asp-space-1);
+}
+
+.arc-completeness-tiles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.arc-completeness-tiles li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    column-gap: 8px;
+    padding: 12px;
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-sm);
+    background: var(--asp-paper);
+}
+
+.arc-completeness-tiles li > svg {
+    grid-row: span 2;
+    color: var(--asp-ink-muted);
+}
+
+.arc-completeness-tiles strong {
+    font-size: 24px;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+
+.arc-completeness-tiles span {
+    color: var(--asp-ink-muted);
+    font-size: 12px;
+}
+
+.arc-completeness-done {
+    display: flex;
+    align-items: center;
+    gap: var(--asp-space-2);
+    padding: var(--asp-space-2);
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-sm);
+    background: var(--asp-paper);
+}
+
+.arc-done-mark,
+.arc-receipt-mark {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--asp-radius-circle);
+    background: var(--asp-ink);
+    color: var(--asp-paper);
+}
+
+.arc-done-title {
+    margin: 0;
+    font-size: var(--asp-fs-sub);
+    font-weight: 700;
+}
+
+.arc-done-note {
+    margin: 2px 0 0;
+    color: var(--asp-ink-muted);
+    font-size: var(--asp-fs-meta);
+}
+
+/* —— 学者成果时间线 —— */
+.arc-timeline-block {
+    display: grid;
+    gap: var(--asp-space-2);
+    min-width: 0;
+}
+
+.arc-timeline-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--asp-space-1);
+}
+
+.arc-timeline {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    min-width: 0;
+}
+
+.arc-timeline-row {
+    display: grid;
+    grid-template-columns: 52px 18px minmax(0, 1fr);
+    align-items: stretch;
+    column-gap: 10px;
+    min-height: 56px;
+}
+
+.arc-timeline-year {
+    align-self: center;
+    text-align: right;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--asp-ink);
+    font-variant-numeric: tabular-nums;
+}
+
+.arc-timeline-row.is-unknown .arc-timeline-year {
+    color: var(--asp-ink-muted);
+}
+
+.arc-timeline-node {
+    position: relative;
+    display: grid;
+    place-items: center;
+}
+
+/* 竖向连接线：每行贯穿，首行从节点起、末行到节点止 */
+.arc-timeline-node::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    margin-left: -1px;
+    background: var(--asp-line);
+}
+
+.arc-timeline-row:first-child .arc-timeline-node::before {
+    top: 50%;
+}
+
+.arc-timeline-row:last-child .arc-timeline-node::before {
+    bottom: 50%;
+}
+
+.arc-timeline-row:only-child .arc-timeline-node::before {
+    display: none;
+}
+
+.arc-timeline-node::after {
+    content: '';
+    position: relative;
+    z-index: 1;
+    width: 9px;
+    height: 9px;
+    border-radius: var(--asp-radius-circle);
+    background: var(--asp-ink);
+    box-shadow: 0 0 0 3px var(--asp-panel);
+}
+
+.arc-timeline-row.is-unknown .arc-timeline-node::after {
+    background: var(--asp-panel);
+    border: 2px solid var(--asp-line-strong);
+}
+
+.arc-timeline-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    min-height: 48px;
+    margin-block: 4px;
+    padding: 6px 10px;
+    border: 1px solid transparent;
+    border-radius: var(--asp-radius-sm);
+    color: inherit;
+    text-decoration: none;
+    transition:
+        background-color var(--asp-dur-fast) var(--asp-ease),
+        border-color var(--asp-dur-fast) var(--asp-ease);
+}
+
+.arc-timeline-link:hover,
+.arc-timeline-link:focus-visible {
+    background: var(--asp-paper);
+    border-color: var(--asp-line);
+}
+
+.arc-timeline-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 600;
+    font-size: var(--asp-fs-sub);
+}
+
+.arc-timeline-link:hover .arc-timeline-title,
+.arc-timeline-link:focus-visible .arc-timeline-title {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-thickness: 1px;
+}
+
+.arc-timeline-date {
+    flex-shrink: 0;
+    color: var(--asp-ink-muted);
+    font-size: 12px;
+}
+
+.arc-timeline-divider {
+    display: flex;
+    align-items: center;
+    gap: var(--asp-space-1);
+    margin-block: 6px;
+    padding-left: 80px;
+    color: var(--asp-ink-muted);
+    font-size: var(--asp-fs-meta);
+}
+
+.arc-timeline-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--asp-line);
+}
+
+.arc-timeline-pager {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--asp-space-1);
+    padding-top: var(--asp-space-2);
+    border-top: 1px solid var(--asp-line);
+}
+
+/* —— 成果详情 —— */
+.arc-record-layout {
+    display: grid;
+    grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
+    gap: var(--asp-space-3);
+    align-items: start;
+    min-width: 0;
+}
+
+.arc-record-panel {
+    position: sticky;
+    top: calc(var(--asp-topbar-h) + var(--asp-space-2));
+    display: grid;
+    gap: var(--asp-space-1);
+    padding: var(--asp-space-3);
+    border-radius: var(--asp-radius-md);
+    min-width: 0;
+}
+
+.arc-record-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--asp-space-1);
+    margin-bottom: var(--asp-space-1);
+}
+
+.arc-record-number {
+    color: var(--asp-archive-muted);
+    font-size: 12px;
+}
+
+.arc-record-panel > .eyebrow {
+    margin-top: var(--asp-space-1);
+    color: var(--asp-archive-muted);
+}
+
+.arc-fact-grid {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.arc-fact-grid li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 8px 10px;
+    border: 1px solid var(--asp-archive-line);
+    border-radius: var(--asp-radius-sm);
+    min-width: 0;
+}
+
+.arc-fact-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    border-radius: var(--asp-radius-sm);
+    background: var(--asp-archive-line);
+    color: var(--asp-archive-ink);
+}
+
+.arc-fact-body {
+    display: grid;
+    gap: 1px;
+    min-width: 0;
+}
+
+.arc-fact-label {
+    color: var(--asp-archive-muted);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+}
+
+.arc-fact-value {
+    color: var(--asp-archive-ink);
+    font-size: var(--asp-fs-meta);
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.arc-type-facts {
+    display: grid;
+    margin: 0;
+}
+
+.arc-type-facts > div {
+    display: grid;
+    grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+    align-items: baseline;
+    gap: var(--asp-space-2);
+    padding-block: 7px;
+    border-bottom: 1px solid var(--asp-archive-line);
+    font-size: var(--asp-fs-meta);
+}
+
+.arc-type-facts dt {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--asp-archive-muted);
+    white-space: nowrap;
+}
+
+.arc-type-facts dd {
+    margin: 0;
+    color: var(--asp-archive-ink);
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.arc-record-main {
+    display: grid;
+    gap: var(--asp-space-3);
+    min-width: 0;
+}
+
+.arc-record-body {
+    display: grid;
+    gap: var(--asp-space-2);
+    padding: var(--asp-space-3);
+    background: var(--asp-panel);
+    border: 1px solid var(--asp-line);
+    border-top: 2px solid var(--asp-line-strong);
+    border-radius: var(--asp-radius-md);
+    min-width: 0;
+}
+
+.arc-record-head {
+    display: grid;
+    gap: var(--asp-space-1);
+    padding-bottom: var(--asp-space-2);
+    border-bottom: 1px solid var(--asp-line);
+}
+
+.arc-record-overline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--asp-space-1);
+}
+
+.arc-record-head .record-title {
+    margin: 0;
+    font-size: clamp(24px, 2.4vw, 34px);
+    line-height: 1.22;
+    letter-spacing: -0.005em;
+    overflow-wrap: anywhere;
+}
+
+.arc-record-authors {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.arc-author {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 2px 10px 2px 4px;
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-pill);
+    background: var(--asp-paper);
+    color: inherit;
+    font-size: var(--asp-fs-meta);
+    font-weight: 600;
+    text-decoration: none;
+    transition:
+        border-color var(--asp-dur-fast) var(--asp-ease),
+        background-color var(--asp-dur-fast) var(--asp-ease);
+}
+
+.arc-author:hover,
+.arc-author:focus-visible {
+    border-color: var(--asp-line-strong);
+    background: var(--asp-panel);
+}
+
+.arc-author .avatar-circle {
+    width: 28px;
+    height: 28px;
+    font-size: 13px;
+}
+
+.arc-author > svg {
+    color: var(--asp-ink-muted);
+}
+
+.arc-record-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--asp-space-1);
+    margin-top: 4px;
+}
+
+.arc-copy-msg {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 20px;
+    color: var(--asp-ink-muted);
+    font-size: var(--asp-fs-meta);
+}
+
+.arc-copy-msg.is-error {
+    color: var(--asp-danger);
+}
+
+/* 可折叠小节：原生 details，标题行给出图标、编号与标题，收起时箭头旋转 -90° */
+.arc-fold {
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-sm);
+    background: var(--asp-panel);
+}
+
+.arc-fold[open] {
+    background: var(--asp-paper);
+}
+
+.arc-fold-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 52px;
+    padding: 8px 12px;
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+}
+
+.arc-fold-head::-webkit-details-marker {
+    display: none;
+}
+
+.arc-fold-head:focus-visible {
+    outline: 2px solid var(--asp-signal);
+    outline-offset: -2px;
+    border-radius: var(--asp-radius-sm);
+}
+
+.arc-fold-head:hover {
+    background: var(--asp-sunken);
+}
+
+.arc-fold-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    border: 1px solid var(--asp-line-strong);
+    border-radius: var(--asp-radius-sm);
+    background: var(--asp-panel);
+    color: var(--asp-ink);
+}
+
+.arc-fold-titles {
+    display: grid;
+    gap: 1px;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.arc-fold-title {
+    margin: 0;
+    font-size: var(--asp-fs-h3);
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.arc-fold-chevron {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    color: var(--asp-ink-muted);
+    transition: transform var(--asp-dur-base) var(--asp-ease-decelerate);
+}
+
+.arc-fold:not([open]) .arc-fold-chevron {
+    transform: rotate(-90deg);
+}
+
+.arc-fold-body {
+    display: grid;
+    gap: var(--asp-space-1);
+    padding: 4px 14px 14px 56px;
+    font-size: var(--asp-fs-body);
+    line-height: 1.85;
+    overflow-wrap: anywhere;
+}
+
+.arc-fold-body > p {
+    margin: 0;
+}
+
+.arc-fold.supplement .arc-fold-head .status-badge {
+    margin-right: 4px;
+}
+
+.arc-order-row {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin: 0;
+}
+
+.arc-order-num {
+    display: inline-grid;
+    place-items: center;
+    min-width: 26px;
+    height: 24px;
+    padding-inline: 4px;
+    border-radius: var(--asp-radius-sm);
+    background: var(--asp-ink);
+    color: var(--asp-paper);
+    font-size: 12px;
+    line-height: 1;
+}
+
+.arc-order-name {
+    font-weight: 600;
+}
+
+.arc-order-role {
+    color: var(--asp-ink-muted);
+    font-size: var(--asp-fs-meta);
+}
+
+.arc-keywords {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.arc-keyword {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 32px;
+    padding: 0 10px;
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-pill);
+    background: var(--asp-panel);
+    color: var(--asp-ink);
+    font-size: var(--asp-fs-meta);
+    text-decoration: none;
+    transition:
+        background-color var(--asp-dur-fast) var(--asp-ease),
+        color var(--asp-dur-fast) var(--asp-ease),
+        border-color var(--asp-dur-fast) var(--asp-ease);
+}
+
+.arc-keyword svg {
+    opacity: 0.6;
+}
+
+.arc-keyword:hover,
+.arc-keyword:focus-visible {
+    background: var(--asp-ink);
+    border-color: var(--asp-ink);
+    color: var(--asp-paper);
+}
+
+.arc-keyword:hover svg,
+.arc-keyword:focus-visible svg {
+    opacity: 1;
+}
+
+.arc-source-id {
+    margin: 0;
+    font-size: var(--asp-fs-sub);
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.arc-source-meta {
+    margin: 2px 0 0;
+    color: var(--asp-ink-muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.arc-source-link {
+    color: var(--asp-ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-color: var(--asp-line-strong);
+    overflow-wrap: anywhere;
+}
+
+.arc-source-link:hover {
+    color: var(--asp-info);
+}
+
+.arc-supp-origin {
+    margin: 0;
+    color: var(--asp-ink-muted);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.arc-supp-list {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.arc-supp-list li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: baseline;
+    gap: 10px;
+    padding: 8px 10px;
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-sm);
+    background: var(--asp-panel);
+    font-size: var(--asp-fs-meta);
+    line-height: 1.6;
+}
+
+.arc-supp-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+    color: var(--asp-ink-muted);
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+/* 来源完整度：三段刻度 + 准入比例条 + 缺失字段芯片 */
+.arc-completeness {
+    display: grid;
+    gap: 10px;
+    padding: 14px;
+    border: 1px solid var(--asp-line);
+    border-left: 3px solid var(--asp-line-strong);
+    border-radius: var(--asp-radius-sm);
+    background: var(--asp-sunken);
+}
+
+.arc-completeness-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--asp-space-1);
+}
+
+.arc-completeness-head h3 {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: var(--asp-fs-sub);
+    font-weight: 700;
+}
+
+.arc-completeness-icon {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--asp-radius-sm);
+    background: var(--asp-ink);
+    color: var(--asp-paper);
+}
+
+.arc-rule {
+    color: var(--asp-ink-muted);
+    font-size: 11px;
+    padding: 2px 8px;
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-pill);
+    background: var(--asp-panel);
+}
+
+.arc-comp-items {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.arc-comp-item {
+    display: grid;
+    gap: 4px;
+    padding: 10px 12px;
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-sm);
+    background: var(--asp-panel);
+}
+
+.arc-comp-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--asp-ink-muted);
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.arc-comp-item strong {
+    font-size: 24px;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+
+.arc-comp-item small {
+    margin-left: 3px;
+    color: var(--asp-ink-muted);
+    font-size: 11px;
+    font-weight: 500;
+}
+
+.arc-completeness-line {
+    margin: 0;
+    color: var(--asp-ink-muted);
+    font-size: var(--asp-fs-meta);
+    line-height: 1.7;
+}
+
+.arc-missing-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.arc-chip-static {
+    display: inline-flex;
+    align-items: center;
+    min-height: 26px;
+    padding: 0 10px;
+    border: 1px dashed var(--asp-line-strong);
+    border-radius: var(--asp-radius-pill);
+    background: var(--asp-panel);
+    color: var(--asp-ink);
+    font-size: 12px;
+}
+
+/* 相关成果：横向卡片条，窄屏横向滚动 */
+.arc-related {
+    display: grid;
+    gap: var(--asp-space-2);
+    min-width: 0;
+}
+
+.arc-related-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--asp-space-1);
+}
+
+.arc-related-head h2 {
+    margin: 2px 0 0;
+    font-size: 22px;
+    line-height: 1.2;
+}
+
+.arc-basis {
+    color: var(--asp-ink-muted);
+    font-size: var(--asp-fs-meta);
+}
+
+.arc-related-strip {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(248px, 1fr);
+    grid-template-columns: none;
+    gap: var(--asp-space-2);
+    margin: 0;
+    padding: 2px 2px 10px;
+    list-style: none;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+}
+
+.arc-related-strip > li {
+    display: grid;
+    min-width: 0;
+    scroll-snap-align: start;
+}
+
+.arc-related-card {
+    position: relative;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: 8px;
+    padding: 14px;
+    background: var(--asp-panel);
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-md);
+    color: inherit;
+    text-decoration: none;
+    overflow: hidden;
+    transition:
+        transform var(--asp-dur-base) var(--asp-ease-decelerate),
+        border-color var(--asp-dur-fast) var(--asp-ease),
+        box-shadow var(--asp-dur-base) var(--asp-ease);
+}
+
+.arc-related-card:hover,
+.arc-related-card:focus-visible {
+    transform: translateY(-3px);
+    border-color: var(--asp-line-strong);
+    box-shadow: var(--asp-search-shadow);
+}
+
+.arc-related-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--asp-space-1);
+}
+
+.arc-related-date {
+    color: var(--asp-ink-muted);
+    font-size: 12px;
+}
+
+.arc-related-title {
+    margin: 0;
+    font-size: var(--asp-fs-sub);
+    font-weight: 600;
+    line-height: 1.45;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.arc-related-authors {
+    margin: 0;
+    color: var(--asp-ink-muted);
+    font-size: 12px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.arc-related-arrow {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-circle);
+    color: var(--asp-ink);
+    opacity: 0;
+    transform: translateX(-4px);
+    transition:
+        opacity var(--asp-dur-fast) var(--asp-ease),
+        transform var(--asp-dur-base) var(--asp-ease-decelerate);
+}
+
+.arc-related-card:hover .arc-related-arrow,
+.arc-related-card:focus-visible .arc-related-arrow {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+/* —— 认领申请三步向导 —— */
+.arc-claim-shell {
+    display: grid;
+    gap: var(--asp-space-2);
+    padding: var(--asp-space-3);
+    background: var(--asp-panel);
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-md);
+    min-width: 0;
+}
+
+.arc-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 0;
+    padding: 10px 12px;
+    border: 1px solid var(--asp-danger);
+    border-left-width: 4px;
+    border-radius: var(--asp-radius-sm);
+    background: var(--asp-sunken);
+    color: var(--asp-danger);
+    font-size: var(--asp-fs-meta);
+    line-height: 1.6;
+}
+
+.arc-alert.is-info {
+    border-color: var(--asp-info);
+    color: var(--asp-info);
+}
+
+.arc-alert svg {
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+.arc-claim-fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+}
+
+.arc-step-panel {
+    display: grid;
+    gap: var(--asp-space-2);
+    min-height: 360px;
+    align-content: start;
+    min-width: 0;
+}
+
+.arc-portal-preview {
+    min-height: 72px;
+    display: grid;
+    align-content: center;
+    padding: var(--asp-space-1);
+    background: var(--asp-paper);
+    border: 1px dashed var(--asp-line);
+    border-radius: var(--asp-radius-sm);
+}
+
+.arc-portal-mini {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.arc-portal-mini-main {
+    display: grid;
+    gap: 2px;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.arc-portal-mini-main strong {
+    font-size: var(--asp-fs-h3);
+    line-height: 1.2;
+}
+
+.arc-portal-mini-main span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--asp-ink-muted);
+    font-size: var(--asp-fs-meta);
+    min-width: 0;
+}
+
+.arc-field-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--asp-space-2);
+    min-width: 0;
+}
+
+.arc-field {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+    font-size: var(--asp-fs-meta);
+    font-weight: 600;
+    color: var(--asp-ink);
+}
+
+.arc-field > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.arc-field small {
+    color: var(--asp-ink-muted);
+    font-weight: 400;
+    font-size: 12px;
+}
+
+.arc-field-wide {
+    grid-column: 1 / -1;
+}
+
+.arc-field :is(input, textarea) {
+    width: 100%;
+    min-width: 0;
+    padding: 10px 12px;
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-input);
+    background: var(--asp-paper);
+    color: var(--asp-ink);
+    font-family: inherit;
+    font-size: var(--asp-fs-sub);
+    font-weight: 400;
+    line-height: 1.5;
+    transition: border-color var(--asp-dur-fast) var(--asp-ease);
+}
+
+.arc-field :is(input, textarea):focus {
+    outline: none;
+    border-color: var(--asp-line-strong);
+    box-shadow: 0 0 0 3px var(--asp-signal-wash);
+}
+
+.arc-field textarea {
+    resize: vertical;
+    min-height: 92px;
+}
+
+.arc-field-note {
+    margin-top: -4px;
+}
+
+.arc-evidence {
+    display: grid;
+    gap: 10px;
+    padding: var(--asp-space-2);
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-sm);
+    background: var(--asp-paper);
+    min-width: 0;
+}
+
+.arc-evidence-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--asp-space-1);
+}
+
+.arc-evidence-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--asp-fs-sub);
+    font-weight: 700;
+}
+
+.arc-evidence-types {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--asp-ink-muted);
+    font-size: 12px;
+}
+
+.arc-dropzone {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 132px;
+    padding: var(--asp-space-2);
+    border: 1.5px dashed var(--asp-line-strong);
+    border-radius: var(--asp-radius-md);
+    background: var(--asp-panel);
+    cursor: pointer;
+    text-align: center;
+    transition:
+        border-color var(--asp-dur-fast) var(--asp-ease),
+        background-color var(--asp-dur-fast) var(--asp-ease);
+}
+
+.arc-dropzone:hover,
+.arc-dropzone:focus-within {
+    border-color: var(--asp-ink);
+    background: var(--asp-sunken);
+}
+
+.arc-dropzone:focus-within {
+    outline: 2px solid var(--asp-signal);
+    outline-offset: 2px;
+}
+
+.arc-dropzone-icon {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--asp-radius-circle);
+    background: var(--asp-ink);
+    color: var(--asp-paper);
+    transition: transform var(--asp-dur-base) var(--asp-ease-decelerate);
+}
+
+.arc-dropzone:hover .arc-dropzone-icon {
+    transform: translateY(-2px);
+}
+
+.arc-dropzone-text {
+    display: grid;
+    gap: 2px;
+}
+
+.arc-dropzone-text small {
+    color: var(--asp-ink-muted);
+    font-size: 12px;
+}
+
+.arc-file-list {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.arc-file {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr) auto 30px;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 4px 6px;
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-sm);
+    background: var(--asp-panel);
+    animation: arc-fade-up var(--asp-dur-base) var(--asp-ease-decelerate) both;
+}
+
+.arc-file-icon {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--asp-radius-sm);
+    background: var(--asp-sunken);
+    color: var(--asp-ink);
+}
+
+.arc-file-name {
+    font-size: var(--asp-fs-meta);
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.arc-file-size {
+    color: var(--asp-ink-muted);
+    font-size: 12px;
+}
+
+.arc-file-remove {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border: 0;
+    border-radius: var(--asp-radius-circle);
+    background: transparent;
+    color: var(--asp-ink-muted);
+    cursor: pointer;
+    transition:
+        background-color var(--asp-dur-fast) var(--asp-ease),
+        color var(--asp-dur-fast) var(--asp-ease);
+}
+
+.arc-file-remove:hover {
+    background: var(--asp-sunken);
+    color: var(--asp-danger);
+}
+
+.arc-capacity {
+    display: grid;
+    gap: 6px;
+}
+
+.arc-capacity-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--asp-space-1);
+    font-size: var(--asp-fs-meta);
+    font-weight: 600;
+}
+
+.arc-capacity-head .mono {
+    color: var(--asp-ink-muted);
+    font-weight: 500;
+    font-size: 12px;
+}
+
+.arc-capacity-note {
+    margin: 0;
+    color: var(--asp-ink-muted);
+    font-size: 12px;
+}
+
+.arc-claim-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--asp-space-1);
+    padding-top: var(--asp-space-1);
+}
+
+.arc-confirm-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin: 0;
+}
+
+.arc-confirm-grid > div {
+    display: grid;
+    gap: 4px;
+    padding: 12px;
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-sm);
+    background: var(--asp-paper);
+    min-width: 0;
+}
+
+.arc-confirm-grid dt {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--asp-ink-muted);
+    font-size: 12px;
+}
+
+.arc-confirm-grid dd {
+    margin: 0;
+    font-size: var(--asp-fs-sub);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.arc-confirm-statement {
+    padding: 12px;
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-sm);
+    background: var(--asp-paper);
+}
+
+.arc-confirm-statement span {
+    overflow-wrap: anywhere;
+}
+
+.arc-claim-done {
+    display: grid;
+    gap: var(--asp-space-2);
+    min-height: 360px;
+    align-content: start;
+}
+
+.arc-claim-receipt {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--asp-space-2);
+    padding: var(--asp-space-2);
+    border: 1px solid var(--asp-line-strong);
+    border-radius: var(--asp-radius-md);
+    background: var(--asp-paper);
+    animation: arc-fade-up var(--asp-dur-base) var(--asp-ease-decelerate) both;
+}
+
+.arc-receipt-main {
+    display: grid;
+    gap: 3px;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.arc-receipt-main h2 {
+    margin: 0;
+    font-size: 24px;
+    line-height: 1.15;
+}
+
+.arc-receipt-id {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin: 0;
+    color: var(--asp-ink-muted);
+    font-size: var(--asp-fs-meta);
+}
+
+.arc-receipt-id strong {
+    color: var(--asp-ink);
+    font-size: 15px;
+    overflow-wrap: anywhere;
+}
+
+/* 步骤切换：120ms 出场 → 240ms 入场，只动透明度与位移 */
+.arc-step-enter-active {
+    transition:
+        opacity var(--asp-dur-base) var(--asp-ease-decelerate),
+        transform var(--asp-dur-base) var(--asp-ease-decelerate);
+}
+
+.arc-step-leave-active {
+    transition:
+        opacity var(--asp-dur-exit) var(--asp-ease-accelerate),
+        transform var(--asp-dur-exit) var(--asp-ease-accelerate);
+}
+
+.arc-step-enter-from {
+    opacity: 0;
+    transform: translateY(8px);
+}
+
+.arc-step-leave-to {
+    opacity: 0;
+    transform: translateY(-4px);
+}
+
+/* —— 响应式 —— */
+@media (max-width: 1024px) {
+    .arc-profile-layout,
+    .arc-record-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .arc-record-panel {
+        position: static;
+    }
+
+    .arc-fact-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 900px) {
+    .arc-search-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .arc-peek {
+        display: none;
+    }
+
+    .arc-row {
+        grid-template-columns: 26px 26px minmax(0, 1fr) auto;
+        column-gap: var(--asp-space-1);
+        padding-inline: 14px;
+    }
+}
+
+@media (max-width: 640px) {
+    .arc-page {
+        gap: var(--asp-space-2);
+    }
+
+    .arc-row {
+        grid-template-columns: 26px minmax(0, 1fr) auto;
+        row-gap: 8px;
+        padding-block: 12px;
+    }
+
+    .arc-row-index {
+        display: none;
+    }
+
+    .arc-row-side {
+        padding-left: var(--asp-space-1);
+    }
+
+    .arc-row-meter {
+        display: none;
+    }
+
+    .arc-masthead-stats {
+        gap: var(--asp-space-2);
+    }
+
+    .arc-searchbar {
+        padding-left: var(--asp-space-1);
+    }
+
+    .arc-pager {
+        justify-content: flex-start;
+    }
+
+    .arc-pager-jump {
+        margin-left: auto;
+    }
+
+    .arc-fold-body {
+        padding-left: 14px;
+    }
+
+    .arc-field-grid,
+    .arc-completeness-tiles,
+    .arc-comp-items,
+    .arc-confirm-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .arc-comp-items {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .arc-timeline-row {
+        grid-template-columns: 42px 16px minmax(0, 1fr);
+    }
+
+    .arc-timeline-date {
+        display: none;
+    }
+
+    .arc-timeline-divider {
+        padding-left: 68px;
+    }
+
+    .arc-fact-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .arc-profile-card {
+        padding: var(--asp-space-2);
+    }
+}
+
+/* 减少动效偏好：动画全部降为直接切换（全局规则已处理 transition，此处兜底 keyframes） */
+@media (prefers-reduced-motion: reduce) {
+    .arc-swap,
+    .arc-file,
+    .arc-claim-receipt,
+    .arc-row .arc-peek {
+        animation: none;
+    }
+}

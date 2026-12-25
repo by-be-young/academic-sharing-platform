@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { RouterLink } from 'vue-router'
+import { RouterLink, type RouteLocationRaw } from 'vue-router'
 
 const props = withDefaults(
     defineProps<{
@@ -14,8 +14,8 @@ const props = withDefaults(
         size?: 'md' | 'sm' | 'xs'
         /** 是否显示左侧「点 · 线 · 点」轨道 */
         rail?: boolean
-        /** 传入则为路由跳转（渲染为 RouterLink），否则为普通按钮 */
-        to?: string
+        /** 传入则为路由跳转（渲染为 RouterLink），可传路径字符串或命名路由对象 */
+        to?: RouteLocationRaw
         type?: 'button' | 'submit' | 'reset'
         disabled?: boolean
     }>(),
@@ -30,7 +30,7 @@ const props = withDefaults(
     },
 )
 
-const tag = computed(() => (props.to ? RouterLink : 'button'))
+const tag = computed(() => (props.to !== undefined ? RouterLink : 'button'))
 
 const classes = computed(() => [
     'btn',

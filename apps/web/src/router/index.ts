@@ -1,112 +1,229 @@
-import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
+import {
+    createRouter,
+    createWebHistory,
+    type LocationQuery,
+    type RouteLocationNormalizedLoaded,
+    type RouteRecordRaw,
+} from 'vue-router'
 
+import ArchiveLayout from '@/layouts/ArchiveLayout.vue'
+import WorkbenchLayout from '@/layouts/WorkbenchLayout.vue'
 import HomeView from '@/views/HomeView.vue'
 
 /**
- * 路由表与 UI 设计说明书的信息架构一致。
+ * 路由表按「四个主页面 + 多级子页面」组织：
+ * 总览 `/`、档案 `/archive/*`、统计 `/stats`、工作台 `/workbench/*`。
+ * 旧路径保留为重定向并携带查询参数与哈希，外部书签与历史链接继续可达。
  * 核心页面为本地交互原型，业务契约接入前不发起业务请求。
  */
+declare module 'vue-router' {
+    interface RouteMeta {
+        /** 页面标题，用于文档标题与状态边界 */
+        title?: string
+        /** 所属主页面，顶栏、底栏与分区盘据此高亮 */
+        section?: 'home' | 'archive' | 'stats' | 'workbench' | 'account'
+        /** 面包屑显示名；缺省不进入面包屑 */
+        crumb?: string
+        /** 面包屑段图标 */
+        icon?: string
+        /** 详情页所属列表路由名，面包屑中作为可回退的上一级 */
+        crumbList?: string
+        /** 路径参数在面包屑中的跳转目标路由名 */
+        crumbParamTo?: string
+    }
+}
+
 const placeholder = () => import('@/views/PlaceholderView.vue')
 
+/** 重定向时保留查询参数与哈希；drop 中的参数在目标路径里已体现。 */
+function carry(to: { query: LocationQuery; hash: string }, path: string, drop: string[] = []) {
+    const query = { ...to.query }
+    for (const key of drop) delete query[key]
+    return { path, query, hash: to.hash }
+}
+
 const routes: RouteRecordRaw[] = [
-    { path: '/', name: 'home', component: HomeView, meta: { title: '首页' } },
+    { path: '/', name: 'home', component: HomeView, meta: { title: '首页', section: 'home' } },
     {
-        path: '/search',
-        name: 'search',
-        component: () => import('@/views/SearchView.vue'),
-        meta: { title: '成果检索' },
-    },
-    {
-        path: '/scholars',
-        name: 'scholars',
-        component: () => import('@/views/ScholarsView.vue'),
-        meta: { title: '学者检索' },
-    },
-    {
-        path: '/scholars/:id',
-        name: 'scholar-detail',
-        component: () => import('@/views/ScholarView.vue'),
-        meta: { title: '学者门户' },
-    },
-    {
-        path: '/outputs/:id',
-        name: 'output-detail',
-        component: () => import('@/views/OutputView.vue'),
-        meta: { title: '成果详情' },
-    },
-    {
-        path: '/claim',
-        name: 'claim',
-        component: () => import('@/views/ClaimView.vue'),
-        meta: { title: '认领申请' },
+        path: '/archive',
+        component: ArchiveLayout,
+        meta: { section: 'archive', crumb: '档案', icon: 'archive' },
+        children: [
+            { path: '', redirect: { name: 'search' } },
+            {
+                path: 'outputs',
+                name: 'search',
+                component: () => import('@/views/SearchView.vue'),
+                meta: { title: '成果检索', crumb: '成果', icon: 'paper' },
+            },
+            {
+                path: 'outputs/:id',
+                name: 'output-detail',
+                component: () => import('@/views/OutputView.vue'),
+                meta: { title: '成果详情', crumb: '成果', crumbList: 'search' },
+            },
+            {
+                path: 'scholars',
+                name: 'scholars',
+                component: () => import('@/views/ScholarsView.vue'),
+                meta: { title: '学者检索', crumb: '学者', icon: 'user' },
+            },
+            {
+                path: 'scholars/:id',
+                name: 'scholar-detail',
+                component: () => import('@/views/ScholarView.vue'),
+                meta: { title: '学者门户', crumb: '学者', crumbList: 'scholars' },
+            },
+            {
+                path: 'scholars/:id/claim',
+                name: 'claim',
+                component: () => import('@/views/ClaimView.vue'),
+                meta: { title: '认领申请', crumb: '认领', crumbList: 'scholars', crumbParamTo: 'scholar-detail' },
+            },
+        ],
     },
     {
         path: '/stats',
         name: 'stats',
         component: () => import('@/views/StatsView.vue'),
-        meta: { title: '统计分析' },
+        meta: { title: '统计分析', section: 'stats' },
     },
     {
-        path: '/claim/status',
-        name: 'claim-status',
-        component: () => import('@/views/ClaimStatusView.vue'),
-        meta: { title: '申请反馈' },
-    },
-    {
-        path: '/profile/manage',
-        name: 'profile-manage',
-        component: () => import('@/views/ProfileManageView.vue'),
-        meta: { title: '门户维护' },
-    },
-    {
-        path: '/admin/collection',
-        name: 'admin-collection',
-        component: () => import('@/views/CollectionView.vue'),
-        meta: { title: '采集任务管理' },
-    },
-    {
-        path: '/admin/claims',
-        name: 'admin-claims',
-        component: () => import('@/views/ReviewView.vue'),
-        meta: { title: '认领审核' },
-    },
-    {
-        path: '/admin/governance',
-        name: 'admin-governance',
-        component: () => import('@/views/GovernanceView.vue'),
-        meta: { title: '消歧工作台' },
-    },
-    {
-        path: '/admin/audit',
-        name: 'admin-audit',
-        component: () => import('@/views/AuditView.vue'),
-        meta: { title: '审计日志' },
-    },
-    {
-        path: '/admin/access',
-        name: 'admin-access',
-        component: () => import('@/views/AccessView.vue'),
-        meta: { title: '权限范围' },
+        path: '/workbench',
+        component: WorkbenchLayout,
+        meta: { section: 'workbench', crumb: '工作台', icon: 'grid' },
+        children: [
+            { path: '', redirect: { name: 'claim-status' } },
+            {
+                path: 'claims',
+                name: 'claim-status',
+                component: () => import('@/views/ClaimStatusView.vue'),
+                meta: { title: '申请反馈', crumb: '我的申请', icon: 'claim' },
+            },
+            {
+                path: 'profile',
+                name: 'profile-manage',
+                component: () => import('@/views/ProfileManageView.vue'),
+                meta: { title: '门户维护', crumb: '门户维护', icon: 'id-card' },
+            },
+            {
+                path: 'admin/collection',
+                name: 'admin-collection',
+                component: () => import('@/views/CollectionView.vue'),
+                meta: { title: '采集任务管理', crumb: '采集任务', icon: 'database' },
+            },
+            {
+                path: 'admin/claims',
+                name: 'admin-claims',
+                component: () => import('@/views/ReviewView.vue'),
+                meta: { title: '认领审核', crumb: '认领审核', icon: 'check' },
+            },
+            {
+                path: 'admin/governance',
+                name: 'admin-governance',
+                component: () => import('@/views/GovernanceView.vue'),
+                meta: { title: '消歧工作台', crumb: '数据治理', icon: 'network' },
+            },
+            {
+                path: 'admin/audit',
+                name: 'admin-audit',
+                component: () => import('@/views/AuditView.vue'),
+                meta: { title: '审计日志', crumb: '审计记录', icon: 'file' },
+            },
+            {
+                path: 'admin/access',
+                name: 'admin-access',
+                component: () => import('@/views/AccessView.vue'),
+                meta: { title: '权限范围', crumb: '权限范围', icon: 'locked' },
+            },
+        ],
     },
     {
         path: '/docs',
         name: 'api-docs',
         component: () => import('@/views/DocsView.vue'),
-        meta: { title: '接口文档' },
+        meta: { title: '接口文档', section: 'account' },
     },
     {
         path: '/login',
         name: 'login',
         component: () => import('@/views/LoginView.vue'),
-        meta: { title: '登录' },
+        meta: { title: '登录', section: 'account' },
     },
+    {
+        // 开发期组件样张：不进入主导航，用于核对图标、图形组件与动效
+        path: '/ui-kit',
+        name: 'ui-kit',
+        component: () => import('@/views/UiKitView.vue'),
+        meta: { title: '组件样张' },
+    },
+    // —— 旧路径重定向：保留查询参数与哈希 ——
+    { path: '/search', redirect: (to) => carry(to, '/archive/outputs') },
+    { path: '/scholars', redirect: (to) => carry(to, '/archive/scholars') },
+    {
+        path: '/scholars/:id',
+        redirect: (to) => carry(to, `/archive/scholars/${encodeURIComponent(String(to.params.id))}`),
+    },
+    {
+        path: '/outputs/:id',
+        redirect: (to) => carry(to, `/archive/outputs/${encodeURIComponent(String(to.params.id))}`),
+    },
+    {
+        path: '/claim',
+        redirect: (to) => {
+            const scholar = typeof to.query.scholar === 'string' ? to.query.scholar.trim() : ''
+            // 认领必须对应一位学者：没有学者编号时回到学者目录选择。
+            if (!scholar) return carry(to, '/archive/scholars')
+            return carry(to, `/archive/scholars/${encodeURIComponent(scholar)}/claim`, ['scholar'])
+        },
+    },
+    { path: '/claim/status', redirect: (to) => carry(to, '/workbench/claims') },
+    { path: '/profile/manage', redirect: (to) => carry(to, '/workbench/profile') },
+    { path: '/admin/collection', redirect: (to) => carry(to, '/workbench/admin/collection') },
+    { path: '/admin/claims', redirect: (to) => carry(to, '/workbench/admin/claims') },
+    { path: '/admin/governance', redirect: (to) => carry(to, '/workbench/admin/governance') },
+    { path: '/admin/audit', redirect: (to) => carry(to, '/workbench/admin/audit') },
+    { path: '/admin/access', redirect: (to) => carry(to, '/workbench/admin/access') },
     { path: '/:pathMatch(.*)*', name: 'not-found', component: placeholder, meta: { title: '页面不存在' } },
 ]
+
+/**
+ * 滚动策略固定：进入新页面回到顶部；同页筛选、分页与轮询保留位置；
+ * 浏览器前进后退优先恢复原位置。返回 false 表示不滚动。
+ * 跨页滚动的目标在出场过渡结束后由 App.vue 放行，避免过渡期间页面先跳到顶部。
+ */
+let release: (() => void) | null = null
+
+/** 出场过渡结束（或没有过渡）时放行一次待定的滚动。 */
+export function releaseScroll(): void {
+    release?.()
+    release = null
+}
+
+export function scrollBehavior(
+    to: RouteLocationNormalizedLoaded,
+    from: RouteLocationNormalizedLoaded,
+    savedPosition: { left: number; top: number } | null,
+): { left: number; top: number } | false | Promise<{ left: number; top: number }> {
+    if (to.path === from.path) return false
+    const target = savedPosition ?? { left: 0, top: 0 }
+    return new Promise((resolve) => {
+        // 上一次导航尚未放行时先结算，避免悬挂
+        release?.()
+        const done = (): void => {
+            if (release === done) release = null
+            resolve(target)
+        }
+        release = done
+        // 兜底：首屏、浮层或异常情况下没有出场过渡时直接滚动
+        window.setTimeout(done, 500)
+    })
+}
 
 export const router = createRouter({
     history: createWebHistory(),
     routes,
-    scrollBehavior: () => ({ top: 0 }),
+    scrollBehavior,
 })
 
 router.afterEach((to) => {

@@ -1,15 +1,20 @@
 <script setup lang="ts">
 /**
  * 页面 02 学者目录：调用 /api/v1/search/scholars（q 必填）。
- * 结果只含公开档案卡；未认领档案带标识，不按认领状态过滤。
+ * 结果只含公开档案卡；未认领档案带徽章，不按认领状态过滤。
+ * 卡片以缩写圈、机构图标与认领徽章表达身份，结果过多时提示细化姓名而不是伪造分页。
  */
 import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
-import ActionButton from '@/components/ActionButton.vue'
-import PageHeading from '@/components/PageHeading.vue'
-import StatePanel from '@/components/StatePanel.vue'
+
 import { ApiError, api } from '@/api/client'
 import type { ScholarSearch } from '@/api/contract'
+import ActionButton from '@/components/ActionButton.vue'
+import Icon from '@/components/Icon.vue'
+import ScholarAvatar from '@/components/ScholarAvatar.vue'
+import SkeletonBlock from '@/components/SkeletonBlock.vue'
+import StatePanel from '@/components/StatePanel.vue'
+import StatusBadge from '@/components/StatusBadge.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -18,9 +23,15 @@ const status = ref<'idle' | 'loading' | 'ready' | 'forbidden' | 'error'>('idle')
 const result = ref<ScholarSearch | null>(null)
 const failure = ref<ApiError | null>(null)
 const terms = computed(() => (typeof route.query.q === 'string' ? route.query.q.trim() : ''))
+const truncated = computed(() => !!result.value && result.value.total > result.value.items.length)
 
 function search(): void {
     router.push({ query: keyword.value.trim() ? { q: keyword.value.trim() } : {} })
+}
+
+function clearKeyword(): void {
+    keyword.value = ''
+    router.push({ query: {} })
 }
 
 async function load(): Promise<void> {
@@ -38,59 +49,126 @@ async function load(): Promise<void> {
     } catch (error) {
         const apiError = error instanceof ApiError ? error : new ApiError(0, 50001, '学者检索失败')
         failure.value = apiError
+        result.value = null
         status.value = apiError.isForbidden ? 'forbidden' : 'error'
     }
 }
 
-watch(() => route.query.q, () => void load(), { immediate: true })
+watch(
+    () => route.query.q,
+    () => void load(),
+    { immediate: true },
+)
 </script>
+
 <template>
-    <div class="workspace wrap">
-        <PageHeading code="DIRECTORY / 02" en="SCHOLAR DIRECTORY" title="研究者之间，连接无限。"
-            description="按姓名或机构查找公开学者档案。" />
-        <form class="search-toolbar" @submit.prevent="search">
+    <div class="wrap arc-page">
+        <header class="arc-masthead">
+            <div class="arc-masthead-main">
+                <span class="eyebrow">ARCHIVE / 02 · SCHOLAR DIRECTORY</span>
+                <h1>学者目录</h1>
+            </div>
+            <dl class="arc-masthead-stats" aria-label="当前检索概况">
+                <div>
+                    <dt>命中</dt>
+                    <dd class="mono">{{ status === 'ready' ? (result?.total ?? 0) : '—' }}</dd>
+                </div>
+                <div>
+                    <dt>显示</dt>
+                    <dd class="mono">{{ result?.items.length ?? 0 }}</dd>
+                </div>
+            </dl>
+        </header>
+
+        <form class="arc-searchbar" role="search" @submit.prevent="search">
+            <span class="arc-searchbar-icon" aria-hidden="true"><Icon name="search" :size="20" /></span>
             <label class="sr-only" for="scholar-query">检索学者</label>
-            <span class="search-symbol" aria-hidden="true">⌕</span>
-            <input id="scholar-query" v-model="keyword" type="search" placeholder="按姓名检索" />
+            <input
+                id="scholar-query"
+                v-model="keyword"
+                type="search"
+                placeholder="按姓名检索学者，例如 林一"
+                autocomplete="off"
+            />
+            <button
+                v-if="keyword.trim()"
+                type="button"
+                class="arc-searchbar-clear"
+                aria-label="清空关键词"
+                @click="clearKeyword"
+            >
+                <Icon name="close" :size="16" />
+            </button>
             <ActionButton text="查找学者" size="sm" variant="signal" :rail="false" type="submit" />
         </form>
 
-        <div class="section-heading">
-            <span class="eyebrow">MATCHED SCHOLARS / {{ String(result?.total ?? 0).padStart(2, '0') }}</span>
-            <span class="muted">{{ result ? `第 ${result.page ?? 1} 页 · ${result.size} 条/页` : '输入姓名开始检索' }}</span>
+        <div v-if="status === 'loading'" class="arc-scholar-grid" aria-hidden="true">
+            <SkeletonBlock v-for="card in 6" :key="card" variant="card" :count="1" label="正在检索学者" />
         </div>
-
-        <StatePanel v-if="status === 'loading'" kind="loading" title="正在检索学者" message="正在从网关读取公开学者档案。" />
-        <StatePanel v-else-if="status === 'forbidden'" kind="forbidden" title="无权检索学者"
-            message="当前身份没有访问学者检索的权限。">
-            <ActionButton text="返回成果档案" size="sm" to="/search" />
+        <StatePanel
+            v-else-if="status === 'forbidden'"
+            kind="forbidden"
+            title="无权检索学者"
+            message="当前身份没有访问学者检索的权限。"
+        >
+            <ActionButton text="返回成果档案" size="sm" to="/archive/outputs" />
         </StatePanel>
-        <StatePanel v-else-if="status === 'error'" kind="error" title="学者检索暂时不可用"
-            :message="`${failure?.message ?? '请求失败'}（traceId: ${failure?.traceId ?? '—'}）`">
+        <StatePanel
+            v-else-if="status === 'error'"
+            kind="error"
+            title="学者检索暂时不可用"
+            :message="`${failure?.message ?? '请求失败'}（traceId: ${failure?.traceId ?? '—'}）`"
+        >
             <ActionButton text="重试" size="sm" @click="load" />
         </StatePanel>
-        <StatePanel v-else-if="status === 'idle'" kind="empty" title="先输入姓名"
-            message="学者检索需要一个姓名关键词；不接受空查询。" />
-        <StatePanel v-else-if="!result || result.items.length === 0" kind="empty" title="没有匹配的学者"
-            message="试试更短的姓名，或确认是否使用了全名。" />
+        <StatePanel
+            v-else-if="status === 'idle'"
+            kind="empty"
+            art="search"
+            title="先输入姓名"
+            message="学者检索需要一个姓名关键词；不接受空查询。"
+        />
+        <StatePanel
+            v-else-if="!result || result.items.length === 0"
+            kind="empty"
+            art="search"
+            title="没有匹配的学者"
+            message="试试更短的姓名，或确认是否使用了全名。"
+        />
 
-        <div v-else class="scholar-grid">
-            <RouterLink v-for="scholar in result.items" :key="scholar.id" :to="`/scholars/${scholar.id}`"
-                class="scholar-card">
-                <div class="record-meta">
-                    <span class="mono">#{{ scholar.id }}</span>
-                    <span class="tag" :class="{ 'tag-success': scholar.claimState === 'claimed' }">
-                        {{ scholar.claimState === 'claimed' ? '已认领' : '未认领' }}
-                    </span>
-                </div>
-                <div class="scholar-card-title">
-                    <div>
-                        <h2>{{ scholar.name }}</h2>
-                        <p>{{ scholar.institutionNames.join('、') || '机构未详' }}</p>
+        <template v-else>
+            <div class="arc-scholar-grid">
+                <RouterLink
+                    v-for="(scholar, index) in result.items"
+                    :key="scholar.id"
+                    :to="{ name: 'scholar-detail', params: { id: scholar.id } }"
+                    class="arc-scholar scholar-card"
+                >
+                    <span class="arc-scholar-index mono" aria-hidden="true">{{ String(index + 1).padStart(2, '0') }}</span>
+                    <div class="arc-scholar-top">
+                        <ScholarAvatar :name="scholar.name" size="md" />
+                        <StatusBadge
+                            :tone="scholar.claimState === 'claimed' ? 'success' : 'neutral'"
+                            :icon="scholar.claimState === 'claimed' ? 'claim' : 'unclaimed'"
+                            :label="scholar.claimState === 'claimed' ? '已认领' : '未认领'"
+                        />
                     </div>
-                    <span class="card-arrow" aria-hidden="true">↗</span>
-                </div>
-            </RouterLink>
-        </div>
+                    <h2 class="arc-scholar-name">{{ scholar.name }}</h2>
+                    <p class="arc-scholar-inst">
+                        <Icon name="building" :size="16" />
+                        <span>{{ scholar.institutionNames.join('、') || '机构未详' }}</span>
+                    </p>
+                    <div class="arc-scholar-foot">
+                        <span class="mono arc-scholar-id">#{{ scholar.id }}</span>
+                        <span class="arc-card-arrow" aria-hidden="true"><Icon name="forward" :size="20" /></span>
+                    </div>
+                    <span class="arc-scholar-rule" aria-hidden="true" />
+                </RouterLink>
+            </div>
+            <p v-if="truncated" class="arc-hint">
+                <Icon name="info" :size="16" />
+                仅显示前 {{ result.items.length }} 位，共 {{ result.total }} 位；请补充姓名关键词缩小范围。
+            </p>
+        </template>
     </div>
 </template>

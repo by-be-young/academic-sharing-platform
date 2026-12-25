@@ -1,10 +1,25 @@
 /** C2-12 生产包浏览器走查。模拟网关失败与部分成功场景，避免操作真实账号。 */
 const { chromium } = require(process.env.ASP_PLAYWRIGHT_MODULE || 'playwright')
 const assert = require('node:assert/strict')
+const fs = require('node:fs')
 const path = require('node:path')
-const routes = ['/', '/search', '/scholars', '/scholars/1', '/outputs/1', '/stats', '/claim',
-    '/claim/status', '/profile/manage', '/admin/collection', '/admin/claims', '/admin/governance',
-    '/admin/audit', '/admin/access', '/docs', '/login', '/missing']
+// 四个主页面与全部子页面的规范地址
+const routes = ['/', '/archive/outputs', '/archive/scholars', '/archive/scholars/1', '/archive/outputs/1', '/stats',
+    '/archive/scholars/1/claim', '/workbench/claims', '/workbench/profile', '/workbench/admin/collection',
+    '/workbench/admin/claims', '/workbench/admin/governance', '/workbench/admin/audit', '/workbench/admin/access',
+    '/docs', '/login', '/ui-kit', '/missing']
+// 旧地址必须落到规范地址并保留查询参数：[旧地址, 规范路径, 查询串]
+const legacy = [
+    ['/search?q=graph&page=2', '/archive/outputs', '?q=graph&page=2'],
+    ['/scholars?q=lin', '/archive/scholars', '?q=lin'],
+    ['/outputs/1', '/archive/outputs/1', ''],
+    ['/claim?scholar=1&previous=old', '/archive/scholars/1/claim', '?previous=old'],
+    ['/claim/status', '/workbench/claims', ''],
+    ['/profile/manage?scholar=1', '/workbench/profile', '?scholar=1'],
+    ['/admin/audit?traceId=t1', '/workbench/admin/audit', '?traceId=t1'],
+]
+const shots = ['/', '/stats', '/archive/outputs', '/archive/scholars', '/workbench/claims', '/workbench/admin/claims', '/ui-kit']
+const stability = {}
 
 async function check() {
     const { preview } = await import('vite')
@@ -18,6 +33,13 @@ async function check() {
             const page = await browser.newPage({ baseURL: server.resolvedUrls.local[0], viewport: { width, height: 860 },
                 hasTouch: true, colorScheme: dark ? 'dark' : 'light', reducedMotion: width === 375 ? 'reduce' : 'no-preference' })
             page.setDefaultTimeout(4500)
+            // 累计非用户触发的布局偏移，用于核对跨页过渡的零跳变基线
+            await page.addInitScript(() => {
+                window.__cls = 0
+                new PerformanceObserver(list => {
+                    for (const entry of list.getEntries()) if (!entry.hadRecentInput) window.__cls += entry.value
+                }).observe({ type: 'layout-shift', buffered: true })
+            })
             page.on('pageerror', error => errors.push(error.message))
             await page.route('**/api/**', route => route.fulfill({status: 503, json: { code: 50301, message: '服务不可用', traceId: 'ui', details: [] }}))
             for (const url of routes) {
@@ -30,18 +52,34 @@ async function check() {
                 if (issue[0] > 1 || issue[1] !== (dark ? 'dark' : 'light') || !issue[2]) errors.push([url, width, issue])
                 // 防止筛选项、年份和管理操作在窄屏意外换行，挤掉首屏内容。
                 const rows = {
-                    '/search': ['.year-range input', ...(width <= 900 ? ['.category-item'] : [])],
+                    // 年份起止输入框在直方图下方同行；类型芯片在窄屏允许换行，不参与同行断言
+                    '/archive/outputs': ['.year-range input'],
                     '/stats': ['.filter-bar input[type=number]'],
-                    '/admin/claims': ['.admin-nav a', 'fieldset > section > .btn'],
+                    // 模块导航在宽屏保持单行；窄屏允许换行，只要求不被裁切
+                    '/workbench/admin/claims': width >= 1024 ? ['.subnav a', 'fieldset > section > .btn'] : ['fieldset > section > .btn'],
                 }
                 for (const selector of rows[url] ?? []) {
                     const positions = await page.locator(selector).evaluateAll(nodes =>
                         nodes.map(node => Math.round(node.getBoundingClientRect().top)))
                     assert.ok(positions.length >= 2 && new Set(positions).size === 1, width + ' ' + url + ' ' + selector)
                 }
-                if (['/', '/stats', '/admin/claims', '/search'].includes(url)) {
+                if (url === '/workbench/admin/claims') {
+                    const clipped = await page.locator('.subnav a').evaluateAll(nodes => nodes.filter(node => {
+                        const box = node.getBoundingClientRect(), host = node.closest('.subnav').getBoundingClientRect()
+                        return box.left < host.left - 1 || box.right > host.right + 1
+                    }).length)
+                    assert.equal(clipped, 0, width + ' ' + url + ' 模块导航被裁切')
+                }
+                if (shots.includes(url)) {
                     await page.waitForTimeout(520)
                     await page.screenshot({ path: path.join('build/ui', width + url.replaceAll('/', '-') + '.png') })
+                }
+            }
+            if (width === 1366) {
+                for (const [from, pathname, search] of legacy) {
+                    await page.goto(from)
+                    await page.waitForURL(url => url.pathname === pathname && url.search === search)
+                    await page.waitForSelector('main > div > *')
                 }
             }
             await page.goto('/')
@@ -50,7 +88,7 @@ async function check() {
             await page.keyboard.press('g')
             await page.waitForSelector('.dial[open] a[href="/"]:focus')
             await page.keyboard.press('ArrowLeft')
-            await page.waitForSelector('.dial a[href="/admin/collection"]:focus')
+            await page.waitForSelector('.dial a[href="/workbench"]:focus')
             if (width === 1366 || width === 320) {
                 await page.locator('.dial').evaluate(el => Promise.all(el.getAnimations({ subtree: true }).map(a => a.finished)))
                 await page.screenshot({ path: 'build/ui/' + width + '-dial.png' })
@@ -123,7 +161,7 @@ async function check() {
             }
             await page.waitForFunction(() => document.querySelector('figcaption').innerText.includes('材料'))
             await page.locator('a.atlas-link').click()
-            await page.waitForURL('**/search')
+            await page.waitForURL('**/archive/outputs')
             await page.waitForSelector('main:focus')
             await page.keyboard.press('?')
             await page.waitForSelector('dialog[open]')
@@ -166,13 +204,28 @@ async function check() {
             await respond('**/search/outputs?*', { items: [summary], total: 1, page: 1, size: 10, nextCursor: null,
                 effectiveSort: 'relevance', facets: { type: [], field: [], year: [], institutionId: [] } })
             await respond('**/api/v1/outputs/1', { summary, fields: [], authorships: [], institutions: [], keywords: [], sources: [] })
-            await page.goto('/search?q=测试')
-            await page.locator('main a[href="/outputs/1"]').first().click()
+            await page.goto('/archive/outputs?q=测试')
+            await page.locator('main a[href$="/outputs/1"]').first().click()
             await page.waitForSelector('.record-title')
             assert.equal(await page.locator('.record-title').innerText(), summary.title)
+            assert.equal(new URL(page.url()).pathname, '/archive/outputs/1')
+            // 跨页过渡的布局稳定性：切换主页面时内容区不发生可见位移
+            await page.goto('/')
+            await page.waitForSelector('.model')
+            await page.evaluate(() => { window.__cls = 0 })
+            await page.locator(width > 900 ? '.primary-nav a[href="/archive/outputs"]' : '.quick-dock a[href="/archive/outputs"]').click()
+            await page.waitForSelector('#archive-query')
+            await page.waitForTimeout(600)
+            const cls = await page.evaluate(() => window.__cls)
+            stability[width] = cls
+            assert.ok(cls <= 0.02, width + ' 跨页过渡布局偏移超限 ' + cls)
             console.log(width, routes.length, 'routes and interactions checked')
             await page.close()
         }
+        fs.mkdirSync('build/ui', { recursive: true })
+        fs.writeFileSync(path.join('build/ui', 'walkthrough.json'), JSON.stringify({
+            checkedAt: new Date().toISOString(), routes: routes.length, legacyRedirects: legacy.length, layoutShift: stability,
+        }, null, 2))
         assert.deepEqual(errors, [])
     } finally {
         await browser?.close()
