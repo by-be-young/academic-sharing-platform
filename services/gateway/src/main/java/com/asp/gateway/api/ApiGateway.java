@@ -30,7 +30,8 @@ public class ApiGateway {
         "If-Match", "If-None-Match", "Origin", "Range", "X-CSRF-Token");
     private static final Set<String> RESPONSE_HEADERS = Set.of(
         "content-type", "content-disposition", "cache-control", "set-cookie", "location",
-        "etag", "retry-after", "www-authenticate", "vary", "content-range", "accept-ranges");
+        "etag", "retry-after", "www-authenticate", "vary", "content-range", "accept-ranges",
+        "x-snapshot-id", "x-page", "x-page-size", "x-total-count");
 
     private final HttpClient client = HttpClient.newBuilder()
         .connectTimeout(Duration.ofSeconds(2)).build();
