@@ -274,10 +274,10 @@ html:has(dialog[open]) { overflow: hidden; }
 }
 .plot:not(.terrain) figcaption { background: var(--asp-sunken); }
 .plot:not(.terrain) figcaption small { background: var(--asp-signal); color: var(--asp-signal-ink); padding: var(--asp-label-gap) var(--asp-space-1); }
-.category-item, .admin-nav a, .output-row, .discipline-card {
+.category-item, .admin-nav a, .output-row {
     transition: background var(--asp-dur-fast), color var(--asp-dur-fast);
 }
-.admin-nav a:hover, .discipline-card:hover { background: var(--asp-sunken); }
+.admin-nav a:hover { background: var(--asp-sunken); }
 .work-panel .page-heading:has(+ .admin-nav) { margin-bottom: 0; border-bottom: 0; }
 .work-panel .page-heading:has(+ .admin-nav)::after { display: none; }
 .work-panel .admin-nav { row-gap: 0; margin-bottom: var(--asp-space-2); }

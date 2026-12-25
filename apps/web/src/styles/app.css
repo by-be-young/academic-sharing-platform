@@ -634,11 +634,9 @@ fieldset {
     transform-origin: left;
     transition: transform var(--asp-dur-base) var(--asp-ease);
 }
-.discipline-card:hover,
 .scholar-card:hover {
     border-color: var(--asp-line-strong);
 }
-.discipline-card:hover::before,
 .scholar-card:hover::before {
     transform: scaleX(1);
 }
@@ -830,7 +828,7 @@ fieldset {
     margin: 0;
     font-size: var(--asp-fs-nav);
 }
-.year-range {
+.rail-fields .year-range {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: center;
@@ -841,6 +839,12 @@ fieldset {
     height: 44px;
     border-radius: var(--asp-radius-input);
     font-size: var(--asp-fs-body);
+}
+.rail-fields .text-button {
+    grid-column: 1 / -1;
+    margin-top: var(--asp-space-1);
+    overflow-wrap: anywhere;
+    text-decoration: underline;
 }
 .rail-note {
     border-top: 1px solid var(--asp-line);
@@ -1266,6 +1270,12 @@ fieldset {
 }
 .record-section p {
     font-size: var(--asp-fs-body);
+}
+.supplement {
+    overflow-wrap: anywhere;
+}
+.supplement a {
+    text-decoration: underline;
 }
 .related-section {
     margin-top: var(--asp-space-6);

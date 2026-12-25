@@ -60,14 +60,13 @@ function search(): void {
                 <RouterLink class="text-link" to="/search">全部成果 ↗</RouterLink>
             </div>
             <div class="discipline-grid">
-                <RouterLink
+                <article
                     v-for="(field, i) in fields"
                     :key="field.code"
-                    :to="{ path: '/search', query: { field: field.code } }"
                     class="discipline-card"
                     ><div class="record-meta">
                         <span class="mono">0{{ i + 1 }} / {{ field.code }}</span
-                        ><span aria-hidden="true">↗</span>
+                        ><span class="demo-label">静态样例</span>
                     </div>
                     <h3>{{ field.name }}</h3>
                     <span class="eyebrow">{{ field.en }}</span>
@@ -75,15 +74,15 @@ function search(): void {
                         <span class="mono">{{
                             String(outputs.filter((o) => o.field === field.code).length).padStart(2, '0')
                         }}</span><span>项样例成果</span>
-                    </div></RouterLink
-                >
+                    </div>
+                </article>
             </div>
         </section>
         <section class="home-section home-latest">
             <div class="section-heading">
                 <div>
                     <span class="eyebrow">02 / RECENT ADDITIONS</span>
-                    <h2>最近归档</h2>
+                    <h2>最近归档 <span class="demo-label">静态样例</span></h2>
                 </div>
                 <RouterLink
                     class="text-link"

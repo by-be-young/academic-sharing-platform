@@ -41,6 +41,31 @@ const years = computed(() => ({ from: values('yearFrom')[0] ?? '', to: values('y
 const sort = computed<SortMode>(() => (values('sort')[0] as SortMode) ?? 'relevance')
 const page = computed(() => Math.max(1, Number(values('page')[0] ?? 1) || 1))
 
+const windowEnd = 10000 / PAGE_SIZE
+const cursor = computed(() => page.value > windowEnd ? values('cursor')[0] : undefined)
+const missingFields = computed(() => fields.value.filter(field =>
+    !result.value?.facets.field.some(bucket => bucket.value === field)))
+const invalidYears = computed(() => failure.value?.details.some(item => item.reason === 'year_to_before_year_from'))
+const invalidCursor = computed(() => failure.value?.details.some(item => item.field === 'cursor'))
+let sequence = 0
+
+// 页码仅用于展示，窗口外由 URL 保存当前游标，浏览器历史保留上一页的完整请求。
+function nextPage(): void {
+    const next = page.value + 1
+    router.push({
+        query: { ...route.query, page: String(next), cursor: next > windowEnd ? result.value?.nextCursor : undefined },
+        state: { previousSearch: true },
+    })
+}
+
+function previousPage(): void {
+    if (page.value > windowEnd + 1) {
+        router.back()
+        return
+    }
+    router.push({ query: { ...route.query, page: String(page.value - 1), cursor: undefined } })
+}
+
 const hasConditions = computed(
     () => keyword.value.trim() !== '' || types.value.length > 0 || fields.value.length > 0 ||
         years.value.from !== '' || years.value.to !== '',
@@ -60,6 +85,7 @@ function syncFromRoute(): void {
 function push(next: Record<string, string | string[]>): void {
     const params: Record<string, string | string[]> = { ...route.query } as Record<string, string | string[]>
     delete params.page
+    delete params.cursor
     for (const [key, value] of Object.entries(next)) {
         if (value === '' || (Array.isArray(value) && value.length === 0)) delete params[key]
         else params[key] = value
@@ -83,27 +109,35 @@ function reset(): void {
 }
 
 async function load(): Promise<void> {
+    const current = ++sequence
+    failure.value = null
+    result.value = null
     if (!hasConditions.value) {
         status.value = 'idle'
-        result.value = null
         return
     }
     status.value = 'loading'
-    failure.value = null
+    if (page.value > windowEnd && !cursor.value) {
+        status.value = 'error'
+        return
+    }
     try {
-        result.value = await api.searchOutputs({
+        const response = await api.searchOutputs({
             q: keyword.value.trim() || undefined,
             type: types.value.length ? types.value : undefined,
             field: fields.value.length ? fields.value : undefined,
             yearFrom: years.value.from ? Number(years.value.from) : undefined,
             yearTo: years.value.to ? Number(years.value.to) : undefined,
             sort: sort.value,
-            page: page.value,
+            ...(cursor.value ? { cursor: cursor.value } : { page: page.value }),
             size: PAGE_SIZE,
             facets: ['type', 'field', 'year', 'institutionId'],
         })
+        if (current !== sequence) return
+        result.value = response
         status.value = 'ready'
     } catch (error) {
+        if (current !== sequence) return
         failure.value = error instanceof ApiError ? error : new ApiError(0, 50001, '检索失败')
         status.value = failure.value.isForbidden ? 'forbidden' : 'error'
     }
@@ -111,11 +145,7 @@ async function load(): Promise<void> {
 
 watch(() => route.fullPath, () => {
     syncFromRoute()
-    // 兜底：任何未预期异常都落到错误态，不让请求 Promise 变成未处理拒绝。
-    void load().catch((error: unknown) => {
-        failure.value = error instanceof ApiError ? error : new ApiError(0, 50001, '检索失败')
-        status.value = failure.value.isForbidden ? 'forbidden' : 'error'
-    })
+    void load()
 }, { immediate: true })
 
 function selectValue(event: Event): string {
@@ -173,10 +203,14 @@ function selectValue(event: Event): string {
                     <select id="field-select" :value="fields[0] ?? ''"
                         @change="push({ field: selectValue($event) ? [selectValue($event)] : [] })">
                         <option value="">全部学科</option>
+                        <option v-for="field in missingFields" :key="field" :value="field">{{ field }}</option>
                         <option v-for="bucket in result?.facets.field ?? []" :key="bucket.value" :value="bucket.value">
                             {{ bucket.value === 'UNCLASSIFIED' ? '未分类' : bucket.value }}（{{ bucket.count }}）
                         </option>
                     </select>
+                    <button v-if="fields.length" type="button" class="text-button" @click="push({ field: [] })">
+                        清除学科（{{ fields.join('、') }}）
+                    </button>
                 </div>
                 <div class="rail-note">
                     <span class="eyebrow">ABOUT THIS ARCHIVE</span>
@@ -197,6 +231,12 @@ function selectValue(event: Event): string {
                     message="当前身份没有访问该条件组合的权限。可调整条件或重新登录后再试。">
                     <ActionButton text="重置检索条件" size="sm" @click="reset" />
                 </StatePanel>
+                <StatePanel v-else-if="invalidYears" kind="error" title="起始年份应早于或等于结束年份"
+                    message="请修改年份区间，修改后将自动检索。" />
+                <StatePanel v-else-if="status === 'error' && (invalidCursor || !failure)" kind="error"
+                    title="分页游标缺失或已失效" message="请保留当前条件重新检索。">
+                    <ActionButton text="返回第一页" size="sm" @click="push({})" />
+                </StatePanel>
                 <StatePanel v-else-if="status === 'error'" kind="error" title="检索暂时不可用"
                     :message="`${failure?.message ?? '请求失败'}（traceId: ${failure?.traceId ?? '—'}）`">
                     <ActionButton text="重试" size="sm" @click="load" />
@@ -208,13 +248,13 @@ function selectValue(event: Event): string {
                     <StatePanel v-else kind="empty" title="没有找到匹配的成果"
                         message="试试更短的关键词，或放宽年份与类型筛选。" />
                     <div v-if="result && result.total > 0" class="pagination">
-                        <span class="muted">第 {{ result.page ?? page }} / {{ totalPages }} 页，共
+                        <span class="muted">第 {{ page }} / {{ totalPages }} 页，共
                             {{ result.total }} 项</span>
                         <nav aria-label="结果分页">
-                            <button :disabled="page <= 1" type="button" aria-label="上一页"
-                                @click="router.push({ query: { ...route.query, page: String(page - 1) } })">←</button>
-                            <button :disabled="page >= totalPages" type="button" aria-label="下一页"
-                                @click="router.push({ query: { ...route.query, page: String(page + 1) } })">→</button>
+                            <button :disabled="page <= 1 || (page > windowEnd + 1 && !router.options.history.state.previousSearch)" type="button" aria-label="上一页"
+                                @click="previousPage">←</button>
+                            <button :disabled="page >= totalPages || (page >= windowEnd && !result.nextCursor)" type="button" aria-label="下一页"
+                                @click="nextPage">→</button>
                         </nav>
                     </div>
                 </template>

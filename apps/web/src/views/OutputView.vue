@@ -9,6 +9,7 @@ import ActionButton from '@/components/ActionButton.vue'
 import PageHeading from '@/components/PageHeading.vue'
 import StatePanel from '@/components/StatePanel.vue'
 import SummaryList from '@/components/SummaryList.vue'
+import { usePanel } from '@/api/usePanel'
 import { ApiError, api } from '@/api/client'
 import type { OutputDetail, RelatedResults, SourceCompleteness, TypeDetails } from '@/api/contract'
 import { formatRelatedDate, typeLabel } from '@/api/format'
@@ -25,25 +26,58 @@ const failure = ref<ApiError | null>(null)
 const outputId = computed(() => String(route.params.id ?? ''))
 const details = computed<TypeDetails | null>(() => detail.value?.typeDetails ?? null)
 
+const supplement = usePanel(api.getSupplement)
+const linkLabels = { source: '来源', dataset: '数据集', code: '代码' }
+const sample = computed(() => detail.value?.summary.title.startsWith('SYNTHETIC'))
+const copyMessage = ref('')
+let sequence = 0
+
+async function copyCitation(): Promise<void> {
+    if (!detail.value || details.value?.type !== 'paper') return
+    const current = sequence
+    const { summary } = detail.value
+    const authors = summary.authors.map(author => author.name).join('、') || '作者未收录'
+    const year = summary.relatedDate.value?.slice(0, 4) || '年份未收录'
+    const { venue, doi } = details.value
+    const prefix = sample.value ? '【合成样例】' : ''
+    const citation = prefix + [authors, summary.title, venue, year,
+        doi ? 'DOI: ' + doi : '成果编号 ' + summary.id].filter(Boolean).join('. ')
+    try {
+        await navigator.clipboard.writeText(citation)
+        if (current === sequence) copyMessage.value = '引用已复制'
+    } catch {
+        if (current === sequence) copyMessage.value = '复制失败，请检查剪贴板权限。'
+    }
+}
+
 async function load(): Promise<void> {
+    const current = ++sequence
+    copyMessage.value = ''
+    related.value = null
+    completeness.value = null
     status.value = 'loading'
     failure.value = null
     relatedFailed.value = false
     completenessFailed.value = false
     try {
-        detail.value = await api.getOutput(outputId.value)
+        const output = await api.getOutput(outputId.value)
+        if (current !== sequence) return
+        detail.value = output
         status.value = 'ready'
     } catch (error) {
+        if (current !== sequence) return
         const apiError = error instanceof ApiError ? error : new ApiError(0, 50001, '详情读取失败')
         failure.value = apiError
         status.value = apiError.isForbidden ? 'forbidden' : apiError.isNotFound ? 'notFound' : 'error'
         return
     }
-    // 两个辅助面板独立加载：失败只降级自身，不影响正文。
+    // 补充信息独立于正文、相关成果和来源完整度。
+    void supplement.load(outputId.value)
     const [relatedResult, completenessResult] = await Promise.allSettled([
         api.getRelated(outputId.value),
         api.getSourceCompleteness(outputId.value),
     ])
+    if (current !== sequence) return
     if (relatedResult.status === 'fulfilled') related.value = relatedResult.value
     else relatedFailed.value = true
     if (completenessResult.status === 'fulfilled') completeness.value = completenessResult.value
@@ -128,6 +162,11 @@ watch(outputId, () => void load(), { immediate: true })
                 <article class="record-body">
                     <div class="eyebrow">RESEARCH OUTPUT / {{ formatRelatedDate(detail.summary.relatedDate) }}</div>
                     <h2 class="record-title">{{ detail.summary.title }}</h2>
+                    <div v-if="details?.type === 'paper'" class="record-meta">
+                        <span v-if="sample" class="demo-label">合成样例</span>
+                        <ActionButton text="复制引用" size="sm" :rail="false" icon="⧉" @click="copyCitation" />
+                        <span role="status">{{ copyMessage }}</span>
+                    </div>
                     <div class="author-links">
                         <RouterLink v-for="author in detail.summary.authors" :key="author.id"
                             :to="`/scholars/${author.id}`">
@@ -179,6 +218,28 @@ watch(outputId, () => void load(), { immediate: true })
                             </li>
                         </ul>
                         <p v-else class="muted">该成果尚无公开来源记录。</p>
+                    </section>
+
+                    <section class="record-section supplement">
+                        <span class="eyebrow">05 / SUPPLEMENT</span>
+                        <h3>补充信息</h3>
+                        <p v-if="supplement.loading">正在读取补充信息…</p>
+                        <p v-else-if="supplement.message" class="muted">补充信息暂时无法读取。</p>
+                        <template v-else-if="supplement.data">
+                            <p v-if="supplement.data.generated">
+                                <strong>自动生成</strong> · 来源：{{ detail.sources.map(s => s.attribution || s.url).join('、') || '未提供' }}
+                            </p>
+                            <p v-for="question in supplement.data.questions" :key="question">研究问题：{{ question }}</p>
+                            <p v-if="!supplement.data.contributions.length" class="muted">研究贡献：暂无补充信息</p>
+                            <p v-for="item in supplement.data.contributions" :key="item">研究贡献：{{ item }}</p>
+                            <p v-if="!supplement.data.links.length" class="muted">相关链接：暂无补充信息</p>
+                            <p v-for="link in supplement.data.links" :key="link.url">
+                                {{ linkLabels[link.kind] }}：
+                                <a v-if="/^https?:\/\//i.test(link.url)" class="text-link" :href="link.url"
+                                    target="_blank" rel="noopener noreferrer">{{ link.url }}</a>
+                                <span v-else>{{ link.url }}</span>
+                            </p>
+                        </template>
                     </section>
 
                     <div class="notice">

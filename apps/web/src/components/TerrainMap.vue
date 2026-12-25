@@ -17,8 +17,8 @@ const labels = fields.map(field => field.name)
                 </button>
             </div>
         </template>
-        <template #action="{ index }">
-            <RouterLink class="atlas-link" :to="{ path: '/search', query: { field: fields[index]?.code } }">查看该学科成果 ↗</RouterLink>
+        <template #action>
+            <RouterLink class="atlas-link" to="/search">检索全部成果 ↗</RouterLink>
         </template>
     </PlotFrame>
 </template>

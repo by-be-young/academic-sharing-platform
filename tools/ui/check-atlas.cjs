@@ -90,12 +90,10 @@ async function check() {
                 }
             }
             await page.getByRole('button', { name: '切换到计算机科学与技术' }).click()
-            // 保持首页原有三条样例档案、三个学科代码的链接目标。
-            for (const id of ['DEMO-0001', 'DEMO-0002', 'DEMO-0003']) {
-                assert.ok(await page.locator('main a[href="/outputs/' + id + '"]').count() > 0)
-            }
-            assert.deepEqual(await page.locator('.discipline-card').evaluateAll(links => links.map(a => a.search)),
-                ['?field=0812', '?field=0701', '?field=0805'])
+            // 静态档案与学科不携带样例 ID 或学科码跳转，地形图保留真实检索入口。
+            assert.equal(await page.locator('.home-latest .output-row').count(), 3)
+            assert.equal(await page.locator('.discipline-card .demo-label').count(), 3)
+            assert.equal(await page.locator('.home-latest .output-row a, .discipline-grid a, main a[href*="field="]').count(), 0)
             if (width === 1366) {
                 await page.locator('.browse-index').click()
                 await page.waitForFunction(() => window.scrollY > 100)
@@ -125,7 +123,7 @@ async function check() {
             }
             await page.waitForFunction(() => document.querySelector('figcaption').innerText.includes('材料'))
             await page.locator('a.atlas-link').click()
-            await page.waitForURL('**/search?field=0805')
+            await page.waitForURL('**/search')
             await page.waitForSelector('main:focus')
             await page.keyboard.press('?')
             await page.waitForSelector('dialog[open]')
