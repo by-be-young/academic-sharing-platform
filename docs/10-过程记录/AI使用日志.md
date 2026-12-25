@@ -2010,4 +2010,6 @@ Doubao Work Agent 按用户“全部合入分组主分支，并且修复完善�
 | 未执行 | 外部 Playwright 走查未运行（本机未安装）；320 宽度、暗色主题、CLS 实测与 L3 共享元素过渡未覆盖 |
 | 边界 | 未改后端、数据面与契约；六处收窄（学科分面只显分类码、机构分面缺名不出芯片、学者目录不做成果分布条与姓名联想、门户三段不含足迹、合作者按满页推断加载更多并去重、完善度 401/403 锁态）；工作树未提交、未推送、未合并 |
 | 待确认 | [优化计划](../05-构件设计/ui/UI与交互优化计划.md) §11.2 六处收窄；视觉规范 v3.4、素材许可清单 v1.4、页面 01–05 与 UI 设计说明书 v1.8 的人工评审 |
+| 合并与发布 | 提交 601e3c42、52a8508c 推送至 feature/feat/ui-refresh-p0-p2；PR #63 的文档检查与两次全栈验证通过后合入 develop，合并提交 f36fef5d。ECS 单服务发布 web-ui-f36fef5d-20261225：web.tar.gz 校验值 dd3231c41f151587e3ab6d7ecb343a2b0434a560358dce97c67ad4b80c452c86，56 个构建文件逐个校验通过；旧镜像标记 scholaris-web:before-web-ui-f36fef5d-20261225，新镜像 ed0efd156f35902688b8bea08efd5d0fe714d103c8cedab67b2cb354c0333790 标记为 latest，仅重建 web 容器，其余 13 个容器 ID 不变；公网首页入口为 assets/index-fxILsMe6.js，与本地产物 SHA256 一致，/archive/outputs、/archive/scholars、/ui-kit 与 ping 均返回 200 |
+| 回退 | releases/web-ui-f36fef5d-20261225 下 previous-dist 与 before.tar.gz 保存旧 dist；重新标记 scholaris-web:before-web-ui-f36fef5d-20261225 为 latest 后单独重建 web 即可回退，未演练回滚 |
 | 交接 | [UI-P2 交接](交接/UI-P2-20261225-交接.md) |
