@@ -78,6 +78,9 @@ build/admin/
 
 # ---------- 基础设施与本地卷 ----------
 infra/compose/volumes/
+# 云端部署本地凭证、环境文件与证书私钥，不入库
+infra/deploy/.env
+infra/deploy/certs/
 **/terraform.tfstate
 **/terraform.tfstate.backup
 **/.terraform/

@@ -30,6 +30,11 @@ public class ReadScholarPortal {
     public interface PublishedOutputs {
         PanelData<Map<String, Long>> counts(String scholarId);
         OutputPage page(String scholarId, String type, int page, int size);
+
+        /** 按公开成果快照统计合作者；默认实现保留旧测试替身的兼容性。 */
+        default CoauthorPage coauthors(String scholarId, String snapshotId, int page, int size) {
+            throw new UnsupportedOperationException("coauthor index is not configured");
+        }
     }
 
     private final Profiles profiles;
@@ -73,6 +78,16 @@ public class ReadScholarPortal {
     public Timeline timeline(String id, String accountId, String type, int page, int size) {
         var result = outputs(id, accountId, type, page, size);
         return new Timeline(result.items(), result.total(), result.page(), result.size());
+    }
+
+    /** 公开合作者只读取公开档案和成果投影，分页序列由成果读模型快照固定。 */
+    public CoauthorPage coauthors(String id, String accountId, String snapshotId, int page, int size) {
+        visible(id, accountId);
+        int effectiveSize = Math.min(size, 100);
+        if (page < 1 || size < 1) {
+            throw new Invalid();
+        }
+        return outputs.coauthors(id, snapshotId, page, effectiveSize);
     }
 
     public Completeness completeness(String id, String accountId) {

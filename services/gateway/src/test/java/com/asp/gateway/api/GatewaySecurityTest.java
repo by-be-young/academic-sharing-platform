@@ -51,6 +51,35 @@ class GatewaySecurityTest {
         } finally { downstream.stop(0); }
     }
 
+    @Test void forwardsSnapshotPaginationHeaders() throws Exception {
+        HttpServer downstream = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        downstream.createContext("/", exchange -> {
+            byte[] body = "{}".getBytes(StandardCharsets.UTF_8);
+            exchange.getResponseHeaders().set("Content-Type", "application/json");
+            exchange.getResponseHeaders().set("X-Snapshot-Id", "pit-1");
+            exchange.getResponseHeaders().set("X-Page", "2");
+            exchange.getResponseHeaders().set("X-Page-Size", "10");
+            exchange.getResponseHeaders().set("X-Total-Count", "3");
+            exchange.sendResponseHeaders(200, body.length);
+            exchange.getResponseBody().write(body); exchange.close();
+        });
+        downstream.start();
+        try {
+            String url = "http://127.0.0.1:" + downstream.getAddress().getPort();
+            ObjectMapper json = new ObjectMapper();
+            var controller = new ApiGateway(json, url, url, url, url, url, url, "synthetic-service-secret");
+            var mvc = MockMvcBuilders.standaloneSetup(controller)
+                .defaultRequest(get("/").requestAttr("com.asp.commons.web.HttpBaseline.trace", "test-trace"))
+                .addFilters(new IdentityFilter(token -> null, json)).build();
+            mvc.perform(get("/api/v1/scholars/1/coauthors"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("X-Snapshot-Id", "pit-1"))
+                .andExpect(header().string("X-Page", "2"))
+                .andExpect(header().string("X-Page-Size", "10"))
+                .andExpect(header().string("X-Total-Count", "3"));
+        } finally { downstream.stop(0); }
+    }
+
     @Test void noBearerAndUnavailableAuthFailClosed() throws Exception {
         String url = "http://127.0.0.1:1";
         ObjectMapper json = new ObjectMapper();

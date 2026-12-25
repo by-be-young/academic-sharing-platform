@@ -103,6 +103,32 @@ class ReadScholarPortalTest {
         assertThrows(Invalid.class, () -> service.outputs("1", null, null, 1, 0));
     }
 
+    @Test
+    void validatesPublicCoauthorPagingAndCarriesSnapshotAcrossPages() {
+        var observed = new AtomicReference<CoauthorPage>();
+        var base = outputs(false);
+        var coauthors = new PublishedOutputs() {
+            @Override public PanelData<Map<String, Long>> counts(String id) { return base.counts(id); }
+            @Override public OutputPage page(String id, String type, int page, int size) {
+                return base.page(id, type, page, size);
+            }
+            @Override public CoauthorPage coauthors(String id, String snapshotId, int page, int size) {
+                observed.set(new CoauthorPage(List.of(), 0, page, size, snapshotId));
+                return observed.get();
+            }
+        };
+        var service = new ReadScholarPortal(profiles(false, null, false), coauthors);
+
+        var result = service.coauthors("1", null, "snapshot-1", 2, 200);
+        assertEquals(new CoauthorPage(List.of(), 0, 2, 100, "snapshot-1"), result);
+        assertEquals(result, observed.get());
+        assertThrows(Invalid.class, () -> service.coauthors("1", null, null, 0, 20));
+        assertThrows(Invalid.class, () -> service.coauthors("1", null, null, 1, 0));
+        assertThrows(Missing.class, () -> service.coauthors("missing", null, null, 1, 20));
+        assertThrows(Forbidden.class, () ->
+                new ReadScholarPortal(profiles(true, "7", false), coauthors).coauthors("1", null, null, 1, 20));
+    }
+
     private static Profiles profiles(boolean restricted, String owner, boolean failFields) {
         return new Profiles() {
             @Override public Optional<Profile> find(String id) {

@@ -4,6 +4,7 @@ import com.asp.commons.web.ApiResponse;
 import com.asp.commons.http.TraceFilter;
 import com.asp.search.application.SearchOutputs;
 import com.asp.search.application.SearchScholars;
+import com.asp.search.application.SearchSuggestions;
 import com.asp.search.domain.OutputSearch.*;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
@@ -28,10 +29,12 @@ class OutputSearchController {
     private final SearchOutputs search;
 
     private final SearchScholars directory;
+    private final SearchSuggestions suggestions;
 
-    OutputSearchController(SearchOutputs search, SearchScholars directory) {
+    OutputSearchController(SearchOutputs search, SearchScholars directory, SearchSuggestions suggestions) {
         this.directory = directory;
         this.search = search;
+        this.suggestions = suggestions;
     }
 
     @GetMapping("/api/v1/search/outputs")
@@ -54,8 +57,20 @@ class OutputSearchController {
         return new Envelope(0, "ok", directory.execute(query), TraceFilter.traceId(http));
     }
 
+    @GetMapping("/api/v1/search/suggest")
+    Envelope suggest(@RequestParam MultiValueMap<String, String> parameters, HttpServletRequest http) {
+        return new Envelope(0, "ok", suggestions.execute(parseSuggest(parameters)), TraceFilter.traceId(http));
+    }
+
     @ExceptionHandler(InvalidQuery.class)
     ResponseEntity<ApiResponse.Error> invalid(InvalidQuery failure, HttpServletRequest http) {
+        return ResponseEntity.badRequest().body(new ApiResponse.Error(40001, failure.getMessage(),
+                List.of(new ApiResponse.Detail(failure.field(), failure.reason())), TraceFilter.traceId(http)));
+    }
+
+    @ExceptionHandler(SearchSuggestions.InvalidQuery.class)
+    ResponseEntity<ApiResponse.Error> invalidSuggestion(SearchSuggestions.InvalidQuery failure,
+                                                         HttpServletRequest http) {
         return ResponseEntity.badRequest().body(new ApiResponse.Error(40001, failure.getMessage(),
                 List.of(new ApiResponse.Detail(failure.field(), failure.reason())), TraceFilter.traceId(http)));
     }
@@ -111,6 +126,18 @@ class OutputSearchController {
         }
         return new Request(new Criteria(q, types, fields, institutions, from, to, sort),
                 facetNames.stream().map(Facet::valueOf).toList(), cursor == null ? page : null, size, cursor);
+    }
+
+    static SearchSuggestions.Query parseSuggest(MultiValueMap<String, String> parameters) {
+        var prefixes = parameters.getOrDefault("prefix", List.of());
+        if (prefixes.size() != 1 || prefixes.getFirst().isBlank()) {
+            throw new SearchSuggestions.InvalidQuery("prefix", "required");
+        }
+        int limit = integer(parameters, "limit", 10);
+        if (limit < 1) {
+            throw new SearchSuggestions.InvalidQuery("limit", "positive_integer_required");
+        }
+        return new SearchSuggestions.Query(prefixes.getFirst(), Math.min(limit, 20));
     }
 
     private static List<String> values(MultiValueMap<String, String> parameters, String field,

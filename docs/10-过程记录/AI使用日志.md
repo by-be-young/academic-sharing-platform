@@ -1941,3 +1941,29 @@ Doubao Work Agent 按用户“全部合入分组主分支，并且修复完善�
 | 提示词与产出 | [PRM-TEST-013](../../prompts/test/PRM-TEST-013-公网访客实测.md)、提示词清单、效果评估、本条记录与[访客缺陷清单](../06-测试/公网访客缺陷清单-20261225.md)。未改应用代码和部署配置。 |
 | 验证 | curl.exe 检查跳转与证书，Python 串行只读访问公开接口，使用相同生产资源通过浏览器复测。记录 8 项运行问题和 2 项界面缺口。npm run check:docs 检出既有的部署脚本绝对路径 6 项及 PRM-CODEGEN-026 登记与重号 2 项。 |
 | 边界与交接 | 未登录或写入业务数据，临时预览已停止。按清单复测证书、首页、深分页与分析快照，依据追踪号核对服务日志。用户指定仅本地提交、不推送，人工评审和采纳情况未确认。 |
+
+## 2026-12-25 · 测试与修复第一阶段 · PRM-CODEGEN-053 · 未评审
+
+| 项目 | 记录 |
+| --- | --- |
+| 任务 | Codex GPT-6，根据[整合指令](../../prompts/codegen/PRM-CODEGEN-053-现网基线与修复整合.md)，按提前合入已有成果的确认，在 a954f033 上保留现网前端 4612743b，整合 1d47cee3 得到 c612c33d，推送 integration/fix-stage1。F1-01 已在基线，F1-02 后补。 |
+| 范围 | apps/web、ui-tokens、NOTICE、视觉规范及许可清单、tools/ui/check-atlas.cjs。保留地形、移动导航和年份同行排版，调整样例跳转与走查，对应[六项原始证据](../../apps/web/F1-03/README.md)。未纳入本机部署配置、缓存或未评审的独立留痕。 |
+| 验证 | 根目录 npm run typecheck、npm run test --workspace @asp/web -- --run（46 项）、npm run build、node tools/ui/check-atlas.cjs（4 档各 17 路由）、git diff --check 通过。干净检出运行 npm run check:docs（0 项）、npm run test:docs（3 项）通过。services 下运行 ./mvnw.cmd -pl search-service,scholar-service,stats-service -am test 成功。 |
+| 发布 | web-f103-c612c33-20261225 的 web.tar.gz 校验值为 2eced706bd9b94881645100429884bd946af667f8d88040a540a363976a0db31。运行镜像和 latest 不同，核验旧页面文件一致后分别备份。临时容器通过 nginx -t、健康检查、HTTPS 与网关检查，沿用既有单服务 Compose 切换命令仅切换 web，34 个文件校验通过，其他 13 个容器 ID 不变。 |
+| 公网 | HTTP 返回 301，HTTPS 首页、检索、统计及四份脚本和样式文件与构建一致，网关 pong。Chromium 复测 02、03、04、08、09、10 通过，截图保存在 build/deploy/web-f103-c612c33-20261225。第 1000、1001 页各 10 项，交集为空。网络、中心度、路径和预测均返回 200、ready。 |
+| 回退 | 从 releases/web-f103-c612c33-20261225 下 previous-dist 或 before.tar.gz 恢复 apps/web/dist，重新标记 scholaris-web:before-web-f103-c612c33-20261225 为 latest，单独重建 web 后核验 index-cAw5fr_a.js；原 latest 另存为 scholaris-web:saved-latest-web-f103-c612c33-20261225。未演练回滚。 |
+| 合并交接 | [PR #61](https://github.com/by-be-young/academic-sharing-platform/pull/61) 的文档检查及推送、PR 两次全栈验证通过后，合入 develop，合并提交 aee208a9。已快进同步本地 develop，提交树与已部署的 c612c33d 相同。核验本地和服务器的清单及 34 项构建文件一致，沿用现网部署。F1-02 后补。 |
+
+## 2026-12-25 · F1-02 检索联想与公开合作者接口 · PRM-CODEGEN-049
+
+| 项目 | 记录 |
+| --- | --- |
+| 任务 / 工具 / 模型 | F1-02；Codex GPT-6；雷俊杰 |
+| 提示词与基线 | [PRM-CODEGEN-049](../../prompts/codegen/PRM-CODEGEN-049-F1-02检索联想与公开合作者接口.md)；任务基线 a954f03；分支 feature/fix/f1-02-search-scholar-api |
+| 产出 | search-service 增加公开成果/学者联想，默认 10、最多 20，零命中成功空列表；scholar-service 增加公开 coauthors、共同成果数降序/学者标识升序、PIT 固定分页与四个响应头；补 Controller/application/ES 客户端测试 |
+| 自动测试 | mvn -pl search-service -am test：15 passed；mvn -pl scholar-service -am -Dtest=ScholarReadControllerTest,ReadScholarPortalTest,PublishedOutputIndexTest -Dsurefire.failIfNoSpecifiedTests=false test：9 passed；两次 BUILD SUCCESS |
+| 测试边界 | mvn -pl search-service,scholar-service -am test 曾因 Windows 对 target/c2-05-live-responses.json 与 JUnit 临时目录的 AccessDeniedException 失败；相关定向测试通过，未改无关既有测试 |
+| 本机 HTTP 复测 | 8082/8083 live、ready 均 HTTP 200；按仓库模板创建三个 ES _v1 索引及别名，状态 green。两个读别名文档数均为 0；SYN 与凶凷 suggest 均 HTTP 200、code=0、空数组；公网缺陷清单的两个学者 ID 在本地 MySQL 不存在，门户和 coauthors 返回 40401 |
+| 采纳状态 / 评分 | Agent 自评 4/5：实现与相关测试通过，真实样本数据链路尚未验证；人工评审未发生 |
+| 提示词留痕缺口 | 提示词资产在实现后补存，不能证明实现前登记；应用户后续请求已登记 prompts/README.md 并追加评估记录。服务 README 未改 |
+| Git 与接续 | 工作区改动未提交、未推送、未合并；服务 README 未改。真实命中与合作者分页复测需先准备本地业务记录及公开 ES 投影，见 [F1-02 交接](交接/F1-02-20261225-交接.md) |

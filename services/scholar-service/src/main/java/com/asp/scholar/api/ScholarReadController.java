@@ -45,6 +45,21 @@ public class ScholarReadController {
         return success(read.timeline(id, account(request), type, page, size), request);
     }
 
+    @GetMapping("/coauthors")
+    ResponseEntity<Success> coauthors(@PathVariable String id,
+            @RequestParam(required = false) String snapshotId,
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "20") int size,
+            HttpServletRequest request) {
+        var result = read.coauthors(id, account(request), snapshotId, page, size);
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                .header("X-Snapshot-Id", result.snapshotId())
+                .header("X-Page", Integer.toString(result.page()))
+                .header("X-Page-Size", Integer.toString(result.size()))
+                .header("X-Total-Count", Long.toString(result.total()))
+                .body(new Success(0, "ok", result.items(), TraceFilter.traceId(request)));
+    }
+
     @GetMapping("/completeness")
     ResponseEntity<Success> completeness(@PathVariable String id, HttpServletRequest request) {
         return success(read.completeness(id, account(request)), request);
