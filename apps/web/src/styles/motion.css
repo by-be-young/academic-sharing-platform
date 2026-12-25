@@ -1,0 +1,84 @@
+/* ============================================================================
+ * L3 共享元素过渡（UI-P6）
+ * 由 composables/viewTransition.ts 在列表到详情导航时启用；浏览器不支持或减少动效时整段不生效。
+ * 只使用 transform、opacity，不参与布局；组容器负责形变，旧/新快照只做轻微淡入淡出。
+ * ========================================================================= */
+
+::view-transition-group(asp-shared) {
+    animation-duration: 380ms;
+    animation-timing-function: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+::view-transition-old(asp-shared),
+::view-transition-new(asp-shared) {
+    block-size: 100%;
+    inline-size: 100%;
+    object-fit: contain;
+}
+
+::view-transition-old(asp-shared) {
+    animation: asp-vt-fade-out 140ms linear both;
+}
+
+::view-transition-new(asp-shared) {
+    animation: asp-vt-fade-in 240ms cubic-bezier(0.22, 0.61, 0.36, 1) 80ms both;
+}
+
+/* 根快照只做淡淡淡出与 6px 上移，避免整页闪白；顶栏与页脚在根快照内保持不动 */
+::view-transition-old(root) {
+    animation: asp-vt-root-out 150ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+::view-transition-new(root) {
+    animation: asp-vt-root-in 260ms cubic-bezier(0.16, 0.84, 0.28, 1) both;
+}
+
+@keyframes asp-vt-fade-out {
+    to { opacity: 0; }
+}
+
+@keyframes asp-vt-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes asp-vt-root-out {
+    to { opacity: 0; }
+}
+
+@keyframes asp-vt-root-in {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation: none !important;
+    }
+}
+
+/* 共享过渡进行中由零时长过渡接管：新页立即挂载，等浏览器快照完成后恢复正常过渡 */
+.page-none-enter-active,
+.page-none-leave-active {
+    transition: none !important;
+    animation: none !important;
+}
+
+/* 共享过渡进入详情时，目标页的一次性入场动画不重复播放，由根快照淡入接管 */
+.vt-shared .page-body {
+    animation: none !important;
+}
+
+.vt-shared .access-grid,
+.vt-shared .cap,
+.vt-shared .lost-grid {
+    animation: none !important;
+}

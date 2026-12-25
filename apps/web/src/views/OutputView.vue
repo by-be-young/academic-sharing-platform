@@ -265,7 +265,7 @@ watch(outputId, () => void load(), { immediate: true })
             <div class="arc-record-layout">
                 <aside class="arc-record-panel dark-panel" aria-label="成果档案信息">
                     <div class="arc-record-panel-head">
-                        <TypeSeal :type="detail.summary.type" />
+                        <TypeSeal :type="detail.summary.type" :data-vt="`output:${detail.summary.id}`" />
                         <span class="mono arc-record-number">#{{ detail.summary.id }}</span>
                     </div>
 

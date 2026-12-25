@@ -5,7 +5,7 @@
  * 卡片以缩写圈、机构图标与认领徽章表达身份，结果过多时提示细化姓名而不是伪造分页。
  */
 import { computed, ref, watch } from 'vue'
-import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 
 import { ApiError, api } from '@/api/client'
 import type { ScholarSearch } from '@/api/contract'
@@ -15,6 +15,7 @@ import ScholarAvatar from '@/components/ScholarAvatar.vue'
 import SkeletonBlock from '@/components/SkeletonBlock.vue'
 import StatePanel from '@/components/StatePanel.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
+import { navigateShared } from '@/composables/viewTransition'
 
 const route = useRoute()
 const router = useRouter()
@@ -32,6 +33,20 @@ function search(): void {
 function clearKeyword(): void {
     keyword.value = ''
     router.push({ query: {} })
+}
+
+/** 保留真实 href，组合键与中键可继续在新标签页打开。 */
+function scholarHref(id: string): string {
+    return router.resolve({ name: 'scholar-detail', params: { id } }).href
+}
+
+/** 缩写圈从目录卡变形到学者门户的档案卡；组合键与中键保留浏览器默认行为。 */
+function openScholar(event: MouseEvent, id: string): void {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+        return
+    }
+    event.preventDefault()
+    void navigateShared(`scholar:${id}`, () => router.push({ name: 'scholar-detail', params: { id } }))
 }
 
 async function load(): Promise<void> {
@@ -138,15 +153,16 @@ watch(
 
         <template v-else>
             <div class="arc-scholar-grid">
-                <RouterLink
+                <a
                     v-for="(scholar, index) in result.items"
                     :key="scholar.id"
-                    :to="{ name: 'scholar-detail', params: { id: scholar.id } }"
+                    :href="scholarHref(scholar.id)"
                     class="arc-scholar scholar-card"
+                    @click="openScholar($event, scholar.id)"
                 >
                     <span class="arc-scholar-index mono" aria-hidden="true">{{ String(index + 1).padStart(2, '0') }}</span>
                     <div class="arc-scholar-top">
-                        <ScholarAvatar :name="scholar.name" size="md" />
+                        <ScholarAvatar :name="scholar.name" size="md" :data-vt="`scholar:${scholar.id}`" />
                         <StatusBadge
                             :tone="scholar.claimState === 'claimed' ? 'success' : 'neutral'"
                             :icon="scholar.claimState === 'claimed' ? 'claim' : 'unclaimed'"
@@ -163,7 +179,7 @@ watch(
                         <span class="arc-card-arrow" aria-hidden="true"><Icon name="forward" :size="20" /></span>
                     </div>
                     <span class="arc-scholar-rule" aria-hidden="true" />
-                </RouterLink>
+                </a>
             </div>
             <p v-if="truncated" class="arc-hint">
                 <Icon name="info" :size="16" />
