@@ -1,36 +1,146 @@
 <script setup lang="ts">
-import { ref } from 'vue'
-import WorkPanel from '@/components/WorkPanel.vue'
+import { computed, ref } from 'vue'
 import ActionButton from '@/components/ActionButton.vue'
+import Icon from '@/components/Icon.vue'
+import Segmented from '@/components/Segmented.vue'
+import StatusBadge from '@/components/StatusBadge.vue'
+import WorkPanel from '@/components/WorkPanel.vue'
+import type { IconName } from '@/components/icons'
+import type { SegmentedOption } from '@/components/ui-types'
 import * as api from '@/api/workbench'
 import { useTask } from '@/api/task'
 
+/**
+ * 权限管理：四项权限范围的图形矩阵、授予/撤销切换与操作回执。
+ * 权限校验与生效由服务端决定，界面只展示服务端回执，提交成功后清空理由。
+ */
 const { busy, failed, message, run } = useTask()
 
-/** 权限变更只展示服务端回执，提交成功后清空理由。 */
+interface PermissionOption {
+    value: api.PermissionChange['permission']
+    label: string
+    icon: IconName
+    hint: string
+}
+
+const permissions: PermissionOption[] = [
+    { value: 'collection:manage', label: '采集管理', icon: 'database', hint: '任务与数据源' },
+    { value: 'claim:review', label: '认领审核', icon: 'claim', hint: '认领与申诉' },
+    { value: 'data:govern', label: '数据治理', icon: 'network', hint: '合并、更正与恢复' },
+    { value: 'permission:configure', label: '权限配置', icon: 'locked', hint: '授予与撤销' },
+]
+
+const operationOptions: SegmentedOption[] = [
+    { value: 'grant', label: '授予', icon: 'plus' },
+    { value: 'revoke', label: '撤销', icon: 'minus' },
+]
+
 const account = ref(''), reason = ref('')
 const permission = ref<api.PermissionChange['permission']>('collection:manage')
 const grant = ref(true)
+const receipt = ref<api.PermissionReceipt>()
+
+const permissionLabel = computed(() =>
+    permissions.find((item) => item.value === (receipt.value?.permission ?? permission.value))?.label ?? permission.value)
+
 function submit() {
     run(async () => {
-        const receipt = await (grant.value ? api.grantPermission : api.revokePermission)(
+        receipt.value = undefined
+        const result = await (grant.value ? api.grantPermission : api.revokePermission)(
             account.value, { permission: permission.value, reason: reason.value })
-        message.value = receipt.accountId + (receipt.granted ? ' 已授予 ' : ' 已撤销 ') + receipt.permission
+        receipt.value = result
+        message.value = result.accountId + (result.granted ? ' 已授予 ' : ' 已撤销 ') + result.permission
         reason.value = ''
     })
 }
 </script>
+
 <template>
-    <WorkPanel admin title="权限管理" :busy="busy" :failed="failed" :message="message">
-        <form @submit.prevent="submit">
-            <label>账号编号<input v-model.trim="account" required /></label>
-            <label>权限范围<select v-model="permission">
-                <option value="collection:manage">采集管理</option><option value="claim:review">认领审核</option>
-                <option value="data:govern">数据治理</option><option value="permission:configure">权限配置</option>
-            </select></label>
-            <label>操作<select v-model="grant"><option :value="true">授予</option><option :value="false">撤销</option></select></label>
-            <label>变更理由<input required v-model.trim="reason" /></label>
-            <ActionButton type="submit" variant="signal" :text="grant ? '确认授予' : '确认撤销'" />
+    <WorkPanel
+        admin
+        title="权限管理"
+        icon="locked"
+        code="ADMIN / ACCESS"
+        :busy="busy"
+        :failed="failed"
+        :message="message"
+    >
+        <form class="wb-form-card" @submit.prevent="submit">
+            <header class="wb-form-card-head">
+                <span class="wb-form-glyph" aria-hidden="true"><Icon name="locked" :size="18" /></span>
+                <div>
+                    <h2>权限变更</h2>
+                    <p>选择权限范围并填写账号与理由，一次只提交一次写入。</p>
+                </div>
+            </header>
+
+            <fieldset class="wb-perm-field">
+                <legend class="wb-perm-legend">权限范围</legend>
+                <div class="wb-perm-grid">
+                    <button
+                        v-for="item in permissions"
+                        :key="item.value"
+                        type="button"
+                        class="wb-perm-cell"
+                        :class="{ 'is-active': permission === item.value }"
+                        :aria-pressed="permission === item.value"
+                        @click="permission = item.value"
+                    >
+                        <span class="wb-perm-icon" aria-hidden="true"><Icon :name="item.icon" :size="18" /></span>
+                        <span class="wb-perm-name">{{ item.label }}</span>
+                        <span class="wb-perm-code">{{ item.value }}</span>
+                        <span class="wb-perm-state">
+                            <Icon :name="permission === item.value ? 'check' : 'minus'" :size="13" aria-hidden="true" />
+                            {{ item.hint }}
+                        </span>
+                    </button>
+                </div>
+            </fieldset>
+
+            <div class="wb-form-grid">
+                <div class="wb-field">
+                    <span class="wb-field-cap"><Icon name="id-card" :size="13" aria-hidden="true" />账号编号</span>
+                    <input v-model.trim="account" required aria-label="账号编号" placeholder="输入被授权账号编号" />
+                </div>
+                <div class="wb-field">
+                    <span class="wb-field-cap"><Icon name="edit" :size="13" aria-hidden="true" />操作</span>
+                    <Segmented
+                        :model-value="grant ? 'grant' : 'revoke'"
+                        :options="operationOptions"
+                        label="操作"
+                        size="sm"
+                        @update:model-value="(value) => (grant = value === 'grant')"
+                    />
+                </div>
+                <div class="wb-field">
+                    <span class="wb-field-cap"><Icon name="quote" :size="13" aria-hidden="true" />变更理由</span>
+                    <input v-model.trim="reason" required aria-label="变更理由" placeholder="填写授予或撤销理由" />
+                </div>
+            </div>
+
+            <div class="wb-form-actions">
+                <ActionButton type="submit" variant="signal" :text="grant ? '确认授予' : '确认撤销'" />
+            </div>
         </form>
+
+        <div
+            v-if="receipt"
+            class="wb-access-receipt"
+            :class="receipt.granted ? 'is-granted' : 'is-revoked'"
+            role="status"
+        >
+            <span class="wb-evidence-glyph" aria-hidden="true">
+                <Icon :name="receipt.granted ? 'plus' : 'minus'" :size="18" />
+            </span>
+            <div class="wb-receipt-card-text">
+                <strong>{{ receipt.accountId }} · {{ receipt.permission }}</strong>
+                <span>{{ receipt.granted ? '已授予' : '已撤销' }}「{{ permissionLabel }}」权限</span>
+            </div>
+            <StatusBadge
+                :label="receipt.granted ? '已授予' : '已撤销'"
+                :tone="receipt.granted ? 'success' : 'danger'"
+                :icon="receipt.granted ? 'check' : 'minus'"
+            />
+        </div>
     </WorkPanel>
 </template>

@@ -1,72 +1,289 @@
 <script setup lang="ts">
-import { ref, onMounted, watch } from 'vue'
-import WorkPanel from '@/components/WorkPanel.vue'
+import { computed, onMounted, ref } from 'vue'
 import ActionButton from '@/components/ActionButton.vue'
+import Icon from '@/components/Icon.vue'
+import StatusBadge from '@/components/StatusBadge.vue'
+import WorkPanel from '@/components/WorkPanel.vue'
 import * as api from '@/api/workbench'
 import { useTask } from '@/api/task'
 
+/**
+ * 数据治理：左侧治理队列，右侧核对候选对比、影响三环与审计回执。
+ * 预览固定对象版本，执行只提交 previewId 与 version，不重放旧预览。
+ */
 const { busy, failed, message, run } = useTask()
 
-/** 修改治理依据即废弃预览，执行时只提交已核对的预览标识与版本。 */
 const page = ref(1), total = ref(0), rows = ref<api.GovernanceItem[]>([])
-const item = ref<api.GovernanceItem>(), preview = ref<api.GovernancePreview>()
+const item = ref<api.GovernanceItem>()
+const action = ref<api.GovernanceChange['action']>('merge')
+const target = ref(''), reason = ref('')
+const preview = ref<api.GovernancePreview>()
 const execution = ref<api.GovernanceExecution>()
-const reason = ref(''), target = ref(''), action = ref<api.GovernanceChange['action']>('merge')
-watch([item,reason,target,action],()=>{ preview.value=undefined; execution.value=undefined })
-function load(next:number) {
+
+const statusVisual = {
+    pending: { label: '待处理', tone: 'signal' as const, icon: 'clock' as const },
+    applied: { label: '已执行', tone: 'success' as const, icon: 'check' as const },
+    rejected: { label: '已驳回', tone: 'danger' as const, icon: 'close' as const },
+}
+
+const actionLabel: Record<api.GovernanceChange['action'], string> = {
+    merge: '合并',
+    correct: '更正',
+    restore: '恢复',
+}
+
+const RING_CIRCUMFERENCE = 2 * Math.PI * 26
+const ringMax = computed(() => {
+    const value = preview.value
+    if (!value) return 1
+    return Math.max(1, value.affectedOutputs, value.affectedScholars, value.affectedSearch)
+})
+
+function ringDash(value: number): number {
+    return Math.max(0, Math.min(1, value / ringMax.value)) * RING_CIRCUMFERENCE
+}
+
+const hasDiff = computed(() => {
+    const before = preview.value, after = execution.value
+    if (!before || !after) return false
+    return before.affectedIds.join('|') !== after.affectedIds.join('|')
+})
+
+async function refresh(next: number) {
+    rows.value = []
+    const data = await api.listGovernanceItems({ page: next, size: 20 })
+    rows.value = data.items
+    total.value = data.total
+    page.value = data.page
+}
+function load(next: number) { run(() => refresh(next)) }
+onMounted(() => load(1))
+
+function pick(row: api.GovernanceItem) {
+    item.value = row
+    action.value = 'merge'
+    target.value = ''
+    reason.value = ''
+    preview.value = undefined
+    execution.value = undefined
+}
+function check() {
     run(async () => {
-        item.value = undefined
-        rows.value = []
-        const data = await api.listGovernanceItems({page:next,size:20})
-        rows.value = data.items
-        page.value = data.page
-        total.value = data.total
+        if (!item.value) return
+        preview.value = await api.previewGovernance(item.value.id, {
+            version: item.value.version,
+            action: action.value,
+            reason: reason.value,
+            targetId: action.value === 'merge' ? target.value || null : null,
+        })
+        execution.value = undefined
     })
 }
-onMounted(()=>load(1))
-function inspect(row:api.GovernanceItem) {
+function execute() {
     run(async () => {
-        preview.value = undefined
-        preview.value = await api.previewGovernance(row.id, {version:row.version,action:action.value,
-            reason:reason.value, ...(action.value==='merge' ? {targetId:target.value} : {})})
-    })
-}
-function execute(row:api.GovernanceItem, plan:api.GovernancePreview) {
-    run(async () => {
-        try {
-            const receipt = await api.executeGovernance(row.id,{previewId:plan.previewId,version:plan.version})
-            execution.value = receipt
-            const actual = new Set(receipt.affectedIds)
-            const equal = actual.size===plan.affectedIds.length && plan.affectedIds.every(id=>actual.has(id))
-            message.value = equal ? '执行与预览的影响对象一致' : '影响对象有差异，请按审计号核查'
-            failed.value = !equal
-        } catch (error) {
-            preview.value = undefined
-            throw error
-        }
+        if (!item.value || !preview.value) return
+        execution.value = await api.executeGovernance(item.value.id, {
+            previewId: preview.value.previewId,
+            version: preview.value.version,
+        })
+        const before = preview.value.affectedIds.join('|')
+        const after = execution.value.affectedIds.join('|')
+        message.value = before === after
+            ? `执行完成，审计号 ${execution.value.auditId}`
+            : `执行完成 · 影响对象有差异，审计号 ${execution.value.auditId}`
     })
 }
 </script>
+
 <template>
-    <WorkPanel admin title="数据治理" :busy="busy" :failed="failed" :message="message" :page="page" :total="total" @load="load">
-        <p v-if="!busy && !failed && !rows.length">暂无治理项</p>
-        <article v-for="row in rows" :key="row.id">
-            <strong>{{ row.kind }} · {{ row.objectId }}</strong>{{ row.status }} · v{{ row.version }}
-            <span>{{ row.evidence?.summary }}</span>
-            <ActionButton v-if="row.status==='pending'" text="核对治理项" @click="item=row;reason='';target=''" />
-            <template v-if="item===row">
-                <form v-if="!execution" @submit.prevent="inspect(row)">
-                    <label>操作<select v-model="action"><option value="merge">合并</option><option value="correct">纠正</option><option value="restore">恢复</option></select></label>
-                    <label v-if="action==='merge'">保留成果编号<input v-model.trim="target" required /></label>
-                    <label>依据<input v-model.trim="reason" required /></label>
-                    <ActionButton text="预览影响" type="submit" />
+    <WorkPanel
+        admin
+        title="数据治理"
+        icon="network"
+        code="ADMIN / GOVERNANCE"
+        :busy="busy"
+        :failed="failed"
+        :message="message"
+        :page="page"
+        :total="total"
+        @load="load"
+    >
+        <div class="wb-govern-layout">
+            <section class="wb-govern-queue" aria-label="治理队列">
+                <p v-if="!busy && !failed && !rows.length" class="wb-empty">
+                    <Icon name="empty" :size="20" aria-hidden="true" />
+                    <span>暂无治理项</span>
+                </p>
+                <article
+                    v-for="row in rows"
+                    :key="row.id"
+                    class="wb-govern-row"
+                    :class="{ 'is-open': item?.id === row.id }"
+                >
+                    <div class="wb-govern-row-head">
+                        <StatusBadge
+                            :label="statusVisual[row.status].label"
+                            :tone="statusVisual[row.status].tone"
+                            :icon="statusVisual[row.status].icon"
+                        />
+                        <span class="wb-tag is-muted">{{ row.kind }}</span>
+                        <span class="wb-govern-ver">v{{ row.version }}</span>
+                    </div>
+                    <div class="wb-govern-row-head">
+                        <span class="wb-subhead"><Icon name="link" :size="13" aria-hidden="true" />对象</span>
+                        <span class="wb-govern-obj">{{ row.objectId }}</span>
+                    </div>
+                    <p v-if="row.evidence" class="wb-govern-evidence">
+                        {{ row.evidence.kind }} · {{ row.evidence.referenceId }} — {{ row.evidence.summary }}
+                    </p>
+                    <div class="wb-action-row">
+                        <ActionButton text="核对治理项" @click="pick(row)" />
+                    </div>
+                </article>
+            </section>
+
+            <section v-if="!item" class="wb-govern-detail">
+                <p class="wb-empty">
+                    <Icon name="grid" :size="20" aria-hidden="true" />
+                    <span>从左侧选择治理项，核对当前档案与拟执行变更。</span>
+                </p>
+            </section>
+
+            <section v-else class="wb-govern-detail" aria-label="治理核对与执行">
+                <h2>核对与执行</h2>
+                <div class="wb-action-row">
+                    <StatusBadge
+                        :label="statusVisual[item.status].label"
+                        :tone="statusVisual[item.status].tone"
+                        :icon="statusVisual[item.status].icon"
+                    />
+                    <span class="wb-tag">{{ item.kind }}</span>
+                    <span class="wb-tag is-muted mono">v{{ item.version }}</span>
+                </div>
+
+                <div class="wb-compare">
+                    <div class="wb-compare-card">
+                        <span class="wb-compare-cap"><Icon name="archive" :size="13" aria-hidden="true" />当前档案</span>
+                        <p class="wb-compare-val mono">{{ item.objectId }}</p>
+                        <p class="wb-compare-sub">
+                            版本 v{{ item.version }}
+                            <template v-if="item.evidence"> · {{ item.evidence.summary }}</template>
+                        </p>
+                    </div>
+                    <span class="wb-compare-arrow" aria-hidden="true"><Icon name="forward" :size="16" /></span>
+                    <div class="wb-compare-card is-after">
+                        <span class="wb-compare-cap"><Icon name="edit" :size="13" aria-hidden="true" />拟执行变更</span>
+                        <p class="wb-compare-val">{{ actionLabel[action] }}{{ action === 'merge' && target ? ` → ${target}` : '' }}</p>
+                        <p class="wb-compare-sub">{{ reason || '等待填写执行理由' }}</p>
+                    </div>
+                </div>
+
+                <form class="wb-form-card" @submit.prevent="check">
+                    <div class="wb-form-grid">
+                        <div class="wb-field">
+                            <span class="wb-field-cap"><Icon name="edit" :size="13" aria-hidden="true" />治理动作</span>
+                            <select v-model="action" aria-label="治理动作">
+                                <option value="merge">合并</option>
+                                <option value="correct">更正</option>
+                                <option value="restore">恢复</option>
+                            </select>
+                        </div>
+                        <div v-if="action === 'merge'" class="wb-field">
+                            <span class="wb-field-cap"><Icon name="link" :size="13" aria-hidden="true" />目标对象编号</span>
+                            <input v-model.trim="target" required aria-label="目标对象编号" placeholder="并入的目标对象编号" />
+                        </div>
+                        <div class="wb-field">
+                            <span class="wb-field-cap"><Icon name="quote" :size="13" aria-hidden="true" />执行理由</span>
+                            <input v-model.trim="reason" required aria-label="执行理由" placeholder="填写治理依据" />
+                        </div>
+                    </div>
+                    <div class="wb-form-actions">
+                        <ActionButton type="submit" variant="signal" text="预览影响" />
+                    </div>
                 </form>
-                <template v-if="preview">
-                    <p>预览 · 成果 {{ preview.affectedOutputs }} · 学者 {{ preview.affectedScholars }} · 检索 {{ preview.affectedSearch }} · 对象 {{ preview.affectedIds.join('、') }}</p>
-                    <p v-if="execution">执行 · 对象 {{ execution.affectedIds.join('、') }} · 审计号 {{ execution.auditId }}</p>
-                    <ActionButton v-else variant="signal" text="确认执行" @click="execute(row,preview)" />
-                </template>
-            </template>
-        </article>
+
+                <div v-if="preview" class="wb-preview-box">
+                    <div class="wb-preview-head">
+                        <span class="wb-subhead"><Icon name="eye" :size="14" aria-hidden="true" />影响预览</span>
+                        <span class="wb-tag is-muted mono">preview {{ preview.previewId }}</span>
+                        <span class="wb-tag mono">v{{ preview.version }}</span>
+                    </div>
+                    <div class="wb-effect-rings">
+                        <div class="wb-ring-stat">
+                            <div class="wb-ring-visual">
+                                <svg class="wb-ring-svg" viewBox="0 0 64 64" aria-hidden="true">
+                                    <circle class="wb-ring-track" cx="32" cy="32" r="26" />
+                                    <circle
+                                        class="wb-ring-fill"
+                                        cx="32"
+                                        cy="32"
+                                        r="26"
+                                        :stroke-dasharray="`${ringDash(preview.affectedOutputs)} ${RING_CIRCUMFERENCE}`"
+                                    />
+                                </svg>
+                                <strong class="wb-ring-num">{{ preview.affectedOutputs }}</strong>
+                            </div>
+                            <span class="wb-ring-label">影响成果</span>
+                        </div>
+                        <div class="wb-ring-stat">
+                            <div class="wb-ring-visual">
+                                <svg class="wb-ring-svg" viewBox="0 0 64 64" aria-hidden="true">
+                                    <circle class="wb-ring-track" cx="32" cy="32" r="26" />
+                                    <circle
+                                        class="wb-ring-fill"
+                                        cx="32"
+                                        cy="32"
+                                        r="26"
+                                        :stroke-dasharray="`${ringDash(preview.affectedScholars)} ${RING_CIRCUMFERENCE}`"
+                                    />
+                                </svg>
+                                <strong class="wb-ring-num">{{ preview.affectedScholars }}</strong>
+                            </div>
+                            <span class="wb-ring-label">影响学者</span>
+                        </div>
+                        <div class="wb-ring-stat">
+                            <div class="wb-ring-visual">
+                                <svg class="wb-ring-svg" viewBox="0 0 64 64" aria-hidden="true">
+                                    <circle class="wb-ring-track" cx="32" cy="32" r="26" />
+                                    <circle
+                                        class="wb-ring-fill"
+                                        cx="32"
+                                        cy="32"
+                                        r="26"
+                                        :stroke-dasharray="`${ringDash(preview.affectedSearch)} ${RING_CIRCUMFERENCE}`"
+                                    />
+                                </svg>
+                                <strong class="wb-ring-num">{{ preview.affectedSearch }}</strong>
+                            </div>
+                            <span class="wb-ring-label">影响检索</span>
+                        </div>
+                    </div>
+                    <ul v-if="preview.affectedIds.length" class="wb-tag-row">
+                        <li v-for="id in preview.affectedIds" :key="id" class="wb-tag mono">{{ id }}</li>
+                    </ul>
+                    <div class="wb-action-row">
+                        <ActionButton text="确认执行" variant="signal" icon="✓" @click="execute" />
+                    </div>
+                </div>
+
+                <div
+                    v-if="execution"
+                    class="wb-receipt-card"
+                    :class="{ 'is-diff': hasDiff }"
+                    role="status"
+                >
+                    <span class="wb-receipt-card-glyph" aria-hidden="true">
+                        <Icon :name="hasDiff ? 'warning' : 'success'" :size="18" />
+                    </span>
+                    <div class="wb-receipt-card-text">
+                        <strong>审计号 {{ execution.auditId }} · v{{ execution.version }}</strong>
+                        <span>
+                            {{ hasDiff ? '影响对象有差异，请按审计号核查。' : '已按预览版本执行。' }}
+                            实际影响 {{ execution.affectedIds.join('、') || '无' }}
+                        </span>
+                    </div>
+                </div>
+            </section>
+        </div>
     </WorkPanel>
 </template>

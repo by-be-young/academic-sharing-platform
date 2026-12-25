@@ -1,61 +1,111 @@
 <script setup lang="ts">
-import PageHeading from './PageHeading.vue'
-import ActionButton from './ActionButton.vue'
+import Icon from './Icon.vue'
+import type { IconName } from './icons'
 
-/** 工作台统一反馈、分页和忙碌状态，写入期间锁定表单。模块导航由工作台外壳提供。 */
-defineProps<{title:string; admin?:boolean; message:string; failed:boolean; busy:boolean; page?:number; total?:number}>()
-defineEmits<{load:[page:number]}>()
+/**
+ * 工作台公共面板：图标页头、身份徽标、消息条、忙碌提示与底部分页。
+ * 写入期间继续用 fieldset disabled 锁定表单；消息区同时承担成功与失败反馈，
+ * 所有既有文案与分页事件保持不变。
+ */
+withDefaults(
+    defineProps<{
+        title: string
+        admin?: boolean
+        message: string
+        failed: boolean
+        busy: boolean
+        page?: number
+        total?: number
+        icon?: IconName
+        code?: string
+    }>(),
+    {
+        admin: false,
+        page: undefined,
+        total: undefined,
+        icon: undefined,
+        code: undefined,
+    },
+)
+
+defineEmits<{ load: [page: number] }>()
 </script>
+
 <template>
-    <div class="workspace wrap work-panel">
-        <PageHeading :title="title" :code="admin ? 'ADMIN' : 'CLAIM'" en="SCHOLARIS" />
-        <p v-if="message" :role="failed ? 'alert' : 'status'">{{ message }}</p>
-        <fieldset :disabled="busy" :aria-busy="busy">
+    <div class="workspace wrap work-panel wb-page">
+        <header class="wb-head">
+            <span class="wb-head-glyph" aria-hidden="true">
+                <Icon :name="icon ?? (admin ? 'grid' : 'claim')" :size="22" />
+            </span>
+            <div class="wb-head-text">
+                <p class="wb-head-kicker">
+                    <span class="mono">{{ code ?? (admin ? 'ADMIN' : 'CLAIM') }}</span>
+                    <span aria-hidden="true">/</span>
+                    <span>格物志工作台</span>
+                </p>
+                <h1 class="wb-head-title">{{ title }}</h1>
+            </div>
+            <div class="wb-head-chips">
+                <span class="wb-chip" :class="admin ? 'is-admin' : 'is-applicant'">
+                    <Icon :name="admin ? 'locked' : 'claim'" :size="15" aria-hidden="true" />
+                    {{ admin ? '管理模块' : '申请人' }}
+                </span>
+            </div>
+        </header>
+
+        <div v-if="$slots.toolbar" class="wb-toolbar">
+            <slot name="toolbar" />
+        </div>
+
+        <p
+            v-if="message"
+            class="wb-msg"
+            :class="failed ? 'is-error' : 'is-ok'"
+            :role="failed ? 'alert' : 'status'"
+        >
+            <Icon :name="failed ? 'warning' : 'success'" :size="18" aria-hidden="true" />
+            <span>{{ message }}</span>
+        </p>
+
+        <p v-if="busy" class="wb-busy" role="status" aria-live="polite">
+            <Icon name="refresh" :size="16" class="wb-spin" aria-hidden="true" />
+            <span>正在处理…</span>
+        </p>
+
+        <fieldset class="wb-body" :disabled="busy" :aria-busy="busy">
             <slot />
-            <footer v-if="page" class="work-pager">
-                <span>第 {{ page }} 页 · 共 {{ total }} 条</span>
-                <ActionButton text="刷新" @click="$emit('load',page)" />
-                <ActionButton text="上一页" :disabled="page===1" @click="$emit('load',page-1)" />
-                <ActionButton text="下一页" :disabled="page*20 >= (total ?? 0)" @click="$emit('load',page+1)" />
+
+            <footer v-if="page" class="work-pager wb-pager">
+                <span class="wb-pager-info">
+                    <Icon name="file" :size="15" aria-hidden="true" />
+                    第 <strong class="mono">{{ page }}</strong> 页 · 共
+                    <strong class="mono">{{ total ?? 0 }}</strong> 条
+                </span>
+                <div class="wb-pager-actions">
+                    <button type="button" class="wb-pager-btn" :disabled="busy" @click="$emit('load', page)">
+                        <Icon name="refresh" :size="15" aria-hidden="true" />
+                        <span>刷新</span>
+                    </button>
+                    <button
+                        type="button"
+                        class="wb-pager-btn"
+                        :disabled="page === 1 || busy"
+                        @click="$emit('load', page - 1)"
+                    >
+                        <Icon name="back" :size="15" aria-hidden="true" />
+                        <span>上一页</span>
+                    </button>
+                    <button
+                        type="button"
+                        class="wb-pager-btn"
+                        :disabled="page * 20 >= (total ?? 0) || busy"
+                        @click="$emit('load', page + 1)"
+                    >
+                        <span>下一页</span>
+                        <Icon name="forward" :size="15" aria-hidden="true" />
+                    </button>
+                </div>
             </footer>
         </fieldset>
-        <p v-if="busy" role="status">正在处理…</p>
     </div>
 </template>
-<style>
-.work-panel fieldset { border:0; padding:0; margin:0; min-width:0 }
-.work-panel :is(form,article,footer,fieldset>section) { background:var(--asp-panel); border:1px solid var(--asp-line); border-radius:var(--asp-radius-md); margin-block:var(--asp-space-2); padding:var(--asp-space-3); display:flex; gap:var(--asp-space-2); flex-wrap:wrap; align-items:center; overflow-wrap:anywhere }
-.work-panel :is(h2,h3,article>p,pre) { flex-basis:100%; margin:0 }
-.work-panel fieldset label:not(.checkbox-row):not(.file-picker):not(.sr-only) {
-    display: grid;
-    gap: var(--asp-space-1);
-    margin: 0;
-    min-width: 0;
-    max-width: 100%;
-    font-size: var(--asp-fs-nav);
-}
-.work-panel form { align-items: end; }
-.work-panel .btn--action {
-    min-width: 0;
-    max-width: 100%;
-    min-height: 44px;
-    padding-inline: var(--asp-space-2);
-    white-space: normal;
-    font-size: var(--asp-fs-nav);
-}
-.work-panel :is(.action-rail, .action-icon) { display: none; }
-.work-panel .work-pager {
-    padding-block: var(--asp-space-2);
-    gap: var(--asp-space-1);
-    font-size: var(--asp-fs-nav);
-}
-.work-pager > span { margin-right: auto; }
-.work-panel :is(input:not([type=checkbox]),select,textarea) { border-radius:var(--asp-radius-input); padding:.75rem; border:1px solid var(--asp-line); color:var(--asp-ink); background:var(--asp-paper); max-width:100%; min-width:0 }
-.work-panel pre { white-space:pre-wrap; word-break:break-word; padding:1rem; background:var(--asp-sunken) }
-@media (max-width: 600px) {
-    .work-panel :is(form,article,footer,fieldset>section) { padding:var(--asp-space-2); gap:var(--asp-space-1) }
-    .work-panel form label { width: 100%; }
-    .work-panel fieldset > section > .btn { flex: 1 1 40%; }
-    .work-panel .work-pager { display: grid; grid-template-columns: 1fr 1fr; }
-}
-</style>

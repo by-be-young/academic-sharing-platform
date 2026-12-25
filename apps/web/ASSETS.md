@@ -8,8 +8,11 @@
 | 学科模型、地层、林木和仪器 | [terrain.ts](src/components/terrain.ts)、[TerrainScene.vue](src/components/TerrainScene.vue)，名称取 [demo.ts](src/data/demo.ts) | 自建 Canvas 正交投影与 SVG 标尺，未加载外部模型 |
 | 分区盘、导航和工具图标 | [AppHeader.vue](src/components/AppHeader.vue)、[atlas.css](src/styles/atlas.css) | 自建 SVG 路径和 CSS 几何图形 |
 | 图内点阵和切换箭头 | [app.css](src/styles/app.css) 的 plot-surface、[PlotFrame.vue](src/components/PlotFrame.vue) | 本项目 CSS 与系统字符 |
-| 统计趋势柱、年份 | [StatsView.vue](src/views/StatsView.vue) 的领域趋势 | 自建 SVG，按返回值绘制 |
-| 合作连线、节点、选中环 | [ScholarNetwork.vue](src/components/ScholarNetwork.vue) | 基线 9b6da36 项目图形与本次自建选中环，内容随快照变化 |
+| 统计趋势与预测图表 | [TrendChart.vue](src/components/TrendChart.vue)、[ForecastChart.vue](src/components/ForecastChart.vue)、[stats.css](src/styles/stats.css) | UI-P3 自建 SVG/CSS 图形，斜纹用 SVG pattern，无位图与外部图表库 |
+| 机构排名条形榜与统计面板 | [StatsPanel.vue](src/components/StatsPanel.vue)、[StatsInstitutionsView.vue](src/views/StatsInstitutionsView.vue)、[StatsOverviewView.vue](src/views/StatsOverviewView.vue) | UI-P3 自建 CSS 条形榜与占比环图例，数值随快照变化 |
+| 工作台外壳与模块图形 | [WorkbenchLayout.vue](src/layouts/WorkbenchLayout.vue)、[WorkPanel.vue](src/components/WorkPanel.vue)、[ClaimQueue.vue](src/components/ClaimQueue.vue)、[workbench.css](src/styles/workbench.css) | UI-P4 自建 CSS 与内联 SVG（状态灯、进度条、影响三环、字段 diff 表），复用自绘图标，无位图与外部库 |
+| 首页学科地形缩略图与占比图形 | [DisciplineThumb.vue](src/components/DisciplineThumb.vue)、[HomeView.vue](src/views/HomeView.vue)、[home.css](src/styles/home.css) | UI-P5 自建内联 SVG（三套等轴测地形，320×140 视框）与 CSS 条形/面板；复用 Icon、TypeSeal 与 ScholarAvatar，无位图、渐变与外部动画库 |
+| 合作连线、节点、选中环 | [ScholarNetwork.vue](src/components/ScholarNetwork.vue) | UI-P3 升级的全 SVG 合作网络，节点错峰、焦点脉冲与路径高亮；内容随快照变化 |
 | 按钮纹理、网格、点阵、等高线 | [tokens.css](../packages/ui-tokens/tokens.css) 的 action-texture、action-texture-inv、grid、dots、contour-a、contour-b | 基线 9b6da36 项目内嵌 SVG |
 | 既有结果卡及旧版顶栏的图形 | [ResultCard.vue](src/components/ResultCard.vue)、[TopBarV2.vue](src/components/TopBarV2.vue) | 基线 9b6da36 项目内联 SVG |
 | 线性图标集（69 个） | [icons.ts](src/components/icons.ts)、[Icon.vue](src/components/Icon.vue) | UI-P0 自绘 SVG 路径，UI-P2 补 7 个档案字段图标；24px 网格、1.5px 描边，未引用外部图标库 |

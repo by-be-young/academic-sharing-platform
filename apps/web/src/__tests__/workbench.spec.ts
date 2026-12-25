@@ -6,6 +6,7 @@ import { grantPermission, listAuditEvents, revokePermission } from '@/api/workbe
 import GovernanceView from '@/views/GovernanceView.vue'
 import ReviewView from '@/views/ReviewView.vue'
 import ClaimStatusView from '@/views/ClaimStatusView.vue'
+import AuditView from '@/views/AuditView.vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import CollectionView from '@/views/CollectionView.vue'
 
@@ -121,4 +122,21 @@ it('采集列表显示六态与下游回执', async()=>{
     await flushPromises()
     expect(wrapper.findAll('article')).toHaveLength(6)
     expect(wrapper.text()).toContain('统计 processing')
+    expect(wrapper.findAll('[role="progressbar"]')).toHaveLength(6)
+})
+
+it('审计记录按字段并排对比、高亮差异并保留空值', async () => {
+    const row = { id: 'a1', traceId: 'trace-1', actorType: 'admin', actorId: 'u-1', action: 'governance.execute',
+        objectType: 'output', objectId: 'out-1', detail: '合并重复成果', beforeValue: { title: '旧标题', year: 2024, mergedInto: null },
+        afterValue: { title: '新标题', year: 2024, mergedInto: 'out-2' }, result: 'success', createdAt: '2026-12-25T00:00:00Z' }
+    configureForTest({fetch:vi.fn().mockResolvedValue(reply({items:[row],total:1,page:1}))})
+    const wrapper = mount(AuditView,{global})
+    await flushPromises()
+    expect(wrapper.get('.wb-audit-event').classes()).toContain('is-success')
+    expect(wrapper.findAll('.wb-diff tbody tr')).toHaveLength(3)
+    expect(wrapper.findAll('.wb-diff tr.is-changed')).toHaveLength(2)
+    const changed = wrapper.findAll('.wb-diff tr.is-changed').map(tr => tr.text())
+    expect(changed.join(' ')).toContain('新标题')
+    expect(changed.join(' ')).toContain('out-2')
+    expect(wrapper.get('.wb-diff tbody tr:not(.is-changed)').text()).toContain('2024')
 })

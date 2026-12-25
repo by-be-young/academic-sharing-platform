@@ -6,7 +6,7 @@ const entries = [
     { name: '学者门户与成果', scope: '公开档案、成果关系、来源与可见范围', to: '/scholars' },
     { name: '认领申请与审核', scope: '申请追踪、证明材料与人工决定', to: '/claim' },
     { name: '异步采集任务', scope: '提交、进度查询、停止与失败重开', to: '/admin/collection' },
-    { name: '统计快照', scope: '范围、口径版本、更新时间与刷新状态', to: '/stats' },
+    { name: '统计快照', scope: '范围、口径版本、更新时间与刷新状态', to: '/stats/overview' },
 ]
 </script>
 <template>

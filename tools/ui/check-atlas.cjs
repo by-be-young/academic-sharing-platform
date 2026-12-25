@@ -4,7 +4,8 @@ const assert = require('node:assert/strict')
 const fs = require('node:fs')
 const path = require('node:path')
 // 四个主页面与全部子页面的规范地址
-const routes = ['/', '/archive/outputs', '/archive/scholars', '/archive/scholars/1', '/archive/outputs/1', '/stats',
+const routes = ['/', '/archive/outputs', '/archive/scholars', '/archive/scholars/1', '/archive/outputs/1',
+    '/stats/overview', '/stats/institutions', '/stats/trends', '/stats/network',
     '/archive/scholars/1/claim', '/workbench/claims', '/workbench/profile', '/workbench/admin/collection',
     '/workbench/admin/claims', '/workbench/admin/governance', '/workbench/admin/audit', '/workbench/admin/access',
     '/docs', '/login', '/ui-kit', '/missing']
@@ -17,8 +18,11 @@ const legacy = [
     ['/claim/status', '/workbench/claims', ''],
     ['/profile/manage?scholar=1', '/workbench/profile', '?scholar=1'],
     ['/admin/audit?traceId=t1', '/workbench/admin/audit', '?traceId=t1'],
+    ['/stats?field=0812&scholar=1', '/stats/overview', '?field=0812&scholar=1'],
+    ['/stats?tab=ranking&field=AI', '/stats/institutions', '?field=AI'],
+    ['/stats?tab=network&field=AI', '/stats/network', '?field=AI'],
 ]
-const shots = ['/', '/stats', '/archive/outputs', '/archive/scholars', '/workbench/claims', '/workbench/admin/claims', '/ui-kit']
+const shots = ['/stats/overview', '/archive/outputs', '/archive/scholars', '/workbench/claims', '/workbench/profile?scholar=1', '/workbench/admin/claims', '/workbench/admin/collection', '/workbench/admin/governance', '/workbench/admin/audit', '/workbench/admin/access', '/ui-kit']
 const stability = {}
 
 async function check() {
@@ -54,18 +58,19 @@ async function check() {
                 const rows = {
                     // 年份起止输入框在直方图下方同行；类型芯片在窄屏允许换行，不参与同行断言
                     '/archive/outputs': ['.year-range input'],
-                    '/stats': ['.filter-bar input[type=number]'],
-                    // 模块导航在宽屏保持单行；窄屏允许换行，只要求不被裁切
-                    '/workbench/admin/claims': width >= 1024 ? ['.subnav a', 'fieldset > section > .btn'] : ['fieldset > section > .btn'],
+                    '/stats/overview': ['.st-years input[type=number]'],
+                    // 工作台桌面左侧模块导航保持纵列；窄屏改为横向胶囊条，由页面溢出检查兜底
+                    '/workbench/admin/claims': width >= 1024 ? ['.wb-nav .wb-nav-item'] : [],
+                    '/workbench/admin/audit': width >= 1024 ? ['.wb-filter-actions .wb-btn'] : [],
                 }
                 for (const selector of rows[url] ?? []) {
                     const positions = await page.locator(selector).evaluateAll(nodes =>
                         nodes.map(node => Math.round(node.getBoundingClientRect().top)))
                     assert.ok(positions.length >= 2 && new Set(positions).size === 1, width + ' ' + url + ' ' + selector)
                 }
-                if (url === '/workbench/admin/claims') {
-                    const clipped = await page.locator('.subnav a').evaluateAll(nodes => nodes.filter(node => {
-                        const box = node.getBoundingClientRect(), host = node.closest('.subnav').getBoundingClientRect()
+                if (url === '/workbench/admin/claims' && width >= 1024) {
+                    const clipped = await page.locator('.wb-nav-item').evaluateAll(nodes => nodes.filter(node => {
+                        const box = node.getBoundingClientRect(), host = node.closest('.wb-nav').getBoundingClientRect()
                         return box.left < host.left - 1 || box.right > host.right + 1
                     }).length)
                     assert.equal(clipped, 0, width + ' ' + url + ' 模块导航被裁切')
@@ -75,6 +80,36 @@ async function check() {
                     await page.screenshot({ path: path.join('build/ui', width + url.replaceAll('/', '-') + '.png') })
                 }
             }
+            // 首页专项：首屏布局偏移、图形化元素、文字不裁切与整页视觉证据
+            await page.goto('/')
+            await page.waitForSelector('.hm-home .hm-hero')
+            await page.waitForTimeout(700)
+            const homeInitialCls = await page.evaluate(() => Number((window.__cls || 0).toFixed(5)))
+            assert.equal(await page.locator('.hm-quick-link').count(), 4)
+            assert.equal(await page.locator('.hm-metric').count(), 3)
+            assert.equal(await page.locator('.hm-output-grid .hm-output-card').count(), 3)
+            assert.equal(await page.locator('.discipline-grid .hm-disc-card').count(), 3)
+            assert.equal(await page.locator('.discipline-grid .hm-disc-thumb svg').count(), 3)
+            assert.equal(await page.locator('.hm-home .demo-label').count(), 1)
+            assert.equal(await page.locator('.hm-overview .demo-label').count(), 1)
+            const clippedQuick = await page.locator('.hm-quick-label').evaluateAll(nodes =>
+                nodes.filter(node => node.scrollWidth > node.clientWidth + 1).map(node => node.textContent))
+            assert.deepEqual(clippedQuick, [], width + ' 首页快捷入口文字被裁切')
+            // 逐段滚动触发 CountUp，再回到顶部截整页；指标容器固定宽度，增长过程不应推动周边元素
+            await page.evaluate(async () => {
+                for (const node of document.querySelectorAll('.hm-overview, .hm-section, .hm-claim')) {
+                    node.scrollIntoView({ behavior: 'instant', block: 'center' })
+                    await new Promise(resolve => setTimeout(resolve, 120))
+                }
+            })
+            await page.waitForFunction(() => [...document.querySelectorAll('.hm-metric-num')].map(node => node.textContent.trim()).join('/') === '12/4/3')
+            const homeScrollCls = await page.evaluate(() => Number(window.__cls.toFixed(5)))
+            await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+            await page.waitForTimeout(680)
+            await page.screenshot({ path: path.join('build/ui', `home-${width}${dark ? '-dark' : ''}.png`), fullPage: true })
+            stability[width] = { ...(stability[width] || {}), homeInitialCls, homeScrollCls }
+            assert.ok(homeInitialCls <= 0.02, width + ' 首页首屏布局偏移超限 ' + homeInitialCls)
+            assert.ok(homeScrollCls <= 0.02, width + ' 首页滚动触发布局偏移超限 ' + homeScrollCls)
             if (width === 1366) {
                 for (const [from, pathname, search] of legacy) {
                     await page.goto(from)
@@ -129,9 +164,10 @@ async function check() {
             }
             await page.getByRole('button', { name: '切换到计算机科学与技术' }).click()
             // 静态档案与学科不携带样例 ID 或学科码跳转，地形图保留真实检索入口。
-            assert.equal(await page.locator('.home-latest .output-row').count(), 3)
-            assert.equal(await page.locator('.discipline-card .demo-label').count(), 3)
-            assert.equal(await page.locator('.home-latest .output-row a, .discipline-grid a, main a[href*="field="]').count(), 0)
+            assert.equal(await page.locator('.hm-output-grid .hm-output-card').count(), 3)
+            assert.equal(await page.locator('.hm-overview .demo-label').count(), 1)
+            assert.equal(await page.locator('.hm-output-grid a, .discipline-grid a, main a[href*="field="]').count(), 0)
+            assert.equal(await page.locator('.home-latest .text-link').getAttribute('href'), '/archive/outputs?type=paper&sort=recency')
             if (width === 1366) {
                 await page.locator('.browse-index').click()
                 await page.waitForFunction(() => window.scrollY > 100)
@@ -139,7 +175,7 @@ async function check() {
                 await page.waitForFunction(() => window.scrollY < 100)
             }
             assert.ok(await page.evaluate(() => document.querySelector('.plot').getBoundingClientRect().bottom <=
-                document.querySelector('.overview-band').getBoundingClientRect().top))
+                document.querySelector('.hm-overview').getBoundingClientRect().top))
             await page.keyboard.press('/')
             await page.waitForSelector('#home-query:focus')
             await page.keyboard.type('gt?')
@@ -193,12 +229,13 @@ async function check() {
             await respond('**/stats/network/1?*', snapshot({ calculationNodeCount: 2,
                 nodes: [{ id: '1', name: '甲', degreeCentrality: 1 }, { id: '2', name: '乙', degreeCentrality: 1 }],
                 edges: [{ source: '1', target: '2', sharedOutputCount: 1 }] }))
+            // 旧统计链接落到总览子页并保留范围；合作网络子页保留图内键盘与滑动切换。
             await page.goto('/stats?field=0812&scholar=1')
-            for (const [title, expected] of [['领域趋势', '2025'], ['合作网络', '乙']]) {
-                const plot = page.locator('figure[aria-label^="' + title + '"]')
-                await plot.locator('button[aria-label="下一项"]').click()
-                assert.ok((await plot.locator('figcaption').innerText()).includes(expected))
-            }
+            assert.equal(new URL(page.url()).pathname, '/stats/overview')
+            await page.goto('/stats/network?field=0812&scholar=1')
+            const plot = page.locator('figure[aria-label^="合作网络"]')
+            await plot.locator('button[aria-label="下一项"]').click()
+            assert.ok((await plot.locator('figcaption').innerText()).includes('乙'))
             assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
             const summary = { id: '1', type: 'paper', title: '测试成果', authors: [], relatedDate: { value: '2025', precision: 'year' } }
             await respond('**/search/outputs?*', { items: [summary], total: 1, page: 1, size: 10, nextCursor: null,
@@ -217,7 +254,7 @@ async function check() {
             await page.waitForSelector('#archive-query')
             await page.waitForTimeout(600)
             const cls = await page.evaluate(() => window.__cls)
-            stability[width] = cls
+            stability[width] = { ...(stability[width] || {}), crossPageCls: cls }
             assert.ok(cls <= 0.02, width + ' 跨页过渡布局偏移超限 ' + cls)
             console.log(width, routes.length, 'routes and interactions checked')
             await page.close()

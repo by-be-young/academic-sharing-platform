@@ -1,6 +1,6 @@
 # UI 与交互优化计划（草案）
 
-> **上游依据**：[视觉规范 v3.1](视觉规范.md)、[UI 设计说明书](UI设计说明书.md)、[页面 00～10](pages/00-通用约定.md)、[设计令牌](../../../apps/packages/ui-tokens/tokens.css)。
+> **上游依据**：[视觉规范 v3.7](视觉规范.md)、[UI 设计说明书](UI设计说明书.md)、[页面 00～10](pages/00-通用约定.md)、[设计令牌](../../../apps/packages/ui-tokens/tokens.css)。
 > **下游文档**：确认后修订视觉规范 v3.2、页面文档与 UI 设计说明书信息架构章节，并驱动 `apps/web` 改造。
 > **状态**：草案，待人工评审。本轮只产出本计划，不改动代码与既有规范正文。
 
@@ -11,6 +11,9 @@
 | v0.1 | 2026-12-25 | 吴昌骏 / 待评审 | 初版：四条诉求的现状诊断、目标信息架构、图形化与动效方案、分阶段实施与验收口径 |
 | v0.2 | 2026-12-25 | 吴昌骏 / 待评审 | 记录 P0 交付、P1 实施采用的默认决策与两处收窄 |
 | v0.3 | 2026-12-25 | 吴昌骏 / 待评审 | 记录 P2 档案域实施结果、验证证据与六处接口收窄 |
+| v0.4 | 2026-12-25 | 吴昌骏 / 待评审 | 记录 P3 统计域实施结果、四个子页与接口收窄，更新阶段进度 |
+| v0.5 | 2026-12-25 | 吴昌骏 / 待评审 | 记录 P4 工作台域实施结果：左侧模块导航、七个模块图形化、验证与收窄，更新阶段进度 |
+| v0.6 | 2026-12-25 | 吴昌骏 / 待评审 | 记录 P5 首页图形化与收口：首屏与概览重排、地形缩略图、唯一静态样例图例、死样式清理、首屏 CLS 修复与验证证据 |
 
 ## 1. 目标与边界
 
@@ -35,7 +38,7 @@
 | --- | --- | --- |
 | 排版与重点 | 首页学科卡只有编号、名称、英文与计数，卡片大面积留白；概览带、学科卡、最近归档重复出现「静态样例」徽章（[HomeView.vue](../../../apps/web/src/views/HomeView.vue)） | 缺少视觉重心，重复标识稀释重点 |
 | 排版与重点 | 检索结果行的类型、年份、标题、作者、引用数同权重排列；「引用未知」「含未认领学者」以文字表达（[SearchView.vue](../../../apps/web/src/views/SearchView.vue)） | 无法一眼判断成果类型、影响力与完整度 |
-| 排版与重点 | 统计页 6 个文本输入加 5 个面板纵向堆叠，趋势同时给出 SVG 柱与 meter 列表（[StatsView.vue](../../../apps/web/src/views/StatsView.vue)） | 信息重复，条件区挤压数据区 |
+| 排版与重点 | 统计页 6 个文本输入加 5 个面板纵向堆叠，趋势同时给出 SVG 柱与 meter 列表（旧单页已由 P3 拆为四个子页，见 §11.3） | 信息重复，条件区挤压数据区 |
 | 排版与重点 | 成果详情把元信息、类型专属字段、正文五节、完整度说明全部纵向展开（[OutputView.vue](../../../apps/web/src/views/OutputView.vue)） | 缺少「先判断是什么」的图形摘要 |
 | 排版与重点 | 管理五页共用 [WorkPanel.vue](../../../apps/web/src/components/WorkPanel.vue) 外壳，队列与详情不分离，审计直接打印 JSON（[AuditView.vue](../../../apps/web/src/views/AuditView.vue)） | 无视觉层级，证据以原始文本呈现 |
 | 减少文字 | 每页标题带编号、英文标签、中文标题与描述句；筛选区保留整段说明文字 | 说明性文字占据首屏，图形几乎只出现在导航 |
@@ -207,7 +210,7 @@ P0 已按本清单修订并升到 v3.2；P1 追加 §6 页面范式、§7 窄屏
 
 每阶段独立 PR，按 `feature/<类型>/<短名>` 到整合分支再到 `develop` 的流程执行；本计划不包含提交、推送与合并动作。
 
-进度：P0 与 P1 已按上表实施，改动仍在工作树，未提交、未推送、未合并。P1 对本表的两处收窄见 §11 实施记录。
+进度：P0 至 P2 已合入 develop 并发布（PR #63，合并提交 f36fef5d）；P3 统计域、P4 工作台域与 P5 首页收口均在工作树完成并通过本地验证，尚未提交、推送与合并。各批对本表的收窄见 §11 实施记录。
 
 ## 9. 验证与验收
 
@@ -290,9 +293,79 @@ P0 已按本清单修订并升到 v3.2；P1 追加 §6 页面范式、§7 窄屏
 
 验证（2026-12-25，仓库根）：`npm run typecheck` 通过；`npm run test --workspace @asp/web` 11 个文件 99 项通过（新增 `archive-widgets.spec.ts` 7 项，重写 `search-view`、`detail-views` 并同步 `stats-timeline` 的时间线断言）；`npm run build` 通过；无头 Chrome 以合成样例数据复核 1366 与 375 宽共 11 张截图（`build/ui/p2-*.png`），无横向溢出、无控制台错误。`tools/ui/check-atlas.cjs` 的筛选行断言改为只校验年份起止输入框（类型芯片在窄屏允许换行）；本机缺少 Playwright 模块，脚本未执行。
 
+### 11.3 P3 实施记录（统计域四个子页与图表）
+
+范围：统计分析由旧单页拆为 `/stats/overview`、`/stats/institutions`、`/stats/trends`、`/stats/network` 四个子页；旧 `/stats` 与 `tab=ranking|trends|network` 重定向到对应子页并保留其余查询。样式集中在 `apps/web/src/styles/stats.css`。
+
+| 计划项 | P3 实际落地 | 对应源码 |
+| --- | --- | --- |
+| 范围条与共享状态 | 子页导航下一条范围条（领域代码、起止年、查询、高级条件抽屉）与已选条件芯片；机构与学者条件写入地址栏并跨子页保留；非法年份与必填领域给出原错误提示 | `layouts/StatsLayout.vue`、`composables/useStatsScope.ts` |
+| 总览 | 三张 KPI 块（有效成果墨底反白）、四类成果灰阶占比环与图标行、年份未知与机构未知；重新查询保留旧快照并标记更新中 | `views/StatsOverviewView.vue`、`components/RingGauge.vue` |
+| 机构排名 | 类型芯片、条形榜与表格分段切换、相对峰值条（信号黄标已认领段）、固定 snapshotId 翻页；类型写入 `type` 查询 | `views/StatsInstitutionsView.vue` |
+| 趋势与预测 | 趋势柱最新期信号黄，柱下保留年份、成果数与同比行列表；预测用实心柱与斜纹柱区分，给出方法、MAE 与基线对比条、数值表与预测快照元信息；机构范围先读网络快照，缺学者或网络不可用分别提示 | `components/TrendChart.vue`、`components/ForecastChart.vue`、`views/StatsTrendsView.vue` |
+| 合作网络 | 未指定学者给出引导与填写入口；网络图节点错峰、焦点脉冲、路径高亮，保留 PlotFrame 切换与折叠节点列表；度中心度基于完整筛选图，合作路径节点可进入对应门户 | `views/StatsNetworkView.vue`、`components/ScholarNetwork.vue` |
+| 局部刷新与动效 | `usePanel` 增加 `{ keep?: boolean }` 以保留旧快照；刷新降透明度、页头更新中徽标；柱体错峰生长、边绘制进入、节点缩放出现；减少动效偏好下直接切换 | `api/usePanel.ts`、`styles/stats.css` |
+| 窄屏 | 640px 以下图表按比例加宽并在自身框内横向滑动，网络图放大节点描边与标签；375 宽无页面横向溢出 | `styles/stats.css` |
+
+收窄与保留项：
+
+1. 四个子页共用同一范围条，不在每个子页重复查询表单；趋势与预测同页纵向排列。
+2. 机构范围预测无学者时保持引导，不自动推断学者；路径与中心度沿用同一网络快照。
+3. 网络图保持单列展示，节点较多时由折叠节点列表提供等价文本；未启用 L3 共享元素过渡。
+4. 已有文案与降级语义保留：错误「起始年应早于或等于结束年。」「请输入领域代码。」，加载与更新中、快照刷新失败、空快照与当前范围暂无数据等提示不变。
+
+验证（2026-12-25，仓库根）：`npm run typecheck` 通过；`npm run test --workspace @asp/web` 11 个文件 109 项通过（`stats-timeline.spec.ts` 10 项覆盖统计四子页、保留旧快照、预测斜纹与降级、网络中心度与路径、范围条跨子页及非法年份）；`npm run build` 通过；无头 Chrome 以合成样例数据复核 1366 与 375 宽共 13 张截图（`build/ui/p3-*.png`），覆盖四个子页、高级条件抽屉、旧链接重定向、未指定学者引导与暗色主题，均无横向溢出与控制台异常。`tools/ui/check-atlas.cjs` 已同步四个子页与旧链接映射；本机缺少 Playwright 模块，脚本未执行。
+
+### 11.4 P4 实施记录（工作台域七个模块与统一外壳）
+
+范围：工作台外壳改为桌面左侧模块导航（申请与维护 2 项、管理模块 5 项），窄屏横向胶囊条；顶部面包屑旁加模块数、当前模块与登录态芯片，未登录时显示访客提示条。样式集中在 `apps/web/src/styles/workbench.css`。
+
+| 计划项 | P4 实际落地 | 对应源码 |
+| --- | --- | --- |
+| 工作台外壳 | 桌面左侧导航、当前项信号黄底与右移箭头；窄屏横向可滑胶囊条；顶部状态汇总芯片；访客登录与学者认领图形入口；保留 `.subnav a` 7 条与当前项 `aria-current` | `layouts/WorkbenchLayout.vue` |
+| 统一页头 | WorkPanel 图标页头（模块 / 视图 / 格物志工作台）、身份徽章、消息条、忙碌提示、fieldset 禁用、工具栏插槽与分页条 | `components/WorkPanel.vue` |
+| 认领审核与我的申请 | ClaimQueue 分段切换认领申请/申诉记录，状态徽章映射七态与三态，行内展开详情，证据文件卡、上次申请提示与三项核对胶囊；保留补交、申诉与通过门控 | `components/ClaimQueue.vue` |
+| 采集任务 | 创建卡、状态下拉筛选、状态灯脉冲、StatusBadge、自绘进度条（总量未知斜纹循环）、获取/失败/尝试胶囊、三段下游回执与失败原因条 | `views/CollectionView.vue` |
+| 数据治理 | 左队列右粘性详情；当前档案与拟执行变更对比卡；治理动作/目标/理由表单与预览；SVG 影响三环（r=26）与执行回执卡 | `views/GovernanceView.vue` |
+| 审计记录 | 筛选表单、事件卡结果色条与徽章、图标 meta 胶囊、字段并排 diff 表（变化行高亮、缺失 `—`、保留 `null`）；时间格式化为 `YYYY-MM-DD HH:mm UTC` | `views/AuditView.vue`、`api/format.ts` |
+| 权限范围与门户维护 | 四格权限矩阵（激活格反相）、授予/撤销分段与本地回执；门户维护深色完善清单、公开/受限图形预览与两张表单，保留全部错误与冲突文案 | `views/AccessView.vue`、`views/ProfileManageView.vue` |
+| 窄屏与动效 | 1100/900/720/640 断点；审计 diff 表 640 以下压缩列宽与值内换行；状态灯脉冲、进度 `scaleX`、三环弧长、详情/回执淡入；减少动效偏好下直接切换 | `styles/workbench.css` |
+
+收窄与保留项：
+
+1. 工作在既有接口与字段上做展示层改造，未新增后端参数；我的申请与审核共用 ClaimQueue 组件，按管理员或申请人身份切换视图。
+2. 审核、治理、采集的动作门控与版本、幂等、降级语义保持不变；按钮隐藏不替代服务端校验。
+3. 未启用 L3 共享元素过渡；签到/积分等非本批模块不在计划内。
+4. 既有文案与测试断言保留：上次申请、证明不清晰、提交申诉、统计 processing、有差异、当前维护清单为空、补充ORCID、补齐成果来源等。
+
+验证（2026-12-25，仓库根）：`npm run typecheck` 通过；`npm run test --workspace @asp/web` 11 个文件 110 项通过（`workbench.spec.ts` 新增审计字段 diff 与 6 个进度条断言）；`npm run build` 通过；`npm run check:docs` 通过（1060 个文本文件、125 份提示词、0 问题）；`git diff --check` 无空白错误；无头 Chrome 以合成样例数据完成 1366 宽 7 页、375 宽 7 页与暗色 4 页截图（`build/ui/p4-*.png`），另含审核展开与申诉三项核对，共 19 张，均无页面横向溢出与控制台异常。`tools/ui/check-atlas.cjs` 已同步工作台路径与选择器；本机缺少 Playwright 模块，脚本未执行。
+
+### 11.5 P5 实施记录（首页图形化与收口）
+
+范围：总览首页按 §5.3 重排并完成死样式清理、首屏布局稳定性修复、测试与走查脚本同步；不改业务路由与接口。样式集中在 `apps/web/src/styles/home.css`。
+
+| 计划项 | P5 实际落地 | 对应源码 |
+| --- | --- | --- |
+| 首屏 | 左侧品牌字、定位短句、胶囊检索框、四枚图标快捷入口（1280px 以下转两列）与浏览档案锚点；右侧保留学科地形、角度尺、刻度与箭头 | `views/HomeView.vue`、`styles/home.css` |
+| 档案概览 | 切角白色面板；三枚等宽大数字由 CountUp 进入视口递增；四类成果灰阶占比条与图例、三学科分布条；全页唯一「静态样例」图例放在面板右上 | `views/HomeView.vue`、`components/CountUp.vue` |
+| 学科卡与最近归档 | 三张学科卡加自绘等轴测地形缩略图（三套地形纹理），保留序号、学科码、名称、英文、占比条与计数；最近归档改为三张卡片（类型方章、标题、重叠作者缩写圈、年份、引用条），卡片不链接样例详情；认领入口收为深色面板加单按钮 | `components/DisciplineThumb.vue`、`views/HomeView.vue` |
+| 死样式清理 | 从 `app.css` 删除旧 `.overview-band/.overview-label/.overview-stat`、旧 `.discipline-*/.discipline-bottom`（含移动端绝对定位覆盖）与 `.latest-layout/.archive-note/.claim-banner` 及旧响应式规则；从 `atlas.css` 删除 `.narrow-break`；保留 `.home-section/.section-heading/.scholar-card` 共享样式 | `styles/app.css`、`styles/atlas.css` |
+| 首屏零跳变 | 修复首屏 CLS 0.11563：`App.vue` 在 `router.isReady()` 并 `nextTick` 后同时挂载 `RouterView` 与 `AppFooter`；`scrollBehavior` 在首屏（`!from.matched.length`）直接返回 `{ left: 0, top: 0 }`，不等待出场过渡 | `App.vue`、`router/index.ts` |
+| 动效与窄屏 | 快捷入口与卡片错峰上浮淡入、占比条与引用条按 `scaleX` 生长、数字递增；1280/900/760/640/390 断点；减少动效偏好下全部直接切换 | `styles/home.css` |
+| 测试与走查脚本 | 首页路由断言改为新 DOM（`.hm-quick-link` 4、`.demo-label` 1、`.hm-output-card` 3、`.hm-disc-thumb` 3、浏览论文链接带 `type=paper&sort=recency`），补首屏滚动策略单测；`check-atlas.cjs` 首页专项采集首屏与滚动 CLS、快捷入口不裁切、指标计数与整页截图 | `__tests__/routes.smoke.spec.ts`、`tools/ui/check-atlas.cjs` |
+
+收窄与保留项：
+
+1. 首页最近归档卡片与学科卡继续不跳转样例详情或带学科码的过滤链接，只保留区块头和认领面板的真实入口；地形图的检索入口不传样例学科码。
+2. 1366×960 首屏中指标数字位于折叠线下方（约 y=926），进入 92% 视口后才从 0 递增到 12、4、3；容器宽度固定，不推动布局。
+3. L3 共享元素过渡未启用；首屏以门控挂载消除空壳布局偏移，跨页沿用 120ms 出场加 240ms 入场。
+4. `check-atlas.cjs` 新增首页专项断言与截图，但本机仍缺外部 Playwright，脚本未执行。
+
+验证（2026-12-25，仓库根）：`npm run typecheck` 通过；`npm run test --workspace @asp/web` 11 个文件 111 项通过；`npm run build` 通过；`npm run check:docs` 通过（1065 个文本文件、126 份提示词、0 问题）；`git diff --check` 无空白错误。无头 Chrome 以首页探针复核 1366 亮色、1024 亮色、375 亮色与 1366 暗色：初始 CLS 均为 0，滚动触发数字递增后 CLS 为 0 至 0.0043，均无整页横向溢出，指标均到达 12/4/3；真实点击顶栏切换 首页→档案→统计→工作台→首页 后路径全部正确、输入后 CLS 均为 0。截图与稳定性明细见 [UI-P5 布局稳定性与走查报告](../../06-测试/UI-P5-布局稳定性与走查报告.md)。
+
 ## 12. 过程留痕
 
-- 提示词登记：实施前在 `prompts/` 登记本次提示词并在 [prompts/README.md](../../../prompts/README.md) 登记一次，编号以清单实际最大值为准（当前代码生成类最大为 PRM-CODEGEN-053）。
+- 提示词登记：实施前在 `prompts/` 登记本次提示词并在 [prompts/README.md](../../../prompts/README.md) 登记一次，编号以清单实际最大值为准（P3 已登记至 PRM-CODEGEN-057，P4 已登记至 PRM-CODEGEN-058，P5 已登记至 PRM-CODEGEN-059）。
 - AI 使用日志：[AI 使用日志](../../10-过程记录/AI使用日志.md) 追加条目。
 - 交接单：每阶段按[任务拆解与 Agent 交接](../../09-协作规范/08-任务拆解与Agent交接.md) 出交接单。
 - 证据：走查截图与布局稳定性报告存 `build/ui`，测试报告按需入 `docs/06-测试`。

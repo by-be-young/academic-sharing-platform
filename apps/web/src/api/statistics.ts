@@ -16,7 +16,7 @@ export interface Snapshot<T> {
         result: T
     }
 }
-interface Overview {
+export interface Overview {
     effectiveOutputs: number
     scholars: number
     institutions: number
@@ -24,15 +24,15 @@ interface Overview {
     unknownYearOutputs: number
     unknownInstitutionOutputs: number
 }
-interface Ranking {
+export interface Ranking {
     institutionId: string
     name: string
     rank: number
     outputCount: number
     claimedOutputCount: number
 }
-type Rankings = Snapshot<Ranking[]> & { snapshot: null | { page: number; size: number; total: number } }
-interface Trend {
+export type Rankings = Snapshot<Ranking[]> & { snapshot: null | { page: number; size: number; total: number } }
+export interface Trend {
     year: number
     outputCount: number
     yearOnYear: number | null
@@ -47,8 +47,8 @@ interface Analytics {
     state: 'ready' | 'not_generated' | 'refresh_failed'
     snapshotId: string | null
 }
-interface Point { period: string; value: number }
-interface Forecast {
+export interface Point { period: string; value: number }
+export interface Forecast {
     state: 'ready' | 'insufficient_data' | 'prediction_unavailable'
     snapshotId: string | null
     history: Point[]

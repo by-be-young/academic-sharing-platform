@@ -39,6 +39,9 @@
 | v1.31 | 2026-12-25 | 吴昌骏 / 待评审 | 追加 UI-P0 规范与基础组件执行记录 |
 | v1.32 | 2026-12-25 | 吴昌骏 / 待评审 | 追加 UI-P1 壳层与路由执行记录 |
 | v1.33 | 2026-12-25 | 吴昌骏 / 待评审 | 追加 UI-P2 档案域页面执行记录 |
+| v1.34 | 2026-12-25 | 吴昌骏 / 待评审 | 追加 UI-P3 统计域四个子页与图表执行记录 |
+| v1.35 | 2026-12-25 | 吴昌骏 / 待评审 | 追加 UI-P4 工作台域七个模块与统一外壳执行记录 |
+| v1.36 | 2026-12-25 | 吴昌骏 / 待评审 | 追加 UI-P5 首页图形化与收口执行记录，含首屏 CLS 修复与布局稳定性实测 |
 
 ## 修订记录
 
@@ -69,6 +72,7 @@
 | 2026-12-20 | 刘凯文 | 完成 C2-10 回归报告：后端 132 项、Python 184 passed/6 skipped、前端 48 项；CI Stage 2 #16 全栈 13 容器健康；登记未执行缺口 |
 | 2026-12-25 | 吴昌骏 | 追加 UI-P0（PRM-CODEGEN-054）执行记录；视觉规范 v3.2 与素材许可清单 v1.3 待人工评审 |
 | 2026-12-25 | 吴昌骏 | 追加 UI-P1（PRM-CODEGEN-055）执行记录；视觉规范 v3.3、页面 00 v1.3 与 UI 设计说明书 v1.7 待人工评审 |
+| 2026-12-25 | 吴昌骏 | 追加 UI-P4（PRM-CODEGEN-058）与 UI-P5（PRM-CODEGEN-059）执行记录；视觉规范 v3.6/v3.7、页面 00、UI 设计说明书 v1.10/v1.11、素材许可清单 v1.6/v1.7 与优化计划 v0.5/v0.6 待人工评审 |
 
 这是 AI 流水唯一维护位置。测试报告和修正案例放 `docs/06-测试/`，引用本日志；不另建平行流水。
 只追加实际执行记录，未知模型/人工评价写明未提供或未完成评审。
@@ -2013,3 +2017,42 @@ deepseekV4.1flash 按用户“全部合入分组主分支，并且修复完善�
 | 合并与发布 | 提交 601e3c42、52a8508c 推送至 feature/feat/ui-refresh-p0-p2；PR #63 的文档检查与两次全栈验证通过后合入 develop，合并提交 f36fef5d。ECS 单服务发布 web-ui-f36fef5d-20261225：web.tar.gz 校验值 dd3231c41f151587e3ab6d7ecb343a2b0434a560358dce97c67ad4b80c452c86，56 个构建文件逐个校验通过；旧镜像标记 scholaris-web:before-web-ui-f36fef5d-20261225，新镜像 ed0efd156f35902688b8bea08efd5d0fe714d103c8cedab67b2cb354c0333790 标记为 latest，仅重建 web 容器，其余 13 个容器 ID 不变；公网首页入口为 assets/index-fxILsMe6.js，与本地产物 SHA256 一致，/archive/outputs、/archive/scholars、/ui-kit 与 ping 均返回 200 |
 | 回退 | releases/web-ui-f36fef5d-20261225 下 previous-dist 与 before.tar.gz 保存旧 dist；重新标记 scholaris-web:before-web-ui-f36fef5d-20261225 为 latest 后单独重建 web 即可回退，未演练回滚 |
 | 交接 | [UI-P2 交接](交接/UI-P2-20261225-交接.md) |
+
+## 2026-12-25 · UI 与交互优化第四批（UI-P3）· PRM-CODEGEN-057 · 未评审
+
+| 项目 | 记录 |
+| --- | --- |
+| 任务 / 工具 / 模型 | UI-P3 统计域页面；deepseekV4.1flash；吴昌骏；基线 56274e41（develop） |
+| 提示词 | [PRM-CODEGEN-057](../../prompts/codegen/PRM-CODEGEN-057-UI优化第四批统计域页面.md)，登记见 [prompts/README.md](../../prompts/README.md) §4.4 |
+| 范围 | `/stats` 拆为总览、机构、趋势、网络四个子页，旧 `/stats` 与 `tab=ranking\|trends\|network` 重定向保留查询；新增 StatsLayout、useStatsScope、StatsOverviewView、StatsInstitutionsView、StatsTrendsView、StatsNetworkView、TrendChart、ForecastChart 与 styles/stats.css；重写 StatsPanel 与 ScholarNetwork 图交互；usePanel 增加 keep 选项保留旧快照；ui-types 的 SubNavItem 支持 query/hash；首页与能力目录改为规范路径；删除 StatsView.vue；同步 stats-timeline、routes.smoke、check-atlas.cjs；视觉规范 v3.5、页面 06 v1.5、UI 设计说明书 v1.9、优化计划 v0.4、素材许可清单 v1.5、apps/web README 与 ASSETS 同步 |
+| 验证 | `npm run typecheck`、`npm run test --workspace @asp/web`（11 文件 109 项，stats-timeline 10 项）、`npm run build`、`npm run check:docs`（1057 个文本文件、124 份提示词、0 问题）、`git diff --check` 通过；经调试协议以合成统计接口数据在 1366 宽跑四个子页、高级条件抽屉、旧链接重定向、网络上未指定学者与暗色主题，在 375 宽跑四个子页，共 13 张截图，均无横向溢出与控制台异常；走查修复领域输入框被全局 label 规则撑高、抽屉与路径表单标签间距、窄屏图表字号过小和网络图标签过小 |
+| 未执行 | 外部 Playwright 走查 `node tools/ui/check-atlas.cjs` 未运行（本机未安装 Playwright）；320 宽度与 CLS 实测未覆盖；L3 共享元素过渡未启用 |
+| 边界 | 未改后端、数据面与契约；统计错误、加载、更新中、快照失败、空快照、预测不可用、无路径与未指定学者等旧语义保留；工作树未提交、未推送、未合并 |
+| 待确认 | [优化计划](../../docs/05-构件设计/ui/UI与交互优化计划.md) §11 总决策、§11.3 收窄；视觉规范 v3.5、页面 06 v1.5、UI 设计说明书 v1.9 与素材许可清单 v1.5 的人工评审 |
+| 交接 | [UI-P3 交接](交接/UI-P3-20261225-交接.md) |
+
+## 2026-12-25 · UI 与交互优化第五批（UI-P4）· PRM-CODEGEN-058 · 未评审
+
+| 项目 | 记录 |
+| --- | --- |
+| 任务 / 工具 / 模型 | UI-P4 工作台域页面；deepseekV4.1flash；吴昌骏；基线 56274e41（develop） |
+| 提示词 | [PRM-CODEGEN-058](../../prompts/codegen/PRM-CODEGEN-058-UI优化第五批工作台域页面.md)，登记见 [prompts/README.md](../../prompts/README.md) §4.4 |
+| 范围 | 工作台外壳改为桌面左侧模块导航与窄屏横向胶囊条，顶部状态汇总芯片与访客登录提示；WorkPanel 图标页头与分页；ClaimQueue 分段认领申请/申诉记录、行内详情与三项核对；CollectionView 状态灯、自绘进度条、指标胶囊与三段回执；GovernanceView 对比卡、SVG 影响三环与执行回执；AuditView 事件卡与字段并排 diff 表；AccessView 权限矩阵与授予/撤销分段；ProfileManageView 深色完善清单与可见性图形预览；新增 styles/workbench.css 并引入 main.ts；同步 workbench.spec.ts、check-atlas.cjs；视觉规范 v3.6、页面 00 v1.4 与页面 07–10、UI 设计说明书 v1.10、优化计划 v0.5、素材许可清单 v1.6、apps/web README 与 ASSETS 同步 |
+| 验证 | `npm run typecheck`、`npm run test --workspace @asp/web`（11 文件 110 项）、`npm run build`、`npm run check:docs`（1060 个文本文件、125 份提示词、0 问题）、`git diff --check` 通过；经调试协议以合成工作台接口数据在 1366 宽跑 7 页并展开审核与申诉，在 375 宽跑 7 页，在 1366 暗色下跑 4 页，共 19 张截图，均无横向溢出与控制台异常；走查修复审计筛选按钮图标与列宽、门户维护版本 chip 与主按钮层级、ISO 时间格式化为 UTC、375 宽审计 diff 表裁切 |
+| 未执行 | 外部 Playwright 走查 `node tools/ui/check-atlas.cjs` 未运行（本机未安装 Playwright）；320 宽度与 CLS 实测未覆盖；L3 共享元素过渡未启用 |
+| 边界 | 未改后端、数据面与契约；审核门控、版本校验、幂等、错误与降级文案保留；工作树未提交、未推送、未合并 |
+| 待确认 | [优化计划](../05-构件设计/ui/UI与交互优化计划.md) §11 总决策、§11.4 收窄；视觉规范 v3.6、页面 00/07–10、UI 设计说明书 v1.10 与素材许可清单 v1.6 的人工评审 |
+| 交接 | [UI-P4 交接](交接/UI-P4-20261225-交接.md) |
+
+## 2026-12-25 · UI 与交互优化第六批（UI-P5 首页与收口）· PRM-CODEGEN-059 · 未评审
+
+| 项目 | 记录 |
+| --- | --- |
+| 任务 / 工具 / 模型 | UI-P5 首页图形化与收口；Agent 主代理；模型名称未提供；吴昌骏；基线 56274e41（develop） |
+| 提示词 | [PRM-CODEGEN-059](../../prompts/codegen/PRM-CODEGEN-059-UI优化第六批首页与收口.md)，登记见 [prompts/README.md](../../prompts/README.md) §4.4 |
+| 范围 | 重写 HomeView：首屏品牌字、短句、检索框、四枚快捷入口与右侧地形；概览收为三枚大数字（CountUp 12/4/3）、四类成果灰阶占比条与三学科分布条；全页只保留一处「静态样例」图例；新增 DisciplineThumb 三套等轴测地形缩略图；最近归档改三张卡片（TypeSeal、标题、重叠作者缩写圈、年份、引用条）；认领入口改深色面板加单按钮；新增 styles/home.css 并引入 main.ts；清理 app.css/atlas.css 旧首页死样式与 `.narrow-break`；修复首屏 CLS（App.vue 路由就绪后同帧挂载 RouterView 与 AppFooter，router scrollBehavior 首屏直接回顶）；同步 routes.smoke.spec.ts 与 check-atlas.cjs 首页断言、CLS 采集与整页截图；视觉规范 v3.7、页面 00 v1.5、UI 设计说明书 v1.11、优化计划 v0.6、素材许可清单 v1.7、apps/web README 与 ASSETS 同步；新增布局稳定性走查报告与 UI-P5 交接单 |
+| 验证 | `npm run typecheck`、`npm run test --workspace @asp/web`（11 文件 111 项）、`npm run build`、`npm run check:docs`（1065 个文本文件、126 份提示词、0 问题）、`git diff --check` 通过；经调试协议首页探针在 1366 亮色、1024 亮色、375 亮色与 1366 暗色下初始 CLS 均为 0，滚动触发数字递增后 CLS 为 0～0.0043，指标均到 12/4/3，无整页横向溢出；真实鼠标点击顶栏切换首页→档案→统计→工作台→首页路径全部正确、输入后 CLS 均为 0；修复前首屏 CLS 0.11563（空 page-body 与页脚先渲染、out-in 过渡延迟真页面约 300ms、scrollBehavior 500ms 兜底），修复后首屏页面与页脚在 t≈281～327ms 已处最终位置、shifts 为空；截图 `build/ui/p5-home-1366.png`、`p5-home-1024.png`、`p5-home-375.png`、`p5-home-1366-dark.png` |
+| 未执行 | 外部 Playwright 走查 `node tools/ui/check-atlas.cjs` 未运行（本机未安装 Playwright）；首页探针未单独跑 320 宽度（断点规则覆盖 390 以下）；L3 共享元素过渡未启用 |
+| 边界 | 未改后端、数据面与契约；首页最近归档与学科卡继续不跳转样例详情或带学科码的过滤链接，地形检索入口不传样例学科码；首页图例只保留一处；工作树未提交、未推送、未合并 |
+| 待确认 | [优化计划](../05-构件设计/ui/UI与交互优化计划.md) §11 总决策、§11.5 收窄；P3/P4/P5 是否合并为一个 PR；视觉规范 v3.7、页面 00 v1.5、UI 设计说明书 v1.11、素材许可清单 v1.7、优化计划 v0.6 的人工评审 |
+| 交接 | [UI-P5 交接](交接/UI-P5-20261225-交接.md) |

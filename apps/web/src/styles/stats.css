@@ -1,0 +1,1854 @@
+/*
+ * 统计域排版（P3）：范围条、四个子页（总览 / 机构 / 趋势 / 网络）、图表动画与降级。
+ * 只使用 ui-tokens 令牌与既有颜色混合，不引入新色值与新依赖；
+ * 类名统一 st- 前缀，避免与档案域（arc-）及 legacy 样式互相覆盖。
+ */
+
+/* —— 范围条 —— */
+.st-shell .shell-head {
+    padding-bottom: var(--asp-space-1);
+}
+
+.st-scope-wrap {
+    padding-top: var(--asp-space-1);
+    border-bottom: 1px solid var(--asp-line);
+    min-width: 0;
+}
+
+.st-scope {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.st-input {
+    display: flex;
+    align-items: center;
+    gap: var(--asp-space-1);
+    min-height: var(--asp-input-h);
+    padding: 0 12px;
+    background: var(--asp-panel);
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-input);
+    color: var(--asp-ink-muted);
+    transition:
+        border-color var(--asp-dur-micro) var(--asp-ease),
+        box-shadow var(--asp-dur-micro) var(--asp-ease);
+}
+
+.st-input:focus-within {
+    border-color: var(--asp-ink);
+    box-shadow: 0 0 0 2px var(--asp-signal-wash);
+    color: var(--asp-ink);
+}
+
+.st-input input {
+    width: 100%;
+    min-width: 0;
+    height: calc(var(--asp-input-h) - 2px);
+    padding: 0;
+    background: transparent;
+    border: 0;
+    outline: none;
+    color: var(--asp-ink);
+    font: inherit;
+    font-size: var(--asp-fs-sub);
+}
+
+.st-input input::placeholder {
+    color: var(--asp-ink-muted);
+    opacity: 0.85;
+}
+
+.st-input--field {
+    flex: 1 1 200px;
+    max-width: 300px;
+}
+
+.st-years {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+
+.st-input--year {
+    width: 108px;
+    padding-inline: 8px;
+}
+
+.st-input--year input {
+    text-align: center;
+    font-family: var(--asp-font-mono);
+    font-size: var(--asp-fs-meta);
+    appearance: textfield;
+    -moz-appearance: textfield;
+}
+
+.st-input--year input::-webkit-outer-spin-button,
+.st-input--year input::-webkit-inner-spin-button {
+    appearance: none;
+    margin: 0;
+}
+
+.st-dash {
+    color: var(--asp-ink-muted);
+    line-height: 1;
+}
+
+.st-scope-actions {
+    display: flex;
+    gap: var(--asp-space-1);
+    margin-left: auto;
+    min-width: 0;
+}
+
+.st-search,
+.st-advanced,
+.st-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--asp-space-1);
+    min-height: var(--asp-input-h);
+    padding: 0 16px;
+    border-radius: var(--asp-radius-pill);
+    font: inherit;
+    font-size: var(--asp-fs-sub);
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+        transform var(--asp-dur-micro) var(--asp-ease),
+        background var(--asp-dur-micro) var(--asp-ease),
+        border-color var(--asp-dur-micro) var(--asp-ease);
+}
+
+.st-search {
+    background: var(--asp-signal);
+    border: 1px solid var(--asp-ink);
+    color: var(--asp-signal-ink);
+}
+
+.st-search:hover:not(:disabled) {
+    background: var(--asp-signal-deep);
+}
+
+.st-search:active:not(:disabled) {
+    transform: scale(0.98);
+}
+
+.st-search:focus-visible,
+.st-advanced:focus-visible,
+.st-ghost:focus-visible {
+    outline: 2px solid var(--asp-ink);
+    outline-offset: 2px;
+}
+
+.st-search:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+}
+
+.st-advanced {
+    background: var(--asp-panel);
+    border: 1px solid var(--asp-line);
+    color: var(--asp-ink);
+    padding-inline: 14px;
+}
+
+.st-advanced:hover {
+    border-color: var(--asp-ink);
+}
+
+.st-advanced.is-on {
+    background: var(--asp-sunken);
+    border-color: var(--asp-ink);
+}
+
+.st-advanced-count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: var(--asp-radius-pill);
+    background: var(--asp-ink);
+    color: var(--asp-paper);
+    font-size: 11px;
+    line-height: 1;
+}
+
+.st-ghost {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--asp-ink-muted);
+    padding-inline: 12px;
+}
+
+.st-ghost:hover {
+    color: var(--asp-ink);
+    border-color: var(--asp-line);
+}
+
+.st-error {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 6px auto 0;
+    color: var(--asp-danger);
+    font-size: var(--asp-fs-meta);
+}
+
+.st-error > svg {
+    flex-shrink: 0;
+}
+
+.st-applied {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    padding-top: 8px;
+    padding-bottom: 10px;
+    min-width: 0;
+}
+
+.st-applied-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    min-width: 0;
+}
+
+.st-clear {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 32px;
+    padding: 0 6px;
+    background: transparent;
+    border: 0;
+    color: var(--asp-ink-muted);
+    font: inherit;
+    font-size: var(--asp-fs-meta);
+    cursor: pointer;
+}
+
+.st-clear:hover {
+    color: var(--asp-ink);
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+}
+
+.st-clear:focus-visible {
+    outline: 2px solid var(--asp-signal);
+    outline-offset: 2px;
+}
+
+/* 高级条件抽屉表单 */
+.st-drawer-form {
+    display: grid;
+    gap: var(--asp-space-3);
+}
+
+.st-drawer-field {
+    display: grid;
+    gap: 6px;
+}
+
+.st-drawer-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--asp-fs-meta);
+    font-weight: 600;
+    color: var(--asp-ink-muted);
+}
+
+.st-drawer-field input {
+    min-height: var(--asp-input-h);
+    padding: 0 12px;
+    background: var(--asp-panel);
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-input);
+    color: var(--asp-ink);
+    font: inherit;
+    font-size: var(--asp-fs-sub);
+}
+
+.st-drawer-field input:focus {
+    outline: none;
+    border-color: var(--asp-ink);
+    box-shadow: 0 0 0 2px var(--asp-signal-wash);
+}
+
+/* —— 子页容器 —— */
+.st-page {
+    display: grid;
+    gap: var(--asp-space-3);
+    align-content: start;
+    width: 100%;
+    max-width: var(--asp-container);
+    margin-inline: auto;
+    padding: var(--asp-space-3) var(--asp-container-pad) var(--asp-space-5);
+    min-width: 0;
+}
+
+/* —— 面板 —— */
+.st-panel {
+    display: grid;
+    gap: var(--asp-space-2);
+    padding: var(--asp-space-3);
+    border-radius: var(--asp-radius-lg);
+}
+
+.st-panel-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.st-panel-glyph {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    background: var(--asp-signal);
+    color: var(--asp-signal-ink);
+    border: 1px solid var(--asp-ink);
+    border-radius: var(--asp-radius-md);
+}
+
+.st-panel-title {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    font-size: var(--asp-fs-h2);
+    line-height: 1.2;
+}
+
+.st-panel-busy {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+    padding: 2px 10px;
+    background: var(--asp-paper);
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-pill);
+    color: var(--asp-ink-muted);
+    font-size: var(--asp-fs-meta);
+    white-space: nowrap;
+}
+
+.st-panel-body {
+    display: grid;
+    gap: var(--asp-space-3);
+    min-width: 0;
+}
+
+.st-loading {
+    min-height: 160px;
+}
+
+.st-panel-body.is-refreshing,
+.st-forecast.is-refreshing {
+    opacity: 0.62;
+    transition: opacity var(--asp-dur-base) var(--asp-ease);
+}
+
+.is-spin {
+    animation: st-spin 900ms linear infinite;
+}
+
+.st-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.st-meta-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    max-width: 100%;
+    min-height: 26px;
+    padding: 2px 9px;
+    background: var(--asp-paper);
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-pill);
+    color: var(--asp-ink-muted);
+    font-size: 12px;
+    line-height: 1.35;
+}
+
+.st-meta-item > span,
+.st-meta-item > strong {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.st-meta-item.is-mock {
+    background: var(--asp-signal-wash);
+    border-color: var(--asp-ink);
+    color: var(--asp-ink);
+}
+
+.st-note {
+    display: flex;
+    align-items: center;
+    gap: var(--asp-space-1);
+    margin: 0;
+    padding: 10px 12px;
+    background: var(--asp-paper);
+    border: 1px dashed var(--asp-line);
+    border-radius: var(--asp-radius-md);
+    color: var(--asp-ink-muted);
+    font-size: var(--asp-fs-meta);
+    min-width: 0;
+}
+
+.st-note > svg {
+    flex-shrink: 0;
+}
+
+.st-note.is-empty {
+    justify-content: center;
+    min-height: 96px;
+}
+
+.st-note.is-loading {
+    border-style: solid;
+}
+
+.st-alert,
+.st-strip {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--asp-space-1);
+    margin: 0;
+    padding: 10px 12px;
+    background: var(--asp-danger-weak);
+    border: 1px solid color-mix(in srgb, var(--asp-danger) 55%, var(--asp-line));
+    border-radius: var(--asp-radius-md);
+    color: var(--asp-ink);
+    font-size: var(--asp-fs-meta);
+    min-width: 0;
+}
+
+.st-alert > svg,
+.st-strip > svg {
+    flex-shrink: 0;
+    margin-top: 2px;
+    color: var(--asp-danger);
+}
+
+.st-strip {
+    background: var(--asp-paper);
+    border-color: var(--asp-line);
+}
+
+.st-strip > svg {
+    color: var(--asp-ink-muted);
+}
+
+.st-strip.is-warn {
+    background: var(--asp-danger-weak);
+    border-color: color-mix(in srgb, var(--asp-danger) 55%, var(--asp-line));
+}
+
+.st-strip.is-warn > svg {
+    color: var(--asp-danger);
+}
+
+/* —— 总览 —— */
+.st-kpis {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--asp-space-2);
+}
+
+.st-kpi {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+        "glyph label"
+        "glyph value";
+    align-items: center;
+    column-gap: 12px;
+    row-gap: 2px;
+    min-width: 0;
+    padding: var(--asp-space-2) var(--asp-space-3);
+    background: var(--asp-paper);
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-lg);
+    animation: st-rise var(--asp-dur-base) var(--asp-ease-decelerate) both;
+}
+
+.st-kpi.is-primary {
+    background: var(--asp-ink);
+    border-color: var(--asp-ink);
+    color: var(--asp-paper);
+}
+
+.st-kpi-glyph {
+    grid-area: glyph;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    background: var(--asp-sunken);
+    color: var(--asp-ink);
+    border-radius: var(--asp-radius-md);
+}
+
+.st-kpi.is-primary .st-kpi-glyph {
+    background: var(--asp-signal);
+    color: var(--asp-signal-ink);
+}
+
+.st-kpi-label {
+    grid-area: label;
+    font-size: var(--asp-fs-meta);
+    color: var(--asp-ink-muted);
+    white-space: nowrap;
+}
+
+.st-kpi.is-primary .st-kpi-label {
+    color: color-mix(in srgb, var(--asp-paper) 72%, transparent);
+}
+
+.st-kpi-value {
+    grid-area: value;
+    font-size: clamp(26px, 3vw, 36px);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+}
+
+.st-split {
+    display: grid;
+    grid-template-columns: minmax(180px, 220px) minmax(0, 1fr);
+    gap: var(--asp-space-3);
+    align-items: center;
+}
+
+.st-split-ring {
+    display: grid;
+    place-items: center;
+    padding: var(--asp-space-2);
+    background: var(--asp-paper);
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-lg);
+}
+
+.st-type-list {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    min-width: 0;
+}
+
+.st-type-row {
+    display: grid;
+    grid-template-columns: 32px auto minmax(48px, 1fr) auto 42px;
+    grid-template-areas: "icon name meter val share";
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    background: var(--asp-paper);
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-md);
+    min-width: 0;
+}
+
+.st-type-icon {
+    grid-area: icon;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--asp-radius-md);
+    background: var(--asp-sunken);
+    color: var(--asp-ink);
+}
+
+/* 图标底色与占比环四档灰阶一一对应 */
+.st-type-row.is-tone-0 .st-type-icon {
+    background: var(--asp-ink);
+    color: var(--asp-paper);
+}
+
+.st-type-row.is-tone-1 .st-type-icon {
+    background: var(--asp-coast);
+    color: var(--asp-paper);
+}
+
+.st-type-row.is-tone-2 .st-type-icon {
+    background: var(--asp-ink-muted);
+    color: var(--asp-paper);
+}
+
+.st-type-row.is-tone-3 .st-type-icon {
+    background: color-mix(in srgb, var(--asp-line-strong) 40%, var(--asp-paper));
+    color: var(--asp-ink);
+}
+
+.st-type-name {
+    grid-area: name;
+    font-size: var(--asp-fs-sub);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.st-type-meter {
+    grid-area: meter;
+    min-width: 0;
+}
+
+.st-type-val {
+    grid-area: val;
+    font-size: var(--asp-fs-h3);
+    font-weight: 700;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.st-type-share {
+    grid-area: share;
+    font-size: 12px;
+    color: var(--asp-ink-muted);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.st-unknowns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--asp-space-2);
+}
+
+.st-unknown {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px var(--asp-space-2);
+    border: 1px dashed var(--asp-line);
+    border-radius: var(--asp-radius-md);
+    min-width: 0;
+}
+
+.st-unknown-glyph {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    border-radius: var(--asp-radius-md);
+    background: var(--asp-sunken);
+    color: var(--asp-ink-muted);
+}
+
+.st-unknown-label {
+    flex: 1;
+    min-width: 0;
+    font-size: var(--asp-fs-meta);
+    color: var(--asp-ink-muted);
+    white-space: nowrap;
+}
+
+.st-unknown-value {
+    font-size: var(--asp-fs-h3);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+/* —— 机构排名 —— */
+.st-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--asp-space-2);
+    min-width: 0;
+}
+
+.st-rank-types {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-width: 0;
+}
+
+.st-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--asp-fs-meta);
+    color: var(--asp-ink-muted);
+}
+
+.st-legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.st-swatch {
+    display: inline-block;
+    width: 14px;
+    height: 10px;
+    border: 1px solid var(--asp-line);
+    border-radius: 1px;
+}
+
+.st-swatch.is-bar,
+.st-swatch.is-history {
+    background: var(--asp-ink);
+    border-color: var(--asp-ink);
+}
+
+.st-swatch.is-claimed {
+    background: var(--asp-signal);
+    border-color: var(--asp-ink);
+}
+
+.st-swatch.is-forecast {
+    background-color: var(--asp-paper);
+    background-image: repeating-linear-gradient(
+        45deg,
+        var(--asp-ink) 0 2px,
+        transparent 2px 6px
+    );
+    border-color: var(--asp-ink);
+}
+
+.st-bars {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.st-bar-row {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
+    padding: 10px 8px;
+    border-bottom: 1px solid var(--asp-line);
+    min-width: 0;
+    animation: st-rise 280ms var(--asp-ease-decelerate) both;
+    animation-delay: calc(min(var(--i, 0), 12) * 28ms);
+}
+
+.st-bar-row:last-child {
+    border-bottom: 0;
+}
+
+.st-bar-rank {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-pill);
+    color: var(--asp-ink-muted);
+    font-size: var(--asp-fs-meta);
+}
+
+.st-bar-rank.is-top {
+    background: var(--asp-ink);
+    border-color: var(--asp-ink);
+    color: var(--asp-paper);
+    font-weight: 700;
+}
+
+.st-bar-main {
+    display: grid;
+    gap: 7px;
+    min-width: 0;
+}
+
+.st-bar-line {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    min-width: 0;
+}
+
+.st-bar-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--asp-fs-sub);
+    font-weight: 600;
+}
+
+.st-bar-nums {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 4px;
+    flex-shrink: 0;
+}
+
+.st-bar-nums > strong {
+    font-size: var(--asp-fs-h3);
+    font-variant-numeric: tabular-nums;
+}
+
+.st-bar-nums > small {
+    font-size: 12px;
+    color: var(--asp-ink-muted);
+}
+
+.st-bar-claimed {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    margin-left: 8px;
+    padding: 1px 7px;
+    background: var(--asp-paper);
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-pill);
+    color: var(--asp-ink-muted);
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.st-bar-track {
+    height: 10px;
+    background: var(--asp-sunken);
+    border-radius: var(--asp-radius-sm);
+    overflow: hidden;
+}
+
+.st-bar-fill {
+    display: block;
+    height: 100%;
+    min-width: 2px;
+    background: var(--asp-ink);
+    border-radius: inherit;
+    overflow: hidden;
+    transform-origin: left center;
+    animation: st-bar-grow 360ms var(--asp-ease-decelerate) both;
+    animation-delay: calc(min(var(--i, 0), 12) * 28ms + 60ms);
+}
+
+.st-bar-claimed-fill {
+    display: block;
+    height: 100%;
+    background: var(--asp-signal);
+    border-right: 1px solid var(--asp-panel);
+}
+
+.st-table-wrap {
+    min-width: 0;
+    overflow-x: auto;
+}
+
+.st-table {
+    width: 100%;
+    font-size: var(--asp-fs-sub);
+}
+
+.st-pager {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: var(--asp-space-2);
+    border-top: 1px solid var(--asp-line);
+}
+
+.st-pager-total {
+    font-size: var(--asp-fs-meta);
+    color: var(--asp-ink-muted);
+}
+
+.st-pager-buttons {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.st-page-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 0 14px;
+    background: var(--asp-panel);
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-pill);
+    color: var(--asp-ink);
+    font: inherit;
+    font-size: var(--asp-fs-meta);
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+        transform var(--asp-dur-micro) var(--asp-ease),
+        border-color var(--asp-dur-micro) var(--asp-ease),
+        background var(--asp-dur-micro) var(--asp-ease);
+}
+
+.st-page-btn:hover:not(:disabled) {
+    border-color: var(--asp-ink);
+}
+
+.st-page-btn:active:not(:disabled) {
+    transform: scale(0.97);
+}
+
+.st-page-btn:focus-visible {
+    outline: 2px solid var(--asp-signal);
+    outline-offset: 2px;
+}
+
+.st-page-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.st-page-num {
+    min-width: 42px;
+    text-align: center;
+    font-size: var(--asp-fs-meta);
+    color: var(--asp-ink-muted);
+}
+
+/* —— 趋势图 —— */
+.st-trend {
+    display: grid;
+    gap: var(--asp-space-2);
+    min-width: 0;
+}
+
+.st-chart-frame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 640 / 250;
+    background: var(--asp-paper);
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-md);
+    overflow: hidden;
+}
+
+.st-chart-svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    color: var(--asp-ink);
+}
+
+.st-axis {
+    stroke: var(--asp-line-strong);
+    stroke-width: 1;
+    stroke-opacity: 0.35;
+}
+
+.st-bar-rect {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: st-bar-grow var(--asp-dur-slow) var(--asp-ease-decelerate) both;
+    animation-delay: calc(var(--i, 0) * 40ms + 40ms);
+}
+
+.st-trend .st-bar-rect {
+    fill: var(--asp-ink);
+    opacity: 0.82;
+}
+
+.st-trend .st-bar-rect.is-latest {
+    fill: var(--asp-signal);
+    opacity: 1;
+    stroke: var(--asp-line-strong);
+    stroke-width: 1;
+}
+
+.st-forecast .st-bar-rect.is-history {
+    fill: var(--asp-ink);
+    opacity: 0.82;
+}
+
+/* 预测柱的斜纹由 SVG pattern 填充，这里只描边，不覆盖 fill 属性 */
+.st-forecast .st-bar-rect.is-forecast {
+    stroke: var(--asp-ink);
+    stroke-width: 1.2;
+}
+
+.st-bar-year {
+    fill: var(--asp-ink-muted);
+    font: 500 13px var(--asp-font-mono);
+    animation: st-fade var(--asp-dur-base) var(--asp-ease) both;
+    animation-delay: calc(var(--i, 0) * 40ms + 80ms);
+}
+
+.st-bar-val {
+    fill: var(--asp-ink);
+    font: 600 14px var(--asp-font-mono);
+    animation: st-fade var(--asp-dur-base) var(--asp-ease) both;
+    animation-delay: calc(var(--i, 0) * 40ms + 140ms);
+}
+
+.st-chart-empty {
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: var(--asp-space-1);
+    height: 100%;
+    color: var(--asp-ink-muted);
+    font-size: var(--asp-fs-meta);
+}
+
+.st-trend-rows {
+    display: grid;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.st-trend-row {
+    display: grid;
+    grid-template-columns: 48px minmax(60px, 1fr) 56px minmax(96px, auto);
+    grid-template-areas: "year meter count yoy";
+    align-items: center;
+    gap: 10px;
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--asp-line);
+    min-width: 0;
+}
+
+.st-trend-row:last-child {
+    border-bottom: 0;
+}
+
+.st-trend-year {
+    grid-area: year;
+    font-size: var(--asp-fs-meta);
+    color: var(--asp-ink-muted);
+}
+
+.st-trend-meter {
+    grid-area: meter;
+    min-width: 0;
+}
+
+.st-trend-count {
+    grid-area: count;
+    text-align: right;
+    font-size: var(--asp-fs-sub);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.st-trend-count > small {
+    margin-left: 2px;
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--asp-ink-muted);
+}
+
+.st-yoy {
+    grid-area: yoy;
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+    min-height: 26px;
+    padding: 0 8px;
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-pill);
+    color: var(--asp-ink);
+    font-size: 12px;
+    white-space: nowrap;
+    justify-self: end;
+}
+
+.st-yoy.is-up {
+    background: color-mix(in srgb, var(--asp-success) 10%, var(--asp-panel));
+    border-color: color-mix(in srgb, var(--asp-success) 45%, var(--asp-line));
+}
+
+.st-yoy.is-up > svg {
+    color: var(--asp-success);
+}
+
+.st-yoy.is-down {
+    background: color-mix(in srgb, var(--asp-danger) 9%, var(--asp-panel));
+    border-color: color-mix(in srgb, var(--asp-danger) 45%, var(--asp-line));
+}
+
+.st-yoy.is-down > svg {
+    color: var(--asp-danger);
+}
+
+.st-yoy.is-flat,
+.st-yoy.is-none {
+    color: var(--asp-ink-muted);
+}
+
+/* —— 预测 —— */
+.st-forecast {
+    display: grid;
+    gap: var(--asp-space-2);
+    min-width: 0;
+}
+
+.st-forecast-panel {
+    border-radius: var(--asp-radius-lg);
+}
+
+.st-forecast-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: var(--asp-fs-sub);
+    min-width: 0;
+}
+
+.st-forecast-head > span:last-child {
+    min-width: 0;
+}
+
+.st-forecast-glyph {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    background: var(--asp-sunken);
+    border-radius: var(--asp-radius-md);
+    color: var(--asp-ink);
+}
+
+.st-errors {
+    display: grid;
+    gap: 8px;
+    padding: 10px 12px;
+    background: var(--asp-paper);
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-md);
+}
+
+.st-error-row {
+    display: grid;
+    grid-template-columns: 110px minmax(0, 1fr) 44px;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.st-error-label {
+    font-size: var(--asp-fs-meta);
+    color: var(--asp-ink-muted);
+    white-space: nowrap;
+}
+
+.st-error-meter {
+    min-width: 0;
+}
+
+.st-error-val {
+    text-align: right;
+    font-size: var(--asp-fs-meta);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.st-unavailable {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 10px 12px;
+    border: 1px dashed var(--asp-line);
+    border-radius: var(--asp-radius-md);
+    color: var(--asp-ink-muted);
+    font-size: var(--asp-fs-meta);
+}
+
+.st-unavailable > svg {
+    flex-shrink: 0;
+}
+
+.st-mini-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--asp-fs-meta);
+}
+
+.st-mini-table th {
+    padding: 6px 8px;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--asp-ink-muted);
+    border-bottom: 1px solid var(--asp-line);
+    white-space: nowrap;
+}
+
+.st-mini-table td {
+    padding: 7px 8px;
+    border-bottom: 1px solid var(--asp-line);
+    font-variant-numeric: tabular-nums;
+}
+
+.st-mini-table tr:last-child td {
+    border-bottom: 0;
+}
+
+.st-mini-table tr.is-forecast td {
+    background: color-mix(in srgb, var(--asp-ink) 4%, transparent);
+}
+
+.st-src {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.st-src.is-forecast {
+    font-weight: 600;
+}
+
+/* —— 合作网络 —— */
+.st-net-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.st-net-summary li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px 4px 4px;
+    background: var(--asp-paper);
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-pill);
+    color: var(--asp-ink-muted);
+    font-size: var(--asp-fs-meta);
+    white-space: nowrap;
+}
+
+.st-net-summary strong {
+    color: var(--asp-ink);
+    font-size: var(--asp-fs-sub);
+    font-variant-numeric: tabular-nums;
+}
+
+.st-net-summary small {
+    margin-left: 2px;
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--asp-ink-muted);
+}
+
+.st-net-chip-icon {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: var(--asp-radius-pill);
+    background: var(--asp-sunken);
+    color: var(--asp-ink);
+}
+
+.st-network-panel .plot {
+    border-radius: var(--asp-radius-md);
+}
+
+.st-network-svg {
+    max-height: 460px;
+    margin-block: 0;
+    color: var(--asp-ink-muted);
+}
+
+.st-edge {
+    stroke: var(--asp-ink-muted);
+    stroke-width: 1.4;
+    stroke-opacity: 0.4;
+    stroke-dasharray: 1;
+    animation: st-edge-draw 520ms var(--asp-ease-decelerate) both;
+    animation-delay: calc(min(var(--i, 0), 20) * 22ms);
+}
+
+.st-edge.is-path {
+    stroke: var(--asp-ink);
+    stroke-width: 4.5;
+    stroke-opacity: 1;
+    stroke-linecap: round;
+}
+
+.st-network-svg circle.st-node-ring {
+    fill: none;
+    stroke: var(--asp-coast);
+    stroke-width: 2;
+    stroke-dasharray: 4 4;
+    animation: st-fade var(--asp-dur-base) var(--asp-ease) both;
+}
+
+.st-network-svg circle.st-node-halo {
+    fill: none;
+    stroke: var(--asp-signal);
+    stroke-width: 2.5;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: st-pulse-ring 2400ms var(--asp-ease) infinite;
+}
+
+.st-network-svg circle.st-node-dot {
+    fill: var(--asp-panel);
+    stroke: var(--asp-ink);
+    stroke-width: 2.2;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: st-node-pop 280ms var(--asp-ease-decelerate) both;
+    animation-delay: calc(min(var(--i, 0), 16) * 26ms);
+    transition: fill var(--asp-dur-fast) var(--asp-ease);
+}
+
+.st-node.is-focus .st-node-dot {
+    fill: var(--asp-signal);
+    stroke: var(--asp-ink);
+    stroke-width: 2.5;
+}
+
+.st-node.is-path .st-node-dot {
+    fill: var(--asp-ink);
+    stroke: var(--asp-panel);
+    stroke-width: 2.2;
+}
+
+.st-network-svg text.st-node-label {
+    fill: var(--asp-ink);
+    font: 600 14px var(--asp-font-sans);
+    paint-order: stroke;
+    stroke: var(--asp-panel);
+    stroke-width: 4px;
+    stroke-linejoin: round;
+    pointer-events: none;
+}
+
+.st-node-list {
+    background: var(--asp-paper);
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-md);
+    min-width: 0;
+}
+
+.st-node-list summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 8px 12px;
+    font-size: var(--asp-fs-meta);
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+}
+
+.st-node-list summary::-webkit-details-marker {
+    display: none;
+}
+
+.st-node-list summary:focus-visible {
+    outline: 2px solid var(--asp-signal);
+    outline-offset: -2px;
+}
+
+.st-node-count {
+    margin-left: auto;
+    padding: 1px 8px;
+    background: var(--asp-sunken);
+    border-radius: var(--asp-radius-pill);
+    color: var(--asp-ink-muted);
+    font-size: 11px;
+}
+
+.st-node-list ul {
+    max-height: 260px;
+    margin: 0;
+    padding: 0 12px 10px;
+    overflow-y: auto;
+    list-style: none;
+}
+
+.st-node-list li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 0;
+    border-top: 1px solid var(--asp-line);
+    font-size: var(--asp-fs-meta);
+    min-width: 0;
+}
+
+.st-node-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.st-node-list li.is-focus .st-node-name {
+    font-weight: 700;
+}
+
+.st-node-id {
+    color: var(--asp-ink-muted);
+    font-size: 12px;
+}
+
+.st-node-degree {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.st-net-grid {
+    display: grid;
+    grid-template-columns: minmax(200px, 260px) minmax(0, 1fr);
+    gap: var(--asp-space-2);
+    align-items: start;
+}
+
+.st-net-card {
+    display: grid;
+    gap: 6px;
+    padding: var(--asp-space-2);
+    background: var(--asp-paper);
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-md);
+    min-width: 0;
+}
+
+.st-net-card-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.st-net-card .st-note,
+.st-net-card .st-alert {
+    margin: 0;
+}
+
+.st-net-degree {
+    font-size: 34px;
+    font-weight: 700;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+}
+
+.st-net-hint {
+    font-size: var(--asp-fs-meta);
+    color: var(--asp-ink-muted);
+}
+
+.st-net-path {
+    display: grid;
+    gap: 10px;
+    padding: var(--asp-space-2);
+    background: var(--asp-paper);
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-md);
+    min-width: 0;
+}
+
+.st-net-target {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+}
+
+.st-net-target-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--asp-fs-meta);
+    font-weight: 600;
+    color: var(--asp-ink-muted);
+}
+
+.st-net-target-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
+}
+
+.st-net-target-row input {
+    flex: 1 1 160px;
+    min-width: 0;
+    min-height: var(--asp-input-h);
+    padding: 0 12px;
+    background: var(--asp-panel);
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-input);
+    color: var(--asp-ink);
+    font: inherit;
+    font-size: var(--asp-fs-sub);
+}
+
+.st-net-target-row input:focus {
+    outline: none;
+    border-color: var(--asp-ink);
+    box-shadow: 0 0 0 2px var(--asp-signal-wash);
+}
+
+.st-net-target-row .st-search {
+    flex-shrink: 0;
+}
+
+.st-path-result {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    min-width: 0;
+}
+
+.st-path-label {
+    font-size: var(--asp-fs-meta);
+    color: var(--asp-ink-muted);
+}
+
+.st-path-chain {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+
+.st-path-node {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    padding: 0 10px;
+    background: var(--asp-signal);
+    color: var(--asp-signal-ink);
+    border: 1px solid var(--asp-ink);
+    border-radius: var(--asp-radius-pill);
+    font-size: var(--asp-fs-meta);
+    font-weight: 600;
+    text-decoration: none;
+    transition: transform var(--asp-dur-micro) var(--asp-ease);
+}
+
+.st-path-node:hover {
+    transform: translateY(-1px);
+}
+
+.st-path-node:focus-visible {
+    outline: 2px solid var(--asp-ink);
+    outline-offset: 2px;
+}
+
+/* —— 动效 —— */
+@keyframes st-rise {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes st-fade {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes st-bar-grow {
+    from {
+        transform: scaleY(0);
+    }
+
+    to {
+        transform: scaleY(1);
+    }
+}
+
+@keyframes st-edge-draw {
+    from {
+        stroke-dashoffset: 1;
+    }
+
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+@keyframes st-node-pop {
+    from {
+        opacity: 0;
+        transform: scale(0.4);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes st-pulse-ring {
+    0%,
+    100% {
+        opacity: 0.35;
+        transform: scale(0.92);
+    }
+
+    50% {
+        opacity: 0.95;
+        transform: scale(1.06);
+    }
+}
+
+@keyframes st-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* —— 响应式 —— */
+@media (max-width: 1024px) {
+    .st-net-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .st-split {
+        grid-template-columns: minmax(160px, 200px) minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 720px) {
+    .st-split {
+        grid-template-columns: 1fr;
+    }
+
+    .st-split-ring {
+        padding: var(--asp-space-2);
+    }
+}
+
+@media (max-width: 640px) {
+    .st-scope {
+        gap: 8px;
+    }
+
+    .st-input--field {
+        flex: 1 1 100%;
+        max-width: none;
+    }
+
+    .st-years {
+        flex: 1 1 100%;
+    }
+
+    .st-input--year {
+        flex: 1 1 0;
+        width: auto;
+        min-width: 0;
+    }
+
+    .st-scope-actions {
+        flex: 1 1 100%;
+        margin-left: 0;
+    }
+
+    .st-scope-actions .st-search,
+    .st-scope-actions .st-advanced {
+        flex: 1;
+    }
+
+    .st-page {
+        gap: var(--asp-space-2);
+        padding-top: var(--asp-space-2);
+    }
+
+    .st-panel {
+        padding: var(--asp-space-2);
+        gap: var(--asp-space-2);
+    }
+
+    .st-panel-title {
+        font-size: var(--asp-fs-h3);
+    }
+
+    .st-panel-glyph {
+        width: 32px;
+        height: 32px;
+    }
+
+    /* 窄屏图表保持可读字号：视框按比例加宽并在框内横向滑动，页面本身不溢出 */
+    .st-chart-frame {
+        aspect-ratio: auto;
+        height: 232px;
+        overflow-x: auto;
+        overflow-y: hidden;
+        overscroll-behavior-x: contain;
+    }
+
+    .st-chart-svg {
+        width: 594px;
+        height: 232px;
+    }
+
+    /* 网络图在窄屏放大节点描边与标签，保留 PlotFrame 滑动切换 */
+    .st-network-svg text.st-node-label {
+        font-size: 22px;
+        stroke-width: 6px;
+    }
+
+    .st-network-svg circle.st-node-dot {
+        stroke-width: 3.6;
+    }
+
+    .st-network-svg .st-edge {
+        stroke-width: 2.4;
+    }
+
+    .st-kpis {
+        gap: 8px;
+    }
+
+    .st-kpi {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+            "glyph"
+            "label"
+            "value";
+        row-gap: 4px;
+        padding: 10px;
+    }
+
+    .st-kpi-glyph {
+        width: 32px;
+        height: 32px;
+    }
+
+    .st-kpi-value {
+        font-size: 24px;
+    }
+
+    .st-type-row {
+        grid-template-columns: 30px minmax(0, 1fr) auto 40px;
+        grid-template-areas:
+            "icon name val share"
+            "meter meter meter meter";
+        row-gap: 6px;
+        padding: 8px;
+    }
+
+    .st-unknown {
+        padding: 8px 10px;
+        gap: 8px;
+    }
+
+    .st-unknown-glyph {
+        display: none;
+    }
+
+    .st-bar-row {
+        grid-template-columns: 30px minmax(0, 1fr);
+        gap: 8px;
+        padding: 10px 4px;
+    }
+
+    .st-bar-rank {
+        width: 26px;
+        height: 26px;
+        font-size: 12px;
+    }
+
+    .st-bar-claimed {
+        margin-left: 4px;
+        padding-inline: 5px;
+    }
+
+    .st-pager {
+        justify-content: center;
+    }
+
+    .st-trend-row {
+        grid-template-columns: 44px minmax(0, 1fr) auto;
+        grid-template-areas:
+            "year count yoy"
+            "meter meter meter";
+        row-gap: 6px;
+        padding: 8px 4px;
+    }
+
+    .st-error-row {
+        grid-template-columns: 92px minmax(0, 1fr) 40px;
+        gap: 8px;
+    }
+
+    .st-node-list li {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .st-node-id {
+        grid-column: 1;
+        grid-row: 2;
+    }
+
+    .st-node-degree {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+    }
+}
+
+/* —— 减少动效偏好：直接切换，不保留任何位移与绘制动画 —— */
+@media (prefers-reduced-motion: reduce) {
+    .st-shell *,
+    .st-page * {
+        animation: none !important;
+        transition: none !important;
+    }
+}

@@ -1,0 +1,2456 @@
+/* 工作台域（UI-P4）：左侧模块导航、队列与详情、状态灯与回执、治理对比、审计时间轴、权限矩阵、门户维护。 */
+
+.wb-shell {
+    min-width: 0;
+}
+
+.wb-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+    padding-top: var(--asp-space-2);
+    padding-bottom: var(--asp-space-2);
+}
+
+.wb-chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+    margin: 0 0 0 auto;
+    padding: 0;
+    list-style: none;
+}
+
+.wb-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 30px;
+    padding: 0 10px;
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-pill);
+    background: var(--asp-panel);
+    color: var(--asp-ink-muted);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.wb-chip.is-admin {
+    border-color: var(--asp-line-strong);
+    color: var(--asp-ink);
+}
+
+.wb-chip.is-applicant {
+    border-color: var(--asp-signal);
+    background: var(--asp-signal-wash);
+    color: var(--asp-ink);
+}
+
+.wb-chip.is-online {
+    color: var(--asp-ink);
+}
+
+.wb-chip.is-guest {
+    border-style: dashed;
+}
+
+.wb-lamp {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--asp-line);
+}
+
+.wb-lamp.is-success {
+    background: var(--asp-success);
+}
+
+.wb-lamp.is-danger {
+    background: var(--asp-danger);
+}
+
+.wb-lamp.is-info {
+    background: var(--asp-info);
+}
+
+.wb-lamp.is-signal {
+    background: var(--asp-signal);
+    box-shadow: 0 0 0 1px var(--asp-line-strong);
+}
+
+.wb-lamp.is-idle {
+    background: transparent;
+    border: 1px solid var(--asp-line);
+}
+
+.wb-lamp.is-pulse {
+    animation: wb-lamp-pulse 1.6s ease-in-out infinite;
+}
+
+.wb-layout {
+    display: grid;
+    grid-template-columns: 236px minmax(0, 1fr);
+    gap: var(--asp-space-3);
+    align-items: start;
+    padding-bottom: var(--asp-space-5);
+}
+
+/* —— 左侧模块导航 —— */
+
+.wb-side {
+    position: sticky;
+    top: 88px;
+    display: grid;
+    gap: var(--asp-space-2);
+    min-width: 0;
+    padding: var(--asp-space-2);
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-lg);
+    background: var(--asp-panel);
+}
+
+.wb-side-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 4px var(--asp-space-1);
+    border-bottom: 1px solid var(--asp-line);
+}
+
+.wb-side-glyph {
+    display: grid;
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    place-items: center;
+    border: 1px solid var(--asp-line-strong);
+    border-radius: var(--asp-radius-md);
+    background: var(--asp-signal);
+    color: var(--asp-signal-ink);
+}
+
+.wb-side-kicker {
+    margin: 0;
+    color: var(--asp-ink-muted);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+}
+
+.wb-side-title {
+    margin: 0;
+    color: var(--asp-ink);
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.wb-nav {
+    display: grid;
+    gap: var(--asp-space-2);
+    min-width: 0;
+}
+
+.wb-nav-group {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+}
+
+.wb-nav-group-title {
+    margin: 0;
+    padding: 4px 8px;
+    color: var(--asp-ink-muted);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+}
+
+.wb-nav-item {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr) 14px;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 8px;
+    border: 1px solid transparent;
+    border-radius: var(--asp-radius-md);
+    color: var(--asp-ink-muted);
+    font-size: 13.5px;
+    font-weight: 600;
+    text-decoration: none;
+    transition:
+        background-color 140ms ease,
+        color 140ms ease,
+        border-color 140ms ease;
+}
+
+.wb-nav-icon {
+    display: grid;
+    width: 28px;
+    height: 28px;
+    place-items: center;
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-sm);
+    background: var(--asp-paper);
+    color: var(--asp-ink);
+    transition:
+        background-color 140ms ease,
+        color 140ms ease,
+        border-color 140ms ease;
+}
+
+.wb-nav-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.wb-nav-arrow {
+    opacity: 0;
+    color: var(--asp-signal);
+    transition:
+        opacity 140ms ease,
+        transform 140ms ease;
+}
+
+.wb-nav-item:hover:not(.is-active) {
+    background: var(--asp-sunken);
+    color: var(--asp-ink);
+}
+
+.wb-nav-item:hover:not(.is-active) .wb-nav-arrow {
+    opacity: 0.6;
+    color: var(--asp-ink-muted);
+}
+
+.wb-nav-item.is-active {
+    border-color: var(--asp-ink);
+    background: var(--asp-ink);
+    color: var(--asp-paper);
+}
+
+.wb-nav-item.is-active .wb-nav-icon {
+    border-color: var(--asp-ink);
+    background: var(--asp-signal);
+    color: var(--asp-signal-ink);
+}
+
+.wb-nav-item.is-active .wb-nav-arrow {
+    opacity: 1;
+    transform: translateX(1px);
+    color: var(--asp-signal);
+}
+
+.wb-nav-item:focus-visible {
+    outline: 2px solid var(--asp-signal);
+    outline-offset: 2px;
+}
+
+.wb-side-foot {
+    display: grid;
+    gap: 6px;
+    padding-top: var(--asp-space-1);
+    border-top: 1px solid var(--asp-line);
+}
+
+.wb-side-note {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    padding: 0 4px;
+    color: var(--asp-ink-muted);
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.wb-side-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 36px;
+    padding: 0 8px;
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-md);
+    color: var(--asp-ink);
+    font-size: 12.5px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.wb-side-link span {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.wb-side-link:hover {
+    border-color: var(--asp-line-strong);
+    background: var(--asp-sunken);
+}
+
+.wb-side-link:focus-visible {
+    outline: 2px solid var(--asp-signal);
+    outline-offset: 2px;
+}
+
+/* —— 主区与访客提示 —— */
+
+.wb-main {
+    display: grid;
+    gap: var(--asp-space-2);
+    min-width: 0;
+}
+
+.wb-main .workspace.wrap {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+}
+
+.wb-guest {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 12px;
+    padding: 10px 12px;
+    border: 1px dashed var(--asp-line-strong);
+    border-radius: var(--asp-radius-md);
+    background: var(--asp-panel);
+}
+
+.wb-guest-glyph {
+    display: grid;
+    width: 34px;
+    height: 34px;
+    place-items: center;
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-sm);
+    background: var(--asp-sunken);
+    color: var(--asp-ink);
+}
+
+.wb-guest-text {
+    flex: 1 1 200px;
+    margin: 0;
+    color: var(--asp-ink-muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.wb-guest-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.wb-guest-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 34px;
+    padding: 0 12px;
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-pill);
+    background: var(--asp-paper);
+    color: var(--asp-ink);
+    font-size: 12.5px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.wb-guest-link.is-primary {
+    border-color: var(--asp-ink);
+    background: var(--asp-ink);
+    color: var(--asp-paper);
+}
+
+.wb-guest-link:hover {
+    border-color: var(--asp-line-strong);
+}
+
+.wb-guest-link.is-primary:hover {
+    background: var(--asp-signal);
+    color: var(--asp-signal-ink);
+}
+
+.wb-guest-link:focus-visible {
+    outline: 2px solid var(--asp-signal);
+    outline-offset: 2px;
+}
+
+/* —— 公共面板 —— */
+
+.wb-page {
+    display: grid;
+    gap: var(--asp-space-2);
+    align-content: start;
+    min-width: 0;
+}
+
+.wb-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 12px;
+    padding: 14px 16px;
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-lg);
+    background: var(--asp-panel);
+}
+
+.wb-head-glyph {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    place-items: center;
+    border: 1px solid var(--asp-line-strong);
+    border-radius: var(--asp-radius-md);
+    background: var(--asp-signal);
+    color: var(--asp-signal-ink);
+}
+
+.wb-head-text {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+}
+
+.wb-head-kicker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    color: var(--asp-ink-muted);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    line-height: 1.3;
+}
+
+.wb-head-title {
+    margin: 0;
+    color: var(--asp-ink);
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    line-height: 1.25;
+}
+
+.wb-head-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-left: auto;
+}
+
+.wb-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    min-width: 0;
+}
+
+.wb-msg {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 0;
+    padding: 10px 12px;
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-md);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.5;
+    animation: wb-fade-up 220ms ease both;
+}
+
+.wb-msg .icon {
+    margin-top: 2px;
+}
+
+.wb-msg.is-ok {
+    border-color: color-mix(in srgb, var(--asp-success) 45%, var(--asp-line));
+    background: color-mix(in srgb, var(--asp-success) 10%, var(--asp-panel));
+    color: var(--asp-ink);
+}
+
+.wb-msg.is-ok > .icon {
+    color: var(--asp-success);
+}
+
+.wb-msg.is-error {
+    border-color: color-mix(in srgb, var(--asp-danger) 50%, var(--asp-line));
+    background: var(--asp-danger-weak);
+    color: var(--asp-ink);
+}
+
+.wb-msg.is-error > .icon {
+    color: var(--asp-danger);
+}
+
+.wb-busy {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    padding: 0 2px;
+    color: var(--asp-ink-muted);
+    font-size: 12.5px;
+    line-height: 1.4;
+}
+
+.wb-spin {
+    animation: wb-spin 900ms linear infinite;
+}
+
+.wb-body {
+    display: grid;
+    gap: var(--asp-space-2);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.wb-pager {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    padding: 10px 12px;
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-md);
+    background: var(--asp-panel);
+}
+
+.wb-pager-info {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--asp-ink-muted);
+    font-size: 12.5px;
+}
+
+.wb-pager-info strong {
+    color: var(--asp-ink);
+}
+
+.wb-pager-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-left: auto;
+}
+
+.wb-pager-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 34px;
+    padding: 0 10px;
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-pill);
+    background: var(--asp-panel);
+    color: var(--asp-ink);
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 140ms ease, background-color 140ms ease, opacity 140ms ease;
+}
+
+.wb-pager-btn:hover:not(:disabled) {
+    border-color: var(--asp-line-strong);
+    background: var(--asp-sunken);
+}
+
+.wb-pager-btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+}
+
+.wb-pager-btn:focus-visible {
+    outline: 2px solid var(--asp-signal);
+    outline-offset: 2px;
+}
+
+/* 工作台内 ActionButton 紧凑化，保留原变体颜色 */
+.wb-shell .btn.btn--action,
+.work-panel .btn.btn--action {
+    min-height: 38px;
+    padding: 0 6px 0 12px;
+    gap: 6px;
+    border-radius: var(--asp-radius-pill);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.wb-shell .btn.btn--action .action-rail,
+.work-panel .btn.btn--action .action-rail {
+    display: none;
+}
+
+.wb-shell .btn.btn--action .action-icon,
+.work-panel .btn.btn--action .action-icon {
+    width: 24px;
+    height: 24px;
+    font-size: 12px;
+}
+
+.wb-shell .btn.btn--action:focus-visible,
+.work-panel .btn.btn--action:focus-visible {
+    outline: 2px solid var(--asp-signal);
+    outline-offset: 2px;
+}
+
+/* —— 表单与通用块 —— */
+
+.wb-field {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+}
+
+.wb-field-cap {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--asp-ink-muted);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.wb-field input:not([type='checkbox']):not([type='radio']),
+.wb-field select,
+.wb-field textarea {
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    padding: 0 12px;
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-input, var(--asp-radius-sm));
+    background: var(--asp-paper);
+    color: var(--asp-ink);
+    font: inherit;
+    font-size: 14px;
+    transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.wb-field textarea {
+    min-height: 84px;
+    padding: 10px 12px;
+    resize: vertical;
+    line-height: 1.5;
+}
+
+.wb-field input:disabled,
+.wb-field select:disabled,
+.wb-field textarea:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.wb-field input:focus-visible,
+.wb-field select:focus-visible,
+.wb-field textarea:focus-visible {
+    border-color: var(--asp-line-strong);
+    outline: none;
+    box-shadow: 0 0 0 2px var(--asp-signal-wash);
+}
+
+.wb-form-card {
+    display: grid;
+    gap: var(--asp-space-2);
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-md);
+    background: var(--asp-panel);
+}
+
+.wb-form-card-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.wb-form-glyph {
+    display: grid;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    place-items: center;
+    border: 1px solid var(--asp-line-strong);
+    border-radius: var(--asp-radius-sm);
+    background: var(--asp-paper);
+    color: var(--asp-ink);
+}
+
+.wb-form-card-head h2 {
+    margin: 0;
+    color: var(--asp-ink);
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.wb-form-card-head p {
+    margin: 2px 0 0;
+    color: var(--asp-ink-muted);
+    font-size: 12.5px;
+    line-height: 1.45;
+}
+
+.wb-form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+    align-items: end;
+}
+
+.wb-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.wb-empty {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 14px;
+    border: 1px dashed var(--asp-line);
+    border-radius: var(--asp-radius-md);
+    background: var(--asp-panel);
+    color: var(--asp-ink-muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.wb-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 24px;
+    padding: 0 8px;
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-pill);
+    background: var(--asp-paper);
+    color: var(--asp-ink);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.wb-tag.is-muted {
+    color: var(--asp-ink-muted);
+    font-weight: 500;
+}
+
+.wb-tag.is-signal {
+    border-color: var(--asp-signal);
+    background: var(--asp-signal-wash);
+}
+
+.wb-tag.is-danger {
+    border-color: color-mix(in srgb, var(--asp-danger) 55%, var(--asp-line));
+    background: var(--asp-danger-weak);
+    color: var(--asp-danger);
+}
+
+.wb-kv {
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+    margin: 0;
+    padding: 8px 10px;
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-sm);
+    background: var(--asp-paper);
+}
+
+.wb-kv-cap {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--asp-ink-muted);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.wb-kv-val {
+    min-width: 0;
+    color: var(--asp-ink);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+.wb-kv-val.is-mono {
+    font-family: var(--asp-font-mono);
+    font-size: 12.5px;
+    font-weight: 500;
+}
+
+/* —— 认领队列与审核详情 —— */
+
+.wb-queue-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    width: 100%;
+}
+
+.wb-queue-count {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-left: auto;
+    color: var(--asp-ink-muted);
+    font-size: 12.5px;
+}
+
+.wb-queue {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+}
+
+.wb-claim-card {
+    min-width: 0;
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-md);
+    background: var(--asp-panel);
+    overflow: hidden;
+    transition: border-color 140ms ease, transform 140ms ease;
+}
+
+.wb-claim-card:hover {
+    border-color: var(--asp-line-strong);
+}
+
+.wb-claim-card.is-open {
+    border-color: var(--asp-line-strong);
+    box-shadow: inset 3px 0 0 var(--asp-signal);
+}
+
+.wb-claim-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 12px 14px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.wb-claim-row:hover .wb-claim-go .icon {
+    transform: translateX(2px);
+}
+
+.wb-claim-row:focus-visible {
+    outline: 2px solid var(--asp-signal);
+    outline-offset: -2px;
+}
+
+.wb-claim-row-main {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    min-width: 0;
+}
+
+.wb-claim-id {
+    color: var(--asp-ink);
+    font-family: var(--asp-font-mono);
+    font-size: 13px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.wb-claim-time {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--asp-ink-muted);
+    font-size: 12px;
+}
+
+.wb-claim-go {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--asp-ink);
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.wb-claim-go .icon {
+    transition: transform 140ms ease;
+}
+
+.wb-claim-detail {
+    display: grid;
+    gap: 10px;
+    padding: 12px 14px 14px;
+    border-top: 1px dashed var(--asp-line);
+    animation: wb-fade-up 240ms var(--asp-ease-decelerate, ease) both;
+}
+
+.wb-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 8px;
+}
+
+.wb-inline-note {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    color: var(--asp-ink);
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.45;
+}
+
+.wb-quote {
+    margin: 0;
+    padding: 8px 10px;
+    border-left: 3px solid var(--asp-signal);
+    background: var(--asp-paper);
+    color: var(--asp-ink);
+    font-size: 13px;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+
+.wb-tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.wb-subhead {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    color: var(--asp-ink-muted);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.wb-evidence-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 8px;
+}
+
+.wb-evidence-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 8px 10px;
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-sm);
+    background: var(--asp-paper);
+}
+
+.wb-evidence-glyph {
+    display: grid;
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    place-items: center;
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-sm);
+    background: var(--asp-sunken);
+    color: var(--asp-ink);
+}
+
+.wb-evidence-text {
+    display: grid;
+    flex: 1 1 80px;
+    gap: 1px;
+    min-width: 0;
+}
+
+.wb-evidence-text strong {
+    font-family: var(--asp-font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.wb-evidence-text span {
+    color: var(--asp-ink-muted);
+    font-size: 11.5px;
+}
+
+.wb-panel-block {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-md);
+    background: var(--asp-paper);
+}
+
+.wb-panel-block.is-review {
+    border-left: 3px solid var(--asp-ink);
+    background: var(--asp-panel);
+}
+
+.wb-panel-block > h2,
+.wb-panel-block > h3 {
+    margin: 0;
+    color: var(--asp-ink);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+.wb-check-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.wb-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 12px;
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-pill);
+    background: var(--asp-paper);
+    color: var(--asp-ink);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+        background-color 140ms ease,
+        border-color 140ms ease,
+        color 140ms ease;
+}
+
+.wb-check input {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--asp-ink);
+}
+
+.wb-check:hover {
+    border-color: var(--asp-line-strong);
+}
+
+.wb-check:has(input:checked) {
+    border-color: var(--asp-ink);
+    background: var(--asp-ink);
+    color: var(--asp-paper);
+}
+
+.wb-check:has(input:checked) input {
+    accent-color: var(--asp-signal);
+}
+
+.wb-check:has(input:focus-visible) {
+    outline: 2px solid var(--asp-signal);
+    outline-offset: 2px;
+}
+
+.wb-action-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+/* —— 采集任务 —— */
+
+.wb-filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 10px;
+    min-width: 0;
+}
+
+.wb-filter-row .wb-field {
+    flex: 0 1 220px;
+}
+
+.wb-task-list {
+    display: grid;
+    gap: 10px;
+    min-width: 0;
+}
+
+.wb-task-card {
+    display: grid;
+    gap: 10px;
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-md);
+    background: var(--asp-panel);
+    transition: border-color 140ms ease;
+}
+
+.wb-task-card:hover {
+    border-color: var(--asp-line-strong);
+}
+
+.wb-task-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    min-width: 0;
+}
+
+.wb-task-id {
+    color: var(--asp-ink);
+    font-family: var(--asp-font-mono);
+    font-size: 13px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.wb-task-head-end {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+    color: var(--asp-ink-muted);
+    font-size: 12px;
+}
+
+.wb-task-metrics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.wb-metric {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 28px;
+    padding: 0 9px;
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-pill);
+    background: var(--asp-paper);
+    color: var(--asp-ink-muted);
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.wb-metric strong {
+    color: var(--asp-ink);
+    font-family: var(--asp-font-mono);
+    font-weight: 600;
+}
+
+.wb-task-progress {
+    display: grid;
+    gap: 6px;
+}
+
+.wb-progress-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 10px;
+    color: var(--asp-ink-muted);
+    font-size: 12px;
+}
+
+.wb-progress-meta strong {
+    color: var(--asp-ink);
+    font-family: var(--asp-font-mono);
+    font-weight: 600;
+}
+
+.wb-progress-track {
+    position: relative;
+    height: 10px;
+    overflow: hidden;
+    border-radius: var(--asp-radius-pill);
+    background: var(--asp-sunken);
+}
+
+.wb-progress-fill {
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform-origin: left center;
+    border-radius: inherit;
+    background: var(--asp-ink);
+    transition: transform 320ms var(--asp-ease-decelerate, ease);
+}
+
+.wb-progress-track.is-signal .wb-progress-fill {
+    background: var(--asp-signal);
+    box-shadow: inset 0 0 0 1px var(--asp-line-strong);
+}
+
+.wb-progress-track.is-danger .wb-progress-fill {
+    background: var(--asp-danger);
+}
+
+.wb-progress-track.is-success .wb-progress-fill {
+    background: var(--asp-success);
+}
+
+.wb-progress-track.is-unknown .wb-progress-fill {
+    width: 34%;
+    transform: none;
+    animation: wb-indeterminate 1.4s ease-in-out infinite;
+}
+
+.wb-receipt {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    min-width: 0;
+    padding: 8px;
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-md);
+    background: var(--asp-paper);
+}
+
+.wb-receipt-step {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+    padding: 7px 8px;
+    border: 1px solid var(--asp-line);
+    border-left-width: 3px;
+    border-radius: var(--asp-radius-sm);
+    background: var(--asp-panel);
+    color: var(--asp-ink-muted);
+    font-size: 12px;
+    line-height: 1.35;
+}
+
+.wb-receipt-step.is-ready {
+    border-left-color: var(--asp-success);
+}
+
+.wb-receipt-step.is-processing {
+    border-left-color: var(--asp-info);
+}
+
+.wb-receipt-step.is-pending {
+    border-left-color: var(--asp-line-strong);
+}
+
+.wb-receipt-step.is-failed {
+    border-left-color: var(--asp-danger);
+}
+
+.wb-receipt-step.is-signal {
+    border-left-color: var(--asp-signal);
+}
+
+.wb-receipt-step.is-idle {
+    border-left-color: var(--asp-line-strong);
+}
+
+.wb-receipt-cap {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--asp-ink-muted);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+}
+
+.wb-receipt-state {
+    color: var(--asp-ink);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.wb-receipt-state strong {
+    font-family: var(--asp-font-mono);
+    font-weight: 600;
+}
+
+.wb-task-fail {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    margin: 0;
+    padding: 8px 10px;
+    border: 1px solid color-mix(in srgb, var(--asp-danger) 45%, var(--asp-line));
+    border-radius: var(--asp-radius-sm);
+    background: var(--asp-danger-weak);
+    color: var(--asp-ink);
+    font-size: 12.5px;
+    line-height: 1.5;
+}
+
+.wb-task-fail .icon {
+    margin-top: 2px;
+    color: var(--asp-danger);
+}
+
+.wb-task-action {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 8px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--asp-line);
+}
+
+.wb-task-action .wb-field {
+    flex: 1 1 220px;
+}
+
+/* —— 数据治理 —— */
+
+.wb-govern-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: var(--asp-space-2);
+    align-items: start;
+    min-width: 0;
+}
+
+.wb-govern-queue {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+}
+
+.wb-govern-row {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid var(--asp-line);
+    border-left: 3px solid transparent;
+    border-radius: var(--asp-radius-md);
+    background: var(--asp-panel);
+    transition: border-color 140ms ease;
+}
+
+.wb-govern-row:hover {
+    border-color: var(--asp-line-strong);
+}
+
+.wb-govern-row.is-open {
+    border-color: var(--asp-line-strong);
+    border-left-color: var(--asp-signal);
+}
+
+.wb-govern-row-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.wb-govern-obj {
+    color: var(--asp-ink);
+    font-family: var(--asp-font-mono);
+    font-size: 12.5px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.wb-govern-ver {
+    margin-left: auto;
+    color: var(--asp-ink-muted);
+    font-family: var(--asp-font-mono);
+    font-size: 11.5px;
+}
+
+.wb-govern-evidence {
+    margin: 0;
+    color: var(--asp-ink-muted);
+    font-size: 12.5px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+.wb-govern-detail {
+    position: sticky;
+    top: 88px;
+    display: grid;
+    gap: 10px;
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-md);
+    background: var(--asp-panel);
+    animation: wb-fade-up 240ms ease both;
+}
+
+.wb-govern-detail > h2 {
+    margin: 0;
+    color: var(--asp-ink);
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+.wb-compare {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 30px minmax(0, 1fr);
+    gap: 6px;
+    align-items: center;
+    min-width: 0;
+}
+
+.wb-compare-card {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+    padding: 10px;
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-sm);
+    background: var(--asp-paper);
+}
+
+.wb-compare-card.is-after {
+    border-color: var(--asp-line-strong);
+    box-shadow: inset 0 0 0 1px var(--asp-line-strong);
+}
+
+.wb-compare-cap {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--asp-ink-muted);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+}
+
+.wb-compare-val {
+    margin: 0;
+    color: var(--asp-ink);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+.wb-compare-sub {
+    margin: 0;
+    color: var(--asp-ink-muted);
+    font-size: 12px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+}
+
+.wb-compare-arrow {
+    display: grid;
+    width: 30px;
+    height: 30px;
+    place-items: center;
+    justify-self: center;
+    border: 1px solid var(--asp-line-strong);
+    border-radius: 50%;
+    background: var(--asp-signal);
+    color: var(--asp-signal-ink);
+}
+
+.wb-effect-rings {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.wb-ring-stat {
+    display: grid;
+    justify-items: center;
+    gap: 4px;
+    min-width: 0;
+    padding: 10px 6px;
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-md);
+    background: var(--asp-paper);
+}
+
+.wb-ring-visual {
+    position: relative;
+    display: grid;
+    width: 58px;
+    height: 58px;
+    place-items: center;
+}
+
+.wb-ring-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+}
+
+.wb-ring-track {
+    fill: none;
+    stroke: var(--asp-sunken);
+    stroke-width: 5;
+}
+
+.wb-ring-fill {
+    fill: none;
+    stroke: var(--asp-ink);
+    stroke-width: 5;
+    transition: stroke-dasharray 320ms var(--asp-ease-decelerate, ease);
+}
+
+.wb-ring-num {
+    position: relative;
+    color: var(--asp-ink);
+    font-family: var(--asp-font-mono);
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.wb-ring-label {
+    color: var(--asp-ink-muted);
+    font-size: 11.5px;
+    font-weight: 600;
+    text-align: center;
+}
+
+.wb-preview-box {
+    display: grid;
+    gap: 8px;
+    padding: 10px;
+    border: 1px solid var(--asp-line-strong);
+    border-radius: var(--asp-radius-md);
+    background: var(--asp-paper);
+    animation: wb-fade-up 220ms ease both;
+}
+
+.wb-preview-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.wb-preview-diff {
+    margin: 0;
+    color: var(--asp-ink-muted);
+    font-size: 12.5px;
+    line-height: 1.5;
+}
+
+.wb-receipt-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    padding: 10px;
+    border: 1px solid color-mix(in srgb, var(--asp-success) 45%, var(--asp-line));
+    border-radius: var(--asp-radius-md);
+    background: color-mix(in srgb, var(--asp-success) 10%, var(--asp-panel));
+    animation: wb-fade-up 220ms ease both;
+}
+
+.wb-receipt-card.is-diff {
+    border-color: color-mix(in srgb, var(--asp-danger) 45%, var(--asp-line));
+    background: var(--asp-danger-weak);
+}
+
+.wb-receipt-card-glyph {
+    display: grid;
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    place-items: center;
+    border: 1px solid var(--asp-line-strong);
+    border-radius: var(--asp-radius-sm);
+    background: var(--asp-panel);
+    color: var(--asp-ink);
+}
+
+.wb-receipt-card-text {
+    display: grid;
+    flex: 1 1 160px;
+    gap: 2px;
+    min-width: 0;
+    font-size: 12.5px;
+    line-height: 1.45;
+}
+
+.wb-receipt-card-text strong {
+    color: var(--asp-ink);
+    font-family: var(--asp-font-mono);
+    font-size: 12.5px;
+    overflow-wrap: anywhere;
+}
+
+.wb-receipt-card-text span {
+    color: var(--asp-ink-muted);
+}
+
+/* —— 审计记录 —— */
+
+.wb-audit-filter {
+    display: grid;
+    gap: 10px;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-md);
+    background: var(--asp-panel);
+}
+
+.wb-filter-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 8px;
+    align-items: end;
+}
+
+.wb-filter-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+}
+
+.wb-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 0 16px;
+    border: 1px solid var(--asp-line-strong);
+    border-radius: var(--asp-radius-pill);
+    background: var(--asp-panel);
+    color: var(--asp-ink);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 650;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 140ms ease, border-color 140ms ease, transform 140ms ease;
+}
+
+.wb-btn:hover {
+    background: var(--asp-sunken);
+}
+
+.wb-btn.is-signal {
+    background: var(--asp-signal);
+    color: var(--asp-signal-ink);
+}
+
+.wb-btn.is-signal:hover {
+    background: var(--asp-signal-deep);
+}
+
+.wb-btn:active {
+    transform: translateY(1px);
+}
+
+.wb-btn:focus-visible {
+    outline: 2px solid var(--asp-signal);
+    outline-offset: 2px;
+}
+
+.wb-audit-list {
+    display: grid;
+    gap: 10px;
+    min-width: 0;
+}
+
+.wb-audit-event {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+    padding: 12px 14px;
+    border: 1px solid var(--asp-line);
+    border-left: 3px solid var(--asp-line-strong);
+    border-radius: var(--asp-radius-md);
+    background: var(--asp-panel);
+    transition: border-color 140ms ease;
+}
+
+.wb-audit-event:hover {
+    border-color: var(--asp-line-strong);
+}
+
+.wb-audit-event.is-success {
+    border-left-color: var(--asp-success);
+}
+
+.wb-audit-event.is-danger {
+    border-left-color: var(--asp-danger);
+}
+
+.wb-audit-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+    min-width: 0;
+}
+
+.wb-audit-action {
+    color: var(--asp-ink);
+    font-family: var(--asp-font-mono);
+    font-size: 13px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.wb-audit-time {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: auto;
+    color: var(--asp-ink-muted);
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.wb-audit-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.wb-audit-detail {
+    margin: 0;
+    color: var(--asp-ink-muted);
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.wb-diff-wrap {
+    max-width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-sm);
+}
+
+.wb-diff {
+    width: 100%;
+    min-width: 360px;
+    border-collapse: collapse;
+    font-size: 12.5px;
+}
+
+.wb-diff caption {
+    padding: 6px 8px;
+    color: var(--asp-ink-muted);
+    font-size: 11.5px;
+    font-weight: 600;
+    text-align: left;
+    background: var(--asp-paper);
+}
+
+.wb-diff th {
+    padding: 6px 8px;
+    border-top: 1px solid var(--asp-line);
+    background: var(--asp-sunken);
+    color: var(--asp-ink-muted);
+    font-size: 11px;
+    font-weight: 600;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.wb-diff td {
+    padding: 7px 8px;
+    border-top: 1px solid var(--asp-line);
+    color: var(--asp-ink);
+    vertical-align: top;
+    overflow-wrap: anywhere;
+}
+
+.wb-diff tr.is-changed td {
+    background: var(--asp-signal-wash);
+}
+
+.wb-diff td.is-field {
+    font-family: var(--asp-font-mono);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.wb-diff td.is-val {
+    font-family: var(--asp-font-mono);
+    font-size: 12px;
+    word-break: break-word;
+}
+
+.wb-diff td.is-old {
+    color: var(--asp-ink-muted);
+}
+
+/* —— 权限范围 —— */
+
+.wb-perm-field {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.wb-perm-legend {
+    padding: 0;
+    color: var(--asp-ink-muted);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.wb-perm-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.wb-perm-cell {
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr);
+    column-gap: 8px;
+    row-gap: 2px;
+    align-items: center;
+    min-width: 0;
+    min-height: 74px;
+    padding: 9px;
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-md);
+    background: var(--asp-paper);
+    color: var(--asp-ink);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition:
+        background-color 140ms ease,
+        border-color 140ms ease,
+        color 140ms ease,
+        transform 140ms ease;
+}
+
+.wb-perm-cell:hover {
+    border-color: var(--asp-line-strong);
+    transform: translateY(-2px);
+}
+
+.wb-perm-cell:focus-visible {
+    outline: 2px solid var(--asp-signal);
+    outline-offset: 2px;
+}
+
+.wb-perm-cell.is-active {
+    border-color: var(--asp-ink);
+    background: var(--asp-ink);
+    color: var(--asp-paper);
+}
+
+.wb-perm-icon {
+    display: grid;
+    width: 30px;
+    height: 30px;
+    grid-row: span 2;
+    place-items: center;
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-sm);
+    background: var(--asp-panel);
+    color: var(--asp-ink);
+}
+
+.wb-perm-cell.is-active .wb-perm-icon {
+    border-color: var(--asp-ink);
+    background: var(--asp-signal);
+    color: var(--asp-signal-ink);
+}
+
+.wb-perm-name {
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.wb-perm-code {
+    grid-column: 2;
+    font-family: var(--asp-font-mono);
+    font-size: 10.5px;
+    color: inherit;
+    opacity: 0.72;
+    overflow-wrap: anywhere;
+}
+
+.wb-perm-state {
+    grid-column: 1 / -1;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: inherit;
+    font-size: 11px;
+    opacity: 0.76;
+}
+
+.wb-perm-cell.is-active .wb-perm-state {
+    color: var(--asp-signal);
+    opacity: 1;
+}
+
+.wb-access-receipt {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--asp-line-strong);
+    border-radius: var(--asp-radius-md);
+    background: var(--asp-panel);
+    animation: wb-fade-up 220ms ease both;
+}
+
+.wb-access-receipt.is-granted {
+    border-left: 3px solid var(--asp-success);
+}
+
+.wb-access-receipt.is-revoked {
+    border-left: 3px solid var(--asp-danger);
+}
+
+/* —— 门户维护 —— */
+
+.wb-profile-layout {
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+    gap: var(--asp-space-2);
+    align-items: start;
+    min-width: 0;
+}
+
+.wb-profile-panel {
+    display: grid;
+    gap: 10px;
+    min-width: 0;
+    padding: 14px;
+    border-radius: var(--asp-radius-lg);
+}
+
+.wb-profile-panel h2 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    color: var(--asp-archive-ink, var(--asp-paper));
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+.wb-profile-count {
+    display: inline-grid;
+    min-width: 24px;
+    height: 24px;
+    place-items: center;
+    padding: 0 6px;
+    border-radius: var(--asp-radius-pill);
+    background: var(--asp-signal);
+    color: var(--asp-signal-ink);
+    font-family: var(--asp-font-mono);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.wb-maintenance {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.wb-maintenance a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 8px 10px;
+    border: 1px solid var(--arc-line, var(--asp-line));
+    border-radius: var(--asp-radius-sm);
+    background: color-mix(in srgb, var(--asp-archive-ink) 6%, transparent);
+    color: var(--asp-archive-ink, var(--asp-paper));
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+    text-decoration: none;
+    transition: border-color 140ms ease, background-color 140ms ease, transform 140ms ease;
+}
+
+.wb-maintenance a:hover {
+    border-color: var(--asp-signal);
+    background: color-mix(in srgb, var(--asp-signal) 14%, transparent);
+    transform: translateX(2px);
+}
+
+.wb-maintenance a:focus-visible {
+    outline: 2px solid var(--asp-signal);
+    outline-offset: 2px;
+}
+
+.wb-maintenance .icon {
+    flex-shrink: 0;
+    color: var(--asp-signal);
+}
+
+.wb-profile-hint {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    margin: 0;
+    color: var(--asp-archive-muted, var(--asp-ink-muted));
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.wb-profile-forms {
+    display: grid;
+    gap: var(--asp-space-2);
+    min-width: 0;
+}
+
+.wb-field-pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+}
+
+.wb-vis-preview {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.wb-vis-tile {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 10px;
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-md);
+    background: var(--asp-paper);
+    color: var(--asp-ink-muted);
+    transition:
+        background-color 140ms ease,
+        border-color 140ms ease,
+        color 140ms ease;
+}
+
+.wb-vis-tile.is-active {
+    border-color: var(--asp-line-strong);
+    background: var(--asp-ink);
+    color: var(--asp-paper);
+}
+
+.wb-vis-tile-glyph {
+    display: grid;
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    place-items: center;
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-sm);
+    background: var(--asp-panel);
+    color: var(--asp-ink);
+}
+
+.wb-vis-tile.is-active .wb-vis-tile-glyph {
+    border-color: var(--asp-ink);
+    background: var(--asp-signal);
+    color: var(--asp-signal-ink);
+}
+
+.wb-vis-tile strong {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.wb-vis-tile span {
+    display: block;
+    margin-top: 1px;
+    font-size: 11.5px;
+    line-height: 1.35;
+    opacity: 0.78;
+}
+
+.wb-profile-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    margin: 0;
+    color: var(--asp-ink-muted);
+    font-size: 12.5px;
+    line-height: 1.5;
+}
+
+/* —— 动效 —— */
+
+@keyframes wb-fade-up {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes wb-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes wb-lamp-pulse {
+    0%,
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 0.45;
+        transform: scale(0.82);
+    }
+}
+
+@keyframes wb-indeterminate {
+    0% {
+        transform: translateX(-110%);
+    }
+    100% {
+        transform: translateX(310%);
+    }
+}
+
+/* —— 响应式 —— */
+
+@media (max-width: 1100px) {
+    .wb-layout {
+        grid-template-columns: 208px minmax(0, 1fr);
+    }
+
+    .wb-govern-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .wb-govern-detail {
+        position: static;
+    }
+
+    .wb-profile-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .wb-side {
+        top: 76px;
+    }
+}
+
+@media (max-width: 900px) {
+    .wb-layout {
+        grid-template-columns: 1fr;
+        gap: var(--asp-space-2);
+    }
+
+    .wb-side {
+        position: static;
+        gap: 8px;
+        padding: 8px;
+        border-radius: var(--asp-radius-md);
+    }
+
+    .wb-side-head,
+    .wb-side-foot {
+        display: none;
+    }
+
+    .wb-nav {
+        display: flex;
+        gap: 6px;
+        overflow-x: auto;
+        padding-bottom: 2px;
+        overscroll-behavior-x: contain;
+        scrollbar-width: thin;
+    }
+
+    .wb-nav-group {
+        display: contents;
+    }
+
+    .wb-nav-group-title {
+        display: none;
+    }
+
+    .wb-nav-item {
+        grid-template-columns: 24px auto;
+        flex: 0 0 auto;
+        gap: 6px;
+        min-height: 38px;
+        padding: 0 10px 0 6px;
+        border-color: var(--asp-line);
+        border-radius: var(--asp-radius-pill);
+        background: var(--asp-paper);
+        font-size: 12.5px;
+    }
+
+    .wb-nav-icon {
+        width: 24px;
+        height: 24px;
+        border: 0;
+        background: transparent;
+    }
+
+    .wb-nav-item.is-active .wb-nav-icon {
+        border: 0;
+        background: transparent;
+    }
+
+    .wb-nav-arrow {
+        display: none;
+    }
+
+    .wb-top {
+        padding-top: 4px;
+    }
+
+    .wb-chips {
+        justify-content: flex-start;
+        margin-left: 0;
+        width: 100%;
+    }
+}
+
+@media (max-width: 720px) {
+    .wb-perm-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .wb-receipt {
+        grid-template-columns: 1fr;
+    }
+
+    .wb-compare {
+        grid-template-columns: 1fr;
+    }
+
+    .wb-compare-arrow {
+        transform: rotate(90deg);
+    }
+
+    .wb-effect-rings {
+        gap: 6px;
+    }
+
+    .wb-ring-visual {
+        width: 52px;
+        height: 52px;
+    }
+
+    .wb-head-title {
+        font-size: 20px;
+    }
+}
+
+@media (max-width: 640px) {
+    .wb-layout {
+        padding-bottom: var(--asp-space-4);
+    }
+
+    .wb-head {
+        padding: 12px;
+        gap: 8px 10px;
+    }
+
+    .wb-head-glyph {
+        width: 38px;
+        height: 38px;
+    }
+
+    .wb-head-chips {
+        margin-left: 0;
+        width: 100%;
+    }
+
+    .wb-claim-row {
+        grid-template-columns: 1fr;
+        gap: 6px;
+        padding: 10px 12px;
+    }
+
+    .wb-claim-go {
+        justify-self: start;
+    }
+
+    .wb-claim-detail {
+        padding: 10px 12px 12px;
+    }
+
+    .wb-task-card {
+        padding: 12px;
+    }
+
+    .wb-task-head-end {
+        margin-left: 0;
+        width: 100%;
+    }
+
+    .wb-audit-time {
+        margin-left: 0;
+        width: 100%;
+    }
+
+    .wb-govern-detail,
+    .wb-form-card,
+    .wb-audit-filter {
+        padding: 12px;
+    }
+
+    .wb-detail-grid,
+    .wb-form-grid,
+    .wb-filter-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .wb-filter-row .wb-field {
+        flex-basis: 100%;
+    }
+
+    .wb-effect-rings {
+        grid-template-columns: 1fr;
+    }
+
+    .wb-ring-stat {
+        grid-template-columns: auto minmax(0, 1fr);
+        justify-items: start;
+        align-items: center;
+        column-gap: 10px;
+    }
+
+    .wb-ring-label {
+        text-align: left;
+    }
+
+    .wb-perm-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .wb-vis-preview {
+        grid-template-columns: 1fr;
+    }
+
+    .wb-guest-actions {
+        width: 100%;
+    }
+
+    .wb-diff {
+        min-width: 0;
+        font-size: 11.5px;
+    }
+
+    .wb-diff th,
+    .wb-diff td {
+        padding: 6px 5px;
+    }
+
+    .wb-diff td.is-field {
+        font-size: 11px;
+    }
+
+    .wb-diff td.is-val {
+        word-break: break-all;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .wb-msg,
+    .wb-claim-detail,
+    .wb-govern-detail,
+    .wb-preview-box,
+    .wb-receipt-card,
+    .wb-access-receipt {
+        animation: none;
+    }
+
+    .wb-spin,
+    .wb-lamp.is-pulse,
+    .wb-progress-track.is-unknown .wb-progress-fill {
+        animation: none;
+    }
+
+    .wb-ring-fill,
+    .wb-progress-fill,
+    .wb-claim-go .icon,
+    .wb-maintenance a,
+    .wb-perm-cell,
+    .wb-nav-item,
+    .wb-nav-icon,
+    .wb-nav-arrow {
+        transition: none;
+    }
+}

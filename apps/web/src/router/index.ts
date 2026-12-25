@@ -7,6 +7,7 @@ import {
 } from 'vue-router'
 
 import ArchiveLayout from '@/layouts/ArchiveLayout.vue'
+import StatsLayout from '@/layouts/StatsLayout.vue'
 import WorkbenchLayout from '@/layouts/WorkbenchLayout.vue'
 import HomeView from '@/views/HomeView.vue'
 
@@ -40,6 +41,23 @@ function carry(to: { query: LocationQuery; hash: string }, path: string, drop: s
     const query = { ...to.query }
     for (const key of drop) delete query[key]
     return { path, query, hash: to.hash }
+}
+
+/** 旧统计页的 tab 参数映射到四个规范子页。 */
+function statsTabName(tab: unknown): string {
+    const value = Array.isArray(tab) ? tab[0] : tab
+    if (value === 'ranking') return 'stats-institutions'
+    if (value === 'network') return 'stats-network'
+    if (value === 'trends') return 'stats-trends'
+    return 'stats-overview'
+}
+
+/** 旧统计链接 `/stats`（可带 tab、field、scholar）保留其余查询转到对应子页。 */
+function statsLanding(to: { query: LocationQuery; hash: string }) {
+    const query = { ...to.query }
+    const tab = query.tab
+    delete query.tab
+    return { name: statsTabName(tab), query, hash: to.hash }
 }
 
 const routes: RouteRecordRaw[] = [
@@ -84,9 +102,35 @@ const routes: RouteRecordRaw[] = [
     },
     {
         path: '/stats',
-        name: 'stats',
-        component: () => import('@/views/StatsView.vue'),
-        meta: { title: '统计分析', section: 'stats' },
+        component: StatsLayout,
+        meta: { section: 'stats', crumb: '统计', icon: 'stats' },
+        children: [
+            { path: '', redirect: statsLanding },
+            {
+                path: 'overview',
+                name: 'stats-overview',
+                component: () => import('@/views/StatsOverviewView.vue'),
+                meta: { title: '统计总览', crumb: '总览', icon: 'stats' },
+            },
+            {
+                path: 'institutions',
+                name: 'stats-institutions',
+                component: () => import('@/views/StatsInstitutionsView.vue'),
+                meta: { title: '机构排名', crumb: '机构', icon: 'rank' },
+            },
+            {
+                path: 'trends',
+                name: 'stats-trends',
+                component: () => import('@/views/StatsTrendsView.vue'),
+                meta: { title: '领域趋势', crumb: '趋势', icon: 'trend' },
+            },
+            {
+                path: 'network',
+                name: 'stats-network',
+                component: () => import('@/views/StatsNetworkView.vue'),
+                meta: { title: '合作网络', crumb: '网络', icon: 'network' },
+            },
+        ],
     },
     {
         path: '/workbench',
@@ -206,6 +250,8 @@ export function scrollBehavior(
     savedPosition: { left: number; top: number } | null,
 ): { left: number; top: number } | false | Promise<{ left: number; top: number }> {
     if (to.path === from.path) return false
+    // 首屏没有出场过渡：直接落位，避免 scrollBehavior 的 Promise 拖到 500ms 兜底才挂载页面
+    if (!from.matched.length) return { left: 0, top: 0 }
     const target = savedPosition ?? { left: 0, top: 0 }
     return new Promise((resolve) => {
         // 上一次导航尚未放行时先结算，避免悬挂
