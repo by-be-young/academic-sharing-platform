@@ -44,7 +44,7 @@ class PublishedOutputIndexTest {
 
             var second = fixture.index.coauthors("1", first.snapshotId(), 2, 1);
             assertEquals("3", second.items().getFirst().id());
-            assertEquals(List.of("/asp_outputs/_pit?keep_alive=2m&allow_partial_search_results=false", SEARCH,
+            assertEquals(List.of("/asp_outputs/_pit?keep_alive=2m", SEARCH,
                     SCHOLARS, SEARCH, SCHOLARS), fixture.paths);
             JsonNode aggregationBody = JSON.readTree(fixture.bodies.get(1));
             assertEquals("first", aggregationBody.at("/pit/id").asText());
@@ -68,7 +68,7 @@ class PublishedOutputIndexTest {
                     paths.add(path);
                     bodies.add(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
                     String response = switch (path) {
-                        case "/asp_outputs/_pit?keep_alive=2m&allow_partial_search_results=false" -> "{\"id\":\"first\"}";
+                        case "/asp_outputs/_pit?keep_alive=2m" -> "{\"id\":\"first\"}";
                         case SEARCH -> AGGREGATION;
                         case SCHOLARS -> SCHOLAR_CARDS;
                         default -> "{}";

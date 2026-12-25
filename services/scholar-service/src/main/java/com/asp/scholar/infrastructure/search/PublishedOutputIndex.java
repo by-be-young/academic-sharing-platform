@@ -125,7 +125,8 @@ class PublishedOutputIndex implements PublishedOutputs {
     private OutputPage deepPage(Map<String, Object> filter, long offset, int size) {
         String pit = null;
         try {
-            var opened = client.post().uri("/asp_outputs/_pit?keep_alive=30s&allow_partial_search_results=false")
+            // ES 8 的 _pit 打开接口不接受 allow_partial_search_results 参数，该参数只用于 _search。
+            var opened = client.post().uri("/asp_outputs/_pit?keep_alive=30s")
                     .retrieve().body(JsonNode.class);
             if (opened == null || !opened.path("id").isTextual()) {
                 throw new Unavailable("无法打开门户成果快照");
@@ -171,7 +172,7 @@ class PublishedOutputIndex implements PublishedOutputs {
 
     private String openPit() {
         try {
-            var response = client.post().uri("/asp_outputs/_pit?keep_alive=2m&allow_partial_search_results=false")
+            var response = client.post().uri("/asp_outputs/_pit?keep_alive=2m")
                     .retrieve().body(JsonNode.class);
             String id = response == null ? null : response.path("id").asText(null);
             if (id == null || id.isBlank()) {
