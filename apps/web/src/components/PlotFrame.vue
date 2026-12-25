@@ -12,6 +12,10 @@ function select(index: number) {
     selected.value = index
 }
 let start: Touch | undefined
+function begin(event: TouchEvent) {
+    const control = event.target instanceof Element && event.target.closest('input, button')
+    start = !control && event.touches.length === 1 ? event.touches[0] : undefined
+}
 function finish(event: TouchEvent) {
     const end = event.changedTouches[0]
     if (start && end && start.identifier === end.identifier) {
@@ -26,7 +30,7 @@ function finish(event: TouchEvent) {
 <template>
     <figure v-if="labels.length" class="plot" tabindex="0" :aria-label="title + '，左右方向键切换'"
         @keydown.left.prevent="step(-1)" @keydown.right.prevent="step(1)">
-        <div class="plot-surface" @touchstart.passive="start = $event.touches.length === 1 ? $event.touches[0] : undefined"
+        <div class="plot-surface" @touchstart.passive="begin"
             @touchcancel="start = undefined" @touchend.passive="finish">
             <slot :index="selected" :select="select" />
         </div>

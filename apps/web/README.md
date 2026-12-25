@@ -1,7 +1,7 @@
 # apps/web — 格物志 · 学术门户 前端
 
 Vue 3 + TypeScript strict + Vite，使用 Vue Router、Pinia 与 npm workspaces。
-采用学科地形 v3.0，取值唯一来源为 @asp/ui-tokens；见[设计说明书](../../docs/05-构件设计/ui/UI设计说明书.md)和[视觉规范](../../docs/05-构件设计/ui/视觉规范.md)。
+采用学科地形 v3.1，取值唯一来源为 @asp/ui-tokens；见[设计说明书](../../docs/05-构件设计/ui/UI设计说明书.md)和[视觉规范](../../docs/05-构件设计/ui/视觉规范.md)。
 
 ## 启动与构建
 
@@ -52,7 +52,8 @@ npm run preview 预览构建产物。正式静态部署须配置 Vue Router hist
 
 在根目录运行 `npm run build` 后执行 `node tools/ui/check-atlas.cjs`。脚本使用外部 Playwright 和 Chromium，可通过 ASP_PLAYWRIGHT_MODULE 与 ASP_CHROME_EXECUTABLE 指定。生产包由临时本地服务提供，脚本拦截网关请求，覆盖失败、部分成功与四档视口，截图写入 build/ui。
 
-按 ? 查看分区、快捷键和手势，按 / 聚焦检索。聚焦图框后按左右键，或在图面横滑。详见[素材许可](ASSETS.md)和[视觉规范](../../docs/05-构件设计/ui/视觉规范.md)。
+按 `G` 打开分区盘，方向键选择、回车进入、Esc 关闭。按 `?` 查看帮助，按 `/` 聚焦检索，按 `T` 切换主题。输入时暂停全局快捷键。
+聚焦图框后按左右键，或在图面横滑。首页可拖动模型或角度尺调整方位，点刻度切换学科，双击回正。窄屏保留底栏与折叠菜单。详见[素材许可](ASSETS.md)和[视觉规范](../../docs/05-构件设计/ui/视觉规范.md)。
 
 ## 历史原型与状态预览
 

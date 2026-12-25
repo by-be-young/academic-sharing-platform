@@ -8,6 +8,7 @@ import { RouterLink } from 'vue-router'
                 <div>
                     <strong>格物志 <span class="mono">SCHOLARIS</span></strong>
                     <p>学术成果分享平台</p>
+                    <a class="text-link" href="#main-content">回到顶部 ↑</a>
                 </div>
                 <div class="footer-links">
                     <RouterLink to="/search">成果检索 ↗</RouterLink
@@ -20,7 +21,7 @@ import { RouterLink } from 'vue-router'
                 </div>
             </div>
             <div class="footer-bottom">
-                <span class="mono">ACADEMIC ARCHIVE / 2026</span><span>按 ? 查看键盘与手势</span
+                <span class="mono">ACADEMIC ARCHIVE / 2026</span><span>G 分区导航　 / 检索　 ? 帮助</span
                 ><a href="/NOTICE.txt">图形与许可 ↗</a>
             </div>
         </div>

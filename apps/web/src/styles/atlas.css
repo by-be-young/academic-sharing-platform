@@ -1,0 +1,396 @@
+/* 站点导览与分区盘共用图标、切角和按压反馈。 */
+html { color-scheme: light; scroll-padding-top: calc(var(--asp-topbar-h) + var(--asp-space-4)); }
+html[data-theme="dark"] { color-scheme: dark; }
+html:has(dialog[open]) { overflow: hidden; }
+.site-header {
+    background: color-mix(in srgb, var(--asp-paper) 95%, transparent);
+    backdrop-filter: blur(16px);
+    border-color: var(--asp-line);
+}
+.header-inner { flex-wrap: nowrap; gap: var(--asp-space-1); }
+.brand strong { font-size: 18px; letter-spacing: .035em; }
+.brand small { font: 700 var(--asp-fs-nano)/1.3 var(--asp-font-mono); letter-spacing: .08em; }
+.brand img { width: 38px; height: 38px; }
+.nav-rail, .header-login, .primary-nav a, .quick-dock a, .quick-dock button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--asp-space-1);
+}
+:where(.site-header, .quick-dock, .dial-face, .atlas form, .model-tools) svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.85;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    width: 20px;
+    height: 20px;
+    flex: none;
+}
+.site-header .icon-button, .model-tools button {
+    border: none;
+    background: transparent;
+    width: 40px;
+    height: 40px;
+}
+.site-header .icon-button:hover, .model-tools button:hover { background: var(--asp-sunken); color: var(--asp-ink); }
+.compass-trigger svg { width: 26px; height: 26px; transition: rotate var(--asp-dur-slow) var(--asp-ease); }
+.compass-trigger:hover svg { rotate: 45deg; }
+.primary-nav { gap: var(--asp-tool-gap); }
+.primary-nav a, .header-login {
+    position: relative;
+    isolation: isolate;
+    min-width: 0;
+    min-height: 44px;
+    padding-inline: var(--asp-nav-pad);
+    font-size: var(--asp-fs-nav);
+    font-weight: 650;
+    white-space: nowrap;
+}
+.primary-nav a.mobile-login, .quick-dock { display: none; }
+.primary-nav a::before, .quick-dock a::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 2px 0;
+    clip-path: var(--asp-cut);
+    background: var(--asp-signal);
+    opacity: 0;
+    transition: opacity var(--asp-dur-fast) var(--asp-ease);
+}
+.primary-nav a:not(.is-active):is(:hover,:focus-visible)::before { background: var(--asp-sunken); }
+.primary-nav a.is-active, .quick-dock a[aria-current] { color: var(--asp-signal-ink); }
+.primary-nav a:is(.is-active,:hover,:focus-visible)::before, .quick-dock a[aria-current]::before { opacity: 1; }
+.header-login {
+    background: var(--asp-ink);
+    color: var(--asp-paper);
+    clip-path: var(--asp-cut);
+}
+.header-login:is(:hover,:focus-visible), .btn--action--signal { background: var(--asp-signal); color: var(--asp-signal-ink); }
+.header-tools { gap: var(--asp-tool-gap); }
+.header-login { margin-left: var(--asp-space-1); }
+.btn--action {
+    border: 0;
+    box-shadow: none;
+    clip-path: var(--asp-cut);
+    transition: background var(--asp-dur-fast), transform var(--asp-dur-fast);
+}
+.btn--action--quiet { background: var(--asp-sunken); }
+.btn--action--quiet:hover { background: var(--asp-line); }
+.btn--action:active:enabled, a.btn--action:active, .plot button:active { transform: translateY(1px); }
+.btn--action:focus-visible, .header-login:focus-visible { outline-offset: -4px; outline-color: currentColor; }
+.btn--action .action-icon { background: none; color: currentColor; transition: translate var(--asp-dur-fast); }
+.btn--action:not(:disabled):hover .action-icon { translate: 3px 0; }
+.shortcut-help { border-top: 5px solid var(--asp-signal); }
+.shortcut-help::backdrop { backdrop-filter: blur(5px); }
+.shortcut-help .section-links { padding-block: var(--asp-space-2); border-block: 1px solid var(--asp-line); }
+.shortcut-help button { margin-block: var(--asp-space-2) 0; }
+.dial {
+    width: min(96vw, 460px);
+    max-width: none;
+    padding: var(--asp-space-2);
+    text-align: center;
+    background: var(--asp-model-ink);
+    color: var(--asp-model-white);
+}
+.dial-face {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    background: repeating-conic-gradient(var(--asp-model-steel) 0deg 1deg, transparent 1deg 5deg);
+    border-radius: var(--asp-radius-circle);
+}
+.dial-face::before, .dial-face::after {
+    content: "";
+    position: absolute;
+    inset: 3%;
+    border: 1px solid var(--asp-model-steel);
+    background: var(--asp-model-ink);
+    border-radius: inherit;
+}
+.dial-face::after { inset: 24%; border-style: dashed; }
+.dial-face a, .dial-face button, .dial-arm { position: absolute; z-index: 1; }
+.dial-face a {
+    display: grid;
+    place-items: center;
+    gap: var(--asp-label-gap);
+    width: 30%;
+    height: 21%;
+    align-content: center;
+    font-size: clamp(12px, 3vw, 15px);
+    font-weight: 650;
+    left: calc(35% + sin(var(--angle)) * 36%);
+    top: calc(39.5% - cos(var(--angle)) * 36%);
+}
+.dial-face a.selected, .dial-arm { background: var(--asp-signal); color: var(--asp-signal-ink); clip-path: var(--asp-cut); }
+.dial-face a:focus-visible { outline: 2px dashed currentColor; outline-offset: -4px; }
+.dial-arm { width: 2px; height: 28%; bottom: 50%; transform-origin: bottom; transition: rotate var(--asp-dur-base); clip-path: none; }
+.dial-face button { width: 48px; height: 48px; margin: 0; color: var(--asp-model-ink); background: var(--asp-model-white); font-size: 24px; border: 0; }
+.dial p { font-size: var(--asp-fs-meta); margin: var(--asp-space-2) 0 0; }
+
+/* 首屏一张图版，检索与读数独立于模型的旋转坐标。 */
+.atlas {
+    display: grid;
+    grid-template-columns: minmax(0, 42fr) minmax(0, 58fr);
+    column-gap: clamp(var(--asp-space-3), 4vw, var(--asp-space-6));
+    align-items: center;
+    min-height: clamp(540px, 75svh, 800px);
+    position: relative;
+    padding-block: var(--asp-space-4) var(--asp-space-5);
+}
+.atlas > * { min-width: 0; }
+.atlas-intro { padding-bottom: var(--asp-space-5); }
+.atlas-kicker { display: flex; align-items: center; gap: var(--asp-space-1); font-size: var(--asp-fs-meta); font-weight: 650; letter-spacing: .07em; }
+.atlas-kicker span { color: var(--asp-ink-muted); }
+.atlas-kicker i, .page-heading .eyebrow::before {
+    content: "";
+    width: 25px;
+    height: 14px;
+    transform: skewX(-25deg);
+    background: repeating-linear-gradient(90deg, var(--asp-signal) 0 6px, transparent 6px 9px);
+}
+.atlas h1 {
+    font: 950 var(--asp-fs-display)/1.12 var(--asp-font-sans);
+    letter-spacing: .03em;
+    margin: var(--asp-space-3) 0 var(--asp-space-2) -.045em;
+}
+.atlas p { font-size: clamp(15px, 1.22vw, 19px); margin: 0; font-weight: 500; text-wrap: balance; }
+.narrow-break { display: none; }
+.atlas form {
+    display: flex;
+    align-items: center;
+    padding: var(--asp-field-pad) var(--asp-field-pad) var(--asp-field-pad) var(--asp-space-2);
+    margin: var(--asp-space-4) 0 var(--asp-space-1);
+    border: 1.5px solid var(--asp-ink);
+    background: var(--asp-panel);
+    box-shadow: var(--asp-search-shadow);
+}
+.atlas form, .search-toolbar { transition: box-shadow var(--asp-dur-fast) var(--asp-ease); }
+.atlas form:focus-within { box-shadow: var(--asp-search-focus); }
+.atlas form input[type=search] { flex: 1; border: none; border-radius: 0; background: transparent; outline: 0; }
+.atlas form kbd { margin-right: var(--asp-space-2); padding: 0 var(--asp-cut-sm); border: 1px solid var(--asp-line); color: var(--asp-ink-muted); font: var(--asp-fs-nav)/1.5 var(--asp-font-mono); }
+.atlas form .btn { min-width: 100px; min-height: 48px; }
+.atlas small, .plot small { color: var(--asp-ink-muted); font-size: var(--asp-fs-meta); }
+.browse-index { position: absolute; bottom: var(--asp-space-5); display: flex; align-items: center; gap: var(--asp-space-2); font-size: var(--asp-fs-nav); font-weight: 650; }
+.browse-index span { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--asp-line-strong); border-radius: var(--asp-radius-circle); font: 22px/1 var(--asp-font-mono); }
+.browse-index:hover span { color: var(--asp-signal-ink); background: var(--asp-signal); }
+.browse-index small { font-size: 11px; letter-spacing: .1em; }
+.terrain {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 350px) max-content minmax(0, 1fr);
+    align-items: center;
+    overflow: visible;
+    border: none;
+    background: transparent;
+}
+.terrain .plot-surface { grid-column: 1/-1; background: none; }
+.model-stage { position: relative; aspect-ratio: 760/540; isolation: isolate; overflow: clip; }
+.model, .registration { display: block; width: 100%; height: 100%; position: absolute; inset: 0; }
+.model { cursor: grab; transition: scale var(--asp-dur-slow) var(--asp-ease-reveal); }
+.model:active { cursor: grabbing; }
+.model.magnified { scale: 1.28; transform-origin: 50% 20%; }
+.model-tools { position: absolute; right: 1%; top: 40%; display: grid; gap: var(--asp-space-1); }
+.model-tools button { display: grid; place-items: center; background: var(--asp-paper); border: 1px solid var(--asp-line); }
+.bearing { position: absolute; bottom: 3%; left: 4%; text-align: left; color: var(--asp-ink-muted); }
+.bearing .mono { font-size: var(--asp-fs-meta); }
+.bearing input[type=range] {
+    display: block;
+    border: 0;
+    width: clamp(78px, 8vw, 130px);
+    height: 24px;
+    margin: 0;
+    padding: 0;
+    appearance: none;
+    background: repeating-linear-gradient(to right, currentColor 0 1px, transparent 1px 5px) center/100% 6px no-repeat;
+    accent-color: var(--asp-ink);
+    cursor: ew-resize;
+}
+.bearing input::-webkit-slider-thumb { appearance: none; width: 6px; height: 18px; background: var(--asp-ink); }
+.bearing input::-moz-range-thumb { width: 6px; height: 18px; background: var(--asp-ink); border: none; border-radius: 0; }
+.site-ruler { display: flex; justify-content: center; gap: var(--asp-space-1); padding-block: var(--asp-space-2); }
+.site-ruler button {
+    flex: 1;
+    max-width: 160px;
+    border-radius: 0;
+    border: none;
+    border-top: 1px solid var(--asp-line-strong);
+    color: var(--asp-ink-muted);
+    font: 600 var(--asp-fs-meta)/1 var(--asp-font-mono);
+    background: repeating-linear-gradient(to right, currentColor 0 1px, transparent 1px 8px) top left/100% 6px no-repeat;
+    padding-top: var(--asp-action-item-gap);
+}
+.site-ruler button[aria-pressed=true] { background-color: var(--asp-signal); color: var(--asp-signal-ink); clip-path: var(--asp-cut); }
+.site-ruler button:focus-visible { outline-offset: -4px; outline-color: currentColor; }
+.site-ruler button:hover { box-shadow: inset 0 -3px var(--asp-ink); }
+.terrain figcaption { grid-column: 2; border: none; font-size: 18px; font-weight: 700; padding: 0 var(--asp-space-2) 0 0; }
+.terrain figcaption button, .terrain .atlas-link, .site-ruler button {
+    transition: background-color var(--asp-dur-fast), color var(--asp-dur-fast);
+}
+.plot figcaption button, .terrain .atlas-link { background: transparent; border-color: var(--asp-line-strong); color: var(--asp-ink); }
+.terrain .atlas-link { margin: 0; border: 0; text-decoration: underline; text-underline-offset: 5px; }
+.plot figcaption button:hover, .atlas-link:hover { background: var(--asp-ink); color: var(--asp-paper); }
+@media (prefers-reduced-motion: no-preference) {
+    .model { animation: raise-model var(--asp-dur-slow) var(--asp-ease-reveal); }
+    @keyframes raise-model { from { opacity: .55; translate: 0 var(--asp-space-1); } }
+    .shortcut-help[open], .primary-nav.is-open { animation: panel-arrive var(--asp-dur-fast) var(--asp-ease); }
+    @keyframes panel-arrive { from { opacity: 0; translate: 0 calc(-1 * var(--asp-dock-pad)); } }
+}
+
+/* 列表、管理与图表保留数据和状态文字，共用标题标尺。 */
+.page-heading .eyebrow { justify-content: flex-start; font: 600 var(--asp-fs-tool)/1.4 var(--asp-font-mono); }
+.page-heading .eyebrow .mono { margin-left: auto; color: var(--asp-ink-muted); }
+.page-heading { position: relative; }
+.page-heading::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 18%;
+    height: 9px;
+    background: repeating-linear-gradient(90deg, var(--asp-line-strong) 0 1px, transparent 1px 8px);
+}
+.search-toolbar, .search-toolbar input[type=search] { border-radius: var(--asp-radius-sm); }
+.search-toolbar:focus-within { box-shadow: var(--asp-search-focus); }
+.filter-bar { align-items: end; gap: var(--asp-space-2); }
+.filter-bar label:not(.sr-only):not(.checkbox-row):not(.file-picker):not(.sort-label) { margin: 0; font-size: var(--asp-fs-nav); }
+.filter-bar label :is(input,select) { margin-top: var(--asp-space-1); height: 48px; border-radius: var(--asp-radius-input); }
+.filter-bar .btn { min-width: 0; min-height: 48px; padding-inline: var(--asp-space-2); }
+.filter-bar .action-rail { display: none; }
+.workspace > .filter-bar:has([name=scholar]) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: var(--asp-space-3);
+    background: var(--asp-panel);
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-md);
+    margin-bottom: var(--asp-space-2);
+}
+.filter-bar label { min-width: 0; }
+.filter-bar label :is(input,select) { background: var(--asp-paper); padding-inline: var(--asp-space-1); }
+.workspace > .filter-bar:has([name=scholar]) .btn { grid-column: 1/-1; }
+@media (min-width: 1200px) {
+    .workspace > .filter-bar:has([name=scholar]) { grid-template-columns: 1.2fr .8fr .8fr 1.2fr 1fr 1.4fr auto; }
+    .workspace > .filter-bar:has([name=scholar]) .btn { grid-column: auto; }
+}
+.plot:not(.terrain) figcaption { background: var(--asp-sunken); }
+.plot:not(.terrain) figcaption small { background: var(--asp-signal); color: var(--asp-signal-ink); padding: var(--asp-label-gap) var(--asp-space-1); }
+.category-item, .admin-nav a, .output-row, .discipline-card {
+    transition: background var(--asp-dur-fast), color var(--asp-dur-fast);
+}
+.admin-nav a:hover, .discipline-card:hover { background: var(--asp-sunken); }
+.work-panel .page-heading:has(+ .admin-nav) { margin-bottom: 0; border-bottom: 0; }
+.work-panel .page-heading:has(+ .admin-nav)::after { display: none; }
+.work-panel .admin-nav { row-gap: 0; margin-bottom: var(--asp-space-2); }
+.work-panel .admin-nav-note { flex-basis: auto; }
+.empty-state[aria-busy=true] .empty-symbol { animation: survey-scan var(--asp-dur-scan) ease-in-out infinite alternate; }
+@keyframes survey-scan { from { opacity: .4; } to { opacity: 1; } }
+.site-footer { border-top: 2px solid var(--asp-ink); }
+.footer-main .text-link { font-size: var(--asp-fs-meta); font-weight: 700; }
+.footer-links { max-width: 64%; justify-content: flex-end; }
+@media (max-width: 1199px) {
+    .header-inner { padding-inline: var(--asp-space-3); }
+    .header-tools { margin-left: 0; }
+    .primary-nav a { padding-inline: var(--asp-space-1); font-size: var(--asp-fs-meta); gap: var(--asp-field-pad); }
+    .primary-nav svg { width: 17px; }
+    .atlas form kbd { display: none; }
+    .terrain figcaption { font-size: 15px; }
+    .terrain .atlas-link { padding-inline: var(--asp-space-1); }
+}
+@media (min-width: 901px) and (max-width: 1060px) {
+    .primary-nav svg { display: none; }
+    .header-tools .icon-button { width: 35px; }
+    .atlas h1 { font-size: 8vw; }
+}
+@media (max-width: 900px) {
+    body { padding-bottom: var(--asp-dock-h); }
+    html { scroll-padding-bottom: var(--asp-dock-h); }
+    .nav-rail { margin-left: auto; }
+    .primary-nav.is-open {
+        max-height: calc(100dvh - var(--asp-topbar-h) - var(--asp-dock-h));
+        overflow-y: auto;
+        background: var(--asp-paper);
+    }
+    .primary-nav a { justify-content: flex-start; gap: var(--asp-space-1); }
+    .primary-nav a.mobile-login { display: flex; }
+    .header-login { display: none; }
+    .quick-dock {
+        position: fixed;
+        z-index: 29;
+        inset: auto 0 0;
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0,1fr));
+        background: var(--asp-paper);
+        border-top: 1px solid var(--asp-line);
+        height: var(--asp-dock-h);
+        padding: var(--asp-dock-pad) var(--asp-dock-pad) calc(var(--asp-dock-pad) + env(safe-area-inset-bottom));
+    }
+    .quick-dock a, .quick-dock button {
+        position: relative;
+        isolation: isolate;
+        flex-direction: column;
+        font: 600 var(--asp-fs-tool)/1.25 var(--asp-font-sans);
+        gap: var(--asp-dock-pad);
+        background: transparent;
+        border: none;
+    }
+    .atlas { grid-template-columns: minmax(0, 1fr); gap: var(--asp-space-3); padding-block: var(--asp-space-4) var(--asp-space-3); min-height: 0; }
+    .atlas-intro { padding: 0; }
+    .atlas form { margin-top: var(--asp-space-3); }
+    .atlas h1 { font-size: clamp(64px, 12vw, 94px); margin-block: var(--asp-space-2); }
+    .terrain { width: min(100%, 610px); margin-inline: auto; }
+    .browse-index { position: static; justify-self: start; }
+    .model-tools { right: 0; top: 16%; }
+    .bearing { left: 0; bottom: 0; }
+    .footer-links { max-width: none; justify-content: flex-start; }
+}
+@media (max-width: 600px) {
+    .workspace > .filter-bar:has([name=scholar]) {
+        grid-template-columns: repeat(2,minmax(0,1fr));
+        padding: var(--asp-space-2);
+    }
+    .filter-bar label:has([name=field], [name=scholar]) { grid-column: 1/-1; }
+    .work-panel .admin-nav { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; }
+    .work-panel .admin-nav a {
+        justify-content: center;
+        align-items: center;
+        font-size: var(--asp-fs-tool);
+        padding-inline: 0;
+        min-height: 44px;
+    }
+    .header-inner { padding-inline: var(--asp-space-2); gap: 0; }
+    .site-header .icon-button { width: 38px; }
+    .header-tools { gap: 0; }
+    .brand { gap: var(--asp-space-1); }
+    .brand img { width: 32px; height: 32px; }
+    .brand strong { font-size: 16px; }
+    .brand small { font-size: 9px; }
+    .atlas { padding-top: var(--asp-space-3); gap: var(--asp-space-2); }
+    .atlas-kicker { font-size: 11px; }
+    .atlas p { font-size: var(--asp-fs-nav); line-height: 1.6; }
+    .atlas form { padding-left: var(--asp-space-1); margin-top: var(--asp-space-2); }
+    .atlas form input[type=search] { padding-inline: var(--asp-space-1); font-size: 16px; }
+    .atlas form .btn { min-width: 76px; min-height: 42px; padding-inline: var(--asp-space-1); gap: var(--asp-tool-gap); }
+    .atlas form .action-icon { width: 20px; }
+    .atlas-intro small { font-size: var(--asp-fs-tool); }
+    .model-tools { top: 0; gap: var(--asp-label-gap); }
+    .model-tools button { width: 36px; min-width: 36px; height: 36px; min-height: 36px; }
+    .bearing .mono { font-size: 11px; }
+    .bearing input[type=range] { width: 70px; }
+    .terrain { grid-template-columns: minmax(0, 1fr); }
+    .terrain figcaption { grid-column: 1; padding: 0; }
+    .terrain .atlas-link { justify-self: center; }
+    .site-ruler { padding-block: var(--asp-space-1); }
+    .browse-index { display: none; }
+    .page-heading .eyebrow { font-size: var(--asp-fs-nano); letter-spacing: 0; }
+    .page-heading .eyebrow::before { flex: none; width: 15px; }
+    .page-heading .eyebrow .mono { text-align: right; }
+    .heading-line h1 { font-size: 28px; }
+    .footer-main { flex-direction: column; }
+}
+@media (max-width: 390px) {
+    .narrow-break { display: block; }
+    .atlas form > svg { display: none; }
+    .search-toolbar .search-symbol { display: none; }
+    .site-header .icon-button { width: 35px; }
+    .dial p { font-size: 11px; }
+}

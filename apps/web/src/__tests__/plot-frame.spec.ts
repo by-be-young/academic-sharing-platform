@@ -7,6 +7,17 @@ function plot() {
 }
 
 describe('地形和统计图的共用操作', () => {
+    it('拖动图内角度尺只调整视角，保留当前学科', async () => {
+        const wrapper = mount(PlotFrame, {
+            props: { title: '地形', labels: ['数学', '材料'] },
+            slots: { default: '<input type="range" aria-label="角度" />' },
+        })
+        const slider = wrapper.get('input')
+        await slider.trigger('touchstart', { touches: [{ identifier: 1, clientX: 105, clientY: 60 }] })
+        await slider.trigger('touchend', { changedTouches: [{ identifier: 1, clientX: 5, clientY: 60 }] })
+        expect(wrapper.get('figcaption').text()).toContain('数学')
+    })
+
     it('方向键循环选择，数据换批后复位，空数据隐藏操作', async () => {
         const wrapper = plot()
         await wrapper.trigger('keydown', { key: 'ArrowLeft' })
