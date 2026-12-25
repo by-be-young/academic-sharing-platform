@@ -28,6 +28,7 @@ public final class ScholarPortal {
                                 List<SignedAuthor> authors) {}
     public record OutputPage(List<IndexedOutput> items, long total) {}
     public record Author(String id, String name, List<String> institutionNames, String claimState) {}
+    public record CoauthorPage(List<Author> items, long total, int page, int size, String snapshotId) {}
     public record OutputSummary(String id, String type, String title, List<Author> authors,
                                 RelatedDate relatedDate, Long citationCount) {}
     public record Outputs(List<OutputSummary> items, long total, int page, int size, String nextCursor) {}

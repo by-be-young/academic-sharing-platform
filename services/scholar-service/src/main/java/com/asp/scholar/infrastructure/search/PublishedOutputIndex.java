@@ -2,6 +2,8 @@ package com.asp.scholar.infrastructure.search;
 
 import com.asp.scholar.application.ReadScholarPortal.PublishedOutputs;
 import com.asp.scholar.domain.ScholarPortal.IndexedOutput;
+import com.asp.scholar.domain.ScholarPortal.Author;
+import com.asp.scholar.domain.ScholarPortal.CoauthorPage;
 import com.asp.scholar.domain.ScholarPortal.OutputPage;
 import com.asp.scholar.domain.ScholarPortal.PanelData;
 import com.asp.scholar.domain.ScholarPortal.RelatedDate;
@@ -11,6 +13,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -90,6 +93,34 @@ class PublishedOutputIndex implements PublishedOutputs {
         return new OutputPage(summaries(hits(result)), total(result));
     }
 
+    /** 在成果读模型的 PIT 中统计共同有效成果数，并按学者标识稳定打破并列。 */
+    @Override
+    public CoauthorPage coauthors(String scholarId, String snapshotId, int page, int size) {
+        String pit = snapshotId;
+        try {
+            if (pit == null || pit.isBlank()) {
+                pit = openPit();
+            }
+            var response = queryPit(pit, coauthorRequest(scholarId, pit));
+            pit = response.path("pit_id").asText(pit);
+            var candidates = coauthorCandidates(response);
+            var cards = scholarCards(candidates);
+            var visible = candidates.stream().filter(candidate -> cards.containsKey(candidate.id()))
+                    .sorted(Comparator.comparingLong(Coauthor::count).reversed().thenComparing(Coauthor::id))
+                    .toList();
+            long offset = (long) (page - 1) * size;
+            if (offset >= visible.size()) {
+                return new CoauthorPage(List.of(), visible.size(), page, size, pit);
+            }
+            int from = (int) offset;
+            int to = Math.min(from + size, visible.size());
+            var items = visible.subList(from, to).stream().map(candidate -> cards.get(candidate.id())).toList();
+            return new CoauthorPage(items, visible.size(), page, size, pit);
+        } catch (RestClientException | IllegalArgumentException failure) {
+            throw new Unavailable("合作者索引不可用", failure);
+        }
+    }
+
     /** 深页延续同一个 PIT，避免越过索引窗口并在单次请求内保持稳定顺序。 */
     private OutputPage deepPage(Map<String, Object> filter, long offset, int size) {
         String pit = null;
@@ -137,6 +168,100 @@ class PublishedOutputIndex implements PublishedOutputs {
             }
         }
     }
+
+    private String openPit() {
+        try {
+            var response = client.post().uri("/asp_outputs/_pit?keep_alive=2m&allow_partial_search_results=false")
+                    .retrieve().body(JsonNode.class);
+            String id = response == null ? null : response.path("id").asText(null);
+            if (id == null || id.isBlank()) {
+                throw new Unavailable("无法打开合作者成果快照");
+            }
+            return id;
+        } catch (RestClientException failure) {
+            throw new Unavailable("合作者成果快照不可用", failure);
+        }
+    }
+
+    private JsonNode queryPit(String pit, Map<String, Object> request) {
+        try {
+            var response = client.post().uri("/_search?allow_partial_search_results=false")
+                    .body(request).retrieve().body(JsonNode.class);
+            if (response == null || response.path("timed_out").asBoolean()
+                    || response.path("_shards").path("failed").asInt() > 0) {
+                throw new Unavailable("合作者成果快照查询未完成");
+            }
+            return response;
+        } catch (RestClientException failure) {
+            throw new Unavailable("合作者成果快照不可用", failure);
+        }
+    }
+
+    private static Map<String, Object> coauthorRequest(String scholarId, String pit) {
+        var coauthors = new LinkedHashMap<String, Object>();
+        coauthors.put("filter", Map.of("bool", Map.of("must_not",
+                List.of(Map.of("term", Map.of("authors.scholar_id", scholarId))))));
+        coauthors.put("aggs", Map.of("by_scholar", Map.of(
+                "terms", Map.of("field", "authors.scholar_id", "size", 10_000,
+                        "order", Map.of("_count", "desc", "_key", "asc")),
+                // 反向聚合按成果根文档计数，避免同一成果多条作者机构记录重复计数。
+                "aggs", Map.of("output_count", Map.of("reverse_nested", Map.of())))));
+        var nested = Map.of("nested", Map.of("path", "authors"), "aggs", Map.of("coauthors", coauthors));
+        return Map.of("pit", Map.of("id", pit, "keep_alive", "2m"), "size", 0,
+                "track_total_hits", false, "query", visibleOutputs(scholarId, null),
+                "aggs", Map.of("authors", nested));
+    }
+
+    private static List<Coauthor> coauthorCandidates(JsonNode response) {
+        var buckets = response.path("aggregations").path("authors").path("coauthors")
+                .path("by_scholar").path("buckets");
+        if (!buckets.isArray()) {
+            throw new Unavailable("合作者聚合响应不完整");
+        }
+        var candidates = new ArrayList<Coauthor>();
+        for (var bucket : buckets) {
+            String id = bucket.path("key").asText("");
+            long count = bucket.path("output_count").path("doc_count")
+                    .asLong(bucket.path("doc_count").asLong(-1));
+            if (!id.isBlank() && count >= 0) {
+                candidates.add(new Coauthor(id, count));
+            }
+        }
+        return candidates;
+    }
+
+    private Map<String, Author> scholarCards(List<Coauthor> candidates) {
+        if (candidates.isEmpty()) {
+            return Map.of();
+        }
+        var ids = candidates.stream().map(Coauthor::id).toList();
+        var body = Map.of("query", Map.of("terms", Map.of("scholar_id", ids)),
+                "size", ids.size(), "track_total_hits", false,
+                "sort", List.of(Map.of("scholar_id", "asc")),
+                "_source", List.of("scholar_id", "name", "institution_name", "claim_status"));
+        var response = query("asp_scholars", body);
+        var hits = hits(response);
+        var result = new java.util.LinkedHashMap<String, Author>();
+        for (var hit : hits) {
+            var source = hit.required("_source");
+            String state = source.required("claim_status").asText();
+            if (!List.of("claimed", "unclaimed").contains(state)) {
+                throw new Unavailable("学者状态未发布");
+            }
+            var institutions = new ArrayList<String>();
+            var names = source.path("institution_name");
+            if (names.isTextual()) {
+                institutions.add(names.asText());
+            } else {
+                names.forEach(name -> institutions.add(name.asText()));
+            }
+            String id = source.required("scholar_id").asText();
+            result.put(id, new Author(id, source.required("name").asText(), List.copyOf(institutions), state));
+        }
+        return result;
+    }
+
+    private record Coauthor(String id, long count) {}
 
     private static Map<String, Object> pitPage(String pit, Map<String, Object> filter, int size, JsonNode after) {
         var request = new LinkedHashMap<String, Object>();
