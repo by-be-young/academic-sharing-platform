@@ -1,0 +1,915 @@
+/* 首页：首屏快捷入口、概览分布、学科缩略卡、归档卡片与认领入口（UI-P5）。 */
+
+.hm-home {
+    padding-bottom: var(--asp-space-2);
+}
+
+/* —— 首屏 —— */
+.hm-hero .hm-intro {
+    padding-bottom: 0;
+}
+
+.hm-tagline {
+    max-width: 30ch;
+    color: var(--asp-ink-muted);
+    font-size: clamp(14px, 1.15vw, 17px) !important;
+    line-height: 1.55;
+}
+
+.hm-quick {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: var(--asp-space-3);
+}
+
+.hm-quick-link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    min-height: 54px;
+    padding: 8px 9px;
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-sm);
+    background: var(--asp-panel);
+    color: var(--asp-ink);
+    text-decoration: none;
+    transition:
+        transform var(--asp-dur-fast) var(--asp-ease),
+        border-color var(--asp-dur-fast) var(--asp-ease),
+        background-color var(--asp-dur-fast) var(--asp-ease);
+    animation: hm-rise var(--asp-dur-reveal) var(--asp-ease) backwards;
+    animation-delay: calc(var(--i, 0) * 55ms + 90ms);
+}
+
+.hm-quick-link:hover {
+    border-color: var(--asp-line-strong);
+    background: var(--asp-panel);
+    transform: translateY(-2px);
+}
+
+.hm-quick-link:focus-visible {
+    outline: 2px solid var(--asp-signal);
+    outline-offset: 2px;
+}
+
+.hm-quick-icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 30px;
+    height: 30px;
+    border: 1px solid var(--asp-line);
+    background: var(--asp-sunken);
+    transition:
+        background-color var(--asp-dur-fast) var(--asp-ease),
+        color var(--asp-dur-fast) var(--asp-ease),
+        border-color var(--asp-dur-fast) var(--asp-ease);
+}
+
+.hm-quick-link:hover .hm-quick-icon {
+    border-color: var(--asp-ink);
+    background: var(--asp-ink);
+    color: var(--asp-panel);
+}
+
+.hm-quick-label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    font-size: 13px;
+    font-weight: 650;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.hm-quick-arrow {
+    position: absolute;
+    top: 3px;
+    right: 5px;
+    color: var(--asp-ink-muted);
+    font: 9px/1 var(--asp-font-mono);
+    opacity: 0.55;
+    transition: transform var(--asp-dur-fast) var(--asp-ease), color var(--asp-dur-fast) var(--asp-ease), opacity var(--asp-dur-fast) var(--asp-ease);
+}
+
+.hm-quick-link:hover .hm-quick-arrow {
+    color: var(--asp-ink);
+    opacity: 1;
+    transform: translate(1px, -1px);
+}
+
+.hm-scroll {
+    position: static;
+    margin-top: var(--asp-space-3);
+}
+
+/* —— 概览带 —— */
+.hm-overview {
+    margin-top: var(--asp-space-3);
+    border: 1px solid var(--asp-line-strong);
+    border-radius: var(--asp-radius-sm);
+    background: var(--asp-panel);
+}
+
+.hm-overview-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--asp-space-2);
+    padding: 18px 24px 14px;
+    border-bottom: 1px solid var(--asp-line);
+}
+
+.hm-overview-title .eyebrow {
+    color: var(--asp-ink-muted);
+    font-size: var(--asp-fs-nano);
+}
+
+.hm-overview-title h2 {
+    margin: 4px 0 0;
+    font-size: clamp(20px, 1.7vw, 24px);
+    line-height: 1.2;
+}
+
+.hm-legend {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding-block: 2px;
+    padding-inline: 7px;
+    line-height: 1.5;
+}
+
+.hm-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-bottom: 1px solid var(--asp-line);
+}
+
+.hm-metric {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+    padding: 20px 24px;
+    animation: hm-rise var(--asp-dur-reveal) var(--asp-ease) backwards;
+    animation-delay: calc(var(--i, 0) * 60ms + 120ms);
+}
+
+.hm-metric + .hm-metric {
+    border-left: 1px solid var(--asp-line);
+}
+
+.hm-metric-icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 48px;
+    height: 48px;
+    border: 1px solid var(--asp-line-strong);
+    background: var(--asp-sunken);
+}
+
+.hm-metric-body {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.hm-metric-num {
+    display: block;
+    min-width: 2ch;
+    font-synthesis: none;
+    font-size: clamp(42px, 4.1vw, 62px);
+    line-height: 0.95;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+}
+
+.hm-metric-num .metric-value {
+    display: inline-block;
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+}
+
+.hm-metric-label {
+    margin-top: 6px;
+    font-size: 13px;
+    font-weight: 650;
+}
+
+.hm-metric-en {
+    margin-top: 1px;
+    color: var(--asp-ink-muted);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+}
+
+.hm-distributions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.hm-dist {
+    min-width: 0;
+    padding: 18px 24px 20px;
+}
+
+.hm-dist + .hm-dist {
+    border-left: 1px solid var(--asp-line);
+}
+
+.hm-dist-head .eyebrow {
+    color: var(--asp-ink-muted);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+}
+
+.hm-dist-head h3 {
+    margin: 2px 0 12px;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.hm-type-bar {
+    display: flex;
+    gap: 3px;
+    height: 14px;
+}
+
+.hm-type-seg {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 4px;
+    overflow: hidden;
+    background: var(--asp-sunken);
+}
+
+.hm-type-seg i {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: var(--asp-ink);
+    transform-origin: left;
+    transform: scaleX(1);
+    animation: hm-bar-grow 720ms var(--asp-ease-decelerate) backwards;
+    animation-delay: calc(var(--i, 0) * 80ms + 140ms);
+}
+
+.hm-type-seg.is-t1 i {
+    background: color-mix(in srgb, var(--asp-ink) 70%, var(--asp-paper));
+}
+
+.hm-type-seg.is-t2 i {
+    background: color-mix(in srgb, var(--asp-ink) 44%, var(--asp-paper));
+}
+
+.hm-type-seg.is-t3 i {
+    background: color-mix(in srgb, var(--asp-ink) 24%, var(--asp-paper));
+}
+
+.hm-type-legend {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.hm-type-legend li {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+}
+
+.hm-type-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--asp-ink-muted);
+    font-size: 11px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.hm-type-legend strong {
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.hm-field-bars {
+    display: grid;
+    gap: 11px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.hm-field-line {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+}
+
+.hm-field-line > span {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.hm-field-code {
+    margin-right: 7px;
+    color: var(--asp-ink-muted);
+    font-size: 10px;
+}
+
+.hm-field-line strong {
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.hm-field-line small {
+    color: var(--asp-ink-muted);
+    font-size: 10px;
+    font-weight: 500;
+}
+
+.hm-bar {
+    height: 8px;
+    margin-top: 6px;
+    overflow: hidden;
+    background: var(--asp-sunken);
+}
+
+.hm-bar i {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: var(--asp-ink);
+    transform-origin: left;
+    transform: scaleX(var(--ratio, 1));
+    animation: hm-bar-grow 720ms var(--asp-ease-decelerate) backwards;
+    animation-delay: calc(var(--i, 0) * 90ms + 180ms);
+}
+
+/* —— 区块标题 —— */
+.hm-section {
+    padding-top: var(--asp-space-6);
+}
+
+.hm-section-head {
+    margin-bottom: 20px;
+}
+
+.hm-section-head h2 {
+    font-size: clamp(22px, 1.9vw, 28px);
+    line-height: 1.2;
+}
+
+/* —— 学科卡 —— */
+.hm-home .discipline-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.hm-disc-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-sm);
+    background: var(--asp-panel);
+    transition:
+        transform var(--asp-dur-base) var(--asp-ease),
+        border-color var(--asp-dur-base) var(--asp-ease),
+        box-shadow var(--asp-dur-base) var(--asp-ease);
+    animation: hm-rise var(--asp-dur-reveal) var(--asp-ease) backwards;
+    animation-delay: calc(var(--i, 0) * 70ms + 120ms);
+}
+
+.hm-disc-card::before {
+    content: '';
+    position: absolute;
+    z-index: 2;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--asp-signal);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--asp-dur-base) var(--asp-ease);
+}
+
+.hm-disc-card:hover {
+    border-color: var(--asp-line-strong);
+    box-shadow: 4px 4px 0 var(--asp-line);
+    transform: translateY(-4px);
+}
+
+.hm-disc-card:hover::before {
+    transform: scaleX(1);
+}
+
+.hm-disc-thumb {
+    height: 132px;
+    padding: 10px 12px 0;
+    overflow: hidden;
+    border-bottom: 1px solid var(--asp-line);
+    background: color-mix(in srgb, var(--asp-sunken) 58%, var(--asp-panel));
+}
+
+.hm-disc-thumb .disc-thumb {
+    transition: transform var(--asp-dur-slow) var(--asp-ease);
+    transform-origin: 50% 70%;
+}
+
+.hm-disc-card:hover .hm-disc-thumb .disc-thumb {
+    transform: translateY(-2px) scale(1.025);
+}
+
+.hm-disc-content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 15px 20px 18px;
+}
+
+.hm-disc-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    color: var(--asp-ink-muted);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+}
+
+.hm-disc-share {
+    white-space: nowrap;
+}
+
+.hm-disc-content h3 {
+    margin: 7px 0 1px;
+    font-size: clamp(19px, 1.55vw, 23px);
+    line-height: 1.25;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+}
+
+.hm-disc-content > .eyebrow {
+    color: var(--asp-ink-muted);
+    font-size: 9.5px;
+    letter-spacing: 0.13em;
+}
+
+.hm-disc-bar {
+    margin-top: 14px;
+}
+
+.hm-disc-card .discipline-bottom {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin-top: auto;
+    padding-top: 12px;
+}
+
+.hm-disc-card .discipline-bottom strong {
+    font-size: 34px;
+    line-height: 1;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+}
+
+.hm-disc-card .discipline-bottom span {
+    color: var(--asp-ink-muted);
+    font-size: 12px;
+}
+
+/* —— 最近归档卡片 —— */
+.hm-output-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.hm-output-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    min-width: 0;
+    padding: 16px 20px 16px;
+    border: 1px solid var(--asp-line);
+    border-top: 3px solid var(--asp-line-strong);
+    border-radius: var(--asp-radius-sm);
+    background: var(--asp-panel);
+    transition:
+        transform var(--asp-dur-base) var(--asp-ease),
+        border-color var(--asp-dur-base) var(--asp-ease),
+        box-shadow var(--asp-dur-base) var(--asp-ease);
+    animation: hm-rise var(--asp-dur-reveal) var(--asp-ease) backwards;
+    animation-delay: calc(var(--i, 0) * 70ms + 120ms);
+}
+
+.hm-output-card:hover {
+    border-color: var(--asp-line-strong);
+    border-top-color: var(--asp-signal);
+    box-shadow: 4px 4px 0 var(--asp-line);
+    transform: translateY(-4px);
+}
+
+.hm-card-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.hm-card-field {
+    flex: 1;
+    min-width: 0;
+    color: var(--asp-ink-muted);
+    font-size: 10px;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.hm-card-year {
+    flex: none;
+    margin-left: auto;
+    padding: 2px 6px;
+    border: 1px solid var(--asp-line);
+    font-size: 10.5px;
+    line-height: 1.4;
+}
+
+.hm-card-title {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.4;
+    font-weight: 800;
+    letter-spacing: 0.005em;
+}
+
+.hm-card-authors {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    color: var(--asp-ink-muted);
+    font-size: 12px;
+}
+
+.hm-avatars {
+    display: inline-flex;
+    flex: none;
+}
+
+.hm-avatars .avatar-circle + .avatar-circle {
+    margin-left: -8px;
+    box-shadow: 0 0 0 2px var(--asp-panel);
+}
+
+.hm-author-names {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.hm-cite {
+    display: grid;
+    grid-template-columns: auto minmax(40px, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 11px;
+    border-top: 1px dashed var(--asp-line);
+}
+
+.hm-cite-cap {
+    color: var(--asp-ink-muted);
+    font-size: 9.5px;
+    letter-spacing: 0.1em;
+}
+
+.hm-cite-track {
+    height: 7px;
+    overflow: hidden;
+    background: var(--asp-sunken);
+}
+
+.hm-cite-track i {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: var(--asp-ink);
+    transform-origin: left;
+    transform: scaleX(var(--ratio, 1));
+    animation: hm-bar-grow 760ms var(--asp-ease-decelerate) backwards;
+    animation-delay: calc(var(--i, 0) * 90ms + 220ms);
+}
+
+.hm-cite strong {
+    min-width: 2ch;
+    font-size: 15px;
+    font-weight: 600;
+    text-align: right;
+}
+
+/* —— 认领入口 —— */
+.hm-claim {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--asp-space-3);
+    margin-top: var(--asp-space-6);
+    padding: 26px 32px;
+    background: var(--asp-model-ink);
+    color: var(--asp-model-white);
+    clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 0 100%);
+    animation: hm-rise var(--asp-dur-reveal) var(--asp-ease) backwards;
+    animation-delay: 160ms;
+}
+
+.hm-claim-lead {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+}
+
+.hm-claim-glyph {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 56px;
+    height: 56px;
+    border: 1px solid rgba(255, 255, 255, 0.38);
+    background: rgba(255, 255, 255, 0.07);
+    color: var(--asp-signal);
+    transition: transform var(--asp-dur-base) var(--asp-ease);
+}
+
+.hm-claim:hover .hm-claim-glyph {
+    transform: translateY(-2px);
+}
+
+.hm-claim .eyebrow {
+    color: rgba(255, 255, 255, 0.58);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+}
+
+.hm-claim h2 {
+    margin: 3px 0 0;
+    color: var(--asp-model-white);
+    font-size: clamp(22px, 2vw, 28px);
+    line-height: 1.2;
+}
+
+.hm-claim .btn {
+    flex: none;
+}
+
+@keyframes hm-rise {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes hm-bar-grow {
+    from {
+        transform: scaleX(0);
+    }
+    to {
+        transform: scaleX(var(--ratio, 1));
+    }
+}
+
+/* —— 响应式 —— */
+@media (max-width: 1280px) {
+    .hm-quick {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 900px) {
+    .hm-distributions {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .hm-dist + .hm-dist {
+        border-top: 1px solid var(--asp-line);
+        border-left: 0;
+    }
+
+    .hm-home .discipline-grid,
+    .hm-output-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 760px) {
+    .hm-home .discipline-grid,
+    .hm-output-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 640px) {
+    .hm-tagline {
+        font-size: 13px !important;
+    }
+
+    .hm-quick {
+        gap: 6px;
+        margin-top: var(--asp-space-2);
+    }
+
+    .hm-quick-link {
+        gap: 8px;
+        min-height: 48px;
+        padding: 7px 9px;
+    }
+
+    .hm-quick-icon {
+        width: 30px;
+        height: 30px;
+    }
+
+    .hm-quick-label {
+        font-size: 12px;
+    }
+
+    .hm-scroll {
+        margin-top: var(--asp-space-2);
+    }
+
+    .hm-overview-head {
+        padding: 14px 16px 12px;
+    }
+
+    .hm-metrics {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .hm-metric {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 9px;
+        padding: 14px 12px 15px;
+    }
+
+    .hm-metric + .hm-metric {
+        border-top: 0;
+        border-left: 1px solid var(--asp-line);
+    }
+
+    .hm-metric-icon {
+        width: 34px;
+        height: 34px;
+    }
+
+    .hm-metric-icon svg {
+        width: 17px;
+        height: 17px;
+    }
+
+    .hm-metric-num {
+        font-size: clamp(32px, 9.4vw, 42px);
+    }
+
+    .hm-metric-label {
+        margin-top: 5px;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+
+    .hm-metric-en {
+        font-size: 9px;
+        letter-spacing: 0.08em;
+    }
+
+    .hm-dist {
+        padding: 15px 16px 17px;
+    }
+
+    .hm-type-legend {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 7px 10px;
+    }
+
+    .hm-type-name {
+        font-size: 11.5px;
+    }
+
+    .hm-section {
+        padding-top: var(--asp-space-5);
+    }
+
+    .hm-section-head {
+        margin-bottom: 15px;
+    }
+
+    .hm-disc-thumb {
+        height: 122px;
+    }
+
+    .hm-disc-content {
+        padding: 14px 16px 16px;
+    }
+
+    .hm-output-card {
+        padding: 14px 16px 15px;
+    }
+
+    .hm-card-title {
+        font-size: 17px;
+    }
+
+    .hm-claim {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 18px;
+        margin-top: var(--asp-space-5);
+        padding: 21px 18px;
+    }
+
+    .hm-claim-glyph {
+        width: 46px;
+        height: 46px;
+    }
+
+    .hm-claim .btn {
+        width: 100%;
+    }
+}
+
+@media (max-width: 390px) {
+    .hm-quick-link {
+        padding-inline: 7px;
+        gap: 6px;
+    }
+
+    .hm-quick-icon {
+        width: 28px;
+        height: 28px;
+    }
+
+    .hm-quick-label {
+        font-size: 11.5px;
+    }
+
+    .hm-quick-arrow {
+        font-size: 11px;
+    }
+
+    .hm-metric {
+        padding-inline: 10px;
+    }
+
+    .hm-metric-num {
+        font-size: 31px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hm-quick-link,
+    .hm-metric,
+    .hm-disc-card,
+    .hm-output-card,
+    .hm-claim,
+    .hm-bar i,
+    .hm-type-seg i,
+    .hm-cite-track i {
+        animation: none;
+    }
+
+    .hm-quick-link,
+    .hm-disc-card,
+    .hm-output-card,
+    .hm-claim-glyph {
+        transition: none;
+    }
+}

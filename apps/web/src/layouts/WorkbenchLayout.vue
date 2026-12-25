@@ -1,32 +1,139 @@
 <script setup lang="ts">
-import { RouterView } from 'vue-router'
+import { computed } from 'vue'
+import { RouterLink, RouterView, useRoute } from 'vue-router'
 
 import Breadcrumb from '@/components/Breadcrumb.vue'
-import SubNav from '@/components/SubNav.vue'
-import type { SubNavItem } from '@/components/ui-types'
+import Icon from '@/components/Icon.vue'
+import type { IconName } from '@/components/icons'
+import { session } from '@/api/client'
 
 /**
- * 工作台外壳：面包屑 + 模块导航（我的申请、门户维护与管理五模块）。
- * 权限由网关与业务服务核验，导航只表达入口，不推断授权结果。
+ * 工作台外壳：桌面左侧模块图标导航，顶部面包屑与状态汇总芯片；
+ * 窄屏模块导航转为横向可滑条，未登录时给出登录与学者认领图形入口。
+ * 导航只表达入口，权限判断仍由网关与业务服务执行。
  */
-const modules: SubNavItem[] = [
-    { label: '我的申请', to: { name: 'claim-status' }, icon: 'claim' },
-    { label: '门户维护', to: { name: 'profile-manage' }, icon: 'id-card' },
-    { label: '采集任务', to: { name: 'admin-collection' }, icon: 'database' },
-    { label: '认领审核', to: { name: 'admin-claims' }, icon: 'check' },
-    { label: '数据治理', to: { name: 'admin-governance' }, icon: 'network' },
-    { label: '审计记录', to: { name: 'admin-audit' }, icon: 'file' },
-    { label: '权限范围', to: { name: 'admin-access' }, icon: 'locked' },
+interface WorkModule {
+    label: string
+    route: string
+    icon: IconName
+}
+
+const groups: { key: string; title: string; items: WorkModule[] }[] = [
+    {
+        key: 'applicant',
+        title: '申请与维护',
+        items: [
+            { label: '我的申请', route: 'claim-status', icon: 'claim' },
+            { label: '门户维护', route: 'profile-manage', icon: 'id-card' },
+        ],
+    },
+    {
+        key: 'admin',
+        title: '管理模块',
+        items: [
+            { label: '采集任务', route: 'admin-collection', icon: 'database' },
+            { label: '认领审核', route: 'admin-claims', icon: 'check' },
+            { label: '数据治理', route: 'admin-governance', icon: 'network' },
+            { label: '审计记录', route: 'admin-audit', icon: 'file' },
+            { label: '权限范围', route: 'admin-access', icon: 'locked' },
+        ],
+    },
 ]
+
+const allModules = groups.flatMap((group) => group.items)
+
+const route = useRoute()
+const currentName = computed(() => String(route.name ?? ''))
+const currentModule = computed(() => allModules.find((item) => item.route === currentName.value))
+/** 会话令牌只在内存保存；路由切换时重新读取以反映登录或退出 */
+const signedIn = computed(() => {
+    void route.fullPath
+    return Boolean(session.accessToken)
+})
+
+function isActive(item: WorkModule): boolean {
+    return item.route === currentName.value
+}
 </script>
 
 <template>
-    <div class="shell">
-        <div class="wrap shell-head">
+    <div class="shell wb-shell">
+        <div class="wrap wb-top">
             <Breadcrumb />
-            <SubNav :items="modules" label="工作台模块" variant="tabs" />
-            <p class="shell-note">操作权限以当前账号为准</p>
+            <ul class="wb-chips" aria-label="工作台状态">
+                <li class="wb-chip">
+                    <Icon name="grid" :size="15" aria-hidden="true" />
+                    <span class="mono">{{ allModules.length }}</span> 个模块
+                </li>
+                <li v-if="currentModule" class="wb-chip">
+                    <Icon :name="currentModule.icon" :size="15" aria-hidden="true" />
+                    {{ currentModule.label }}
+                </li>
+                <li class="wb-chip" :class="signedIn ? 'is-online' : 'is-guest'">
+                    <span class="wb-lamp" :class="signedIn ? 'is-success' : 'is-idle'" aria-hidden="true" />
+                    {{ signedIn ? '已登录' : '未登录' }}
+                </li>
+            </ul>
         </div>
-        <RouterView />
+
+        <div class="wrap wb-layout">
+            <aside class="wb-side">
+                <div class="wb-side-head">
+                    <span class="wb-side-glyph" aria-hidden="true"><Icon name="grid" :size="20" /></span>
+                    <div>
+                        <p class="wb-side-kicker mono">WORKBENCH</p>
+                        <p class="wb-side-title">工作台</p>
+                    </div>
+                </div>
+
+                <nav class="subnav wb-nav" aria-label="工作台模块">
+                    <div v-for="group in groups" :key="group.key" class="wb-nav-group">
+                        <p class="wb-nav-group-title">{{ group.title }}</p>
+                        <RouterLink
+                            v-for="item in group.items"
+                            :key="item.route"
+                            class="wb-nav-item"
+                            :class="{ 'is-active': isActive(item) }"
+                            :to="{ name: item.route }"
+                            :aria-current="isActive(item) ? 'page' : undefined"
+                        >
+                            <span class="wb-nav-icon" aria-hidden="true"><Icon :name="item.icon" :size="18" /></span>
+                            <span class="wb-nav-label">{{ item.label }}</span>
+                            <Icon class="wb-nav-arrow" name="forward" :size="14" aria-hidden="true" />
+                        </RouterLink>
+                    </div>
+                </nav>
+
+                <div class="wb-side-foot">
+                    <p class="wb-side-note">
+                        <Icon name="locked" :size="15" aria-hidden="true" />
+                        <span>操作权限以当前账号为准</span>
+                    </p>
+                    <RouterLink class="wb-side-link" :to="{ name: 'login' }">
+                        <Icon name="id-card" :size="16" aria-hidden="true" />
+                        <span>{{ signedIn ? '账号登录 / 退出' : '账号登录' }}</span>
+                        <Icon name="forward" :size="14" aria-hidden="true" />
+                    </RouterLink>
+                </div>
+            </aside>
+
+            <div class="wb-main">
+                <div v-if="!signedIn" class="wb-guest" role="note">
+                    <span class="wb-guest-glyph" aria-hidden="true"><Icon name="locked" :size="18" /></span>
+                    <p class="wb-guest-text">未登录 · 登录后可提交认领申请或使用管理模块</p>
+                    <div class="wb-guest-actions">
+                        <RouterLink class="wb-guest-link is-primary" :to="{ name: 'login' }">
+                            <Icon name="id-card" :size="16" aria-hidden="true" />
+                            <span>账号登录</span>
+                        </RouterLink>
+                        <RouterLink class="wb-guest-link" :to="{ name: 'scholars' }">
+                            <Icon name="claim" :size="16" aria-hidden="true" />
+                            <span>学者认领</span>
+                        </RouterLink>
+                    </div>
+                </div>
+                <RouterView />
+            </div>
+        </div>
     </div>
 </template>

@@ -156,7 +156,6 @@ html:has(dialog[open]) { overflow: hidden; }
     margin: var(--asp-space-3) 0 var(--asp-space-2) -.045em;
 }
 .atlas p { font-size: clamp(15px, 1.22vw, 19px); margin: 0; font-weight: 500; text-wrap: balance; }
-.narrow-break { display: none; }
 .atlas form {
     display: flex;
     align-items: center;
@@ -388,7 +387,6 @@ html:has(dialog[open]) { overflow: hidden; }
     .footer-main { flex-direction: column; }
 }
 @media (max-width: 390px) {
-    .narrow-break { display: block; }
     .atlas form > svg { display: none; }
     .search-toolbar .search-symbol { display: none; }
     .site-header .icon-button { width: 35px; }

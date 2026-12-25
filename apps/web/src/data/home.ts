@@ -84,19 +84,19 @@ export const statEntries: StatEntry[] = [
         key: 'Rankings',
         title: '机构成果分类排名',
         desc: '按学科领域统计机构成果数量与质量指标，支持年度与领域筛选。',
-        to: '/stats?tab=ranking',
+        to: '/stats/institutions',
     },
     {
         key: 'Network',
         title: '专家合作网络',
         desc: '基于合著关系构建交互式图谱：按领域 / 机构筛选、最短合作路径、中心度指标。',
-        to: '/stats?tab=network',
+        to: '/stats/network',
     },
     {
         key: 'Trends',
         title: '领域热点时序',
         desc: '关键词共现与主题演化趋势，支持热点主题演变与下阶段趋势外推。',
-        to: '/stats?tab=trends',
+        to: '/stats/trends',
     },
 ]
 
@@ -114,7 +114,7 @@ export const pageIndex: PageEntry[] = [
     { route: '/archive/scholars/S0000123', name: '档案 · 学者门户', note: '基本信息、指标卡、分类成果、合作网络入口' },
     { route: '/archive/outputs/OP2026091201', name: '档案 · 成果详情', note: '作者与机构、领域、引用、相关推荐、纠错入口' },
     { route: '/archive/scholars/S0000123/claim', name: '档案 · 认领申请', note: '身份校验 → 成果勾选 → 材料上传 → 进度查看' },
-    { route: '/stats', name: '统计分析', note: '排行榜、合作网络图谱、领域热点时序' },
+    { route: '/stats', name: '统计分析', note: '总览、机构排名、领域趋势与合作网络四个子页，范围写入地址栏' },
     { route: '/workbench/claims', name: '工作台 · 我的申请', note: '申请进度、补交材料与申诉' },
     { route: '/workbench/profile', name: '工作台 · 门户维护', note: '维护本人门户档案' },
     { route: '/workbench/admin/collection', name: '工作台 · 采集任务', note: '任务创建、进度与状态机、停止 / 重试' },

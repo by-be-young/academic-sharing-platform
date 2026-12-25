@@ -1,9 +1,16 @@
 import { flushPromises, mount } from '@vue/test-utils'
+import { computed, defineComponent, h, nextTick, provide, type Component } from 'vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { afterEach, describe, expect, it } from 'vitest'
 import { configureForTest, resetForTest } from '@/api/client'
-import StatsView from '@/views/StatsView.vue'
+import StatsLayout from '@/layouts/StatsLayout.vue'
+import StatsInstitutionsView from '@/views/StatsInstitutionsView.vue'
+import StatsNetworkView from '@/views/StatsNetworkView.vue'
+import StatsOverviewView from '@/views/StatsOverviewView.vue'
+import StatsTrendsView from '@/views/StatsTrendsView.vue'
 import ScholarTimeline from '@/components/ScholarTimeline.vue'
+import { parseStatsQuery, STATS_ADVANCED_KEY, STATS_SCOPE_KEY, type StatsState } from '@/composables/useStatsScope'
+import { router as appRouter } from '@/router'
 
 afterEach(resetForTest)
 
@@ -20,13 +27,42 @@ function respond(handler: (url: URL) => unknown) {
     return requests
 }
 
-async function routerAt(path: string) {
-    const router = createRouter({ history: createMemoryHistory(), routes: [
-        { path: '/stats', component: StatsView },
-        { path: '/archive/outputs/:id', name: 'output-detail', component: { template: '<div />' } },
-    ] })
+const stub = { template: '<div />' }
+
+function statsRoutes() {
+    return [
+        { path: '/stats', redirect: '/stats/overview' },
+        { path: '/stats/overview', name: 'stats-overview', component: stub },
+        { path: '/stats/institutions', name: 'stats-institutions', component: stub },
+        { path: '/stats/trends', name: 'stats-trends', component: stub },
+        { path: '/stats/network', name: 'stats-network', component: stub },
+        { path: '/archive/scholars/:id', name: 'scholar-detail', component: stub },
+        { path: '/archive/outputs/:id', name: 'output-detail', component: stub },
+    ]
+}
+
+/** 以统计外壳注入的范围挂载单个子页；范围随路由查询变化，模拟地址栏驱动。 */
+async function mountView(component: Component, path: string) {
+    const router = createRouter({ history: createMemoryHistory(), routes: statsRoutes() })
     await router.push(path)
-    return router
+    const state = computed<StatsState>(() => ({
+        ...parseStatsQuery(router.currentRoute.value.query),
+        tick: 0,
+    }))
+    const Harness = defineComponent({
+        setup() {
+            provide(STATS_SCOPE_KEY, state)
+            provide(STATS_ADVANCED_KEY, () => undefined)
+            return () => h(component)
+        },
+    })
+    const wrapper = mount(Harness, { global: { plugins: [router] } })
+    return { router, wrapper }
+}
+
+async function settle() {
+    await flushPromises()
+    await flushPromises()
 }
 
 function snapshot(result: unknown, extra = {}) {
@@ -37,61 +73,299 @@ const network = snapshot({ calculationNodeCount: 2, nodes: [
     { id: '1', name: '甲', degreeCentrality: 1 }, { id: '2', name: '乙', degreeCentrality: 1 },
 ], edges: [{ source: '1', target: '2', sharedOutputCount: 2 }] })
 
-describe('页面 06 统计分析', () => {
-    it('展示各板块，翻页、路径、中心度和预测锁定快照', async () => {
+describe('页面 06 统计分析（P3 四个子页）', () => {
+    it('总览用指标块、占比环与类型行表达构成，重新查询时保留旧快照', async () => {
+        const gate: { release?: () => void } = {}
+        const requests: URL[] = []
+        configureForTest({ base: '', fetch: async input => {
+            const url = new URL(String(input), 'https://gateway.invalid')
+            requests.push(url)
+            if (url.searchParams.get('field') === 'ML') {
+                await new Promise<void>(resolve => { gate.release = resolve })
+            }
+            const data = url.searchParams.get('field') === 'ML'
+                ? snapshot({ effectiveOutputs: 7, scholars: 1, institutions: 1,
+                    outputsByType: { paper: 7, patent: 0, project: 0, award: 0 }, unknownYearOutputs: 1, unknownInstitutionOutputs: 0 })
+                : snapshot({ effectiveOutputs: 32, scholars: 2, institutions: 1,
+                    outputsByType: { paper: 20, patent: 5, project: 4, award: 3 }, unknownYearOutputs: 2, unknownInstitutionOutputs: 1 })
+            return new Response(JSON.stringify({ code: 0, data, message: 'ok', traceId: 'ok' }), { status: 200 })
+        } })
+
+        const { router, wrapper } = await mountView(StatsOverviewView, '/stats/overview?field=AI')
+        expect(wrapper.text()).toContain('正在读取统计总览')
+        await settle()
+        expect(wrapper.findAll('.st-kpi')).toHaveLength(3)
+        expect(wrapper.text()).toContain('有效成果')
+        expect(wrapper.get('.st-kpi.is-primary').text()).toContain('32')
+        expect(wrapper.findAll('.st-type-row')).toHaveLength(4)
+        expect(wrapper.find('.ring-gauge svg').exists()).toBe(true)
+        for (const text of ['论文', '专利', '项目', '获奖', '年份未知', '机构未知', '模拟样本', '口径 v1', '快照 fixed']) {
+            expect(wrapper.text()).toContain(text)
+        }
+
+        await router.replace({ query: { field: 'ML' } })
+        await nextTick()
+        await nextTick()
+        // 重新查询期间保留旧数据并标记更新中，不清空面板
+        expect(wrapper.text()).toContain('32')
+        expect(wrapper.text()).toContain('更新中')
+        expect(wrapper.find('.st-panel-body.is-refreshing').exists()).toBe(true)
+        gate.release?.()
+        await settle()
+        expect(wrapper.get('.st-kpi.is-primary').text()).toContain('7')
+        expect(wrapper.text()).not.toContain('更新中')
+        expect(requests).toHaveLength(2)
+        expect(requests[1].searchParams.get('field')).toBe('ML')
+    })
+
+    it('机构排名以条形榜为主视图，保留表格、类型筛选与固定快照翻页', async () => {
+        const requests = respond(url => {
+            const page = Number(url.searchParams.get('page'))
+            const type = url.searchParams.get('type')
+            const snapshotId = type ? 'typed' : 'fixed'
+            return snapshot(page === 2
+                ? [{ rank: 3, institutionId: 'c', name: '第三大学', outputCount: 5, claimedOutputCount: 1 }]
+                : [
+                    { rank: 1, institutionId: 'a', name: '示例大学', outputCount: 32, claimedOutputCount: 8 },
+                    { rank: 2, institutionId: 'b', name: '第二大学', outputCount: 16, claimedOutputCount: 2 },
+                ], {
+                meta: { snapshotId, isMock: true, metricVersion: 'v1', dataAsOf: '2026-12-18T00:00:00Z' },
+                total: 3, page, size: 2,
+            })
+        })
+
+        const { router, wrapper } = await mountView(StatsInstitutionsView, '/stats/institutions?field=AI')
+        await settle()
+        expect(wrapper.findAll('.st-bar-row')).toHaveLength(2)
+        expect(wrapper.text()).toContain('示例大学')
+        expect(wrapper.text()).toContain('快照 fixed')
+        expect(wrapper.get('.st-bar-row .st-bar-track').attributes('aria-label')).toContain('示例大学：32 项成果')
+        expect(wrapper.findAll('.st-bar-fill')[0].attributes('style')).toContain('width: 100%')
+
+        const segmentedButton = (label: string) =>
+            wrapper.findAll('.segmented-item').find(button => button.text().includes(label))!
+        await segmentedButton('表格').trigger('click')
+        expect(wrapper.findAll('.st-bar-row')).toHaveLength(0)
+        expect(wrapper.findAll('.st-table tbody tr')).toHaveLength(2)
+        expect(wrapper.get('.st-table thead').text()).toContain('已认领')
+        await segmentedButton('条形').trigger('click')
+        expect(wrapper.findAll('.st-bar-row')).toHaveLength(2)
+
+        const next = () => wrapper.findAll('button').find(button => button.text().includes('下一页'))!
+        await next().trigger('click')
+        await settle()
+        expect(wrapper.text()).toContain('第三大学')
+        const paged = requests.at(-1)!
+        expect(paged.searchParams.get('page')).toBe('2')
+        expect(paged.searchParams.get('snapshotId')).toBe('fixed')
+        expect(wrapper.text()).toContain('2 / 2')
+
+        const paperChip = wrapper.findAll('.st-rank-types .chip-main').find(button => button.text() === '论文')!
+        await paperChip.trigger('click')
+        await settle()
+        expect(router.currentRoute.value.path).toBe('/stats/institutions')
+        expect(router.currentRoute.value.query.type).toBe('paper')
+        const typed = requests.at(-1)!
+        expect(typed.searchParams.get('page')).toBe('1')
+        expect(typed.searchParams.get('type')).toBe('paper')
+        expect(typed.searchParams.get('snapshotId')).toBeNull()
+        expect(wrapper.text()).toContain('快照 typed')
+        expect(wrapper.text()).toContain('示例大学')
+
+        await next().trigger('click')
+        await settle()
+        for (const url of requests) expect(url.searchParams.get('size')).toBe('20')
+        expect(requests.filter(url => url.searchParams.get('snapshotId') === 'fixed')).toHaveLength(1)
+        expect(requests.filter(url => url.searchParams.get('snapshotId') === 'typed')).toHaveLength(1)
+    })
+
+    it('趋势给出同比箭头与无基期说明，预测用斜纹柱并锁定网络快照', async () => {
         const requests = respond(url => {
             switch (url.pathname.split('/').pop()) {
-                case 'overview': return snapshot({ effectiveOutputs: 32, scholars: 2, institutions: 1,
-                    outputsByType: { paper: 32, project: 0, patent: 0, award: 0 }, unknownYearOutputs: 0, unknownInstitutionOutputs: 0 })
-                case 'rankings': return snapshot([{ rank: 1, institutionId: 'i', name: '示例大学', outputCount: 32,
-                    claimedOutputCount: 1 }], { total: 21, page: Number(url.searchParams.get('page')), size: 20 })
-                case 'trends': return snapshot([{ year: 2025, outputCount: 32, yearOnYear: 0.25, comparisonStatus: 'comparable' }])
-                case 'centrality': return { state: 'ready', snapshotId: 'fixed', degreeCentrality: 1 }
-                case 'path': return { state: 'ready', snapshotId: 'fixed', scholarIds: ['1', '2'] }
+                case 'trends': return snapshot([
+                    { year: 2024, outputCount: 20, yearOnYear: null, comparisonStatus: 'no_base_period' },
+                    { year: 2025, outputCount: 25, yearOnYear: 0.25, comparisonStatus: 'comparable' },
+                ])
                 case 'forecast': return { state: 'ready', history: [{ period: '2025', value: 32 }],
                     forecast: [{ period: '2026', value: 40 }], method: 'moving_average_3', mae: 1, baselineMae: 2, snapshotId: 'fixed' }
                 default: return network
             }
         })
-        const router = await routerAt('/stats?field=AI&scholar=1')
-        const wrapper = mount(StatsView, { global: { plugins: [router] } })
-        expect(wrapper.text()).toContain('正在读取')
-        await flushPromises()
-        expect(wrapper.text()).toContain('示例大学')
-        expect(wrapper.text()).toContain('25.0%')
-        expect(wrapper.text()).toContain('预测值')
-        for (const label of ['历史截至 2025', '预测起于 2026', '口径 v1', '预测快照 fixed', '2026 · 40']) {
-            expect(wrapper.text()).toContain(label)
+
+        const { wrapper } = await mountView(StatsTrendsView, '/stats/trends?field=AI&scholar=1&institutionId=inst-1')
+        await settle()
+        await settle()
+        expect(wrapper.text()).toContain('无同比基期')
+        expect(wrapper.text()).toContain('+25.0%')
+        expect(wrapper.findAll('.st-trend-row')).toHaveLength(2)
+        for (const text of ['历史截至 2025', '预测起于 2026', '口径 v1', '预测快照 fixed',
+            '预测值 · moving_average_3', '平均绝对误差 1 · 基线 2']) {
+            expect(wrapper.text()).toContain(text)
         }
-        expect(wrapper.findAll('svg line')).toHaveLength(1)
-        await wrapper.get('[name="target"]').setValue('2')
-        await wrapper.findAll('form')[1].trigger('submit')
-        await wrapper.findAll('button').find(button => button.text().includes('下一页'))!.trigger('click')
-        await flushPromises()
-        expect(wrapper.text()).toContain('1 → 2')
-        expect(requests.filter(url => url.searchParams.get('snapshotId') === 'fixed')).toHaveLength(4)
-        expect(requests.some(url => url.searchParams.get('page') === '2')).toBe(true)
+        expect(wrapper.get('.st-legend').text()).toContain('历史观测')
+        expect(wrapper.get('.st-legend').text()).toContain('预测值')
+        expect(wrapper.findAll('.st-forecast .st-bar-rect.is-history')).toHaveLength(1)
+        expect(wrapper.findAll('rect[fill="url(#st-forecast-hatch)"]')).toHaveLength(1)
+        const rows = wrapper.findAll('.st-mini-table tbody tr')
+        expect(rows).toHaveLength(2)
+        expect(rows[1].text()).toContain('2026')
+        expect(rows[1].text()).toContain('40')
+        expect(rows[1].text()).toContain('预测')
+
+        const forecastUrl = requests.find(url => url.pathname.endsWith('/forecast'))!
+        const networkUrl = requests.find(url => url.pathname.includes('/network/'))!
+        expect(requests.indexOf(networkUrl)).toBeLessThan(requests.indexOf(forecastUrl))
+        expect(forecastUrl.searchParams.get('snapshotId')).toBe('fixed')
+        expect(networkUrl.searchParams.get('institutionId')).toBe('inst-1')
     })
 
-    it('区分空快照、403、服务失败、无路径和预测不可用', async () => {
-        respond(url => {
+    it('趋势与预测分别降级：趋势失败与历史不足仍可读历史数值，机构范围缺学者时不发预测请求', async () => {
+        const requests = respond(url => {
             switch (url.pathname.split('/').pop()) {
-                case 'overview': return { state: 'not_generated', snapshot: null }
-                case 'rankings': return 403
                 case 'trends': return 503
-                case 'centrality': return { state: 'ready', degreeCentrality: 0, snapshotId: 'fixed' }
-                case 'path': return { state: 'no_path', scholarIds: [], snapshotId: 'fixed' }
-                case 'forecast': return { state: 'insufficient_data', history: [], forecast: [], snapshotId: 'fixed' }
+                case 'forecast': return { state: 'insufficient_data', snapshotId: 'fixed',
+                    history: [{ period: '2025', value: 12 }], forecast: [], method: null, mae: null, baselineMae: null }
                 default: return network
             }
         })
-        const router = await routerAt('/stats?field=AI&scholar=1')
-        const wrapper = mount(StatsView, { global: { plugins: [router] } })
-        await flushPromises()
+        const first = await mountView(StatsTrendsView, '/stats/trends?field=AI')
+        await settle()
+        await settle()
+        expect(first.wrapper.text()).toContain('服务不可用')
+        expect(first.wrapper.text()).toContain('预测不可用 · 历史数据不足')
+        expect(first.wrapper.findAll('.st-forecast .st-bar-rect.is-forecast')).toHaveLength(0)
+        expect(first.wrapper.findAll('.st-forecast .st-bar-rect.is-history')).toHaveLength(1)
+        expect(first.wrapper.text()).toContain('预测快照 fixed')
+        expect(first.wrapper.text()).not.toContain('预测起于')
+        expect(first.wrapper.get('.st-mini-table tbody').text()).toContain('12')
+        first.wrapper.unmount()
+
+        const before = requests.length
+        const second = await mountView(StatsTrendsView, '/stats/trends?field=AI&institutionId=inst-1')
+        await settle()
+        await settle()
+        expect(second.wrapper.text()).toContain('预测不可用 · 机构范围需填写学者 ID 并取得网络快照。')
+        const extra = requests.slice(before).map(url => url.pathname)
+        expect(extra.some(path => path.includes('/network/'))).toBe(false)
+        expect(extra.some(path => path.endsWith('/forecast'))).toBe(false)
+    })
+
+    it('合作网络以同一快照计算中心度与路径，路径节点可回到学者门户', async () => {
+        const requests = respond(url => {
+            switch (url.pathname.split('/').pop()) {
+                case 'centrality': return { state: 'ready', snapshotId: 'fixed', degreeCentrality: 1 }
+                case 'path': return { state: 'ready', snapshotId: 'fixed', scholarIds: ['1', '2'] }
+                default: return network
+            }
+        })
+
+        const { wrapper } = await mountView(StatsNetworkView, '/stats/network?field=AI&scholar=1')
+        await settle()
+        await settle()
+        expect(wrapper.text()).toContain('合作网络 · 1')
+        expect(wrapper.get('.st-net-degree').text()).toBe('1')
+        expect(wrapper.findAll('.st-network-svg line')).toHaveLength(1)
+        expect(wrapper.find('.st-node.is-focus').exists()).toBe(true)
+        expect(wrapper.get('.st-node-list summary').text()).toContain('节点与度中心度')
+
+        await wrapper.get('[name="target"]').setValue('2')
+        await wrapper.get('.st-net-path').trigger('submit')
+        await settle()
+        expect(wrapper.text()).toContain('1 → 2')
+        const nodes = wrapper.findAll('.st-path-node')
+        expect(nodes).toHaveLength(2)
+        expect(nodes[0].attributes('href')).toBe('/archive/scholars/1')
+        expect(nodes[1].attributes('href')).toBe('/archive/scholars/2')
+        const pathUrl = requests.find(url => url.pathname.endsWith('/path'))!
+        expect(pathUrl.searchParams.get('targetScholarId')).toBe('2')
+        expect(pathUrl.searchParams.get('snapshotId')).toBe('fixed')
+        const centralityUrl = requests.find(url => url.pathname.endsWith('/centrality'))!
+        expect(centralityUrl.searchParams.get('snapshotId')).toBe('fixed')
+        expect(requests.filter(url => url.searchParams.get('snapshotId') === 'fixed')).toHaveLength(2)
+    })
+
+    it('合作网络区分未指定学者、403 与路径快照不可用', async () => {
+        const requests = respond(url => {
+            switch (url.pathname.split('/').pop()) {
+                case 'centrality': return 403
+                case 'path': return { state: 'not_generated', snapshotId: null, scholarIds: [] }
+                default: return network
+            }
+        })
+        const empty = await mountView(StatsNetworkView, '/stats/network?field=AI')
+        await settle()
+        expect(empty.wrapper.text()).toContain('尚未指定学者')
+        expect(empty.wrapper.findAll('button').some(button => button.text().includes('填写学者 ID'))).toBe(true)
+        expect(requests).toHaveLength(0)
+
+        const { wrapper } = await mountView(StatsNetworkView, '/stats/network?field=AI&scholar=1')
+        await settle()
+        await settle()
+        expect(wrapper.text()).toContain('403')
         await wrapper.get('[name="target"]').setValue('9')
-        await wrapper.findAll('form')[1].trigger('submit')
+        await wrapper.get('.st-net-path').trigger('submit')
+        await settle()
+        expect(wrapper.text()).toContain('路径快照不可用')
+    })
+
+    it('范围条写入地址栏并跨子页携带，年份非法时不提交', async () => {
+        const memory = createRouter({ history: createMemoryHistory(), routes: appRouter.options.routes })
+        await memory.push('/stats/overview?field=AI&scholar=1')
+        const wrapper = mount(StatsLayout, { global: { plugins: [memory], stubs: { RouterView: true } } })
+        const links = wrapper.findAll('.subnav a')
+        expect(links.map(link => link.attributes('href'))).toEqual([
+            '/stats/overview?field=AI&scholar=1',
+            '/stats/institutions?field=AI&scholar=1',
+            '/stats/trends?field=AI&scholar=1',
+            '/stats/network?field=AI&scholar=1',
+        ])
+        expect(links[0].attributes('aria-current')).toBe('page')
+        expect(wrapper.text()).toContain('不限–不限')
+        expect(wrapper.text()).toContain('学者 1')
+        const crumbs = wrapper.findAll('.breadcrumb-item')
+        expect(crumbs).toHaveLength(2)
+        expect(crumbs[0].text()).toContain('统计')
+        expect(crumbs[1].text()).toBe('总览')
+
+        const advanced = wrapper.findAll('button').find(button => button.text().includes('高级条件'))!
+        expect(advanced.attributes('aria-expanded')).toBe('false')
+        await advanced.trigger('click')
+        expect(advanced.attributes('aria-expanded')).toBe('true')
+
+        await wrapper.get('[name="field"]').setValue('ML')
+        await wrapper.get('[name="yearFrom"]').setValue('2026')
+        await wrapper.get('[name="yearTo"]').setValue('2020')
+        await wrapper.get('form.st-scope').trigger('submit')
+        await nextTick()
+        expect(wrapper.text()).toContain('起始年应早于或等于结束年。')
+        expect(memory.currentRoute.value.path).toBe('/stats/overview')
+        expect(memory.currentRoute.value.query.field).toBe('AI')
+
+        await wrapper.get('[name="yearFrom"]').setValue('2020')
+        await wrapper.get('[name="yearTo"]').setValue('2024')
+        await wrapper.get('form.st-scope').trigger('submit')
         await flushPromises()
-        for (const text of ['空快照', '403', '服务不可用', '预测不可用', '无路径']) expect(wrapper.text()).toContain(text)
+        expect(memory.currentRoute.value.path).toBe('/stats/overview')
+        expect(memory.currentRoute.value.query).toEqual({ field: 'ML', yearFrom: '2020', yearTo: '2024', scholar: '1' })
+        expect(wrapper.text()).toContain('2020–2024')
+        wrapper.unmount()
+    })
+
+    it('空快照与 403 在各自子页独立呈现', async () => {
+        respond(url => {
+            if (url.pathname.endsWith('/overview')) return { state: 'not_generated', snapshot: null }
+            if (url.pathname.endsWith('/rankings')) return 403
+            return network
+        })
+        const overview = await mountView(StatsOverviewView, '/stats/overview?field=AI')
+        await settle()
+        expect(overview.wrapper.text()).toContain('空快照')
+        expect(overview.wrapper.text()).toContain('尚未生成统计结果')
+
+        const institutions = await mountView(StatsInstitutionsView, '/stats/institutions?field=AI')
+        await settle()
+        expect(institutions.wrapper.text()).toContain('403')
+        expect(institutions.wrapper.text()).toContain('无权查看此项')
     })
 })
 
@@ -109,7 +383,8 @@ describe('页面 03 成果时间线', () => {
                 ({ id: kind, type: kind, title: '示例' + title, relatedDate: { precision, value } }))
             return { items, total: items.length, page: 1, size: 20 }
         })
-        const router = await routerAt('/stats')
+        const router = createRouter({ history: createMemoryHistory(), routes: statsRoutes() })
+        await router.push('/stats/overview')
         const wrapper = mount(ScholarTimeline, { props: { id: '1' }, global: { plugins: [router] } })
         await flushPromises()
         expect(wrapper.findAll('.arc-timeline-link')).toHaveLength(4)
@@ -135,7 +410,8 @@ describe('页面 03 成果时间线', () => {
                 { id: 'b', type: 'project', title: '示例项目', relatedDate: { precision: 'unknown', value: null } }],
                 total: 2, page: 1, size: 20 }
         })
-        const router = await routerAt('/stats')
+        const router = createRouter({ history: createMemoryHistory(), routes: statsRoutes() })
+        await router.push('/stats/overview')
         const wrapper = mount(ScholarTimeline, { props: { id: '1' }, global: { plugins: [router] } })
         await flushPromises()
         expect(wrapper.get('.arc-timeline-year').text()).toBe('2025')

@@ -20,7 +20,10 @@ const CANONICAL_ROUTES: Array<{ name: string; path: string; section: string }> =
     { name: 'scholars', path: '/archive/scholars', section: 'archive' },
     { name: 'scholar-detail', path: '/archive/scholars/:id', section: 'archive' },
     { name: 'claim', path: '/archive/scholars/:id/claim', section: 'archive' },
-    { name: 'stats', path: '/stats', section: 'stats' },
+    { name: 'stats-overview', path: '/stats/overview', section: 'stats' },
+    { name: 'stats-institutions', path: '/stats/institutions', section: 'stats' },
+    { name: 'stats-trends', path: '/stats/trends', section: 'stats' },
+    { name: 'stats-network', path: '/stats/network', section: 'stats' },
     { name: 'claim-status', path: '/workbench/claims', section: 'workbench' },
     { name: 'profile-manage', path: '/workbench/profile', section: 'workbench' },
     { name: 'admin-collection', path: '/workbench/admin/collection', section: 'workbench' },
@@ -39,6 +42,10 @@ const REDIRECTS: Array<{ from: string; to: string; query: Record<string, string>
     { from: '/scholars/900001', to: '/archive/scholars/900001', query: {}, kept: {} },
     { from: '/outputs/OP1', to: '/archive/outputs/OP1', query: {}, kept: {} },
     { from: '/claim/status', to: '/workbench/claims', query: { page: '2' }, kept: { page: '2' } },
+    { from: '/stats', to: '/stats/overview', query: { field: 'AI', scholar: '1' }, kept: { field: 'AI', scholar: '1' } },
+    { from: '/stats', to: '/stats/institutions', query: { tab: 'ranking', field: 'AI' }, kept: { field: 'AI' } },
+    { from: '/stats', to: '/stats/trends', query: { tab: 'trends', field: 'AI' }, kept: { field: 'AI' } },
+    { from: '/stats', to: '/stats/network', query: { tab: 'network', field: 'AI' }, kept: { field: 'AI' } },
     { from: '/profile/manage', to: '/workbench/profile', query: { scholar: '10' }, kept: { scholar: '10' } },
     { from: '/admin/collection', to: '/workbench/admin/collection', query: {}, kept: {} },
     { from: '/admin/claims', to: '/workbench/admin/claims', query: {}, kept: {} },
@@ -51,7 +58,8 @@ function memoryRouter() {
     return createRouter({ history: createMemoryHistory(), routes: router.options.routes })
 }
 
-const at = (path: string) => ({ path }) as unknown as RouteLocationNormalizedLoaded
+/** 测试只关心路径与是否已匹配；空 matched 表示首屏尚无前序路由。 */
+const at = (path: string) => ({ path, matched: [{ path }] }) as unknown as RouteLocationNormalizedLoaded
 
 beforeAll(() => {
     // jsdom 未实现滚动，滚动策略只验证解析结果
@@ -59,14 +67,19 @@ beforeAll(() => {
 })
 
 describe('路由结构', () => {
-    it('首页样例无详情或学科跳转，保留浏览论文入口', () => {
+    it('首页概览只保留一处静态样例图例，最近归档与学科卡不跳详情', () => {
         const memory = memoryRouter()
         const home = mount(HomeView, { global: { plugins: [memory], stubs: { TerrainMap: true } } })
-        expect(home.findAll('.home-latest .output-row')).toHaveLength(3)
-        expect(home.get('.home-latest').text()).toContain('静态样例')
-        expect(home.get('.discipline-grid').text()).toContain('静态样例')
-        expect(home.find('.home-latest .output-row a, .discipline-grid a').exists()).toBe(false)
-        expect(home.get('.home-latest a').attributes('href')).toContain('type=paper')
+        expect(home.findAll('.hm-quick-link')).toHaveLength(4)
+        expect(home.findAll('.demo-label')).toHaveLength(1)
+        expect(home.get('.hm-overview .demo-label').text()).toContain('静态样例')
+        expect(home.findAll('.hm-overview .hm-metric')).toHaveLength(3)
+        expect(home.findAll('.hm-output-grid .hm-output-card')).toHaveLength(3)
+        expect(home.findAll('.discipline-grid .discipline-card .hm-disc-thumb')).toHaveLength(3)
+        expect(home.find('.hm-output-grid a, .discipline-grid a').exists()).toBe(false)
+        const browse = home.get('.home-latest .section-heading a').attributes('href')
+        expect(browse).toContain('type=paper')
+        expect(browse).toContain('sort=recency')
     })
 
     it('四个主页面与全部子页面按规范地址存在，并标记所属分区', () => {
@@ -89,6 +102,8 @@ describe('路由结构', () => {
         expect(memory.currentRoute.value.name).toBe('search')
         await memory.push('/workbench')
         expect(memory.currentRoute.value.name).toBe('claim-status')
+        await memory.push('/stats')
+        expect(memory.currentRoute.value.name).toBe('stats-overview')
         await memory.push('/missing-page')
         expect(memory.currentRoute.value.name).toBe('not-found')
         expect(router.getRoutes().find((route) => route.name === 'not-found')?.path).toBe('/:pathMatch(.*)*')
@@ -131,6 +146,13 @@ describe('滚动策略', () => {
         const restored = scrollBehavior(at('/archive/outputs'), at('/archive/outputs/OP1'), { left: 0, top: 240 })
         releaseScroll()
         await expect(restored).resolves.toEqual({ left: 0, top: 240 })
+    })
+
+    it('首次进入直接落位顶部，不等待出场过渡', () => {
+        const fresh = { matched: [] } as unknown as RouteLocationNormalizedLoaded
+        const result = scrollBehavior(at('/'), fresh, null)
+        expect(result).not.toBeInstanceOf(Promise)
+        expect(result).toEqual({ left: 0, top: 0 })
     })
 })
 

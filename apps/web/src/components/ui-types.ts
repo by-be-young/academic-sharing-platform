@@ -1,3 +1,5 @@
+import type { LocationQueryRaw } from 'vue-router'
+
 import type { IconName } from './icons'
 
 /** 分段控件选项：图标、标签与可选计数，计数用等宽数字排布 */
@@ -42,10 +44,13 @@ export interface StepItem {
     icon?: IconName
 }
 
-/** 子页面导航项：按路由名跳转，match 覆盖该分区下的全部子页面 */
+/**
+ * 子页面导航项：按路由名跳转，可携带查询参数（统计域跨子页保持范围）；
+ * match 覆盖该分区下的全部子页面。
+ */
 export interface SubNavItem {
     label: string
-    to: { name: string }
+    to: { name: string; query?: LocationQueryRaw; hash?: string }
     icon?: IconName
     match?: readonly string[]
 }

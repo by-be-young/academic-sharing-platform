@@ -1,43 +1,191 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { onMounted, ref } from 'vue'
+import Icon from '@/components/Icon.vue'
+import StatusBadge from '@/components/StatusBadge.vue'
 import WorkPanel from '@/components/WorkPanel.vue'
-import ActionButton from '@/components/ActionButton.vue'
 import * as api from '@/api/workbench'
+import { formatAsOf } from '@/api/format'
 import { useTask } from '@/api/task'
 
+/**
+ * 审计记录：按追踪号、操作人与对象筛选，事件以时间轴式条目展示，
+ * 变更前后值按顶层字段并排对比并高亮差异字段；只展示服务已脱敏的快照。
+ */
 const { busy, failed, message, run } = useTask()
 
-/** 只展示审计服务已脱敏的快照，按追踪号和对象定位事件。 */
 const page = ref(1), total = ref(0), rows = ref<api.AuditEvent[]>([])
-const filters = ref({traceId:'', actorId:'', objectType:'', objectId:'', result:''})
-function load(next:number) {
+const filters = ref({ traceId: '', actorId: '', objectType: '', objectId: '', result: '' })
+
+interface DiffRow {
+    key: string
+    before: string
+    after: string
+    changed: boolean
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+    return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function displayValue(value: unknown): string {
+    if (value === undefined) return '—'
+    if (value === null) return 'null'
+    if (typeof value === 'string') return value === '' ? '""' : value
+    if (typeof value === 'number' || typeof value === 'boolean') return String(value)
+    return JSON.stringify(value)
+}
+
+function diffFields(before: unknown, after: unknown): DiffRow[] {
+    if (isRecord(before) || isRecord(after)) {
+        const left = isRecord(before) ? before : {}
+        const right = isRecord(after) ? after : {}
+        const keys = Array.from(new Set([...Object.keys(left), ...Object.keys(right)])).sort()
+        return keys.map((key) => ({
+            key,
+            before: displayValue(left[key]),
+            after: displayValue(right[key]),
+            changed: JSON.stringify(left[key]) !== JSON.stringify(right[key]),
+        }))
+    }
+    return [{
+        key: '值',
+        before: displayValue(before),
+        after: displayValue(after),
+        changed: JSON.stringify(before) !== JSON.stringify(after),
+    }]
+}
+
+function resultTone(result: string): 'success' | 'danger' | 'neutral' {
+    if (/success|ok|allow|pass|succeed/i.test(result)) return 'success'
+    if (/fail|deny|reject|error|block/i.test(result)) return 'danger'
+    return 'neutral'
+}
+
+function load(next: number) {
     run(async () => {
         rows.value = []
-        const data = await api.listAuditEvents({...filters.value,page:next,size:20})
+        const data = await api.listAuditEvents({ ...filters.value, page: next, size: 20 })
         rows.value = data.items
         page.value = data.page
         total.value = data.total
     })
 }
-onMounted(()=>load(1))
+function resetFilters() {
+    filters.value = { traceId: '', actorId: '', objectType: '', objectId: '', result: '' }
+    load(1)
+}
+onMounted(() => load(1))
 </script>
+
 <template>
-    <WorkPanel admin title="审计记录" :busy="busy" :failed="failed" :message="message" :page="page" :total="total" @load="load">
-        <form @submit.prevent="load(1)">
-            <label>追踪号<input v-model.trim="filters.traceId" /></label>
-            <label>操作人<input v-model.trim="filters.actorId" /></label>
-            <label>对象类型<input v-model.trim="filters.objectType" /></label>
-            <label>对象编号<input v-model.trim="filters.objectId" /></label>
-            <label>结果<input v-model.trim="filters.result" /></label>
-            <ActionButton type="submit" text="筛选" variant="signal" />
+    <WorkPanel
+        admin
+        title="审计记录"
+        icon="file"
+        code="ADMIN / AUDIT"
+        :busy="busy"
+        :failed="failed"
+        :message="message"
+        :page="page"
+        :total="total"
+        @load="load"
+    >
+        <form class="wb-audit-filter" @submit.prevent="load(1)">
+            <div class="wb-filter-grid">
+                <div class="wb-field">
+                    <span class="wb-field-cap"><Icon name="link" :size="13" aria-hidden="true" />追踪号</span>
+                    <input v-model.trim="filters.traceId" aria-label="追踪号" placeholder="traceId" />
+                </div>
+                <div class="wb-field">
+                    <span class="wb-field-cap"><Icon name="user" :size="13" aria-hidden="true" />操作人</span>
+                    <input v-model.trim="filters.actorId" aria-label="操作人" placeholder="账号编号" />
+                </div>
+                <div class="wb-field">
+                    <span class="wb-field-cap"><Icon name="tag" :size="13" aria-hidden="true" />对象类型</span>
+                    <input v-model.trim="filters.objectType" aria-label="对象类型" placeholder="如 output" />
+                </div>
+                <div class="wb-field">
+                    <span class="wb-field-cap"><Icon name="id-card" :size="13" aria-hidden="true" />对象编号</span>
+                    <input v-model.trim="filters.objectId" aria-label="对象编号" placeholder="对象 ID" />
+                </div>
+                <div class="wb-field">
+                    <span class="wb-field-cap"><Icon name="check" :size="13" aria-hidden="true" />结果</span>
+                    <input v-model.trim="filters.result" aria-label="结果" placeholder="如 success" />
+                </div>
+                <div class="wb-form-actions wb-filter-actions">
+                    <button type="submit" class="wb-btn is-signal">
+                        <Icon name="filter" :size="16" aria-hidden="true" />
+                        <span>筛选</span>
+                    </button>
+                    <button type="button" class="wb-btn" @click="resetFilters">
+                        <Icon name="reset" :size="16" aria-hidden="true" />
+                        <span>重置</span>
+                    </button>
+                </div>
+            </div>
         </form>
-        <p v-if="!busy && !failed && !rows.length">暂无匹配事件</p>
-        <article v-for="row in rows" :key="row.id">
-            <h3>{{ row.action }} · {{ row.result }}</h3>
-            <p>{{ row.createdAt }} · {{ row.actorType }} {{ row.actorId }} · {{ row.objectType }} {{ row.objectId }} · {{ row.traceId }}</p>
-            <p>{{ row.detail }}</p>
-            <strong>变更前</strong><pre>{{ JSON.stringify(row.beforeValue,null,2) }}</pre>
-            <strong>变更后</strong><pre>{{ JSON.stringify(row.afterValue,null,2) }}</pre>
-        </article>
+
+        <p v-if="!busy && !failed && !rows.length" class="wb-empty">
+            <Icon name="empty" :size="20" aria-hidden="true" />
+            <span>暂无匹配事件</span>
+        </p>
+
+        <section class="wb-audit-list" aria-label="审计事件列表">
+            <article
+                v-for="row in rows"
+                :key="row.id"
+                class="wb-audit-event"
+                :class="`is-${resultTone(row.result)}`"
+            >
+                <header class="wb-audit-head">
+                    <StatusBadge
+                        :label="row.result"
+                        :tone="resultTone(row.result)"
+                        :icon="resultTone(row.result) === 'success' ? 'check' : resultTone(row.result) === 'danger' ? 'warning' : 'info'"
+                    />
+                    <strong class="wb-audit-action">{{ row.action }}</strong>
+                    <span class="wb-audit-time">
+                        <Icon name="calendar" :size="13" aria-hidden="true" />{{ formatAsOf(row.createdAt) }}
+                    </span>
+                </header>
+
+                <ul class="wb-audit-meta">
+                    <li class="wb-tag">
+                        <Icon name="user" :size="13" aria-hidden="true" />
+                        {{ row.actorType }}<template v-if="row.actorId"> {{ row.actorId }}</template>
+                    </li>
+                    <li class="wb-tag">
+                        <Icon name="tag" :size="13" aria-hidden="true" />{{ row.objectType }}
+                        <span class="mono">{{ row.objectId }}</span>
+                    </li>
+                    <li class="wb-tag is-muted">
+                        <Icon name="link" :size="13" aria-hidden="true" />trace
+                        <span class="mono">{{ row.traceId }}</span>
+                    </li>
+                </ul>
+
+                <p v-if="row.detail" class="wb-audit-detail">{{ row.detail }}</p>
+
+                <div class="wb-diff-wrap">
+                    <table class="wb-diff">
+                        <caption>字段级对比 · 变更前 / 变更后</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">字段</th>
+                                <th scope="col">变更前</th>
+                                <th scope="col">变更后</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr v-for="field in diffFields(row.beforeValue, row.afterValue)" :key="field.key" :class="{ 'is-changed': field.changed }">
+                                <td class="is-field">{{ field.key }}</td>
+                                <td class="is-val is-old">{{ field.before }}</td>
+                                <td class="is-val">{{ field.after }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </article>
+        </section>
     </WorkPanel>
 </template>
