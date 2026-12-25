@@ -7,8 +7,8 @@ spring:
 asp:
   stats:
     directory: "${ASP_STATS_DIRECTORY:./data/publications}"
-    analysis-snapshot-dir: ${ASP_STATS_ANALYSIS_SNAPSHOT_DIR:build/stats/analysis-snapshots}
-    forecast-audit-dir: ${ASP_STATS_FORECAST_AUDIT_DIR:build/stats/forecast-evaluations}
+    analysis-snapshot-dir: ${ASP_STATS_ANALYSIS_SNAPSHOT_DIR:./data/analysis-snapshots}
+    forecast-audit-dir: ${ASP_STATS_FORECAST_AUDIT_DIR:./data/forecast-evaluations}
   mysql:
     url: "${ASP_DB_URL:jdbc:mysql://127.0.0.1:3307/asp?serverTimezone=UTC}"
     user: "${ASP_DB_USER:asp}"

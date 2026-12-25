@@ -191,6 +191,8 @@ services:
       <<: [*db, *auth]
       ASP_STATS_BIND: 0.0.0.0
       ASP_STATS_DIRECTORY: ./data/publications
+      ASP_STATS_ANALYSIS_SNAPSHOT_DIR: ./data/analysis-snapshots
+      ASP_STATS_FORECAST_AUDIT_DIR: ./data/forecast-evaluations
     volumes: [stats:/app/data]
     depends_on:
       auth: { condition: service_healthy }
@@ -209,7 +211,7 @@ services:
     depends_on:
       mysql: { condition: service_healthy }
       etl: { condition: service_healthy }
-    command: ["sh", "-c", "cd data && while true; do python -m etl.stats_snapshot --output publications || echo 'stats publish failed'; sleep $$ASP_STATS_PUBLISH_INTERVAL; done"]
+    command: ["sh", "-c", "while true; do python -m etl.stats_snapshot --output /work/data/publications || echo 'stats publish failed' >&2; sleep $$ASP_STATS_PUBLISH_INTERVAL; done"]
   gateway:
     <<: *base
     build:

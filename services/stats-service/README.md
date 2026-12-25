@@ -33,10 +33,10 @@
 
 | 环境变量 | 默认相对服务工作目录 | 内容 |
 | --- | --- | --- |
-| `ASP_STATS_ANALYSIS_SNAPSHOT_DIR` | `build/stats/analysis-snapshots` | 不可变分析输入；部署时挂载持久卷并纳入备份 |
-| `ASP_STATS_FORECAST_AUDIT_DIR` | `build/stats/forecast-evaluations` | 预测评估证据；与输入快照一并保留 |
+| `ASP_STATS_ANALYSIS_SNAPSHOT_DIR` | `./data/analysis-snapshots` | 不可变分析输入；部署时挂载持久卷并纳入备份 |
+| `ASP_STATS_FORECAST_AUDIT_DIR` | `./data/forecast-evaluations` | 预测评估证据；与输入快照一并保留 |
 
-基线尚未包含 C2-01 发布/事件投影层，当前事实入口沿用 `StatsFactStore` / `JdbcStatsFacts`，其直接读取业务表和用指标行数推断发布状态属于基线集成缺口。接入 C2-01 时替换该端口，并接续统一发布清单、保留策略、分区水位及事件回放；本任务的固定分析快照及算法可独立调用与恢复。本轮未验证真实 MySQL、网关认证或部署卷备份。
+`stats-publisher` 从事实库生成统计发布文件，`FileStatsFacts` 从 `ASP_STATS_DIRECTORY`（默认 `./data/publications`）读取清单与快照。分析范围和评估记录分别写入上表两个目录。容器运行账号须能读取发布文件并写入这两个目录。已发布但筛选无节点时，网络返回 `dataStatus=no_data` 和空图。快照未生成、清单损坏和预测历史不足分别以 `not_generated`、`refresh_failed` 和 `insufficient_data` 表示。
 
 ### 样例与验证
 
