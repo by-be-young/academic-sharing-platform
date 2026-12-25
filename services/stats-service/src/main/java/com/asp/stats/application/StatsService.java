@@ -40,13 +40,17 @@ public class StatsService {
     public Network network(Scope scope, String scholarId, String snapshotId) {
         var filtered = analysis(scope, snapshotId);
         if (!filtered.dataset().publishedSnapshot()) {
-            return new Network("not_generated", null);
+            return new Network(filtered.publication().state(), null);
         }
         var graph = graph(filtered);
+        if (graph.nodeCount() == 0) {
+            return new Network(filtered.publication().state(), new NetworkSnapshot(meta(filtered, scope),
+                    "no_data", new NetworkResult(List.of(), List.of(), 0)));
+        }
         if (!graph.contains(scholarId)) {
             throw ApiException.notFound("学者不在当前统计范围");
         }
-        return new Network("ready", new NetworkSnapshot(meta(filtered, scope), status(filtered),
+        return new Network(filtered.publication().state(), new NetworkSnapshot(meta(filtered, scope), "available",
                 new NetworkResult(graph.nodes().stream()
                         .map(node -> new NetworkNode(node.id(), node.name(), node.degreeCentrality())).toList(),
                         graph.edges().stream().map(edge -> new NetworkEdge(edge.source(), edge.target(),
@@ -60,7 +64,7 @@ public class StatsService {
     public PathResult path(Scope scope, String scholarId, String targetScholarId, String snapshotId) {
         var filtered = analysis(scope, snapshotId);
         if (!filtered.dataset().publishedSnapshot()) {
-            return new PathResult("not_generated", null, List.of());
+            return new PathResult(missingState(filtered), null, List.of());
         }
         var graph = graph(filtered);
         String start = scholarId;
@@ -80,7 +84,7 @@ public class StatsService {
     public CentralityResult centrality(Scope scope, String scholarId, String snapshotId) {
         var filtered = analysis(scope, snapshotId);
         if (!filtered.dataset().publishedSnapshot()) {
-            return new CentralityResult("not_generated", null, null);
+            return new CentralityResult(missingState(filtered), null, null);
         }
         var graph = graph(filtered);
         String id = scholarId;
@@ -212,8 +216,9 @@ public class StatsService {
                 filtered.dataset().mock());
     }
 
-    private static String status(Filtered filtered) {
-        return filtered.outputs().isEmpty() ? "no_data" : "available";
+    // 路径、中心度契约仅区分首次发布前和刷新失败，刷新时优先读取可用代。
+    private static String missingState(Filtered filtered) {
+        return "refresh_failed".equals(filtered.publication().state()) ? "refresh_failed" : "not_generated";
     }
 
     private List<ForecastEvaluator.Period> forecastPeriods(Filtered filtered) {

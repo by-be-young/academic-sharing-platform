@@ -190,6 +190,16 @@ class StatsServiceTest {
     }
 
     @Test
+    void emptyFieldHasAnExplicitEmptyGraph() {
+        var response = service(dataset()).network(new Scope(null, null, "BIO", null), "1");
+        assertEquals("ready", response.state());
+        assertEquals("no_data", response.snapshot().dataStatus());
+        assertEquals(0, response.snapshot().result().calculationNodeCount());
+        assertTrue(response.snapshot().result().nodes().isEmpty());
+        assertTrue(response.snapshot().result().edges().isEmpty());
+    }
+
+    @Test
     void noPublishedSnapshotIsNotGenerated() {
         var empty = new StatsDataset(List.of(), List.of(), Map.of(), Set.of(), AS_OF, false, false);
         var service = service(empty);
