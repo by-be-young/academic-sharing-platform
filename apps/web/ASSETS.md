@@ -12,6 +12,7 @@
 | 机构排名条形榜与统计面板 | [StatsPanel.vue](src/components/StatsPanel.vue)、[StatsInstitutionsView.vue](src/views/StatsInstitutionsView.vue)、[StatsOverviewView.vue](src/views/StatsOverviewView.vue) | UI-P3 自建 CSS 条形榜与占比环图例，数值随快照变化 |
 | 工作台外壳与模块图形 | [WorkbenchLayout.vue](src/layouts/WorkbenchLayout.vue)、[WorkPanel.vue](src/components/WorkPanel.vue)、[ClaimQueue.vue](src/components/ClaimQueue.vue)、[workbench.css](src/styles/workbench.css) | UI-P4 自建 CSS 与内联 SVG（状态灯、进度条、影响三环、字段 diff 表），复用自绘图标，无位图与外部库 |
 | 首页学科地形缩略图与占比图形 | [DisciplineThumb.vue](src/components/DisciplineThumb.vue)、[HomeView.vue](src/views/HomeView.vue)、[home.css](src/styles/home.css) | UI-P5 自建内联 SVG（三套等轴测地形，320×140 视框）与 CSS 条形/面板；复用 Icon、TypeSeal 与 ScholarAvatar，无位图、渐变与外部动画库 |
+| 登录身份通行证、能力目录插画与 404 点阵 | [LoginView.vue](src/views/LoginView.vue)、[DocsView.vue](src/views/DocsView.vue)、[PlaceholderView.vue](src/views/PlaceholderView.vue)、[motion.css](src/styles/motion.css) | UI-P6 自建内联 SVG/CSS 图形（轨道、ID 核心、折线轨道、镜头与柱图、重叠缩写圈、三步轴、运行条、404 点阵与切角印章）；共享过渡使用浏览器原生 View Transitions，无位图、渐变与外部库 |
 | 合作连线、节点、选中环 | [ScholarNetwork.vue](src/components/ScholarNetwork.vue) | UI-P3 升级的全 SVG 合作网络，节点错峰、焦点脉冲与路径高亮；内容随快照变化 |
 | 按钮纹理、网格、点阵、等高线 | [tokens.css](../packages/ui-tokens/tokens.css) 的 action-texture、action-texture-inv、grid、dots、contour-a、contour-b | 基线 9b6da36 项目内嵌 SVG |
 | 既有结果卡及旧版顶栏的图形 | [ResultCard.vue](src/components/ResultCard.vue)、[TopBarV2.vue](src/components/TopBarV2.vue) | 基线 9b6da36 项目内联 SVG |

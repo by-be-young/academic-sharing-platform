@@ -39,12 +39,12 @@ npm run preview 预览构建产物。正式静态部署须配置 Vue Router hist
 | 数据治理 | /workbench/admin/governance | 候选比较、影响与处理意见 |
 | 审计记录 | /workbench/admin/audit | 记录过滤与详情 |
 | 权限范围 | /workbench/admin/access | 按账号权限查看和管理 |
-| 账号登录 | /login | 登录和退出 |
-| 能力目录 | /docs | 对应页面与能力范围 |
+| 账号登录 | /login | 深色身份通行证视觉、登录表单与已登录身份入口 |
+| 能力目录 | /docs | 五域折线轨道头图与 Bento 能力卡，直达业务入口 |
 
 主页面入口 /archive 与 /workbench 落到默认子页面；/stats 与旧 `tab=ranking|trends|network` 重定向到对应统计子页并保留其余查询。旧地址 /search、/scholars、/scholars/:id、/outputs/:id、/claim、/claim/status、/profile/manage 与 /admin/* 重定向到规范地址并保留查询参数。
 
-未知路径、未知学者和未知成果均有缺失反馈。
+未知路径、未知学者和未知成果均有缺失反馈；未知路径与未接入模块使用点阵 404 图形加三枚图形入口。
 首页档案概览、学科卡、最近归档与学科地形使用静态样例，全页只在概览面板右上保留一处「静态样例」图例；学科缩略图为自绘等轴测地形，不编码业务数值。业务页面经网关访问服务，认证和写入操作以实际权限为准。
 另有开发期组件样张 `/ui-kit`，用于核对图标、图形组件与动效，不进入主导航。
 
@@ -60,7 +60,9 @@ npm run preview 预览构建产物。正式静态部署须配置 Vue Router hist
 - 首页组件：HomeView、DisciplineThumb、CountUp，样式在 styles/home.css；App.vue 在路由就绪并完成一次 nextTick 后同时挂载主区与页脚，首屏回顶不等待过渡。
 - 统计域组件：TrendChart、ForecastChart、StatsPanel、ScholarNetwork，样式在 styles/stats.css，范围状态在 composables/useStatsScope.ts。
 - 工作台域组件：WorkPanel、ClaimQueue、WorkbenchLayout 与各模块视图，样式在 styles/workbench.css，含状态灯、进度条、影响三环与字段 diff 表。
-- src/styles/app.css：消费项目令牌的响应式布局；home.css、archive.css、stats.css 与 workbench.css 分别承载首页、档案域、统计域与工作台域样式。
+- 共享元素过渡：composables/viewTransition.ts 在成果方章与学者头像处接入 `output:<id>`、`scholar:<id>` 共享键，styles/motion.css 定义 `asp-shared` 380ms 形变与根快照淡入淡出；不支持 View Transitions 或减少动效时直接导航。
+- 次级页面：LoginView 身份通行证、DocsView 能力目录 Bento 卡与 PlaceholderView 404/未接入页，样式在各视图 scoped CSS。
+- src/styles/app.css：消费项目令牌的响应式布局；home.css、archive.css、stats.css、workbench.css 与 motion.css 分别承载首页、档案域、统计域、工作台域与共享过渡样式。
 - src/composables/useTheme.ts：主题持久化、圆环揭示与减少动效降级。
 - src/composables/scroll-lock.ts：浮层打开期间锁定页面滚动并补偿滚动条宽度。
 

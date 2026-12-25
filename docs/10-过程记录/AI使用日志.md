@@ -42,6 +42,7 @@
 | v1.34 | 2026-12-25 | 吴昌骏 / 待评审 | 追加 UI-P3 统计域四个子页与图表执行记录 |
 | v1.35 | 2026-12-25 | 吴昌骏 / 待评审 | 追加 UI-P4 工作台域七个模块与统一外壳执行记录 |
 | v1.36 | 2026-12-25 | 吴昌骏 / 待评审 | 追加 UI-P5 首页图形化与收口执行记录，含首屏 CLS 修复与布局稳定性实测 |
+| v1.37 | 2026-12-25 | 吴昌骏 / 待评审 | 追加 UI-P6 次级页面与共享元素过渡执行记录，含真实 Chrome 共享过渡、普通导航与减少动效探针 |
 
 ## 修订记录
 
@@ -73,6 +74,7 @@
 | 2026-12-25 | 吴昌骏 | 追加 UI-P0（PRM-CODEGEN-054）执行记录；视觉规范 v3.2 与素材许可清单 v1.3 待人工评审 |
 | 2026-12-25 | 吴昌骏 | 追加 UI-P1（PRM-CODEGEN-055）执行记录；视觉规范 v3.3、页面 00 v1.3 与 UI 设计说明书 v1.7 待人工评审 |
 | 2026-12-25 | 吴昌骏 | 追加 UI-P4（PRM-CODEGEN-058）与 UI-P5（PRM-CODEGEN-059）执行记录；视觉规范 v3.6/v3.7、页面 00、UI 设计说明书 v1.10/v1.11、素材许可清单 v1.6/v1.7 与优化计划 v0.5/v0.6 待人工评审 |
+| 2026-12-25 | 吴昌骏 | 追加 UI-P6（PRM-CODEGEN-060）执行记录；视觉规范 v3.8、页面 00 v1.6、UI 设计说明书 v1.12、素材许可清单 v1.8 与优化计划 v0.7 待人工评审 |
 
 这是 AI 流水唯一维护位置。测试报告和修正案例放 `docs/06-测试/`，引用本日志；不另建平行流水。
 只追加实际执行记录，未知模型/人工评价写明未提供或未完成评审。
@@ -2058,3 +2060,16 @@ deepseekV4.1flash 按用户“全部合入分组主分支，并且修复完善�
 | 交接 | [UI-P5 交接](交接/UI-P5-20261225-交接.md) |
 | 合并与发布 | 提交 a128c594 推送至 `feature/feat/ui-refresh-p3-p5`；PR #65 的 `docs` 与两次 `verify` 检查全部通过后合入 develop，合并提交 640e6587。ECS 单服务发布 `web-ui-640e6587-20261225`：`web.tar.gz` 校验值 `caac4763c1e355104eaedb77b9363bbc32c97d9481382885c7b1eb3beb78cec9`，53 个构建文件逐个校验通过；旧镜像标记 `scholaris-web:before-web-ui-640e6587-20261225`，新镜像 `8fd38231e2e75b86b5bd1f39d5f3fb938049555fe9425b977fe9987c4cd02852` 标记为 latest，仅重建 web 容器，其余 13 个容器 ID 不变，健康检查 healthy。公网 HTTP 301 跳转 HTTPS，首页入口 `assets/index-B7rQhR0y.js` 与本地 SHA256 一致，首页及 `/archive/outputs`、`/archive/scholars`、`/stats/overview`、`/stats/trends`、`/workbench/claims`、`/workbench/admin/claims`、`/ui-kit`、`/docs`、`/login`、`/healthz` 均 200，`/api/v1/ping` 返回 pong；无头 Chrome 公网首页确认 `hm-home`、4 个快捷入口、3 张归档卡与 1 处「静态样例」图例 |
 | 回退 | 从 `releases/web-ui-f36fef5d-20261225` 的 `previous-dist` 或 `before.tar.gz` 恢复 `apps/web/dist`，将 `scholaris-web:before-web-ui-640e6587-20261225` 重新标记为 latest 后单独重建 web 容器；未演练回滚 |
+
+## 2026-12-25 · UI 与交互优化第七批（UI-P6 次级页面与共享过渡）· PRM-CODEGEN-060 · 未评审
+
+| 项目 | 记录 |
+| --- | --- |
+| 任务 / 工具 / 模型 | UI-P6 次级页面与共享过渡；Agent 主代理；模型名称未提供；吴昌骏；基线 f676a9fb（develop） |
+| 提示词 | [PRM-CODEGEN-060](../../prompts/codegen/PRM-CODEGEN-060-UI优化第七批次级页面与共享过渡.md)，登记见 [prompts/README.md](../../prompts/README.md) §4.4 |
+| 范围 | 新增 `composables/viewTransition.ts` 与 `styles/motion.css`：成果方章（`output:<id>`）与学者头像（`scholar:<id>`）在支持 View Transitions 且非减少动效时走 L3 共享过渡，过渡前标记源图形、路由后等待新目标并转交 `asp-shared`、结束与异常清理；`App.vue` 共享期间切 `page-none` 并取消 `out-in` 等待，普通导航保持 120/240ms；`SummaryList.vue` 与 `ScholarsView.vue` 改原生 `a[href]` 加左键共享导航并保留新标签行为，`OutputView.vue` 与 `ScholarView.vue` 目标加共享键；重写 `LoginView.vue`（深色身份通行证视觉、图标字段表单、已登录身份条与申请/采集入口）、`DocsView.vue`（五域折线轨道头图、三枚网关胶囊、六列 Bento 五卡、720px 以下插画顶部重排）、`PlaceholderView.vue`（点阵圆环 404 图形、切角印章与三枚入口）；新增 `view-transition.spec.ts`；同步视觉规范 v3.8、页面 00 v1.6、UI 设计说明书 v1.12（§3.8）、优化计划 v0.7（§11.6）、素材许可清单 v1.8（AST-13）、前端 README/ASSETS，新增 UI-P6 交接单 |
+| 验证 | `npm run typecheck`、`npm run test --workspace @asp/web`（12 文件 116 项，含新增 5 项）、`npm run build`、`npm run check:docs`（1070 个文本文件、127 份提示词、0 问题）与 `git diff --check` 通过；真实 Chrome 159 经调试协议验证：成果方章 26×26→65.97×26、学者头像 48×48→76×76 共享名形变与目标正确挂载，过渡后内联共享名 0、`vt-shared` false、scrollY 0；普通顶栏导航到 `/stats/overview` 仍走 page 出场入场且最终仅 1 个 `.page-body`；减少动效下视图过渡调用 0 次、目标页正常到达；滚动后共享导航回顶。CDP 真实鼠标点击下输出成果与学者门户共享导航 CLS 均为 0；脚本 click（无用户输入标记）时学者门户记 0.034～0.156，条目 `hadRecentInput:true` 不计入。登录/能力目录/404 在 1366、1024、375 宽 9 组 `overflow:false` 且无越界元素，亮暗主题与 375 截图复核；截图与报告存 `build/ui/p6-*.png`、`p6-report.json`、`p6-vt-report.json`、`p6-nav-report.json`、`p6-cls-report.json` |
+| 未执行 | 外部 Playwright 走查 `node tools/ui/check-atlas.cjs` 未运行（本机未安装 Playwright）；未新增 320 宽度单独截图（375/1024/1366 已覆盖）；Chrome 以外浏览器未跑共享过渡；P6 未提交、未推送、未合并、未部署 |
+| 边界 | 未改后端、数据面与契约；未改主导航与主路由；登录请求与会话存取、能力目录五入口、未知路径/未接入模块展示语义保留；共享过渡仅接成果方章与学者头像；工作树未提交、未推送、未合并 |
+| 待确认 | [优化计划](../05-构件设计/ui/UI与交互优化计划.md) §11 总决策、§11.6 收窄；视觉规范 v3.8、页面 00 v1.6、UI 设计说明书 v1.12、素材许可清单 v1.8、优化计划 v0.7 的人工评审；P6 是否单独 PR 与是否部署 |
+| 交接 | [UI-P6 交接](交接/UI-P6-20261225-交接.md) |
