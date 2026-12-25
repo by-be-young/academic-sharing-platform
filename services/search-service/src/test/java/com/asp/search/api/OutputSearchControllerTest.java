@@ -45,4 +45,21 @@ class OutputSearchControllerTest {
         parameters.remove("page");
         assertNull(OutputSearchController.parse(parameters, "test").page());
     }
+
+    @Test
+    void parsesSuggestPrefixAndDefaultLimit() {
+        var parameters = new LinkedMultiValueMap<String, String>();
+        parameters.add("prefix", " SYN ");
+        assertEquals(new com.asp.search.application.SearchSuggestions.Query(" SYN ", 10),
+                OutputSearchController.parseSuggest(parameters));
+        parameters.set("limit", "0");
+        assertEquals("positive_integer_required", assertThrows(
+                com.asp.search.application.SearchSuggestions.InvalidQuery.class,
+                () -> OutputSearchController.parseSuggest(parameters)).reason());
+        parameters.set("limit", "20");
+        parameters.add("prefix", "other");
+        assertEquals("required", assertThrows(
+                com.asp.search.application.SearchSuggestions.InvalidQuery.class,
+                () -> OutputSearchController.parseSuggest(parameters)).reason());
+    }
 }
