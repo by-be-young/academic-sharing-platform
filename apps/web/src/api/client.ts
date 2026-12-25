@@ -209,6 +209,8 @@ export const api = {
     getScholarPortal: (id: string) => request<import('./contract').ScholarPortal>(`/api/v1/scholars/${id}`),
     getOutput: (id: string) => request<import('./contract').OutputDetail>(`/api/v1/outputs/${id}`),
     getRelated: (id: string) => request<import('./contract').RelatedResults>(`/api/v1/outputs/${id}/related`),
+    getSupplement: (id: string) =>
+        request<import('./contract').OutputSupplement>(`/api/v1/outputs/${id}/supplement`),
     getSourceCompleteness: (id: string) =>
         request<import('./contract').SourceCompleteness>(`/api/v1/outputs/${id}/source-completeness`),
 }

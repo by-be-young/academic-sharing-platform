@@ -176,6 +176,13 @@ export interface OutputDetail {
     relatedOutputs: OutputSummary[]
 }
 
+export interface OutputSupplement {
+    questions: string[]
+    contributions: string[]
+    links: { kind: 'code' | 'dataset' | 'source'; url: string }[]
+    generated: boolean
+}
+
 export interface RelatedResults {
     items: OutputSummary[]
     basis: 'publicTitleAndKeywords'

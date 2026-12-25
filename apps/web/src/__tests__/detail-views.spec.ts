@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { configureForTest, resetForTest } from '@/api/client'
 import type { Envelope } from '@/api/contract'
@@ -124,8 +124,20 @@ describe('页面 04 成果详情：权限与局部失败', () => {
         expect(wrapper.text()).not.toContain('来源追溯')
     })
 
-    it('相关成果失败只降级局部，正文与来源仍可用', async () => {
+    it.each(['成功', '空字段', '失败'])('补充信息%s时正文、引用及来源独立可用', async (scenario) => {
+        const writeText = vi.fn().mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error('denied'))
+        vi.spyOn(window, 'navigator', 'get').mockReturnValue(
+            Object.assign(Object.create(navigator), { clipboard: { writeText } }),
+        )
         respond((url) => {
+            if (url === '/api/v1/outputs/900001/supplement') {
+                if (scenario === '失败') return { status: 500, body: { code: 50001, message: 'failed' } }
+                const generated = scenario === '成功'
+                return { status: 200, body: envelope({ generated, questions: [],
+                    contributions: generated ? ['方法说明'] : [],
+                    links: generated ? [{ kind: 'source', url: 'https://example.org/source' },
+                        { kind: 'code', url: 'javascript:alert(1)' }] : [] }) }
+            }
             if (url.includes('/related')) {
                 return { status: 500, body: { code: 50001, message: 'related failed', details: [], traceId: 'trace-500' } }
             }
@@ -136,7 +148,7 @@ describe('页面 04 成果详情：权限与局部失败', () => {
                 status: 200,
                 body: envelope({
                     summary: {
-                        id: '900001', type: 'paper', title: '学术成果平台的数据治理方法研究',
+                        id: '900001', type: 'paper', title: 'SYNTHETIC 学术成果平台的数据治理方法研究',
                         authors: [{ id: '900001', name: '林一', institutionNames: ['示例大学'], claimState: 'claimed' }],
                         relatedDate: { value: '2024', precision: 'year' }, citationCount: 12,
                     },
@@ -163,5 +175,23 @@ describe('页面 04 成果详情：权限与局部失败', () => {
             expect(notice).toContain(label)
         }
         expect(wrapper.text()).toContain('相关成果暂时无法读取')
+        const panel = wrapper.get('.supplement')
+        if (scenario === '成功') {
+            expect(panel.text()).toContain('自动生成')
+            expect(panel.text()).toContain('方法说明')
+            expect(panel.findAll('a')).toHaveLength(1)
+            expect(panel.get('a').attributes('href')).toBe('https://example.org/source')
+        } else {
+            expect(panel.text()).toContain(scenario === '失败' ? '暂时无法读取' : '暂无补充信息')
+            expect(panel.text()).not.toContain('自动生成')
+        }
+        const copy = wrapper.get('.record-body button')
+        await copy.trigger('click')
+        await settle(wrapper)
+        expect(writeText).toHaveBeenCalledWith(expect.stringMatching(/合成样例.*林一.*数据治理方法研究.*2024.*900001/))
+        expect(wrapper.text()).toContain('引用已复制')
+        await copy.trigger('click')
+        await settle(wrapper)
+        expect(wrapper.text()).toContain('复制失败')
     })
 })

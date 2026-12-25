@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
+import { createMemoryHistory, createRouter } from 'vue-router'
+import { mount } from '@vue/test-utils'
+import HomeView from '@/views/HomeView.vue'
 import { router } from '@/router'
 
 /** 与 UI 说明书信息架构一致的必需路由：首页、检索、学者门户、成果详情。 */
@@ -15,6 +18,16 @@ const REQUIRED_ROUTES: Array<{ name: string; path: string }> = [
 ]
 
 describe('路由冒烟', () => {
+    it('首页样例无详情或学科跳转，保留浏览论文入口', () => {
+        const memoryRouter = createRouter({ history: createMemoryHistory(), routes: router.options.routes })
+        const home = mount(HomeView, { global: { plugins: [memoryRouter], stubs: { TerrainMap: true } } })
+        expect(home.findAll('.home-latest .output-row')).toHaveLength(3)
+        expect(home.get('.home-latest').text()).toContain('静态样例')
+        expect(home.get('.discipline-grid').text()).toContain('静态样例')
+        expect(home.find('.home-latest .output-row a, .discipline-grid a').exists()).toBe(false)
+        expect(home.get('.home-latest a').attributes('href')).toContain('type=paper')
+    })
+
     it('页面 01～04 依赖的路由全部存在且路径未变', () => {
         const routes = router.getRoutes()
         for (const expected of REQUIRED_ROUTES) {
