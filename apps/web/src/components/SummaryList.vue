@@ -5,10 +5,11 @@
  * 只渲染契约字段：缺失引用数显示“—”，未认领作者给出徽章，不补造任何数值。
  */
 import { computed } from 'vue'
-import { RouterLink } from 'vue-router'
+import { useRouter } from 'vue-router'
 
 import type { OutputSummary } from '@/api/contract'
 import { authorLine, formatRelatedDate } from '@/api/format'
+import { navigateShared } from '@/composables/viewTransition'
 
 import Icon from './Icon.vue'
 import MeterBar from './MeterBar.vue'
@@ -21,6 +22,24 @@ const props = withDefaults(defineProps<{ items: OutputSummary[]; view?: 'rows' |
 
 /** 当前结果集内的最大被引数：刻度条按它归一，缺失不计入。 */
 const peakCitations = computed(() => Math.max(1, ...props.items.map((item) => item.citationCount ?? 0)))
+const router = useRouter()
+
+/** 用真实 href 保留中键 / 新标签页 / 复制链接等原生链接能力。 */
+function outputHref(id: string): string {
+    return router.resolve({ name: 'output-detail', params: { id } }).href
+}
+
+/**
+ * 主按钮点击走共享元素过渡：类型方章从列表变形到详情档案栏；
+ * 组合键（新标签页）、中键和已阻止事件保持原生链接行为。
+ */
+function openOutput(event: MouseEvent, id: string): void {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+        return
+    }
+    event.preventDefault()
+    void navigateShared(`output:${id}`, () => router.push({ name: 'output-detail', params: { id } }))
+}
 
 function hasUnclaimed(item: OutputSummary): boolean {
     return item.authors.some((author) => author.claimState === 'unclaimed')
@@ -40,10 +59,10 @@ function citeLabel(item: OutputSummary): string {
         <template v-if="view === 'rows'">
             <article v-for="(item, index) in items" :key="item.id" class="arc-row">
                 <span class="arc-row-index mono" aria-hidden="true">{{ String(index + 1).padStart(2, '0') }}</span>
-                <TypeSeal :type="item.type" compact />
+                <TypeSeal :type="item.type" compact :data-vt="`output:${item.id}`" />
                 <div class="arc-row-main">
                     <h3 class="arc-row-title">
-                        <RouterLink :to="{ name: 'output-detail', params: { id: item.id } }">{{ item.title }}</RouterLink>
+                        <a :href="outputHref(item.id)" @click="openOutput($event, item.id)">{{ item.title }}</a>
                     </h3>
                     <div class="arc-row-meta">
                         <span class="arc-meta">
@@ -115,11 +134,11 @@ function citeLabel(item: OutputSummary): string {
         <div v-else class="arc-cards">
             <article v-for="item in items" :key="item.id" class="arc-card">
                 <div class="arc-card-head">
-                    <TypeSeal :type="item.type" />
+                    <TypeSeal :type="item.type" :data-vt="`output:${item.id}`" />
                     <StatusBadge v-if="hasUnclaimed(item)" icon="unclaimed" label="含未认领" />
                 </div>
                 <h3 class="arc-card-title">
-                    <RouterLink :to="{ name: 'output-detail', params: { id: item.id } }">{{ item.title }}</RouterLink>
+                    <a :href="outputHref(item.id)" @click="openOutput($event, item.id)">{{ item.title }}</a>
                 </h3>
                 <p class="arc-card-authors">
                     <Icon name="user" :size="16" />

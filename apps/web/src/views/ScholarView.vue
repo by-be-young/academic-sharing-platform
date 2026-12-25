@@ -287,7 +287,7 @@ watch(tab, () => ensureTabData(), { immediate: true })
             <div class="arc-profile-layout">
                 <aside class="arc-profile-card dark-panel" aria-label="学者档案">
                     <div class="arc-profile-id">
-                        <ScholarAvatar :name="portal.scholar.name" size="lg" />
+                        <ScholarAvatar :name="portal.scholar.name" size="lg" :data-vt="`scholar:${portal.scholar.id}`" />
                         <div class="arc-profile-id-text">
                             <StatusBadge
                                 :tone="claimed ? 'success' : 'signal'"

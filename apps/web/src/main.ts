@@ -8,6 +8,7 @@ import './styles/archive.css'
 import './styles/stats.css'
 import './styles/workbench.css'
 import './styles/home.css'
+import './styles/motion.css'
 
 import App from './App.vue'
 import { initTheme } from './composables/useTheme'
