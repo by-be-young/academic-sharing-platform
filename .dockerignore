@@ -1,0 +1,16 @@
+# 构建上下文过滤：只保留镜像需要的源码、构建产物与映射模板。
+.git
+.github
+.idea
+.vscode
+node_modules
+**/node_modules
+build
+**/__pycache__
+**/.pytest_cache
+.venv
+**/.venv
+**/coverage
+**/.coverage
+infra/deploy/.env
+infra/deploy/certs
