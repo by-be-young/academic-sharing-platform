@@ -15,6 +15,8 @@ export default defineConfig({
         environment: 'jsdom',
         include: ['src/**/*.spec.ts'],
         restoreMocks: true,
+        // 顶栏引用公开目录的站点标记，测试环境把根路径资源映射到真实文件
+        alias: { '/mark.svg': fileURLToPath(new URL('./public/mark.svg', import.meta.url)) },
     },
     server: {
         port: 5173,

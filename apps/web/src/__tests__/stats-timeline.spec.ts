@@ -22,7 +22,8 @@ function respond(handler: (url: URL) => unknown) {
 
 async function routerAt(path: string) {
     const router = createRouter({ history: createMemoryHistory(), routes: [
-        { path: '/stats', component: StatsView }, { path: '/outputs/:id', component: { template: '<div />' } },
+        { path: '/stats', component: StatsView },
+        { path: '/archive/outputs/:id', name: 'output-detail', component: { template: '<div />' } },
     ] })
     await router.push(path)
     return router
@@ -95,7 +96,7 @@ describe('页面 06 统计分析', () => {
 })
 
 describe('页面 03 成果时间线', () => {
-    it('四类均有结果，切换后不串入前一类，也不补造月日', async () => {
+    it('四类均有结果，切换芯片后不串入前一类，也不补造月日', async () => {
         const samples = [
             ['paper', '论文', 'year', '2024'],
             ['patent', '专利', 'month', '2024-05'],
@@ -111,13 +112,17 @@ describe('页面 03 成果时间线', () => {
         const router = await routerAt('/stats')
         const wrapper = mount(ScholarTimeline, { props: { id: '1' }, global: { plugins: [router] } })
         await flushPromises()
-        expect(wrapper.findAll('a')).toHaveLength(4)
+        expect(wrapper.findAll('.arc-timeline-link')).toHaveLength(4)
+        expect(wrapper.findAll('.arc-timeline-filter .chip-main').map(chip => chip.text())).toEqual(['全部', '论文', '专利', '项目', '获奖'])
         for (const [kind, title, , value] of samples) {
-            await wrapper.get('select').setValue(kind)
+            const chip = wrapper.findAll('.arc-timeline-filter .chip-main').find(button => button.text() === title)!
+            await chip.trigger('click')
             await flushPromises()
-            expect(wrapper.findAll('a')).toHaveLength(1)
-            expect(wrapper.get('a').attributes('href')).toBe('/outputs/' + kind)
-            expect(wrapper.text()).toContain(value ? value + ' · ' + title : '日期未知')
+            expect(wrapper.findAll('.arc-timeline-link')).toHaveLength(1)
+            expect(wrapper.get('.arc-timeline-link').attributes('href')).toBe('/archive/outputs/' + kind)
+            expect(wrapper.get('.arc-timeline-link .type-seal').attributes('title')).toBe(title)
+            expect(wrapper.get('.arc-timeline-year').text()).toBe(value ? value.slice(0, 4) : '—')
+            expect(wrapper.text()).toContain(value ?? '日期未知')
         }
     })
 
@@ -133,13 +138,15 @@ describe('页面 03 成果时间线', () => {
         const router = await routerAt('/stats')
         const wrapper = mount(ScholarTimeline, { props: { id: '1' }, global: { plugins: [router] } })
         await flushPromises()
-        expect(wrapper.text()).toContain('2025 · 论文')
-        expect(wrapper.text()).toContain('日期未知')
-        expect(wrapper.get('a').attributes('href')).toBe('/outputs/a')
-        await wrapper.get('select').setValue('patent')
+        expect(wrapper.get('.arc-timeline-year').text()).toBe('2025')
+        expect(wrapper.get('.arc-timeline-row.is-unknown').text()).toContain('日期未知')
+        expect(wrapper.find('.arc-timeline-divider').exists()).toBe(true)
+        expect(wrapper.get('.arc-timeline-link').attributes('href')).toBe('/archive/outputs/a')
+        const chip = (label: string) => wrapper.findAll('.arc-timeline-filter .chip-main').find(button => button.text() === label)!
+        await chip('专利').trigger('click')
         await flushPromises()
-        expect(wrapper.text()).toContain('暂无符合条件')
-        await wrapper.get('select').setValue('award')
+        expect(wrapper.text()).toContain('暂无符合条件的成果')
+        await chip('获奖').trigger('click')
         await flushPromises()
         expect(wrapper.text()).toContain('403')
         expect(requests[2].pathname).toBe('/api/v1/scholars/1/timeline')

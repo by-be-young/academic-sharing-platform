@@ -11,11 +11,11 @@ import { RouterLink } from 'vue-router'
                     <a class="text-link" href="#main-content">回到顶部 ↑</a>
                 </div>
                 <div class="footer-links">
-                    <RouterLink to="/search">成果检索 ↗</RouterLink
-                    ><RouterLink to="/scholars">学者门户 ↗</RouterLink
-                    ><RouterLink to="/admin/collection">管理工作台 ↗</RouterLink
-                    ><RouterLink to="/claim/status">申请反馈 ↗</RouterLink
-                    ><RouterLink to="/profile/manage">门户维护 ↗</RouterLink
+                    <RouterLink to="/archive/outputs">成果检索 ↗</RouterLink
+                    ><RouterLink to="/archive/scholars">学者门户 ↗</RouterLink
+                    ><RouterLink to="/workbench">工作台 ↗</RouterLink
+                    ><RouterLink to="/workbench/claims">我的申请 ↗</RouterLink
+                    ><RouterLink to="/workbench/profile">门户维护 ↗</RouterLink
                     ><RouterLink to="/login">账号登录 ↗</RouterLink
                     ><RouterLink to="/docs">能力目录 ↗</RouterLink>
                 </div>

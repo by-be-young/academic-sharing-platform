@@ -12,6 +12,9 @@
 | 合作连线、节点、选中环 | [ScholarNetwork.vue](src/components/ScholarNetwork.vue) | 基线 9b6da36 项目图形与本次自建选中环，内容随快照变化 |
 | 按钮纹理、网格、点阵、等高线 | [tokens.css](../packages/ui-tokens/tokens.css) 的 action-texture、action-texture-inv、grid、dots、contour-a、contour-b | 基线 9b6da36 项目内嵌 SVG |
 | 既有结果卡及旧版顶栏的图形 | [ResultCard.vue](src/components/ResultCard.vue)、[TopBarV2.vue](src/components/TopBarV2.vue) | 基线 9b6da36 项目内联 SVG |
+| 线性图标集（69 个） | [icons.ts](src/components/icons.ts)、[Icon.vue](src/components/Icon.vue) | UI-P0 自绘 SVG 路径，UI-P2 补 7 个档案字段图标；24px 网格、1.5px 描边，未引用外部图标库 |
+| 空状态图形（5 种） | [EmptyArt.vue](src/components/EmptyArt.vue) | UI-P0 自绘几何线条插画，未使用渐变与外部图片 |
+| 档案域图形组件（占比环、年份直方图、步骤条、时间轴、类型方章、状态徽章、缩写圈） | [RingGauge.vue](src/components/RingGauge.vue)、[YearHistogram.vue](src/components/YearHistogram.vue)、[StepRail.vue](src/components/StepRail.vue)、[TimelineRail.vue](src/components/TimelineRail.vue)、[TypeSeal.vue](src/components/TypeSeal.vue)、[StatusBadge.vue](src/components/StatusBadge.vue)、[ScholarAvatar.vue](src/components/ScholarAvatar.vue) | UI-P2 自绘 SVG 与 CSS 图形，样式在 [archive.css](src/styles/archive.css)，未使用位图、渐变与外部图标 |
 | 正文、标题、数字和操作符号 | 系统 UI 和等宽字体栈，见 [视觉规范](../../docs/05-构件设计/ui/视觉规范.md) | 使用操作系统字体许可，未打包或远程加载字库 |
 | 历史印章原图、裁切版 | [原图](src/assets/brand/logo-original.png)、[裁切版](src/assets/brand/logo.png) | b4e2ece 归档的本项目品牌，限本项目，现行顶栏已换用 mark.svg |
 | 既有站点图标 | [16](public/favicon-16x16.png)、[32](public/favicon-32x32.png)、[180](public/apple-touch-icon.png)、[ICO](public/favicon.ico) | b4e2ece 由上述印章生成，作为既有静态路径保留，限本项目 |

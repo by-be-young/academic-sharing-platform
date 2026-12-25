@@ -36,6 +36,9 @@
 | v1.28 | 2026-12-20 | 刘凯文 | 追加 C2-10 全链路回归与性能安全测试报告、提示词 PRM-TEST-005，并登记启动阶段缺陷与复测 |
 | v1.29 | 2026-12-24 | 吴昌骏 | 合入 A 组第二阶段执行日志，按 D-06 将 A 组提示词重编为 PRM-CODEGEN-037～047 与 PRM-TEST-009～012，拆分同名交接 |
 | v1.30 | 2026-12-24 | 吴昌骏 | 记录第二阶段双组代码按定稿建议完成整合、冲突处理与门禁验证 |
+| v1.31 | 2026-12-25 | 吴昌骏 / 待评审 | 追加 UI-P0 规范与基础组件执行记录 |
+| v1.32 | 2026-12-25 | 吴昌骏 / 待评审 | 追加 UI-P1 壳层与路由执行记录 |
+| v1.33 | 2026-12-25 | 吴昌骏 / 待评审 | 追加 UI-P2 档案域页面执行记录 |
 
 ## 修订记录
 
@@ -64,6 +67,8 @@
 | 2026-12-19 | 刘正阳 | 新增 PRM-CODEGEN-031、C2-09 七组页面接入与测试报告；人工评审尚未发生 |
 | 2026-12-19 | 刘凯文 | 按 C2-10 前置规则补齐 C2-04 缺口；新增二阶段 Compose、CI 门禁与备份恢复脚本，待本机 Docker 复验 |
 | 2026-12-20 | 刘凯文 | 完成 C2-10 回归报告：后端 132 项、Python 184 passed/6 skipped、前端 48 项；CI Stage 2 #16 全栈 13 容器健康；登记未执行缺口 |
+| 2026-12-25 | 吴昌骏 | 追加 UI-P0（PRM-CODEGEN-054）执行记录；视觉规范 v3.2 与素材许可清单 v1.3 待人工评审 |
+| 2026-12-25 | 吴昌骏 | 追加 UI-P1（PRM-CODEGEN-055）执行记录；视觉规范 v3.3、页面 00 v1.3 与 UI 设计说明书 v1.7 待人工评审 |
 
 这是 AI 流水唯一维护位置。测试报告和修正案例放 `docs/06-测试/`，引用本日志；不另建平行流水。
 只追加实际执行记录，未知模型/人工评价写明未提供或未完成评审。
@@ -1967,3 +1972,42 @@ Doubao Work Agent 按用户“全部合入分组主分支，并且修复完善�
 | 采纳状态 / 评分 | Agent 自评 4/5：实现与相关测试通过，真实样本数据链路尚未验证；人工评审未发生 |
 | 提示词留痕缺口 | 提示词资产在实现后补存，不能证明实现前登记；应用户后续请求已登记 prompts/README.md 并追加评估记录。服务 README 未改 |
 | Git 与接续 | 工作区改动未提交、未推送、未合并；服务 README 未改。真实命中与合作者分页复测需先准备本地业务记录及公开 ES 投影，见 [F1-02 交接](交接/F1-02-20261225-交接.md) |
+
+## 2026-12-25 · UI 与交互优化第一批（UI-P0）· PRM-CODEGEN-054 · 未评审
+
+| 项目 | 记录 |
+| --- | --- |
+| 任务 / 工具 / 模型 | UI-P0 规范与基础组件；Doubao；吴昌骏；开工基线 7ec674fd，批次期间 F1-02 合入 develop（7d339880），本批改动现基于其上 |
+| 提示词 | [PRM-CODEGEN-054](../../prompts/codegen/PRM-CODEGEN-054-UI优化第一批规范与基础组件.md)，登记见 [prompts/README.md](../../prompts/README.md) §4.4 |
+| 范围 | tokens.css 新增图标、信息密度、动效分级与组件尺寸令牌；apps/web 新增 icons.ts、Icon、Segmented、Chip、MeterBar、SkeletonBlock、Drawer、EmptyArt、ui-types.ts、UiKitView 与 `/ui-kit` 样张路由；check-atlas.cjs 增补样张路由；视觉规范 v3.2、素材许可清单 v1.3、apps/web README 与 ASSETS 同步 |
+| 验证 | `npm run typecheck`、`npm run test --workspace @asp/web`（66 项）、`npm run build`、`npm run check:docs`（1029 个文本文件、121 份提示词、0 问题）通过；无头 Chrome 截图核对 1366 与 500 宽度样张 |
+| 未执行 | 外部 Playwright 走查未运行（本机未安装）；375 与 320 宽度、亮暗主题只由走查脚本覆盖，尚未实测 |
+| 边界 | 未改路由结构、页面内容、服务与契约；工作树未提交、未推送、未合并；services 下两处他人未提交改动未触碰 |
+| 待确认 | [优化计划](../05-构件设计/ui/UI与交互优化计划.md) 六项决策、视觉规范 v3.2 与素材许可清单 v1.3 的人工评审 |
+| 交接 | [UI-P0 交接](交接/UI-P0-20261225-交接.md) |
+
+## 2026-12-25 · UI 与交互优化第二批（UI-P1）· PRM-CODEGEN-055 · 未评审
+
+| 项目 | 记录 |
+| --- | --- |
+| 任务 / 工具 / 模型 | UI-P1 壳层与路由；Doubao；吴昌骏；基线 7d339880 |
+| 提示词 | [PRM-CODEGEN-055](../../prompts/codegen/PRM-CODEGEN-055-UI优化第二批壳层与路由.md)，登记见 [prompts/README.md](../../prompts/README.md) §4.4 |
+| 范围 | 路由改为四个主页面与子页面的嵌套结构，旧地址重定向保留查询参数与哈希；新增 ArchiveLayout、WorkbenchLayout、SubNav、Breadcrumb 与 scroll-lock；AppHeader 收敛为四个入口并改用图标组件，WorkPanel 移除 AdminNav（组件删除）；App.vue 路由过渡与滚动放行，app.css 过渡与主区最小高度基线；routes.smoke.spec.ts 按新架构重写；check-atlas.cjs 同步规范地址、旧地址重定向与布局偏移采集；视觉规范 v3.3、页面 00 v1.3、UI 设计说明书 v1.7、前端说明与优化计划 v0.2 同步 |
+| 验证 | `npm run typecheck`、`npm run test --workspace @asp/web`（10 文件 88 项）、`npm run build`、`npm run check:docs`（1035 个文本文件、122 份提示词、0 问题）、`git diff --check` 通过；经调试协议在 1344 与 375 视口复核壳层、面包屑、子页面导航与错误态 |
+| 未执行 | 外部 Playwright 走查未运行（本机未安装）；320 宽度、暗色主题与布局偏移实测未覆盖 |
+| 边界 | 未改后端、数据面、契约与页面内容；视图内部旧地址链接仍依赖重定向；工作树未提交、未推送、未合并 |
+| 待确认 | [优化计划](../05-构件设计/ui/UI与交互优化计划.md) 第 11 节六项决策；视觉规范 v3.3、页面 00 v1.3、UI 设计说明书 v1.7 与素材许可清单 v1.3 的人工评审 |
+| 交接 | [UI-P1 交接](交接/UI-P1-20261225-交接.md) |
+
+## 2026-12-25 · UI 与交互优化第三批（UI-P2）· PRM-CODEGEN-056 · 未评审
+
+| 项目 | 记录 |
+| --- | --- |
+| 任务 / 工具 / 模型 | UI-P2 档案域页面；Doubao；吴昌骏；基线 7d339880（未提交工作树叠于 P0、P1 之上） |
+| 提示词 | [PRM-CODEGEN-056](../../prompts/codegen/PRM-CODEGEN-056-UI优化第三批档案域页面.md)，登记见 [prompts/README.md](../../prompts/README.md) §4.4 |
+| 范围 | icons.ts 补 7 个图标至 69 个并设「档案字段」分组；新建 TypeSeal、StatusBadge、ScholarAvatar、RingGauge、YearHistogram、StepRail、TimelineRail；StatePanel 改三行骨架与空状态插画；SummaryList 改行 / 卡片双视图与速览卡；SearchView、ScholarsView、ScholarTimeline、ScholarView、OutputView、ClaimView 按新范式重排；新增 styles/archive.css；api/client.ts 增 getScholarCoauthors，ActionButton 的 `to` 改 `RouteLocationRaw`；视觉规范 v3.4、素材许可清单 v1.4、页面 01–05、UI 设计说明书 v1.8 与前端 ASSETS 同步；check-atlas.cjs 调整 `/archive/outputs` 行选择器 |
+| 验证 | `npm run typecheck`、`npm run test --workspace @asp/web`（11 文件 99 项，新增 archive-widgets.spec.ts 7 项）、`npm run build` 通过；经调试协议以合成接口数据在 1366 宽跑 7 个页面、375 宽跑 4 个页面，均无横向溢出与控制台异常 |
+| 未执行 | 外部 Playwright 走查未运行（本机未安装）；320 宽度、暗色主题、CLS 实测与 L3 共享元素过渡未覆盖 |
+| 边界 | 未改后端、数据面与契约；六处收窄（学科分面只显分类码、机构分面缺名不出芯片、学者目录不做成果分布条与姓名联想、门户三段不含足迹、合作者按满页推断加载更多并去重、完善度 401/403 锁态）；工作树未提交、未推送、未合并 |
+| 待确认 | [优化计划](../05-构件设计/ui/UI与交互优化计划.md) §11.2 六处收窄；视觉规范 v3.4、素材许可清单 v1.4、页面 01–05 与 UI 设计说明书 v1.8 的人工评审 |
+| 交接 | [UI-P2 交接](交接/UI-P2-20261225-交接.md) |

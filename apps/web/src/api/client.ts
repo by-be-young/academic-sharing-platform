@@ -199,6 +199,9 @@ export const api = {
         request<{ items: import('./contract').OutputSummary[]; page: number; size: number; total: number }>(
             `/api/v1/scholars/${encodeURIComponent(id)}/timeline`, { query: { type, page, size: 20 } }),
     getPortalCompleteness: (id: string) => request<import('./contract').PortalCompleteness>(`/api/v1/scholars/${id}/completeness`),
+    /** 公开合作者列表：契约为数组响应，分页信息在响应头，客户端只消费数组并按满页推断是否还有更多。 */
+    getScholarCoauthors: (id: string, page = 1, size = 20) =>
+        request<import('./contract').ScholarCard[]>(`/api/v1/scholars/${encodeURIComponent(id)}/coauthors`, { query: { page, size } }),
     updateScholarPortal: (id: string, body: import('./contract').PortalUpdate, key: string) =>
         request<import('./contract').ChangeReceipt>(`/api/v1/scholars/${id}`, { method: 'PATCH', body, idempotencyKey: key }),
     setPortalVisibility: (id: string, body: import('./contract').PortalVisibility, key: string) =>
