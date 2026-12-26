@@ -44,6 +44,7 @@
 | v1.36 | 2026-12-25 | 吴昌骏 / 待评审 | 追加 UI-P5 首页图形化与收口执行记录，含首屏 CLS 修复与布局稳定性实测 |
 | v1.37 | 2026-12-25 | 吴昌骏 / 待评审 | 追加 UI-P6 次级页面与共享元素过渡执行记录，含真实 Chrome 共享过渡、普通导航与减少动效探针 |
 | v1.38 | 2026-12-26 | 吴昌骏 / 待评审 | 追加 UI-P7 易用性修复执行记录：首页下半区线上数据与真实链接、检索空条件浏览、学科可读标签、工作台访客提示与窄屏换行 |
+| v1.39 | 2026-12-26 | 吴昌骏 / 待评审 | 追加 UI-P8 体验收口执行记录：档案/首页/学者卡片等高、统计默认范围与可读学科选择器、网络示例学者、机构空态解释、学者作者速览 |
 
 ## 修订记录
 
@@ -2092,3 +2093,17 @@ deepseekV4.1flash 按用户“全部合入分组主分支，并且修复完善�
 | 回退 | 从 ECS 发布目录 `releases/web-ui-dfa8acf-20261226` 的 `previous-dist` 或 `before.tar.gz` 恢复现网 `apps/web/dist`，将 `scholaris-web:before-web-ui-dfa8acf-20261226` 重新标记为 latest 后仅重建 web 容器；未演练回滚 |
 | 待确认 | [优化计划](../05-构件设计/ui/UI与交互优化计划.md) §11 总决策、§11.7 收窄；视觉规范 v3.9、页面 00 v1.7、页面 01 v1.4、UI 设计说明书 v1.13、优化计划 v0.8 的人工评审 |
 | 交接 | [UI-P7 交接](交接/UI-P7-20261226-交接.md) |
+## 2026-12-26 · UI 与交互优化第九批（UI-P8 体验收口）· PRM-CODEGEN-062 · 未评审
+
+| 项目 | 记录 |
+| --- | --- |
+| 任务 / 工具 / 模型 | UI-P8 体验收口；Agent 主代理；模型名称未提供；吴昌骏；基线 cb4a56b3（develop） |
+| 提示词 | [PRM-CODEGEN-062](../../prompts/codegen/PRM-CODEGEN-062-UI优化第九批等高卡片与默认体验.md)，登记见 [prompts/README.md](../../prompts/README.md) §4.4 |
+| 范围 | 按用户对公网 P7 成品的反馈“还是不够。比如档案的每张卡片高度不一致、统计页不输入就什么也没有等等，非常影响体验”执行体验收口。卡片等高：成果档案 `.arc-cards`、学者目录 `.arc-scholar-grid` 与首页 `.hm-output-grid` 均用 `grid-auto-rows: 1fr` 与 `align-items: stretch`；卡片改弹性列 `height: 100%`，标题固定两行，作者/机构单行，底部 `margin-top: auto` 贴底。统计默认范围：`StatsLayout` 无 `field` 时调用检索分面（`yearFrom=1`、`sort=recency`、`size=6`、分面 `field`）生成可读学科下拉并默认首项写回地址栏，准备期间以骨架占位不挂载子页；范围条学科输入改为原生 `select`（学科方向 NN · SYN-Fxx（成果数），自绘箭头）；`/stats/network` 无 `scholar` 时取最近成果首位作者写回并注入可读姓名；机构排名空态改为图标、未知机构解释与“看成果总览 / 看年度趋势”入口。学者目录无 `q` 时读取最近 8 条成果作者去重生成“最近成果作者”头像胶囊速览并自动检索首位作者。同步 `stats-timeline.spec.ts`、`detail-views.spec.ts`、视觉规范 v3.10、页面 00 v1.8、页面 01 v1.5、页面 02 v1.4、页面 06 v1.6、UI 设计说明书 v1.14（§3.10）、优化计划 v0.9（§11.8），新增 UI-P8 交接单 |
+| 验证 | `npm run typecheck`、`npm run test --workspace @asp/web`（12 文件 119 项，含新增 2 项）、`npm run build`、`npm run check:docs`（功能提交时 1077 个文本文件、129 份提示词、0 问题）与 `git diff --check` 通过；真实 Chrome 159 本地开发壳代理公网接口走查：成果档案卡片视图 10 张 `.arc-card` 全部 196px、标题 44px、同行底边对齐，375 宽同样全部 196px；`/stats/overview` 无参数落到 `?field=SYN-F01` 并直接展示 1,309 项有效成果与 240 位学者，下拉 8 个可读选项，无“等待领域条件”；`/stats/network` 无参数落到 `?field=SYN-F01&scholar=462250914113337091`，标题“合作网络 · 丘丙业丛”，节点图形 242 个；`/stats/institutions?field=SYN-F01` 显示机构未知解释与两枚入口；`/archive/scholars` 无参数落到 `?q=丘丙业丛`，出现 8 枚作者胶囊与 1 张结果卡；首页 3 张 `.hm-output-card` 均为 245px；1366/375 无整页横向溢出。截图与报告存 `build/ui/p8-after-*.png`、`p8-after-audit.json` |
+| 未执行 | 外部 Playwright 走查 `node tools/ui/check-atlas.cjs` 未运行（本机未安装 Playwright）；未做 Chrome 以外浏览器验证；未逐页翻查全部 1,034 页档案，仅验证首屏 10 张卡片 |
+| 边界 | 未改后端、数据面、契约、主导航、首屏与顶栏；未把 `SYN-F01..08` 伪造映射为真实学科；机构排名为空如实解释合成数据机构字段缺失；未新增依赖 |
+| 合并与发布 | 分支 `feature/feat/ui-p8-polish` 提交 `83ab95c6` 经 PR #74 的 `docs` 与两次 `verify` 检查全部通过后合入 develop（合并提交 `981ed9c0`）；从合并后的 develop 构建并单服务发布 `web-ui-981ed9c-20261226`，`web.tar.gz` SHA256 `63ee7a234a866a63a8c81b69a69a6436eb78fd5c1d00d06a3cf0bd00ddded22b`，54 个构建文件校验通过，仅重建 web 容器，其余容器未变，健康状态 healthy；旧镜像标记 `scholaris-web:before-web-ui-981ed9c-20261226`（`1d01d20a7ed464b0a1524ae3f7f2ad2f5a29475b54cefaa2fa3e076a9ed3b320`），新镜像 `3d02ca6c8e2bbf0f9c997bc47516d4240814d30812771003d7a970e14e96dc0d` 为 latest。公网 HTTP 首页 301 跳转 HTTPS，入口 `assets/index-bai4jici.js` 与本地 SHA256 一致（`b410f1d5fd96e3e93924f78620c51b1d5e4fd2a8b9c42044fada6c50d6356e31`），关键路径与健康检查 200、`/api/v1/ping` 为 `pong`；公网真实 Chrome 走查复核卡片等高、统计默认范围、网络示例学者、机构空态解释、学者作者速览与首页等高全部通过，证据存 `build/ui/p8-public-*.png`、`p8-public-audit.json` |
+| 回退 | 从 ECS 发布目录 `releases/web-ui-981ed9c-20261226` 的 `previous-dist` 或 `before.tar.gz` 恢复现网 `apps/web/dist`，将 `scholaris-web:before-web-ui-981ed9c-20261226` 重新标记为 latest 后仅重建 web 容器；未演练回滚 |
+| 待确认 | [优化计划](../05-构件设计/ui/UI与交互优化计划.md) §11 总决策、§11.8 收窄；视觉规范 v3.10、页面 00 v1.8、页面 01 v1.5、页面 02 v1.4、页面 06 v1.6、UI 设计说明书 v1.14、优化计划 v0.9 的人工评审 |
+| 交接 | [UI-P8 交接](交接/UI-P8-20261226-交接.md) |
