@@ -2146,7 +2146,8 @@ fieldset {
     display: block;
     width: var(--asp-space-3);
     height: 100%;
-    background: var(--asp-ink);
+    background: var(--asp-signal);
+    box-shadow: inset 0 0 0 1px var(--asp-signal-ink);
     animation: loading-travel var(--asp-dur-ambient) linear infinite;
 }
 @keyframes loading-travel {

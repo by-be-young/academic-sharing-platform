@@ -1428,6 +1428,76 @@
     color: var(--asp-ink);
 }
 
+/* 网络视图切换：默认焦点邻域，完整网络按需展开 */
+.st-net-scope {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    margin-top: 10px;
+}
+
+.st-net-scope-switch {
+    display: inline-flex;
+    gap: 2px;
+    padding: 3px;
+    background: var(--asp-sunken);
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-pill);
+}
+
+.st-net-scope-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 4px 12px;
+    border: 1px solid transparent;
+    border-radius: var(--asp-radius-pill);
+    background: transparent;
+    color: var(--asp-ink-muted);
+    font: inherit;
+    font-size: var(--asp-fs-meta);
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+        background-color var(--asp-dur-fast) var(--asp-ease),
+        color var(--asp-dur-fast) var(--asp-ease),
+        border-color var(--asp-dur-fast) var(--asp-ease);
+}
+
+.st-net-scope-btn:hover:not(:disabled):not(.is-active) {
+    color: var(--asp-ink);
+}
+
+.st-net-scope-btn:focus-visible {
+    outline: 2px solid var(--asp-signal);
+    outline-offset: 2px;
+}
+
+.st-net-scope-btn.is-active {
+    background: var(--asp-ink);
+    border-color: var(--asp-ink);
+    color: var(--asp-paper);
+}
+
+.st-net-scope-btn.is-active .mono {
+    color: var(--asp-signal);
+}
+
+.st-net-scope-btn:disabled {
+    cursor: default;
+    opacity: 0.45;
+}
+
+.st-net-scope-note {
+    flex: 1 1 260px;
+    margin: 0;
+    color: var(--asp-ink-muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
 .st-network-panel .plot {
     border-radius: var(--asp-radius-md);
 }

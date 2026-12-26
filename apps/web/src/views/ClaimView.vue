@@ -414,6 +414,7 @@ function submit(): void {
                                     :max="TOTAL_LIMIT_MB"
                                     unit=" MB"
                                     size="lg"
+                                    tone="signal"
                                 />
                                 <p class="arc-capacity-note">单件上限 {{ FILE_LIMIT_MB }} MB，合计上限 {{ TOTAL_LIMIT_MB }} MB</p>
                             </div>

@@ -137,6 +137,14 @@ describe('MeterBar', () => {
         expect(wrapper.get('.meter-track').attributes('aria-label')).toBe('采集进度：72 / 100%')
         expect(wrapper.get('.meter-seg').attributes('style')).toContain('72%')
         expect(wrapper.get('.meter-value').text()).toBe('72%')
+        expect(wrapper.get('.meter-seg').classes()).toContain('is-ink')
+    })
+
+    it('单值进度可指定信号黄，数据条保持墨色默认', () => {
+        const progress = mount(MeterBar, { props: { label: '合计容量', value: 4, max: 20, tone: 'signal' } })
+        expect(progress.get('.meter-seg').classes()).toContain('is-signal')
+        const data = mount(MeterBar, { props: { label: '被引', value: 12, max: 20 } })
+        expect(data.get('.meter-seg').classes()).toContain('is-ink')
     })
 
     it('多段模式按占比排列并逐段给出文本', () => {

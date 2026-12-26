@@ -149,7 +149,12 @@ function change(task: api.CollectionTask) {
         </p>
 
         <div class="wb-task-list">
-            <article v-for="task in rows" :key="task.id" class="wb-task-card">
+            <article
+                v-for="task in rows"
+                :key="task.id"
+                class="wb-task-card"
+                :class="{ 'is-running': task.status === 'RUNNING' || task.status === 'RETRYING' }"
+            >
                 <header class="wb-task-head">
                     <span class="wb-lamp" :class="stateVisual[task.status].lamp" aria-hidden="true" />
                     <strong class="wb-task-id">{{ task.id }}</strong>
@@ -180,9 +185,10 @@ function change(task: api.CollectionTask) {
                     </div>
                     <div
                         class="wb-progress-track"
-                        :class="[stateVisual[task.status].progress, { 'is-unknown': percent(task) === null }]"
+                        :class="{ 'is-unknown': percent(task) === null }"
                         role="progressbar"
                         :aria-label="`采集任务 ${task.id} 进度`"
+                        :aria-valuetext="percent(task) !== null ? `${percent(task)}%` : '总量待定'"
                         aria-valuemin="0"
                         :aria-valuemax="100"
                         :aria-valuenow="percent(task) ?? undefined"

@@ -150,7 +150,7 @@ const drawerOpen = ref(route.query.drawer === 'open')
             <div class="kit-stack">
                 <div class="kit-meter">
                     <span class="kit-label">单值进度</span>
-                    <MeterBar label="采集进度" :value="72" :max="100" show-value unit="%" />
+                    <MeterBar label="采集进度" :value="72" :max="100" show-value unit="%" tone="signal" />
                 </div>
                 <div class="kit-meter">
                     <span class="kit-label">构成占比</span>
