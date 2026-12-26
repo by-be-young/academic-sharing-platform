@@ -41,6 +41,8 @@ export interface StatsForm {
 
 export const STATS_SCOPE_KEY: InjectionKey<ComputedRef<StatsState>> = Symbol('stats-scope')
 export const STATS_ADVANCED_KEY: InjectionKey<() => void> = Symbol('stats-advanced')
+/** 默认示例学者的可读姓名；仅来自线上成果作者，未匹配到姓名时子页回退显示编号。 */
+export const STATS_SCHOLAR_NAME_KEY: InjectionKey<ComputedRef<string>> = Symbol('stats-scholar-name')
 
 export function useStatsScope(): ComputedRef<StatsState> {
     const scope = inject(STATS_SCOPE_KEY)

@@ -62,8 +62,152 @@
 }
 
 .st-input--field {
-    flex: 1 1 200px;
-    max-width: 300px;
+    flex: 1 1 240px;
+    max-width: 360px;
+}
+
+/* 学科选择器：保持范围条输入框外观，自绘下拉箭头，避免原生箭头在各浏览器错位 */
+.st-select {
+    position: relative;
+    padding-right: 30px;
+}
+
+.st-select select {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 100%;
+    min-width: 0;
+    height: calc(var(--asp-input-h) - 2px);
+    padding: 0;
+    background: transparent;
+    border: 0;
+    outline: none;
+    color: var(--asp-ink);
+    font: inherit;
+    font-size: var(--asp-fs-sub);
+    font-weight: 600;
+    cursor: pointer;
+    text-overflow: ellipsis;
+}
+
+.st-select select:disabled {
+    cursor: progress;
+    color: var(--asp-ink-muted);
+}
+
+.st-select select:focus-visible {
+    outline: none;
+}
+
+.st-select:focus-within {
+    border-color: var(--asp-accent);
+    box-shadow: var(--asp-focus-ring);
+}
+
+.st-select::after {
+    content: '';
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    width: 7px;
+    height: 7px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    color: var(--asp-ink-muted);
+    transform: translateY(-70%) rotate(45deg);
+    pointer-events: none;
+}
+
+.st-boot {
+    padding-top: var(--asp-space-2);
+    padding-bottom: var(--asp-space-4);
+}
+
+/* 机构排名空态：图标 + 原因解释 + 可继续查看的入口，避免只有一句“暂无数据”让人无路可走 */
+.st-empty {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--asp-space-2);
+    padding: var(--asp-space-3) 0 var(--asp-space-2);
+}
+
+.st-empty-icon {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    flex-shrink: 0;
+    border-radius: var(--asp-radius-md);
+    background: var(--asp-panel-2, var(--asp-panel));
+    border: 1px solid var(--asp-line);
+    color: var(--asp-ink-muted);
+}
+
+.st-empty-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.st-empty-copy strong {
+    font-size: var(--asp-fs-sub);
+}
+
+.st-empty-copy p {
+    margin: 0;
+    max-width: 62ch;
+    color: var(--asp-ink-muted);
+    font-size: var(--asp-fs-meta);
+    line-height: 1.65;
+}
+
+.st-empty-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 4px;
+}
+
+.st-empty-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-circle, 999px);
+    background: var(--asp-panel);
+    color: var(--asp-ink);
+    font-size: var(--asp-fs-meta);
+    font-weight: 600;
+    text-decoration: none;
+    transition:
+        border-color var(--asp-dur-fast) var(--asp-ease),
+        transform var(--asp-dur-base) var(--asp-ease-decelerate);
+}
+
+.st-empty-link:hover {
+    border-color: var(--asp-line-strong);
+    transform: translateY(-1px);
+}
+
+.st-boot-text {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 var(--asp-space-2);
+    color: var(--asp-ink-muted);
+    font-size: var(--asp-fs-meta);
+}
+
+.st-boot-text svg {
+    animation: st-boot-spin 1.4s linear infinite;
+}
+
+@keyframes st-boot-spin {
+    to {
+        transform: rotate(360deg);
+    }
 }
 
 .st-years {

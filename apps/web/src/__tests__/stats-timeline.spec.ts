@@ -332,7 +332,7 @@ describe('页面 06 统计分析（P3 四个子页）', () => {
         await advanced.trigger('click')
         expect(advanced.attributes('aria-expanded')).toBe('true')
 
-        await wrapper.get('[name="field"]').setValue('ML')
+        await wrapper.get('select[name="field"]').setValue('SYN-F01')
         await wrapper.get('[name="yearFrom"]').setValue('2026')
         await wrapper.get('[name="yearTo"]').setValue('2020')
         await wrapper.get('form.st-scope').trigger('submit')
@@ -346,7 +346,7 @@ describe('页面 06 统计分析（P3 四个子页）', () => {
         await wrapper.get('form.st-scope').trigger('submit')
         await flushPromises()
         expect(memory.currentRoute.value.path).toBe('/stats/overview')
-        expect(memory.currentRoute.value.query).toEqual({ field: 'ML', yearFrom: '2020', yearTo: '2024', scholar: '1' })
+        expect(memory.currentRoute.value.query).toEqual({ field: 'SYN-F01', yearFrom: '2020', yearTo: '2024', scholar: '1' })
         expect(wrapper.text()).toContain('2020–2024')
         wrapper.unmount()
     })
@@ -366,6 +366,37 @@ describe('页面 06 统计分析（P3 四个子页）', () => {
         await settle()
         expect(institutions.wrapper.text()).toContain('403')
         expect(institutions.wrapper.text()).toContain('无权查看此项')
+    })
+
+    it('未带学科进入统计页时读取分面并默认首个学科，网络子页同时补示例学者并写回地址栏', async () => {
+        const requests = respond(url => {
+            if (url.pathname === '/api/v1/search/outputs') {
+                return {
+                    items: [{
+                        id: 'o1',
+                        type: 'paper',
+                        title: '样本成果',
+                        authors: [{ id: 's1', name: '样本作者', institutionNames: [], claimState: 'unclaimed' }],
+                        relatedDate: { value: null, precision: 'unknown' },
+                        citationCount: null,
+                    }],
+                    total: 1, page: 1, size: 6,
+                    facets: { field: [{ value: 'SYN-F02', count: 12 }, { value: 'SYN-F01', count: 30 }] },
+                }
+            }
+            return snapshot({})
+        })
+        const memory = createRouter({ history: createMemoryHistory(), routes: statsRoutes() })
+        await memory.push('/stats/network')
+        const wrapper = mount(StatsLayout, { global: { plugins: [memory], stubs: { RouterView: true } } })
+        await settle()
+
+        expect(memory.currentRoute.value.query).toMatchObject({ field: 'SYN-F02', scholar: 's1' })
+        expect((wrapper.get('select[name="field"]').element as HTMLSelectElement).value).toBe('SYN-F02')
+        expect(wrapper.text()).toContain('学者 样本作者')
+        expect(wrapper.text()).not.toContain('等待领域条件')
+        expect(requests.some(url => url.pathname === '/api/v1/search/outputs')).toBe(true)
+        wrapper.unmount()
     })
 })
 

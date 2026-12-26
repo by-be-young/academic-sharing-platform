@@ -1,19 +1,23 @@
 <script setup lang="ts">
-import { computed, provide, reactive, ref, watch } from 'vue'
+import { computed, onMounted, provide, reactive, ref, watch } from 'vue'
 import { RouterView, useRoute, useRouter } from 'vue-router'
 
+import { api } from '@/api/client'
+import { BROWSE_SORT, BROWSE_YEAR_FROM } from '@/api/browse'
+import { fieldLabel, formatCount, typeLabel } from '@/api/format'
 import Breadcrumb from '@/components/Breadcrumb.vue'
 import Chip from '@/components/Chip.vue'
 import Drawer from '@/components/Drawer.vue'
 import Icon from '@/components/Icon.vue'
+import SkeletonBlock from '@/components/SkeletonBlock.vue'
 import SubNav from '@/components/SubNav.vue'
 import type { SubNavItem } from '@/components/ui-types'
-import { typeLabel } from '@/api/format'
 
 import {
     formOf,
     parseStatsQuery,
     STATS_ADVANCED_KEY,
+    STATS_SCHOLAR_NAME_KEY,
     STATS_SCOPE_KEY,
     statsKey,
     toStatsQuery,
@@ -22,23 +26,42 @@ import {
 } from '@/composables/useStatsScope'
 
 /**
- * 统计域外壳（P3）：面包屑 + 四个子页切换 + 范围条 + 高级条件抽屉。
- * 范围条把领域、年份与附加条件写入 URL 查询参数，四个子页共用同一份范围；
- * 面板重新查询期间子页保留旧快照（由各面板的 keep 模式与 StatsPanel 呈现）。
+ * 统计域外壳（P3，P8 补默认范围）：面包屑 + 四个子页切换 + 范围条 + 高级条件抽屉。
+ * 首次进入未带学科时读取线上检索分面，默认选中首个学科并写回地址栏；
+ * 网络子页未带学者时从最近线上成果作者选出示例学者，四个子页共用同一范围。
  */
 const route = useRoute()
 const router = useRouter()
 
+const FALLBACK_FIELD = 'SYN-F01'
 const applied = ref<StatsState>(parseStatsQuery(route.query))
 const tick = ref(0)
 const form = reactive<StatsForm>(formOf(applied.value))
 const error = ref('')
 const drawerOpen = ref(false)
+const booting = ref(!applied.value.field || (route.name === 'stats-network' && !applied.value.scholar))
+const fieldOptions = ref<Array<{ value: string; label: string }>>([
+    { value: FALLBACK_FIELD, label: `${fieldLabel(FALLBACK_FIELD)} · ${FALLBACK_FIELD}` },
+])
+const scholarNames = ref<Record<string, string>>({})
 
 provide(STATS_SCOPE_KEY, computed<StatsState>(() => ({ ...applied.value, tick: tick.value })))
 provide(STATS_ADVANCED_KEY, () => {
     drawerOpen.value = true
 })
+provide(STATS_SCHOLAR_NAME_KEY, computed(() => scholarNames.value[applied.value.scholar] ?? ''))
+
+/** 下拉选项：线上分面优先；URL 带入的任意学科值始终保留为可选项，避免选择框显示空白。 */
+const fieldChoices = computed(() => {
+    const list = [...fieldOptions.value]
+    const current = form.field
+    if (current && !list.some((item) => item.value === current)) {
+        list.unshift({ value: current, label: `${fieldLabel(current)} · ${current}` })
+    }
+    return list
+})
+
+const scholarLabel = computed(() => scholarNames.value[applied.value.scholar] ?? '')
 
 const sections = computed<SubNavItem[]>(() => {
     const query = toStatsQuery({ ...applied.value, type: '' })
@@ -135,6 +158,82 @@ function applyAdvanced(): void {
     drawerOpen.value = false
     apply()
 }
+
+
+/**
+ * 首次进入无范围参数的统计页时准备默认可看内容：
+ * 1. 用检索分面生成可读的学科下拉（学科方向 NN + 编码 + 成果数）；
+ * 2. 没有学科则选分面第一项并写回地址栏；
+ * 3. 合作网络没有学者时从最近线上成果的作者中取第一位作示例学者并写回。
+ * 准备期间子页不挂载，避免先闪一帧“等待领域条件 / 尚未指定学者”的空态。
+ */
+async function prepareScope(): Promise<void> {
+    let options: Array<{ value: string; label: string }> = []
+    let exampleScholar = ''
+    let exampleScholarName = ''
+    try {
+        const result = await api.searchOutputs({
+            yearFrom: BROWSE_YEAR_FROM,
+            sort: BROWSE_SORT,
+            size: 6,
+            facets: ['field'],
+        })
+        options = (result.facets.field ?? [])
+            .filter((bucket) => bucket.value && bucket.value !== 'UNCLASSIFIED')
+            .map((bucket) => ({
+                value: bucket.value,
+                label: `${fieldLabel(bucket.value)} · ${bucket.value}（${formatCount(bucket.count)}）`,
+            }))
+        const names: Record<string, string> = {}
+        for (const item of result.items ?? []) {
+            for (const author of item.authors ?? []) {
+                if (author.id && author.name) names[author.id] = author.name
+            }
+        }
+        scholarNames.value = { ...scholarNames.value, ...names }
+        if (route.name === 'stats-network' && !applied.value.scholar) {
+            const first = result.items?.flatMap((item) => item.authors ?? []).find((author) => author.id)
+            if (first) {
+                exampleScholar = first.id
+                exampleScholarName = first.name
+            }
+        }
+    } catch {
+        // 检索分面不可用时仍给出演示环境的默认方向，具体面板会展示各自的加载失败提示。
+        options = [{ value: FALLBACK_FIELD, label: `${fieldLabel(FALLBACK_FIELD)} · ${FALLBACK_FIELD}` }]
+    }
+    if (!options.length) {
+        options = [{ value: FALLBACK_FIELD, label: `${fieldLabel(FALLBACK_FIELD)} · ${FALLBACK_FIELD}` }]
+    }
+    fieldOptions.value = options
+
+    // 等待分面期间地址栏可能已被用户改写，仅在对应字段仍为空时补默认值。
+    const next: StatsState = { ...applied.value }
+    let changed = false
+    if (!next.field) {
+        next.field = options[0].value
+        form.field = next.field
+        changed = true
+    }
+    if (exampleScholar && route.name === 'stats-network' && !next.scholar) {
+        next.scholar = exampleScholar
+        form.scholar = exampleScholar
+        if (exampleScholarName) scholarNames.value = { ...scholarNames.value, [exampleScholar]: exampleScholarName }
+        changed = true
+    }
+    if (changed) {
+        applied.value = next
+        await router.replace({
+            name: String(route.name ?? 'stats-overview'),
+            query: toStatsQuery(next),
+        })
+    }
+    booting.value = false
+}
+
+onMounted(() => {
+    void prepareScope()
+})
 </script>
 
 <template>
@@ -146,17 +245,20 @@ function applyAdvanced(): void {
 
         <div class="st-scope-wrap">
             <form class="wrap st-scope" @submit.prevent="apply">
-                <div class="st-input st-input--field">
+                <div class="st-input st-input--field st-select">
                     <Icon name="tag" :size="18" aria-hidden="true" />
-                    <input
-                        v-model.trim="form.field"
+                    <select
+                        id="stats-field"
+                        v-model="form.field"
                         name="field"
-                        aria-label="领域代码"
-                        placeholder="领域代码"
-                        autocomplete="off"
-                        spellcheck="false"
-                        required
-                    />
+                        aria-label="学科方向"
+                        :disabled="booting"
+                    >
+                        <option v-if="!fieldChoices.length" value="" disabled>正在读取学科…</option>
+                        <option v-for="option in fieldChoices" :key="option.value" :value="option.value">
+                            {{ option.label }}
+                        </option>
+                    </select>
                 </div>
 
                 <div class="st-years" role="group" aria-label="年份范围">
@@ -188,7 +290,7 @@ function applyAdvanced(): void {
                 </div>
 
                 <div class="st-scope-actions">
-                    <button type="submit" class="st-search" :disabled="!form.field || invalidYears">
+                    <button type="submit" class="st-search" :disabled="booting || !form.field || invalidYears">
                         <Icon name="search" :size="18" aria-hidden="true" />
                         <span>查询</span>
                     </button>
@@ -214,7 +316,7 @@ function applyAdvanced(): void {
 
             <div v-if="applied.field" class="wrap st-applied">
                 <ul class="st-applied-list" aria-label="当前范围">
-                    <li><Chip plain icon="tag" :label="applied.field" /></li>
+                    <li><Chip plain icon="tag" :label="`${fieldLabel(applied.field)} · ${applied.field}`" /></li>
                     <li>
                         <Chip
                             plain
@@ -226,7 +328,7 @@ function applyAdvanced(): void {
                         <Chip plain icon="building" :label="`机构 ${applied.institutionId}`" />
                     </li>
                     <li v-if="applied.scholar">
-                        <Chip plain icon="user" :label="`学者 ${applied.scholar}`" />
+                        <Chip plain icon="user" :label="`学者 ${scholarLabel || applied.scholar}`" />
                     </li>
                     <li v-if="applied.type">
                         <Chip plain icon="grid" :label="`排名 ${typeLabel(applied.type)}`" />
@@ -239,7 +341,14 @@ function applyAdvanced(): void {
             </div>
         </div>
 
-        <RouterView />
+        <div v-if="booting" class="wrap st-boot" aria-busy="true">
+            <p class="st-boot-text" role="status">
+                <Icon name="refresh" :size="16" aria-hidden="true" />
+                <span>正在准备默认统计范围…</span>
+            </p>
+            <SkeletonBlock variant="chart" :count="2" label="正在加载统计" />
+        </div>
+        <RouterView v-else />
 
         <Drawer
             v-model:open="drawerOpen"

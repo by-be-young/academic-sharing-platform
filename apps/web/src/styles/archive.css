@@ -750,14 +750,19 @@
 .arc-cards {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(268px, 1fr));
+    grid-auto-rows: 1fr;
+    align-items: stretch;
     gap: var(--asp-space-2);
 }
 
+/* 卡片改为弹性列：所有网格行等高，底部日期与被引始终贴底，标题固定两行不参差 */
 .arc-card {
     position: relative;
-    display: grid;
-    grid-template-rows: auto auto auto 1fr auto;
+    display: flex;
+    flex-direction: column;
     gap: 10px;
+    height: 100%;
+    min-height: 196px;
     padding: var(--asp-space-2);
     background: var(--asp-panel);
     border: 1px solid var(--asp-line);
@@ -790,10 +795,10 @@
     font-weight: 700;
     line-height: 1.45;
     display: -webkit-box;
-    -webkit-line-clamp: 3;
+    -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
-    min-height: calc(1.45em * 2);
+    height: calc(1.45em * 2);
 }
 
 .arc-card-title a {
@@ -829,6 +834,7 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--asp-space-1);
+    margin-top: auto;
     padding-top: 10px;
     border-top: 1px solid var(--asp-line);
     color: var(--asp-ink-muted);
@@ -880,18 +886,94 @@
     color: var(--asp-ink);
 }
 
+/* —— 学者目录：最近成果作者速览条 —— */
+.arc-author-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    margin: 0 0 var(--asp-space-3);
+    padding: 10px 12px;
+    background: var(--asp-panel);
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-md);
+}
+
+.arc-author-strip-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--asp-ink-muted);
+    font-size: var(--asp-fs-meta);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.arc-author-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-width: 0;
+}
+
+.arc-author-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 180px;
+    padding: 3px 10px 3px 3px;
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-circle);
+    background: transparent;
+    color: var(--asp-ink);
+    font-size: var(--asp-fs-meta);
+    font-weight: 600;
+    text-decoration: none;
+    transition:
+        border-color var(--asp-dur-fast) var(--asp-ease),
+        background var(--asp-dur-fast) var(--asp-ease),
+        transform var(--asp-dur-base) var(--asp-ease-decelerate);
+}
+
+.arc-author-chip:hover {
+    border-color: var(--asp-line-strong);
+    background: var(--asp-panel);
+    transform: translateY(-1px);
+}
+
+.arc-author-chip.is-active {
+    border-color: var(--asp-accent);
+    background: var(--asp-panel);
+}
+
+.arc-author-chip:focus-visible {
+    outline: var(--asp-focus-ring);
+    outline-offset: 2px;
+}
+
+.arc-author-chip-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 /* —— 学者目录卡片 —— */
 .arc-scholar-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(236px, 1fr));
+    grid-auto-rows: 1fr;
+    align-items: stretch;
     gap: var(--asp-space-2);
 }
 
+/* 学者卡片与成果卡片同一等高规则：姓名、机构占固定单行，底部编号与箭头贴底 */
 .arc-scholar {
     position: relative;
-    display: grid;
-    grid-template-rows: auto auto auto 1fr;
+    display: flex;
+    flex-direction: column;
     gap: 8px;
+    height: 100%;
+    min-width: 0;
     padding: var(--asp-space-2);
     padding-bottom: calc(var(--asp-space-2) + 6px);
     background: var(--asp-panel);
@@ -934,6 +1016,10 @@
     margin: 0;
     font-size: 20px;
     line-height: 1.2;
+    height: 1.2em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .arc-scholar-inst {
@@ -943,7 +1029,9 @@
     margin: 0;
     color: var(--asp-ink-muted);
     font-size: var(--asp-fs-meta);
+    line-height: 1.4;
     min-width: 0;
+    height: 1.4em;
 }
 
 .arc-scholar-inst span {
@@ -956,7 +1044,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-top: 6px;
+    margin-top: auto;
     padding-top: 8px;
     border-top: 1px solid var(--asp-line);
 }
