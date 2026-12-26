@@ -45,6 +45,7 @@
 | v1.37 | 2026-12-25 | 吴昌骏 / 待评审 | 追加 UI-P6 次级页面与共享元素过渡执行记录，含真实 Chrome 共享过渡、普通导航与减少动效探针 |
 | v1.38 | 2026-12-26 | 吴昌骏 / 待评审 | 追加 UI-P7 易用性修复执行记录：首页下半区线上数据与真实链接、检索空条件浏览、学科可读标签、工作台访客提示与窄屏换行 |
 | v1.39 | 2026-12-26 | 吴昌骏 / 待评审 | 追加 UI-P8 体验收口执行记录：档案/首页/学者卡片等高、统计默认范围与可读学科选择器、网络示例学者、机构空态解释、学者作者速览 |
+| v1.40 | 2026-12-27 | 吴昌骏 / 待评审 | 追加 UI-P9 工作台访客体验收口执行记录：WorkGate 访问门禁、鉴权模块访客分流、门户维护引导与登录回跳 |
 
 ## 修订记录
 
@@ -2107,3 +2108,18 @@ deepseekV4.1flash 按用户“全部合入分组主分支，并且修复完善�
 | 回退 | 从 ECS 发布目录 `releases/web-ui-981ed9c-20261226` 的 `previous-dist` 或 `before.tar.gz` 恢复现网 `apps/web/dist`，将 `scholaris-web:before-web-ui-981ed9c-20261226` 重新标记为 latest 后仅重建 web 容器；未演练回滚 |
 | 待确认 | [优化计划](../05-构件设计/ui/UI与交互优化计划.md) §11 总决策、§11.8 收窄；视觉规范 v3.10、页面 00 v1.8、页面 01 v1.5、页面 02 v1.4、页面 06 v1.6、UI 设计说明书 v1.14、优化计划 v0.9 的人工评审 |
 | 交接 | [UI-P8 交接](交接/UI-P8-20261226-交接.md) |
+
+## 2026-12-27 · UI 与交互优化第十批（UI-P9 工作台访客门禁与登录回跳）· PRM-CODEGEN-063 · 未评审
+
+| 项目 | 记录 |
+| --- | --- |
+| 任务 / 工具 / 模型 | UI-P9 工作台访客门禁与登录回跳；Agent 主代理；模型名称未提供；吴昌骏；基线 2bc5b85d（develop） |
+| 提示词 | [PRM-CODEGEN-063](../../prompts/codegen/PRM-CODEGEN-063-UI优化第十批工作台访客门禁与登录回跳.md)，登记见 [prompts/README.md](../../prompts/README.md) §4.4 |
+| 范围 | 按用户“继续优化”指令及公网 P8 基线审计执行工作台访客体验收口。新增 `components/WorkGate.vue`：点阵底、168px 同心轨道与信号黄核心图标（窄屏 102px），`ACCOUNT REQUIRED / 登录后访问` 代码行、模块门禁标题、一句权限说明与主次入口；轨道慢转与核心图标入场，`prefers-reduced-motion` 停用。`components/WorkPanel.vue` 增加 `guest`、`gateText` 等参数，访客态只保留页头并显示对应模块门禁；`ClaimQueue`、`CollectionView`、`GovernanceView`、`AuditView`、`AccessView` 以内存会话判断访客，不发起列表请求，不显示红色告警、表单、筛选或空分页；`WorkbenchLayout` 精简访客横幅并让登录链接携带当前路径 `redirect`；`ProfileManageView` 拆分访客门禁、已登录未选学者引导、加载、403 权限态与真实错误态；`LoginView` 校验站内 `redirect`（以 `/` 开头且非 `//`、非 `/login`）并在登录成功后 `router.replace` 回原页面；`api/task.ts` 会话失效文案改为“登录状态已失效，请重新登录”。`workbench.css` 新增门禁样式、轨道/核心入场动效、640px 以下隐藏顶部状态芯片与重复访客横幅并压缩图形。同步 `workbench.spec.ts`、`profile-manage.spec.ts`、视觉规范 v3.11、页面 00 v1.9、页面 07–10、UI 设计说明书 v1.15（§3.11）、优化计划 v0.10（§11.9），新增 UI-P9 交接单 |
+| 验证 | `npm run typecheck`、`npm run test --workspace @asp/web`（12 文件 122 项，含新增访客门禁不发请求/不渲染表单分页、门户维护访客与选人引导、登录 `redirect` 回跳及站外拒绝用例）、`npm run build`、`npm run check:docs`（功能提交时 1080 个文本文件、130 份提示词、0 问题）与 `git diff --check` 通过；真实 Chrome 经调试协议在 1366 与 375 宽核对 `/workbench/claims`、`/workbench/admin/{claims,collection,governance,audit,access}`、`/workbench/profile`（含 `?scholar=462250914113337091`）与 `/login`：所有访客页面门禁标题与说明正确、主入口为 `/login?redirect=<当前路径>`、表单 0、分页 0、红色消息 0、私有接口请求 0、无整页横向溢出；375 宽门禁高 334–356px，滚动高度由基线 1,448–1,606px 降到 1,292px，首屏可见标题与两枚入口。截图与报告存 `build/ui/p9-after-*.png`、`p9-after-local-audit.json` |
+| 未执行 | 外部 Playwright 走查 `node tools/ui/check-atlas.cjs` 未运行（本机未安装 Playwright）；未做 Chrome 以外浏览器验证；未使用真实账号演练登录后的工作台全流程（已登录路径由原有 122 项单测与接口逻辑覆盖，回跳由单测验证） |
+| 边界 | 未改后端、数据面、契约、主导航、首屏与顶栏；访客不请求私有列表也不展示任何私有数据；仅新增前端访客门禁与站内回跳，未放宽鉴权 |
+| 合并与发布 | 分支 `feature/feat/ui-p9-workbench-guest-gate` 提交 `b2d46c6` 经 PR #76 的 `docs` 与两次 `verify` 检查全部通过后合入 develop（合并提交 `62e25fb5`）；从合并后的 develop 构建并单服务发布 `web-ui-62e25fb-20261227`，`web.tar.gz` SHA256 `e8bf3154885fe8364d583443487e347d2c8a9870705af2b59a7fef20fceaf294`，55 个构建文件校验通过，仅重建 web 容器，其余容器未变，健康状态 healthy；旧镜像标记 `scholaris-web:before-web-ui-62e25fb-20261227`（`3d02ca6c8e2bbf0f9c997bc47516d4240814d30812771003d7a970e14e96dc0d`），新镜像 `a2fc99b3575fb9d079e8c7346c7a82cb0196f30a67ec4bcf568ffeb7f11f1547` 为 latest。公网 HTTP 首页 301 跳转 HTTPS，入口 `assets/index-D2SUtzHi.js` 与本地 SHA256 一致（`0aabd0390da4400facea2178e1ec9e8a50c0098d11de60b8ce1939b2da591c38`），`/healthz` 200、`/api/v1/ping` 为 `pong`；公网真实 Chrome 复核 7 个工作台模块、两类门户维护入口与登录页，门禁标题、回跳 href、0 表单 / 0 分页 / 0 红色告警 / 0 私有请求与 375 无横向溢出均通过，证据存 `build/ui/p9-public-*.png`、`p9-public-audit.json` |
+| 回退 | 从 ECS 发布目录 `releases/web-ui-62e25fb-20261227` 的 `previous-dist` 或 `before.tar.gz` 恢复现网 `apps/web/dist`，将 `scholaris-web:before-web-ui-62e25fb-20261227` 重新标记为 latest 后仅重建 web 容器；未演练回滚 |
+| 待确认 | [优化计划](../05-构件设计/ui/UI与交互优化计划.md) §11 总决策、§11.9 收窄；视觉规范 v3.11、页面 00 v1.9、页面 07 v1.4、页面 08 v1.4、页面 09 v1.5、页面 10 v1.4、UI 设计说明书 v1.15、优化计划 v0.10 的人工评审 |
+| 交接 | [UI-P9 交接](交接/UI-P9-20261227-交接.md) |
