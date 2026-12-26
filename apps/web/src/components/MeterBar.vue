@@ -23,8 +23,10 @@ const props = withDefaults(
         showValue?: boolean
         /** 数值后缀，例如 项、% */
         unit?: string
+        /** 单值填充色：进度用 signal，数据对比默认 ink */
+        tone?: 'ink' | 'signal'
     }>(),
-    { max: 100, size: 'sm', showValue: false, unit: '' },
+    { max: 100, size: 'sm', showValue: false, unit: '', tone: 'ink' },
 )
 
 const total = computed(() => {
@@ -71,7 +73,8 @@ const valueText = computed(() => {
             </template>
             <span
                 v-else
-                class="meter-seg is-ink"
+                class="meter-seg"
+                :class="`is-${tone}`"
                 :style="{ width: `${ratio(value ?? 0) * 100}%` }"
             />
         </div>
@@ -129,6 +132,7 @@ const valueText = computed(() => {
 
 .meter-seg.is-signal {
     background: var(--asp-signal);
+    box-shadow: inset 0 0 0 1px var(--asp-signal-ink);
 }
 
 .meter-seg.is-muted {
@@ -155,5 +159,11 @@ const valueText = computed(() => {
     flex-shrink: 0;
     font-size: var(--asp-fs-meta);
     color: var(--asp-ink-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .meter-seg {
+        animation: none;
+    }
 }
 </style>

@@ -149,7 +149,8 @@ const emit = defineEmits<{ go: [index: number] }>()
 .step-track-fill {
     position: absolute;
     inset: 0;
-    background: var(--arc-step-fill, var(--asp-ink));
+    background: var(--arc-step-fill, var(--asp-signal));
+    box-shadow: inset 0 0 0 0.5px var(--asp-signal-ink);
     transform: scaleX(0);
     transform-origin: left center;
     transition: transform var(--asp-dur-slow) var(--asp-ease-decelerate);

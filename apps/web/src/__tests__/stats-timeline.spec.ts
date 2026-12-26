@@ -9,6 +9,7 @@ import StatsNetworkView from '@/views/StatsNetworkView.vue'
 import StatsOverviewView from '@/views/StatsOverviewView.vue'
 import StatsTrendsView from '@/views/StatsTrendsView.vue'
 import ScholarTimeline from '@/components/ScholarTimeline.vue'
+import ScholarNetwork from '@/components/ScholarNetwork.vue'
 import { parseStatsQuery, STATS_ADVANCED_KEY, STATS_SCOPE_KEY, type StatsState } from '@/composables/useStatsScope'
 import { router as appRouter } from '@/router'
 
@@ -282,6 +283,41 @@ describe('页面 06 统计分析（P3 四个子页）', () => {
         const centralityUrl = requests.find(url => url.pathname.endsWith('/centrality'))!
         expect(centralityUrl.searchParams.get('snapshotId')).toBe('fixed')
         expect(requests.filter(url => url.searchParams.get('snapshotId') === 'fixed')).toHaveLength(2)
+    })
+
+    it('合作网络默认只显示焦点邻域，切到完整网络后恢复全部节点与关系', async () => {
+        const graph = {
+            calculationNodeCount: 5,
+            nodes: [
+                { id: '1', name: '甲', degreeCentrality: 0.07112970711297072 },
+                { id: '2', name: '乙', degreeCentrality: 0.4 },
+                { id: '3', name: '丙', degreeCentrality: 0.2 },
+                { id: '4', name: '丁', degreeCentrality: 0.2 },
+                { id: '5', name: '戊', degreeCentrality: 0.1 },
+            ],
+            edges: [
+                { source: '1', target: '2', sharedOutputCount: 3 },
+                { source: '1', target: '3', sharedOutputCount: 2 },
+                { source: '2', target: '3', sharedOutputCount: 1 },
+                { source: '4', target: '5', sharedOutputCount: 1 },
+            ],
+        }
+        const wrapper = mount(ScholarNetwork, { props: { graph, focus: '1', path: [] } })
+        expect(wrapper.findAll('.st-network-svg line')).toHaveLength(2)
+        expect(wrapper.findAll('.st-node')).toHaveLength(3)
+        expect(wrapper.get('.st-node.is-focus .st-node-dot').attributes('cx')).toBe('320')
+        expect(wrapper.get('.plot figcaption').text()).toContain('度中心度 0.0711')
+        expect(wrapper.get('.plot figcaption').text()).not.toContain('0.0711297')
+        expect(wrapper.get('.st-net-scope-btn.is-active').text()).toContain('焦点邻域')
+        expect(wrapper.text()).toContain('完整网络共 5 个节点、4 条关系')
+
+        const full = wrapper.findAll('.st-net-scope-btn').find(button => button.text().includes('完整网络'))!
+        await full.trigger('click')
+        await nextTick()
+        expect(wrapper.findAll('.st-network-svg line')).toHaveLength(4)
+        expect(wrapper.findAll('.st-node')).toHaveLength(5)
+        expect(wrapper.get('.st-net-scope-btn.is-active').text()).toContain('完整网络')
+        expect(wrapper.get('.st-node-list summary').text()).toContain('5')
     })
 
     it('合作网络区分未指定学者、403 与路径快照不可用', async () => {

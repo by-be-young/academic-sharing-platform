@@ -533,6 +533,7 @@ watch(outputId, () => void load(), { immediate: true })
                                     :value="completeness.registeredSourceCount"
                                     :max="Math.max(1, completeness.sourceCount)"
                                     size="lg"
+                                    tone="signal"
                                 />
                                 <p class="arc-completeness-line">
                                     已挂接 {{ completeness.sourceCount }} 条来源，其中已准入
