@@ -1,8 +1,11 @@
-import { beforeAll, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 
-import { mount } from '@vue/test-utils'
+import { flushPromises, mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import { createMemoryHistory, createRouter, type RouteLocationNormalizedLoaded } from 'vue-router'
+
+import { configureForTest, resetForTest } from '@/api/client'
+import type { Envelope, SearchResult } from '@/api/contract'
 
 import AppHeader from '@/components/AppHeader.vue'
 import Breadcrumb from '@/components/Breadcrumb.vue'
@@ -67,19 +70,71 @@ beforeAll(() => {
 })
 
 describe('路由结构', () => {
-    it('首页概览只保留一处静态样例图例，最近归档与学科卡不跳详情', () => {
+    afterEach(() => resetForTest())
+
+    it('首页下半区读取线上数据，概览、类型、学科与最近归档全部是真实链接', async () => {
+        const liveResult: SearchResult = {
+            items: [{
+                id: '1000013807237910828',
+                type: 'paper',
+                title: '线上最新成果',
+                authors: [{ id: '900001', name: '林一', institutionNames: ['示例大学'], claimState: 'claimed' }],
+                relatedDate: { value: '2025', precision: 'year' },
+                citationCount: 3,
+            }],
+            total: 10331,
+            page: 1,
+            size: 3,
+            nextCursor: null,
+            effectiveSort: 'recency',
+            facets: {
+                type: [
+                    { value: 'paper', count: 2577 },
+                    { value: 'patent', count: 2578 },
+                    { value: 'project', count: 2585 },
+                    { value: 'award', count: 2591 },
+                ],
+                field: [
+                    { value: 'SYN-F01', count: 1295 },
+                    { value: 'SYN-F02', count: 1302 },
+                ],
+                year: [{ value: '2025', count: 1 }],
+                institutionId: [],
+            },
+        }
+        configureForTest({
+            base: '',
+            trace: () => 'trace-home',
+            fetch: (async () => new Response(JSON.stringify({ code: 0, message: 'ok', data: liveResult, traceId: 'trace-home' } satisfies Envelope<SearchResult>), {
+                status: 200,
+                headers: { 'Content-Type': 'application/json' },
+            })) as typeof fetch,
+        })
         const memory = memoryRouter()
         const home = mount(HomeView, { global: { plugins: [memory], stubs: { TerrainMap: true } } })
+        await flushPromises()
+        await nextTick()
+
+        // 首屏 4 个快捷入口保持不变
         expect(home.findAll('.hm-quick-link')).toHaveLength(4)
-        expect(home.findAll('.demo-label')).toHaveLength(1)
-        expect(home.get('.hm-overview .demo-label').text()).toContain('静态样例')
-        expect(home.findAll('.hm-overview .hm-metric')).toHaveLength(3)
-        expect(home.findAll('.hm-output-grid .hm-output-card')).toHaveLength(3)
-        expect(home.findAll('.discipline-grid .discipline-card .hm-disc-thumb')).toHaveLength(3)
-        expect(home.find('.hm-output-grid a, .discipline-grid a').exists()).toBe(false)
-        const browse = home.get('.home-latest .section-heading a').attributes('href')
-        expect(browse).toContain('type=paper')
-        expect(browse).toContain('sort=recency')
+        expect(home.findAll('.hm-metric-link')).toHaveLength(3)
+        expect(home.findAll('.hm-metric-link')[0]!.attributes('href')).toBe('/archive/outputs')
+        expect(home.findAll('.hm-metric-link')[1]!.text()).toContain('2')
+        expect(home.findAll('.hm-type-legend a')).toHaveLength(4)
+        expect(home.findAll('.hm-type-legend a')[0]!.attributes('href')).toContain('type=paper')
+        expect(home.findAll('.hm-field-bars a')).toHaveLength(2)
+        expect(home.findAll('.hm-field-bars a')[0]!.attributes('href')).toContain('field=SYN-F01')
+        const disciplines = home.findAll('.discipline-grid a.discipline-card')
+        expect(disciplines).toHaveLength(2)
+        expect(disciplines[0]!.text()).toContain('学科方向 01')
+        expect(disciplines[0]!.text()).toContain('1,295')
+        expect(disciplines[0]!.attributes('href')).toContain('field=SYN-F01')
+        expect(disciplines[0]!.attributes('href')).toContain('sort=recency')
+        const latest = home.findAll('.hm-output-grid a.hm-output-card')
+        expect(latest).toHaveLength(1)
+        expect(latest[0]!.attributes('href')).toBe('/archive/outputs/1000013807237910828')
+        expect(home.text()).toContain('线上检索数据')
+        home.unmount()
     })
 
     it('四个主页面与全部子页面按规范地址存在，并标记所属分区', () => {

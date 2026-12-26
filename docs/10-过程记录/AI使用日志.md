@@ -43,6 +43,7 @@
 | v1.35 | 2026-12-25 | 吴昌骏 / 待评审 | 追加 UI-P4 工作台域七个模块与统一外壳执行记录 |
 | v1.36 | 2026-12-25 | 吴昌骏 / 待评审 | 追加 UI-P5 首页图形化与收口执行记录，含首屏 CLS 修复与布局稳定性实测 |
 | v1.37 | 2026-12-25 | 吴昌骏 / 待评审 | 追加 UI-P6 次级页面与共享元素过渡执行记录，含真实 Chrome 共享过渡、普通导航与减少动效探针 |
+| v1.38 | 2026-12-26 | 吴昌骏 / 待评审 | 追加 UI-P7 易用性修复执行记录：首页下半区线上数据与真实链接、检索空条件浏览、学科可读标签、工作台访客提示与窄屏换行 |
 
 ## 修订记录
 
@@ -75,6 +76,7 @@
 | 2026-12-25 | 吴昌骏 | 追加 UI-P1（PRM-CODEGEN-055）执行记录；视觉规范 v3.3、页面 00 v1.3 与 UI 设计说明书 v1.7 待人工评审 |
 | 2026-12-25 | 吴昌骏 | 追加 UI-P4（PRM-CODEGEN-058）与 UI-P5（PRM-CODEGEN-059）执行记录；视觉规范 v3.6/v3.7、页面 00、UI 设计说明书 v1.10/v1.11、素材许可清单 v1.6/v1.7 与优化计划 v0.5/v0.6 待人工评审 |
 | 2026-12-25 | 吴昌骏 | 追加 UI-P6（PRM-CODEGEN-060）执行记录；视觉规范 v3.8、页面 00 v1.6、UI 设计说明书 v1.12、素材许可清单 v1.8 与优化计划 v0.7 待人工评审 |
+| 2026-12-26 | 吴昌骏 | 追加 UI-P7（PRM-CODEGEN-061）执行记录；视觉规范 v3.9、页面 00 v1.7、页面 01 v1.4、UI 设计说明书 v1.13 与优化计划 v0.8 待人工评审 |
 
 这是 AI 流水唯一维护位置。测试报告和修正案例放 `docs/06-测试/`，引用本日志；不另建平行流水。
 只追加实际执行记录，未知模型/人工评价写明未提供或未完成评审。
@@ -2075,3 +2077,16 @@ deepseekV4.1flash 按用户“全部合入分组主分支，并且修复完善�
 | 交接 | [UI-P6 交接](交接/UI-P6-20261225-交接.md) |
 | 合并与发布 | 2026-12-25 分三次提交（b0cfc37 共享元素、a64b9df 次级页面、5bd73a2 文档）推送至 `feature/feat/ui-refresh-p6`；PR #67 的 `docs` 与两次 `verify` 检查全部通过后合入 develop，合并提交 `24d8e350`。从合并后的 develop 构建并单服务发布 `web-ui-24d8e350-20261225`：`web.tar.gz` 校验值 `717887782b445a93ffa33d7a21a0fb913231d5b791a88a71f2fa434b28274390`，56 个构建文件逐个校验通过；旧镜像标记 `scholaris-web:before-web-ui-24d8e350-20261225`（原 `8fd38231e2e75b86b5bd1f39d5f3fb938049555fe9425b977fe9987c4cd02852`），新镜像 `9b6cd55ab1850d2a69be9752ac686deee703037ad200b4dcdb80ab1e1bab1dd9` 标记为 `scholaris-web:latest`，仅重建 web 容器，其余 13 个容器 ID 不变，健康检查 healthy。公网 HTTP 301 跳转 HTTPS；首页入口 `assets/index-noA4IW5Z.js` 与本地 SHA256 一致（`dc4350759d5641cb073277bac3be1b58f33a62043d6f8951b822b3ad28b37a2e`）；`/`、`/login`、`/docs`、`/archive/outputs`、`/archive/scholars`、`/stats/overview`、`/workbench/claims`、`/not-a-route`、`/healthz` 均返回 200，`/api/v1/ping` 返回 `pong`；无头 Chrome 确认 `/login` 身份通行证、`/docs` 五张能力卡、`/not-a-route` 404 图形与三枚入口、`/archive/outputs?type=paper` 十条合成结果均正常渲染 |
 | 回退 | 从 `releases/web-ui-640e6587-20261225` 的 `previous-dist` 或 `before.tar.gz` 恢复 `apps/web/dist`，将 `scholaris-web:before-web-ui-24d8e350-20261225` 重新标记为 latest 后单独重建 web 容器；未演练回滚 |
+
+## 2026-12-26 · UI 与交互优化第八批（UI-P7 易用性修复）· PRM-CODEGEN-061 · 未评审
+
+| 项目 | 记录 |
+| --- | --- |
+| 任务 / 工具 / 模型 | UI-P7 易用性修复；Agent 主代理；模型名称未提供；吴昌骏；基线 b21f37df（develop） |
+| 提示词 | [PRM-CODEGEN-061](../../prompts/codegen/PRM-CODEGEN-061-UI优化第八批易用性修复.md)，登记见 [prompts/README.md](../../prompts/README.md) §4.4 |
+| 范围 | 按用户对公网 P6 成品的反馈“首页顶端不变，其他赶紧优化好了；有些按钮点都点不了，也不知道计算机科学与技术等成果到底在哪”执行易用性修复。首页首屏 `.hm-hero` 与全局顶栏保持不动；首页下半区移除本地演示数据，改读 `/api/v1/search/outputs`（`yearFrom=1`、`sort=recency`、`size=3`、分面 type/field/year），概览指标、类型图例、学科分布行、8 张学科卡与 3 张最近归档全部改为真实链接，带箭头与“查看详情”提示，加载/失败有占位与重试。新增 `api/browse.ts`；`api/format.ts` 新增 `fieldLabel`（SYN-F01 至 SYN-F08 显示“学科方向 01”至“学科方向 08”，旧 0812/0701/0805 兼容中文名，未分类单列）与 `formatCount`。检索页无任何条件时携带 `yearFrom=1` 直接浏览全部已知年份成果（不写 URL），结果头标注“全部已知年份”，页头条件显示“全部”，移除空条件死路；学科芯片显示可读名称。工作台访客提示改为“访客预览 · 下方可查看只读内容，登录后可提交申请或执行管理操作”，窄屏模块导航改 `flex-wrap: wrap` 多行显示。同步 `routes.smoke.spec.ts`、`search-view.spec.ts`、视觉规范 v3.9、页面 00 v1.7、页面 01 v1.4、UI 设计说明书 v1.13（§3.9、§4.1）、优化计划 v0.8（§11.7），新增 UI-P7 交接单 |
+| 验证 | `npm run typecheck`、`npm run test --workspace @asp/web`（12 文件 117 项，含新增首页真实链接与检索空条件浏览断言）、`npm run build`、`npm run check:docs`（1075 个文本文件、128 份提示词、0 问题）与 `git diff --check` 通过；真实 Chrome 159 加载本地前端并代理公网接口：首页读取 10,331 项、8 个学科方向、4 类成果，学科卡 8 张、最近归档 3 张均为真实链接；鼠标点击第一张学科卡后地址为 `/archive/outputs?field=SYN-F01&sort=recency`，命中 1,309 项并出现 10 行结果；直接访问 `/archive/outputs` 命中 10,331 项、标注“全部已知年份”并出现 10 行结果与 8 个可读学科芯片；1366 与 375 宽首页均无整页横向溢出；375 宽工作台 7 个模块分 3 行全部落在视口内（`navScrollWidth = navClientWidth = 325`），访客文案更新。截图与报告存 `build/ui/p7-*.png`、`p7-*.json` |
+| 未执行 | 外部 Playwright 走查 `node tools/ui/check-atlas.cjs` 未运行（本机未安装 Playwright）；未做 Chrome 以外浏览器验证；公网部署与发布后检查尚未执行 |
+| 边界 | 未改后端、数据面、契约、主导航与主路由；未改首页首屏与顶栏；线上数据只有合成学科码 `SYN-F01` 至 `SYN-F08`，未把合成编码伪造映射为计算机科学与技术等真实学科；旧演示码仅作兼容显示；工作树未提交、未推送、未合并 |
+| 待确认 | [优化计划](../05-构件设计/ui/UI与交互优化计划.md) §11 总决策、§11.7 收窄；视觉规范 v3.9、页面 00 v1.7、页面 01 v1.4、UI 设计说明书 v1.13、优化计划 v0.8 的人工评审 |
+| 交接 | [UI-P7 交接](交接/UI-P7-20261226-交接.md) |

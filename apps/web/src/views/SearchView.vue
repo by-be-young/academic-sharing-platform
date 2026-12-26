@@ -9,8 +9,9 @@ import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { ApiError, api } from '@/api/client'
+import { BROWSE_YEAR_FROM } from '@/api/browse'
 import type { SearchResult, SortMode } from '@/api/contract'
-import { typeLabel } from '@/api/format'
+import { fieldLabel, typeLabel } from '@/api/format'
 import ActionButton from '@/components/ActionButton.vue'
 import Chip from '@/components/Chip.vue'
 import Icon from '@/components/Icon.vue'
@@ -49,7 +50,7 @@ const VIEW_SEGMENTS: SegmentedOption[] = [
 ]
 
 const keyword = ref('')
-const status = ref<'idle' | 'loading' | 'ready' | 'forbidden' | 'error'>('idle')
+const status = ref<'loading' | 'ready' | 'forbidden' | 'error'>('loading')
 const result = ref<SearchResult | null>(null)
 const failure = ref<ApiError | null>(null)
 /** 保留旧结果期间的更新标记，避免筛选时列表瞬间清空引起跳动 */
@@ -117,11 +118,11 @@ const fieldChips = computed(() => {
     const buckets = result.value?.facets.field ?? []
     const list = buckets
         .filter((bucket) => bucket.value !== 'UNCLASSIFIED')
-        .map((bucket) => ({ value: bucket.value, label: bucket.value, count: bucket.count as number | null }))
+        .map((bucket) => ({ value: bucket.value, label: fieldLabel(bucket.value), count: bucket.count as number | null }))
     const unclassified = buckets.find((bucket) => bucket.value === 'UNCLASSIFIED')
-    if (unclassified) list.push({ value: 'UNCLASSIFIED', label: '未分类', count: unclassified.count })
+    if (unclassified) list.push({ value: 'UNCLASSIFIED', label: fieldLabel('UNCLASSIFIED'), count: unclassified.count })
     for (const field of missingFields.value) {
-        list.push({ value: field, label: field === 'UNCLASSIFIED' ? '未分类' : field, count: null })
+        list.push({ value: field, label: fieldLabel(field), count: null })
     }
     return list
 })
@@ -279,12 +280,6 @@ function reset(): void {
 async function load(): Promise<void> {
     const current = ++sequence
     failure.value = null
-    if (!hasConditions.value) {
-        loading.value = false
-        result.value = null
-        status.value = 'idle'
-        return
-    }
     if (page.value > windowEnd && !cursor.value) {
         loading.value = false
         result.value = null
@@ -293,12 +288,14 @@ async function load(): Promise<void> {
     }
     loading.value = true
     if (!result.value) status.value = 'loading'
+    const browsing = !hasConditions.value
     try {
         const response = await api.searchOutputs({
             q: keyword.value.trim() || undefined,
             type: types.value.length ? types.value : undefined,
             field: fields.value.length ? fields.value : undefined,
-            yearFrom: years.value.from ? Number(years.value.from) : undefined,
+            // 空条件浏览：契约禁止空查询，用 yearFrom=1 覆盖全部有年份的成果，仅随请求发送。
+            yearFrom: years.value.from ? Number(years.value.from) : browsing ? BROWSE_YEAR_FROM : undefined,
             yearTo: years.value.to ? Number(years.value.to) : undefined,
             sort: sort.value,
             ...(cursor.value ? { cursor: cursor.value } : { page: page.value }),
@@ -342,7 +339,8 @@ function selectValue(event: Event): string {
             <dl class="arc-masthead-stats" aria-label="当前检索概况">
                 <div>
                     <dt>条件</dt>
-                    <dd class="mono">{{ activeCount }}</dd>
+                    <dd v-if="!hasConditions">全部</dd>
+                    <dd v-else class="mono">{{ activeCount }}</dd>
                 </div>
                 <div>
                     <dt>命中</dt>
@@ -471,6 +469,12 @@ function selectValue(event: Event): string {
                         <strong class="mono">{{ status === 'ready' ? String(result?.total ?? 0).padStart(2, '0') : '—' }}</strong>
                         <span>项成果</span>
                         <StatusBadge
+                            v-if="!hasConditions && status === 'ready'"
+                            tone="neutral"
+                            icon="archive"
+                            label="全部已知年份"
+                        />
+                        <StatusBadge
                             v-if="loading && status === 'ready'"
                             tone="info"
                             icon="running"
@@ -531,13 +535,6 @@ function selectValue(event: Event): string {
                 >
                     <ActionButton text="重试" size="sm" @click="load" />
                 </StatePanel>
-                <StatePanel
-                    v-else-if="status === 'idle'"
-                    kind="empty"
-                    art="search"
-                    title="你想探索什么？"
-                    message="输入关键词，或选择成果类型、学科方向与年份。"
-                />
 
                 <template v-else>
                     <template v-if="result && result.items.length">
