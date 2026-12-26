@@ -74,12 +74,16 @@ class Merger:
         self.publish_real = publish_real
         self._scholar_signature: tuple[int, int] | None = None
         self._scholar_catalog: list[tuple[int, str, str | None, frozenset[int]]] | None = None
+        self._scholar_ids: set[int] = set()
         self._scholar_decisions: dict[tuple[str, str | None, tuple[int, ...]], tuple[list[int], list[dict]]] = {}
+        self._field_cache: dict[tuple[str, str], int] = {}
 
     def _reset_scholars(self) -> None:
         self._scholar_signature = None
         self._scholar_catalog = None
+        self._scholar_ids = set()
         self._scholar_decisions = {}
+        self._field_cache = {}
 
     def _load_scholars(self, db: Session) -> None:
         row = db.one("SELECT COUNT(*) AS n, COALESCE(MAX(id),0) AS m FROM sch_scholar")
@@ -93,6 +97,7 @@ class Merger:
             (int(item["id"]), item["name_norm"], item["orcid"], frozenset(institutions.get(item["id"], set())))
             for item in scholars
         ]
+        self._scholar_ids = {item[0] for item in self._scholar_catalog}
         self._scholar_decisions = {}
         self._scholar_signature = signature
 
@@ -129,6 +134,10 @@ class Merger:
                     raise Conflict(str(error)) from error
                 if records:
                     self._sync_scholars(db)
+                    self._field_cache = {
+                        (row["code"], row["taxonomy_version"]): int(row["id"])
+                        for row in db.all("SELECT id,code,taxonomy_version FROM sch_field")
+                    }
                     for record in records:
                         self._record(db, record, receipt, result, expected_versions or {}, candidates)
                 self.checkpoint("before_receipt")
@@ -276,7 +285,7 @@ class Merger:
                 raise Conflict("事实乐观锁版本冲突")
         else:
             db.execute("INSERT INTO out_output (output_type,title,title_norm,related_year,related_month,related_date,date_precision,content_hash,is_simulated,version,is_public,id) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)", (*values, public, output_id))
-        self._relations(db, output_id, saved_records, all_fields, next(iter(primary), None))
+        self._relations(db, output_id, saved_records, all_fields, next(iter(primary), None), is_new=existing is None)
         candidates.put(output_id, saved_records)
         self.checkpoint("after_fact")
         audit(db, receipt, "etl.merge", "output", output_id, before, after)
@@ -296,22 +305,28 @@ class Merger:
             result.governance -= 1
             result.notices += 1
 
-    def _relations(self, db: Session, output_id: int, records: list[CleanedRecord], fields: list[str], primary: str | None) -> None:
+    def _relations(self, db: Session, output_id: int, records: list[CleanedRecord], fields: list[str], primary: str | None, *, is_new: bool = False) -> None:
         main = records[0]
         details = main.details
         # 子表只按当前成果替换，关联清理先于父行，整段处于同一事务。
-        for row in db.all("SELECT id FROM out_output_author WHERE output_id=?", (output_id,)):
-            db.execute("DELETE FROM out_output_author_institution WHERE author_id=?", (row["id"],))
-        db.execute("DELETE FROM out_output_author WHERE output_id=?", (output_id,))
+        if not is_new:
+            for row in db.all("SELECT id FROM out_output_author WHERE output_id=?", (output_id,)):
+                db.execute("DELETE FROM out_output_author_institution WHERE author_id=?", (row["id"],))
+            db.execute("DELETE FROM out_output_author WHERE output_id=?", (output_id,))
         seen = set()
         for record in records:
             for author in record.authors:
                 sid = author.scholar_id
-                if not db.one("SELECT id FROM sch_scholar WHERE id=?", (sid,)):
+                if sid not in self._scholar_ids and not db.one("SELECT id FROM sch_scholar WHERE id=?", (sid,)):
                     db.execute("INSERT INTO sch_scholar (id,display_name,name_norm,orcid) VALUES (?,?,?,?)", (sid, author.display_name, author.name_norm, author.orcid))
-                    self._scholar_catalog = None
+                    self._scholar_ids.add(sid)
+                    if self._scholar_catalog is not None:
+                        self._scholar_catalog.append((sid, author.name_norm, author.orcid, frozenset()))
+                    if self._scholar_signature is not None:
+                        self._scholar_signature = (self._scholar_signature[0] + 1, max(self._scholar_signature[1], sid))
                     self._scholar_decisions = {}
-                    self._scholar_signature = None
+                else:
+                    self._scholar_ids.add(sid)
                 aid = identifier(output_id, sid, author.author_role)
                 if aid not in seen:
                     db.execute("INSERT INTO out_output_author (id,output_id,scholar_id,author_order,author_role) VALUES (?,?,?,?,?)",
@@ -326,19 +341,24 @@ class Merger:
             else:
                 db.execute("INSERT INTO out_source_ref (id,source_id,external_id,source_url,snapshot_key,attribution,collected_at) VALUES (?,?,?,?,?,?,?)",
                            (ref, record.source_id, record.external_id, record.source_url, record.snapshot_key, record.attribution, record.fetched_at.replace(tzinfo=None)))
-            if not db.one("SELECT output_id FROM out_output_source WHERE output_id=? AND source_ref_id=?", (output_id, ref)):
+            if is_new or not db.one("SELECT output_id FROM out_output_source WHERE output_id=? AND source_ref_id=?", (output_id, ref)):
                 db.execute("INSERT INTO out_output_source (output_id,source_ref_id) VALUES (?,?)", (output_id, ref))
-        db.execute("DELETE FROM out_output_field WHERE output_id=?", (output_id,))
+        if not is_new:
+            db.execute("DELETE FROM out_output_field WHERE output_id=?", (output_id,))
         for code in fields:
-            row = db.one("SELECT id FROM sch_field WHERE code=? AND taxonomy_version=?", (code, main.taxonomy_version))
-            if row is None:
-                raise Conflict("领域词典未发布到事实库")
-            db.execute("INSERT INTO out_output_field (output_id,field_id,taxonomy_version,is_primary) VALUES (?,?,?,?)", (output_id, row["id"], main.taxonomy_version, int(code == primary)))
-        if main.output_type == "award":
+            field_id = self._field_cache.get((code, main.taxonomy_version))
+            if field_id is None:
+                row = db.one("SELECT id FROM sch_field WHERE code=? AND taxonomy_version=?", (code, main.taxonomy_version))
+                if row is None:
+                    raise Conflict("领域词典未发布到事实库")
+                field_id = int(row["id"])
+                self._field_cache[(code, main.taxonomy_version)] = field_id
+            db.execute("INSERT INTO out_output_field (output_id,field_id,taxonomy_version,is_primary) VALUES (?,?,?,?)", (output_id, field_id, main.taxonomy_version, int(code == primary)))
+        if main.output_type == "award" and not is_new:
             db.execute("DELETE FROM out_award_recipient WHERE award_id=?", (output_id,))
         # 对扩展行做 UPDATE，避免破坏本域其他表指向成果扩展的外键。
         def extension(table: str, columns: tuple[str, ...], values: tuple) -> None:
-            if db.one("SELECT output_id FROM " + table + " WHERE output_id=?", (output_id,)):
+            if not is_new and db.one("SELECT output_id FROM " + table + " WHERE output_id=?", (output_id,)):
                 db.execute("UPDATE " + table + " SET " + ",".join(c + "=?" for c in columns) + " WHERE output_id=?", (*values, output_id))
             else:
                 db.execute("INSERT INTO " + table + " (output_id," + ",".join(columns) + ") VALUES (" + ",".join("?" for _ in range(len(columns) + 1)) + ")", (output_id, *values))
