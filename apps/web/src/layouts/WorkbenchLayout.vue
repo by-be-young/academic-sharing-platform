@@ -50,6 +50,9 @@ const signedIn = computed(() => {
     void route.fullPath
     return Boolean(session.accessToken)
 })
+const loginTarget = computed(() => (signedIn.value
+    ? { name: 'login' }
+    : { name: 'login', query: { redirect: route.fullPath } }))
 
 function isActive(item: WorkModule): boolean {
     return item.route === currentName.value
@@ -109,7 +112,7 @@ function isActive(item: WorkModule): boolean {
                         <Icon name="locked" :size="15" aria-hidden="true" />
                         <span>操作权限以当前账号为准</span>
                     </p>
-                    <RouterLink class="wb-side-link" :to="{ name: 'login' }">
+                    <RouterLink class="wb-side-link" :to="loginTarget">
                         <Icon name="id-card" :size="16" aria-hidden="true" />
                         <span>{{ signedIn ? '账号登录 / 退出' : '账号登录' }}</span>
                         <Icon name="forward" :size="14" aria-hidden="true" />
@@ -120,9 +123,9 @@ function isActive(item: WorkModule): boolean {
             <div class="wb-main">
                 <div v-if="!signedIn" class="wb-guest" role="note">
                     <span class="wb-guest-glyph" aria-hidden="true"><Icon name="locked" :size="18" /></span>
-                    <p class="wb-guest-text">访客预览 · 下方可查看只读内容，登录后可提交申请或执行管理操作</p>
+                    <p class="wb-guest-text">访客模式 · 登录后查看工作台数据并执行操作</p>
                     <div class="wb-guest-actions">
-                        <RouterLink class="wb-guest-link is-primary" :to="{ name: 'login' }">
+                        <RouterLink class="wb-guest-link is-primary" :to="loginTarget">
                             <Icon name="id-card" :size="16" aria-hidden="true" />
                             <span>账号登录</span>
                         </RouterLink>

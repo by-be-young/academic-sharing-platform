@@ -16,7 +16,7 @@ export function useTask() {
             await job()
         } catch (e) {
             failed.value = true
-            message.value = e instanceof ApiError && e.status === 401 ? '请先登录账号'
+            message.value = e instanceof ApiError && e.status === 401 ? '登录状态已失效，请重新登录'
                 : e instanceof ApiError && e.status === 403 ? '403 当前账号没有操作权限'
                 : e instanceof ApiError && e.status === 409 ? '409 状态已变化，请刷新后重新核对'
                 : e instanceof Error ? e.message : '请求失败，请重试'

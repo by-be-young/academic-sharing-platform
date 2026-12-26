@@ -7,6 +7,7 @@ import WorkPanel from '@/components/WorkPanel.vue'
 import type { IconName } from '@/components/icons'
 import type { StatusTone } from '@/components/ui-types'
 import * as api from '@/api/workbench'
+import { session } from '@/api/client'
 import { formatAsOf } from '@/api/format'
 import { useTask } from '@/api/task'
 
@@ -15,6 +16,8 @@ import { useTask } from '@/api/task'
  * 停止与重开携带服务端最新版本，操作理由必填。
  */
 const { busy, failed, message, run } = useTask()
+/** 访客只展示访问门禁，不请求采集任务列表。 */
+const signedIn = Boolean(session.accessToken)
 
 const page = ref(1), total = ref(0), rows = ref<api.CollectionTask[]>([])
 const status = ref<api.CollectionTask['status']>(), sourceId = ref('')
@@ -60,7 +63,9 @@ async function refresh(next: number) {
     page.value = data.page
 }
 function load(next: number) { run(() => refresh(next)) }
-onMounted(() => load(1))
+onMounted(() => {
+    if (signedIn) load(1)
+})
 function create() {
     run(async () => {
         const task = await api.createCollectionTask({ sourceId: sourceId.value, mode: mode.value, windowStart: null, windowEnd: null })
@@ -92,6 +97,8 @@ function change(task: api.CollectionTask) {
         :message="message"
         :page="page"
         :total="total"
+        :guest="!signedIn"
+        gate-text="登录并具备采集管理权限后，可创建、筛选与跟踪采集任务。"
         @load="load"
     >
         <form class="wb-form-card" @submit.prevent="create">

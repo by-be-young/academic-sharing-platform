@@ -5,6 +5,7 @@ import Icon from '@/components/Icon.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
 import WorkPanel from '@/components/WorkPanel.vue'
 import * as api from '@/api/workbench'
+import { session } from '@/api/client'
 import { useTask } from '@/api/task'
 
 /**
@@ -12,6 +13,8 @@ import { useTask } from '@/api/task'
  * 预览固定对象版本，执行只提交 previewId 与 version，不重放旧预览。
  */
 const { busy, failed, message, run } = useTask()
+/** 访客只展示访问门禁，不读取治理队列。 */
+const signedIn = Boolean(session.accessToken)
 
 const page = ref(1), total = ref(0), rows = ref<api.GovernanceItem[]>([])
 const item = ref<api.GovernanceItem>()
@@ -57,7 +60,9 @@ async function refresh(next: number) {
     page.value = data.page
 }
 function load(next: number) { run(() => refresh(next)) }
-onMounted(() => load(1))
+onMounted(() => {
+    if (signedIn) load(1)
+})
 
 function pick(row: api.GovernanceItem) {
     item.value = row
@@ -106,6 +111,8 @@ function execute() {
         :message="message"
         :page="page"
         :total="total"
+        :guest="!signedIn"
+        gate-text="登录并具备数据治理权限后，可查看治理队列、核对影响范围并执行变更。"
         @load="load"
     >
         <div class="wb-govern-layout">

@@ -391,6 +391,192 @@
     outline-offset: 2px;
 }
 
+/* —— 工作台访问门禁：访客与未选定入口的图形化引导 —— */
+
+.wb-gate {
+    position: relative;
+    display: grid;
+    grid-template-columns: 168px minmax(0, 1fr);
+    align-items: center;
+    gap: 28px;
+    overflow: hidden;
+    padding: 28px 32px;
+    border: 1px solid var(--asp-line-strong);
+    border-radius: var(--asp-radius-lg);
+    background:
+        radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--asp-line) 70%, transparent) 1px, transparent 0) 0 0 / 18px 18px,
+        var(--asp-panel);
+    animation: wb-fade-up 260ms ease both;
+}
+
+.wb-gate::after {
+    content: '';
+    position: absolute;
+    right: -46px;
+    bottom: -64px;
+    width: 190px;
+    height: 190px;
+    border: 1px dashed var(--asp-line);
+    border-radius: 50%;
+    pointer-events: none;
+    opacity: 0.65;
+}
+
+.wb-gate-art {
+    position: relative;
+    display: grid;
+    width: 168px;
+    height: 168px;
+    place-items: center;
+}
+
+.wb-gate-orbit {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+.wb-gate-ring {
+    fill: none;
+    stroke: var(--asp-line-strong);
+    stroke-width: 1;
+    opacity: 0.45;
+}
+
+.wb-gate-ring.is-dashed {
+    stroke: var(--asp-line-strong);
+    stroke-dasharray: 4 6;
+    opacity: 0.75;
+    transform-origin: 90px 90px;
+    animation: wb-gate-orbit 36s linear infinite;
+}
+
+.wb-gate-tick {
+    fill: none;
+    stroke: var(--asp-ink);
+    stroke-width: 1.4;
+}
+
+.wb-gate-tick.is-fine {
+    stroke: var(--asp-line-strong);
+    stroke-width: 1;
+}
+
+.wb-gate-node {
+    fill: var(--asp-paper);
+    stroke: var(--asp-line-strong);
+    stroke-width: 1.2;
+}
+
+.wb-gate-node.is-signal {
+    fill: var(--asp-signal);
+    stroke: var(--asp-ink);
+}
+
+.wb-gate-core {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    width: 84px;
+    height: 84px;
+    place-items: center;
+    border: 1px solid var(--asp-line-strong);
+    border-radius: 22px;
+    background: var(--asp-signal);
+    color: var(--asp-signal-ink);
+    box-shadow: 6px 6px 0 0 var(--asp-ink);
+    animation: wb-gate-core-in 420ms cubic-bezier(0.22, 0.8, 0.3, 1) both;
+}
+
+.wb-gate-body {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+    justify-items: start;
+}
+
+.wb-gate-kicker {
+    margin: 0;
+    color: var(--asp-ink-muted);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    line-height: 1.3;
+}
+
+.wb-gate-title {
+    margin: 0;
+    color: var(--asp-ink);
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    line-height: 1.25;
+}
+
+.wb-gate-text {
+    max-width: 58ch;
+    margin: 0;
+    color: var(--asp-ink-muted);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.wb-gate-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.wb-gate-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 40px;
+    padding: 0 16px;
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-pill);
+    background: var(--asp-paper);
+    color: var(--asp-ink);
+    font-size: 13.5px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+.wb-gate-btn.is-primary {
+    border-color: var(--asp-ink);
+    background: var(--asp-ink);
+    color: var(--asp-paper);
+}
+
+.wb-gate-btn:hover {
+    border-color: var(--asp-line-strong);
+}
+
+.wb-gate-btn.is-primary:hover {
+    border-color: var(--asp-ink);
+    background: var(--asp-signal);
+    color: var(--asp-signal-ink);
+}
+
+.wb-gate-btn:focus-visible {
+    outline: 2px solid var(--asp-signal);
+    outline-offset: 2px;
+}
+
+.wb-gate-btn-arrow {
+    transition: transform 140ms ease;
+}
+
+.wb-gate-btn:hover .wb-gate-btn-arrow {
+    transform: translateX(2px);
+}
+
 /* —— 公共面板 —— */
 
 .wb-page {
@@ -2161,6 +2347,23 @@
     }
 }
 
+@keyframes wb-gate-orbit {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes wb-gate-core-in {
+    from {
+        opacity: 0;
+        transform: scale(0.86) translateY(4px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
 @keyframes wb-spin {
     to {
         transform: rotate(360deg);
@@ -2408,6 +2611,48 @@
         width: 100%;
     }
 
+    /* 窄屏已有页内门禁时隐藏重复的访客横幅与状态芯片，把登录入口留在首屏。 */
+    .wb-top .wb-chips {
+        display: none;
+    }
+
+    .wb-main:has(.wb-gate) > .wb-guest {
+        display: none;
+    }
+
+    .wb-gate {
+        grid-template-columns: 1fr;
+        gap: 12px;
+        justify-items: start;
+        padding: 18px 16px;
+    }
+
+    .wb-gate-art {
+        width: 102px;
+        height: 102px;
+    }
+
+    .wb-gate-core {
+        width: 56px;
+        height: 56px;
+        border-radius: 16px;
+        box-shadow: 4px 4px 0 0 var(--asp-ink);
+    }
+
+    .wb-gate-title {
+        font-size: 20px;
+    }
+
+    .wb-gate-actions {
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .wb-gate-btn {
+        justify-content: center;
+    }
+
     .wb-diff {
         min-width: 0;
         font-size: 11.5px;
@@ -2429,6 +2674,9 @@
 
 @media (prefers-reduced-motion: reduce) {
     .wb-msg,
+    .wb-gate,
+    .wb-gate-core,
+    .wb-gate-ring.is-dashed,
     .wb-claim-detail,
     .wb-govern-detail,
     .wb-preview-box,
@@ -2450,7 +2698,9 @@
     .wb-perm-cell,
     .wb-nav-item,
     .wb-nav-icon,
-    .wb-nav-arrow {
+    .wb-nav-arrow,
+    .wb-gate-btn,
+    .wb-gate-btn-arrow {
         transition: none;
     }
 }
