@@ -1,6 +1,6 @@
 # UI 与交互优化计划（草案）
 
-> **上游依据**：[视觉规范 v3.11](视觉规范.md)、[UI 设计说明书](UI设计说明书.md)、[页面 00～10](pages/00-通用约定.md)、[设计令牌](../../../apps/packages/ui-tokens/tokens.css)。
+> **上游依据**：[视觉规范 v3.12](视觉规范.md)、[UI 设计说明书](UI设计说明书.md)、[页面 00～10](pages/00-通用约定.md)、[设计令牌](../../../apps/packages/ui-tokens/tokens.css)。
 > **下游文档**：确认后修订视觉规范 v3.2、页面文档与 UI 设计说明书信息架构章节，并驱动 `apps/web` 改造。
 > **状态**：草案，待人工评审。本轮只产出本计划，不改动代码与既有规范正文。
 
@@ -18,6 +18,7 @@
 | v0.8 | 2026-12-26 | 吴昌骏 / 待评审 | 记录 P7 易用性修复：首页下半区线上数据与真实入口、检索空条件浏览、学科可读标签、工作台访客提示与窄屏换行 |
 | v0.9 | 2026-12-26 | 吴昌骏 / 待评审 | 记录 P8 体验收口：档案与学者卡片跨行严格等高、统计页默认范围与可读学科选择器、网络示例学者、机构空态解释、学者目录作者速览 |
 | v0.10 | 2026-12-27 | 吴昌骏 / 待评审 | 记录 P9 工作台访客体验收口：WorkGate 访问门禁、鉴权模块访客分流、门户维护引导与登录回跳、移动端首屏布局 |
+| v0.11 | 2026-12-27 | 吴昌骏 / 待评审 | 记录 P10 进度语义统一与合作网络可读性收口：全站进度条统一信号黄、采集运行流光、合作网络默认焦点邻域与完整网络切换 |
 
 ## 1. 目标与边界
 
@@ -466,9 +467,30 @@ P0 已按本清单修订并升到 v3.2；P1 追加 §6 页面范式、§7 窄屏
 
 发布（2026-12-27）：分支 `feature/feat/ui-p9-workbench-guest-gate` 提交 `b2d46c6` 经 PR #76 的 `docs` 与两次 `verify` 检查全部通过后合入 develop（合并提交 `62e25fb5`）；从合并后的 develop 构建并单服务发布 `web-ui-62e25fb-20261227`，`web.tar.gz` SHA256 为 `e8bf3154885fe8364d583443487e347d2c8a9870705af2b59a7fef20fceaf294`，55 个构建文件逐个校验通过，仅重建 web 容器，其余容器未变，健康状态 healthy；旧镜像 `3d02ca6c8e2bbf0f9c997bc47516d4240814d30812771003d7a970e14e96dc0d` 标记为 `scholaris-web:before-web-ui-62e25fb-20261227`，新镜像 `a2fc99b3575fb9d079e8c7346c7a82cb0196f30a67ec4bcf568ffeb7f11f1547` 为 latest。公网核对：HTTP 首页 301 跳转 HTTPS；首页入口 `assets/index-D2SUtzHi.js` 与本地 SHA256 一致（`0aabd0390da4400facea2178e1ec9e8a50c0098d11de60b8ce1939b2da591c38`）；`/healthz` 200，`/api/v1/ping` 返回 `pong`；公网真实 Chrome 复核 7 个工作台模块、两类门户维护入口与登录页，门禁标题、回跳 href、0 表单 / 0 分页 / 0 红色告警 / 0 私有请求、375 无横向溢出均与本地一致，证据存 `build/ui/p9-public-*.png`、`p9-public-audit.json`。
 
+### 11.10 P10 实施记录（信号黄进度统一与合作网络焦点邻域）
+
+范围：按用户“继续优化，进度条都用信号黄”指令与公网 P9 版本走查追加。不改视觉主题、首页首屏、顶栏、主导航、主路由与后端契约。
+
+| 问题/目标 | P10 实际落地 | 对应源码 |
+| --- | --- | --- |
+| 采集任务进度会随状态显示墨色、危险红或成功绿，进度语义不统一 | 采集进度填充恒为信号黄并加 1px 墨色内描边；状态继续由状态灯、徽章与三段下游回执承担；运行/重试态在填充上叠加 1.9s 低幅流光，总量未知用信号黄斜纹循环条，`aria-valuetext` 补充百分比或“总量待定”；减少动效偏好下流光与循环停止 | `views/CollectionView.vue`、`styles/workbench.css` |
+| 容量、来源准入、步骤连线、加载轨道仍是墨色，进度色分散 | `MeterBar` 新增 `tone`（默认 `ink`，可选 `signal`）；证明材料容量、来源准入比例与组件样张单值进度传 `signal`；`StepRail` 完成连接线与 `.loading-track i` 改信号黄；滚动进度保持信号黄；被引刻度、趋势行、预测误差、类型占比、榜单与引用条继续墨色，不误改数据条 | `components/MeterBar.vue`、`components/StepRail.vue`、`views/{ClaimView,OutputView,UiKitView}.vue`、`styles/app.css` |
+| 合作网络默认把 240 个节点与 1690 条边画成密集线团，焦点标签被遮挡 | `ScholarNetwork` 新增「焦点邻域 / 完整网络」分段切换；默认焦点邻域只画焦点、直接合作者与当前路径节点和边，焦点居中于 (320,190)、外圈椭圆排布；超过 12 人时只常显焦点、路径节点与度中心度最高的 6 位标签；概览芯片、SVG 等价文本与节点列表按当前视图计数并注明完整网络规模；度中心度展示保留 4 位并去除尾零 | `components/ScholarNetwork.vue`、`styles/stats.css` |
+
+收窄与保留项：
+
+1. 进度类指示限定为滚动进度、加载轨道、步骤完成连线、容量/准入刻度与任务进度条；构成占比环、影响三环、榜单与数据对比条不改信号黄，避免把行动色扩散为通用图表色。
+2. 采集任务状态语义未改：状态灯、徽章、三段回执颜色与判定逻辑保持原样，仅进度条填充色统一。
+3. 合作网络坐标、节点/边数、路径计算与联动全部来自原接口快照；默认视图只筛显示集合，不伪造节点或关系；完整网络仍可一键查看全部 240 个节点与 1690 条关系。
+4. 未改 `services`、`contracts`、`specs`、`data-plane`；未新增依赖；未改后端与鉴权。
+
+验证（2026-12-27，仓库根）：`npm run typecheck` 通过；`npm run test --workspace @asp/web` 12 个文件 124 项通过（新增 `MeterBar` 单值 `tone=signal` 与默认 `is-ink`、合作网络默认 3 节点 2 边/焦点居中 (320,190)、切完整网络 5 节点 4 边、度中心度显示 `0.0711` 的用例）；`npm run build` 通过；`npm run check:docs` 通过（功能提交时 1,082 个文本文件、131 份提示词、0 问题）；`git diff --check` 无空白错误。真实 Chrome 经调试协议在 1366 与 375 宽走查：顶部滚动、加载轨道、步骤完成连线、采集进度填充与容量/准入刻度计算背景均为 `rgb(255, 214, 0)`，数据条为 `rgb(23, 24, 26)`；公网合作网络默认 7 节点 6 边、7 个标签无重叠、焦点居中，切完整网络为 240 节点 1690 边，两种宽度均无整页横向溢出。证据存 `build/ui/p10-after-*.png`、`p10-after-local-audit.json`。
+
+发布（2026-12-27）：分支 `feature/feat/ui-p10-signal-progress` 提交 `9deca18` 经 PR #78 的 `docs` 与两次 `verify` 检查全部通过后合入 develop（合并提交 `0bdc969`）；从合并后的 develop 构建并单服务发布 `web-ui-0bdc969-20261227`，`web.tar.gz` SHA256 为 `d87c4e36c32eac3fe916984f08ddbb50ad373c733ea9453819e5b36508d5b609`，55 个构建文件逐个校验通过，仅重建 web 容器，其余容器未变，健康状态 healthy；旧镜像 `a2fc99b3575fb9d079e8c7346c7a82cb0196f30a67ec4bcf568ffeb7f11f1547` 标记为 `scholaris-web:before-web-ui-0bdc969-20261227`，新镜像 `08638e4955a79959d3b5dbe42eecf40791373a83da2209568ae821ad4574f89a` 为 latest。公网核对：HTTP 首页 301 跳转 HTTPS；入口 `assets/index-B-W5sfVm.js` 与本地 SHA256 一致（`6c36bb738ad31b0d9546251684e8d39256a1f3e7c4eb3f826063f6d6348315fb`）；`/healthz` 200，`/api/v1/ping` 返回 `pong`；公网真实 Chrome 复核进度色、焦点邻域/完整网络切换与 1366/375 无横向溢出均与本地一致，证据存 `build/ui/p10-public-*.png`、`p10-public-audit.json`。
+
 ## 12. 过程留痕
 
-- 提示词登记：实施前在 `prompts/` 登记本次提示词并在 [prompts/README.md](../../../prompts/README.md) 登记一次，编号以清单实际最大值为准（P3 已登记至 PRM-CODEGEN-057，P4 已登记至 PRM-CODEGEN-058，P5 已登记至 PRM-CODEGEN-059，P6 已登记至 PRM-CODEGEN-060，P7 已登记至 PRM-CODEGEN-061，P8 已登记至 PRM-CODEGEN-062，P9 已登记至 PRM-CODEGEN-063）。
+- 提示词登记：实施前在 `prompts/` 登记本次提示词并在 [prompts/README.md](../../../prompts/README.md) 登记一次，编号以清单实际最大值为准（P3 已登记至 PRM-CODEGEN-057，P4 已登记至 PRM-CODEGEN-058，P5 已登记至 PRM-CODEGEN-059，P6 已登记至 PRM-CODEGEN-060，P7 已登记至 PRM-CODEGEN-061，P8 已登记至 PRM-CODEGEN-062，P9 已登记至 PRM-CODEGEN-063，P10 已登记至 PRM-CODEGEN-064）。
 - AI 使用日志：[AI 使用日志](../../10-过程记录/AI使用日志.md) 追加条目。
 - 交接单：每阶段按[任务拆解与 Agent 交接](../../09-协作规范/08-任务拆解与Agent交接.md) 出交接单。
 - 证据：走查截图与布局稳定性报告存 `build/ui`，测试报告按需入 `docs/06-测试`。
