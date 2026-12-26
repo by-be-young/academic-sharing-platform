@@ -1,6 +1,7 @@
 """事务内候选缓存；仅排除按原 compare 必为 new 的记录，不改变阈值。"""
-import json
 from collections import Counter, defaultdict
+import json
+import math
 from typing import Iterator
 
 from etl.config import Policy
@@ -32,14 +33,62 @@ def title_possible(left: str, right: str, threshold: float) -> bool:
     return upper + 0.4 * (1 - upper) + 1e-12 >= threshold
 
 
+def _title_possible_counts(
+    left_len: int,
+    left_counts: Counter[str],
+    right_len: int,
+    right_counts: Counter[str],
+    threshold: float,
+) -> bool:
+    if len(left_counts) <= len(right_counts):
+        matches = sum(
+            count if count < right_counts[ch] else right_counts[ch]
+            for ch, count in left_counts.items()
+            if ch in right_counts
+        )
+    else:
+        matches = sum(
+            count if count < left_counts[ch] else left_counts[ch]
+            for ch, count in right_counts.items()
+            if ch in left_counts
+        )
+    if not matches:
+        return False
+    upper = (matches / left_len + matches / right_len + 1) / 3
+    return upper + 0.4 * (1 - upper) + 1e-12 >= threshold
+
+
+class _Entry:
+    __slots__ = ("record", "ekey", "title_norm", "title_len", "title_counts")
+
+    def __init__(self, record: CleanedRecord):
+        self.record = record
+        self.ekey = exact_key(record)
+        self.title_norm = record.title_norm
+        self.title_len = len(record.title_norm)
+        self.title_counts = Counter(record.title_norm) if record.title_norm else Counter()
+
+
 class Candidates:
-    """在 merge 锁内加载一次归一证据，新写事实立即加入同一事务缓存。"""
+    """在 merge 锁内加载一次归一证据，新写事实立即加入同一事务缓存。
+
+    通过精确标识哈希索引与基于字符多重集鸽巢下界的无损倒排索引缩小召回集，
+    数学上保证不遗漏任何满足 possible(left, right, policy) 的候选。
+    """
+
     def __init__(self, db: Session):
         self.records: dict[int, list[CleanedRecord]] = {}
+        self._entries: dict[int, list[_Entry]] = {}
         self.by_type: dict[str, set[int]] = defaultdict(set)
         self.by_year: dict[tuple[str, int | None], set[int]] = defaultdict(set)
-        self.strong: dict[str, set[int]] = defaultdict(set)
+        self.by_doi: dict[tuple[str, str], set[int]] = defaultdict(set)
+        self.by_patent: dict[tuple[str, str], set[int]] = defaultdict(set)
+        self.by_exact: dict[str, set[int]] = defaultdict(set)
         self.missing_title: dict[str, set[int]] = defaultdict(set)
+        # 按 (output_type, title_len) -> {char: set[output_id]} 建立无损字符倒排索引。
+        self._by_len_char: dict[tuple[str, int], dict[str, set[int]]] = defaultdict(lambda: defaultdict(set))
+        self._by_len_all: dict[tuple[str, int], set[int]] = defaultdict(set)
+        self._lengths_by_type: dict[str, set[int]] = defaultdict(set)
         snapshots = db.all("SELECT object_id,after_value FROM sys_audit_log WHERE action='etl.merge' AND object_type='output' ORDER BY created_at,id")
         latest = {int(row['object_id']): row['after_value'] for row in snapshots}
         for row in db.all("SELECT id FROM out_output WHERE deleted=0 AND merged_into IS NULL"):
@@ -51,27 +100,95 @@ class Candidates:
 
     def put(self, output_id: int, records: list[CleanedRecord]) -> None:
         self.records[output_id] = records
-        for record in records:
-            self.by_type[record.output_type].add(output_id)
-            self.by_year[record.output_type, record.related_year].add(output_id)
-            if record.doi_norm or record.patent_no:
-                self.strong[record.output_type].add(output_id)
-            if not record.title_norm:
-                self.missing_title[record.output_type].add(output_id)
+        entries = [_Entry(record) for record in records]
+        self._entries[output_id] = entries
+        for entry in entries:
+            record = entry.record
+            kind = record.output_type
+            self.by_type[kind].add(output_id)
+            self.by_year[kind, record.related_year].add(output_id)
+            if record.doi_norm:
+                self.by_doi[kind, record.doi_norm].add(output_id)
+            if record.patent_no:
+                self.by_patent[kind, record.patent_no].add(output_id)
+            if entry.ekey is not None:
+                self.by_exact[entry.ekey].add(output_id)
+            if not entry.title_norm:
+                self.missing_title[kind].add(output_id)
+            else:
+                tlen = entry.title_len
+                self._lengths_by_type[kind].add(tlen)
+                self._by_len_all[kind, tlen].add(output_id)
+                char_map = self._by_len_char[kind, tlen]
+                for ch in entry.title_counts:
+                    char_map[ch].add(output_id)
+
+    def _title_candidates(self, kind: str, title_len: int, title_counts: Counter[str], threshold: float) -> set[int]:
+        """利用 title_possible 的多重集鸽巢下界，无损召回所有可能达到阈值的 output_id。"""
+        u_min = (threshold - 0.4 - 1e-12) / 0.6
+        if u_min <= 0:
+            return self.by_type[kind].copy()
+        rhs = 3.0 * u_min - 1.0
+        min_ratio = rhs - 1.0  # 3*u_min - 2，当 threshold=0.85 时为 0.25
+        result: set[int] = set()
+        for right_len in self._lengths_by_type[kind]:
+            if min_ratio > 0:
+                if right_len < title_len * min_ratio - 1e-9:
+                    continue
+                if title_len < right_len * min_ratio - 1e-9:
+                    continue
+            min_matches = math.ceil(rhs / (1.0 / title_len + 1.0 / right_len) - 1e-12)
+            if min_matches <= 0:
+                result.update(self._by_len_all[kind, right_len])
+                continue
+            if min_matches > title_len or min_matches > right_len:
+                continue
+            # 最多允许 miss_budget = title_len - min_matches 个字符位未命中；
+            # 按倒排表长度升序覆盖 miss_budget + 1 个字符位，至少有一位必在目标标题中出现。
+            need_positions = title_len - min_matches + 1
+            char_map = self._by_len_char[kind, right_len]
+            ranked = sorted(title_counts.items(), key=lambda item: len(char_map.get(item[0], ())))
+            covered = 0
+            for ch, freq in ranked:
+                postings = char_map.get(ch)
+                if postings:
+                    result.update(postings)
+                covered += freq
+                if covered >= need_positions:
+                    break
+        return result
 
     def find(self, record: CleanedRecord, policy: Policy) -> Iterator[tuple[int, CleanedRecord]]:
-        kind, year = record.output_type, record.related_year
-        if year is None or not record.title_norm:
+        kind = record.output_type
+        if not record.title_norm:
             ids = self.by_type[kind].copy()
-        else:
-            ids = self.by_year[kind, None].copy()
-            for candidate_year in range(year - policy.year_gap, year + policy.year_gap + 1):
-                ids.update(self.by_year[kind, candidate_year])
-            # 强标识冲突按既有 compare 在年份判断前送审，必须保留跨年候选。
-            if record.doi_norm or record.patent_no:
-                ids.update(self.strong[kind])
-            ids.update(self.missing_title[kind])
+            for output_id in sorted(ids):
+                for entry in self._entries[output_id]:
+                    yield output_id, entry.record
+            return
+
+        left_key = exact_key(record)
+        left_len = len(record.title_norm)
+        left_counts = Counter(record.title_norm)
+
+        ids: set[int] = set()
+        if record.doi_norm:
+            ids.update(self.by_doi.get((kind, record.doi_norm), ()))
+        if record.patent_no:
+            ids.update(self.by_patent.get((kind, record.patent_no), ()))
+        if left_key is not None:
+            ids.update(self.by_exact.get(left_key, ()))
+        ids.update(self.missing_title.get(kind, ()))
+        ids.update(self._title_candidates(kind, left_len, left_counts, policy.fuzzy_review))
+
         for output_id in sorted(ids):
-            for saved in self.records[output_id]:
-                if possible(record, saved, policy):
+            for entry in self._entries[output_id]:
+                saved = entry.record
+                if (
+                    (record.doi_norm and record.doi_norm == saved.doi_norm)
+                    or (record.patent_no and record.patent_no == saved.patent_no)
+                    or (left_key is not None and left_key == entry.ekey)
+                    or not entry.title_norm
+                    or _title_possible_counts(left_len, left_counts, entry.title_len, entry.title_counts, policy.fuzzy_review)
+                ):
                     yield output_id, saved
