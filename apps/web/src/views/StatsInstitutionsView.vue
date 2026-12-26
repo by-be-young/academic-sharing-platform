@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import Chip from '@/components/Chip.vue'
 import Icon from '@/components/Icon.vue'
@@ -131,10 +131,33 @@ function pageCount(): number {
                     <Segmented v-model="view" :options="viewOptions" label="排名视图" size="sm" />
                 </div>
 
-                <p v-if="!rows.length" class="st-note is-empty" role="status">
-                    <Icon name="empty" :size="20" aria-hidden="true" />
-                    <span>当前范围暂无机构排名</span>
-                </p>
+                <div v-if="!rows.length" class="st-empty" role="status">
+                    <span class="st-empty-icon" aria-hidden="true">
+                        <Icon name="building" :size="24" />
+                    </span>
+                    <div class="st-empty-copy">
+                        <strong>当前范围暂无机构排名</strong>
+                        <p>
+                            线上这批成果的机构字段均为“未知”，而机构排名只统计已知机构，所以本页暂时没有可排行的数据。这不是筛选出错，换学科或年份也不会产生机构记录。
+                        </p>
+                        <div class="st-empty-links">
+                            <RouterLink
+                                class="st-empty-link"
+                                :to="{ name: 'stats-overview', query: toStatsQuery(state) }"
+                            >
+                                <Icon name="stats" :size="15" aria-hidden="true" />
+                                <span>看成果总览</span>
+                            </RouterLink>
+                            <RouterLink
+                                class="st-empty-link"
+                                :to="{ name: 'stats-trends', query: toStatsQuery(state) }"
+                            >
+                                <Icon name="trend" :size="15" aria-hidden="true" />
+                                <span>看年度趋势</span>
+                            </RouterLink>
+                        </div>
+                    </div>
+                </div>
 
                 <template v-else>
                     <ul v-if="view === 'bars'" class="st-legend st-rank-legend" aria-label="条形图例">

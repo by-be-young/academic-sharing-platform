@@ -88,6 +88,51 @@ describe('页面 03 门户：局部失败', () => {
         expect(router.currentRoute.value.path).toBe('/archive/scholars/2')
     })
 
+    it('学者目录无关键词时从最近成果作者自动检索首位，并展示可点击作者速览', async () => {
+        const requested: string[] = []
+        respond(url => {
+            requested.push(url)
+            const parsed = new URL(url, 'https://gateway.invalid')
+            if (parsed.pathname === '/api/v1/search/outputs') {
+                return {
+                    status: 200,
+                    body: envelope({
+                        items: [{
+                            id: 'o1',
+                            type: 'paper',
+                            title: '样本成果',
+                            authors: [
+                                { id: 's1', name: '甲作者', institutionNames: [], claimState: 'unclaimed' },
+                                { id: 's2', name: '乙作者', institutionNames: [], claimState: 'claimed' },
+                            ],
+                            relatedDate: { value: null, precision: 'unknown' },
+                            citationCount: null,
+                        }],
+                        total: 1, page: 1, size: 8,
+                    }),
+                }
+            }
+            return {
+                status: 200,
+                body: envelope({
+                    items: [{ id: 's1', name: '甲作者', institutionNames: ['样本机构'], claimState: 'unclaimed' }],
+                    total: 1, page: 1, size: 20,
+                }),
+            }
+        })
+        const router = routerAt('/archive/scholars')
+        await router.isReady()
+        const wrapper = mount(ScholarsView, { global: { plugins: [router] } })
+        await settle(wrapper)
+        await settle(wrapper)
+
+        expect(router.currentRoute.value.query.q).toBe('甲作者')
+        expect(wrapper.findAll('.arc-author-chip')).toHaveLength(2)
+        expect(wrapper.get('.arc-author-strip').text()).toContain('乙作者')
+        expect(wrapper.findAll('.arc-scholar')).toHaveLength(1)
+        expect(requested.some(url => url.includes('/search/scholars') && url.includes('q='))).toBe(true)
+    })
+
     it('研究领域不可用时仅该板块降级，成果计数照常展示', async () => {
         respond(url => url.includes('/timeline')
             ? { status: 200, body: envelope({ items: [], page: 1, size: 20, total: 0 }) }

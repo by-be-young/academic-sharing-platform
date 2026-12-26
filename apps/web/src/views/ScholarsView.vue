@@ -5,9 +5,10 @@
  * 卡片以缩写圈、机构图标与认领徽章表达身份，结果过多时提示细化姓名而不是伪造分页。
  */
 import { computed, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import { ApiError, api } from '@/api/client'
+import { BROWSE_SORT, BROWSE_YEAR_FROM } from '@/api/browse'
 import type { ScholarSearch } from '@/api/contract'
 import ActionButton from '@/components/ActionButton.vue'
 import Icon from '@/components/Icon.vue'
@@ -17,14 +18,22 @@ import StatePanel from '@/components/StatePanel.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
 import { navigateShared } from '@/composables/viewTransition'
 
+interface AuthorChip {
+    id: string
+    name: string
+}
+
 const route = useRoute()
 const router = useRouter()
 const keyword = ref('')
 const status = ref<'idle' | 'loading' | 'ready' | 'forbidden' | 'error'>('idle')
 const result = ref<ScholarSearch | null>(null)
 const failure = ref<ApiError | null>(null)
+const authorChips = ref<AuthorChip[]>([])
+const bootstrapping = ref(false)
 const terms = computed(() => (typeof route.query.q === 'string' ? route.query.q.trim() : ''))
 const truncated = computed(() => !!result.value && result.value.total > result.value.items.length)
+let run = 0
 
 function search(): void {
     router.push({ query: keyword.value.trim() ? { q: keyword.value.trim() } : {} })
@@ -49,19 +58,65 @@ function openScholar(event: MouseEvent, id: string): void {
     void navigateShared(`scholar:${id}`, () => router.push({ name: 'scholar-detail', params: { id } }))
 }
 
+/**
+ * 无关键词时不再停在空态：读取最近线上成果，去重收集作者作为“最近成果作者速览”，
+ * 并自动用首位作者姓名发起一次合法检索（学者检索 q 必填）。
+ * 若最近成果没有作者信息或请求失败，则降级为提示输入姓名的空态。
+ */
+async function bootstrapAuthors(token: number): Promise<void> {
+    bootstrapping.value = true
+    status.value = 'idle'
+    result.value = null
+    try {
+        const recent = await api.searchOutputs({
+            yearFrom: BROWSE_YEAR_FROM,
+            sort: BROWSE_SORT,
+            size: 8,
+        })
+        if (token !== run) return
+        const seen = new Set<string>()
+        const chips: AuthorChip[] = []
+        for (const item of recent.items ?? []) {
+            for (const author of item.authors ?? []) {
+                if (!author.id || !author.name || seen.has(author.id)) continue
+                seen.add(author.id)
+                chips.push({ id: author.id, name: author.name })
+                if (chips.length >= 8) break
+            }
+            if (chips.length >= 8) break
+        }
+        authorChips.value = chips
+        bootstrapping.value = false
+        if (!chips.length) return
+        status.value = 'loading'
+        await router.replace({ name: 'scholars', query: { q: chips[0].name } })
+    } catch {
+        if (token !== run) return
+        bootstrapping.value = false
+    }
+}
+
 async function load(): Promise<void> {
+    const token = ++run
     keyword.value = terms.value
     if (!terms.value) {
-        status.value = 'idle'
-        result.value = null
+        // 已有速览作者（例如用户清空了关键词）时直接回到首位作者，不停留在空态。
+        if (authorChips.value.length) {
+            await router.replace({ name: 'scholars', query: { q: authorChips.value[0].name } })
+            return
+        }
+        await bootstrapAuthors(token)
         return
     }
     status.value = 'loading'
     failure.value = null
     try {
-        result.value = await api.searchScholars({ q: terms.value, page: 1, size: 20 })
+        const response = await api.searchScholars({ q: terms.value, page: 1, size: 20 })
+        if (token !== run) return
+        result.value = response
         status.value = 'ready'
     } catch (error) {
+        if (token !== run) return
         const apiError = error instanceof ApiError ? error : new ApiError(0, 50001, '学者检索失败')
         failure.value = apiError
         result.value = null
@@ -102,7 +157,7 @@ watch(
                 id="scholar-query"
                 v-model="keyword"
                 type="search"
-                placeholder="按姓名检索学者，例如 林一"
+                :placeholder="authorChips[0] ? `按姓名检索学者，例如 ${authorChips[0].name}` : '输入姓名检索学者'"
                 autocomplete="off"
             />
             <button
@@ -117,7 +172,27 @@ watch(
             <ActionButton text="查找学者" size="sm" variant="signal" :rail="false" type="submit" />
         </form>
 
-        <div v-if="status === 'loading'" class="arc-scholar-grid" aria-hidden="true">
+        <nav v-if="authorChips.length" class="arc-author-strip" aria-label="最近成果作者速览">
+            <span class="arc-author-strip-label">
+                <Icon name="user" :size="15" aria-hidden="true" />
+                <span>最近成果作者</span>
+            </span>
+            <div class="arc-author-chips">
+                <RouterLink
+                    v-for="author in authorChips"
+                    :key="author.id"
+                    :to="{ name: 'scholars', query: { q: author.name } }"
+                    class="arc-author-chip"
+                    :class="{ 'is-active': author.name === terms }"
+                    :aria-current="author.name === terms ? 'page' : undefined"
+                >
+                    <ScholarAvatar :name="author.name" size="sm" />
+                    <span class="arc-author-chip-name">{{ author.name }}</span>
+                </RouterLink>
+            </div>
+        </nav>
+
+        <div v-if="status === 'loading' || bootstrapping" class="arc-scholar-grid" aria-hidden="true">
             <SkeletonBlock v-for="card in 6" :key="card" variant="card" :count="1" label="正在检索学者" />
         </div>
         <StatePanel
@@ -140,8 +215,8 @@ watch(
             v-else-if="status === 'idle'"
             kind="empty"
             art="search"
-            title="先输入姓名"
-            message="学者检索需要一个姓名关键词；不接受空查询。"
+            title="暂时没有可速览的作者"
+            message="最近成果暂未提供可识别的作者姓名；请在上方输入学者姓名进行检索。"
         />
         <StatePanel
             v-else-if="!result || result.items.length === 0"

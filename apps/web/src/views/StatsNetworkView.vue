@@ -11,6 +11,7 @@ import { usePanel } from '@/api/usePanel'
 import {
     scopeOf,
     STATS_ADVANCED_KEY,
+    STATS_SCHOLAR_NAME_KEY,
     useStatsScope,
 } from '@/composables/useStatsScope'
 
@@ -21,9 +22,14 @@ import {
  */
 const state = useStatsScope()
 const openAdvanced = inject(STATS_ADVANCED_KEY, null)
+const scholarName = inject(STATS_SCHOLAR_NAME_KEY, null)
 
 const scope = computed(() => scopeOf(state.value))
 const focus = computed(() => state.value.scholar)
+const networkTitle = computed(() => {
+    const name = scholarName?.value
+    return '合作网络 · ' + (name || focus.value)
+})
 
 const graph = usePanel(statistics.getScholarNetwork, { keep: true })
 const centrality = usePanel(statistics.getNetworkCentrality, { keep: true })
@@ -108,7 +114,7 @@ function findPath(): void {
 
         <StatsPanel
             v-else
-            :title="'合作网络 · ' + focus"
+            :title="networkTitle"
             icon="network"
             :panel="graph"
             variant="panel"
