@@ -1,15 +1,17 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import ActionButton from '@/components/ActionButton.vue'
-import CountUp from '@/components/CountUp.vue'
 import DisciplineThumb from '@/components/DisciplineThumb.vue'
 import Icon from '@/components/Icon.vue'
 import ScholarAvatar from '@/components/ScholarAvatar.vue'
 import TerrainMap from '@/components/TerrainMap.vue'
 import TypeSeal from '@/components/TypeSeal.vue'
 import type { IconName } from '@/components/icons'
-import { fields, outputTypes, outputs, scholars, type OutputType, type Scholar } from '@/data/demo'
+import { api } from '@/api/client'
+import { BROWSE_SORT, BROWSE_YEAR_FROM } from '@/api/browse'
+import type { OutputType, SearchResult } from '@/api/contract'
+import { authorLine, fieldLabel, formatCount, formatRelatedDate, typeLabel } from '@/api/format'
 
 const query = ref('')
 const router = useRouter()
@@ -19,6 +21,7 @@ function search(): void {
     router.push({ path: '/archive/outputs', query: q ? { q } : {} })
 }
 
+/** 首屏快捷入口与顶端检索区保持既有结构，不在本批改动。 */
 const quickLinks: { to: string; icon: IconName; label: string }[] = [
     { to: '/archive/outputs', icon: 'archive', label: '成果检索' },
     { to: '/archive/scholars', icon: 'user', label: '学者门户' },
@@ -26,58 +29,94 @@ const quickLinks: { to: string; icon: IconName; label: string }[] = [
     { to: '/workbench', icon: 'grid', label: '工作台' },
 ]
 
-const overview = computed<{ key: string; label: string; en: string; icon: IconName; value: number }[]>(() => [
-    { key: 'outputs', label: '成果档案', en: 'OUTPUTS', icon: 'archive', value: outputs.length },
-    { key: 'scholars', label: '研究学者', en: 'SCHOLARS', icon: 'user', value: scholars.length },
-    { key: 'fields', label: '学科方向', en: 'FIELDS', icon: 'book', value: fields.length },
+/** 首页下半区直接消费线上检索接口，不再展示与线上数据脱节的本地演示卡片。 */
+const live = ref<SearchResult | null>(null)
+const liveState = ref<'loading' | 'ready' | 'error'>('loading')
+const liveError = ref('')
+let liveSequence = 0
+
+async function loadLive(): Promise<void> {
+    const current = ++liveSequence
+    liveState.value = 'loading'
+    liveError.value = ''
+    try {
+        const response = await api.searchOutputs({
+            yearFrom: BROWSE_YEAR_FROM,
+            sort: BROWSE_SORT,
+            size: 3,
+            facets: ['type', 'field', 'year'],
+        })
+        if (current !== liveSequence) return
+        live.value = response
+        liveState.value = 'ready'
+    } catch (error) {
+        if (current !== liveSequence) return
+        live.value = null
+        liveState.value = 'error'
+        liveError.value = error instanceof Error && error.message ? error.message : '线上数据读取失败'
+    }
+}
+
+onMounted(() => { void loadLive() })
+
+const liveReady = computed(() => liveState.value === 'ready' && live.value !== null)
+
+const liveFields = computed(() =>
+    (live.value?.facets.field ?? [])
+        .filter((bucket) => bucket.value !== 'UNCLASSIFIED')
+        .map((bucket) => ({ ...bucket, name: fieldLabel(bucket.value) })),
+)
+
+const overview = computed<{ key: string; label: string; en: string; icon: IconName; value: number | null; to: string }[]>(() => [
+    { key: 'outputs', label: '成果档案', en: 'OUTPUTS', icon: 'archive', value: liveReady.value ? live.value!.total : null, to: '/archive/outputs' },
+    { key: 'fields', label: '学科方向', en: 'FIELDS', icon: 'book', value: liveReady.value ? liveFields.value.length : null, to: '#hm-disciplines' },
+    { key: 'types', label: '成果类型', en: 'TYPES', icon: 'grid', value: liveReady.value ? live.value!.facets.type.length : null, to: '#hm-types' },
 ])
 
 const typeOrder: OutputType[] = ['paper', 'patent', 'project', 'award']
 
-const typeStats = computed(() =>
-    typeOrder.map((value) => {
-        const meta = outputTypes.find((item) => item.value === value)
-        const count = outputs.filter((item) => item.type === value).length
-        return { value, label: meta?.label ?? value, count }
-    }),
-)
+const typeStats = computed(() => {
+    const buckets = live.value?.facets.type ?? []
+    const total = live.value?.total ?? 0
+    return typeOrder.map((value) => {
+        const count = buckets.find((bucket) => bucket.value === value)?.count ?? 0
+        return {
+            value,
+            label: typeLabel(value),
+            count,
+            share: total > 0 ? Math.round((count / total) * 100) : 0,
+            to: { path: '/archive/outputs', query: { type: value } },
+        }
+    })
+})
 
-const typeAria = computed(
-    () => `成果类型占比：${typeStats.value.map((item) => `${item.label} ${item.count} 项`).join('，')}`,
-)
+const typeAria = computed(() => {
+    if (!liveReady.value) return '成果类型占比读取中'
+    return `成果类型占比：${typeStats.value.map((item) => `${item.label} ${item.count} 项`).join('，')}`
+})
 
 const fieldStats = computed(() => {
-    const counts = fields.map((field) => outputs.filter((item) => item.field === field.code).length)
-    const max = Math.max(1, ...counts)
-    return fields.map((field, index) => ({
-        ...field,
-        count: counts[index] ?? 0,
-        ratio: (counts[index] ?? 0) / max,
-        share: Math.round(((counts[index] ?? 0) / outputs.length) * 100),
+    const buckets = liveFields.value
+    const total = live.value?.total ?? 0
+    const max = Math.max(1, ...buckets.map((bucket) => bucket.count))
+    return buckets.map((field, index) => ({
+        code: field.value,
+        name: field.name,
+        count: field.count,
+        scene: index % 3,
+        ratio: field.count / max,
+        share: total > 0 ? Math.round((field.count / total) * 100) : 0,
+        to: { path: '/archive/outputs', query: { field: field.value, sort: 'recency' } },
     }))
 })
 
-function scholarsOf(ids: string[]): Scholar[] {
-    return ids
-        .map((id) => scholars.find((person) => person.id === id))
-        .filter((person): person is Scholar => Boolean(person))
-}
-
-const latest = computed(() =>
-    outputs.slice(0, 3).map((item) => ({
-        ...item,
-        authorList: scholarsOf(item.authors),
-        fieldName: fields.find((field) => field.code === item.field)?.name ?? item.field,
-    })),
-)
-
-const maxCitations = computed(() => Math.max(1, ...latest.value.map((item) => item.citations)))
-
-const pad2 = (value: number): string => String(value).padStart(2, '0')
+const latest = computed(() => (liveReady.value ? live.value!.items.slice(0, 3) : []))
+const maxCitations = computed(() => Math.max(1, ...latest.value.map((item) => item.citationCount ?? 0)))
 </script>
 
 <template>
     <div class="home wrap hm-home">
+        <!-- 首屏保持 P5 结构与样式不变 -->
         <section class="atlas hm-hero">
             <div class="atlas-intro hm-intro">
                 <div class="atlas-kicker mono"><i aria-hidden="true"></i> SCHOLARIS <span>/</span> 学术成果分享平台</div>
@@ -110,33 +149,47 @@ const pad2 = (value: number): string => String(value).padStart(2, '0')
             <TerrainMap />
         </section>
 
-        <section id="archive-overview" class="hm-overview" aria-label="本地样例数据概况">
+        <section id="archive-overview" class="hm-overview" aria-label="线上成果数据概况">
             <header class="hm-overview-head">
                 <div class="hm-overview-title">
-                    <span class="eyebrow">ARCHIVE OVERVIEW</span>
+                    <span class="eyebrow">LIVE OVERVIEW</span>
                     <h2>档案概览</h2>
                 </div>
-                <span class="demo-label hm-legend"><Icon name="info" :size="13" aria-hidden="true" />静态样例</span>
+                <span v-if="liveState === 'loading'" class="demo-label hm-legend"><Icon name="running" :size="13" aria-hidden="true" />读取中</span>
+                <button v-else-if="liveState === 'error'" type="button" class="demo-label hm-legend hm-retry" @click="loadLive">
+                    <Icon name="reset" :size="13" aria-hidden="true" />读取失败，重试
+                </button>
+                <span v-else class="demo-label hm-legend"><Icon name="info" :size="13" aria-hidden="true" />线上检索数据</span>
             </header>
 
             <div class="hm-metrics">
-                <article
+                <RouterLink
                     v-for="(stat, index) in overview"
                     :key="stat.key"
-                    class="hm-metric"
+                    class="hm-metric hm-metric-link"
                     :style="{ '--i': index }"
+                    :to="stat.to"
+                    :aria-label="`${stat.label} ${formatCount(stat.value)}，点击查看`"
                 >
                     <span class="hm-metric-icon" aria-hidden="true"><Icon :name="stat.icon" :size="20" /></span>
                     <div class="hm-metric-body">
-                        <span class="hm-metric-num mono"><CountUp :to="stat.value" /></span>
+                        <span class="hm-metric-num mono">{{ formatCount(stat.value) }}</span>
                         <span class="hm-metric-label">{{ stat.label }}</span>
                         <span class="hm-metric-en mono">{{ stat.en }}</span>
                     </div>
-                </article>
+                    <span class="hm-metric-go" aria-hidden="true"><Icon name="forward" :size="18" /></span>
+                </RouterLink>
             </div>
 
+            <p v-if="liveState === 'error'" class="hm-live-error" role="alert">
+                <Icon name="warning" :size="16" aria-hidden="true" />
+                <span>线上成果暂时读取失败（{{ liveError }}）。可重试，或直接进入成果检索。</span>
+                <button type="button" class="hm-inline-btn" @click="loadLive">重试</button>
+                <RouterLink class="hm-inline-btn" to="/archive/outputs">进入成果检索</RouterLink>
+            </p>
+
             <div class="hm-distributions">
-                <article class="hm-dist">
+                <article id="hm-types" class="hm-dist">
                     <header class="hm-dist-head">
                         <span class="eyebrow">OUTPUT TYPES</span>
                         <h3>成果类型占比</h3>
@@ -147,14 +200,17 @@ const pad2 = (value: number): string => String(value).padStart(2, '0')
                             :key="type.value"
                             class="hm-type-seg"
                             :class="`is-t${index}`"
-                            :style="{ flexGrow: type.count, '--i': index }"
+                            :style="{ flexGrow: Math.max(1, type.count), '--i': index }"
                         ><i></i></span>
                     </div>
                     <ul class="hm-type-legend">
                         <li v-for="type in typeStats" :key="type.value">
-                            <TypeSeal :type="type.value" compact />
-                            <span class="hm-type-name">{{ type.label }}</span>
-                            <strong class="mono">{{ pad2(type.count) }}</strong>
+                            <RouterLink class="hm-type-link" :to="type.to" :aria-label="`${type.label} ${liveReady ? type.count : '读取中'} 项，点击查看`">
+                                <TypeSeal :type="type.value" compact />
+                                <span class="hm-type-name">{{ type.label }}</span>
+                                <strong class="mono">{{ liveReady ? formatCount(type.count) : '—' }}</strong>
+                                <span class="hm-type-go" aria-hidden="true">→</span>
+                            </RouterLink>
                         </li>
                     </ul>
                 </article>
@@ -164,22 +220,25 @@ const pad2 = (value: number): string => String(value).padStart(2, '0')
                         <span class="eyebrow">DISCIPLINES</span>
                         <h3>学科分布</h3>
                     </header>
-                    <ul class="hm-field-bars">
+                    <ul v-if="fieldStats.length" class="hm-field-bars">
                         <li v-for="(field, index) in fieldStats" :key="field.code">
-                            <div class="hm-field-line">
-                                <span><span class="mono hm-field-code">{{ field.code }}</span>{{ field.name }}</span>
-                                <strong class="mono">{{ pad2(field.count) }}<small> / {{ field.share }}%</small></strong>
-                            </div>
-                            <div class="hm-bar" role="img" :aria-label="`${field.name} ${field.count} 项，占样例成果 ${field.share}%`">
-                                <i :style="{ '--ratio': field.ratio, '--i': index }"></i>
-                            </div>
+                            <RouterLink class="hm-field-link" :to="field.to" :aria-label="`${field.name} ${field.count} 项，占 ${field.share}%，点击查看`">
+                                <div class="hm-field-line">
+                                    <span><span class="mono hm-field-code">{{ field.code }}</span>{{ field.name }}</span>
+                                    <strong class="mono">{{ formatCount(field.count) }}<small> / {{ field.share }}%</small></strong>
+                                </div>
+                                <div class="hm-bar" role="img" :aria-label="`${field.name} ${field.count} 项，占 ${field.share}%`">
+                                    <i :style="{ '--ratio': field.ratio, '--i': index }"></i>
+                                </div>
+                            </RouterLink>
                         </li>
                     </ul>
+                    <p v-else class="hm-live-placeholder">{{ liveState === 'error' ? '学科数据读取失败，请重试' : '正在读取线上学科…' }}</p>
                 </article>
             </div>
         </section>
 
-        <section class="home-section hm-section" aria-labelledby="hm-discipline-title">
+        <section id="hm-disciplines" class="home-section hm-section" aria-labelledby="hm-discipline-title">
             <div class="section-heading hm-section-head">
                 <div>
                     <span class="eyebrow">01 / EXPLORE BY DISCIPLINE</span>
@@ -187,33 +246,39 @@ const pad2 = (value: number): string => String(value).padStart(2, '0')
                 </div>
                 <RouterLink class="text-link" to="/archive/outputs">全部成果 ↗</RouterLink>
             </div>
-            <div class="discipline-grid">
-                <article
+            <div v-if="fieldStats.length" class="discipline-grid">
+                <RouterLink
                     v-for="(field, index) in fieldStats"
                     :key="field.code"
                     class="discipline-card hm-disc-card"
                     :style="{ '--i': index }"
+                    :to="field.to"
+                    :aria-label="`${field.name}，${field.count} 项成果，点击查看`"
                 >
                     <div class="hm-disc-thumb">
-                        <DisciplineThumb :scene="index" />
+                        <DisciplineThumb :scene="field.scene" />
                     </div>
                     <div class="hm-disc-content">
                         <div class="hm-disc-meta">
                             <span class="mono">0{{ index + 1 }} / {{ field.code }}</span>
-                            <span class="mono hm-disc-share">占最大方向 {{ Math.round(field.ratio * 100) }}%</span>
+                            <span class="mono hm-disc-share">占 {{ field.share }}%</span>
                         </div>
                         <h3>{{ field.name }}</h3>
-                        <span class="eyebrow">{{ field.en }}</span>
-                        <div class="hm-bar hm-disc-bar" role="img" :aria-label="`${field.name}共 ${field.count} 项样例成果`">
+                        <span class="eyebrow">CODE {{ field.code }}</span>
+                        <div class="hm-bar hm-disc-bar" role="img" :aria-label="`${field.name}共 ${field.count} 项成果`">
                             <i :style="{ '--ratio': field.ratio, '--i': index }"></i>
                         </div>
                         <div class="discipline-bottom">
-                            <strong class="mono">{{ pad2(field.count) }}</strong>
+                            <strong class="mono">{{ formatCount(field.count) }}</strong>
                             <span>项成果</span>
+                            <span class="hm-disc-go">查看 <b aria-hidden="true">→</b></span>
                         </div>
                     </div>
-                </article>
+                </RouterLink>
             </div>
+            <p v-else class="hm-live-placeholder hm-live-placeholder--section">
+                {{ liveState === 'error' ? '线上学科暂时读取失败，点击上方“重试”刷新。' : '正在读取线上学科…' }}
+            </p>
         </section>
 
         <section class="home-section home-latest hm-section" aria-labelledby="hm-latest-title">
@@ -226,34 +291,40 @@ const pad2 = (value: number): string => String(value).padStart(2, '0')
                     浏览论文 ↗
                 </RouterLink>
             </div>
-            <div class="hm-output-grid">
-                <article
+            <div v-if="latest.length" class="hm-output-grid">
+                <RouterLink
                     v-for="(item, index) in latest"
                     :key="item.id"
                     class="hm-output-card"
                     :style="{ '--i': index }"
+                    :to="{ name: 'output-detail', params: { id: item.id } }"
+                    :aria-label="`${item.title}，点击查看成果详情`"
                 >
                     <header class="hm-card-top">
                         <TypeSeal :type="item.type" />
-                        <span class="hm-card-field mono">{{ item.field }} · {{ item.fieldName }}</span>
-                        <span class="hm-card-year mono">{{ item.year }}</span>
+                        <span class="hm-card-field mono">{{ typeLabel(item.type) }} · {{ formatRelatedDate(item.relatedDate) }}</span>
+                        <span class="hm-card-year mono">{{ item.relatedDate?.value ?? '未知' }}</span>
                     </header>
                     <h3 class="hm-card-title">{{ item.title }}</h3>
                     <div class="hm-card-authors">
                         <span class="hm-avatars" aria-hidden="true">
-                            <ScholarAvatar v-for="person in item.authorList" :key="person.id" :name="person.name" size="sm" />
+                            <ScholarAvatar v-for="person in item.authors.slice(0, 3)" :key="person.id" :name="person.name" size="sm" />
                         </span>
-                        <span class="hm-author-names">{{ item.authorList.map((person) => person.name).join(' · ') }}</span>
+                        <span class="hm-author-names">{{ authorLine(item.authors.map((person) => person.name)) }}</span>
                     </div>
                     <div class="hm-cite">
-                        <span class="hm-cite-cap mono">CITED</span>
-                        <div class="hm-cite-track" role="img" :aria-label="`示例引用 ${item.citations} 次`">
-                            <i :style="{ '--ratio': item.citations / maxCitations, '--i': index }"></i>
+                        <span class="hm-cite-cap mono">被引</span>
+                        <div class="hm-cite-track" role="img" :aria-label="`被引 ${item.citationCount ?? '未知'} 次`">
+                            <i :style="{ '--ratio': (item.citationCount ?? 0) / maxCitations, '--i': index }"></i>
                         </div>
-                        <strong class="mono">{{ pad2(item.citations) }}</strong>
+                        <strong class="mono">{{ item.citationCount ?? '—' }}</strong>
                     </div>
-                </article>
+                    <span class="hm-card-detail">查看详情 <b aria-hidden="true">→</b></span>
+                </RouterLink>
             </div>
+            <p v-else class="hm-live-placeholder hm-live-placeholder--section">
+                {{ liveState === 'error' ? '线上最近归档暂时读取失败，点击上方“重试”刷新。' : '正在读取线上最近归档…' }}
+            </p>
         </section>
 
         <section class="hm-claim" aria-labelledby="hm-claim-title">

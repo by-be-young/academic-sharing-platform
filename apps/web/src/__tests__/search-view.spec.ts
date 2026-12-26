@@ -91,7 +91,7 @@ describe('页面 01/02 检索页状态', () => {
         expect(wrapper.text()).toContain('其他记录')
         const chips = wrapper.findAll('.arc-chips .chip-main')
         expect(chips.some((chip) => chip.text().includes('未分类'))).toBe(true)
-        await chips.find((chip) => chip.text().includes('0812'))!.trigger('click')
+        await chips.find((chip) => chip.text().includes('计算机科学与技术'))!.trigger('click')
         await settle(wrapper)
         expect(wrapper.text()).not.toContain('其他记录')
         await wrapper.get('a[href="/archive/outputs/900001"]').trigger('click')
@@ -105,7 +105,7 @@ describe('页面 01/02 检索页状态', () => {
         const { wrapper, router } = await mountSearch({ ...filters, field: '0812', page: '2' })
         const chips = wrapper.findAll('.arc-chips .chip-main')
         expect(chips).toHaveLength(1)
-        expect(chips[0]!.text()).toContain('0812')
+        expect(chips[0]!.text()).toContain('计算机科学与技术')
         expect(chips[0]!.attributes('aria-pressed')).toBe('true')
         const fieldBlock = wrapper.findAll('.arc-rail-block').find((block) => block.text().includes('学科方向'))!
         await fieldBlock.get('.arc-clear').trigger('click')
@@ -195,6 +195,31 @@ describe('页面 01/02 检索页状态', () => {
         await wrapper.vm.$nextTick()
         expect(wrapper.findAll('.arc-card')).toHaveLength(1)
         expect(wrapper.find('a[href="/archive/outputs/900001"]').exists()).toBe(true)
+    })
+
+    it('无筛选条件进入时直接展示线上成果，学科分面显示可读名称', async () => {
+        const requests: URLSearchParams[] = []
+        respond(url => {
+            requests.push(new URL(url, 'https://gateway.invalid').searchParams)
+            return {
+                status: 200,
+                body: envelope({
+                    ...oneResult,
+                    total: 10331,
+                    facets: {
+                        ...oneResult.facets,
+                        field: [{ value: 'SYN-F01', count: 1295 }],
+                    },
+                }),
+            }
+        })
+        const { wrapper } = await mountSearch({})
+        expect(requests[0]?.get('yearFrom')).toBe('1')
+        expect(requests[0]?.get('sort')).toBe('relevance')
+        expect(wrapper.text()).toContain('全部已知年份')
+        expect(wrapper.text()).toContain('学术成果平台的数据治理方法研究')
+        expect(wrapper.text()).toContain('学科方向 01')
+        expect(wrapper.findAll('.arc-row')).toHaveLength(1)
     })
 
     it('空态：合法查询无命中时显示空结果提示', async () => {

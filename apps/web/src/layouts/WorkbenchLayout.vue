@@ -9,7 +9,7 @@ import { session } from '@/api/client'
 
 /**
  * 工作台外壳：桌面左侧模块图标导航，顶部面包屑与状态汇总芯片；
- * 窄屏模块导航转为横向可滑条，未登录时给出登录与学者认领图形入口。
+ * 窄屏模块导航换行完整展示，未登录时给出访客说明与登录、学者认领图形入口。
  * 导航只表达入口，权限判断仍由网关与业务服务执行。
  */
 interface WorkModule {
@@ -120,7 +120,7 @@ function isActive(item: WorkModule): boolean {
             <div class="wb-main">
                 <div v-if="!signedIn" class="wb-guest" role="note">
                     <span class="wb-guest-glyph" aria-hidden="true"><Icon name="locked" :size="18" /></span>
-                    <p class="wb-guest-text">未登录 · 登录后可提交认领申请或使用管理模块</p>
+                    <p class="wb-guest-text">访客预览 · 下方可查看只读内容，登录后可提交申请或执行管理操作</p>
                     <div class="wb-guest-actions">
                         <RouterLink class="wb-guest-link is-primary" :to="{ name: 'login' }">
                             <Icon name="id-card" :size="16" aria-hidden="true" />
