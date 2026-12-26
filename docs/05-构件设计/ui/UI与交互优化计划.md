@@ -1,6 +1,6 @@
 # UI 与交互优化计划（草案）
 
-> **上游依据**：[视觉规范 v3.10](视觉规范.md)、[UI 设计说明书](UI设计说明书.md)、[页面 00～10](pages/00-通用约定.md)、[设计令牌](../../../apps/packages/ui-tokens/tokens.css)。
+> **上游依据**：[视觉规范 v3.11](视觉规范.md)、[UI 设计说明书](UI设计说明书.md)、[页面 00～10](pages/00-通用约定.md)、[设计令牌](../../../apps/packages/ui-tokens/tokens.css)。
 > **下游文档**：确认后修订视觉规范 v3.2、页面文档与 UI 设计说明书信息架构章节，并驱动 `apps/web` 改造。
 > **状态**：草案，待人工评审。本轮只产出本计划，不改动代码与既有规范正文。
 
@@ -17,6 +17,7 @@
 | v0.7 | 2026-12-25 | 吴昌骏 / 待评审 | 记录 P6 次级页面与共享过渡：L3 成果/学者共享元素、登录身份通行证、能力目录 Bento 图形页、404/未接入页与验证证据 |
 | v0.8 | 2026-12-26 | 吴昌骏 / 待评审 | 记录 P7 易用性修复：首页下半区线上数据与真实入口、检索空条件浏览、学科可读标签、工作台访客提示与窄屏换行 |
 | v0.9 | 2026-12-26 | 吴昌骏 / 待评审 | 记录 P8 体验收口：档案与学者卡片跨行严格等高、统计页默认范围与可读学科选择器、网络示例学者、机构空态解释、学者目录作者速览 |
+| v0.10 | 2026-12-27 | 吴昌骏 / 待评审 | 记录 P9 工作台访客体验收口：WorkGate 访问门禁、鉴权模块访客分流、门户维护引导与登录回跳、移动端首屏布局 |
 
 ## 1. 目标与边界
 
@@ -442,9 +443,32 @@ P0 已按本清单修订并升到 v3.2；P1 追加 §6 页面范式、§7 窄屏
 
 发布（2026-12-26）：分支 `feature/feat/ui-p8-polish` 提交 `83ab95c6` 经 PR #74 的 `docs` 与两次 `verify` 检查全部通过后合入 develop（合并提交 `981ed9c0`）；从合并后的 develop 构建并单服务发布 `web-ui-981ed9c-20261226`，`web.tar.gz` SHA256 为 `63ee7a234a866a63a8c81b69a69a6436eb78fd5c1d00d06a3cf0bd00ddded22b`，54 个构建文件逐个校验通过，仅重建 web 容器，其余容器未变，健康状态 healthy；旧镜像 `1d01d20a7ed464b0a1524ae3f7f2ad2f5a29475b54cefaa2fa3e076a9ed3b320` 标记为 `scholaris-web:before-web-ui-981ed9c-20261226`，新镜像 `3d02ca6c8e2bbf0f9c997bc47516d4240814d30812771003d7a970e14e96dc0d` 为 latest。公网核对：HTTP 首页 301 跳转 HTTPS；首页入口 `assets/index-bai4jici.js` 与本地 SHA256 一致（`b410f1d5fd96e3e93924f78620c51b1d5e4fd2a8b9c42044fada6c50d6356e31`）；`/`、`/archive/outputs`、`/archive/scholars`、`/stats/overview`、`/stats/network`、`/stats/institutions`、`/workbench/claims`、`/healthz` 均 200，`/api/v1/ping` 返回 `pong`；公网真实 Chrome 走查复核卡片等高、统计默认范围、网络示例学者、机构空态解释、学者作者速览与首页等高均与本地一致，1366/375 无横向溢出，证据存 `build/ui/p8-public-*.png`、`p8-public-audit.json`。
 
+### 11.9 P9 实施记录（工作台访客门禁与登录回跳）
+
+范围：按用户“继续优化”指令与公网 P8 基线审计（`build/ui/p9-before-audit.json`）追加。不改视觉主题、首页首屏、顶栏、主导航、主路由与后端契约。
+
+| 基线问题 | P9 实际落地 | 对应源码 |
+| --- | --- | --- |
+| 访客进入工作台鉴权模块时，访客横幅下又出现宽幅粉红告警“请先登录账号” | 新增共享 `WorkGate` 访问门禁：点阵底、168px 同心轨道与信号黄核心图标（窄屏 102px），`ACCOUNT REQUIRED / 登录后访问` 代码行、模块门禁标题、一句权限说明与「账号登录」「浏览公开成果 / 学者目录」两枚入口；`prefers-reduced-motion` 下停用轨道与入场动效 | `components/WorkGate.vue`、`styles/workbench.css` |
+| 访客页面仍渲染可输入的创建采集任务、权限变更、审计筛选表单与 0 条分页 | `ClaimQueue`、`CollectionView`、`GovernanceView`、`AuditView`、`AccessView` 以内存会话判断访客，`onMounted` 不发起列表请求，`WorkPanel` 以 `guest` 与模块门禁文案隐藏红色消息、工具栏、表单与分页；已登录路径不改 | `components/WorkPanel.vue`、`components/ClaimQueue.vue`、`views/{Collection,Governance,Audit,Access}View.vue` |
+| 壳层访客提示与鉴权门禁语义重复，登录入口不带返回目标 | 访客提示精简为“访客模式 · 登录后查看工作台数据并执行操作”；壳层登录入口与门禁主入口均携带当前路径 `redirect`；登录页校验站内路径后 `router.replace` 回原页面，拒绝 `//` 与 `/login` | `layouts/WorkbenchLayout.vue`、`views/LoginView.vue` |
+| 门户维护未带学者编号或访客访问时显示 `REQUEST FAILED / 门户维护暂时不可用`；鉴权模块 401 文案为“请先登录账号” | 门户维护拆分为访客门禁、已登录未选学者引导（去学者目录 / 返回我的申请）、加载、403 权限态与真实错误态；访客与未选学者均不发请求；`useTask` 会话失效文案改为“登录状态已失效，请重新登录” | `views/ProfileManageView.vue`、`api/task.ts` |
+| 375 宽工作台顶部芯片、访客横幅与页面门禁叠加，登录按钮落到首屏之外 | 640px 以下隐藏工作台顶部状态芯片，且页内存在门禁时隐藏重复访客横幅；门禁图形缩至 102px、两枚入口纵向占满；工作台页高由 1,448–1,606px 降到 1,292px，首屏可见门禁标题与两枚入口 | `styles/workbench.css` |
+
+收窄与保留项：
+
+1. 工作台访客仍保留左侧模块导航与页头，只把鉴权内容替换为门禁；不向访客展示任何私有列表、条数或操作回执，也不把 401 当作 200 空数据。
+2. 已登录页面行为、403 权限态、接口 503 错误态与刷新/重试入口保持不变；仅新增访客分流与登录回跳。
+3. 未改 `services`、`contracts`、`specs`、`data-plane`；未新增依赖；未改后端鉴权与契约。
+4. 未改首屏 `.hm-hero` 与全局顶栏；`p9` 仅调整工作台访客体验、门户维护引导与登录页回跳。
+
+验证（2026-12-27，仓库根）：`npm run typecheck` 通过；`npm run test --workspace @asp/web` 12 个文件 122 项通过（`workbench.spec.ts` 新增访客门禁不发请求/不渲染表单分页与登录 `redirect` 回跳及站外拒绝用例；`profile-manage.spec.ts` 新增访客门禁不发请求与已登录未选学者引导用例）；`npm run build` 通过；`npm run check:docs` 通过（功能提交时 1080 个文本文件、130 份提示词、0 问题）；`git diff --check` 无空白错误。真实 Chrome 通过调试协议在 1366 与 375 宽逐页核对 7 个工作台模块、带学者编号的门户维护与登录页：所有访客页面门禁标题与说明正确、主入口 href 为 `/login?redirect=<当前路径>`、表单 0、分页 0、红色消息 0、私有接口请求 0、无整页横向溢出；375 宽门禁高 334–356px，滚动高度 1,292px，首屏可见标题与两枚入口。截图与报告存 `build/ui/p9-after-*.png`、`p9-after-local-audit.json`。
+
+发布（2026-12-27）：分支 `feature/feat/ui-p9-workbench-guest-gate` 提交 `b2d46c6` 经 PR #76 的 `docs` 与两次 `verify` 检查全部通过后合入 develop（合并提交 `62e25fb5`）；从合并后的 develop 构建并单服务发布 `web-ui-62e25fb-20261227`，`web.tar.gz` SHA256 为 `e8bf3154885fe8364d583443487e347d2c8a9870705af2b59a7fef20fceaf294`，55 个构建文件逐个校验通过，仅重建 web 容器，其余容器未变，健康状态 healthy；旧镜像 `3d02ca6c8e2bbf0f9c997bc47516d4240814d30812771003d7a970e14e96dc0d` 标记为 `scholaris-web:before-web-ui-62e25fb-20261227`，新镜像 `a2fc99b3575fb9d079e8c7346c7a82cb0196f30a67ec4bcf568ffeb7f11f1547` 为 latest。公网核对：HTTP 首页 301 跳转 HTTPS；首页入口 `assets/index-D2SUtzHi.js` 与本地 SHA256 一致（`0aabd0390da4400facea2178e1ec9e8a50c0098d11de60b8ce1939b2da591c38`）；`/healthz` 200，`/api/v1/ping` 返回 `pong`；公网真实 Chrome 复核 7 个工作台模块、两类门户维护入口与登录页，门禁标题、回跳 href、0 表单 / 0 分页 / 0 红色告警 / 0 私有请求、375 无横向溢出均与本地一致，证据存 `build/ui/p9-public-*.png`、`p9-public-audit.json`。
+
 ## 12. 过程留痕
 
-- 提示词登记：实施前在 `prompts/` 登记本次提示词并在 [prompts/README.md](../../../prompts/README.md) 登记一次，编号以清单实际最大值为准（P3 已登记至 PRM-CODEGEN-057，P4 已登记至 PRM-CODEGEN-058，P5 已登记至 PRM-CODEGEN-059，P6 已登记至 PRM-CODEGEN-060，P7 已登记至 PRM-CODEGEN-061，P8 已登记至 PRM-CODEGEN-062）。
+- 提示词登记：实施前在 `prompts/` 登记本次提示词并在 [prompts/README.md](../../../prompts/README.md) 登记一次，编号以清单实际最大值为准（P3 已登记至 PRM-CODEGEN-057，P4 已登记至 PRM-CODEGEN-058，P5 已登记至 PRM-CODEGEN-059，P6 已登记至 PRM-CODEGEN-060，P7 已登记至 PRM-CODEGEN-061，P8 已登记至 PRM-CODEGEN-062，P9 已登记至 PRM-CODEGEN-063）。
 - AI 使用日志：[AI 使用日志](../../10-过程记录/AI使用日志.md) 追加条目。
 - 交接单：每阶段按[任务拆解与 Agent 交接](../../09-协作规范/08-任务拆解与Agent交接.md) 出交接单。
 - 证据：走查截图与布局稳定性报告存 `build/ui`，测试报告按需入 `docs/06-测试`。
