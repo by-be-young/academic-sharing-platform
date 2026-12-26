@@ -25,5 +25,12 @@ include = ["commons*", "collector*", "etl*", "bulk*"]
 [tool.pytest.ini_options]
 testpaths = ["../tests/unit/collector", "../tests/collector", "../tests/unit/etl", "../tests/etl", "../tests/events", "../tests/bulk"]
 
+[tool.coverage.run]
+source = ["etl.clean", "etl.disambig"]
+
+[tool.coverage.report]
+show_missing = true
+precision = 2
+
 [tool.setuptools.package-data]
 etl = ["policy.json", "merge/sqlite.sql"]
