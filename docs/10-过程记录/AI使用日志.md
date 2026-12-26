@@ -47,6 +47,7 @@
 | v1.39 | 2026-12-26 | 吴昌骏 / 待评审 | 追加 UI-P8 体验收口执行记录：档案/首页/学者卡片等高、统计默认范围与可读学科选择器、网络示例学者、机构空态解释、学者作者速览 |
 | v1.40 | 2026-12-27 | 吴昌骏 / 待评审 | 追加 UI-P9 工作台访客体验收口执行记录：WorkGate 访问门禁、鉴权模块访客分流、门户维护引导与登录回跳 |
 | v1.41 | 2026-12-27 | 吴昌骏 / 待评审 | 追加 UI-P10 进度语义统一与网络可读性收口执行记录：进度条统一信号黄、采集运行流光、合作网络焦点邻域默认视图 |
+| v1.42 | 2026-12-27 | 吴昌骏 / 待评审 | 追加 UI-P11 单值刻度条统一信号黄与首页概览收口执行记录 |
 
 ## 修订记录
 
@@ -2139,3 +2140,18 @@ deepseekV4.1flash 按用户“全部合入分组主分支，并且修复完善�
 | 回退 | 从 ECS 发布目录 `releases/web-ui-0bdc969-20261227` 的 `previous-dist` 或 `before.tar.gz` 恢复现网 `apps/web/dist`，将 `scholaris-web:before-web-ui-0bdc969-20261227` 重新标记为 latest 后仅重建 web 容器；未演练回滚 |
 | 待确认 | [优化计划](../05-构件设计/ui/UI与交互优化计划.md) §11 总决策、§11.10 收窄；视觉规范 v3.12、页面 00 v1.10、页面 04 v1.5、页面 05 v1.5、页面 06 v1.7、页面 07 v1.5、UI 设计说明书 v1.16、优化计划 v0.11 的人工评审 |
 | 交接 | [UI-P10 交接](交接/UI-P10-20261227-交接.md) |
+
+## 2026-12-27 · UI 与交互优化第十二批（UI-P11 单值刻度条统一信号黄与首页概览收口）· PRM-CODEGEN-065 · 未评审
+
+| 项目 | 记录 |
+| --- | --- |
+| 任务 / 工具 / 模型 | UI-P11 单值刻度条统一信号黄与首页概览收口；Agent 主代理；deepseekV4.1flash；吴昌骏；基线 c3eb1062（develop） |
+| 提示词 | [PRM-CODEGEN-065](../../prompts/codegen/PRM-CODEGEN-065-UI优化第十二批单值刻度条统一信号黄.md)，登记见 [prompts/README.md](../../prompts/README.md) §4.4 |
+| 范围 | 按用户附图与“像这种进度条也要黄色。另外其他的继续优化”指令执行。`MeterBar` 单值默认 `tone` 由 `ink` 改为 `signal`，统计总览类型占比、趋势行、预测误差对比、检索/卡片引用条与组件样张单值刻度统一信号黄并加 1px 墨色内描边，保留显式 `tone="ink"`；首页 `.hm-bar i`、`.hm-cite-track i` 与通用 `.data-bar > span`（含深色面板）统一信号黄并加内描边，悬停过渡深信号黄；首页概览类型图例改为 2×2 描边瓦片、学科分布宽屏改两列四行与左栏等高，640px 以下学科分布回落单列。保留多层构成条、占比环与机构排名双段原语义。更新 `ui-kit.spec.ts`；同步视觉规范 v3.13、页面 00 v1.11、页面 01 v1.6、页面 06 v1.8、UI 设计说明书 v1.17（§3.13）、优化计划 v0.12（§11.11），新增 UI-P11 交接单 |
+| 验证 | `npm run typecheck`、`npm run test --workspace @asp/web`（12 文件 124 项，更新 MeterBar 单值默认 `is-signal` 与显式 `tone="ink"` 为 `is-ink` 用例）、`npm run build`、`npm run check:docs`（功能提交时 1,084 个文本文件、132 份提示词、0 问题）与 `git diff --check` 通过；真实 Chrome 经调试协议在本地与公网 1366/375 宽核对：首页 16 个 `.hm-bar i`（双模板）与被引条、统计类型/趋势/误差刻度、档案行引用条、组件样张单值条计算背景均为 `rgb(255, 214, 0)`、内描边为 `rgb(23, 24, 26) 0px 0px 0px 1px inset`；首页构成条保持墨色阶；组件样张显式 ink 条为 `rgb(23, 24, 26)`；首页 1366 滚动高度 3,003px 降至 2,799px，1366/375 均无整页横向溢出。截图与报告存 `build/ui/p11-after-*.png`、`p11-local-audit.json`、`p11-public-*.png`、`p11-public-audit.json` |
+| 未执行 | 外部 Playwright 走查 `node tools/ui/check-atlas.cjs` 未运行（本机未安装 Playwright）；未做 Chrome 以外浏览器验证；机构排名双段因线上合成数据无已知机构而无可视行，保持源码未改并由既有测试覆盖 |
+| 边界 | 未改后端、数据面、契约、主导航、首屏与顶栏；单值刻度统一信号黄，多层构成条/占比环/机构排名双段不改；不伪造机构或学科数据 |
+| 合并与发布 | 分支 `feature/feat/ui-p11-signal-bars` 提交 `2b57bdf` 经 PR #80 的 `docs` 与两次 `verify` 检查全部通过后合入 develop（合并提交 `a9b375cb`）；从合并后的 develop 构建并单服务发布 `web-ui-a9b375c-20261227`，`web.tar.gz` SHA256 `62a0f81b828cf583a2f191ce5ef8e307c4ea70f2407595ed4c0dbc543cf45662`，55 个构建文件校验通过，仅重建 web 容器，其余容器未变，健康状态 healthy；旧镜像标记 `scholaris-web:before-web-ui-a9b375c-20261227`（`08638e4955a79959d3b5dbe42eecf40791373a83da2209568ae821ad4574f89a`），新镜像 `dc9d233fae3ee679361d2babc5ab700d06fe0e2941c5363a7fb697ff4b34d412` 为 latest。公网 HTTP 首页 301 跳转 HTTPS，入口 `assets/index-B382TQUI.js` 与本地 SHA256 一致（`5c5cff5cfbd0cf4b22a557406a15610d466ac26bc4a15f88adf167a2c4b72d31`），`/healthz` 200、`/api/v1/ping` 为 `pong`；公网真实 Chrome 复核刻度色、首页概览布局与两宽无溢出通过，证据存 `build/ui/p11-public-*.png`、`p11-public-audit.json` |
+| 回退 | 从 ECS 发布目录 `releases/web-ui-a9b375c-20261227` 的 `previous-dist` 或 `before.tar.gz` 恢复现网 `apps/web/dist`，将 `scholaris-web:before-web-ui-a9b375c-20261227` 重新标记为 latest 后仅重建 web 容器；未演练回滚 |
+| 待确认 | [优化计划](../05-构件设计/ui/UI与交互优化计划.md) §11 总决策、§11.11 收窄；视觉规范 v3.13、页面 00 v1.11、页面 01 v1.6、页面 06 v1.8、UI 设计说明书 v1.17、优化计划 v0.12 的人工评审 |
+| 交接 | [UI-P11 交接](交接/UI-P11-20261227-交接.md) |
