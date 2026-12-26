@@ -1,6 +1,6 @@
 # UI 与交互优化计划（草案）
 
-> **上游依据**：[视觉规范 v3.12](视觉规范.md)、[UI 设计说明书](UI设计说明书.md)、[页面 00～10](pages/00-通用约定.md)、[设计令牌](../../../apps/packages/ui-tokens/tokens.css)。
+> **上游依据**：[视觉规范 v3.13](视觉规范.md)、[UI 设计说明书](UI设计说明书.md)、[页面 00～10](pages/00-通用约定.md)、[设计令牌](../../../apps/packages/ui-tokens/tokens.css)。
 > **下游文档**：确认后修订视觉规范 v3.2、页面文档与 UI 设计说明书信息架构章节，并驱动 `apps/web` 改造。
 > **状态**：草案，待人工评审。本轮只产出本计划，不改动代码与既有规范正文。
 
@@ -19,6 +19,7 @@
 | v0.9 | 2026-12-26 | 吴昌骏 / 待评审 | 记录 P8 体验收口：档案与学者卡片跨行严格等高、统计页默认范围与可读学科选择器、网络示例学者、机构空态解释、学者目录作者速览 |
 | v0.10 | 2026-12-27 | 吴昌骏 / 待评审 | 记录 P9 工作台访客体验收口：WorkGate 访问门禁、鉴权模块访客分流、门户维护引导与登录回跳、移动端首屏布局 |
 | v0.11 | 2026-12-27 | 吴昌骏 / 待评审 | 记录 P10 进度语义统一与合作网络可读性收口：全站进度条统一信号黄、采集运行流光、合作网络默认焦点邻域与完整网络切换 |
+| v0.12 | 2026-12-27 | 吴昌骏 / 待评审 | 记录 P11 单值横向刻度统一与首页概览收口：所有单值刻度条统一信号黄、类型 2×2 瓦片与两列学科分布布局 |
 
 ## 1. 目标与边界
 
@@ -488,9 +489,30 @@ P0 已按本清单修订并升到 v3.2；P1 追加 §6 页面范式、§7 窄屏
 
 发布（2026-12-27）：分支 `feature/feat/ui-p10-signal-progress` 提交 `9deca18` 经 PR #78 的 `docs` 与两次 `verify` 检查全部通过后合入 develop（合并提交 `0bdc969`）；从合并后的 develop 构建并单服务发布 `web-ui-0bdc969-20261227`，`web.tar.gz` SHA256 为 `d87c4e36c32eac3fe916984f08ddbb50ad373c733ea9453819e5b36508d5b609`，55 个构建文件逐个校验通过，仅重建 web 容器，其余容器未变，健康状态 healthy；旧镜像 `a2fc99b3575fb9d079e8c7346c7a82cb0196f30a67ec4bcf568ffeb7f11f1547` 标记为 `scholaris-web:before-web-ui-0bdc969-20261227`，新镜像 `08638e4955a79959d3b5dbe42eecf40791373a83da2209568ae821ad4574f89a` 为 latest。公网核对：HTTP 首页 301 跳转 HTTPS；入口 `assets/index-B-W5sfVm.js` 与本地 SHA256 一致（`6c36bb738ad31b0d9546251684e8d39256a1f3e7c4eb3f826063f6d6348315fb`）；`/healthz` 200，`/api/v1/ping` 返回 `pong`；公网真实 Chrome 复核进度色、焦点邻域/完整网络切换与 1366/375 无横向溢出均与本地一致，证据存 `build/ui/p10-public-*.png`、`p10-public-audit.json`。
 
+### 11.11 P11 实施记录（单值刻度条统一信号黄与首页概览收口）
+
+范围：按用户附图与“像这种进度条也要黄色。另外其他的继续优化”指令，在 P10 基础上补齐用户视为进度条的单值轨道刻度，并修整首页概览两栏留白失衡。不改视觉主题、首页首屏、顶栏、主导航、主路由、数据口径与后端契约。
+
+| 问题/目标 | P11 实际落地 | 对应源码 |
+| --- | --- | --- |
+| 首页“学科分布”八条刻度、最近归档被引条与通用数据条仍是墨色，和已改黄的进度条不统一 | `.hm-bar i`、`.hm-cite-track i` 与 `.data-bar > span`（含深色面板）改为信号黄并加 1px 墨色内描边，悬停过渡到深信号黄；保持原高度、错峰 `scaleX` 生长与减少动效降级 | `styles/home.css`、`styles/app.css` |
+| 统计类型占比、趋势行、预测误差与档案引用条仍由 `MeterBar` 默认墨色渲染 | `MeterBar` 单值默认 `tone` 改为 `signal`，上述单值刻度自动统一信号黄并带内描边；保留显式 `tone=ink` 中性数据条选项，组件样张同时展示两种色调；测试断言默认 `is-signal` 与显式 `is-ink` | `components/MeterBar.vue`、`__tests__/ui-kit.spec.ts` |
+| 首页概览左栏“类型占比”仅占顶部约三分之一，下方大片空白，整体高度被右栏 8 行学科拉长 | 类型图例改为 2×2 描边瓦片并突出计数；学科分布宽屏改为两列四行，与左栏瓦片大致等高；640px 以下学科分布回落单列避免标签挤压；1366 首页总滚动高度由 3,003px 降至 2,799px，首屏下方留白减少约 200px | `styles/home.css` |
+
+收窄与保留项：
+
+1. 单值刻度统一范围包括首页学科分布/被引条、统计类型占比/趋势行/预测误差、检索与卡片引用条、通用数据条与组件样张单值 `MeterBar`；不再沿用 P10“数据条保持墨色”的宽口径。
+2. 多层构成条（四类成果灰阶占比条）、占比环、影响三环与机构排名“总量墨色 + 已认领信号黄”双段保持原色与图例，避免把单值刻度色扩散到构成与双段语义。
+3. 未改数据统计口径、接口、布局宽度基准与无障碍等价文本；未改 `services`、`contracts`、`specs`、`data-plane`；未新增依赖；未改后端与鉴权。
+4. 首页 16 个 `.hm-bar i` 来自桌面/窄屏双模板，同一断点只显示其一；两断点计算色与高度一致，不属重复渲染缺陷。
+
+验证（2026-12-27，仓库根）：`npm run typecheck` 通过；`npm run test --workspace @asp/web` 12 个文件 124 项通过（`ui-kit.spec.ts` 更新单值默认 `is-signal` 与显式 `tone="ink"` 用例）；`npm run build` 通过；`npm run check:docs` 通过（功能提交时 1,084 个文本文件、132 份提示词、0 问题）；`git diff --check` 无空白错误。真实 Chrome 经调试协议在本地与公网 1366/375 宽核对：首页学科分布与被引条、统计类型/趋势/误差刻度、档案行引用条与组件样张单值条计算背景均为 `rgb(255, 214, 0)`，内描边为 `rgb(23, 24, 26) 0px 0px 0px 1px inset`；首页多层构成条保持墨色阶；组件样张显式 ink 条为 `rgb(23, 24, 26)`；两宽均无整页横向溢出。证据存 `build/ui/p11-after-*.png`、`p11-local-audit.json`、`p11-public-*.png`、`p11-public-audit.json`。
+
+发布（2026-12-27）：分支 `feature/feat/ui-p11-signal-bars` 提交 `2b57bdf` 经 PR #80 的 `docs` 与两次 `verify` 检查全部通过后合入 develop（合并提交 `a9b375cb`）；从合并后的 develop 构建并单服务发布 `web-ui-a9b375c-20261227`，`web.tar.gz` SHA256 为 `62a0f81b828cf583a2f191ce5ef8e307c4ea70f2407595ed4c0dbc543cf45662`，55 个构建文件逐个校验通过，仅重建 web 容器，其余容器未变，健康状态 healthy；旧镜像 `08638e4955a79959d3b5dbe42eecf40791373a83da2209568ae821ad4574f89a` 标记为 `scholaris-web:before-web-ui-a9b375c-20261227`，新镜像 `dc9d233fae3ee679361d2babc5ab700d06fe0e2941c5363a7fb697ff4b34d412` 为 latest。公网核对：HTTP 首页 301 跳转 HTTPS；入口 `assets/index-B382TQUI.js` 与本地 SHA256 一致（`5c5cff5cfbd0cf4b22a557406a15610d466ac26bc4a15f88adf167a2c4b72d31`）；`/healthz` 200，`/api/v1/ping` 返回 `pong`；公网真实 Chrome 复核刻度色、首页概览布局与 1366/375 无横向溢出均与本地一致，证据存 `build/ui/p11-public-*.png`、`p11-public-audit.json`。
+
 ## 12. 过程留痕
 
-- 提示词登记：实施前在 `prompts/` 登记本次提示词并在 [prompts/README.md](../../../prompts/README.md) 登记一次，编号以清单实际最大值为准（P3 已登记至 PRM-CODEGEN-057，P4 已登记至 PRM-CODEGEN-058，P5 已登记至 PRM-CODEGEN-059，P6 已登记至 PRM-CODEGEN-060，P7 已登记至 PRM-CODEGEN-061，P8 已登记至 PRM-CODEGEN-062，P9 已登记至 PRM-CODEGEN-063，P10 已登记至 PRM-CODEGEN-064）。
+- 提示词登记：实施前在 `prompts/` 登记本次提示词并在 [prompts/README.md](../../../prompts/README.md) 登记一次，编号以清单实际最大值为准（P3 已登记至 PRM-CODEGEN-057，P4 已登记至 PRM-CODEGEN-058，P5 已登记至 PRM-CODEGEN-059，P6 已登记至 PRM-CODEGEN-060，P7 已登记至 PRM-CODEGEN-061，P8 已登记至 PRM-CODEGEN-062，P9 已登记至 PRM-CODEGEN-063，P10 已登记至 PRM-CODEGEN-064，P11 已登记至 PRM-CODEGEN-065）。
 - AI 使用日志：[AI 使用日志](../../10-过程记录/AI使用日志.md) 追加条目。
 - 交接单：每阶段按[任务拆解与 Agent 交接](../../09-协作规范/08-任务拆解与Agent交接.md) 出交接单。
 - 证据：走查截图与布局稳定性报告存 `build/ui`，测试报告按需入 `docs/06-测试`。
