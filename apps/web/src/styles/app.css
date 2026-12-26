@@ -2253,13 +2253,15 @@ h3,
 .data-bar > span {
     display: block;
     height: 100%;
-    background: var(--asp-ink);
+    background: var(--asp-signal);
+    box-shadow: inset 0 0 0 1px var(--asp-signal-ink);
 }
 .dark-panel .data-bar {
     background: var(--asp-archive-line);
 }
 .dark-panel .data-bar > span {
-    background: var(--asp-archive-ink);
+    background: var(--asp-signal);
+    box-shadow: inset 0 0 0 1px var(--asp-signal-ink);
 }
 .table-scroll {
     overflow-x: auto;
