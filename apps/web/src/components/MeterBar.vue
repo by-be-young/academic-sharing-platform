@@ -23,10 +23,10 @@ const props = withDefaults(
         showValue?: boolean
         /** 数值后缀，例如 项、% */
         unit?: string
-        /** 单值填充色：进度用 signal，数据对比默认 ink */
+        /** 单值填充色：单值轨道刻度默认 signal，多段构成仍按段 tone 取色 */
         tone?: 'ink' | 'signal'
     }>(),
-    { max: 100, size: 'sm', showValue: false, unit: '', tone: 'ink' },
+    { max: 100, size: 'sm', showValue: false, unit: '', tone: 'signal' },
 )
 
 const total = computed(() => {

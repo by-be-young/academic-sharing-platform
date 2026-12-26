@@ -378,9 +378,10 @@
     background: color-mix(in srgb, var(--asp-ink) 24%, var(--asp-paper));
 }
 
+/* 成果类型图例改为 2×2 瓦片，与右侧两列共四行学科刻度大致等高，消除概览左栏空白 */
 .hm-type-legend {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
     margin: 12px 0 0;
     padding: 0;
@@ -389,7 +390,7 @@
 
 .hm-type-legend li {
     display: flex;
-    align-items: center;
+    align-items: stretch;
     min-width: 0;
 }
 
@@ -397,17 +398,20 @@
     display: flex;
     flex: 1;
     align-items: center;
-    gap: 5px;
+    gap: 7px;
     min-width: 0;
-    padding: 5px 6px;
-    margin: -5px -6px;
+    padding: 9px 10px;
+    border: 1px solid var(--asp-line);
     border-radius: var(--asp-radius-xs, 2px);
     color: inherit;
     text-decoration: none;
-    transition: background-color var(--asp-dur-fast) var(--asp-ease);
+    transition:
+        background-color var(--asp-dur-fast) var(--asp-ease),
+        border-color var(--asp-dur-fast) var(--asp-ease);
 }
 
 .hm-type-link:hover {
+    border-color: var(--asp-ink-muted);
     background: var(--asp-sunken);
 }
 
@@ -436,20 +440,23 @@
     flex: 1;
     min-width: 0;
     overflow: hidden;
-    color: var(--asp-ink-muted);
-    font-size: 11px;
+    color: var(--asp-ink);
+    font-size: 12px;
     white-space: nowrap;
     text-overflow: ellipsis;
 }
 
 .hm-type-legend strong {
-    font-size: 12px;
+    flex: none;
+    font-size: 15px;
     font-weight: 650;
 }
 
 .hm-field-bars {
     display: grid;
-    gap: 11px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 18px;
+    row-gap: 4px;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -518,11 +525,17 @@
     display: block;
     width: 100%;
     height: 100%;
-    background: var(--asp-ink);
+    background: var(--asp-signal);
+    box-shadow: inset 0 0 0 1px var(--asp-signal-ink);
     transform-origin: left;
     transform: scaleX(var(--ratio, 1));
     animation: hm-bar-grow 720ms var(--asp-ease-decelerate) backwards;
     animation-delay: calc(var(--i, 0) * 90ms + 180ms);
+    transition: background-color var(--asp-dur-fast) var(--asp-ease);
+}
+
+.hm-field-link:hover .hm-bar i {
+    background: var(--asp-signal-deep);
 }
 
 /* —— 区块标题 —— */
@@ -844,11 +857,17 @@
     display: block;
     width: 100%;
     height: 100%;
-    background: var(--asp-ink);
+    background: var(--asp-signal);
+    box-shadow: inset 0 0 0 1px var(--asp-signal-ink);
     transform-origin: left;
     transform: scaleX(var(--ratio, 1));
     animation: hm-bar-grow 760ms var(--asp-ease-decelerate) backwards;
     animation-delay: calc(var(--i, 0) * 90ms + 220ms);
+    transition: background-color var(--asp-dur-fast) var(--asp-ease);
+}
+
+.hm-recent-card:hover .hm-cite-track i {
+    background: var(--asp-signal-deep);
 }
 
 .hm-cite strong {
@@ -972,6 +991,11 @@
 @media (max-width: 640px) {
     .hm-tagline {
         font-size: 13px !important;
+    }
+
+    .hm-field-bars {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 6px;
     }
 
     .hm-quick {
