@@ -8,6 +8,7 @@ import WorkPanel from '@/components/WorkPanel.vue'
 import type { IconName } from '@/components/icons'
 import type { SegmentedOption, StatusTone } from '@/components/ui-types'
 import * as api from '@/api/workbench'
+import { session } from '@/api/client'
 import { formatAsOf } from '@/api/format'
 import { download, upload, useTask } from '@/api/task'
 
@@ -16,6 +17,8 @@ import { download, upload, useTask } from '@/api/task'
  * 列表行保留「查看详情」为首个操作按钮，详情在行内展开，审核以三项核对开关组把关。
  */
 const { busy, failed, message, run } = useTask()
+/** 访客只展示访问门禁，不发起鉴权列表请求；登录后回跳并重新挂载时读取真实队列。 */
+const signedIn = Boolean(session.accessToken)
 
 /** 申请人和审核人使用各自的列表与详情接口，申诉与原申请分别绑定版本。 */
 const props = defineProps<{ review: boolean }>()
@@ -88,7 +91,9 @@ async function refresh(next: number) {
     total.value = result.total
 }
 function load(next: number) { run(() => refresh(next)) }
-onMounted(() => load(1))
+onMounted(() => {
+    if (signedIn) load(1)
+})
 function switchTab(value: string) {
     const next = value === 'appeals'
     if (next === appeals.value) return
@@ -147,6 +152,10 @@ onBeforeUnmount(() => { files.value = undefined })
         :message="message"
         :page="page"
         :total="total"
+        :guest="!signedIn"
+        :gate-text="review ? '登录并具备认领审核权限后，可查看待审申请与申诉并作出审核。' : '登录后可查看认领申请、补交材料与申诉进度。'"
+        :gate-secondary-label="review ? '浏览公开成果' : '学者目录'"
+        :gate-secondary-to="review ? '/archive/outputs' : '/archive/scholars'"
         @load="load"
     >
         <template #toolbar>

@@ -1,7 +1,7 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { afterEach, describe, expect, it } from 'vitest'
-import { configureForTest, resetForTest } from '@/api/client'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { configureForTest, resetForTest, session } from '@/api/client'
 import ProfileManageView from '@/views/ProfileManageView.vue'
 
 const profile = {
@@ -29,15 +29,18 @@ function respond(handler: (call: Call) => { status: number; data?: unknown }): C
     return calls
 }
 
-async function open() {
+async function open(path = '/profile/manage?scholar=10') {
     const router = createRouter({
         history: createMemoryHistory(),
         routes: [
-            { path: '/profile/manage', component: ProfileManageView },
-            { path: '/scholars/:id', component: { template: '<div />' } },
+            { path: '/login', name: 'login', component: { template: '<div />' } },
+            { path: '/profile/manage', name: 'profile-manage', component: ProfileManageView },
+            { path: '/workbench/claims', name: 'claim-status', component: { template: '<div />' } },
+            { path: '/scholars/:id', name: 'scholar-detail', component: { template: '<div />' } },
+            { path: '/archive/scholars', name: 'scholars', component: { template: '<div />' } },
         ],
     })
-    await router.push('/profile/manage?scholar=10')
+    await router.push(path)
     const wrapper = mount(ProfileManageView, { global: { plugins: [router] } })
     await flushPromises()
     return wrapper
@@ -48,6 +51,9 @@ function reads(call: Call) {
 }
 
 describe('页面 03 门户维护', () => {
+    beforeEach(() => {
+        session.set('test-token', 'test-csrf')
+    })
     afterEach(resetForTest)
 
     it('按当前版本与幂等键提交，后续可见性提交使用新版本', async () => {
@@ -153,5 +159,28 @@ describe('页面 03 门户维护', () => {
         expect(failed.text()).toContain('门户维护暂时不可用')
         expect(failed.text()).toContain('重新读取')
         failed.unmount()
+    })
+
+    it('访客显示登录门禁且不请求接口，已登录未选学者显示选人引导', async () => {
+        session.clear()
+        const guestCalls = respond(() => ({ status: 503 }))
+        const guest = await open('/profile/manage?scholar=10')
+        expect(guestCalls).toHaveLength(0)
+        expect(guest.text()).toContain('登录后维护学者门户')
+        expect(guest.text()).not.toContain('门户维护暂时不可用')
+        expect(guest.get('.wb-gate-btn.is-primary').attributes('href')).toContain('/login?redirect=')
+        expect(guest.get('.wb-gate-btn.is-primary').attributes('href')).toContain('scholar')
+        expect(guest.find('form').exists()).toBe(false)
+        guest.unmount()
+
+        session.set('test-token', 'test-csrf')
+        const pickCalls = respond(() => ({ status: 503 }))
+        const pick = await open('/profile/manage')
+        expect(pickCalls).toHaveLength(0)
+        expect(pick.text()).toContain('选择要维护的学者门户')
+        expect(pick.text()).toContain('去学者目录')
+        expect(pick.text()).not.toContain('门户维护暂时不可用')
+        expect(pick.find('form').exists()).toBe(false)
+        pick.unmount()
     })
 })

@@ -4,6 +4,7 @@ import Icon from '@/components/Icon.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
 import WorkPanel from '@/components/WorkPanel.vue'
 import * as api from '@/api/workbench'
+import { session } from '@/api/client'
 import { formatAsOf } from '@/api/format'
 import { useTask } from '@/api/task'
 
@@ -12,6 +13,8 @@ import { useTask } from '@/api/task'
  * 变更前后值按顶层字段并排对比并高亮差异字段；只展示服务已脱敏的快照。
  */
 const { busy, failed, message, run } = useTask()
+/** 访客只展示访问门禁，不读取审计记录。 */
+const signedIn = Boolean(session.accessToken)
 
 const page = ref(1), total = ref(0), rows = ref<api.AuditEvent[]>([])
 const filters = ref({ traceId: '', actorId: '', objectType: '', objectId: '', result: '' })
@@ -74,7 +77,9 @@ function resetFilters() {
     filters.value = { traceId: '', actorId: '', objectType: '', objectId: '', result: '' }
     load(1)
 }
-onMounted(() => load(1))
+onMounted(() => {
+    if (signedIn) load(1)
+})
 </script>
 
 <template>
@@ -88,6 +93,8 @@ onMounted(() => load(1))
         :message="message"
         :page="page"
         :total="total"
+        :guest="!signedIn"
+        gate-text="登录并具备审计权限后，可按追踪号、操作人与对象筛选并查看审计记录。"
         @load="load"
     >
         <form class="wb-audit-filter" @submit.prevent="load(1)">

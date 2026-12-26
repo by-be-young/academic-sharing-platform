@@ -1,12 +1,14 @@
-import { mount, flushPromises } from '@vue/test-utils'
-import { afterEach, expect, it, vi } from 'vitest'
-import { configureForTest, resetForTest } from '@/api/client'
+import { RouterLinkStub, mount, flushPromises } from '@vue/test-utils'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { configureForTest, resetForTest, session } from '@/api/client'
 import { upload, useTask } from '@/api/task'
 import { grantPermission, listAuditEvents, revokePermission } from '@/api/workbench'
 import GovernanceView from '@/views/GovernanceView.vue'
 import ReviewView from '@/views/ReviewView.vue'
 import ClaimStatusView from '@/views/ClaimStatusView.vue'
 import AuditView from '@/views/AuditView.vue'
+import AccessView from '@/views/AccessView.vue'
+import LoginView from '@/views/LoginView.vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import CollectionView from '@/views/CollectionView.vue'
 
@@ -14,7 +16,10 @@ import CollectionView from '@/views/CollectionView.vue'
 function reply(data: unknown, status = 200) {
     return new Response(JSON.stringify({ code: status===200?0:status*100+1, data, message:'失败' }), {status})
 }
-const global = {stubs:{RouterLink:true}}
+const global = { stubs: { RouterLink: RouterLinkStub } }
+beforeEach(() => {
+    session.set('test-token', 'test-csrf')
+})
 afterEach(resetForTest)
 
 it('驳回显示意见，重新申请保留学者和原申请编号，仍可独立申诉', async () => {
@@ -139,4 +144,63 @@ it('审计记录按字段并排对比、高亮差异并保留空值', async () =
     expect(changed.join(' ')).toContain('新标题')
     expect(changed.join(' ')).toContain('out-2')
     expect(wrapper.get('.wb-diff tbody tr:not(.is-changed)').text()).toContain('2024')
+})
+
+it('访客进入鉴权模块显示访问门禁且不请求私有接口', async () => {
+    session.clear()
+    const send = vi.fn()
+    configureForTest({ fetch: send })
+    const collection = mount(CollectionView, { global })
+    await flushPromises()
+    expect(send).not.toHaveBeenCalled()
+    expect(collection.text()).toContain('登录后使用「采集任务」')
+    expect(collection.text()).toContain('账号登录')
+    expect(collection.text()).not.toContain('请先登录账号')
+    expect(collection.find('form').exists()).toBe(false)
+    expect(collection.find('.work-pager').exists()).toBe(false)
+
+    const access = mount(AccessView, { global })
+    await flushPromises()
+    expect(access.text()).toContain('登录后使用「权限管理」')
+    expect(access.find('form').exists()).toBe(false)
+
+    const claim = mount(ClaimStatusView, { global })
+    await flushPromises()
+    expect(claim.text()).toContain('登录后使用「申请反馈」')
+    expect(claim.text()).toContain('学者目录')
+    expect(send).not.toHaveBeenCalled()
+})
+
+it('登录后按站内 redirect 回到原页面并忽略站外地址', async () => {
+    session.clear()
+    const router = createRouter({
+        history: createMemoryHistory(),
+        routes: [
+            { path: '/login', name: 'login', component: LoginView },
+            { path: '/workbench/claims', name: 'claims', component: { template: '<div>claims</div>' } },
+            { path: '/workbench/admin/collection', name: 'admin-collection', component: { template: '<div />' } },
+        ],
+    })
+    await router.push('/login?redirect=/workbench/claims')
+    configureForTest({
+        fetch: async () => reply({ accessToken: 'token-new', csrfToken: 'csrf-new' }),
+    })
+    const wrapper = mount(LoginView, { global: { plugins: [router] } })
+    await wrapper.get('#login-username').setValue('tester')
+    await wrapper.get('#login-password').setValue('secret')
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+    expect(router.currentRoute.value.fullPath).toBe('/workbench/claims')
+    expect(session.accessToken).toBe('token-new')
+    wrapper.unmount()
+
+    session.clear()
+    await router.push('/login?redirect=//example.org/phish')
+    const blocked = mount(LoginView, { global: { plugins: [router] } })
+    await blocked.get('#login-username').setValue('tester')
+    await blocked.get('#login-password').setValue('secret')
+    await blocked.get('form').trigger('submit')
+    await flushPromises()
+    expect(router.currentRoute.value.path).toBe('/login')
+    blocked.unmount()
 })

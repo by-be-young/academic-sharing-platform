@@ -8,6 +8,7 @@ import WorkPanel from '@/components/WorkPanel.vue'
 import type { IconName } from '@/components/icons'
 import type { SegmentedOption } from '@/components/ui-types'
 import * as api from '@/api/workbench'
+import { session } from '@/api/client'
 import { useTask } from '@/api/task'
 
 /**
@@ -15,6 +16,8 @@ import { useTask } from '@/api/task'
  * 权限校验与生效由服务端决定，界面只展示服务端回执，提交成功后清空理由。
  */
 const { busy, failed, message, run } = useTask()
+/** 访客只展示访问门禁，不渲染权限变更表单。 */
+const signedIn = Boolean(session.accessToken)
 
 interface PermissionOption {
     value: api.PermissionChange['permission']
@@ -64,6 +67,8 @@ function submit() {
         :busy="busy"
         :failed="failed"
         :message="message"
+        :guest="!signedIn"
+        gate-text="登录并具备权限配置权限后，可授予或撤销操作权限并查看回执。"
     >
         <form class="wb-form-card" @submit.prevent="submit">
             <header class="wb-form-card-head">

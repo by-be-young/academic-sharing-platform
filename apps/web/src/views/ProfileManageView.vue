@@ -5,15 +5,16 @@ import { RouterLink, useRoute } from 'vue-router'
 import ActionButton from '@/components/ActionButton.vue'
 import Icon from '@/components/Icon.vue'
 import StatePanel from '@/components/StatePanel.vue'
+import WorkGate from '@/components/WorkGate.vue'
 import type { IconName } from '@/components/icons'
-import { api, ApiError } from '@/api/client'
+import { api, ApiError, session } from '@/api/client'
 import type { PortalCompleteness, ScholarPortal } from '@/api/contract'
 
 const route = useRoute()
 const scholarId = computed(() => String(route.query.scholar ?? ''))
 const portal = ref<ScholarPortal | null>(null)
 const checklist = ref<PortalCompleteness['missingItems']>([])
-const status = ref<'loading' | 'ready' | 'error' | 'forbidden'>('loading')
+const status = ref<'loading' | 'ready' | 'error' | 'forbidden' | 'guest' | 'pick'>('loading')
 const message = ref('')
 const saving = ref(false)
 const name = ref('')
@@ -23,6 +24,12 @@ const visibility = ref<'' | 'public' | 'restricted'>('')
 const fieldsEditable = ref(false)
 const conflict = ref(false)
 let loadSequence = 0
+/** 访客只展示门禁，不读取维护资格；登录回跳后重新挂载再加载。 */
+const signedIn = Boolean(session.accessToken)
+const loginTo = computed(() => ({
+    name: 'login',
+    query: { redirect: route.fullPath },
+}))
 
 async function load(): Promise<void> {
     const sequence = ++loadSequence
@@ -31,9 +38,12 @@ async function load(): Promise<void> {
     message.value = ''
     conflict.value = false
     visibility.value = ''
+    if (!signedIn) {
+        status.value = 'guest'
+        return
+    }
     if (!id) {
-        status.value = 'error'
-        message.value = '请从学者门户进入维护页面。'
+        status.value = 'pick'
         return
     }
     try {
@@ -139,7 +149,31 @@ watch(scholarId, () => void load(), { immediate: true })
             </div>
         </header>
 
-        <StatePanel v-if="status === 'loading'" kind="loading" title="正在读取维护资格与门户" />
+        <WorkGate
+            v-if="status === 'guest'"
+            icon="id-card"
+            kicker="ACCOUNT REQUIRED / 登录后访问"
+            title="登录后维护学者门户"
+            message="门户维护与认领申请共用工作台账号；登录后可编辑已认领学者的信息、研究领域与可见范围。"
+            primary-label="账号登录"
+            :primary-to="loginTo"
+            secondary-label="浏览学者目录"
+            secondary-to="/archive/scholars"
+        />
+        <WorkGate
+            v-else-if="status === 'pick'"
+            tone="guide"
+            icon="id-card"
+            kicker="SCHOLAR PORTAL / 门户入口"
+            title="选择要维护的学者门户"
+            message="从学者目录找到本人档案并进入学者门户，点击「维护门户」即可编辑信息与可见范围。"
+            primary-label="去学者目录"
+            primary-icon="search"
+            primary-to="/archive/scholars"
+            secondary-label="返回我的申请"
+            secondary-to="/workbench/claims"
+        />
+        <StatePanel v-else-if="status === 'loading'" kind="loading" title="正在读取维护资格与门户" />
         <StatePanel v-else-if="status === 'forbidden'" kind="forbidden" title="无权维护此门户" :message="message" />
         <StatePanel v-else-if="status === 'error'" kind="error" title="门户维护暂时不可用" :message="message">
             <ActionButton text="重新读取" @click="load" />

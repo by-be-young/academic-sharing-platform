@@ -4,7 +4,7 @@
  * 复用网关会话与 useTask 的错误/忙碌反馈；登录后收为身份卡与两个工作入口，不再保留裸按钮列表。
  */
 import { computed, ref } from 'vue'
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import { request, session } from '@/api/client'
 import { useTask } from '@/api/task'
@@ -13,9 +13,20 @@ import Icon from '@/components/Icon.vue'
 import ScholarAvatar from '@/components/ScholarAvatar.vue'
 import type { IconName } from '@/components/icons'
 
+const route = useRoute()
+const router = useRouter()
 const username = ref(''), password = ref('')
 const signedIn = ref(Boolean(session.accessToken))
 const { run, busy, failed, message } = useTask()
+
+/** 只接受站内工作台路径回跳，避免开放重定向或回到登录页自身。 */
+const redirect = computed(() => {
+    const raw = route.query.redirect
+    const value = Array.isArray(raw) ? raw[0] : raw
+    if (typeof value !== 'string') return ''
+    if (!value.startsWith('/') || value.startsWith('//') || value.startsWith('/login')) return ''
+    return value
+})
 
 const displayName = computed(() => username.value.trim() || '已登录账号')
 
@@ -39,6 +50,7 @@ function login(): void {
             session.set(tokens.accessToken, tokens.csrfToken)
             signedIn.value = true
             message.value = '登录成功'
+            if (redirect.value) await router.replace(redirect.value)
         } finally {
             password.value = ''
         }
