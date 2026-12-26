@@ -214,7 +214,7 @@ P0 已按本清单修订并升到 v3.2；P1 追加 §6 页面范式、§7 窄屏
 
 每阶段独立 PR，按 `feature/<类型>/<短名>` 到整合分支再到 `develop` 的流程执行；本计划不包含提交、推送与合并动作。
 
-进度：P0 至 P2 已合入 develop 并发布（PR #63，合并提交 f36fef5d）；P3 统计域、P4 工作台域与 P5 首页收口作为一个 PR 经 PR #65 合入 develop（合并提交 640e6587），已于 2026-12-25 发布 `web-ui-640e6587-20261225`，后端 13 个容器未重建。P6 在 P5 部署后追加为独立批次，经 PR #67 合入 develop（合并提交 24d8e350），已于 2026-12-25 单服务发布 `web-ui-24d8e350-20261225`，文档评审待人工确认。P7 针对公网成品“按钮点不了、找不到学科成果”的反馈追加为易用性修复，代码与文档留痕完成，等待评审、提交与部署。各批对本表的收窄见 §11 实施记录。
+进度：P0 至 P2 已合入 develop 并发布（PR #63，合并提交 f36fef5d）；P3 统计域、P4 工作台域与 P5 首页收口作为一个 PR 经 PR #65 合入 develop（合并提交 640e6587），已于 2026-12-25 发布 `web-ui-640e6587-20261225`，后端 13 个容器未重建。P6 在 P5 部署后追加为独立批次，经 PR #67 合入 develop（合并提交 24d8e350），已于 2026-12-25 单服务发布 `web-ui-24d8e350-20261225`，文档评审待人工确认。P7 针对公网成品“按钮点不了、找不到学科成果”的反馈追加为易用性修复，经 PR #72 合入 develop（合并提交 dfa8acf9），已于 2026-12-26 单服务发布 `web-ui-dfa8acf-20261226` 并完成公网走查，文档评审待人工确认。各批对本表的收窄见 §11 实施记录。
 
 ## 9. 验证与验收
 
@@ -412,7 +412,9 @@ P0 已按本清单修订并升到 v3.2；P1 追加 §6 页面范式、§7 窄屏
 4. 未改 `services`、`contracts`、`specs`、`data-plane`；未新增依赖；未改后端集合与权限语义。
 5. 首页不再依赖本地演示数据；`apps/web/src/data/demo.ts` 仍被其他静态文档/页面引用，未删除。
 
-验证（2026-12-26，仓库根）：`npm run typecheck` 通过；`npm run test --workspace @asp/web` 12 个文件 117 项通过（新增首页真实链接断言与检索空条件浏览断言）；`npm run build` 通过；`npm run check:docs` 通过；`git diff --check` 无空白错误。真实 Chrome 159 加载本地前端并代理公网接口：首页读取 10,331 项、8 个学科方向、4 类成果，8 张学科卡与 3 张最近归档均为真实链接；鼠标点击第一张学科卡后地址变为 `/archive/outputs?field=SYN-F01&sort=recency`，命中 1,309 项、出现 10 行结果；直接访问 `/archive/outputs` 命中 10,331 项并标注“全部已知年份”，显示 10 行结果与 8 个可读学科芯片；1366 与 375 宽首页均无整页横向溢出；375 宽工作台访客文案更新，7 个模块分 3 行完整落在视口内（`navScrollWidth = navClientWidth = 325`，无横向溢出）。截图与报告存 `build/ui/p7-*.png`、`p7-*.json`。
+验证（2026-12-26，仓库根）：`npm run typecheck` 通过；`npm run test --workspace @asp/web` 12 个文件 117 项通过（新增首页真实链接断言与检索空条件浏览断言）；`npm run build` 通过；`npm run check:docs` 通过（1075 个文本文件、128 份提示词、0 问题）；`git diff --check` 无空白错误。真实 Chrome 159 加载本地前端并代理公网接口：首页读取 10,331 项、8 个学科方向、4 类成果，8 张学科卡与 3 张最近归档均为真实链接；鼠标点击第一张学科卡后地址变为 `/archive/outputs?field=SYN-F01&sort=recency`，命中 1,309 项、出现 10 行结果；直接访问 `/archive/outputs` 命中 10,331 项并标注“全部已知年份”，显示 10 行结果与 8 个可读学科芯片；1366 与 375 宽首页均无整页横向溢出；375 宽工作台访客文案更新，7 个模块分 3 行完整落在视口内（`navScrollWidth = navClientWidth = 325`，无横向溢出）。截图与报告存 `build/ui/p7-*.png`、`p7-*.json`。
+
+发布（2026-12-26）：分支 `feature/feat/ui-p7-usability` 提交 `8d7c9be2` 经 PR #72 的 `docs` 与两次 `verify` 检查全部通过后合入 develop（合并提交 `dfa8acf9`）；从合并后的 develop 构建并单服务发布 `web-ui-dfa8acf-20261226`，`web.tar.gz` SHA256 为 `5f048b6f812cfc00d086047b98dadaba0cacc75cae22b228ecc4988769f264c3`，56 个构建文件逐个校验通过，仅重建 web 容器，其余容器 ID 不变，健康状态 healthy。公网核对：HTTP 首页 301 跳转 HTTPS；首页入口 `assets/index-DmWmjKez.js` 与本地 SHA256 一致（`ce753071ccd19a3f818897959a3a448bd0f4cb4d3f363bff0e8bc9b830bb691f`）；`/`、`/archive/outputs`、`/archive/scholars`、`/stats/overview`、`/workbench/claims`、`/healthz` 均 200，`/api/v1/ping` 返回 `pong`；公网真实 Chrome 走查确认首页 3 个指标、4 个类型、8 张学科卡与 3 张最近归档均为真实链接，鼠标点击第一张学科卡到达 `/archive/outputs?field=SYN-F01&sort=recency` 并显示 1,309 项与 10 行结果，直接访问 `/archive/outputs` 显示 10,331 项与“全部已知年份”，375 宽工作台 7 个模块分 3 行全部落在视口内且访客提示已更新，1366 与 375 首页均无整页横向溢出。证据存 `build/ui/p7-public-*.png`、`p7-public-*.json`。
 
 ## 12. 过程留痕
 
