@@ -9,10 +9,12 @@ import json
 import re
 import sys
 import tempfile
+import threading
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -22,6 +24,10 @@ from etl.dedup import digest
 from etl.merge import Merger, identifier
 from etl.merge.database import Database
 from etl.merge.registration import register_sources
+from etl.merge.taxonomy import (
+    enrich_secondary_fields,
+    seed_secondary_fields,
+)
 from etl.models import Receipt, SourceSpec
 from collector.sources.openalex import map_openalex_work
 
@@ -79,7 +85,7 @@ SOURCES = {
         "robots_allowed": True,
         "license": "CC0 1.0 (OpenAlex public metadata)",
         "attribution": "OpenAlex",
-        "rate_limit": {"request_interval_seconds": 2.0, "concurrency": 1},
+        "rate_limit": {"request_interval_seconds": 2.0, "concurrency": 2},
         "crawl_delay": 0.0,
         "paid": False,
         "requires_login": False,
@@ -170,37 +176,52 @@ def fetch_openalex_pages(work_dir: Path, pages: int, per_page: int) -> int:
 
 def fetch_openalex_year_pages(work_dir: Path, years: list[int], pages_per_year: int, per_page: int,
                                start_page: int = 51) -> int:
-    """无 API key 时按出版年份分区使用基本分页，每个分区最多前 50 页（10,000 条）。"""
+    """无 API key 时按出版年份分区使用基本分页，每个分区最多前 50 页（10,000 条）。
+
+    全局请求起点间隔 ≥2.2 秒且最多 2 个并发在途，满足单域名 ≤1 req/s、并发 ≤2。
+    """
     raw_dir = work_dir / "raw" / "openalex"
     raw_dir.mkdir(parents=True, exist_ok=True)
     base = "https://api.openalex.org/works"
-    count = 0
-    next_page = start_page
-    for year in years:
+    rate_lock = threading.Lock()
+    last_start = [0.0]
+
+    def fetch_one(task: tuple[int, int, int, Path]) -> int:
+        year, page, global_page, path = task
+        with rate_lock:
+            wait = 2.2 - (time.monotonic() - last_start[0])
+            if wait > 0:
+                time.sleep(wait)
+            last_start[0] = time.monotonic()
+        params = {
+            "per-page": per_page,
+            "page": page,
+            "select": ",".join(OPENALEX_SELECT),
+            "filter": f"type:article,publication_year:{year}",
+            "sort": "publication_date:desc",
+        }
+        url = base + "?" + urllib.parse.urlencode(params)
+        payload = request_json(url)
+        path.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+        results = payload.get("results") or []
+        emit({"stage": "fetch-openalex-year", "year": year, "year_page": page, "page": global_page,
+              "records": len(results), "total": payload.get("meta", {}).get("count"), "cached": False})
+        return len(results)
+
+    tasks: list[tuple[int, int, int, Path]] = []
+    for year_index, year in enumerate(years):
+        base_page = start_page + year_index * pages_per_year
         for page in range(1, pages_per_year + 1):
-            global_page = next_page + page - 1
+            global_page = base_page + page - 1
             path = raw_dir / f"page-{global_page:03d}.json"
-            if path.exists():
-                payload = json.loads(path.read_text(encoding="utf-8"))
-            else:
-                params = {
-                    "per-page": per_page,
-                    "page": page,
-                    "select": ",".join(OPENALEX_SELECT),
-                    "filter": f"type:article,publication_year:{year}",
-                    "sort": "publication_date:desc",
-                }
-                url = base + "?" + urllib.parse.urlencode(params)
-                payload = request_json(url)
-                path.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
-                time.sleep(2.2)
-            results = payload.get("results") or []
-            count += len(results)
-            emit({"stage": "fetch-openalex-year", "year": year, "year_page": page, "page": global_page,
-                  "records": len(results), "total": payload.get("meta", {}).get("count")})
-            if not results or len(results) < per_page:
-                break
-        next_page += pages_per_year
+            if not path.exists():
+                tasks.append((year, page, global_page, path))
+    count = 0
+    if tasks:
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            for fetched in pool.map(fetch_one, tasks):
+                count += fetched
+    emit({"stage": "fetch-openalex-year-done", "fetched": count, "pending_tasks": len(tasks)})
     return count
 
 
@@ -507,6 +528,14 @@ def main() -> int:
             continue
         merge_pages(db, merger, "crossref", group, aliases, fetched_at, shard, "real-crossref-20261227", stats)
 
+    from bulk.openalex_secondary import collect_pairs
+    seed_secondary_fields(db, TAXONOMY)
+    pairs, missing_code, invalid_work = collect_pairs(oa_pages)
+    secondary_stats = enrich_secondary_fields(db, pairs.items(), source_id=9401,
+                                             taxonomy_version=TAXONOMY, batch_size=1000)
+    emit({"stage": "secondary-fields", "source_pairs": len(pairs), "missing_code": missing_code,
+          "invalid_work": invalid_work, **secondary_stats})
+
     with db.transaction() as session:
         summary = {
             "total_outputs": int(session.one("SELECT COUNT(*) n FROM out_output")["n"]),
@@ -527,7 +556,7 @@ def main() -> int:
                 "GROUP BY f.code")},
         }
     report = {"fetched_at": fetched_at, "openalex_records": oa_count, "crossref_records": cr_count,
-              "merge": stats, "summary": summary, "institutions": len(aliases)}
+              "merge": stats, "secondary_fields": secondary_stats, "summary": summary, "institutions": len(aliases)}
     (work_dir / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     emit({"stage": "done", "summary": summary, "merge": stats})
     return 0

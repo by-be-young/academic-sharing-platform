@@ -239,7 +239,8 @@ services:
     environment:
       <<: [*db, *auth]
       ASP_STATS_BIND: 0.0.0.0
-      ASP_STATS_DIRECTORY: ./data/publications
+      JAVA_TOOL_OPTIONS: -Xmx1g
+      ASP_STATS_DIRECTORY: ./data/publications-real
       ASP_STATS_ANALYSIS_SNAPSHOT_DIR: ./data/analysis-snapshots
       ASP_STATS_FORECAST_AUDIT_DIR: ./data/forecast-evaluations
     volumes: [stats:/app/data]
@@ -256,13 +257,13 @@ services:
     user: "10001:10001"
     environment:
       <<: *etl
-      ASP_STATS_PUBLISH_INTERVAL: ${ASP_STATS_PUBLISH_INTERVAL:-60}
+      ASP_STATS_PUBLISH_INTERVAL: ${ASP_STATS_PUBLISH_INTERVAL:-300}
       ASP_STATS_MOCK: ${ASP_STATS_MOCK:-false}
     volumes: [stats:/work/data]
     depends_on:
       mysql: { condition: service_healthy }
       etl: { condition: service_healthy }
-    command: ["sh", "-c", "cd data && while true; do if [ \"$$ASP_STATS_MOCK\" = \"true\" ]; then python -m etl.stats_snapshot --output publications --mock || echo 'stats publish failed'; else python -m etl.stats_snapshot --output publications || echo 'stats publish failed'; fi; sleep $$ASP_STATS_PUBLISH_INTERVAL; done"]
+    command: ["sh", "-c", "cd data && while true; do if [ \"$$ASP_STATS_MOCK\" = \"true\" ]; then python -m etl.stats_snapshot --output publications --mock || echo 'stats publish failed'; else python -m etl.stats_snapshot --output publications-real || echo 'stats publish failed'; fi; sleep $$ASP_STATS_PUBLISH_INTERVAL; done"]
 
   gateway:
     <<: *base

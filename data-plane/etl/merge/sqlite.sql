@@ -9,7 +9,7 @@ CREATE TABLE IF NOT EXISTS col_source (
 CREATE TABLE IF NOT EXISTS sch_scholar (id INTEGER PRIMARY KEY, display_name TEXT NOT NULL, name_norm TEXT NOT NULL, orcid TEXT UNIQUE);
 CREATE TABLE IF NOT EXISTS sch_institution (id INTEGER PRIMARY KEY, name TEXT, name_norm TEXT);
 CREATE TABLE IF NOT EXISTS sch_scholar_institution (scholar_id INTEGER REFERENCES sch_scholar(id), institution_id INTEGER REFERENCES sch_institution(id), PRIMARY KEY(scholar_id,institution_id));
-CREATE TABLE IF NOT EXISTS sch_field (id INTEGER PRIMARY KEY, code TEXT, name TEXT, taxonomy_version TEXT);
+CREATE TABLE IF NOT EXISTS sch_field (id INTEGER PRIMARY KEY, code TEXT, name TEXT, taxonomy_version TEXT, depth INTEGER, parent_id INTEGER);
 CREATE TABLE IF NOT EXISTS sch_scholar_field (scholar_id INTEGER REFERENCES sch_scholar(id), field_id INTEGER REFERENCES sch_field(id), PRIMARY KEY(scholar_id,field_id));
 CREATE TABLE IF NOT EXISTS out_output (id INTEGER PRIMARY KEY, output_type TEXT NOT NULL CHECK(output_type IN ('paper','patent','project','award')), title TEXT NOT NULL, title_norm TEXT, related_year INTEGER, related_month INTEGER, related_date TEXT, date_precision TEXT, content_hash TEXT, merged_into INTEGER, deleted INTEGER NOT NULL DEFAULT 0, is_public INTEGER NOT NULL DEFAULT 0, is_simulated INTEGER NOT NULL DEFAULT 0, version INTEGER NOT NULL CHECK(version>0), updated_at TEXT);
 CREATE TABLE IF NOT EXISTS out_paper (output_id INTEGER PRIMARY KEY REFERENCES out_output(id), doi TEXT UNIQUE, venue TEXT, abstract TEXT, keywords TEXT, citation_count INTEGER);

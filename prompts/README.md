@@ -186,7 +186,7 @@ notes: 已知失效模式与规避方式（首次评估后必填）
 | [`PRM-CODEGEN-050`](./codegen/PRM-CODEGEN-050-单ECS云端部署编排准备.md) | 单 ECS 云端部署编排与脚本；原 PRM-CODEGEN-026 因与 C2-06 冲突重编 | 1.0.0 | 待评估 | 未评审 | 吴昌骏 |
 | [`PRM-CODEGEN-053`](./codegen/PRM-CODEGEN-053-现网基线与修复整合.md) | 现网基线与修复整合 | 1.0.0 | 4/5（Agent 自评） | 未评审 | 吴昌骏 |
 | [`PRM-TEST-013`](./test/PRM-TEST-013-公网访客实测.md) | 公网访客功能验证与缺陷复现 | 1.0.0 | 4/5（Agent 自评） | 未评审 | 吴昌骏 |
-| [`PRM-CODEGEN-069`](./codegen/PRM-CODEGEN-069-真实数据批量采集与生产导入.md) | 按真实数据采集计划接入 OpenAlex/Crossref 万级成果、经 etl.merge 入库并切换索引与正式统计上线 | 1.0.0 | 待评估 | 未评审 | 吴昌骏 |
+| [`PRM-CODEGEN-069`](./codegen/PRM-CODEGEN-069-真实数据批量采集与生产导入.md) | 按真实数据采集计划接入 OpenAlex/Crossref 真实成果、扩容至十万级并补齐 OpenAlex 26 个二级领域分类，经 etl.merge 入库并切换索引与正式统计上线 | 1.1.0 | 待评估 | 未评审 | 吴昌骏 |
 
 ## 4.3 测试与修复第一阶段代码实现
 
