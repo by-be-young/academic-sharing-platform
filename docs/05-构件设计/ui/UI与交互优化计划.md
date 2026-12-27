@@ -1,6 +1,6 @@
 # UI 与交互优化计划（草案）
 
-> **上游依据**：[视觉规范 v3.15](视觉规范.md)、[UI 设计说明书](UI设计说明书.md)、[页面 00～10](pages/00-通用约定.md)、[设计令牌](../../../apps/packages/ui-tokens/tokens.css)。
+> **上游依据**：[视觉规范 v3.16](视觉规范.md)、[UI 设计说明书](UI设计说明书.md)、[页面 00～10](pages/00-通用约定.md)、[设计令牌](../../../apps/packages/ui-tokens/tokens.css)。
 > **下游文档**：确认后修订视觉规范 v3.2、页面文档与 UI 设计说明书信息架构章节，并驱动 `apps/web` 改造。
 > **状态**：草案，待人工评审。本轮只产出本计划，不改动代码与既有规范正文。
 
@@ -22,6 +22,7 @@
 | v0.12 | 2026-12-27 | 吴昌骏 / 待评审 | 记录 P11 单值横向刻度统一与首页概览收口：所有单值刻度条统一信号黄、类型 2×2 瓦片与两列学科分布布局 |
 | v0.13 | 2026-12-27 | 吴昌骏 / 待评审 | 记录 P12 档案页行等高、移动端标题满宽与整行/整卡交互收口 |
 | v0.14 | 2026-12-27 | 吴昌骏 / 待评审 | 记录 P13 速览条完整显示、学科筛选限高滚动与提示、首页前 8 学科收口及全站长内容约束 |
+| v0.15 | 2026-12-27 | 吴昌骏 / 待评审 | 记录 P14 统计页 UI/UX 全面优化与公网走查修复：数值与刷新状态、范围条与移动端导航、机构空态与表格、趋势/预测响应式图表、网络中心度与规模超限指引 |
 
 ## 1. 目标与边界
 
@@ -557,9 +558,37 @@ P0 已按本清单修订并升到 v3.2；P1 追加 §6 页面范式、§7 窄屏
 
 发布（2026-12-27）：分支 `feature/feat/ui-p13-overflow-guard` 提交 `c5210a7` 经 PR #84 的 `docs` 与两次 `verify` 检查全部通过后合入 develop（合并提交 `732ea262`）；从合并后的 develop 构建并单服务发布 `web-ui-732ea26-20261227`，`web.tar.gz` SHA256 为 `7e94f0cce0c9ad9dff561dab590ce5509b6a7554e014e0eeebf661bfb85a7ca0`，55 个构建文件逐个校验通过，仅重建 web 容器，其余容器未变，健康状态 healthy；旧镜像 `7fa295df8b81ac3626505126d088172b1efd80d92c0957cf4a1ce2506e9e9b26` 标记为 `scholaris-web:before-web-ui-732ea26-20261227`，新镜像 `372c9e81360e373775fc9b50fa803057ee7876392153ee71653bf698753088ab` 为 latest。公网核对：HTTP 首页 301 跳转 HTTPS；入口 `assets/index-DHuNZ3m3.js` 与本地 SHA256 一致（`ac1b0ef0d0c8ba8a816b6f5b241bb8f355887a8ca8fa5d712cecbf971869a338`）；`/healthz` 200 返回 `ok`，`/api/v1/ping` 返回 `pong`；公网真实 Chrome 复核行高、速览条、学科滚动提示、长内容压力与两宽无横向溢出均与本地一致，证据存 `build/ui/p13-public-*.png`、`p13-public-stress-*.png`。
 
+### 11.14 P14 实施记录（统计页 UI/UX 全面优化）
+
+范围：按“现在特别优化统计页的 UIUX”执行，聚焦 `/stats` 总览、机构、趋势、网络四个子页及共用范围条与面板；不改视觉主题、首页首屏、全局顶栏、主导航、主路由与后端契约。公网真实数据走查后追加一次修复（修复千分位刻度裁切、重复学科名与网络规模超限无指引），与首轮一并发布。
+
+| 问题/目标 | P14 实际落地 | 对应源码 |
+| --- | --- | --- |
+| 数字格式不统一：计数无千分位、预测浮点长尾、中心度长小数、快照号 60+ 字符撑宽 | 新增 `formatMetric`（最多 1 位小数 + 千分位）、`formatDegree`（0–1 保留 4 位去尾零）、`shortSnapshotId`（首 5…后 5，完整值保留 `title`）；总览 KPI、类型计数、机构条形/表格/分页、趋势摘要与图表文字、中心度统一格式 | `api/format.ts`、`StatsOverviewView.vue`、`StatsInstitutionsView.vue`、`StatsTrendsView.vue`、`StatsNetworkView.vue` |
+| 刷新失败红告警压住可用旧快照；范围条条件芯片重复、窄屏子页导航换行 | `StatsPanel` 刷新失败但旧快照可用时改为中性“沿用上次快照”胶囊，刷新中显示“快照刷新中”；`StatsLayout` 桌面面包屑与四子页导航同行，窄屏四等分单行；默认范围不渲染“不限–不限”芯片，仅显示已应用条件；学科下拉在展示名与编码相同时不重复拼接，真实数据为 `OA-HEALTH（1,507）`，`SYN-Fxx` 仍为“学科方向 NN · SYN-Fxx（数量）” | `components/StatsPanel.vue`、`layouts/StatsLayout.vue`、`styles/stats.css` |
+| 机构排名空态文字堆叠、真实榜单表格数字无千分位且窄屏竖排 | 空态改为点阵底 + 信号黄建筑方章 + 四根空柱图形与短句、两枚入口；数据态保留条形/表格双视图，数字统一千分位，机构列左对齐、数字列右对齐并加移动端字段标签；≤640px 表格改为行卡片，长机构名整行换行，行高约 68–88px | `views/StatsInstitutionsView.vue`、`styles/stats.css` |
+| 趋势/预测图窄屏裁切年份、Y 轴长刻度被裁、预测浮点与误差信息散乱 | 新增 `useChartBox`（`ResizeObserver` 实测容器像素，SVG 1:1），`.st-chart-frame` 固定 264px（手机 228px）；移动端显示全部年份；Y 轴左侧按格式化刻度字符数动态留白（`max(32, ceil(16 + 字符数 × 7.2))`，手机 compact 仍 20px 且不显示刻度），修复 `1,507`、`1,130` 等被裁切。趋势页新增四枚摘要块（年份跨度、区间累计、峰值年份、最新同比）；预测增加重点值胶囊、MAE/基线双误差卡与信号黄误差刻度条、默认折叠数据表 | `composables/useChartBox.ts`、`components/TrendChart.vue`、`components/ForecastChart.vue`、`views/StatsTrendsView.vue`、`styles/stats.css` |
+| 合作网络中心度长小数折行、两卡不等高、规模超限时页面仅余红色告警 | 中心度展示 4 位小数 + “0–1”单位胶囊 + 信号黄满刻度 MeterBar + 基于 N 人快照说明，中心度卡与路径卡等高；`StatsPanel` 增加 `error-help` 插槽，网络规模超过 500 节点或 5000 边且无快照时，在告警下补充“可缩小上方年份范围，或展开高级条件更换学者 ID 后重新查询”与“调整范围”按钮 | `views/StatsNetworkView.vue`、`components/StatsPanel.vue`、`styles/stats.css` |
+| 回归保护 | `stats-timeline.spec.ts` 扩展至 18 项：新增刷新失败沿用旧快照、预测小数与折叠表、中心度、机构图形空态、四位数千分位刻度留白、学科下拉去重、网络超限指引断言 | `__tests__/stats-timeline.spec.ts` |
+
+收窄与保留项：
+
+1. 仅调整 `/stats` 信息呈现与交互，不改统计口径、接口、后端、数据库与 `data-plane`；不改首页首屏、全局顶栏、主导航与主路由。
+2. 网络规模超过 500 节点或 5000 边仍由既有接口规则拒绝，本批只把错误态改为可操作的缩小范围指引，不放宽规模上限、不伪造网络数据。
+3. 公网真实数据 2027 年只有单年 1,507 项，预测按既有规则显示“历史数据不足”，趋势最新同比显示 `—` 与“无同比基期”，保持如实提示。
+4. 未新增依赖；未改 Chrome 以外的浏览器兼容性结论；外部 Playwright 走查脚本仍因本机未安装依赖而未运行。
+
+验证（2026-12-27，仓库根）：`npm run typecheck` 通过；`npm run test --workspace @asp/web` 12 个文件 135 项通过；`npm run build` 通过（入口 `assets/index-Dzg6-Z6n.js`、总样式 `assets/index-CXpyf8O8.css`）；`npm run check:docs` 通过（功能提交时 1,091 个文本文件、135 份提示词、0 问题；文档更新后 1,092 个文本文件、135 份提示词、0 问题）；`git diff --check` 无空白错误。本地与公网真实 Chrome 经调试协议在 1366/375 宽四子页走查：均无整页横向溢出；机构数据态 mock 检查 1366 表格机构列左对齐与 `1,200`/`860` 千分位、375 表格转行卡片与长名换行、行高 68–88px；本地暗色主题趋势页两宽正常；公网 `OA-HEALTH` 真实数据（1,507 有效成果、7,276 学者、1,182 机构）核对：总览布局正常、机构榜真实 20 行且分页“共 1,182 家机构”、趋势/预测图 Y 轴 `1,507 / 1,130 / 754 / 377` 完整显示、范围条学科下拉为 `OA-HEALTH（1,507）`、网络超限告警下出现缩小范围指引与“调整范围”入口。证据存 `build/ui/p14-baseline-*.png`、`p14-after-*.png`、`p14-data-inst-*.png`、`p14-dark-trends-*.png`、`p14-public-*.png` 与 `p14-public-v2-*.png`、`p14-public-audit.json`、`p14-public-v2-audit.json`。
+
+合并与发布（2026-12-27）：
+
+- 首轮功能分支 `feature/feat/ui-p14-stats-ux` 提交 `35baf4e1` 经 PR #86 的 `docs` 与两次 `verify` 检查全部通过后合入 develop（合并提交 `e6f094e9`）；从合并后的 develop 构建并单服务发布 `web-ui-e6f094e-20261227`（`web.tar.gz` SHA256 `9e3c258cb1ac9845276de6bc483ac7218c9e55ba55e3d12158dfc8f82e471788`，55 个文件校验通过，新镜像 `db57f00552007394fdf3674f7ed111dc6be1d2aa2af44e514c45feb7da8c45d3` 为 latest，仅重建 web 容器）。
+- 公网走查后追加修复分支 `feature/fix/ui-p14-public-followup` 提交 `3daed5d` 经 PR #87 的 `docs` 与两次 `verify` 全部通过后合入 develop（合并提交 `5ac3f0e0`）；从合并后的 develop 重新构建并单服务发布 `web-ui-5ac3f0e-20261227`（`web.tar.gz` SHA256 `140b0ea813a70ecee1365bb30124dc40abdadd29c4257da202bcdf697d5eb465`，55 个文件逐项校验通过，旧镜像 `db57f005...` 标记为 `scholaris-web:before-web-ui-5ac3f0e-20261227`，新镜像 `8e943d54245e95abbd6e5239d2750ff1dd2825ec5c85f3d44d4d7c114d6a0d1e` 为 latest，仅重建 web 容器，其余容器未变，健康状态 healthy）。公网核对：HTTP 首页 301 跳转 HTTPS；入口 `assets/index-Dzg6-Z6n.js` 与本地 SHA256 一致（`f98087d5ca9e68acb09ec1982636b18d5b5fbe5d0b7099d271d405620255b3d3`）；`/healthz` 返回 200 且 body 为 `ok`，`/api/v1/ping` 返回 `pong`；公网真实 Chrome 复走查四页两宽无横向溢出，证据存 `build/ui/p14-public-v2-*.png`、`p14-public-v2-audit.json`。
+- 提示词 [PRM-CODEGEN-068](../../../prompts/codegen/PRM-CODEGEN-068-UI优化第十五批统计页UIUX全面优化.md)（v1.0.2）已登记；AI 使用日志升 v1.45；交接见 [UI-P14 交接](../../10-过程记录/交接/UI-P14-20261227-交接.md)。
+
 ## 12. 过程留痕
 
-- 提示词登记：实施前在 `prompts/` 登记本次提示词并在 [prompts/README.md](../../../prompts/README.md) 登记一次，编号以清单实际最大值为准（P3 已登记至 PRM-CODEGEN-057，P4 已登记至 PRM-CODEGEN-058，P5 已登记至 PRM-CODEGEN-059，P6 已登记至 PRM-CODEGEN-060，P7 已登记至 PRM-CODEGEN-061，P8 已登记至 PRM-CODEGEN-062，P9 已登记至 PRM-CODEGEN-063，P10 已登记至 PRM-CODEGEN-064，P11 已登记至 PRM-CODEGEN-065，P12 已登记至 PRM-CODEGEN-066，P13 已登记至 PRM-CODEGEN-067）。
+- 提示词登记：实施前在 `prompts/` 登记本次提示词并在 [prompts/README.md](../../../prompts/README.md) 登记一次，编号以清单实际最大值为准（P3 已登记至 PRM-CODEGEN-057，P4 已登记至 PRM-CODEGEN-058，P5 已登记至 PRM-CODEGEN-059，P6 已登记至 PRM-CODEGEN-060，P7 已登记至 PRM-CODEGEN-061，P8 已登记至 PRM-CODEGEN-062，P9 已登记至 PRM-CODEGEN-063，P10 已登记至 PRM-CODEGEN-064，P11 已登记至 PRM-CODEGEN-065，P12 已登记至 PRM-CODEGEN-066，P13 已登记至 PRM-CODEGEN-067，P14 已登记至 PRM-CODEGEN-068）。
 - AI 使用日志：[AI 使用日志](../../10-过程记录/AI使用日志.md) 追加条目。
 - 交接单：每阶段按[任务拆解与 Agent 交接](../../09-协作规范/08-任务拆解与Agent交接.md) 出交接单。
 - 证据：走查截图与布局稳定性报告存 `build/ui`，测试报告按需入 `docs/06-测试`。
