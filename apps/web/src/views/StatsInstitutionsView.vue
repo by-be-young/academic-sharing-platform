@@ -11,7 +11,7 @@ import type { SegmentedOption } from '@/components/ui-types'
 import type { OutputType } from '@/api/contract'
 import { statistics, type Ranking } from '@/api/statistics'
 import { usePanel } from '@/api/usePanel'
-import { typeLabel } from '@/api/format'
+import { formatCount, typeLabel } from '@/api/format'
 import {
     OUTPUT_ICONS,
     OUTPUT_TYPES,
@@ -132,14 +132,16 @@ function pageCount(): number {
                 </div>
 
                 <div v-if="!rows.length" class="st-empty" role="status">
-                    <span class="st-empty-icon" aria-hidden="true">
-                        <Icon name="building" :size="24" />
-                    </span>
+                    <div class="st-empty-art" aria-hidden="true">
+                        <span class="st-empty-building"><Icon name="building" :size="20" /></span>
+                        <span class="st-empty-bars">
+                            <i v-for="(height, index) in [46, 72, 34, 58]" :key="index" :style="{ height: height + '%' }" />
+                        </span>
+                    </div>
                     <div class="st-empty-copy">
+                        <span class="st-empty-eyebrow">机构维度 · 暂无排行</span>
                         <strong>当前范围暂无机构排名</strong>
-                        <p>
-                            线上这批成果的机构字段均为“未知”，而机构排名只统计已知机构，所以本页暂时没有可排行的数据。这不是筛选出错，换学科或年份也不会产生机构记录。
-                        </p>
+                        <p>成果的机构字段均为“未知”，机构排名只统计已知机构。</p>
                         <div class="st-empty-links">
                             <RouterLink
                                 class="st-empty-link"
@@ -179,14 +181,14 @@ function pageCount(): number {
                                 <div class="st-bar-line">
                                     <span class="st-bar-name">{{ row.name }}</span>
                                     <span class="st-bar-nums">
-                                        <strong class="mono">{{ row.outputCount }}</strong>
+                                        <strong class="mono">{{ formatCount(row.outputCount) }}</strong>
                                         <small>项</small>
                                         <span
                                             class="st-bar-claimed"
-                                            :title="`已认领 ${row.claimedOutputCount} 项`"
+                                            :title="`已认领 ${formatCount(row.claimedOutputCount)} 项`"
                                         >
                                             <Icon name="claim" :size="14" aria-hidden="true" />
-                                            <span class="mono">{{ row.claimedOutputCount }}</span>
+                                            <span class="mono">{{ formatCount(row.claimedOutputCount) }}</span>
                                             <span class="sr-only">已认领</span>
                                         </span>
                                     </span>
@@ -194,7 +196,7 @@ function pageCount(): number {
                                 <div
                                     class="st-bar-track"
                                     role="img"
-                                    :aria-label="`${row.name}：${row.outputCount} 项成果，其中已认领 ${row.claimedOutputCount} 项`"
+                                    :aria-label="`${row.name}：${formatCount(row.outputCount)} 项成果，其中已认领 ${formatCount(row.claimedOutputCount)} 项`"
                                 >
                                     <span
                                         class="st-bar-fill"
@@ -224,8 +226,12 @@ function pageCount(): number {
                                 <tr v-for="row in rows" :key="row.institutionId">
                                     <td class="mono">{{ row.rank }}</td>
                                     <td>{{ row.name }}</td>
-                                    <td class="mono">{{ row.outputCount }}</td>
-                                    <td class="mono">{{ row.claimedOutputCount }}</td>
+                                    <td class="mono">
+                                        <span class="st-cell-label">成果 </span>{{ formatCount(row.outputCount) }}
+                                    </td>
+                                    <td class="mono">
+                                        <span class="st-cell-label">已认领 </span>{{ formatCount(row.claimedOutputCount) }}
+                                    </td>
                                 </tr>
                             </tbody>
                         </table>
@@ -233,7 +239,7 @@ function pageCount(): number {
 
                     <div v-if="ranks.total > ranks.size" class="st-pager">
                         <span class="st-pager-total">
-                            共 <strong class="mono">{{ ranks.total }}</strong> 家机构
+                            共 <strong class="mono">{{ formatCount(ranks.total) }}</strong> 家机构
                         </span>
                         <div class="st-pager-buttons">
                             <button

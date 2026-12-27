@@ -127,7 +127,7 @@ describe('页面 06 统计分析（P3 四个子页）', () => {
             return snapshot(page === 2
                 ? [{ rank: 3, institutionId: 'c', name: '第三大学', outputCount: 5, claimedOutputCount: 1 }]
                 : [
-                    { rank: 1, institutionId: 'a', name: '示例大学', outputCount: 32, claimedOutputCount: 8 },
+                    { rank: 1, institutionId: 'a', name: '示例大学', outputCount: 1200, claimedOutputCount: 860 },
                     { rank: 2, institutionId: 'b', name: '第二大学', outputCount: 16, claimedOutputCount: 2 },
                 ], {
                 meta: { snapshotId, isMock: true, metricVersion: 'v1', dataAsOf: '2026-12-18T00:00:00Z' },
@@ -140,7 +140,9 @@ describe('页面 06 统计分析（P3 四个子页）', () => {
         expect(wrapper.findAll('.st-bar-row')).toHaveLength(2)
         expect(wrapper.text()).toContain('示例大学')
         expect(wrapper.text()).toContain('快照 fixed')
-        expect(wrapper.get('.st-bar-row .st-bar-track').attributes('aria-label')).toContain('示例大学：32 项成果')
+        expect(wrapper.get('.st-bar-row .st-bar-track').attributes('aria-label')).toContain('示例大学：1,200 项成果')
+        expect(wrapper.get('.st-bar-row').text()).toContain('1,200')
+        expect(wrapper.get('.st-bar-row').text()).toContain('860')
         expect(wrapper.findAll('.st-bar-fill')[0].attributes('style')).toContain('width: 100%')
 
         const segmentedButton = (label: string) =>
@@ -149,6 +151,9 @@ describe('页面 06 统计分析（P3 四个子页）', () => {
         expect(wrapper.findAll('.st-bar-row')).toHaveLength(0)
         expect(wrapper.findAll('.st-table tbody tr')).toHaveLength(2)
         expect(wrapper.get('.st-table thead').text()).toContain('已认领')
+        expect(wrapper.get('.st-table tbody tr').text().replace(/\s+/g, ' ')).toContain('成果 1,200')
+        expect(wrapper.get('.st-table tbody tr').text().replace(/\s+/g, ' ')).toContain('已认领 860')
+        expect(wrapper.findAll('.st-table .st-cell-label')).toHaveLength(4)
         await segmentedButton('条形').trigger('click')
         expect(wrapper.findAll('.st-bar-row')).toHaveLength(2)
 
@@ -212,6 +217,12 @@ describe('页面 06 统计分析（P3 四个子页）', () => {
         expect(rows[1].text()).toContain('2026')
         expect(rows[1].text()).toContain('40')
         expect(rows[1].text()).toContain('预测')
+        // 数据表默认折叠，趋势摘要先给出四项概览
+        expect(wrapper.get('.st-data-details').attributes('open')).toBeUndefined()
+        expect(wrapper.findAll('.st-summary-tile')).toHaveLength(4)
+        expect(wrapper.get('.st-summary-strip').text()).toContain('2024–2025')
+        expect(wrapper.get('.st-summary-strip').text()).toContain('45')
+        expect(wrapper.get('.st-summary-strip').text()).toContain('+25.0%')
 
         const forecastUrl = requests.find(url => url.pathname.endsWith('/forecast'))!
         const networkUrl = requests.find(url => url.pathname.includes('/network/'))!
@@ -356,7 +367,10 @@ describe('页面 06 统计分析（P3 四个子页）', () => {
             '/stats/network?field=AI&scholar=1',
         ])
         expect(links[0].attributes('aria-current')).toBe('page')
-        expect(wrapper.text()).toContain('不限–不限')
+        // 默认范围由输入框表达，不再渲染重复的“学科方向 + 不限–不限”已应用芯片
+        expect(wrapper.text()).not.toContain('不限–不限')
+        expect(wrapper.find('.st-head').exists()).toBe(true)
+        expect(wrapper.find('.st-subnav').exists()).toBe(true)
         expect(wrapper.text()).toContain('学者 1')
         const crumbs = wrapper.findAll('.breadcrumb-item')
         expect(crumbs).toHaveLength(2)
@@ -384,6 +398,7 @@ describe('页面 06 统计分析（P3 四个子页）', () => {
         expect(memory.currentRoute.value.path).toBe('/stats/overview')
         expect(memory.currentRoute.value.query).toEqual({ field: 'SYN-F01', yearFrom: '2020', yearTo: '2024', scholar: '1' })
         expect(wrapper.text()).toContain('2020–2024')
+        expect(wrapper.find('.st-applied').text()).not.toContain('学科方向 01 · SYN-F01')
         wrapper.unmount()
     })
 
@@ -402,6 +417,89 @@ describe('页面 06 统计分析（P3 四个子页）', () => {
         await settle()
         expect(institutions.wrapper.text()).toContain('403')
         expect(institutions.wrapper.text()).toContain('无权查看此项')
+    })
+
+    it('刷新失败但旧快照可用时只显示中性“沿用上次快照”，长快照编号缩写并保留完整 title', async () => {
+        const longId = 'snapshot-0123456789abcdefghijklmnopqrstuvwxyz-ABCDE'
+        respond(() => ({
+            state: 'refresh_failed',
+            snapshot: {
+                meta: { snapshotId: longId, isMock: true, metricVersion: 'v1', dataAsOf: '2026-12-18T00:00:00Z' },
+                dataStatus: 'available',
+                result: { effectiveOutputs: 12, scholars: 2, institutions: 1,
+                    outputsByType: { paper: 5, patent: 3, project: 2, award: 2 }, unknownYearOutputs: 0, unknownInstitutionOutputs: 0 },
+            },
+        }))
+        const { wrapper } = await mountView(StatsOverviewView, '/stats/overview?field=AI')
+        await settle()
+        expect(wrapper.text()).toContain('沿用上次快照')
+        expect(wrapper.text()).not.toContain('快照刷新失败')
+        expect(wrapper.find('.st-alert').exists()).toBe(false)
+        expect(wrapper.text()).not.toContain(longId)
+        const idChip = wrapper.get('.st-meta .mono[title]')
+        expect(idChip.attributes('title')).toBe(longId)
+        expect(idChip.text()).toBe('snaps…ABCDE')
+        expect(wrapper.text()).toContain('有效成果')
+    })
+
+    it('预测小数统一保留 1 位并支持折叠数据表，误差卡不再溢出', async () => {
+        respond(url => {
+            switch (url.pathname.split('/').pop()) {
+                case 'trends': return snapshot([
+                    { year: 2024, outputCount: 120, yearOnYear: null, comparisonStatus: 'no_base_period' },
+                    { year: 2025, outputCount: 160, yearOnYear: 0.333333, comparisonStatus: 'comparable' },
+                ])
+                case 'forecast': return { state: 'ready', history: [{ period: '2024', value: 120 }, { period: '2025', value: 160 }],
+                    forecast: [{ period: '2026', value: 170.33333333333334 }], method: 'moving_average_3',
+                    mae: 13.333333333333334, baselineMae: 15.666666666666666, snapshotId: 'snapshot-0123456789abcdef' }
+                default: return network
+            }
+        })
+        const { wrapper } = await mountView(StatsTrendsView, '/stats/trends?field=AI')
+        await settle()
+        await settle()
+        const text = wrapper.text()
+        expect(text).toContain('170.3')
+        expect(text).toContain('13.3')
+        expect(text).toContain('15.7')
+        expect(text).not.toContain('170.33333333333334')
+        expect(text).not.toContain('13.333333333333334')
+        expect(wrapper.findAll('.st-forecast .st-bar-val').map(node => node.text())).toContain('170.3')
+        expect(wrapper.get('.st-forecast-target').text()).toContain('2026')
+        expect(wrapper.get('.st-forecast-target').text()).toContain('+6.5%')
+        expect(wrapper.findAll('.st-error-card')).toHaveLength(2)
+        expect(wrapper.get('.st-mini-table').text()).toContain('170.3')
+        expect(wrapper.text()).toContain('预测快照 snaps…bcdef')
+        expect(wrapper.text()).not.toContain('snapshot-0123456789abcdef')
+    })
+
+    it('度中心度按 4 位精度展示并附 0–1 比例刻度条', async () => {
+        respond(url => {
+            switch (url.pathname.split('/').pop()) {
+                case 'centrality': return { state: 'ready', snapshotId: 'fixed', degreeCentrality: 0.02510460251046025 }
+                case 'path': return { state: 'ready', snapshotId: 'fixed', scholarIds: [] }
+                default: return network
+            }
+        })
+        const { wrapper } = await mountView(StatsNetworkView, '/stats/network?field=AI&scholar=1')
+        await settle()
+        await settle()
+        expect(wrapper.get('.st-net-degree').text()).toBe('0.0251')
+        expect(wrapper.text()).not.toContain('0.02510460251046025')
+        expect(wrapper.find('.st-net-degree-meter').exists()).toBe(true)
+        expect(wrapper.get('.st-net-card').text()).toContain('基于 2 人网络快照')
+    })
+
+    it('机构排名空态使用空柱阵图形与一句原因，不再堆叠长段解释', async () => {
+        respond(() => snapshot([], { total: 0, page: 1, size: 20 }))
+        const { wrapper } = await mountView(StatsInstitutionsView, '/stats/institutions?field=AI')
+        await settle()
+        expect(wrapper.find('.st-empty-art').exists()).toBe(true)
+        expect(wrapper.findAll('.st-empty-bars i')).toHaveLength(4)
+        expect(wrapper.text()).toContain('机构维度 · 暂无排行')
+        expect(wrapper.text()).toContain('机构排名只统计已知机构')
+        expect(wrapper.text()).not.toContain('这不是筛选出错')
+        expect(wrapper.findAll('.st-empty-link')).toHaveLength(2)
     })
 
     it('未带学科进入统计页时读取分面并默认首个学科，网络子页同时补示例学者并写回地址栏', async () => {

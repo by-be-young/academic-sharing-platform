@@ -9,7 +9,7 @@ import StatsPanel from '@/components/StatsPanel.vue'
 import type { RingSegment } from '@/components/ui-types'
 import { statistics } from '@/api/statistics'
 import { usePanel } from '@/api/usePanel'
-import { typeLabel } from '@/api/format'
+import { formatCount, typeLabel } from '@/api/format'
 import {
     OUTPUT_ICONS,
     OUTPUT_TYPES,
@@ -78,17 +78,17 @@ function meterMax(): number {
                     <article class="st-kpi is-primary">
                         <span class="st-kpi-glyph" aria-hidden="true"><Icon name="paper" :size="22" /></span>
                         <span class="st-kpi-label">有效成果</span>
-                        <strong class="st-kpi-value mono">{{ totals.effectiveOutputs }}</strong>
+                        <strong class="st-kpi-value mono">{{ formatCount(totals.effectiveOutputs) }}</strong>
                     </article>
                     <article class="st-kpi">
                         <span class="st-kpi-glyph" aria-hidden="true"><Icon name="user" :size="22" /></span>
                         <span class="st-kpi-label">学者</span>
-                        <strong class="st-kpi-value mono">{{ totals.scholars }}</strong>
+                        <strong class="st-kpi-value mono">{{ formatCount(totals.scholars) }}</strong>
                     </article>
                     <article class="st-kpi">
                         <span class="st-kpi-glyph" aria-hidden="true"><Icon name="building" :size="22" /></span>
                         <span class="st-kpi-label">机构</span>
-                        <strong class="st-kpi-value mono">{{ totals.institutions }}</strong>
+                        <strong class="st-kpi-value mono">{{ formatCount(totals.institutions) }}</strong>
                     </article>
                 </div>
 
@@ -97,7 +97,7 @@ function meterMax(): number {
                         <RingGauge
                             :segments="typeSegments"
                             label="成果类型构成"
-                            :value="totals.effectiveOutputs"
+                            :value="formatCount(totals.effectiveOutputs)"
                             caption="有效成果"
                             :size="176"
                             :stroke="12"
@@ -124,7 +124,7 @@ function meterMax(): number {
                                 :max="meterMax()"
                                 size="sm"
                             />
-                            <strong class="st-type-val mono">{{ typeCount(key) }}</strong>
+                            <strong class="st-type-val mono">{{ formatCount(typeCount(key)) }}</strong>
                             <span class="st-type-share mono">{{ share(typeCount(key), totals.effectiveOutputs) }}</span>
                         </li>
                     </ul>
@@ -134,12 +134,12 @@ function meterMax(): number {
                     <div class="st-unknown">
                         <span class="st-unknown-glyph" aria-hidden="true"><Icon name="calendar" :size="18" /></span>
                         <span class="st-unknown-label">年份未知</span>
-                        <strong class="st-unknown-value mono">{{ totals.unknownYearOutputs }}</strong>
+                        <strong class="st-unknown-value mono">{{ formatCount(totals.unknownYearOutputs) }}</strong>
                     </div>
                     <div class="st-unknown">
                         <span class="st-unknown-glyph" aria-hidden="true"><Icon name="building" :size="18" /></span>
                         <span class="st-unknown-label">机构未知</span>
-                        <strong class="st-unknown-value mono">{{ totals.unknownInstitutionOutputs }}</strong>
+                        <strong class="st-unknown-value mono">{{ formatCount(totals.unknownInstitutionOutputs) }}</strong>
                     </div>
                 </div>
             </template>

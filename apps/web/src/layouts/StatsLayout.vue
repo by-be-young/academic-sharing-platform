@@ -89,6 +89,24 @@ const advancedCount = computed(
     () => (applied.value.institutionId ? 1 : 0) + (applied.value.scholar ? 1 : 0),
 )
 
+/** 默认范围已由上方学科选择框与年份输入框表达，只在确有附加条件时展示已应用芯片，避免重复占一行。 */
+const hasAppliedChips = computed(
+    () =>
+        applied.value.yearFrom !== undefined ||
+        applied.value.yearTo !== undefined ||
+        !!applied.value.institutionId ||
+        !!applied.value.scholar ||
+        !!applied.value.type,
+)
+
+const yearLabel = computed(() => {
+    const { yearFrom, yearTo } = applied.value
+    if (yearFrom !== undefined && yearTo !== undefined) return `${yearFrom}–${yearTo}`
+    if (yearFrom !== undefined) return `${yearFrom} 起`
+    if (yearTo !== undefined) return `至 ${yearTo}`
+    return ''
+})
+
 function syncForm(state: StatsState): void {
     const next = formOf(state)
     form.field = next.field
@@ -238,9 +256,9 @@ onMounted(() => {
 
 <template>
     <div class="shell st-shell">
-        <div class="wrap shell-head">
+        <div class="wrap shell-head st-head">
             <Breadcrumb />
-            <SubNav :items="sections" label="统计分区" />
+            <SubNav class="st-subnav" :items="sections" label="统计分区" />
         </div>
 
         <div class="st-scope-wrap">
@@ -314,15 +332,10 @@ onMounted(() => {
                 <span>{{ error }}</span>
             </p>
 
-            <div v-if="applied.field" class="wrap st-applied">
+            <div v-if="applied.field && hasAppliedChips" class="wrap st-applied">
                 <ul class="st-applied-list" aria-label="当前范围">
-                    <li><Chip plain icon="tag" :label="`${fieldLabel(applied.field)} · ${applied.field}`" /></li>
-                    <li>
-                        <Chip
-                            plain
-                            icon="calendar"
-                            :label="`${applied.yearFrom ?? '不限'}–${applied.yearTo ?? '不限'}`"
-                        />
+                    <li v-if="yearLabel">
+                        <Chip plain icon="calendar" :label="yearLabel" />
                     </li>
                     <li v-if="applied.institutionId">
                         <Chip plain icon="building" :label="`机构 ${applied.institutionId}`" />

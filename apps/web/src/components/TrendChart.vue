@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
+import { formatCount } from '@/api/format'
+import { useChartBox } from '@/composables/useChartBox'
 import Icon from './Icon.vue'
 import MeterBar from './MeterBar.vue'
 import type { Trend } from '@/api/statistics'
@@ -8,31 +10,60 @@ import type { Trend } from '@/api/statistics'
 /**
  * 领域趋势图：柱体自基线生长，最新一年用信号黄强调；
  * 下方逐行给出年份、长度条、数量与同比方向箭头，柱图与行列表互为等价文本。
- * 视框固定 640×250，数据变化或加载完成时不改变占位。
+ * 视框按容器真实像素宽高绘制：桌面文字不随缩放放大，375 宽也能完整看到全部年份。
  */
 const props = defineProps<{ points: readonly Trend[] }>()
 
-const WIDTH = 640
-const HEIGHT = 250
-const LEFT = 40
-const PLOT_WIDTH = 560
-const BASE = 204
-const RISE = 158
+const { frame, width, height } = useChartBox(640, 250)
+const TOP = 34
+const BOTTOM = 38
+
+const base = computed(() => Math.max(120, height.value - BOTTOM))
+const rise = computed(() => Math.max(60, base.value - TOP))
+const compact = computed(() => width.value < 520)
+const left = computed(() => (compact.value ? 20 : 32))
+const right = computed(() => (compact.value ? 12 : 20))
 
 const max = computed(() => Math.max(1, ...props.points.map((point) => point.outputCount)))
+const slot = computed(() =>
+    (width.value - left.value - right.value) / Math.max(1, props.points.length),
+)
 
 const bars = computed(() => {
-    const count = Math.max(1, props.points.length)
-    const slot = PLOT_WIDTH / count
-    const width = Math.max(8, Math.min(46, slot * 0.56))
+    const widthBar = Math.max(8, Math.min(46, slot.value * 0.54))
     return props.points.map((point, index) => ({
         ...point,
         index,
-        x: LEFT + slot * (index + 0.5),
-        width,
-        height: Math.max(0, (point.outputCount / max.value) * RISE),
+        x: left.value + slot.value * (index + 0.5),
+        width: widthBar,
+        height: Math.max(0, (point.outputCount / max.value) * rise.value),
     }))
 })
+
+/** 年份过密时按间隔抽稀刻度，始终保留最新一年，避免窄屏文字互相重叠。 */
+const yearStep = computed(() => (slot.value < 26 ? Math.ceil(26 / Math.max(1, slot.value)) : 1))
+const valueStep = computed(() => (slot.value < 22 ? 2 : 1))
+
+function showYear(index: number): boolean {
+    const last = bars.value.length - 1
+    if (index === last) return true
+    return index % yearStep.value === 0 && last - index >= yearStep.value
+}
+
+function showValue(index: number): boolean {
+    const last = bars.value.length - 1
+    if (slot.value >= 26) return true
+    if (index === last) return true
+    return index % valueStep.value === 0 && last - index >= valueStep.value
+}
+
+const gridLines = computed(() =>
+    [0.25, 0.5, 0.75].map((ratio) => ({
+        ratio,
+        y: base.value - rise.value * ratio,
+        value: Math.round(max.value * ratio),
+    })),
+)
 
 const ariaLabel = computed(() => {
     if (!props.points.length) return '历年成果数量：暂无数据'
@@ -62,21 +93,41 @@ function yoyIcon(value: number): 'arrow-up' | 'arrow-down' | 'minus' {
 
 <template>
     <div class="st-trend">
-        <div class="st-chart-frame">
+        <div ref="frame" class="st-chart-frame">
             <svg
                 v-if="bars.length"
                 class="st-chart-svg"
-                :viewBox="`0 0 ${WIDTH} ${HEIGHT}`"
+                :class="{ 'is-compact': compact }"
+                :viewBox="`0 0 ${width} ${height}`"
                 role="img"
                 :aria-label="ariaLabel"
             >
-                <line :x1="24" :y1="BASE" :x2="616" :y2="BASE" class="st-axis" />
+                <g class="st-chart-grid" aria-hidden="true">
+                    <template v-for="line in gridLines" :key="line.ratio">
+                        <line :x1="left - 6" :x2="width - right + 6" :y1="line.y" :y2="line.y" class="st-grid" />
+                        <text
+                            v-if="!compact"
+                            class="st-axis-tick"
+                            :x="left - 12"
+                            :y="line.y + 4"
+                            text-anchor="end"
+                        >{{ formatCount(line.value) }}</text>
+                    </template>
+                    <text
+                        v-if="!compact"
+                        class="st-axis-tick"
+                        :x="left - 12"
+                        :y="base - rise + 4"
+                        text-anchor="end"
+                    >{{ formatCount(max) }}</text>
+                </g>
+                <line :x1="left - 6" :y1="base" :x2="width - right + 6" :y2="base" class="st-axis" />
                 <g
                     v-for="bar in bars"
                     :key="bar.year"
                     class="st-trend-bar"
                     :style="{ '--i': bar.index }"
-                    :transform="`translate(${bar.x} ${BASE})`"
+                    :transform="`translate(${bar.x} ${base})`"
                 >
                     <rect
                         v-if="bar.height > 0"
@@ -86,16 +137,26 @@ function yoyIcon(value: number): 'arrow-up' | 'arrow-down' | 'minus' {
                         :y="-bar.height"
                         :width="bar.width"
                         :height="bar.height"
-                        rx="1"
+                        rx="3"
                     />
                     <title>
-                        {{ bar.year }} 年 · {{ bar.outputCount }} 项 ·
+                        {{ bar.year }} 年 · {{ formatCount(bar.outputCount) }} 项 ·
                         {{ bar.yearOnYear === null ? '无同比基期' : '同比 ' + yoyText(bar.yearOnYear) }}
                     </title>
-                    <text class="st-bar-year" x="0" y="26" text-anchor="middle">{{ bar.year }}</text>
-                    <text v-if="bar.outputCount > 0" class="st-bar-val" x="0" :y="-bar.height - 6" text-anchor="middle">
-                        {{ bar.outputCount }}
-                    </text>
+                    <text
+                        v-if="showYear(bar.index)"
+                        class="st-bar-year"
+                        x="0"
+                        y="24"
+                        text-anchor="middle"
+                    >{{ bar.year }}</text>
+                    <text
+                        v-if="bar.outputCount > 0 && showValue(bar.index)"
+                        class="st-bar-val"
+                        x="0"
+                        :y="-bar.height - 7"
+                        text-anchor="middle"
+                    >{{ formatCount(bar.outputCount) }}</text>
                 </g>
             </svg>
             <div v-else class="st-chart-empty">
@@ -114,7 +175,7 @@ function yoyIcon(value: number): 'arrow-up' | 'arrow-down' | 'minus' {
                     :max="max"
                     size="sm"
                 />
-                <span class="st-trend-count mono">{{ point.outputCount }}<small>项</small></span>
+                <span class="st-trend-count mono">{{ formatCount(point.outputCount) }}<small>项</small></span>
                 <span
                     class="st-yoy"
                     :class="yoyTone(point.yearOnYear)"
