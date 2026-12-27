@@ -27,8 +27,6 @@ const BOTTOM = 38
 const base = computed(() => Math.max(120, height.value - BOTTOM))
 const rise = computed(() => Math.max(60, base.value - TOP))
 const compact = computed(() => width.value < 520)
-const left = computed(() => (compact.value ? 20 : 30))
-const right = computed(() => (compact.value ? 12 : 20))
 
 const isReady = computed(() => props.data.state === 'ready')
 
@@ -41,6 +39,14 @@ const series = computed(() => {
 })
 
 const max = computed(() => Math.max(1, ...series.value.map((point) => point.value)))
+/** Y 轴最高刻度按格式化后的字符数预留左侧空间，四位数与千分位刻度不被裁切 */
+const left = computed(() => {
+    if (compact.value) return 20
+    const tickChars = formatMetric(max.value, 0).length
+    return Math.max(32, Math.ceil(16 + tickChars * 7.2))
+})
+const right = computed(() => (compact.value ? 12 : 20))
+
 const slot = computed(() => (width.value - left.value - right.value) / Math.max(1, series.value.length))
 
 const bars = computed(() => {
