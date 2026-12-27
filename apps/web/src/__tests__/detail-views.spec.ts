@@ -151,6 +151,35 @@ describe('页面 03 门户：局部失败', () => {
         expect(wrapper.find('.arc-profile-fields').exists()).toBe(false)
     })
 
+    it('研究领域按中文名展示，链接仍传原始学科编码', async () => {
+        respond(url => url.includes('/timeline')
+            ? { status: 200, body: envelope({ items: [], page: 1, size: 20, total: 0 }) }
+            : {
+                status: 200,
+                body: envelope({
+                    ...portal,
+                    researchFields: ['OA-F17', 'OA-SOC', 'SYN-F03'],
+                    panelStatus: {
+                        ...portal.panelStatus,
+                        researchFields: { state: 'ready', dataAsOf: '2026-12-16T00:00:00Z' },
+                    },
+                }),
+            })
+        const router = routerAt('/archive/scholars/900001')
+        await router.isReady()
+        const wrapper = mount(ScholarView, { global: { plugins: [router] } })
+        await settle(wrapper)
+
+        const chips = wrapper.findAll('.arc-profile-fields .arc-profile-chip')
+        expect(chips).toHaveLength(3)
+        expect(chips[0]!.text()).toContain('计算机科学')
+        expect(chips[0]!.attributes('title')).toBe('计算机科学 · OA-F17')
+        expect(chips[0]!.attributes('href')).toContain('field=OA-F17')
+        expect(chips[1]!.text()).toContain('社会科学（大类）')
+        expect(chips[2]!.text()).toContain('学科方向 03')
+        expect(wrapper.text()).not.toContain('OA-F17')
+    })
+
     it('门户不存在时显示未找到，不显示空壳档案', async () => {
         respond(() => ({ status: 404, body: { code: 40401, message: 'Scholar not found', details: [], traceId: 'trace-404' } }))
         const router = routerAt('/archive/scholars/9999')
@@ -304,6 +333,8 @@ describe('页面 04 成果详情：权限与局部失败', () => {
         await settle(wrapper)
 
         expect(wrapper.text()).toContain('学术成果平台的数据治理方法研究')
+        expect(wrapper.text()).toContain('计算机科学与技术')
+        expect(wrapper.text()).not.toContain('0812')
         expect(wrapper.text()).toContain('来源追溯')
         expect(wrapper.find('.arc-record-panel.dark-panel').exists()).toBe(true)
         expect(wrapper.findAll('.arc-fold').length).toBeGreaterThanOrEqual(5)

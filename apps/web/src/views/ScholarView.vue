@@ -11,7 +11,7 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import { ApiError, api } from '@/api/client'
 import type { PanelStateValue, PortalCompleteness, ScholarCard, ScholarPortal } from '@/api/contract'
-import { formatAsOf } from '@/api/format'
+import { fieldLabel, formatAsOf } from '@/api/format'
 import ActionButton from '@/components/ActionButton.vue'
 import Icon from '@/components/Icon.vue'
 import RingGauge from '@/components/RingGauge.vue'
@@ -366,8 +366,12 @@ watch(tab, () => ensureTabData(), { immediate: true })
                         </p>
                         <ul v-else-if="portal.researchFields?.length" class="arc-profile-fields">
                             <li v-for="field in portal.researchFields" :key="field">
-                                <RouterLink class="arc-profile-chip" :title="field" :to="{ name: 'search', query: { field } }">
-                                    <span>{{ field }}</span>
+                                <RouterLink
+                                    class="arc-profile-chip"
+                                    :title="`${fieldLabel(field)} · ${field}`"
+                                    :to="{ name: 'search', query: { field } }"
+                                >
+                                    <span>{{ fieldLabel(field) }}</span>
                                     <Icon name="external" :size="16" />
                                 </RouterLink>
                             </li>
