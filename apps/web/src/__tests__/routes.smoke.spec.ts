@@ -137,6 +137,41 @@ describe('路由结构', () => {
         home.unmount()
     })
 
+    it('首页学科分面超过八个时只展示前八个，概览仍显示学科总数', async () => {
+        const fields = Array.from({ length: 12 }, (_, index) => ({
+            value: `SYN-F${String(index + 1).padStart(2, '0')}`,
+            count: 1200 - index * 20,
+        }))
+        const liveResult: SearchResult = {
+            items: [],
+            total: 10331,
+            page: 1,
+            size: 3,
+            nextCursor: null,
+            effectiveSort: 'recency',
+            facets: { type: [], field: fields, year: [], institutionId: [] },
+        }
+        configureForTest({
+            base: '',
+            trace: () => 'trace-home-fields',
+            fetch: (async () => new Response(JSON.stringify({ code: 0, message: 'ok', data: liveResult, traceId: 'trace-home-fields' } satisfies Envelope<SearchResult>), {
+                status: 200,
+                headers: { 'Content-Type': 'application/json' },
+            })) as typeof fetch,
+        })
+        const memory = memoryRouter()
+        const home = mount(HomeView, { global: { plugins: [memory], stubs: { TerrainMap: true } } })
+        await flushPromises()
+        await nextTick()
+
+        expect(home.findAll('.hm-field-bars li')).toHaveLength(8)
+        expect(home.findAll('.discipline-grid a.discipline-card')).toHaveLength(8)
+        expect(home.findAll('.hm-metric-link')[1]!.text()).toContain('12')
+        expect(home.text()).toContain('学科方向 08')
+        expect(home.text()).not.toContain('SYN-F09')
+        home.unmount()
+    })
+
     it('四个主页面与全部子页面按规范地址存在，并标记所属分区', () => {
         const routes = router.getRoutes()
         for (const expected of CANONICAL_ROUTES) {

@@ -226,6 +226,36 @@
     font-weight: 700;
 }
 
+/* 学科数量徽标：只展示总数，不占说明文字；与清除按钮并排时由 auto 边距分组靠右 */
+.arc-rail-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-width: 22px;
+    height: 20px;
+    margin-left: auto;
+    padding: 0 6px;
+    border-radius: var(--asp-radius-pill);
+    background: var(--asp-sunken);
+    color: var(--asp-ink-muted);
+    font-size: 10px;
+    line-height: 1;
+}
+
+.arc-rail-count svg {
+    flex: none;
+    transition: transform var(--asp-dur-base) var(--asp-ease);
+}
+
+.arc-rail-count svg.is-end {
+    transform: rotate(180deg);
+}
+
+.arc-rail-count + .arc-clear {
+    margin-left: 0;
+}
+
 .arc-clear {
     margin-left: auto;
     padding: 2px 8px;
@@ -272,11 +302,47 @@
     outline-offset: 0;
 }
 
+/* 学科方向最多展示 4 行（4×32 + 3×6 = 146），超出在块内滚动；学科再多也不会把整栏与页面撑高 */
 .arc-chips {
     display: flex;
     flex-wrap: wrap;
+    align-content: flex-start;
     gap: 6px;
     min-width: 0;
+    max-height: 152px;
+    padding-right: 4px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--asp-line-strong) transparent;
+}
+
+/* 还有隐藏学科且未滚动到底时，底部 26px 渐隐提示可继续滚动；滚到底恢复完整显示 */
+.arc-chips.is-scrollable {
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 26px), transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 26px), transparent 100%);
+}
+
+.arc-chips::-webkit-scrollbar,
+.arc-profile-fields::-webkit-scrollbar,
+.arc-keywords::-webkit-scrollbar,
+.arc-missing-chips::-webkit-scrollbar {
+    width: 6px;
+}
+
+.arc-chips::-webkit-scrollbar-thumb,
+.arc-profile-fields::-webkit-scrollbar-thumb,
+.arc-keywords::-webkit-scrollbar-thumb,
+.arc-missing-chips::-webkit-scrollbar-thumb {
+    border-radius: var(--asp-radius-pill);
+    background: var(--asp-line-strong);
+}
+
+.arc-chips::-webkit-scrollbar-track,
+.arc-profile-fields::-webkit-scrollbar-track,
+.arc-keywords::-webkit-scrollbar-track,
+.arc-missing-chips::-webkit-scrollbar-track {
+    background: transparent;
 }
 
 .arc-rail-empty {
@@ -498,7 +564,7 @@
     grid-template-columns: 26px 26px minmax(0, 1fr) auto;
     align-items: center;
     column-gap: var(--asp-space-2);
-    min-height: 92px;
+    min-height: 120px;
     padding: 14px 20px;
     background: var(--asp-panel);
     overflow: hidden;
@@ -569,7 +635,7 @@
     text-decoration-thickness: 1px;
 }
 
-/* 元信息锁定单行定高：无论被引未知、含未认领或机构/作者长短，行高都只由标题与 24px 元信息决定 */
+/* 元信息锁定单行定高：无论被引未知、含未认领或机构/作者长短，标题与元信息都不改变 120px 行高 */
 .arc-row-meta {
     display: flex;
     flex-wrap: nowrap;
@@ -700,7 +766,8 @@
     transform: translateX(2px);
 }
 
-/* 悬停或聚焦时从右侧滑出的速览卡：绝对定位，不参与排版，重复行内信息，装饰用途 */
+/* 悬停或聚焦时从右侧滑出的速览条：绝对定位，不参与排版；行高 120px 完整容纳首行、两行标题与四列指标
+ * 所有子项都有固定或最大高度，标题两行截断、编号单行省略，长标题或长编号不会把速览条撑出容器 */
 .arc-peek {
     position: absolute;
     top: 0;
@@ -708,10 +775,11 @@
     bottom: 0;
     z-index: 2;
     display: grid;
+    grid-template-rows: 26px calc(var(--asp-fs-sub) * 2.7) auto;
     align-content: center;
-    gap: 6px;
-    width: min(340px, 46%);
-    padding: 12px 18px;
+    gap: 4px;
+    width: min(360px, 48%);
+    padding: 6px 18px;
     background: var(--asp-panel);
     border-left: 1px solid var(--asp-line-strong);
     opacity: 0;
@@ -731,14 +799,29 @@
 .arc-peek-head {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: var(--asp-space-1);
+    min-width: 0;
     color: var(--asp-ink-muted);
     font-size: 11px;
 }
 
+.arc-peek-head .type-seal {
+    flex: none;
+}
+
+.arc-peek-id {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: right;
+    letter-spacing: 0.02em;
+}
+
 .arc-peek-title {
     margin: 0;
+    height: calc(var(--asp-fs-sub) * 2.7);
     font-size: var(--asp-fs-sub);
     font-weight: 600;
     line-height: 1.35;
@@ -746,6 +829,7 @@
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
+    overflow-wrap: anywhere;
 }
 
 .arc-peek-grid {
@@ -755,25 +839,36 @@
     margin: 0;
 }
 
+.arc-peek-grid > div {
+    min-width: 0;
+}
+
 .arc-peek-grid dt {
     color: var(--asp-ink-muted);
     font-size: 10px;
+    line-height: 1.25;
     letter-spacing: 0.06em;
+    white-space: nowrap;
 }
 
 .arc-peek-grid dd {
     margin: 2px 0 0;
+    overflow: hidden;
     font-size: 12px;
     font-weight: 600;
+    line-height: 1.25;
+    text-overflow: ellipsis;
     white-space: nowrap;
 }
 
 .arc-peek-hint {
     display: inline-flex;
+    flex: none;
     align-items: center;
     gap: 4px;
     color: var(--asp-ink-muted);
     font-size: 11px;
+    white-space: nowrap;
 }
 
 /* —— 成果卡片视图 —— */
@@ -1231,16 +1326,23 @@
 .arc-profile-fields {
     display: flex;
     flex-wrap: wrap;
+    align-content: flex-start;
     gap: 6px;
     margin: 0;
-    padding: 0;
+    max-height: 158px;
+    padding: 0 2px 0 0;
     list-style: none;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--asp-archive-line) transparent;
 }
 
 .arc-profile-chip {
     display: inline-flex;
     align-items: center;
     gap: 4px;
+    max-width: 100%;
     min-height: 32px;
     padding: 0 10px;
     border: 1px solid var(--asp-archive-line);
@@ -1254,7 +1356,15 @@
         border-color var(--asp-dur-fast) var(--asp-ease);
 }
 
+.arc-profile-chip span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 .arc-profile-chip svg {
+    flex: none;
     opacity: 0.7;
 }
 
@@ -1930,16 +2040,26 @@
     font-size: var(--asp-fs-meta);
 }
 
+/* 关键词最多展示 3 行（3×32 + 2×6 = 108），超出在块内滚动；长词自身单行省略，不撑出折叠面板 */
 .arc-keywords {
     display: flex;
     flex-wrap: wrap;
+    align-content: flex-start;
     gap: 6px;
+    max-height: 112px;
+    padding-right: 4px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--asp-line-strong) transparent;
 }
 
 .arc-keyword {
     display: inline-flex;
     align-items: center;
     gap: 4px;
+    max-width: 100%;
+    min-width: 0;
     min-height: 32px;
     padding: 0 10px;
     border: 1px solid var(--asp-line);
@@ -1954,7 +2074,15 @@
         border-color var(--asp-dur-fast) var(--asp-ease);
 }
 
+.arc-keyword span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 .arc-keyword svg {
+    flex: none;
     opacity: 0.6;
 }
 
@@ -2127,10 +2255,16 @@
 .arc-missing-chips {
     display: flex;
     flex-wrap: wrap;
+    align-content: flex-start;
     gap: 6px;
     margin: 0;
-    padding: 0;
+    max-height: 112px;
+    padding: 0 4px 0 0;
     list-style: none;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--asp-line-strong) transparent;
 }
 
 .arc-chip-static {

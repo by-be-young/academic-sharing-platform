@@ -187,6 +187,48 @@ describe('页面 01/02 检索页状态', () => {
         expect(wrapper.find('.arc-peek').attributes('aria-hidden')).toBe('true')
     })
 
+    it('学科方向不限数量全部渲染在可滚动分组，速览条编号、标题与查看详情提示齐全', async () => {
+        const manyFields = Array.from({ length: 12 }, (_, index) => ({ value: `SYN-F${String(index + 1).padStart(2, '0')}`, count: 100 - index }))
+        respond(() => ({ status: 200, body: envelope({ ...oneResult, facets: { ...oneResult.facets, field: manyFields } }) }))
+        const { wrapper } = await mountSearch({ q: '数据治理' })
+
+        const group = wrapper.get('.arc-chips')
+        expect(group.attributes('role')).toBe('group')
+        expect(group.attributes('aria-label')).toContain('共 12 项')
+        expect(group.findAll('.chip-main')).toHaveLength(12)
+        expect(wrapper.get('.arc-rail-count').text()).toBe('12')
+
+        const peek = wrapper.get('.arc-peek')
+        expect(peek.get('.arc-peek-head .arc-peek-hint').text()).toContain('查看详情')
+        expect(peek.get('.arc-peek-id').text()).toBe('#900001')
+        expect(peek.get('.arc-peek-title').text()).toBe('学术成果平台的数据治理方法研究')
+        expect(peek.findAll('.arc-peek-grid > div')).toHaveLength(4)
+        expect(wrapper.get('.arc-row-title a').attributes('title')).toBe('学术成果平台的数据治理方法研究')
+    })
+
+    it('学科超出可视高度时徽标带滚动箭头，滚到底箭头翻转并撤去渐隐', async () => {
+        const manyFields = Array.from({ length: 12 }, (_, index) => ({ value: `SYN-F${String(index + 1).padStart(2, '0')}`, count: 100 - index }))
+        respond(() => ({ status: 200, body: envelope({ ...oneResult, facets: { ...oneResult.facets, field: manyFields } }) }))
+        const { wrapper } = await mountSearch({ q: '数据治理' })
+
+        const group = wrapper.get('.arc-chips')
+        const el = group.element as HTMLElement
+        Object.defineProperty(el, 'scrollHeight', { configurable: true, value: 300 })
+        Object.defineProperty(el, 'clientHeight', { configurable: true, value: 152 })
+        Object.defineProperty(el, 'scrollTop', { configurable: true, writable: true, value: 0 })
+        window.dispatchEvent(new Event('resize'))
+        await wrapper.vm.$nextTick()
+        expect(group.classes()).toContain('is-scrollable')
+        expect(wrapper.get('.arc-rail-count').text()).toBe('12')
+        expect(wrapper.get('.arc-rail-count svg').classes()).not.toContain('is-end')
+
+        el.scrollTop = 148
+        await group.trigger('scroll')
+        await wrapper.vm.$nextTick()
+        expect(group.classes()).not.toContain('is-scrollable')
+        expect(wrapper.get('.arc-rail-count svg').classes()).toContain('is-end')
+    })
+
     it('卡片视图：切换后以网格卡片渲染同一条结果', async () => {
         respond(() => ({ status: 200, body: envelope(oneResult) }))
         const { wrapper } = await mountSearch({ q: '数据治理' })

@@ -366,7 +366,7 @@ watch(tab, () => ensureTabData(), { immediate: true })
                         </p>
                         <ul v-else-if="portal.researchFields?.length" class="arc-profile-fields">
                             <li v-for="field in portal.researchFields" :key="field">
-                                <RouterLink class="arc-profile-chip" :to="{ name: 'search', query: { field } }">
+                                <RouterLink class="arc-profile-chip" :title="field" :to="{ name: 'search', query: { field } }">
                                     <span>{{ field }}</span>
                                     <Icon name="external" :size="16" />
                                 </RouterLink>
