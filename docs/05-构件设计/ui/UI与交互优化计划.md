@@ -614,7 +614,7 @@ P0 已按本清单修订并升到 v3.2；P1 追加 §6 页面范式、§7 窄屏
 - 功能分支 `feature/feat/ui-p15-stats-filters` 提交 `68b80a2` 经 PR #90 的 `docs` 与两次 `verify` 检查全部通过后合入 develop（合并提交 `461ba556`）；从合并后的 develop 构建并单服务发布 `web-ui-461ba55-20261227`（`web.tar.gz` SHA256 `1c5384d3ae2d7c8ef654090d4300d17b88f353d6669911f1e0a990592f517fad`，55 个文件逐项校验通过，旧镜像 `8e943d54...` 标记为 `scholaris-web:before-web-ui-461ba55-20261227`，新镜像 `5fd545521c119410b256a03f2bddf5939c82529c63c1b554feed77bc24df1da4` 为 latest，仅重建 web 容器，其余容器未变，健康状态 healthy）。
 - 公网初版走查发现年份柱默认 45% 混色偏淡、不符合信号黄统一要求，追加修复分支 `feature/fix/ui-p15-filter-bars` 提交 `35b03f1` 经 PR #91 的 `docs` 与两次 `verify` 全部通过后合入 develop（合并提交 `1a90f088`）；从合并后的 develop 重新构建并单服务发布 `web-ui-1a90f08-20261227`（`web.tar.gz` SHA256 `8520c2aeb4f314e92364fe53d8e6b7243562f038eae1099f9fe5b2185b4f607a`，55 个文件逐项校验通过，旧镜像 `5fd545521c119410b256a03f2bddf5939c82529c63c1b554feed77bc24df1da4` 标记为 `scholaris-web:before-web-ui-1a90f08-20261227`，新镜像 `92a4e782f9a0fcf782a39411ea0156aab2c937cd8e5e51683e7638761d89dce9` 为 latest，仅重建 web 容器，其余容器未变，健康状态 healthy）。
 - 公网核对：HTTP 首页 301 跳转 HTTPS；入口 `assets/index-C1vqNRaE.js` 与本地 SHA256 一致（`2f7f68ed22aade9f2daebbefdd9f0e4c773b52fb2bb6cf4269cc708a15adc6a0`）；`/healthz` 返回 200 且 body 为 `ok`，`/api/v1/ping` 返回 `pong`；公网真实 Chrome 复走查 1366/375 两宽无横向溢出，年份柱为信号黄。
-- 提示词 [PRM-CODEGEN-069](../../../prompts/codegen/PRM-CODEGEN-069-UI优化第十六批统计页可视化筛选.md)（v1.0.0）已登记；AI 使用日志升 v1.46；交接见 [UI-P15 交接](../../10-过程记录/交接/UI-P15-20261227-交接.md)。
+- 提示词 [PRM-CODEGEN-069](../../../prompts/codegen/PRM-CODEGEN-069-UI优化第十六批统计页可视化筛选.md)（v1.0.0）已登记；AI 使用日志升 v1.47；交接见 [UI-P15 交接](../../10-过程记录/交接/UI-P15-20261227-交接.md)。
 
 ## 12. 过程留痕
 

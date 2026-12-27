@@ -51,7 +51,8 @@
 | v1.43 | 2026-12-27 | 吴昌骏 / 待评审 | 追加 UI-P12 档案页行等高、移动端可读性与整卡交互执行记录 |
 | v1.44 | 2026-12-27 | 吴昌骏 / 待评审 | 追加 UI-P13 速览条完整显示、学科筛选限高滚动与首页前 8 学科收口执行记录 |
 | v1.45 | 2026-12-27 | 吴昌骏 / 待评审 | 追加 UI-P14 统计页 UI/UX 全面优化与公网走查修复执行记录 |
-| v1.46 | 2026-12-27 | 吴昌骏 / 待评审 | 追加 UI-P15 统计页可视化筛选与年份柱信号黄修复执行记录 |
+| v1.46 | 2026-12-27 | 吴昌骏 / 待评审 | 追加 AUTH-REG-01 认证开放匿名自助注册、注册页与 ECS 发布执行记录 |
+| v1.47 | 2026-12-27 | 吴昌骏 / 待评审 | 追加 UI-P15 统计页可视化筛选与年份柱信号黄修复执行记录 |
 
 ## 修订记录
 
@@ -2219,3 +2220,18 @@ deepseekV4.1flash 按用户“全部合入分组主分支，并且修复完善�
 | 回退 | 从 ECS 发布目录 `releases/web-ui-1a90f08-20261227` 的 `previous-dist` 或 `before.tar.gz` 恢复现网 `apps/web/dist`，把 `scholaris-web:before-web-ui-1a90f08-20261227` 重新标记为 latest 后仅重建 web 容器；未演练回滚 |
 | 待确认 | [优化计划](../05-构件设计/ui/UI与交互优化计划.md) §11.15 收窄与结论；视觉规范 v3.17、UI 设计说明书 v1.22（§3.17）、优化计划 v0.16、页面 06 §15 的人工评审 |
 | 交接 | [UI-P15 交接](交接/UI-P15-20261227-交接.md) |
+
+## 2026-12-27 · AUTH-REG-01 认证开放匿名自助注册与注册页 · PRM-CODEGEN-070 · 未评审
+
+| 项目 | 记录 |
+| --- | --- |
+| 任务 / 工具 / 模型 | AUTH-REG-01 认证开放匿名自助注册与注册页面；Agent 主代理；deepseekV4.1flash；吴昌骏；基线 76f1e895（develop，隔离 worktree 分支与主工作树 UI-P15 未提交改动隔离） |
+| 提示词 | [PRM-CODEGEN-070](../../prompts/codegen/PRM-CODEGEN-070-认证开放自助注册与注册页面.md)，登记见 [prompts/README.md](../../prompts/README.md) §4.4 |
+| 范围 | 按用户“修改 SPEC，提供自助注册。真正改代码，传仓库，合 develop，部署上线”指令与确认口径执行。SPEC-SEC-001 升 v1.1（审核人吴昌骏，2026-12-27）：五操作含 register、开放匿名自助注册、注册即登录、新账号默认零权限且无 scholarId、不做邮箱验证、`ASP_AUTH_REGISTRATION_ENABLED` 默认开启；auth 契约新增 `POST /api/v1/auth/register` 与 `RegisterRequest`（用户名 3–64 位 `[A-Za-z0-9_.-]`，口令 12–72 字符与 72 字节上限），聚合包与 `scripts/check-api-drafts.py` 同步为 55 业务操作 / 57 操作 / 70 Schema / 57 请求示例。auth-service：`Accounts.create`、`JdbcAccounts.create`（唯一索引冲突返回空）、`AuthService.register`（开关 403、参数 400、按用户名与来源限流 429、重名 409、审计失败撤销会话）、`AuthController` 返回 201 与刷新 Cookie；网关匿名放行沿用既有 `/api/v1/auth/` 规则。前端：新增 `/register` 注册页（三字段校验、错误映射、注册成功自动登录与零权限说明），登录页新增“注册账号”入口并保留 redirect，抽出共享 `access.css`。部署：`infra/deploy/docker-compose.yml` 与 `.env.example` 透传 `ASP_AUTH_REGISTRATION_ENABLED`。同步接口设计说明书 v1.6、术语表 v1.3、需求追溯矩阵 v1.2、UI 设计说明书 v1.21、页面 00 v1.14、开发导航 v1.35、specs/contracts README 与契约目录，新增交接单 |
+| 验证 | `mvnw verify` 全部模块 BUILD SUCCESS（auth-service 15 项服务用例与 3 项控制器用例，含注册成功零权限、非法字段、重名/并发冲突、限流与开关关闭、审计失败撤销会话、注册响应头与 Cookie、网关匿名放行）；`npm run typecheck`、`npm run test --workspace @asp/web`（13 文件 141 项，新增 `register-view.spec.ts` 5 项）、`npm run build`、`npm run check:docs`（1097 个文本文件、137 份提示词、0 问题）、`npm run test:docs` 与 `git diff --check` 通过；`.venv` Python 运行 `scripts/check-api-drafts.py`（55/57/57/70）与 `scripts/check-api-decisions.py`（101 边界用例）通过 |
+| 未执行 | 未用真实 Chrome 对公网 `/register` 做截图交互走查（以 curl 核对 `/register`、入口 `assets/index-L8YUKH4C.js` 与 `assets/RegisterView-DGRVleDs.js` 均 200，交互由 5 项 Vitest 覆盖）；未在公网验证关闭开关后的 403（单测覆盖）；未做邮箱验证、找回密码与第三方登录（按口径不做）；未演练回滚 |
+| 边界 | 未改 DDL、令牌、刷新会话与管理端授权规则；新账号默认零权限，需管理员授予；可经 `ASP_AUTH_REGISTRATION_ENABLED=false` 关闭注册；SRS、`.tex` 与 `.pdf` 未同步；保留历史分工与任务卡原文 |
+| 合并与发布 | 功能分支 `feature/feat/auth-register`（规范提交 `35970671`、后端 `2f82cd9a`、前端 `c7c93a83`、部署 `1f2a5721`，合并 develop UI-P15 提交 `9e6e76b4`），PR #92 的 `docs` 与两次 `verify` 检查全部通过后合入 develop（合并提交 `05460ff0`，同批已含 PR #91 的 `1a90f088`）；从合并后 develop 构建并发布 `auth-reg-05460ff-20261227`：`web.tar.gz` SHA256 `62e8fe1ebc33b94d2bc9b736045203202576d15d35361a718ecb8cf9918bb720`、57 个构建文件逐项校验通过，`auth-service-0.1.0-SNAPSHOT.jar` SHA256 `5f9c1ee2ac46405b3792858b29ad44904214f790f18f3a5a5c3cf84298c86b17`，ECS compose 校验和 `f55062a047df023875dfc89a815f1f186afef17b4687a7563bcfc53460e2dca1` 并在 `.env` 写入 `ASP_AUTH_REGISTRATION_ENABLED=true`；仅重建 auth 与 web 容器，其余容器未变，两者 healthy。旧 auth 镜像 `8002cb199337e706d0c2fc39c283d08ed54751cf64c0a6e5425b68881eabf909`（镜像记录已不在本地镜像库）由容器快照保存为 `scholaris-auth:before-auth-reg-05460ff-20261227`，新镜像 `5dd8940400e792bc3bc804e6fab3757432b30875eb51cea3bc96d2a8fb2559d0` 为 `scholaris-auth:latest`；旧 web 镜像 `92a4e782f9a0fcf782a39411ea0156aab2c937cd8e5e51683e7638761d89dce9`（并发部署的 `web-ui-1a90f08-20261227`）标记为 `scholaris-web:before-auth-reg-05460ff-20261227`，新镜像 `78e9b8eeaef3a615abf4571ee8b15cf7e96d74bd2528f138b2e55a935f7af367` 标记 `scholaris-web:web-ui-05460ff-20261227` 与 latest。公网核对（`https://124.70.96.229`，自签证书）：`/healthz` 200、`/api/v1/ping` 返回 `pong`，入口 `assets/index-L8YUKh4C.js` 与本地 SHA256 一致（`3f8affb2f4b8ecb4a88d2d874f123502518a1e2752e20249b89c29589b3675d1`），`/register` 与 `/login` 均 200；`POST /api/v1/auth/register` 新账号返回 201（`identity.accountId=176391961661556846`、`permissions=[]`、`scholarId=null`、`expiresIn=900`、返回 csrfToken 与 HttpOnly/Secure/SameSite=Strict 刷新 Cookie），重名再次注册 409、弱密码 400、占用 `admin` 名 409、新账号登录 200、`/api/v1/auth/me` 返回 200 且零权限、错密码 401、管理员登录 200（4 项权限） |
+| 回退 | 从 ECS 发布目录 `releases/auth-reg-05460ff-20261227` 的 `previous-dist`/`before-web.tar.gz`、`previous-auth.jar`、`previous-docker-compose.yml` 恢复现网文件，将 `scholaris-auth:before-auth-reg-05460ff-20261227` 与 `scholaris-web:before-auth-reg-05460ff-20261227` 重新标记为 latest 后单独重建 auth 与 web 容器；未演练回滚 |
+| 待确认 | [SPEC-SEC-001](../../specs/security/SPEC-SEC-001-认证鉴权与权限模型.md) v1.1（已署审核人吴昌骏，2026-12-27）、[契约 AUTH-REG-01](../../contracts/README.md) 与接口设计说明书 v1.6、UI 设计说明书 v1.21、页面 00 v1.14 的人工评审 |
+| 交接 | [AUTH-REG 交接](交接/AUTH-REG-20261227-交接.md) |
