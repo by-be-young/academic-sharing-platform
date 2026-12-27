@@ -10,6 +10,8 @@ public interface Accounts {
     }
     Optional<Account> byUsername(String username);
     Optional<Account> byId(String id);
+    /** 写入新账号；用户名已存在时返回 empty，并发由 uk_user_username 唯一索引兜底。 */
+    Optional<Account> create(String username, String passwordHash);
     Identity identity(Account account);
     void audit(String traceId, String accountId, String action, String result);
 }

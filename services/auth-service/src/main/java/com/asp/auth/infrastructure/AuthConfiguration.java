@@ -31,6 +31,7 @@ public class AuthConfiguration {
             .map(String::trim).filter(value -> !value.isEmpty()).collect(Collectors.toSet());
         return new AuthService(accounts, sessions, passwords, jwt, clock, origins,
             env.getProperty("ASP_AUTH_LOGIN_FAILURE_LIMIT", Integer.class, 5),
-            env.getProperty("ASP_AUTH_LOGIN_WINDOW_SECONDS", Long.class, 900L));
+            env.getProperty("ASP_AUTH_LOGIN_WINDOW_SECONDS", Long.class, 900L),
+            env.getProperty("ASP_AUTH_REGISTRATION_ENABLED", Boolean.class, true));
     }
 }

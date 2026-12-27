@@ -9,7 +9,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
 
-/** 显式启用时初始化管理员，已有账号保持原值；不提供注册 HTTP 操作。 */
+/** 显式启用时初始化管理员，已有账号保持原值；普通账号走 /api/v1/auth/register 自助注册。 */
 @Component
 public class BootstrapAccount implements ApplicationRunner {
     private final JdbcTemplate db;

@@ -3,7 +3,7 @@
 > **上游依据**：[项目架构](../docs/01-项目框架与架构设计.md)、[SPEC 索引](../specs/README.md)、[过渡阶段分工 T-01](../docs/00-课程要求/04-代码编写/01-过渡阶段分工安排.md#t-01-契约补齐与聚合)。
 > **下游文档**：[接口设计说明书](../docs/05-构件设计/api/接口设计说明书.md)、[操作索引](接口设计草案目录.md)。
 >
-> **版本口径**：本 README 的 v1.3 是契约包文档版本；各分域与聚合 OpenAPI 文件的 `info.version` 为 1.0.0。引用当前“契约包 v1.3”指本 README，v1.2 保留为 2026-11-30 冻结版本，“业务契约 v1.0”指 OpenAPI 文档版本，两者不互换。
+> **版本口径**：本 README 的 v1.4 是契约包文档版本；各分域与聚合 OpenAPI 文件的 `info.version` 为 1.0.0。引用当前“契约包 v1.4”指本 README，v1.2 保留为 2026-11-30 冻结版本，v1.3 保留为 C2-02 增量版本，v1.4 为 AUTH-REG-01 自助注册增量版本；“业务契约 v1.0”指 OpenAPI 文档版本，两者不互换。
 
 ## 版本变更历史
 
@@ -14,6 +14,7 @@
 | v1.2 | 2026-11-30 | 吴昌骏 / 吴昌骏 | 审核通过：六分域、聚合与事件契约收口；确认 54 + 2 操作、69 Schema、16 通道可用于代码阶段 |
 
 | v1.3 | 2026-12-17 | 雷俊杰 | C2-02 会话确认四项固定快照参数、预测快照标识与图 422 声明 |
+| v1.4 | 2026-12-27 | 吴昌骏 / 吴昌骏 | AUTH-REG-01：认证新增 `register` 匿名自助注册操作，认证 4→5 操作、业务操作 54→55、操作请求示例 56→57、命名 Schema 69→70；OpenAPI `info.version` 沿用 1.0.0 |
 
 ## 修订记录
 
@@ -23,14 +24,15 @@
 | 2026-11-29 | 邹恒洲 | 前置差异收口：申请快照、治理依据、数据源缺项与日期精度 |
 | 2026-11-30 | 吴昌骏 | 审核通过；确认契约聚合与分域一致，可用于代码阶段 |
 | 2026-11-30 | 吴昌骏 | 增补契约包 v1.2 与 OpenAPI `info.version` 1.0.0 的层级说明，避免版本口径混用 |
+| 2026-12-27 | 吴昌骏 | 按 AUTH-REG-01 开放匿名自助注册：新增 `POST /api/v1/auth/register` 与 `RegisterRequest`，`x-auth-policy.operations` 增加 `register`，登录描述改为账号与口令校验；不改变已有操作与令牌/刷新规则 |
 
 ## 1. 交付范围
 
-OpenAPI 1.0.0 契约包含 54 个业务操作和 2 个 HTTP 连通性探针。聚合含 69 个命名 Schema、56 个操作请求示例；事件契约定义 16 个 channel。
+OpenAPI 1.0.0 契约包含 55 个业务操作和 2 个 HTTP 连通性探针。聚合含 70 个命名 Schema、57 个操作请求示例；事件契约定义 16 个 channel。
 
 | 分域 | 合同文件 | 操作数 |
 | --- | --- | ---: |
-| 认证 | [auth](openapi/auth.openapi.yaml) | 4 |
+| 认证 | [auth](openapi/auth.openapi.yaml) | 5 |
 | 检索 | [search](openapi/search.openapi.yaml) | 3 |
 | 学者门户与认领 | [scholar](openapi/scholar.openapi.yaml) | 23 |
 | 成果 | [output](openapi/output.openapi.yaml) | 5 |
@@ -63,6 +65,10 @@ python scripts/check-api-decisions.py
 ```
 
 修改分域或共享组件后重新生成聚合。两个检查脚本分别核对引用、Schema、示例及事件角色，以及权限、材料、分页、状态和幂等约束的边界样例。
+
+## AUTH-REG-01 自助注册增量
+
+2026-12-27 按用户决策开放匿名自助注册（SPEC-SEC-001 v1.1）：认证分域新增 `POST /api/v1/auth/register`（`operationId: register`，无需鉴权）与 `RegisterRequest`（用户名 3～64 位 `[A-Za-z0-9_.-]`，口令至少 12 字符且 UTF-8 不超过 72 字节）；成功 201 返回与登录相同的 `AuthSession` 并设置同款刷新 Cookie；错误 400 参数不合规、403 注册开关关闭、409 用户名已存在、429 限流。`common.openapi.yaml` 与 `auth.openapi.yaml` 的 `x-auth-policy.operations` 增加 `register`，注册账号默认零权限，管理权限仍由 `grantPermission` 授予。operationId 和既有路径保留，OpenAPI `info.version` 沿用 1.0.0；聚合与认证 JSON 由 `scripts/build-api-bundle.mjs` 生成。审核人吴昌骏（2026-12-27）。
 
 ## C2-02 固定分析快照增量
 

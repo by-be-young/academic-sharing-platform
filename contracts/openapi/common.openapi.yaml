@@ -472,8 +472,9 @@ x-auth-policy:
   accessTokenSeconds: 900
   refreshIdleSeconds: 604800
   refreshAbsoluteSeconds: 2592000
-  description: 访问令牌存于页面内存；刷新采用同站 HttpOnly、Secure Cookie、轮换和重用检测。刷新与退出检查 Origin 及 CSRF。退出和撤权即时生效。网关去除外部身份头并注入可信身份，服务执行对象级授权。
+  description: 访问令牌存于页面内存；刷新采用同站 HttpOnly、Secure Cookie、轮换和重用检测。刷新与退出检查 Origin 及 CSRF。退出和撤权即时生效。网关去除外部身份头并注入可信身份，服务执行对象级授权。注册匿名开放，注册即签发会话，新账号默认零权限，用户名唯一。
   operations:
+  - register
   - login
   - refreshToken
   - logout

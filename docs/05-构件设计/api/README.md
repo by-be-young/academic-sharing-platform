@@ -22,7 +22,7 @@
 ## 1. 当前接口文档
 
 - [接口设计说明书](接口设计说明书.md)和[同版 PDF](接口设计说明书.pdf)覆盖 REST、认证、认领、采集、统计与内部事件。
-- [契约索引](../../../contracts/README.md)与[操作目录](../../../contracts/接口设计草案目录.md)列出六份业务分域的 54 个业务操作、2 个探针和 16 个事件。
+- [契约索引](../../../contracts/README.md)与[操作目录](../../../contracts/接口设计草案目录.md)列出六份业务分域的 55 个业务操作、2 个探针和 16 个事件。
 - [OpenAPI 聚合 YAML](../../../contracts/openapi/scholaris.openapi.yaml)与[聚合 JSON](../../../contracts/openapi/bundle.openapi.json)由分域 YAML 生成。
 - [AsyncAPI](../../../contracts/events/scholaris.asyncapi.yaml)登记事件方向、载荷和幂等。
 

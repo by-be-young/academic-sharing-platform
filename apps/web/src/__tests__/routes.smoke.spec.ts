@@ -36,6 +36,7 @@ const CANONICAL_ROUTES: Array<{ name: string; path: string; section: string }> =
     { name: 'admin-access', path: '/workbench/admin/access', section: 'workbench' },
     { name: 'api-docs', path: '/docs', section: 'account' },
     { name: 'login', path: '/login', section: 'account' },
+    { name: 'register', path: '/register', section: 'account' },
 ]
 
 /** 旧路径到规范地址的重定向；查询参数必须原样保留。 */

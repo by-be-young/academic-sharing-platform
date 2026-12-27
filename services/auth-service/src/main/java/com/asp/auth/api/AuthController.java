@@ -13,6 +13,7 @@ import java.time.Duration;
 import java.util.Map;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CookieValue;
@@ -22,13 +23,16 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RestController;
 
-/** 冻结契约四操作，刷新凭据仅通过安全 Cookie 传输。 */
+/** 认证契约五操作：注册、登录、刷新、退出与当前身份，刷新凭据仅通过安全 Cookie 传输。 */
 @RestController
 public class AuthController {
     private final AuthService auth;
     private final byte[] serviceToken;
     public record Login(String username, String password) {
         @Override public String toString() { return "Login[redacted]"; }
+    }
+    public record Register(String username, String password) {
+        @Override public String toString() { return "Register[redacted]"; }
     }
     public record SessionResponse(String accessToken, int expiresIn, String csrfToken, Identity identity) {
         @Override public String toString() { return "SessionResponse[redacted]"; }
@@ -37,14 +41,15 @@ public class AuthController {
         this.auth = auth; this.serviceToken = serviceToken.getBytes(StandardCharsets.UTF_8);
     }
 
+    @PostMapping("/api/v1/auth/register")
+    ResponseEntity<?> register(@RequestBody Register body, HttpServletRequest request) {
+        return session(auth.register(body.username(), body.password(), source(request), HttpBaseline.traceId(request)),
+            request, HttpStatus.CREATED);
+    }
     @PostMapping("/api/v1/auth/login")
     ResponseEntity<?> login(@RequestBody Login body, HttpServletRequest request) {
-        String source = request.getRemoteAddr();
-        if (service(request.getHeader("X-ASP-Service-Token"))) {
-            String forwarded = request.getHeader("X-ASP-Client-IP");
-            if (forwarded != null && forwarded.length() <= 64) source = forwarded;
-        }
-        return session(auth.login(body.username(), body.password(), source, HttpBaseline.traceId(request)), request);
+        return session(auth.login(body.username(), body.password(), source(request), HttpBaseline.traceId(request)),
+            request, HttpStatus.OK);
     }
     @PostMapping("/api/v1/auth/refresh")
     ResponseEntity<?> refresh(@CookieValue(value = "refresh_token", required = false) String refresh,
@@ -75,14 +80,25 @@ public class AuthController {
         if (!service(caller)) throw new AuthFailure(403, "Service authentication required");
         return auth.identity(JwtTokens.bearer(bearer));
     }
+    private String source(HttpServletRequest request) {
+        String source = request.getRemoteAddr();
+        if (service(request.getHeader("X-ASP-Service-Token"))) {
+            String forwarded = request.getHeader("X-ASP-Client-IP");
+            if (forwarded != null && forwarded.length() <= 64) source = forwarded;
+        }
+        return source;
+    }
     private boolean service(String value) {
         return value != null && MessageDigest.isEqual(serviceToken, value.getBytes(StandardCharsets.UTF_8));
     }
-    private ResponseEntity<?> session(AuthService.Result result, HttpServletRequest request) {
-        return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, cookie(result.refreshToken(), 604800))
+    private ResponseEntity<?> session(AuthService.Result result, HttpServletRequest request, HttpStatus status) {
+        return ResponseEntity.status(status).header(HttpHeaders.SET_COOKIE, cookie(result.refreshToken(), 604800))
             .header(HttpHeaders.CACHE_CONTROL, "no-store").body(ApiResponse.success(
                 new SessionResponse(result.accessToken(), 900, result.csrfToken(), result.identity()),
                 HttpBaseline.traceId(request)));
+    }
+    private ResponseEntity<?> session(AuthService.Result result, HttpServletRequest request) {
+        return session(result, request, HttpStatus.OK);
     }
     private static String cookie(String value, long seconds) {
         return ResponseCookie.from("refresh_token", value).httpOnly(true).secure(true).sameSite("Strict")
