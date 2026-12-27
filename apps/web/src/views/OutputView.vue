@@ -10,7 +10,7 @@ import { RouterLink, useRoute } from 'vue-router'
 
 import { ApiError, api } from '@/api/client'
 import type { OutputDetail, OutputSummary, RelatedResults, SourceCompleteness, TypeDetails } from '@/api/contract'
-import { authorLine, formatRelatedDate } from '@/api/format'
+import { authorLine, fieldLabel, formatRelatedDate } from '@/api/format'
 import { usePanel } from '@/api/usePanel'
 import ActionButton from '@/components/ActionButton.vue'
 import Icon from '@/components/Icon.vue'
@@ -79,7 +79,7 @@ const metaFacts = computed<Fact[]>(() => {
             icon: 'quote',
             mono: true,
         },
-        { key: 'field', label: '领域', value: info.fields.join('、') || '未分类', icon: 'tag' },
+        { key: 'field', label: '领域', value: info.fields.map((field) => fieldLabel(field)).join('、') || '未分类', icon: 'tag' },
         {
             key: 'institution',
             label: '机构',

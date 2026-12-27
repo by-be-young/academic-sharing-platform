@@ -1,6 +1,6 @@
 # UI 与交互优化计划（草案）
 
-> **上游依据**：[视觉规范 v3.18](视觉规范.md)、[UI 设计说明书](UI设计说明书.md)、[页面 00～10](pages/00-通用约定.md)、[设计令牌](../../../apps/packages/ui-tokens/tokens.css)。
+> **上游依据**：[视觉规范 v3.19](视觉规范.md)、[UI 设计说明书](UI设计说明书.md)、[页面 00～10](pages/00-通用约定.md)、[设计令牌](../../../apps/packages/ui-tokens/tokens.css)。
 > **下游文档**：确认后修订视觉规范 v3.2、页面文档与 UI 设计说明书信息架构章节，并驱动 `apps/web` 改造。
 > **状态**：草案，待人工评审。本轮只产出本计划，不改动代码与既有规范正文。
 
@@ -25,6 +25,7 @@
 | v0.15 | 2026-12-27 | 吴昌骏 / 待评审 | 记录 P14 统计页 UI/UX 全面优化与公网走查修复：数值与刷新状态、范围条与移动端导航、机构空态与表格、趋势/预测响应式图表、网络中心度与规模超限指引 |
 | v0.16 | 2026-12-27 | 吴昌骏 / 待评审 | 记录 P15 统计页可视化筛选：年份入口与筛选计数、四分区图标抽屉、信号黄年份柱与预设、机构名称列表、最近作者与学者姓名搜索、手动 ID 折叠兜底与可移除条件芯片 |
 | v0.17 | 2026-12-27 | 吴昌骏 / 待评审 | 记录 P16 工作台页面全面优化：单行横向滚动模块导航与移动页头压缩、统一 WorkEmpty 空态与空结果隐藏分页、采集任务三列表单与状态药丸、审计筛选计数、治理单一空态与动作分段、权限摘要与撤销深色主按钮、窄屏 2×2 权限卡、门户维护内嵌学者搜索 |
+| v0.18 | 2026-12-27 | 吴昌骏 / 待评审 | 记录 P17 首屏学科接入线上分面与全站学科中文名：前 3 / 前 8 按成果数取真实分面、移除演示静态学科、标尺中文加编码与三态等高、补全 OpenAlex 26 个学科与 4 个大类中文名并覆盖检索、统计、成果详情与学者门户 |
 
 ## 1. 目标与边界
 
@@ -643,9 +644,30 @@ P0 已按本清单修订并升到 v3.2；P1 追加 §6 页面范式、§7 窄屏
 
 合并与发布（2026-12-27）：功能与规范提交 `e1e3b126`、`bf001c22` 经 PR #95 的 `docs` 与两次 `verify` 检查全部通过后合入 develop（合并提交 `b4beb192`）；从合并后 develop 构建并单服务发布 `web-ui-b4beb19-20261227`（`web.tar.gz` SHA256 `b5d2b9949cbbd2ef67cdc29a57273f2e4f9149bd7c39ead8653c3da6a7b2e025`，58 个构建文件逐项校验通过，旧镜像 `78e9b8eeaef3a615abf4571ee8b15cf7e96d74bd2528f138b2e55a935f7af367` 标记为 `scholaris-web:before-web-ui-b4beb19-20261227`，新镜像 `74d5cc97d2ed6c5fbf91249372f01390ec7efd045469eec15e00d917d7438446` 为 latest，仅重建 web 容器，其余容器未变，健康状态 healthy）。公网核对：HTTP 首页 301 跳转 HTTPS；入口 `assets/index-iXuChRvk.js` 与 `assets/index-DltdlvlA.css` 与本地 SHA256 一致（JS `053a98970030cea3662c0ae37822a2f07dbcc06356f35da61f62ee0c0f4b5ffa`、CSS `37c14a25e46e51be9cc509d3714001b4420dad7b53d1e6cc4200ec9569c96a2c`）；`/healthz` 返回 200 且 body 为 `ok`，`/api/v1/ping` 返回 `pong`；公网真实 Chrome 1366/375 访客与管理员复走查七模块无横向溢出，证据存 `build/ui/p16-public-guest-*.png`、`p16-public-*.png`、`p16-public-guest-audit.json`、`p16-public-audit.json`。提示词 [PRM-CODEGEN-071](../../../prompts/codegen/PRM-CODEGEN-071-UI优化第十七批工作台页面全面优化.md)（v1.0.0）已登记；AI 使用日志升 v1.48；交接见 [UI-P16 交接](../../10-过程记录/交接/UI-P16-20261227-交接.md)。
 
+### 11.17 P17 实施记录（首屏学科与学科中文名）
+
+范围：按用户对首页两点质疑及“那你就改啊”指令执行——首屏三个学科不能写死、线上学科代码必须展示中文名。仅改首页学科来源与全站学科标签展示，不改后端接口、统计口径、数据库、视觉主题、首屏版式骨架与主路由。
+
+| 问题/目标 | P17 实际落地 | 对应源码 |
+| --- | --- | --- |
+| 首屏计算机科学与技术等三个学科疑似写死 | `HomeView.vue` 将线上 `field` 分面按成果数降序（同数按编码升序）排序，取前 3 驱动 `TerrainMap :fields`，前 8 驱动学科分布与学科卡；`TerrainMap.vue` 删除 `@/data/demo` 导入，不再读取演示学科 | `views/HomeView.vue`、`components/TerrainMap.vue` |
+| 首屏标尺直接显示编码或加载/失败态高度跳变、窄屏中文名截断 | 标尺按钮两行显示中文名与小号编码，`title`/`aria-label` 带完整名称与编码；加载态与失败态渲染与就绪态等高的占位（三条 44px 骨架标尺、状态文案、占位图注与“检索全部成果”）；≤600px 字号降为 11/9px 并去除按钮横向 padding，中文名完整显示 | `components/TerrainMap.vue`、`styles/atlas.css` |
+| 线上 `OA-F11`～`OA-F36`、`OA-HEALTH/LIFE/PHYS/SOC` 等编码没有中文名 | `format.ts` 补全 OpenAlex 26 个学科字段中文译名与 4 个大类中文名（大类附“（大类）”后缀区分同名学科，同时兼容 OA-SOCIAL 与 OA-SOC），统一编码大写归一，保留 `SYN-Fxx → 学科方向 NN`、旧演示码、未分类与未知编码回退 | `api/format.ts` |
+| 学科中文名只在首页生效，其他页面仍暴露编码 | 检索页学科芯片、统计页学科下拉、成果详情领域字段、学者门户研究领域芯片统一改用 `fieldLabel`；学者门户 chip 显示中文并以 `title` 给出“中文 · 编码”，链接仍传原始编码；`Chip.vue` 为可截断标签补 `title` 全称 | `views/SearchView.vue`、`layouts/StatsLayout.vue`、`views/OutputView.vue`、`views/ScholarView.vue`、`components/Chip.vue` |
+| 回归保护 | 新增 `home-terrain.spec.ts` 4 项（26 字段/大类映射与未知回退；TerrainMap 中文名加编码可点击与方向键切换且无演示学科；加载/失败等高占位；Home 乱序分面按数量排序前 3/前 5 展示）；新增学者门户研究领域映射用例；同步检索/统计/详情既有断言；14 个测试文件 153 项通过 | `__tests__/home-terrain.spec.ts`、`__tests__/routes.smoke.spec.ts`、`__tests__/stats-timeline.spec.ts`、`__tests__/detail-views.spec.ts` |
+
+收窄与保留项：
+
+1. 仅改前端展示层；线上成果详情接口 `fields` 已返回中文字符串，`fieldLabel` 对未知中文原样透传。
+2. 首屏按成果数取前 3、首页分布取前 8，未额外做学科层级合并去重；`OA-SOC` 大类与 `OA-F33` 同名具体学科通过“（大类）”后缀区分。
+3. 线上合成学者多数研究领域为空，学者门户研究领域中文字段展示由新增组件用例覆盖，未以线上空数据冒充实测。
+4. 保持纸墨中性 + 信号黄主题；未新增依赖；未做 Chrome 以外浏览器验证。
+
+验证（2026-12-27，仓库根）：`npm run typecheck` 通过；`npm run test --workspace @asp/web` 14 个文件 153 项通过；`npm run build` 通过（入口 `assets/index-CFKdG5q4.js`、总样式 `assets/index-BkWof33T.css`）；`npm run check:docs` 与 `git diff --check` 通过。本地 Vite（`127.0.0.1:4195` 代理公网网关）配合 Chrome CDP 9337 在 1366/375 走查：首屏标尺为“社会科学（大类） OA-SOC”“物理科学（大类） OA-PHYS”“社会科学 OA-F33”，图注同步；就绪/加载/失败三态地形桌面均为 598px、375 宽均为 394px，零跳变；学科分布前 8 与概览学科总数 38 来自 113,230 条成果真实分面；检索学科芯片显示中文（长名省略保留全称提示）、统计下拉显示“农业与生物科学 · OA-F11（6,177）”、OA-F17 成果详情显示“物理科学、计算机科学”；两宽全部页面无横向溢出。证据存 `build/ui/p17-local-*.png`、`p17-local-audit.json`。
+
 ## 12. 过程留痕
 
-- 提示词登记：实施前在 `prompts/` 登记本次提示词并在 [prompts/README.md](../../../prompts/README.md) 登记一次，编号以清单实际最大值为准（P3 已登记至 PRM-CODEGEN-057，P4 已登记至 PRM-CODEGEN-058，P5 已登记至 PRM-CODEGEN-059，P6 已登记至 PRM-CODEGEN-060，P7 已登记至 PRM-CODEGEN-061，P8 已登记至 PRM-CODEGEN-062，P9 已登记至 PRM-CODEGEN-063，P10 已登记至 PRM-CODEGEN-064，P11 已登记至 PRM-CODEGEN-065，P12 已登记至 PRM-CODEGEN-066，P13 已登记至 PRM-CODEGEN-067，P14 已登记至 PRM-CODEGEN-068，P15 已登记至 PRM-CODEGEN-069，AUTH-REG 已登记 PRM-CODEGEN-070，P16 已登记至 PRM-CODEGEN-071）。
+- 提示词登记：实施前在 `prompts/` 登记本次提示词并在 [prompts/README.md](../../../prompts/README.md) 登记一次，编号以清单实际最大值为准（P3 已登记至 PRM-CODEGEN-057，P4 已登记至 PRM-CODEGEN-058，P5 已登记至 PRM-CODEGEN-059，P6 已登记至 PRM-CODEGEN-060，P7 已登记至 PRM-CODEGEN-061，P8 已登记至 PRM-CODEGEN-062，P9 已登记至 PRM-CODEGEN-063，P10 已登记至 PRM-CODEGEN-064，P11 已登记至 PRM-CODEGEN-065，P12 已登记至 PRM-CODEGEN-066，P13 已登记至 PRM-CODEGEN-067，P14 已登记至 PRM-CODEGEN-068，P15 已登记至 PRM-CODEGEN-069，AUTH-REG 已登记 PRM-CODEGEN-070，P16 已登记至 PRM-CODEGEN-071，P17 已登记至 PRM-CODEGEN-072）。
 - AI 使用日志：[AI 使用日志](../../10-过程记录/AI使用日志.md) 追加条目。
 - 交接单：每阶段按[任务拆解与 Agent 交接](../../09-协作规范/08-任务拆解与Agent交接.md) 出交接单。
 - 证据：走查截图与布局稳定性报告存 `build/ui`，测试报告按需入 `docs/06-测试`。

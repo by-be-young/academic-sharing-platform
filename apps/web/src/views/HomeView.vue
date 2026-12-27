@@ -96,7 +96,7 @@ const typeAria = computed(() => {
 })
 
 const fieldStats = computed(() => {
-    const buckets = liveFields.value
+    const buckets = [...liveFields.value].sort((a, b) => b.count - a.count || a.value.localeCompare(b.value))
     const total = live.value?.total ?? 0
     const max = Math.max(1, ...buckets.map((bucket) => bucket.count))
     return buckets.map((field, index) => ({
@@ -110,8 +110,9 @@ const fieldStats = computed(() => {
     }))
 })
 
-/** 首页只展示前 8 个学科（宽屏 4×2 卡与两列四行条），分面返回更多学科时不让首页区块无限增高。 */
+/** 首页只展示成果数前 8 个学科（宽屏 4×2 卡与两列四行条），首屏地形取同一排序的前 3 个。 */
 const featuredFields = computed(() => fieldStats.value.slice(0, 8))
+const heroFields = computed(() => fieldStats.value.slice(0, 3).map(({ code, name, count }) => ({ code, name, count })))
 const latest = computed(() => (liveReady.value ? live.value!.items.slice(0, 3) : []))
 const maxCitations = computed(() => Math.max(1, ...latest.value.map((item) => item.citationCount ?? 0)))
 </script>
@@ -148,7 +149,7 @@ const maxCitations = computed(() => Math.max(1, ...latest.value.map((item) => it
                     <span aria-hidden="true">↓</span> 浏览档案 <small class="mono">ARCHIVE INDEX</small>
                 </a>
             </div>
-            <TerrainMap />
+            <TerrainMap :fields="heroFields" :state="liveState" />
         </section>
 
         <section id="archive-overview" class="hm-overview" aria-label="线上成果数据概况">

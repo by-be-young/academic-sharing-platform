@@ -73,6 +73,12 @@ beforeAll(() => {
 describe('路由结构', () => {
     afterEach(() => resetForTest())
 
+    /** 首屏地形只验证收到的字段与状态，画布本身由独立用例覆盖。 */
+    const terrainStub = {
+        props: ['fields', 'state'],
+        template: '<div class="terrain-stub">{{ fields.map((f) => `${f.code}:${f.name}`).join("|") }}|{{ state }}</div>',
+    }
+
     it('首页下半区读取线上数据，概览、类型、学科与最近归档全部是真实链接', async () => {
         const liveResult: SearchResult = {
             items: [{
@@ -112,24 +118,26 @@ describe('路由结构', () => {
             })) as typeof fetch,
         })
         const memory = memoryRouter()
-        const home = mount(HomeView, { global: { plugins: [memory], stubs: { TerrainMap: true } } })
+        const home = mount(HomeView, { global: { plugins: [memory], stubs: { TerrainMap: terrainStub } } })
         await flushPromises()
         await nextTick()
 
-        // 首屏 4 个快捷入口保持不变
+        // 首屏 4 个快捷入口保持不变；地形收到按成果数降序的线上学科，不含演示学科
         expect(home.findAll('.hm-quick-link')).toHaveLength(4)
+        expect(home.get('.terrain-stub').text()).toBe('SYN-F02:学科方向 02|SYN-F01:学科方向 01|ready')
+        expect(home.text()).not.toContain('计算机科学与技术')
         expect(home.findAll('.hm-metric-link')).toHaveLength(3)
         expect(home.findAll('.hm-metric-link')[0]!.attributes('href')).toBe('/archive/outputs')
         expect(home.findAll('.hm-metric-link')[1]!.text()).toContain('2')
         expect(home.findAll('.hm-type-legend a')).toHaveLength(4)
         expect(home.findAll('.hm-type-legend a')[0]!.attributes('href')).toContain('type=paper')
         expect(home.findAll('.hm-field-bars a')).toHaveLength(2)
-        expect(home.findAll('.hm-field-bars a')[0]!.attributes('href')).toContain('field=SYN-F01')
+        expect(home.findAll('.hm-field-bars a')[0]!.attributes('href')).toContain('field=SYN-F02')
         const disciplines = home.findAll('.discipline-grid a.discipline-card')
         expect(disciplines).toHaveLength(2)
-        expect(disciplines[0]!.text()).toContain('学科方向 01')
-        expect(disciplines[0]!.text()).toContain('1,295')
-        expect(disciplines[0]!.attributes('href')).toContain('field=SYN-F01')
+        expect(disciplines[0]!.text()).toContain('学科方向 02')
+        expect(disciplines[0]!.text()).toContain('1,302')
+        expect(disciplines[0]!.attributes('href')).toContain('field=SYN-F02')
         expect(disciplines[0]!.attributes('href')).toContain('sort=recency')
         const latest = home.findAll('.hm-output-grid a.hm-output-card')
         expect(latest).toHaveLength(1)
@@ -161,10 +169,12 @@ describe('路由结构', () => {
             })) as typeof fetch,
         })
         const memory = memoryRouter()
-        const home = mount(HomeView, { global: { plugins: [memory], stubs: { TerrainMap: true } } })
+        const home = mount(HomeView, { global: { plugins: [memory], stubs: { TerrainMap: terrainStub } } })
         await flushPromises()
         await nextTick()
 
+        expect(home.get('.terrain-stub').text()).toContain('SYN-F01:学科方向 01|SYN-F02:学科方向 02|SYN-F03:学科方向 03|ready')
+        expect(home.get('.terrain-stub').text()).not.toContain('SYN-F04')
         expect(home.findAll('.hm-field-bars li')).toHaveLength(8)
         expect(home.findAll('.discipline-grid a.discipline-card')).toHaveLength(8)
         expect(home.findAll('.hm-metric-link')[1]!.text()).toContain('12')

@@ -572,7 +572,7 @@ describe('页面 06 统计分析（P3 四个子页）', () => {
         expect((wrapper.get('select[name="field"]').element as HTMLSelectElement).value).toBe('SYN-F02')
         const fieldOptions = wrapper.findAll('select[name="field"] option').map(option => option.text())
         expect(fieldOptions).toContain('学科方向 02 · SYN-F02（12）')
-        expect(fieldOptions).toContain('OA-HEALTH（7）')
+        expect(fieldOptions).toContain('健康科学（大类） · OA-HEALTH（7）')
         expect(fieldOptions.join('|')).not.toContain('OA-HEALTH · OA-HEALTH')
         expect(wrapper.text()).toContain('学者 样本作者')
         expect(wrapper.text()).not.toContain('等待领域条件')
