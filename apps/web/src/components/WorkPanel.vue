@@ -109,7 +109,7 @@ const gateMessage = computed(() => props.gateText
             <fieldset class="wb-body" :disabled="busy" :aria-busy="busy">
                 <slot />
 
-                <footer v-if="page" class="work-pager wb-pager">
+                <footer v-if="page && (total ?? 0) > 0" class="work-pager wb-pager">
                     <span class="wb-pager-info">
                         <Icon name="file" :size="15" aria-hidden="true" />
                         第 <strong class="mono">{{ page }}</strong> 页 · 共

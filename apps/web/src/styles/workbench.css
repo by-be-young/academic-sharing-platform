@@ -319,6 +319,11 @@
     padding: 0;
 }
 
+/* 页内已有门禁时不再重复展示访客横幅（主次入口已由门禁承载）。 */
+.wb-main:has(.wb-gate) > .wb-guest {
+    display: none;
+}
+
 .wb-guest {
     display: flex;
     flex-wrap: wrap;
@@ -915,7 +920,12 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
+    justify-content: flex-end;
     gap: 8px;
+}
+
+.wb-form-actions .btn {
+    flex-shrink: 0;
 }
 
 .wb-empty {
@@ -930,6 +940,111 @@
     color: var(--asp-ink-muted);
     font-size: 13px;
     line-height: 1.5;
+}
+
+/* —— 工作台统一空态 —— */
+
+.wb-empty-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    padding: 15px 16px;
+    border: 1px dashed var(--asp-line-strong);
+    border-radius: var(--asp-radius-md);
+    background: linear-gradient(
+        135deg,
+        var(--asp-panel) 0%,
+        color-mix(in srgb, var(--asp-panel) 86%, var(--asp-sunken)) 100%
+    );
+}
+
+.wb-empty-card.is-guide {
+    background: var(--asp-paper);
+}
+
+.wb-empty-glyph {
+    display: grid;
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    place-items: center;
+    border: 1px solid var(--asp-line-strong);
+    border-radius: var(--asp-radius-sm);
+    background: var(--asp-paper);
+    color: var(--asp-ink);
+    box-shadow: inset 0 -3px 0 var(--asp-signal);
+}
+
+.wb-empty-copy {
+    display: grid;
+    flex: 1 1 260px;
+    gap: 3px;
+    min-width: 0;
+}
+
+.wb-empty-copy strong {
+    color: var(--asp-ink);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+.wb-empty-copy p {
+    max-width: 68ch;
+    margin: 0;
+    color: var(--asp-ink-muted);
+    font-size: 12.5px;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+
+.wb-empty-action {
+    margin-top: 6px;
+}
+
+.wb-empty-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 34px;
+    padding: 0 12px;
+    border: 1px solid var(--asp-ink);
+    border-radius: var(--asp-radius-pill);
+    background: var(--asp-paper);
+    color: var(--asp-ink);
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 650;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+        background-color 140ms ease,
+        color 140ms ease,
+        border-color 140ms ease;
+}
+
+.wb-empty-btn:hover {
+    border-color: var(--asp-ink);
+    background: var(--asp-ink);
+    color: var(--asp-paper);
+}
+
+.wb-empty-btn:hover .icon {
+    color: var(--asp-signal);
+}
+
+.wb-empty-btn:focus-visible {
+    outline: 2px solid var(--asp-signal);
+    outline-offset: 2px;
+}
+
+/* 详情卡内嵌空态不再套第二层边框 */
+.wb-govern-detail > .wb-empty-card {
+    padding: 8px 0;
+    border: 0;
+    background: transparent;
 }
 
 .wb-tag {
@@ -1305,6 +1420,100 @@
     flex: 0 1 220px;
 }
 
+.wb-collection-create {
+    gap: 12px;
+}
+
+.wb-collection-form-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(180px, 0.85fr) auto;
+    gap: 10px;
+    align-items: end;
+    min-width: 0;
+}
+
+.wb-field > .segmented {
+    width: 100%;
+    min-height: 42px;
+}
+
+.wb-filter-panel {
+    display: grid;
+    gap: 9px;
+    min-width: 0;
+    padding: 12px 14px;
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-md);
+    background: var(--asp-panel);
+}
+
+.wb-filter-panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 10px;
+}
+
+.wb-subhead {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--asp-ink);
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.wb-status-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-width: 0;
+}
+
+.wb-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 34px;
+    padding: 0 12px;
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-pill);
+    background: var(--asp-paper);
+    color: var(--asp-ink-muted);
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+        background-color 140ms ease,
+        border-color 140ms ease,
+        color 140ms ease;
+}
+
+.wb-status-pill:hover {
+    border-color: var(--asp-line-strong);
+    background: var(--asp-sunken);
+    color: var(--asp-ink);
+}
+
+.wb-status-pill.is-active {
+    border-color: var(--asp-ink);
+    background: var(--asp-ink);
+    color: var(--asp-paper);
+}
+
+.wb-status-pill.is-active .wb-lamp.is-idle {
+    border-color: color-mix(in srgb, var(--asp-paper) 60%, transparent);
+}
+
+.wb-status-pill:focus-visible {
+    outline: 2px solid var(--asp-signal);
+    outline-offset: 2px;
+}
+
 .wb-task-list {
     display: grid;
     gap: 10px;
@@ -1559,6 +1768,18 @@
 
 /* —— 数据治理 —— */
 
+.wb-govern-form {
+    gap: 12px;
+}
+
+.wb-govern-form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 10px;
+    align-items: end;
+    min-width: 0;
+}
+
 .wb-govern-layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
@@ -1748,7 +1969,7 @@
 
 .wb-ring-fill {
     fill: none;
-    stroke: var(--asp-ink);
+    stroke: var(--asp-signal);
     stroke-width: 5;
     transition: stroke-dasharray 320ms var(--asp-ease-decelerate, ease);
 }
@@ -1846,23 +2067,34 @@
 
 .wb-audit-filter {
     display: grid;
-    gap: 10px;
+    gap: 12px;
     min-width: 0;
-    padding: 12px;
+    padding: 14px;
     border: 1px solid var(--asp-line);
     border-radius: var(--asp-radius-md);
     background: var(--asp-panel);
 }
 
+.wb-filter-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.wb-filter-head .wb-btn {
+    margin-left: auto;
+}
+
 .wb-filter-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-    gap: 8px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
     align-items: end;
 }
 
 .wb-filter-actions {
-    grid-column: 1 / -1;
+    grid-column: auto;
     justify-content: flex-end;
 }
 
@@ -1896,6 +2128,25 @@
 
 .wb-btn.is-signal:hover {
     background: var(--asp-signal-deep);
+}
+
+.wb-btn.is-ghost {
+    min-height: 32px;
+    padding: 0 10px;
+    border-color: transparent;
+    background: transparent;
+    color: var(--asp-ink-muted);
+    font-size: 12px;
+}
+
+.wb-btn.is-ghost:hover:not(:disabled) {
+    background: var(--asp-sunken);
+    color: var(--asp-ink);
+}
+
+.wb-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
 }
 
 .wb-btn:active {
@@ -2172,6 +2423,276 @@
 
 .wb-access-receipt.is-revoked {
     border-left: 3px solid var(--asp-danger);
+}
+
+.wb-access-submit {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--asp-line);
+}
+
+.wb-access-summary {
+    display: flex;
+    flex: 1 1 260px;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    margin: 0;
+    color: var(--asp-ink-muted);
+    font-size: 12.5px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.wb-access-summary strong {
+    color: var(--asp-ink);
+    font-weight: 700;
+}
+
+.wb-access-summary-glyph {
+    display: grid;
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    place-items: center;
+    border: 1px solid var(--asp-line-strong);
+    border-radius: 50%;
+    background: var(--asp-signal);
+    color: var(--asp-signal-ink);
+}
+
+.wb-access-summary-glyph.is-revoke {
+    border-style: dashed;
+    background: var(--asp-paper);
+    color: var(--asp-ink);
+}
+
+.wb-access-submit .btn {
+    margin-left: auto;
+}
+
+/* —— 门户维护：选人搜索 —— */
+
+.wb-pick {
+    display: grid;
+    gap: 14px;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-lg);
+    background: var(--asp-panel);
+    animation: wb-fade-up 240ms ease both;
+}
+
+.wb-pick-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    min-width: 0;
+}
+
+.wb-pick-glyph {
+    display: grid;
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
+    place-items: center;
+    border: 1px solid var(--asp-line-strong);
+    border-radius: var(--asp-radius-md);
+    background: var(--asp-signal);
+    color: var(--asp-signal-ink);
+    box-shadow: 4px 4px 0 0 var(--asp-ink);
+}
+
+.wb-pick-head-text {
+    min-width: 0;
+}
+
+.wb-pick-kicker {
+    margin: 0 0 3px;
+    color: var(--asp-ink-muted);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+}
+
+.wb-pick-head h2 {
+    margin: 0;
+    color: var(--asp-ink);
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.wb-pick-desc {
+    margin: 5px 0 0;
+    color: var(--asp-ink-muted);
+    font-size: 13px;
+    line-height: 1.55;
+}
+
+.wb-pick-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.wb-pick-search-box {
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    min-width: 0;
+}
+
+.wb-pick-search-box .icon {
+    position: absolute;
+    left: 12px;
+    color: var(--asp-ink-muted);
+    pointer-events: none;
+}
+
+.wb-pick-search-box input {
+    width: 100%;
+    min-height: 42px;
+    padding: 0 12px 0 38px;
+    border: 1px solid var(--asp-line-strong);
+    border-radius: var(--asp-radius-md);
+    background: var(--asp-paper);
+    color: var(--asp-ink);
+    font: inherit;
+    font-size: 13px;
+}
+
+.wb-pick-search-box input:focus-visible {
+    border-color: var(--asp-ink);
+    outline: none;
+    box-shadow: 0 0 0 2px var(--asp-signal-wash);
+}
+
+.wb-pick-search .wb-btn {
+    min-height: 42px;
+    flex-shrink: 0;
+}
+
+.wb-pick-msg {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0;
+    padding: 10px 12px;
+    border: 1px dashed var(--asp-line);
+    border-radius: var(--asp-radius-sm);
+    color: var(--asp-ink-muted);
+    font-size: 12.5px;
+    line-height: 1.5;
+}
+
+.wb-pick-msg .icon {
+    flex-shrink: 0;
+}
+
+.wb-pick-msg.is-error {
+    border-style: solid;
+    border-color: color-mix(in srgb, var(--asp-danger) 45%, var(--asp-line));
+    background: var(--asp-danger-weak);
+    color: var(--asp-danger);
+}
+
+.wb-pick-meta {
+    margin: 0;
+    color: var(--asp-ink-muted);
+    font-size: 12px;
+}
+
+.wb-pick-meta strong {
+    color: var(--asp-ink);
+}
+
+.wb-pick-results {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.wb-pick-item {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    padding: 9px 11px;
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-md);
+    background: var(--asp-paper);
+    color: var(--asp-ink);
+    text-decoration: none;
+    transition:
+        background-color 140ms ease,
+        border-color 140ms ease,
+        transform 140ms ease;
+}
+
+.wb-pick-item:hover {
+    border-color: var(--asp-line-strong);
+    background: var(--asp-panel);
+    transform: translateX(2px);
+}
+
+.wb-pick-item:focus-visible {
+    outline: 2px solid var(--asp-signal);
+    outline-offset: 2px;
+}
+
+.wb-pick-item-main {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+}
+
+.wb-pick-item-main strong {
+    overflow: hidden;
+    color: var(--asp-ink);
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1.3;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.wb-pick-item-main > span {
+    overflow: hidden;
+    color: var(--asp-ink-muted);
+    font-size: 12px;
+    line-height: 1.4;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.wb-pick-go {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--asp-ink-muted);
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.wb-pick-item:hover .wb-pick-go {
+    color: var(--asp-ink);
+}
+
+.wb-pick-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
 }
 
 /* —— 门户维护 —— */
@@ -2452,10 +2973,17 @@
 
     .wb-nav {
         display: flex;
-        flex-wrap: wrap;
+        flex-wrap: nowrap;
         gap: 6px;
-        overflow-x: visible;
-        padding-bottom: 2px;
+        overflow-x: auto;
+        padding: 2px 2px 4px;
+        scrollbar-width: none;
+        scroll-snap-type: x proximity;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .wb-nav::-webkit-scrollbar {
+        display: none;
     }
 
     .wb-nav-group {
@@ -2468,15 +2996,16 @@
 
     .wb-nav-item {
         grid-template-columns: 24px auto;
-        flex: 1 1 auto;
+        flex: 0 0 auto;
         gap: 6px;
         min-height: 38px;
-        padding: 0 10px 0 6px;
+        padding: 0 12px 0 7px;
         border-color: var(--asp-line);
         border-radius: var(--asp-radius-pill);
         background: var(--asp-paper);
         font-size: 12.5px;
         white-space: nowrap;
+        scroll-snap-align: start;
     }
 
     .wb-nav-icon {
@@ -2491,7 +3020,7 @@
         background: transparent;
     }
 
-    .wb-nav-arrow {
+    .wb-nav .wb-nav-item .wb-nav-arrow.icon {
         display: none;
     }
 
@@ -2543,8 +3072,13 @@
     }
 
     .wb-head {
-        padding: 12px;
+        position: relative;
+        padding: 12px 100px 12px 12px;
         gap: 8px 10px;
+    }
+
+    .wb-head-kicker > span:not(:first-child) {
+        display: none;
     }
 
     .wb-head-glyph {
@@ -2553,8 +3087,11 @@
     }
 
     .wb-head-chips {
-        margin-left: 0;
-        width: 100%;
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        width: auto;
+        margin: 0;
     }
 
     .wb-claim-row {
@@ -2617,7 +3154,32 @@
     }
 
     .wb-perm-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .wb-perm-cell {
+        grid-template-columns: 26px minmax(0, 1fr);
+        gap: 2px 6px;
+        min-height: 64px;
+        padding: 7px;
+    }
+
+    .wb-perm-icon {
+        width: 26px;
+        height: 26px;
+    }
+
+    .wb-perm-name {
+        font-size: 12.5px;
+    }
+
+    .wb-perm-code {
+        display: none;
+    }
+
+    .wb-perm-state {
+        font-size: 10.5px;
+        line-height: 1.35;
     }
 
     .wb-vis-preview {
@@ -2634,6 +3196,72 @@
     }
 
     .wb-main:has(.wb-gate) > .wb-guest {
+        display: none;
+    }
+
+    .wb-empty-card {
+        align-items: flex-start;
+        padding: 12px;
+    }
+
+    .wb-empty-copy {
+        flex-basis: 200px;
+    }
+
+    .wb-collection-form-grid,
+    .wb-govern-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .wb-collection-form-grid .wb-form-actions .btn,
+    .wb-filter-actions .wb-btn,
+    .wb-access-submit .btn {
+        width: 100%;
+    }
+
+    .wb-access-submit .btn {
+        margin-left: 0;
+    }
+
+    .wb-status-pills {
+        flex-wrap: nowrap;
+        margin: 0 -2px;
+        padding: 2px 2px 4px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .wb-status-pills::-webkit-scrollbar {
+        display: none;
+    }
+
+    .wb-status-pill {
+        flex: 0 0 auto;
+    }
+
+    .wb-filter-actions {
+        justify-content: flex-start;
+    }
+
+    .wb-pick {
+        padding: 12px;
+    }
+
+    .wb-pick-head h2 {
+        font-size: 19px;
+    }
+
+    .wb-pick-search {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .wb-pick-search .wb-btn {
+        width: 100%;
+    }
+
+    .wb-pick-go span {
         display: none;
     }
 
@@ -2696,6 +3324,7 @@
     .wb-gate-ring.is-dashed,
     .wb-claim-detail,
     .wb-govern-detail,
+    .wb-pick,
     .wb-preview-box,
     .wb-receipt-card,
     .wb-access-receipt {
@@ -2718,6 +3347,7 @@
     .wb-claim-go .icon,
     .wb-maintenance a,
     .wb-perm-cell,
+    .wb-pick-item,
     .wb-nav-item,
     .wb-nav-icon,
     .wb-nav-arrow,
