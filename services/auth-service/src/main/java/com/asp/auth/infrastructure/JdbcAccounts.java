@@ -5,10 +5,11 @@ import com.asp.commons.security.Identity;
 import java.util.HashSet;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
-/** 只读取认证所需的冻结基线表，角色和门户资格实时聚合。 */
+/** 读取认证所需的冻结基线表并写入自助注册账号，角色和门户资格实时聚合。 */
 @Repository
 public class JdbcAccounts implements Accounts {
     private final JdbcTemplate db;
@@ -21,6 +22,19 @@ public class JdbcAccounts implements Accounts {
     }
     @Override public Optional<Account> byUsername(String username) { return find("username = ?", username); }
     @Override public Optional<Account> byId(String id) { return find("id = ?", id); }
+
+    /** 自助注册账号不绑角色，状态与令牌版本取表默认值 active、0。 */
+    @Override
+    public Optional<Account> create(String username, String passwordHash) {
+        long id = UUID.randomUUID().getMostSignificantBits() & Long.MAX_VALUE;
+        try {
+            db.update("INSERT INTO sys_user(id, username, password_hash) VALUES (?, ?, ?)",
+                id, username, passwordHash);
+        } catch (DuplicateKeyException conflict) {
+            return Optional.empty();
+        }
+        return Optional.of(new Account(Long.toString(id), username, passwordHash, true, 0));
+    }
 
     @Override
     public Identity identity(Account account) {
