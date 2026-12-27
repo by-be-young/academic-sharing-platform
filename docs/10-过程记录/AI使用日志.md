@@ -50,6 +50,7 @@
 | v1.42 | 2026-12-27 | 吴昌骏 / 待评审 | 追加 UI-P11 单值刻度条统一信号黄与首页概览收口执行记录 |
 | v1.43 | 2026-12-27 | 吴昌骏 / 待评审 | 追加 UI-P12 档案页行等高、移动端可读性与整卡交互执行记录 |
 | v1.44 | 2026-12-27 | 吴昌骏 / 待评审 | 追加 UI-P13 速览条完整显示、学科筛选限高滚动与首页前 8 学科收口执行记录 |
+| v1.45 | 2026-12-27 | 吴昌骏 / 待评审 | 追加 UI-P14 统计页 UI/UX 全面优化与公网走查修复执行记录 |
 
 ## 修订记录
 
@@ -2187,3 +2188,18 @@ deepseekV4.1flash 按用户“全部合入分组主分支，并且修复完善�
 | 回退 | 从 ECS 发布目录 `releases/web-ui-732ea26-20261227` 的 `previous-dist` 或 `before.tar.gz` 恢复现网 `apps/web/dist`，将 `scholaris-web:before-web-ui-732ea26-20261227` 重新标记为 latest 后仅重建 web 容器；未演练回滚 |
 | 待确认 | [优化计划](../05-构件设计/ui/UI与交互优化计划.md) §11 总决策、§11.13 收窄；视觉规范 v3.15、页面 00 v1.13、页面 01 v1.8、UI 设计说明书 v1.19、优化计划 v0.14 的人工评审 |
 | 交接 | [UI-P13 交接](交接/UI-P13-20261227-交接.md) |
+
+## 2026-12-27 · UI 与交互优化第十五批（UI-P14 统计页 UI/UX 全面优化）· PRM-CODEGEN-068 · 未评审
+
+| 项目 | 记录 |
+| --- | --- |
+| 任务 / 工具 / 模型 | UI-P14 统计页 UI/UX 全面优化与公网走查修复；Agent 主代理；deepseekV4.1flash；吴昌骏；基线 `71f0fbdc`（develop，P13 文档合并后） |
+| 提示词 | [PRM-CODEGEN-068](../../prompts/codegen/PRM-CODEGEN-068-UI优化第十五批统计页UIUX全面优化.md)（v1.0.2），登记见 [prompts/README.md](../../prompts/README.md) §4.4 |
+| 范围 | 按“现在特别优化统计页的 UIUX”对 `/stats` 总览、机构、趋势、网络四子页与共用范围条、面板统一治理。`api/format.ts` 新增 `formatMetric`/`formatDegree`/`shortSnapshotId`；新增 `composables/useChartBox.ts`；`StatsPanel.vue` 刷新失败旧快照改中性胶囊并新增 `error-help` 插槽；`StatsLayout.vue` 桌面页头与子页导航同行、窄屏四等分单行、默认不加重复条件芯片、学科下拉按展示名与编码去重；总览/机构/趋势/网络视图统一千分位、机构图形空态与数据态表格移动端行卡片、趋势四摘要块、预测重点值胶囊/双误差卡/折叠表、中心度 4 位与 0–1 信号黄刻度条、网络超限缩小范围指引；`styles/stats.css` 配套响应式与暗色样式；`stats-timeline.spec.ts` 扩至 18 项。同步视觉规范 v3.16、UI 设计说明书 v1.20（§3.16）、优化计划 v0.15（§11.14）、页面 06 §14，新增 UI-P14 交接单 |
+| 验证 | `npm run typecheck`、`npm run test --workspace @asp/web`（12 文件 135 项，含刷新失败沿用旧快照、预测小数/折叠表、中心度、机构图形空态、四位数千分位刻度留白、学科下拉去重、网络超限指引用例）、`npm run build`（入口 `assets/index-Dzg6-Z6n.js`、总样式 `assets/index-CXpyf8O8.css`）、`npm run check:docs`（功能提交时 1,091 个文本文件、135 份提示词、0 问题；文档更新后 1,092 个文本文件、135 份提示词、0 问题）与 `git diff --check` 通过；真实 Chrome 经调试协议在本地与公网 1366/375 宽核对：四页无整页横向溢出，机构数据态 1366 表格机构左对齐与 `1,200`/`860` 千分位、375 行卡片与长名换行、行高 68–88px，本地暗色趋势两宽正常；公网 `OA-HEALTH` 真实数据（1,507 有效成果、7,276 学者、1,182 机构）下趋势/预测 Y 轴 `1,507 / 1,130 / 754 / 377` 完整显示、学科下拉 `OA-HEALTH（1,507）`、机构榜真实 20 行、网络超限告警下有缩小范围指引与「调整范围」按钮。证据存 `build/ui/p14-baseline-*.png`、`p14-after-*.png`、`p14-data-inst-*.png`、`p14-dark-trends-*.png`、`p14-public-*.png`、`p14-public-v2-*.png` 与 `p14-public-audit.json`、`p14-public-v2-audit.json` |
+| 未执行 | 外部 Playwright 走查 `node tools/ui/check-atlas.cjs` 未运行（本机未安装 Playwright）；未做 Chrome 以外浏览器验证；公网网络页默认学者仍超过 500 节点/5000 边限制，未放宽后端上限，仅验证错误态指引 |
+| 边界 | 未改后端、数据面、契约、统计口径、首页首屏、全局顶栏、主导航与主路由；未新增依赖；未伪造机构或网络数据；单年 1,507 项下预测按既有规则提示“历史数据不足”，最新同比显示 `—` |
+| 合并与发布 | 首轮分支 `feature/feat/ui-p14-stats-ux` 提交 `35baf4e1` 经 PR #86 的 `docs` 与两次 `verify` 全部通过后合入 develop（合并提交 `e6f094e9`），从合并后 develop 构建并单服务发布 `web-ui-e6f094e-20261227`（`web.tar.gz` SHA256 `9e3c258cb1ac9845276de6bc483ac7218c9e55ba55e3d12158dfc8f82e471788`，新镜像 `db57f00552007394fdf3674f7ed111dc6be1d2aa2af44e514c45feb7da8c45d3` 为 latest）。公网走查发现千分位刻度裁切、学科下拉重复与网络超限无指引后，追加分支 `feature/fix/ui-p14-public-followup` 提交 `3daed5d` 经 PR #87 全部检查通过后合入 develop（合并提交 `5ac3f0e0`），重新构建并发布 `web-ui-5ac3f0e-20261227`（`web.tar.gz` SHA256 `140b0ea813a70ecee1365bb30124dc40abdadd29c4257da202bcdf697d5eb465`，55 个文件校验通过，旧镜像标记 `scholaris-web:before-web-ui-5ac3f0e-20261227`，新镜像 `8e943d54245e95abbd6e5239d2750ff1dd2825ec5c85f3d44d4d7c114d6a0d1e` 为 latest，仅重建 web 容器，其余容器未变，健康状态 healthy）。公网核对：HTTP 首页 301 跳转 HTTPS；入口 `assets/index-Dzg6-Z6n.js` 与本地 SHA256 一致（`f98087d5ca9e68acb09ec1982636b18d5b5fbe5d0b7099d271d405620255b3d3`）；`/healthz` 200 返回 `ok`，`/api/v1/ping` 返回 `pong` |
+| 回退 | 从 ECS 发布目录 `releases/web-ui-5ac3f0e-20261227` 的 `previous-dist` 或 `before.tar.gz` 恢复现网 `apps/web/dist`，把 `scholaris-web:before-web-ui-5ac3f0e-20261227` 重新标记为 latest 后仅重建 web 容器；未演练回滚 |
+| 待确认 | [优化计划](../05-构件设计/ui/UI与交互优化计划.md) §11.14 收窄与结论；视觉规范 v3.16、UI 设计说明书 v1.20（§3.16）、优化计划 v0.15、页面 06 §14 的人工评审 |
+| 交接 | [UI-P14 交接](交接/UI-P14-20261227-交接.md) |
