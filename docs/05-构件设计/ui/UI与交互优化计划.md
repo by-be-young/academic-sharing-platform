@@ -1,6 +1,6 @@
 # UI 与交互优化计划（草案）
 
-> **上游依据**：[视觉规范 v3.17](视觉规范.md)、[UI 设计说明书](UI设计说明书.md)、[页面 00～10](pages/00-通用约定.md)、[设计令牌](../../../apps/packages/ui-tokens/tokens.css)。
+> **上游依据**：[视觉规范 v3.18](视觉规范.md)、[UI 设计说明书](UI设计说明书.md)、[页面 00～10](pages/00-通用约定.md)、[设计令牌](../../../apps/packages/ui-tokens/tokens.css)。
 > **下游文档**：确认后修订视觉规范 v3.2、页面文档与 UI 设计说明书信息架构章节，并驱动 `apps/web` 改造。
 > **状态**：草案，待人工评审。本轮只产出本计划，不改动代码与既有规范正文。
 
@@ -24,6 +24,7 @@
 | v0.14 | 2026-12-27 | 吴昌骏 / 待评审 | 记录 P13 速览条完整显示、学科筛选限高滚动与提示、首页前 8 学科收口及全站长内容约束 |
 | v0.15 | 2026-12-27 | 吴昌骏 / 待评审 | 记录 P14 统计页 UI/UX 全面优化与公网走查修复：数值与刷新状态、范围条与移动端导航、机构空态与表格、趋势/预测响应式图表、网络中心度与规模超限指引 |
 | v0.16 | 2026-12-27 | 吴昌骏 / 待评审 | 记录 P15 统计页可视化筛选：年份入口与筛选计数、四分区图标抽屉、信号黄年份柱与预设、机构名称列表、最近作者与学者姓名搜索、手动 ID 折叠兜底与可移除条件芯片 |
+| v0.17 | 2026-12-27 | 吴昌骏 / 待评审 | 记录 P16 工作台页面全面优化：单行横向滚动模块导航与移动页头压缩、统一 WorkEmpty 空态与空结果隐藏分页、采集任务三列表单与状态药丸、审计筛选计数、治理单一空态与动作分段、权限摘要与撤销深色主按钮、窄屏 2×2 权限卡、门户维护内嵌学者搜索 |
 
 ## 1. 目标与边界
 
@@ -616,9 +617,35 @@ P0 已按本清单修订并升到 v3.2；P1 追加 §6 页面范式、§7 窄屏
 - 公网核对：HTTP 首页 301 跳转 HTTPS；入口 `assets/index-C1vqNRaE.js` 与本地 SHA256 一致（`2f7f68ed22aade9f2daebbefdd9f0e4c773b52fb2bb6cf4269cc708a15adc6a0`）；`/healthz` 返回 200 且 body 为 `ok`，`/api/v1/ping` 返回 `pong`；公网真实 Chrome 复走查 1366/375 两宽无横向溢出，年份柱为信号黄。
 - 提示词 [PRM-CODEGEN-069](../../../prompts/codegen/PRM-CODEGEN-069-UI优化第十六批统计页可视化筛选.md)（v1.0.0）已登记；AI 使用日志升 v1.47；交接见 [UI-P15 交接](../../10-过程记录/交接/UI-P15-20261227-交接.md)。
 
+### 11.16 P16 实施记录（工作台页面全面优化）
+
+范围：按“现在重点优化工作台页面”执行，覆盖 `/workbench` 七个模块的外壳、导航、空态与操作流程；不改后端接口与契约、统计口径、首页首屏、全局顶栏、主导航与主路由，保持纸墨中性 + 信号黄主题。
+
+| 问题/目标 | P16 实际落地 | 对应源码 |
+| --- | --- | --- |
+| 桌面访客横幅与页内门禁重复；顶部“7 个模块”芯片无信息量；375 模块导航换行占三行且激活箭头错位；移动页头过高 | `.wb-main:has(.wb-gate) > .wb-guest` 全断点隐藏重复横幅；路由状态芯片去掉“7 个模块”；900 以下 `.wb-nav` 改单行横向滚动药丸（`flex: 0 0 auto`、scroll-snap、隐藏滚动条），路由切换调用 `revealActiveModule` 自动居中；用 `.wb-nav .wb-nav-item .wb-nav-arrow.icon` 修正 scoped 优先级导致的箭头错位；640 以下页头身份芯片绝对定位右上角并隐藏重复 kicker，压缩移动首屏高度 | `layouts/WorkbenchLayout.vue`、`styles/workbench.css` |
+| 空结果仍显示完整分页；各模块只有一行“暂无…”；认领队列与治理空态文案矛盾 | 新增 `WorkEmpty`（图标方章、标题、一句说明、可选动作/路由），接入我的申请、认领审核、采集任务、数据治理、审计记录；`WorkPanel` 分页条改为仅在总数大于 0 时渲染；ClaimQueue 按申请人/审核人、申请/申诉区分空态文案与动作；治理无数据只渲染单一空态而不显示左右两栏的矛盾提示 | `components/WorkEmpty.vue`、`components/WorkPanel.vue`、`components/ClaimQueue.vue`、`views/GovernanceView.vue` |
+| 采集创建表单散列、状态筛选只靠下拉、下游与操作状态暴露英文枚举、回执重复前缀 | 创建表单改桌面单行三列（来源编号、增量/全量 Segmented、创建按钮），移动端单列；状态筛选改“全部 + 六态”药丸按钮组（状态灯、当前总数、移动端横向滚动）；索引/统计/结果/操作状态映射中文；回执标题去除“采集采集”重复；空态按状态区分并可清空筛选或聚焦来源输入 | `views/CollectionView.vue`、`styles/workbench.css` |
+| 审计五字段挤一行、标签图标杂、无筛选计数、空态不区分原因 | 筛选卡三列两行；标签去散落图标，占位符改可理解示例；显示“已筛选 N 项”；无筛选禁用重置；空态区分无事件/无匹配并给刷新或重置动作 | `views/AuditView.vue`、`styles/workbench.css` |
+| 治理动作分段挤在窄列截字；修改字段后旧预览仍可误执行；影响环为墨色 | 治理动作改无图标“合并/更正/恢复”Segmented（窄列也不截字）；监听动作/目标/理由变化即清空旧预览与执行回执；有数据未选时右侧给选择指引；影响三环改为信号黄；预览标签改中文“预览号” | `views/GovernanceView.vue`、`styles/workbench.css` |
+| 权限授予与撤销共用信号黄主按钮；窄屏四权限卡纵向占满首屏 | 增加实时摘要“将授予/撤销账号 xxx 的「权限名」权限”；撤销时主按钮改深色 `plate` 并换图标/文案，摘要图标同步改虚线圈；640 以下权限矩阵改 2×2 紧凑卡，隐藏代码行并缩小图标与间距 | `views/AccessView.vue`、`styles/workbench.css` |
+| 门户维护选人态只能跳学者目录，不能在工作台内搜索 | `.wb-pick` 面板保留去学者目录/返回我的申请，并新增学者搜索（提交后调用 `/api/v1/search/scholars`，size=6，初始挂载 0 请求），展示头像、姓名、机构、认领状态与选择并维护；处理加载/空结果/失败重试；点击携带 `scholar` 参数进入同一页面；结果行隐藏裸数字编号，完整编号放标题提示 | `views/ProfileManageView.vue`、`styles/workbench.css` |
+| 回归保护 | `workbench.spec.ts` 与 `profile-manage.spec.ts` 扩充至 13 个测试文件 148 项：覆盖布局芯片、治理预览清空与单一空态、采集药丸筛选、权限撤销摘要、审计筛选计数/空态重置、门户维护学者搜索等，旧英文 processing 回执断言同步为中文 | `__tests__/workbench.spec.ts`、`__tests__/profile-manage.spec.ts` |
+
+收窄与保留项：
+
+1. 仅改工作台前端布局、组件、视图、样式、测试与文档；不改后端接口、数据库、权限模型与业务契约；不改首页首屏、全局顶栏、主导航与主路由。
+2. 门户维护学者搜索复用公开学者检索接口，每页 6 条；初始挂载不请求，提交后请求；未引入新依赖。
+3. 公网既有业务数据（采集任务、认领、治理、审计）为空，富数据视觉验证通过 Chrome 调试协议 `Fetch` mock 完成，未写入线上数据库；真实管理员账号验证了登录、权限页四权限与公开学者搜索。
+4. 保持纸墨中性 + 信号黄主题；未新增浏览器兼容性结论；外部 Playwright 走查脚本因本机未安装依赖未运行。
+
+验证（2026-12-27，仓库根）：`npm run typecheck` 通过；`npm run test --workspace @asp/web` 13 个文件 148 项通过；`npm run build` 通过（入口 `assets/index-iXuChRvk.js`、总样式 `assets/index-DltdlvlA.css`）；`npm run check:docs` 与 `git diff --check` 通过。本地 Vite（`127.0.0.1:4195` 代理公网网关）配合 Chrome CDP 9337：访客与真实管理员登录两宽 1366/375 遍历七模块无横向溢出；375 模块导航单行横向滚动且激活项居中、页头芯片收右上角；治理空态唯一、权限 2×2 紧凑卡、权限摘要与撤销主按钮、门户维护真实学者搜索（搜“张”返回 13 位学者显示前 6 位）可用；CDP mock 富数据下采集任务四条（运行/成功/失败/已停止）显示中文下游状态、信号黄进度条与操作表单，治理详情动作分段完整显示“合并/更正/恢复”且预览三环为信号黄，审计事件列表正常；证据存 `build/ui/p16-baseline-*.png`、`p16-auth-baseline-*.png`、`p16-local-*.png`、`p16-local-guest-*.png`、`p16-pick-search-*.png`、`p16-mock-*.png` 与 `p16-baseline-audit.json`、`p16-auth-baseline-audit.json`、`p16-local-audit.json`。
+
+合并与发布：完成 PR、合入 develop、web 单服务发布与公网 1366/375 验收后，将实际提交、镜像摘要、入口哈希与公网核对结果回填至 UI-P16 交接单、AI 使用日志与发布记录。
+
 ## 12. 过程留痕
 
-- 提示词登记：实施前在 `prompts/` 登记本次提示词并在 [prompts/README.md](../../../prompts/README.md) 登记一次，编号以清单实际最大值为准（P3 已登记至 PRM-CODEGEN-057，P4 已登记至 PRM-CODEGEN-058，P5 已登记至 PRM-CODEGEN-059，P6 已登记至 PRM-CODEGEN-060，P7 已登记至 PRM-CODEGEN-061，P8 已登记至 PRM-CODEGEN-062，P9 已登记至 PRM-CODEGEN-063，P10 已登记至 PRM-CODEGEN-064，P11 已登记至 PRM-CODEGEN-065，P12 已登记至 PRM-CODEGEN-066，P13 已登记至 PRM-CODEGEN-067，P14 已登记至 PRM-CODEGEN-068，P15 已登记至 PRM-CODEGEN-069）。
+- 提示词登记：实施前在 `prompts/` 登记本次提示词并在 [prompts/README.md](../../../prompts/README.md) 登记一次，编号以清单实际最大值为准（P3 已登记至 PRM-CODEGEN-057，P4 已登记至 PRM-CODEGEN-058，P5 已登记至 PRM-CODEGEN-059，P6 已登记至 PRM-CODEGEN-060，P7 已登记至 PRM-CODEGEN-061，P8 已登记至 PRM-CODEGEN-062，P9 已登记至 PRM-CODEGEN-063，P10 已登记至 PRM-CODEGEN-064，P11 已登记至 PRM-CODEGEN-065，P12 已登记至 PRM-CODEGEN-066，P13 已登记至 PRM-CODEGEN-067，P14 已登记至 PRM-CODEGEN-068，P15 已登记至 PRM-CODEGEN-069，AUTH-REG 已登记 PRM-CODEGEN-070，P16 已登记至 PRM-CODEGEN-071）。
 - AI 使用日志：[AI 使用日志](../../10-过程记录/AI使用日志.md) 追加条目。
 - 交接单：每阶段按[任务拆解与 Agent 交接](../../09-协作规范/08-任务拆解与Agent交接.md) 出交接单。
 - 证据：走查截图与布局稳定性报告存 `build/ui`，测试报告按需入 `docs/06-测试`。
