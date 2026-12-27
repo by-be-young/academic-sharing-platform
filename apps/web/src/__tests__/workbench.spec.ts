@@ -177,6 +177,7 @@ it('登录后按站内 redirect 回到原页面并忽略站外地址', async () 
         history: createMemoryHistory(),
         routes: [
             { path: '/login', name: 'login', component: LoginView },
+            { path: '/register', name: 'register', component: { template: '<div />' } },
             { path: '/workbench/claims', name: 'claims', component: { template: '<div>claims</div>' } },
             { path: '/workbench/admin/collection', name: 'admin-collection', component: { template: '<div />' } },
         ],

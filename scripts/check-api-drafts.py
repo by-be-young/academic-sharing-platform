@@ -137,7 +137,7 @@ def main() -> None:
                         Draft202012Validator(expand(parameter["schema"], path),
                                              format_checker=FormatChecker()).validate(examples[name])
                 counters["requestExamples"] += 1
-    assert counters["businessOperations"] == 54 and counters["operations"] == 56, counters
+    assert counters["businessOperations"] == 55 and counters["operations"] == 57, counters
     assert not read(openapi / "common.openapi.yaml")["paths"], "共享契约只定义组件"
 
     # 聚合与分域都要可独立解析，聚合的操作全集与分域保持一致。
@@ -153,7 +153,7 @@ def main() -> None:
     auth_json = read(auth_json_path)
     inspect(auth_json, auth_json_path)
     assert {op["operationId"] for methods in auth_json["paths"].values() for op in methods.values()} == {
-        "login", "refreshToken", "logout", "getCurrentUser"
+        "register", "login", "refreshToken", "logout", "getCurrentUser"
     }, "认证 JSON 操作与认证分域不一致"
 
     # 校验事件名、发布订阅角色、信封和条目所声明的业务幂等键。

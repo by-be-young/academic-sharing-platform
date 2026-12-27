@@ -12,12 +12,16 @@ import java.security.SecureRandom;
 import java.time.Clock;
 import java.util.Base64;
 import java.util.HexFormat;
+import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
+import java.util.regex.Pattern;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
-/** 四项会话用例：身份数据实时读取，会话状态由 Redis 原子维护。 */
+/** 五个认证操作：注册、登录、刷新、退出与当前身份；身份数据实时读取，会话状态由 Redis 原子维护。 */
 public final class AuthService {
+    /** 自助注册登录名：3～64 位字母、数字、下划线、点或连字符，与 auth 契约 RegisterRequest 一致。 */
+    private static final Pattern REGISTER_USERNAME = Pattern.compile("[A-Za-z0-9_.-]{3,64}");
     private final Accounts accounts;
     private final Sessions sessions;
     private final PasswordEncoder passwords;
@@ -26,6 +30,7 @@ public final class AuthService {
     private final Set<String> origins;
     private final int maximumFailures;
     private final long failureWindow;
+    private final boolean registrationEnabled;
     private final String dummyHash;
     private final SecureRandom random = new SecureRandom();
 
@@ -33,10 +38,12 @@ public final class AuthService {
         @Override public String toString() { return "AuthResult[redacted]"; }
     }
     public AuthService(Accounts accounts, Sessions sessions, PasswordEncoder passwords, JwtTokens tokens,
-                       Clock clock, Set<String> origins, int maximumFailures, long failureWindow) {
+                       Clock clock, Set<String> origins, int maximumFailures, long failureWindow,
+                       boolean registrationEnabled) {
         this.accounts = accounts; this.sessions = sessions; this.passwords = passwords; this.tokens = tokens;
         this.clock = clock; this.origins = Set.copyOf(origins);
         this.maximumFailures = maximumFailures; this.failureWindow = failureWindow;
+        this.registrationEnabled = registrationEnabled;
         if (origins.isEmpty() || maximumFailures < 1 || failureWindow < 1) throw new IllegalArgumentException("Invalid auth configuration");
         dummyHash = passwords.encode(UUID.randomUUID().toString());
     }
@@ -75,6 +82,43 @@ public final class AuthService {
         }
         sessions.succeeded(accountKey, sourceKey);
         return new Result(tokens.issue(account.id(), sid, account.tokenVersion()), refresh, csrf, identity);
+    }
+
+    public Result register(String username, String password, String source, String traceId) {
+        if (!registrationEnabled) throw new AuthFailure(403, "Registration disabled");
+        if (username == null || password == null || !REGISTER_USERNAME.matcher(username).matches()
+            || password.length() < 12 || password.getBytes(StandardCharsets.UTF_8).length > 72) {
+            throw new AuthFailure(400, "Invalid registration request");
+        }
+        // 注册名与来源共用登录失败窗口计数，防止批量抢注或反复试探已占用账号。
+        String nameKey = "register:" + hash(username.toLowerCase(Locale.ROOT));
+        String sourceKey = "register-source:" + hash(source);
+        long retry = sessions.retryAfter(nameKey, sourceKey, maximumFailures);
+        if (retry > 0) throw new AuthFailure(429, "Registration rate limited", retry);
+        if (accounts.byUsername(username).isPresent()) {
+            sessions.failed(nameKey, sourceKey, failureWindow);
+            accounts.audit(traceId, null, "auth.register", "conflict");
+            throw new AuthFailure(409, "Username unavailable");
+        }
+        Accounts.Account created = accounts.create(username, passwords.encode(password)).orElse(null);
+        if (created == null) {
+            sessions.failed(nameKey, sourceKey, failureWindow);
+            accounts.audit(traceId, null, "auth.register", "conflict");
+            throw new AuthFailure(409, "Username unavailable");
+        }
+        Identity identity = accounts.identity(created);
+        String sid = UUID.randomUUID().toString(), refresh = opaque(), csrf = opaque();
+        long now = clock.instant().getEpochSecond();
+        sessions.create(sid, new Sessions.Session(created.id(), created.tokenVersion(),
+            now + 2592000, hash(refresh), hash(csrf)), now);
+        try {
+            accounts.audit(traceId, created.id(), "auth.register", "success");
+        } catch (RuntimeException error) {
+            sessions.revoke(sid);
+            throw error;
+        }
+        sessions.succeeded(nameKey, sourceKey);
+        return new Result(tokens.issue(created.id(), sid, created.tokenVersion()), refresh, csrf, identity);
     }
 
     public Result refresh(String refresh, String csrf, String origin) {
