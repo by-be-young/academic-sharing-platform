@@ -294,4 +294,5 @@ git add prompts/ && git commit -m "feat(prompts): 新增 PRM-CODEGEN-001 服务�
 | [`PRM-CODEGEN-033`](./codegen/PRM-CODEGEN-033-B组C2-03真实公开源接入.md) | B 组 C2-03 真实公开源（OpenAlex API）接入与正式链路 | 1.0.1 | 4/5（Agent评估，待人工评审） | 未统计（待人工评审） | 王立斌 |
 | [`PRM-CODEGEN-034`](./codegen/PRM-CODEGEN-034-B组部署编排与持续集成.md) | B 组 C2-04 部署编排、CI 门禁与备份恢复 | 1.0.0 | 3/5（Agent评估） | 刘凯文 |
 | [`PRM-CODEGEN-068`](./codegen/PRM-CODEGEN-068-UI优化第十五批统计页UIUX全面优化.md) | UI-P14 统计页范围条压缩、刷新状态弱化、趋势/预测响应式图表与数值治理、网络中心度与机构空态优化 | 1.0.2 | 待评估 | 未评审 | 吴昌骏 |
+| [`PRM-CODEGEN-069`](./codegen/PRM-CODEGEN-069-UI优化第十六批统计页可视化筛选.md) | UI-P15 统计页年份入口、可视化筛选抽屉（学科/年份柱/机构名称列表/学者姓名搜索）与可移除条件芯片 | 1.0.0 | 待评估 | 未评审 | 吴昌骏 |
 | [`PRM-CODEGEN-070`](./codegen/PRM-CODEGEN-070-认证开放自助注册与注册页面.md) | AUTH-REG-01 认证开放匿名自助注册：SPEC-SEC-001 v1.1、auth 契约 register 操作、auth-service 注册与限流审计、前端 /register 注册页与登录页入口、ECS 上线 | 1.0.0 | 待评估 | 未评审 | 吴昌骏 |
