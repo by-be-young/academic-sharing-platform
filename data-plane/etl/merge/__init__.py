@@ -62,7 +62,8 @@ def state(db: Session, output_id: int) -> dict | None:
 class Merger:
     def __init__(self, database: Database, policy: Policy | None = None, *, formal: bool = True,
                  checkpoint: Callable[[str], None] = lambda stage: None,
-                 publish_synthetic: bool = False, publish_real: bool = False):
+                 publish_synthetic: bool = False, publish_real: bool = False,
+                 strict_title_block: bool = False):
         if publish_synthetic and publish_real:
             raise ValueError("公开合成与公开真实策略互斥")
         if formal and publish_synthetic:
@@ -72,10 +73,13 @@ class Merger:
         self.database, self.policy, self.formal, self.checkpoint = database, policy or load_policy(), formal, checkpoint
         self.publish_synthetic = publish_synthetic
         self.publish_real = publish_real
+        self.strict_title_block = strict_title_block
         self._scholar_signature: tuple[int, int] | None = None
         self._scholar_catalog: list[tuple[int, str, str | None, frozenset[int]]] | None = None
         self._scholar_ids: set[int] = set()
-        self._scholar_decisions: dict[tuple[str, str | None, tuple[int, ...]], tuple[list[int], list[dict]]] = {}
+        self._scholar_decisions: dict[tuple[str, str | None, tuple[int, ...]], tuple[list[int], list[dict], list[int]]] = {}
+        self._scholar_by_name: dict[str, list[tuple[int, str, str | None, frozenset[int]]]] | None = None
+        self._scholar_by_orcid: dict[str, list[tuple[int, str, str | None, frozenset[int]]]] | None = None
         self._field_cache: dict[tuple[str, str], int] = {}
 
     def _reset_scholars(self) -> None:
@@ -83,6 +87,8 @@ class Merger:
         self._scholar_catalog = None
         self._scholar_ids = set()
         self._scholar_decisions = {}
+        self._scholar_by_name = None
+        self._scholar_by_orcid = None
         self._field_cache = {}
 
     def _load_scholars(self, db: Session) -> None:
@@ -98,8 +104,18 @@ class Merger:
             for item in scholars
         ]
         self._scholar_ids = {item[0] for item in self._scholar_catalog}
+        self._scholar_by_name = defaultdict(list)
+        self._scholar_by_orcid = defaultdict(list)
+        for item in self._scholar_catalog:
+            self._index_scholar(item)
         self._scholar_decisions = {}
         self._scholar_signature = signature
+
+    def _index_scholar(self, item: tuple[int, str, str | None, frozenset[int]]) -> None:
+        if self._scholar_by_name is not None:
+            self._scholar_by_name[item[1]].append(item)
+        if self._scholar_by_orcid is not None and item[2]:
+            self._scholar_by_orcid[item[2]].append(item)
 
     def _sync_scholars(self, db: Session) -> None:
         if self._scholar_catalog is None or self._scholar_signature is None:
@@ -129,7 +145,7 @@ class Merger:
                     raise Conflict("eventId 被不同分片复用")
                 result = MergeResult(input=len(records))
                 try:
-                    candidates = Candidates(db)
+                    candidates = Candidates(db, strict_title_block=self.strict_title_block)
                 except ValueError as error:
                     raise Conflict(str(error)) from error
                 if records:
@@ -161,6 +177,17 @@ class Merger:
                   {"record": record.model_dump(mode="json"), "reason": reason, "evidence": evidence}, result="pending")
         result.governance += 1
 
+    def _queue(self, db: Session, record: CleanedRecord, receipt: Receipt, reason: str, evidence: object) -> None:
+        """写入待人工处理队列但不阻断成果发布；用于不确定的学者候选对。"""
+        object_id = (identifier(record.source_id, record.external_id, record.source_version) if record.external_id
+                     else identifier(record.source_id, None, record.source_version, content_fingerprint(record, self.policy)))
+        item_id = identifier("governance", object_id, reason)
+        if not db.one("SELECT id FROM gov_governance_item WHERE id=?", (item_id,)):
+            db.execute("INSERT INTO gov_governance_item (id,kind,status,object_type,object_id,evidence_ref,decision_note,version) VALUES (?,?,?,?,?,?,?,?)",
+                       (item_id, reason, "pending", "source_record", object_id, record.snapshot_key, json_text(evidence)[:1024], 1))
+            audit(db, receipt, "etl.governance", "source_record", object_id, None,
+                  {"record": record.model_dump(mode="json"), "reason": reason, "evidence": evidence}, result="queued")
+
     def _authors(self, db: Session, record: CleanedRecord) -> tuple[list[Author], list[dict]]:
         if self._scholar_catalog is None:
             self._sync_scholars(db)
@@ -172,20 +199,45 @@ class Merger:
             if cached is None:
                 author_matches: list[int] = []
                 author_reviews: list[dict] = []
-                for scholar_id, name_norm, orcid, institutions in catalog:
+                exact_orcid: list[int] = []
+                candidates: list[tuple[int, str, str | None, frozenset[int]]] = []
+                seen_ids: set[int] = set()
+                # 候选只取 ORCID 相同或姓名归一完全相同的档案，避免无关同名候选阻断海量真实数据。
+                if author.orcid and self._scholar_by_orcid is not None:
+                    for item in self._scholar_by_orcid.get(author.orcid, ()):
+                        if item[0] not in seen_ids:
+                            seen_ids.add(item[0]); candidates.append(item)
+                if self._scholar_by_name is not None:
+                    for item in self._scholar_by_name.get(author.name_norm, ()):
+                        if item[0] not in seen_ids:
+                            seen_ids.add(item[0]); candidates.append(item)
+                for scholar_id, name_norm, orcid, institutions in candidates:
                     decision = disambiguate(Scholar(name_norm=author.name_norm, orcid=author.orcid, institutions=set(author.institution_ids)),
                                             Scholar(name_norm=name_norm, orcid=orcid, institutions=set(institutions)), self.policy)
                     if decision.action == "review":
                         author_reviews.append({"candidate": scholar_id, **decision.model_dump()})
                     if decision.action == "match":
                         author_matches.append(scholar_id)
-                cached = (author_matches, author_reviews)
+                    if author.orcid and orcid == author.orcid:
+                        exact_orcid.append(scholar_id)
+                cached = (author_matches, author_reviews, exact_orcid)
                 self._scholar_decisions[cache_key] = cached
-            matches, author_reviews = cached
+            matches, author_reviews, exact_orcid = cached
             reviews.extend(author_reviews)
             if len(matches) > 1:
                 reviews.append({"reason": "multiple_scholars", "candidates": matches})
-            resolved.append(author.model_copy(update={"scholar_id": matches[0] if len(matches) == 1 else identifier("scholar", record.source_id, record.external_id, author.name_norm)}))
+            if exact_orcid:
+                scholar_id = exact_orcid[0]
+            elif author_reviews:
+                # 不确定候选对进入人工审核队列但不阻断成果发布；作者挂到未认领新档案，绝不自动合并。
+                scholar_id = (identifier("scholar", "orcid", author.orcid) if author.orcid
+                              else identifier("scholar", record.source_id, record.external_id, author.name_norm))
+            elif len(matches) == 1:
+                scholar_id = matches[0]
+            else:
+                scholar_id = (identifier("scholar", "orcid", author.orcid) if author.orcid
+                              else identifier("scholar", record.source_id, record.external_id, author.name_norm))
+            resolved.append(author.model_copy(update={"scholar_id": scholar_id}))
         return resolved, reviews
 
     def _record(self, db: Session, record: CleanedRecord, receipt: Receipt, result: MergeResult, expected: dict[int, int], candidates: Candidates) -> None:
@@ -222,8 +274,9 @@ class Merger:
         if "ambiguous:institution" in record.warnings:
             scholar_reviews.append({"reason": "ambiguous_institution"})
         if scholar_reviews:
-            self._govern(db, record, receipt, "scholar_candidate", scholar_reviews, result)
-            return
+            # 学者候选对不自动合并、也不阻断成果发布：先以未认领新档案署名并写入人工审核队列。
+            self._queue(db, record, receipt, "scholar_candidate", scholar_reviews)
+            result.notices += 1
         principals = [a for a in authors if name_normalize(a.original_name) == name_normalize(str(record.details.get("leaderName") or ""))]
         if record.output_type == "project" and len(principals) != 1:
             self._govern(db, record, receipt, "missing_principal", {}, result)
@@ -320,8 +373,13 @@ class Merger:
                 if sid not in self._scholar_ids and not db.one("SELECT id FROM sch_scholar WHERE id=?", (sid,)):
                     db.execute("INSERT INTO sch_scholar (id,display_name,name_norm,orcid) VALUES (?,?,?,?)", (sid, author.display_name, author.name_norm, author.orcid))
                     self._scholar_ids.add(sid)
+                    scholar_item = (sid, author.name_norm, author.orcid, frozenset(author.institution_ids))
                     if self._scholar_catalog is not None:
-                        self._scholar_catalog.append((sid, author.name_norm, author.orcid, frozenset()))
+                        self._scholar_catalog.append(scholar_item)
+                    self._index_scholar(scholar_item)
+                    for iid in author.institution_ids:
+                        if not db.one("SELECT scholar_id FROM sch_scholar_institution WHERE scholar_id=? AND institution_id=?", (sid, iid)):
+                            db.execute("INSERT INTO sch_scholar_institution (scholar_id,institution_id) VALUES (?,?)", (sid, iid))
                     if self._scholar_signature is not None:
                         self._scholar_signature = (self._scholar_signature[0] + 1, max(self._scholar_signature[1], sid))
                     self._scholar_decisions = {}

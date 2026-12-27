@@ -76,7 +76,9 @@ class Candidates:
     数学上保证不遗漏任何满足 possible(left, right, policy) 的候选。
     """
 
-    def __init__(self, db: Session):
+    def __init__(self, db: Session, *, strict_title_block: bool = False):
+        self.strict_title_block = strict_title_block
+        self._by_first_char: dict[str, dict[str, set[int]]] = defaultdict(lambda: defaultdict(set))
         self.records: dict[int, list[CleanedRecord]] = {}
         self._entries: dict[int, list[_Entry]] = {}
         self.by_type: dict[str, set[int]] = defaultdict(set)
@@ -116,6 +118,8 @@ class Candidates:
             if not entry.title_norm:
                 self.missing_title[kind].add(output_id)
             else:
+                if self.strict_title_block:
+                    self._by_first_char[kind][entry.title_norm[0]].add(output_id)
                 tlen = entry.title_len
                 self._lengths_by_type[kind].add(tlen)
                 self._by_len_all[kind, tlen].add(output_id)
@@ -137,6 +141,9 @@ class Candidates:
                     continue
                 if title_len < right_len * min_ratio - 1e-9:
                     continue
+            # 生产真实数据按首字符与长度带宽分块（严格模式），避免数万条英文标题的字符多重集下界过宽。
+            if self.strict_title_block and (right_len < title_len * 0.5 - 1 or right_len > title_len * 2.0 + 1):
+                continue
             min_matches = math.ceil(rhs / (1.0 / title_len + 1.0 / right_len) - 1e-12)
             if min_matches <= 0:
                 result.update(self._by_len_all[kind, right_len])
@@ -179,7 +186,10 @@ class Candidates:
         if left_key is not None:
             ids.update(self.by_exact.get(left_key, ()))
         ids.update(self.missing_title.get(kind, ()))
-        ids.update(self._title_candidates(kind, left_len, left_counts, policy.fuzzy_review))
+        fuzzy = self._title_candidates(kind, left_len, left_counts, policy.fuzzy_review)
+        if self.strict_title_block:
+            fuzzy &= self._by_first_char[kind].get(record.title_norm[0], set())
+        ids.update(fuzzy)
 
         for output_id in sorted(ids):
             for entry in self._entries[output_id]:

@@ -50,6 +50,7 @@
 | v1.42 | 2026-12-27 | 吴昌骏 / 待评审 | 追加 UI-P11 单值刻度条统一信号黄与首页概览收口执行记录 |
 | v1.43 | 2026-12-27 | 吴昌骏 / 待评审 | 追加 UI-P12 档案页行等高、移动端可读性与整卡交互执行记录 |
 | v1.44 | 2026-12-27 | 吴昌骏 / 待评审 | 追加 UI-P13 速览条完整显示、学科筛选限高滚动与首页前 8 学科收口执行记录 |
+| v1.45 | 2026-12-27 | 吴昌骏 / 待评审 | 追加真实数据批量采集与生产导入执行记录：OpenAlex/Crossref 14,984 条采集、14,578 条真实成果入库、ES 与学者投影重建、正式统计切换与 ECS 上线验证 |
 
 ## 修订记录
 
@@ -2187,3 +2188,17 @@ deepseekV4.1flash 按用户“全部合入分组主分支，并且修复完善�
 | 回退 | 从 ECS 发布目录 `releases/web-ui-732ea26-20261227` 的 `previous-dist` 或 `before.tar.gz` 恢复现网 `apps/web/dist`，将 `scholaris-web:before-web-ui-732ea26-20261227` 重新标记为 latest 后仅重建 web 容器；未演练回滚 |
 | 待确认 | [优化计划](../05-构件设计/ui/UI与交互优化计划.md) §11 总决策、§11.13 收窄；视觉规范 v3.15、页面 00 v1.13、页面 01 v1.8、UI 设计说明书 v1.19、优化计划 v0.14 的人工评审 |
 | 交接 | [UI-P13 交接](交接/UI-P13-20261227-交接.md) |
+
+## 2026-12-27 · 真实数据批量采集与生产导入 · PRM-CODEGEN-069 · 未评审
+
+| 项目 | 记录 |
+| --- | --- |
+| 任务 / 工具 / 模型 | 按真实数据采集计划采集万级权威公开成果并部署上线；Agent 主代理；deepseekV4.1flash；吴昌骏；基线 e6f094e9（develop） |
+| 提示词 | [PRM-CODEGEN-069](../../prompts/codegen/PRM-CODEGEN-069-真实数据批量采集与生产导入.md)，登记见 [prompts/README.md](../../prompts/README.md) §4.2 |
+| 范围 | 新增 `data-plane/bulk/real_production_import.py`：OpenAlex Works 50 页×200（10,000 条，CC0）与 Crossref Works 10 页 cursor（4,984 条，公开元数据），来源登记 `col_source.id=9401/9402`、字段 `openalex-v1` 四领域、机构 4,855 个；原始分页缓存与分片回执支持幂等续跑。`etl/merge/__init__.py` 学者候选改为仅 ORCID 相同或姓名归一完全相同才比对，不确定候选写 `gov_governance_item`（pending）与 `sys_audit_log`（queued）但不阻断成果、挂未认领新档案，新学者同步机构关系，带 ORCID 新档案改用稳定 ID；`etl/merge/candidates.py` 新增可选 `strict_title_block` 首字符与长度带宽分块（默认关闭）；`infra/deploy/.env` 与 `docker-compose.yml` 切换 `publications-real`、`ASP_STATS_MOCK=false`（间隔 300 秒）；更新 `tests/etl/test_merge.py` |
+| 验证 | `tests/etl/test_merge.py` 26 passed；线上 MySQL 真实公开有效成果 14,578 条（OpenAlex 9,909、Crossref 4,684、17 条多来源合并），真实学者 51,523、机构 4,855；`asp_outputs_v3` 顶层 25,014 条并切别名，`asp_scholars_v4` 51,763 条并切别名；`GET /api/v1/search/outputs?yearFrom=1&sort=recency&size=3&facets=type` 返回 `total=24,909` 与真实论文；`GET /api/v1/outputs/1069624685053331425`、`/api/v1/search/scholars?q=Smith`、`/api/v1/scholars/1002645784115891640` 均 200；`GET /api/v1/stats/overview?field=OA-PHYS` 返回 `isMock=false`、`effectiveOutputs=4,761`（OA-SOC 2,649、OA-LIFE 972、OA-HEALTH 1,507）；ES 集群 green，14 个容器 healthy |
+| 未执行 | DBLP 官方 API 返回 202 反爬挑战，按合规未绕过；未采集专利/项目/获奖；完整 ETL 覆盖率套件未在本轮重跑（仅运行 `tests/etl/test_merge.py`）；统计正式快照回滚与 ES 回滚未演练；未用真实账号核对工作台页面 |
+| 边界 | 4,689 条 Crossref 记录源数据无 subject 标记未分类；原 10,436 条合成成果仍公开（统计已只含真实数据）；真实学者为未认领档案，同名不同 ORCID 不自动合并；`strict_title_block` 与学者候选入队不阻断口径属待人工评审取舍；prompt 资产在实现后补存，不能证明实现前已登记 |
+| 合并与发布 | 改动已写入本地仓库 `feature/feat/real-data-production-import` 分支（待评审/PR）；生产部署已按用户授权完成于 ECS：同步数据面补丁并保留 `.bak-real-20261227` 备份，执行真实导入、ES 重建、学者投影与统计重建（`stats`、`stats-publisher`）；本地 Windows 与 ECS 代码在功能上一致，仅导入脚本默认工作目录改用运行时临时目录 |
+| 回退 | ES 可用 `etl.index rollback --from-version 3 --to-version 2` 回退成果索引；统计恢复 `.env` 与原 compose 备份后重建 `stats`、`stats-publisher`；真实数据撤回需按治理流程处理（未演练） |
+| 交接 | 无独立交接单；复现命令与线上验证见提示词 §4 与本次提交说明 |
