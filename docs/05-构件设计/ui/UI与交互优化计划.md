@@ -1,6 +1,6 @@
 # UI 与交互优化计划（草案）
 
-> **上游依据**：[视觉规范 v3.16](视觉规范.md)、[UI 设计说明书](UI设计说明书.md)、[页面 00～10](pages/00-通用约定.md)、[设计令牌](../../../apps/packages/ui-tokens/tokens.css)。
+> **上游依据**：[视觉规范 v3.17](视觉规范.md)、[UI 设计说明书](UI设计说明书.md)、[页面 00～10](pages/00-通用约定.md)、[设计令牌](../../../apps/packages/ui-tokens/tokens.css)。
 > **下游文档**：确认后修订视觉规范 v3.2、页面文档与 UI 设计说明书信息架构章节，并驱动 `apps/web` 改造。
 > **状态**：草案，待人工评审。本轮只产出本计划，不改动代码与既有规范正文。
 
@@ -23,6 +23,7 @@
 | v0.13 | 2026-12-27 | 吴昌骏 / 待评审 | 记录 P12 档案页行等高、移动端标题满宽与整行/整卡交互收口 |
 | v0.14 | 2026-12-27 | 吴昌骏 / 待评审 | 记录 P13 速览条完整显示、学科筛选限高滚动与提示、首页前 8 学科收口及全站长内容约束 |
 | v0.15 | 2026-12-27 | 吴昌骏 / 待评审 | 记录 P14 统计页 UI/UX 全面优化与公网走查修复：数值与刷新状态、范围条与移动端导航、机构空态与表格、趋势/预测响应式图表、网络中心度与规模超限指引 |
+| v0.16 | 2026-12-27 | 吴昌骏 / 待评审 | 记录 P15 统计页可视化筛选：年份入口与筛选计数、四分区图标抽屉、信号黄年份柱与预设、机构名称列表、最近作者与学者姓名搜索、手动 ID 折叠兜底与可移除条件芯片 |
 
 ## 1. 目标与边界
 
@@ -586,9 +587,38 @@ P0 已按本清单修订并升到 v3.2；P1 追加 §6 页面范式、§7 窄屏
 - 公网走查后追加修复分支 `feature/fix/ui-p14-public-followup` 提交 `3daed5d` 经 PR #87 的 `docs` 与两次 `verify` 全部通过后合入 develop（合并提交 `5ac3f0e0`）；从合并后的 develop 重新构建并单服务发布 `web-ui-5ac3f0e-20261227`（`web.tar.gz` SHA256 `140b0ea813a70ecee1365bb30124dc40abdadd29c4257da202bcdf697d5eb465`，55 个文件逐项校验通过，旧镜像 `db57f005...` 标记为 `scholaris-web:before-web-ui-5ac3f0e-20261227`，新镜像 `8e943d54245e95abbd6e5239d2750ff1dd2825ec5c85f3d44d4d7c114d6a0d1e` 为 latest，仅重建 web 容器，其余容器未变，健康状态 healthy）。公网核对：HTTP 首页 301 跳转 HTTPS；入口 `assets/index-Dzg6-Z6n.js` 与本地 SHA256 一致（`f98087d5ca9e68acb09ec1982636b18d5b5fbe5d0b7099d271d405620255b3d3`）；`/healthz` 返回 200 且 body 为 `ok`，`/api/v1/ping` 返回 `pong`；公网真实 Chrome 复走查四页两宽无横向溢出，证据存 `build/ui/p14-public-v2-*.png`、`p14-public-v2-audit.json`。
 - 提示词 [PRM-CODEGEN-068](../../../prompts/codegen/PRM-CODEGEN-068-UI优化第十五批统计页UIUX全面优化.md)（v1.0.2）已登记；AI 使用日志升 v1.45；交接见 [UI-P14 交接](../../10-过程记录/交接/UI-P14-20261227-交接.md)。
 
+### 11.15 P15 实施记录（统计页可视化筛选）
+
+范围：按“统计页我还是不会用，一点也不方便，筛选条件我都不知道怎么输。需要非文字提示以及更方便的筛选功能”执行，聚焦 `/stats` 共用范围条与筛选抽屉；不改视觉主题、首页首屏、全局顶栏、主导航、主路由、后端接口与统计口径。
+
+| 问题/目标 | P15 实际落地 | 对应源码 |
+| --- | --- | --- |
+| 范围条直接暴露裸年份数字与文字“高级条件”，访客不知道有哪些可选条件 | 年份改为带日历图标、当前范围文案与箭头的 `.st-year-trigger`（默认“年份 不限”，具体年显示“年份 2026 年”，区间显示起止年），点击打开筛选抽屉并定位年份区；筛选按钮改为带筛选图标与已选条件计数（年份/机构/学者）的 `.st-advanced`；年份默认文案与年份芯片拆分，无年份条件时不出现多余年份芯片 | `layouts/StatsLayout.vue`、`styles/stats.css` |
+| 学科方向筛选文字密集、编码难记，选项多时容易撑高抽屉 | 抽屉顶部改为两列 `.st-field-option` 图标选项网格，每项显示名称、编码、成果数与选中勾；列表限高约 156px 内滚动、细滚动条与 `title` 全称；选中态用左侧信号黄竖条、信号黄浅底与勾选图标标识 | `layouts/StatsLayout.vue`、`styles/stats.css` |
+| 年份需要手输起止数字，没有分布感知 | 年份区提供全部/近 3 年/近 5 年预设与可点击信号黄年份柱（高度按真实趋势最大值归一化，点击单年即选、再点清除），下方保留起止年份下拉；柱体统一信号黄、悬停或选中加深，柱轨道限宽 46px 居中，2 年数据不会撑成大色块；趋势加载失败回退当前年往前 12 年 | `layouts/StatsLayout.vue`、`styles/stats.css` |
+| 机构与学者只能输入原始 ID，访客不知道从哪里找 | 机构区取当前学科机构排名生成名称搜索列表（机构名 + 成果数 + 全机构选项，本地按名称/ID 过滤，选中回填并显示已选区）；学者区取最近成果作者做快捷缩写圈，并用公开 `searchScholars` 接口按姓名搜索（260ms 防抖、回车立即搜索，显示机构名/缩写圈/选中态）；共享链接带入的机构 ID 后台补一次机构榜换成可读名称；原始 ID 输入收进“找不到？手动输入 ID”折叠区 | `layouts/StatsLayout.vue`、`styles/stats.css` |
+| 已应用条件不可直接调整或移除，网络空态仍提示填写学者 ID | 已应用条件芯片主按钮按条件类型打开抽屉并滚动定位年份/机构/学者分区，右侧 × 点击即应用移除；`StatsNetworkView` 空态按钮改“选择学者”，趋势与网络提示改“选择学者”，点击定位学者区 | `layouts/StatsLayout.vue`、`views/StatsNetworkView.vue`、`views/StatsTrendsView.vue`、`composables/useStatsScope.ts` |
+| 回归保护 | `stats-timeline.spec.ts` 扩至 19 项：新增筛选按钮计数、学科图标选项、年份柱单年切换与近 3 年预设、机构名称搜索回填、最近作者与姓名搜索、手动 ID 折叠、应用后 URL 三芯片与移除年份芯片后的计数；旧断言同步为“筛选”“筛选条件”“选择学者”与新空态文案 | `__tests__/stats-timeline.spec.ts` |
+
+收窄与保留项：
+
+1. 仅改统计域范围条、筛选抽屉、网络/趋势空态文案与相关样式测试，不改后端接口、统计口径、数据库与 `data-plane`；不改首页首屏、全局顶栏、主导航与主路由。
+2. 机构列表来自当前学科机构榜前 20 条，学者姓名搜索调用公开学者接口每页 6 条；找不到时保留折叠的原始 ID 输入兜底。共享链接只含机构 ID 时后台请求一次机构榜换取可读名称，不修改 URL。
+3. 合作网络路径查询表单的终点学者仍是原始 `target` ID 输入，本批未改该路径工具表单。
+4. 未新增依赖；未改 Chrome 以外的浏览器兼容性结论；外部 Playwright 走查脚本因本机未安装依赖未运行。
+
+验证（2026-12-27，仓库根）：`npm run typecheck` 通过；`npm run test --workspace @asp/web` 12 个文件 136 项通过（`stats-timeline.spec.ts` 19 项）；`npm run build` 通过（最终入口 `assets/index-C1vqNRaE.js`、总样式 `assets/index-D45llIIV.css`）；`npm run check:docs` 通过（功能提交时 1,093 个文本文件、136 份提示词、0 问题）；`git diff --check` 无空白错误。本地与公网真实 Chrome 经调试协议在 1366/375 宽走查：范围条年份入口默认“年份 不限”、筛选按钮带计数，抽屉四分区可点选，年份柱统一信号黄，选中单年 `2026` 后起止下拉与地址栏同步为 `yearFrom=2026&yearTo=2026`，机构 `Seoul National University` 与学者 `MA Prieto Rodríguez` 应用后地址栏写入机构/学者 ID、出现三枚可移除芯片且计数为 3，移除年份芯片后计数为 2；抽屉 1366 宽 `bodyScrollW = clientW = 464`、375 宽 374，选项/列表/年份柱均限高内部滚动，整页两宽无横向溢出；网络页默认示例学者显示为已选卡片，点学者芯片打开抽屉滚动定位学者区；证据存 `build/ui/p15-local-*.png`、`p15-local-audit.json`、`p15-public-*.png`、`p15-public-audit.json`、`p15-public-v2-*.png`、`p15-public-v2-audit.json`。
+
+合并与发布（2026-12-27）：
+
+- 功能分支 `feature/feat/ui-p15-stats-filters` 提交 `68b80a2` 经 PR #90 的 `docs` 与两次 `verify` 检查全部通过后合入 develop（合并提交 `461ba556`）；从合并后的 develop 构建并单服务发布 `web-ui-461ba55-20261227`（`web.tar.gz` SHA256 `1c5384d3ae2d7c8ef654090d4300d17b88f353d6669911f1e0a990592f517fad`，55 个文件逐项校验通过，旧镜像 `8e943d54...` 标记为 `scholaris-web:before-web-ui-461ba55-20261227`，新镜像 `5fd545521c119410b256a03f2bddf5939c82529c63c1b554feed77bc24df1da4` 为 latest，仅重建 web 容器，其余容器未变，健康状态 healthy）。
+- 公网初版走查发现年份柱默认 45% 混色偏淡、不符合信号黄统一要求，追加修复分支 `feature/fix/ui-p15-filter-bars` 提交 `35b03f1` 经 PR #91 的 `docs` 与两次 `verify` 全部通过后合入 develop（合并提交 `1a90f088`）；从合并后的 develop 重新构建并单服务发布 `web-ui-1a90f08-20261227`（`web.tar.gz` SHA256 `8520c2aeb4f314e92364fe53d8e6b7243562f038eae1099f9fe5b2185b4f607a`，55 个文件逐项校验通过，旧镜像 `5fd545521c119410b256a03f2bddf5939c82529c63c1b554feed77bc24df1da4` 标记为 `scholaris-web:before-web-ui-1a90f08-20261227`，新镜像 `92a4e782f9a0fcf782a39411ea0156aab2c937cd8e5e51683e7638761d89dce9` 为 latest，仅重建 web 容器，其余容器未变，健康状态 healthy）。
+- 公网核对：HTTP 首页 301 跳转 HTTPS；入口 `assets/index-C1vqNRaE.js` 与本地 SHA256 一致（`2f7f68ed22aade9f2daebbefdd9f0e4c773b52fb2bb6cf4269cc708a15adc6a0`）；`/healthz` 返回 200 且 body 为 `ok`，`/api/v1/ping` 返回 `pong`；公网真实 Chrome 复走查 1366/375 两宽无横向溢出，年份柱为信号黄。
+- 提示词 [PRM-CODEGEN-069](../../../prompts/codegen/PRM-CODEGEN-069-UI优化第十六批统计页可视化筛选.md)（v1.0.0）已登记；AI 使用日志升 v1.47；交接见 [UI-P15 交接](../../10-过程记录/交接/UI-P15-20261227-交接.md)。
+
 ## 12. 过程留痕
 
-- 提示词登记：实施前在 `prompts/` 登记本次提示词并在 [prompts/README.md](../../../prompts/README.md) 登记一次，编号以清单实际最大值为准（P3 已登记至 PRM-CODEGEN-057，P4 已登记至 PRM-CODEGEN-058，P5 已登记至 PRM-CODEGEN-059，P6 已登记至 PRM-CODEGEN-060，P7 已登记至 PRM-CODEGEN-061，P8 已登记至 PRM-CODEGEN-062，P9 已登记至 PRM-CODEGEN-063，P10 已登记至 PRM-CODEGEN-064，P11 已登记至 PRM-CODEGEN-065，P12 已登记至 PRM-CODEGEN-066，P13 已登记至 PRM-CODEGEN-067，P14 已登记至 PRM-CODEGEN-068）。
+- 提示词登记：实施前在 `prompts/` 登记本次提示词并在 [prompts/README.md](../../../prompts/README.md) 登记一次，编号以清单实际最大值为准（P3 已登记至 PRM-CODEGEN-057，P4 已登记至 PRM-CODEGEN-058，P5 已登记至 PRM-CODEGEN-059，P6 已登记至 PRM-CODEGEN-060，P7 已登记至 PRM-CODEGEN-061，P8 已登记至 PRM-CODEGEN-062，P9 已登记至 PRM-CODEGEN-063，P10 已登记至 PRM-CODEGEN-064，P11 已登记至 PRM-CODEGEN-065，P12 已登记至 PRM-CODEGEN-066，P13 已登记至 PRM-CODEGEN-067，P14 已登记至 PRM-CODEGEN-068，P15 已登记至 PRM-CODEGEN-069）。
 - AI 使用日志：[AI 使用日志](../../10-过程记录/AI使用日志.md) 追加条目。
 - 交接单：每阶段按[任务拆解与 Agent 交接](../../09-协作规范/08-任务拆解与Agent交接.md) 出交接单。
 - 证据：走查截图与布局稳定性报告存 `build/ui`，测试报告按需入 `docs/06-测试`。
