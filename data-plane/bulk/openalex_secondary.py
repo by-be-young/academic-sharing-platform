@@ -20,6 +20,14 @@ from etl.merge.taxonomy import (
 OPENALEX_FIELD_ID = re.compile(r"^https?://openalex\.org/fields/(\d+)$")
 
 
+def openalex_page_paths(work_dir: Path) -> list[Path]:
+    """按数值页码排序分页文件，兼容超过 999 页后的四位页码。"""
+    def page_number(path: Path) -> int:
+        match = re.fullmatch(r"page-(\d+)\.json", path.name)
+        return int(match.group(1)) if match else 10**9
+    return sorted((work_dir / "raw" / "openalex").glob("page-*.json"), key=page_number)
+
+
 def secondary_field_code(work: dict) -> str | None:
     """取 primary_topic.field 的 OpenAlex field；缺失时回退首个 topics[].field。"""
     candidates = []
@@ -76,7 +84,7 @@ def main() -> int:
     parser.add_argument("--source-id", type=int, default=9401)
     args = parser.parse_args()
 
-    pages = sorted((args.work_dir / "raw" / "openalex").glob("page-*.json"))
+    pages = openalex_page_paths(args.work_dir)
     pairs, missing_code, invalid_work = collect_pairs(pages)
     db = Database.from_env()
     seeded = seed_secondary_fields(db, TAXONOMY)

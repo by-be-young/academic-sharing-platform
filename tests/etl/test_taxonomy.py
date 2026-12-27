@@ -1,4 +1,5 @@
 """OpenAlex 二级领域目录与关联补齐：层级、幂等、保留原主领域。"""
+from bulk.openalex_secondary import openalex_page_paths
 from etl.merge import Merger
 from etl.merge.taxonomy import (
     OPENALEX_SECONDARY_FIELDS,
@@ -45,3 +46,12 @@ def test_secondary_field_catalog_and_backfill(etl_database, etl_records):
         etl_database, [(record.external_id, "OA-F17")], source_id=record.source_id, taxonomy_version=TAXONOMY)
     assert again["inserted"] == 0 and again["existing"] == 1
     assert seed_secondary_fields(etl_database, TAXONOMY) == 0
+
+
+def test_openalex_page_paths_sort_numerically(tmp_path):
+    raw = tmp_path / "raw" / "openalex"
+    raw.mkdir(parents=True)
+    for name in ("page-1000.json", "page-101.json", "page-099.json", "page-999.json"):
+        (raw / name).write_text("{}", encoding="utf-8")
+    assert [path.name for path in openalex_page_paths(tmp_path)] == [
+        "page-099.json", "page-101.json", "page-999.json", "page-1000.json"]

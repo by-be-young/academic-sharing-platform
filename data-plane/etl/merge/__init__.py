@@ -268,10 +268,12 @@ class Merger:
             if record.source_version == previous["record_version"] and source_hash != previous["content_fingerprint"]:
                 raise Conflict("同来源版本异内容")
         source_record_id = identifier(record.source_id, record.external_id, record.source_version)
-        if not db.one("SELECT id FROM out_source_record WHERE id=?", (source_record_id,)):
+        # 同一来源版本唯一；无历史或更高版本时直接插入，避免每条新记录多一次 SQL 查询。
+        if previous is None or record.source_version > previous["record_version"]:
             db.execute("INSERT INTO out_source_record (id,source_id,external_id,content_fingerprint,record_version,collected_at) VALUES (?,?,?,?,?,?)",
                        (source_record_id, record.source_id, record.external_id, source_hash, record.source_version, record.fetched_at.replace(tzinfo=None)))
-        linked = db.one("SELECT s.output_id FROM out_output_source s JOIN out_source_ref r ON r.id=s.source_ref_id WHERE r.source_id=? AND r.external_id=?", (record.source_id, record.external_id))
+        linked = (db.one("SELECT s.output_id FROM out_output_source s JOIN out_source_ref r ON r.id=s.source_ref_id WHERE r.source_id=? AND r.external_id=?", (record.source_id, record.external_id))
+                  if previous is not None else None)
         match_ids, reviews = [], []
         for candidate_id, saved in candidates.find(record, self.policy):
             decision = compare(record, saved, self.policy)
@@ -300,7 +302,11 @@ class Merger:
             self._govern(db, record, receipt, "missing_award_name", {}, result)
             return
         output_id = next(iter(ids)) if ids else identifier("output", record.source_id, record.external_id)
-        existing = db.one("SELECT * FROM out_output WHERE id=?", (output_id,))
+        # 全新来源记录且无任何候选/既有来源关联时，成果主键必为新值，省去一次主表查询。
+        if ids or linked or previous is not None:
+            existing = db.one("SELECT * FROM out_output WHERE id=?", (output_id,))
+        else:
+            existing = None
         if existing and (existing["deleted"] or existing["merged_into"] is not None):
             raise Conflict("已下架或已归并事实需先治理")
         if existing and existing["output_type"] != record.output_type:
@@ -382,19 +388,21 @@ class Merger:
                 db.execute("DELETE FROM out_output_author_institution WHERE author_id=?", (row["id"],))
             db.execute("DELETE FROM out_output_author WHERE output_id=?", (output_id,))
         seen = set()
+        inserted_institutions: set[tuple[int, int]] = set()
         for record in records:
             for author in record.authors:
                 sid = author.scholar_id
-                if sid not in self._scholar_ids and not db.one("SELECT id FROM sch_scholar WHERE id=?", (sid,)):
+                # 内存学者目录启动时已加载全量，且每新增一位立即登记；未命中即可安全插入。
+                if sid not in self._scholar_ids:
                     db.execute("INSERT INTO sch_scholar (id,display_name,name_norm,orcid) VALUES (?,?,?,?)", (sid, author.display_name, author.name_norm, author.orcid))
                     self._scholar_ids.add(sid)
                     scholar_item = (sid, author.name_norm, author.orcid, frozenset(author.institution_ids))
                     if self._scholar_catalog is not None:
                         self._scholar_catalog.append(scholar_item)
                     self._index_scholar(scholar_item)
-                    for iid in author.institution_ids:
-                        if not db.one("SELECT scholar_id FROM sch_scholar_institution WHERE scholar_id=? AND institution_id=?", (sid, iid)):
-                            db.execute("INSERT INTO sch_scholar_institution (scholar_id,institution_id) VALUES (?,?)", (sid, iid))
+                    # 新学者不可能已有机构关系；同机构去重后直接插入。
+                    for iid in set(author.institution_ids):
+                        db.execute("INSERT INTO sch_scholar_institution (scholar_id,institution_id) VALUES (?,?)", (sid, iid))
                     if self._scholar_signature is not None:
                         self._scholar_signature = (self._scholar_signature[0] + 1, max(self._scholar_signature[1], sid))
                     self._scholar_decisions = {}
@@ -405,11 +413,16 @@ class Merger:
                     db.execute("INSERT INTO out_output_author (id,output_id,scholar_id,author_order,author_role) VALUES (?,?,?,?,?)",
                                (aid, output_id, sid, author.author_order, author.author_role))
                     seen.add(aid)
-                for iid in author.institution_ids:
-                    if not db.one("SELECT author_id FROM out_output_author_institution WHERE author_id=? AND institution_id=?", (aid, iid)):
+                for iid in set(author.institution_ids):
+                    pair = (aid, iid)
+                    if pair not in inserted_institutions:
                         db.execute("INSERT INTO out_output_author_institution (author_id,institution_id) VALUES (?,?)", (aid, iid))
+                        inserted_institutions.add(pair)
             ref = identifier("source", record.source_id, record.external_id)
-            if db.one("SELECT id FROM out_source_ref WHERE id=?", (ref,)):
+            if is_new:
+                db.execute("INSERT INTO out_source_ref (id,source_id,external_id,source_url,snapshot_key,attribution,collected_at) VALUES (?,?,?,?,?,?,?)",
+                           (ref, record.source_id, record.external_id, record.source_url, record.snapshot_key, record.attribution, record.fetched_at.replace(tzinfo=None)))
+            elif db.one("SELECT id FROM out_source_ref WHERE id=?", (ref,)):
                 db.execute("UPDATE out_source_ref SET source_url=?,snapshot_key=?,attribution=?,collected_at=? WHERE id=?", (record.source_url, record.snapshot_key, record.attribution, record.fetched_at.replace(tzinfo=None), ref))
             else:
                 db.execute("INSERT INTO out_source_ref (id,source_id,external_id,source_url,snapshot_key,attribution,collected_at) VALUES (?,?,?,?,?,?,?)",
