@@ -49,6 +49,7 @@
 | v1.41 | 2026-12-27 | 吴昌骏 / 待评审 | 追加 UI-P10 进度语义统一与网络可读性收口执行记录：进度条统一信号黄、采集运行流光、合作网络焦点邻域默认视图 |
 | v1.42 | 2026-12-27 | 吴昌骏 / 待评审 | 追加 UI-P11 单值刻度条统一信号黄与首页概览收口执行记录 |
 | v1.43 | 2026-12-27 | 吴昌骏 / 待评审 | 追加 UI-P12 档案页行等高、移动端可读性与整卡交互执行记录 |
+| v1.44 | 2026-12-27 | 吴昌骏 / 待评审 | 追加 UI-P13 速览条完整显示、学科筛选限高滚动与首页前 8 学科收口执行记录 |
 
 ## 修订记录
 
@@ -2171,3 +2172,18 @@ deepseekV4.1flash 按用户“全部合入分组主分支，并且修复完善�
 | 回退 | 从 ECS 发布目录 `releases/web-ui-1f1c7ec-20261227` 的 `previous-dist` 或 `before.tar.gz` 恢复现网 `apps/web/dist`，将 `scholaris-web:before-web-ui-1f1c7ec-20261227` 重新标记为 latest 后仅重建 web 容器；未演练回滚 |
 | 待确认 | [优化计划](../05-构件设计/ui/UI与交互优化计划.md) §11 总决策、§11.12 收窄；视觉规范 v3.14、页面 00 v1.12、页面 01 v1.7、UI 设计说明书 v1.18、优化计划 v0.13 的人工评审 |
 | 交接 | [UI-P12 交接](交接/UI-P12-20261227-交接.md) |
+
+## 2026-12-27 · UI 与交互优化第十四批（UI-P13 速览条完整显示与变长内容约束）· PRM-CODEGEN-067 · 未评审
+
+| 项目 | 记录 |
+| --- | --- |
+| 任务 / 工具 / 模型 | UI-P13 速览条完整显示与变长内容约束；Agent 主代理；deepseekV4.1flash；吴昌骏；基线 9e3c9bff（develop） |
+| 提示词 | [PRM-CODEGEN-067](../../prompts/codegen/PRM-CODEGEN-067-UI优化第十四批速览条完整显示与变长内容约束.md)，登记见 [prompts/README.md](../../prompts/README.md) §4.4 |
+| 范围 | 按用户截图与“卡片高度过矮导致右侧滑出的信息条都显示不全，一定要注意变长内容过长会不会导致容器溢出或不协调，比如科目过多会不会导致容器极高”指令执行。`SummaryList.vue` 行标题补原生 `title`，速览条改为 26px 首行（类型方章 + 可省略 `#id` + 查看详情提示与箭头）、40.5px 两行定高标题、四列单行指标三段式；`archive.css` 行最小高度统一 120px，速览条定高网格 `26px calc(var(--asp-fs-sub) * 2.7) auto`、`overflow-wrap:anywhere`；`.arc-chips` 限高 152px 内滚动并限制滚动链，新增 `.arc-rail-count` 总数徽标、滚动方向箭头与底部渐隐；`.arc-profile-fields` 限高 158px、`.arc-keywords` 与 `.arc-missing-chips` 限高 112px，长芯片单行省略；`SearchView.vue` 新增学科列表滚动状态（`ResizeObserver` 与滚动事件，滚到底箭头翻转并撤去渐隐）、总数徽标与分组无障碍名称；`HomeView.vue` 首页学科刻度与学科卡只展示前 8 个分面，概览总数保持真实学科数；`home.css` 修复负 margin 7px 内部溢出并收口长学科名；`ScholarView.vue`、`OutputView.vue` 长芯片补 `title`。更新 `search-view.spec.ts`、`routes.smoke.spec.ts`；同步视觉规范 v3.15、页面 00 v1.13、页面 01 v1.8、UI 设计说明书 v1.19（§3.15）、优化计划 v0.14（§11.13），新增 UI-P13 交接单 |
+| 验证 | `npm run typecheck`、`npm run test --workspace @asp/web`（12 文件 129 项，含 12 学科可滚动分组/总数徽标/速览条三段、滚动箭头翻转与撤去渐隐、首页 12 分面仅展示前 8 且概览显示 12 用例）、`npm run build`、`npm run check:docs`（功能提交时 1,088 个文本文件、134 份提示词、0 问题）与 `git diff --check` 通过；真实 Chrome 经调试协议在本地与公网 1366/375 宽核对：`/archive/outputs` 行高 `[120]`、悬停速览条高 119px/滚动高 119px/标题高 40.5px/底部裁切 0，学科块高 152px、总块 219px 与年份块等高、总数徽标 8 带方向箭头与底部渐隐、滚到底箭头翻转撤去渐隐；注入 40 个学科、200 字标题与 80 字符编号后块高仍 219px、速览条不裁切；首页注入超长学科名后 8 张学科卡仍 301px 等高、无内部横向溢出；375 宽行高 120px、无横向溢出。证据存 `build/ui/p13-before-*.png`、`p13-after-local-*.png`、`p13-audit-*.png`、`p13-stress-*.png`、`p13-public-*.png`、`p13-public-stress-*.png` |
+| 未执行 | 外部 Playwright 走查 `node tools/ui/check-atlas.cjs` 未运行（本机未安装 Playwright）；未做 Chrome 以外浏览器验证；学者门户默认无研究领域、成果详情线上关键词不足 4 个，研究领域/关键词限高滚动由样式约束与注入审计覆盖，未用真实账号逐条目视 |
+| 边界 | 未改后端、数据面、契约、主导航、首屏、顶栏与主路由；学科方向不截断、不隐藏数据，全部保留在可滚动分组；首页只收口展示数量为前 8，概览总数不变；卡片视图 196px 网格不变 |
+| 合并与发布 | 分支 `feature/feat/ui-p13-overflow-guard` 提交 `c5210a7` 经 PR #84 的 `docs` 与两次 `verify` 检查全部通过后合入 develop（合并提交 `732ea262`）；从合并后的 develop 构建并单服务发布 `web-ui-732ea26-20261227`，`web.tar.gz` SHA256 `7e94f0cce0c9ad9dff561dab590ce5509b6a7554e014e0eeebf661bfb85a7ca0`，55 个构建文件校验通过，仅重建 web 容器，其余容器未变，健康状态 healthy；旧镜像标记 `scholaris-web:before-web-ui-732ea26-20261227`（`7fa295df8b81ac3626505126d088172b1efd80d92c0957cf4a1ce2506e9e9b26`），新镜像 `372c9e81360e373775fc9b50fa803057ee7876392153ee71653bf698753088ab` 为 latest。公网 HTTP 首页 301 跳转 HTTPS，入口 `assets/index-DHuNZ3m3.js` 与本地 SHA256 一致（`ac1b0ef0d0c8ba8a816b6f5b241bb8f355887a8ca8fa5d712cecbf971869a338`），`/healthz` 200 返回 `ok`、`/api/v1/ping` 返回 `pong`；公网真实 Chrome 复核行高、速览条、学科滚动提示、长内容压力与两宽无横向溢出通过，证据存 `build/ui/p13-public-*.png`、`p13-public-stress-*.png` |
+| 回退 | 从 ECS 发布目录 `releases/web-ui-732ea26-20261227` 的 `previous-dist` 或 `before.tar.gz` 恢复现网 `apps/web/dist`，将 `scholaris-web:before-web-ui-732ea26-20261227` 重新标记为 latest 后仅重建 web 容器；未演练回滚 |
+| 待确认 | [优化计划](../05-构件设计/ui/UI与交互优化计划.md) §11 总决策、§11.13 收窄；视觉规范 v3.15、页面 00 v1.13、页面 01 v1.8、UI 设计说明书 v1.19、优化计划 v0.14 的人工评审 |
+| 交接 | [UI-P13 交接](交接/UI-P13-20261227-交接.md) |
