@@ -46,6 +46,12 @@ const stale = computed(() => props.panel.data?.state === 'refresh_failed' && !!p
             <Icon name="warning" :size="16" aria-hidden="true" />
             <span>{{ panel.message }}</span>
         </p>
+        <div
+            v-if="panel.message && !panel.data && !panel.loading && $slots['error-help']"
+            class="st-error-help"
+        >
+            <slot name="error-help" />
+        </div>
 
         <div v-if="panel.loading && !panel.data" class="st-loading">
             <span class="sr-only" role="status">正在读取{{ title }}…</span>

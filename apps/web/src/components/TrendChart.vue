@@ -21,10 +21,14 @@ const BOTTOM = 38
 const base = computed(() => Math.max(120, height.value - BOTTOM))
 const rise = computed(() => Math.max(60, base.value - TOP))
 const compact = computed(() => width.value < 520)
-const left = computed(() => (compact.value ? 20 : 32))
-const right = computed(() => (compact.value ? 12 : 20))
-
 const max = computed(() => Math.max(1, ...props.points.map((point) => point.outputCount)))
+/** Y 轴最高刻度可能是 1,507 这类带千分位的 5 位字符，按字符数留足左侧空间避免刻度被裁切 */
+const left = computed(() => {
+    if (compact.value) return 20
+    const tickChars = formatCount(max.value).length
+    return Math.max(32, Math.ceil(16 + tickChars * 7.2))
+})
+const right = computed(() => (compact.value ? 12 : 20))
 const slot = computed(() =>
     (width.value - left.value - right.value) / Math.max(1, props.points.length),
 )

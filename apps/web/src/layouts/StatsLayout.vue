@@ -41,9 +41,16 @@ const error = ref('')
 const drawerOpen = ref(false)
 const booting = ref(!applied.value.field || (route.name === 'stats-network' && !applied.value.scholar))
 const fieldOptions = ref<Array<{ value: string; label: string }>>([
-    { value: FALLBACK_FIELD, label: `${fieldLabel(FALLBACK_FIELD)} · ${FALLBACK_FIELD}` },
+    { value: FALLBACK_FIELD, label: fieldOptionLabel(FALLBACK_FIELD) },
 ])
 const scholarNames = ref<Record<string, string>>({})
+
+/** 学科下拉展示名：真实学科名与编码相同时不重复拼接，SYN 演示学科仍显示“学科方向 NN · 编码”。 */
+function fieldOptionLabel(code: string, count?: string): string {
+    const name = fieldLabel(code)
+    const head = !name || name === code ? code : `${name} · ${code}`
+    return count === undefined ? head : `${head}（${count}）`
+}
 
 provide(STATS_SCOPE_KEY, computed<StatsState>(() => ({ ...applied.value, tick: tick.value })))
 provide(STATS_ADVANCED_KEY, () => {
@@ -56,7 +63,7 @@ const fieldChoices = computed(() => {
     const list = [...fieldOptions.value]
     const current = form.field
     if (current && !list.some((item) => item.value === current)) {
-        list.unshift({ value: current, label: `${fieldLabel(current)} · ${current}` })
+        list.unshift({ value: current, label: fieldOptionLabel(current) })
     }
     return list
 })
@@ -200,7 +207,7 @@ async function prepareScope(): Promise<void> {
             .filter((bucket) => bucket.value && bucket.value !== 'UNCLASSIFIED')
             .map((bucket) => ({
                 value: bucket.value,
-                label: `${fieldLabel(bucket.value)} · ${bucket.value}（${formatCount(bucket.count)}）`,
+                label: fieldOptionLabel(bucket.value, formatCount(bucket.count)),
             }))
         const names: Record<string, string> = {}
         for (const item of result.items ?? []) {
@@ -218,10 +225,10 @@ async function prepareScope(): Promise<void> {
         }
     } catch {
         // 检索分面不可用时仍给出演示环境的默认方向，具体面板会展示各自的加载失败提示。
-        options = [{ value: FALLBACK_FIELD, label: `${fieldLabel(FALLBACK_FIELD)} · ${FALLBACK_FIELD}` }]
+        options = [{ value: FALLBACK_FIELD, label: fieldOptionLabel(FALLBACK_FIELD) }]
     }
     if (!options.length) {
-        options = [{ value: FALLBACK_FIELD, label: `${fieldLabel(FALLBACK_FIELD)} · ${FALLBACK_FIELD}` }]
+        options = [{ value: FALLBACK_FIELD, label: fieldOptionLabel(FALLBACK_FIELD) }]
     }
     fieldOptions.value = options
 

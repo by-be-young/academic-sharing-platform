@@ -228,6 +228,19 @@ function findPath(): void {
                     </form>
                 </div>
             </template>
+
+            <template #error-help>
+                <div class="st-net-error-help" role="status">
+                    <p class="st-net-error-text">
+                        <Icon name="filter" :size="16" aria-hidden="true" />
+                        <span>可缩小上方年份范围，或展开高级条件更换学者 ID 后重新查询。</span>
+                    </p>
+                    <button v-if="openAdvanced" type="button" class="st-empty-link" @click="openAdvanced()">
+                        <Icon name="filter" :size="14" aria-hidden="true" />
+                        <span>调整范围</span>
+                    </button>
+                </div>
+            </template>
         </StatsPanel>
     </div>
 </template>

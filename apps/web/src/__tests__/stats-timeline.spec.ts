@@ -231,6 +231,27 @@ describe('页面 06 统计分析（P3 四个子页）', () => {
         expect(networkUrl.searchParams.get('institutionId')).toBe('inst-1')
     })
 
+    it('四位数千分位刻度在趋势与预测图中完整留出左侧空间', async () => {
+        respond(url => {
+            switch (url.pathname.split('/').pop()) {
+                case 'trends': return snapshot([
+                    { year: 2027, outputCount: 1507, yearOnYear: null, comparisonStatus: 'no_base_period' },
+                ])
+                case 'forecast': return { state: 'insufficient_data', snapshotId: 'fixed',
+                    history: [{ period: '2027', value: 1507 }], forecast: [], method: null, mae: null, baselineMae: null }
+                default: return network
+            }
+        })
+        const { wrapper } = await mountView(StatsTrendsView, '/stats/trends?field=OA-HEALTH')
+        await settle()
+        await settle()
+        for (const selector of ['.st-trend', '.st-forecast']) {
+            const ticks = wrapper.get(selector).findAll('.st-axis-tick')
+            expect(ticks.map(tick => tick.text())).toContain('1,507')
+            expect(Number(ticks[ticks.length - 1].attributes('x'))).toBeGreaterThanOrEqual(40)
+        }
+    })
+
     it('趋势与预测分别降级：趋势失败与历史不足仍可读历史数值，机构范围缺学者时不发预测请求', async () => {
         const requests = respond(url => {
             switch (url.pathname.split('/').pop()) {
@@ -490,6 +511,21 @@ describe('页面 06 统计分析（P3 四个子页）', () => {
         expect(wrapper.get('.st-net-card').text()).toContain('基于 2 人网络快照')
     })
 
+    it('合作网络超出规模上限时在告警下给出缩小范围指引', async () => {
+        configureForTest({ base: '', fetch: async () => new Response(JSON.stringify({
+            code: 42201,
+            message: '网络规模超过 500 节点或 5000 边，请缩小筛选范围',
+            details: [],
+            traceId: 'error',
+        }), { status: 422 }) })
+        const { wrapper } = await mountView(StatsNetworkView, '/stats/network?field=OA-HEALTH&scholar=1')
+        await settle()
+        expect(wrapper.find('.st-alert').text()).toContain('网络规模超过 500 节点或 5000 边')
+        expect(wrapper.find('.st-error-help').exists()).toBe(true)
+        expect(wrapper.get('.st-net-error-help').text()).toContain('缩小上方年份范围')
+        expect(wrapper.find('.st-net-error-help .st-empty-link').exists()).toBe(true)
+    })
+
     it('机构排名空态使用空柱阵图形与一句原因，不再堆叠长段解释', async () => {
         respond(() => snapshot([], { total: 0, page: 1, size: 20 }))
         const { wrapper } = await mountView(StatsInstitutionsView, '/stats/institutions?field=AI')
@@ -515,7 +551,11 @@ describe('页面 06 统计分析（P3 四个子页）', () => {
                         citationCount: null,
                     }],
                     total: 1, page: 1, size: 6,
-                    facets: { field: [{ value: 'SYN-F02', count: 12 }, { value: 'SYN-F01', count: 30 }] },
+                    facets: { field: [
+                        { value: 'SYN-F02', count: 12 },
+                        { value: 'SYN-F01', count: 30 },
+                        { value: 'OA-HEALTH', count: 7 },
+                    ] },
                 }
             }
             return snapshot({})
@@ -527,6 +567,10 @@ describe('页面 06 统计分析（P3 四个子页）', () => {
 
         expect(memory.currentRoute.value.query).toMatchObject({ field: 'SYN-F02', scholar: 's1' })
         expect((wrapper.get('select[name="field"]').element as HTMLSelectElement).value).toBe('SYN-F02')
+        const fieldOptions = wrapper.findAll('select[name="field"] option').map(option => option.text())
+        expect(fieldOptions).toContain('学科方向 02 · SYN-F02（12）')
+        expect(fieldOptions).toContain('OA-HEALTH（7）')
+        expect(fieldOptions.join('|')).not.toContain('OA-HEALTH · OA-HEALTH')
         expect(wrapper.text()).toContain('学者 样本作者')
         expect(wrapper.text()).not.toContain('等待领域条件')
         expect(requests.some(url => url.pathname === '/api/v1/search/outputs')).toBe(true)

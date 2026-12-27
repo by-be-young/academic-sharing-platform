@@ -678,6 +678,43 @@
     color: var(--asp-danger);
 }
 
+.st-error-help {
+    margin-top: var(--asp-space-2);
+}
+
+.st-net-error-help {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--asp-space-2);
+    padding: 10px 12px;
+    border: 1px dashed var(--asp-line);
+    border-radius: var(--asp-radius-md);
+    background: var(--asp-paper);
+}
+
+.st-net-error-text {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--asp-space-1);
+    margin: 0;
+    min-width: 0;
+    color: var(--asp-ink-muted);
+    font-size: var(--asp-fs-meta);
+}
+
+.st-net-error-text > svg {
+    flex-shrink: 0;
+    margin-top: 2px;
+    color: var(--asp-ink);
+}
+
+.st-net-error-help .st-empty-link {
+    cursor: pointer;
+    font-family: inherit;
+}
+
 .st-strip {
     background: var(--asp-paper);
     border-color: var(--asp-line);
