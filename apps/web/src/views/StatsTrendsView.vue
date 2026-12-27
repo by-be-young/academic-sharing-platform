@@ -109,7 +109,7 @@ const forecastPending = computed(
 
 const blockedMessage = computed(() =>
     scope.value?.institutionId
-        ? '预测不可用 · 机构范围需填写学者 ID 并取得网络快照。'
+        ? '预测不可用 · 机构范围需选择学者并取得网络快照。'
         : '预测不可用 · 请调整范围后重试。',
 )
 </script>
