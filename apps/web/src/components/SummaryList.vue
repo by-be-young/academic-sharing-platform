@@ -73,7 +73,7 @@ function citeLabel(item: OutputSummary): string {
                 <TypeSeal :type="item.type" compact :data-vt="`output:${item.id}`" />
                 <div class="arc-row-main">
                     <h3 class="arc-row-title">
-                        <a :href="outputHref(item.id)" @click="openOutput($event, item.id)">{{ item.title }}</a>
+                        <a :href="outputHref(item.id)" :title="item.title" @click="openOutput($event, item.id)">{{ item.title }}</a>
                     </h3>
                     <div class="arc-row-meta">
                         <span class="arc-meta">
@@ -120,7 +120,11 @@ function citeLabel(item: OutputSummary): string {
                 <div class="arc-peek" aria-hidden="true">
                     <div class="arc-peek-head">
                         <TypeSeal :type="item.type" />
-                        <span class="mono">#{{ item.id }}</span>
+                        <span class="arc-peek-id mono">#{{ item.id }}</span>
+                        <span class="arc-peek-hint">
+                            <Icon name="forward" :size="16" />
+                            查看详情
+                        </span>
                     </div>
                     <p class="arc-peek-title">{{ item.title }}</p>
                     <dl class="arc-peek-grid">
@@ -141,10 +145,6 @@ function citeLabel(item: OutputSummary): string {
                             <dd class="mono">{{ claimedCount(item) }} / {{ item.authors.length }}</dd>
                         </div>
                     </dl>
-                    <span class="arc-peek-hint">
-                        <Icon name="forward" :size="16" />
-                        查看详情
-                    </span>
                 </div>
             </article>
         </template>

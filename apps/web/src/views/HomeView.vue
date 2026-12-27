@@ -110,6 +110,8 @@ const fieldStats = computed(() => {
     }))
 })
 
+/** 首页只展示前 8 个学科（宽屏 4×2 卡与两列四行条），分面返回更多学科时不让首页区块无限增高。 */
+const featuredFields = computed(() => fieldStats.value.slice(0, 8))
 const latest = computed(() => (liveReady.value ? live.value!.items.slice(0, 3) : []))
 const maxCitations = computed(() => Math.max(1, ...latest.value.map((item) => item.citationCount ?? 0)))
 </script>
@@ -220,8 +222,8 @@ const maxCitations = computed(() => Math.max(1, ...latest.value.map((item) => it
                         <span class="eyebrow">DISCIPLINES</span>
                         <h3>学科分布</h3>
                     </header>
-                    <ul v-if="fieldStats.length" class="hm-field-bars">
-                        <li v-for="(field, index) in fieldStats" :key="field.code">
+                    <ul v-if="featuredFields.length" class="hm-field-bars">
+                        <li v-for="(field, index) in featuredFields" :key="field.code">
                             <RouterLink class="hm-field-link" :to="field.to" :aria-label="`${field.name} ${field.count} 项，占 ${field.share}%，点击查看`">
                                 <div class="hm-field-line">
                                     <span><span class="mono hm-field-code">{{ field.code }}</span>{{ field.name }}</span>
@@ -246,10 +248,9 @@ const maxCitations = computed(() => Math.max(1, ...latest.value.map((item) => it
                 </div>
                 <RouterLink class="text-link" to="/archive/outputs">全部成果 ↗</RouterLink>
             </div>
-            <div v-if="fieldStats.length" class="discipline-grid">
+            <div v-if="featuredFields.length" class="discipline-grid">
                 <RouterLink
-                    v-for="(field, index) in fieldStats"
-                    :key="field.code"
+                    v-for="(field, index) in featuredFields" :key="field.code"
                     class="discipline-card hm-disc-card"
                     :style="{ '--i': index }"
                     :to="field.to"

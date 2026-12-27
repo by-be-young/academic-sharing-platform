@@ -5,7 +5,7 @@
  * 排版：顶部检索条 → 左侧年份直方图与学科芯片 → 右侧结果（行/卡视图切换、页码条）。
  * 零跳变：重新检索期间保留旧结果并标记「更新中」，失败时才替换为状态面板。
  */
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { ApiError, api } from '@/api/client'
@@ -125,6 +125,50 @@ const fieldChips = computed(() => {
         list.push({ value: field, label: fieldLabel(field), count: null })
     }
     return list
+})
+
+/** 学科筛选块限高 152px 内滚动：记录是否确有隐藏内容，用数量徽标的箭头与底部淡出提示可滚动。 */
+const fieldListRef = ref<HTMLElement | null>(null)
+const fieldListScrollable = ref(false)
+const fieldListAtEnd = ref(true)
+let fieldListObserver: ResizeObserver | null = null
+
+function syncFieldListScroll(): void {
+    const el = fieldListRef.value
+    if (!el) {
+        fieldListScrollable.value = false
+        fieldListAtEnd.value = true
+        return
+    }
+    fieldListScrollable.value = el.scrollHeight > el.clientHeight + 2
+    fieldListAtEnd.value = el.scrollTop + el.clientHeight >= el.scrollHeight - 2
+}
+
+watch(
+    fieldListRef,
+    (el) => {
+        fieldListObserver?.disconnect()
+        if (el && typeof ResizeObserver !== 'undefined') {
+            fieldListObserver = new ResizeObserver(syncFieldListScroll)
+            fieldListObserver.observe(el)
+        }
+        void nextTick(syncFieldListScroll)
+    },
+    { flush: 'post' },
+)
+
+watch(
+    fieldChips,
+    () => {
+        void nextTick(syncFieldListScroll)
+    },
+    { flush: 'post' },
+)
+
+onMounted(() => window.addEventListener('resize', syncFieldListScroll))
+onBeforeUnmount(() => {
+    fieldListObserver?.disconnect()
+    window.removeEventListener('resize', syncFieldListScroll)
 })
 
 const prevDisabled = computed(
@@ -445,11 +489,33 @@ function selectValue(event: Event): string {
                     <div class="arc-rail-head">
                         <span class="eyebrow">FIELD</span>
                         <span class="arc-rail-title">学科方向</span>
+                        <span
+                            v-if="fieldChips.length"
+                            class="arc-rail-count mono"
+                            :title="`共 ${fieldChips.length} 个学科方向，列表可滚动`"
+                        >
+                            {{ fieldChips.length }}
+                            <Icon
+                                v-if="fieldListScrollable"
+                                name="expand"
+                                :size="12"
+                                :class="{ 'is-end': fieldListAtEnd }"
+                                aria-hidden="true"
+                            />
+                        </span>
                         <button v-if="fields.length" type="button" class="arc-clear" @click="push({ field: [] })">
                             清除
                         </button>
                     </div>
-                    <div v-if="fieldChips.length" class="arc-chips">
+                    <div
+                        v-if="fieldChips.length"
+                        ref="fieldListRef"
+                        class="arc-chips"
+                        :class="{ 'is-scrollable': fieldListScrollable && !fieldListAtEnd }"
+                        role="group"
+                        :aria-label="`学科方向，共 ${fieldChips.length} 项，可滚动`"
+                        @scroll.passive="syncFieldListScroll"
+                    >
                         <Chip
                             v-for="chip in fieldChips"
                             :key="chip.value"

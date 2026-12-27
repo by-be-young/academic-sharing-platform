@@ -387,6 +387,7 @@ watch(outputId, () => void load(), { immediate: true })
                                         v-for="word in detail.keywords"
                                         :key="word"
                                         class="arc-keyword"
+                                        :title="word"
                                         :to="{ name: 'search', query: { q: word } }"
                                     >
                                         <span>{{ word }}</span>
