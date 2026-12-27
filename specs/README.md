@@ -15,6 +15,7 @@
 | v1.5 | 2026-12-17 | 雷俊杰 | 登记 C2-02 固定快照、图算法、预测与本地验证 |
 | v1.6 | 2026-12-17 | 雷俊杰 | 登记 C2-03 万级合成采集、增量与质量复算实现/测试入口 |
 | v1.7 | 2026-12-18 | 雷俊杰 | 按用户补充指令登记 C2-03 当前任务负责人雷俊杰 |
+| v1.8 | 2026-12-27 | 吴昌骏 / 吴昌骏 | SPEC-SEC-001 升 v1.1：开放匿名自助注册，认证扩为五个操作（含 `register`）；登记实现与本地测试入口 |
 
 ## 修订记录
 
@@ -33,6 +34,7 @@
 | 2026-11-30 | 吴昌骏 | SPEC-SRCH-001 同义词改为仅查询期生效并升 v0.8；同步索引 |
 | 2026-12-16 | 雷俊杰 | 更新 SPEC-PORT-001 的 C2-05 实现与测试索引 |
 | 2026-12-18 | 雷俊杰 | C2-03 本次任务负责人更正为雷俊杰，原默认署名条目保留为历史 |
+| 2026-12-27 | 吴昌骏 | 按 AUTH-REG-01 将 SPEC-SEC-001 升 v1.1：开放匿名自助注册，认证操作扩为注册、登录、刷新、退出、当前身份五个；同步规范清单与对应关系表 |
 
 ## 规范目录
 
@@ -65,7 +67,7 @@
 | SPEC-PORT-001 | [门户认领与审核流程](./portal/SPEC-PORT-001-门户认领与审核流程.md) | portal | 设计修订 v0.10；整稿完成；审核人 吴昌骏（2026-11-30）；实现与测试未验收 | `services/scholar-service` | `tests/unit/scholar/test_claim.py`、`test_portal.py`、`test_appeal.py` |
 | SPEC-STAT-001 | [统计指标口径与共现网络](./stats/SPEC-STAT-001-统计指标口径与共现网络.md) | stats | v0.11：C2-02 任务与最小快照增量已确认；本地验证通过，非作者复核随 PR 执行 | `services/stats-service` | `services/stats-service/src/test`、`tests/contract/test_c2_02_contracts.py` |
 
-| SPEC-SEC-001 | [认证鉴权与权限模型](./security/SPEC-SEC-001-认证鉴权与权限模型.md) | security | 新建 v1.0；审核人 吴昌骏（2026-11-30）；实现与测试未验收 | `services/auth-service`, `services/gateway` | `tests/integration/auth/**` |
+| SPEC-SEC-001 | [认证鉴权与权限模型](./security/SPEC-SEC-001-认证鉴权与权限模型.md) | security | 设计修订 v1.1：开放匿名自助注册（`register` 操作、注册即登录、默认零权限、重名 409、注册限流与开关）；审核人 吴昌骏（2026-12-27）；本地测试通过，公网发布见 AUTH-REG-01 交接 | `services/auth-service`, `services/gateway` | `services/auth-service/src/test/java/com/asp/auth/**`、`services/gateway/src/test/java/com/asp/gateway/api/GatewaySecurityTest.java` |
 | SPEC-ADM-001 | [数据治理与审计](./admin/SPEC-ADM-001-数据治理与审计.md) | admin | 设计修订 v1.1；审核人 吴昌骏（2026-11-30）；实现与测试未验收 | `services/admin-service` | `tests/unit/admin/**` |
 | SPEC-INN-001 | [创新项能力与验收规则](./innovation/SPEC-INN-001-创新项能力与验收规则.md) | innovation | 文档评审通过 v0.5；整稿完成；审核人 吴昌骏（2026-11-30）；实现与测试未验收 | `services/**`、`data-plane/analytics`（规划） | `tests/unit/innovation/**` |
 
@@ -89,13 +91,15 @@ C2-03 A 组任务负责人雷俊杰。任务分支接续：COLL-001/002 的四�
 | SPEC-PORT-001 | v0.10 | `services/scholar-service/**`，C2-05 六项维护操作 | `services/scholar-service/src/test/java/com/asp/scholar/PortalWriteHttpTest.java`、`application/ScholarWriteServiceTest.java`；`apps/web/src/__tests__/claim-admin-views.spec.ts` | 本轮维护服务 87.8%、写持久化 85.1%，完整记录见 C2-05 交接 | 2026-12-16 Maven verify、11 项门户 HTTP、4 项维护页回归通过；真实 MySQL/网关联调待补 |
 | SPEC-STAT-001 | v0.11 | `services/stats-service/**`：C2-01 三项发布卷查询与 C2-02 四项操作 | `services/stats-service/src/test/**`、`tests/contract/test_c2_02_contracts.py` | 图/预测 100%，应用层 96.9%；其余统计范围独立验收 | 2026-12-17 Maven 34 项、契约 3 项通过，见 C2-02 交接 |
 
-| SPEC-SEC-001 | v1.0 | `services/auth-service/**`、`services/gateway/**`（规划） | `tests/integration/auth/**`（规划） | 未验收 | 2026-11-27 新建 |
+| SPEC-SEC-001 | v1.1 | `services/auth-service/**`、`services/gateway/**`（认证五操作、注册与权限模型已实现） | `services/auth-service/src/test/java/com/asp/auth/**`、`services/gateway/src/test/java/com/asp/gateway/api/GatewaySecurityTest.java` | 未统计 JaCoCo | 2026-12-27 AUTH-REG-01 auth-service 18 项、commons/gateway 通过 |
 | SPEC-ADM-001 | v1.1 | `services/admin-service/**`（规划） | `tests/unit/admin/**`（规划） | 未验收 | 2026-11-27 新建 |
 | SPEC-INN-001 | v0.5 | `services/**`、`data-plane/analytics/**`（规划） | `tests/unit/innovation/**`（规划） | 未验收 | 2026-11-27 T-03 对齐契约与 DDL |
 
 修订说明（2026-12-17，雷俊杰）：同步 SPEC-STAT-001 v0.11、C2-02 实现与真实测试路径；本轮不更改其他任务的验收状态。
 
 修订说明（2026-12-24，吴昌骏）：合入双组第二阶段代码后同步 SPEC-PORT-001 与 SPEC-STAT-001 的实现和测试入口；统计统一发布快照 ID 与不可变事实卷，前端维护测试入口改为 B 组页面回归。
+
+修订说明（2026-12-27，吴昌骏）：按 AUTH-REG-01 将 SPEC-SEC-001 升 v1.1 并开放匿名自助注册；业务操作由 54 增至 55（认证 4→5），下方 2026-11-27 T-03 对齐结果中的四操作表述为历史记录，以 SPEC-SEC-001 v1.1 与契约包 v1.4 为准。
 
 ## 评审规则
 

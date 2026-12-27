@@ -4,11 +4,95 @@ info:
   version: 1.0.0
   description: SCHOLARIS 接口契约，版本 1.0.0。审核人 吴昌骏（2026-11-30）。
 paths:
+  /api/v1/auth/register:
+    post:
+      operationId: register
+      summary: 自助注册
+      description: 匿名创建新账号，成功即签发与登录相同的会话并设置刷新 Cookie。新账号默认零权限，用户名全局唯一。
+      security: []
+      responses:
+        '201':
+          description: 注册成功并已登录
+          headers:
+            X-Trace-Id:
+              description: 与响应体 traceId 一致。
+              schema:
+                type: string
+                minLength: 1
+            Set-Cookie:
+              description: 刷新 Cookie 使用 HttpOnly、Secure 和同站策略；退出时令 Cookie 立即过期。
+              schema:
+                type: string
+            Cache-Control:
+              description: 会话响应禁止缓存。
+              schema:
+                const: no-store
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                    const: 0
+                  message:
+                    type: string
+                  traceId:
+                    type: string
+                    minLength: 1
+                  data:
+                    $ref: '#/components/schemas/AuthSession'
+                required:
+                - code
+                - message
+                - traceId
+                - data
+                additionalProperties: false
+              example:
+                code: 0
+                message: ok
+                traceId: trace-example
+                data:
+                  accessToken: example-access-token
+                  expiresIn: 900
+                  csrfToken: example-csrf-value
+                  identity:
+                    accountId: account-2
+                    username: new-scholar
+                    permissions: []
+                    scholarId: null
+        '400':
+          $ref: ./common.openapi.yaml#/components/responses/Error400
+        '403':
+          $ref: ./common.openapi.yaml#/components/responses/Error403
+        '409':
+          $ref: ./common.openapi.yaml#/components/responses/Error409
+        '429':
+          $ref: ./common.openapi.yaml#/components/responses/Error429
+        '500':
+          $ref: ./common.openapi.yaml#/components/responses/Error500
+        '503':
+          $ref: ./common.openapi.yaml#/components/responses/Error503
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+            example:
+              username: new-scholar
+              password: example-register-pass
+      x-request-example:
+        method: POST
+        path: /api/v1/auth/register
+        body:
+          username: new-scholar
+          password: example-register-pass
   /api/v1/auth/login:
     post:
       operationId: login
       summary: 登录
-      description: 校验由管理员初始化的账号，返回访问令牌并设置刷新 Cookie。
+      description: 校验账号与口令，返回访问令牌并设置刷新 Cookie；管理员初始化账号与自助注册账号均经此登录。
       security: []
       responses:
         '200':
@@ -370,6 +454,26 @@ components:
       - username
       - password
       additionalProperties: false
+    RegisterRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          description: 登录名，3～64 位字母、数字、下划线、点或连字符。
+          minLength: 3
+          maxLength: 64
+          pattern: '^[A-Za-z0-9_.-]{3,64}$'
+        password:
+          type: string
+          description: 口令至少 12 个字符且 UTF-8 编码不超过 72 字节。
+          minLength: 12
+          maxLength: 72
+          format: password
+          writeOnly: true
+      required:
+      - username
+      - password
+      additionalProperties: false
   securitySchemes:
     bearerAuth:
       type: http
@@ -396,8 +500,9 @@ x-auth-policy:
   accessTokenSeconds: 900
   refreshIdleSeconds: 604800
   refreshAbsoluteSeconds: 2592000
-  description: 访问令牌存于页面内存；刷新采用同站 HttpOnly、Secure Cookie、轮换和重用检测。刷新与退出检查 Origin 及 CSRF。退出和撤权即时生效。网关去除外部身份头并注入可信身份，服务执行对象级授权。
+  description: 访问令牌存于页面内存；刷新采用同站 HttpOnly、Secure Cookie、轮换和重用检测。刷新与退出检查 Origin 及 CSRF。退出和撤权即时生效。网关去除外部身份头并注入可信身份，服务执行对象级授权。注册匿名开放，注册即签发会话，新账号默认零权限，用户名唯一。
   operations:
+  - register
   - login
   - refreshToken
   - logout
