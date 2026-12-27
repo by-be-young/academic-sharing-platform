@@ -770,14 +770,14 @@
     width: 100%;
     min-height: 6px;
     border-radius: 4px 4px 2px 2px;
-    background: color-mix(in srgb, var(--asp-signal) 45%, var(--asp-paper));
+    background: var(--asp-signal);
     transition:
         height var(--asp-dur-base) var(--asp-ease-decelerate),
         background var(--asp-dur-micro) var(--asp-ease);
 }
 
 .st-year-col:hover .st-year-fill {
-    background: color-mix(in srgb, var(--asp-signal) 72%, var(--asp-paper));
+    background: var(--asp-signal-deep);
 }
 
 .st-year-col.is-in-range .st-year-fill {
