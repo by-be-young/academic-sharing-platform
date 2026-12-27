@@ -502,6 +502,7 @@
     padding: 14px 20px;
     background: var(--asp-panel);
     overflow: hidden;
+    cursor: pointer;
     transition: background-color var(--asp-dur-fast) var(--asp-ease);
 }
 
@@ -568,13 +569,15 @@
     text-decoration-thickness: 1px;
 }
 
+/* 元信息锁定单行定高：无论被引未知、含未认领或机构/作者长短，行高都只由标题与 24px 元信息决定 */
 .arc-row-meta {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
     column-gap: var(--asp-space-2);
-    row-gap: 4px;
     min-width: 0;
+    height: 24px;
+    overflow: hidden;
     color: var(--asp-ink-muted);
     font-size: var(--asp-fs-meta);
     line-height: 1.3;
@@ -582,6 +585,7 @@
 
 .arc-meta {
     display: inline-flex;
+    flex: 0 0 auto;
     align-items: center;
     gap: 5px;
     min-width: 0;
@@ -600,23 +604,36 @@
 }
 
 .arc-meta-authors {
+    flex: 0 1 auto;
     max-width: 32ch;
 }
 
 .arc-meta-inst {
+    flex: 0 1 auto;
     max-width: 22ch;
+    overflow: hidden;
 }
 
+.arc-row-meta .status-badge {
+    flex: none;
+}
+
+/* 侧栏显式两行：首行引用数、次行固定 6px 刻度槽（无刻度也保留），箭头跨两行居中；行高不再随刻度有无变化 */
 .arc-row-side {
     display: grid;
     grid-template-columns: auto 34px;
+    grid-template-rows: auto 6px;
     align-items: center;
+    align-content: center;
     column-gap: var(--asp-space-2);
+    row-gap: 5px;
     padding-left: var(--asp-space-2);
     border-left: 1px solid var(--asp-line);
 }
 
 .arc-cite {
+    grid-column: 1;
+    grid-row: 1;
     display: grid;
     justify-items: end;
     gap: 2px;
@@ -644,10 +661,14 @@
 
 .arc-row-meter {
     grid-column: 1;
+    grid-row: 2;
     width: 84px;
 }
 
 .arc-row-arrow {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
     display: grid;
     place-items: center;
     width: 34px;
@@ -655,11 +676,20 @@
     border: 1px solid var(--asp-line);
     border-radius: var(--asp-radius-circle);
     color: var(--asp-ink);
+    text-decoration: none;
     transition:
         background-color var(--asp-dur-fast) var(--asp-ease),
         color var(--asp-dur-fast) var(--asp-ease),
         border-color var(--asp-dur-fast) var(--asp-ease),
         transform var(--asp-dur-base) var(--asp-ease-decelerate);
+}
+
+.arc-row-arrow:focus-visible,
+.arc-card-arrow:focus-visible {
+    opacity: 1;
+    transform: none;
+    outline: var(--asp-focus-ring);
+    outline-offset: 2px;
 }
 
 .arc-row:hover .arc-row-arrow,
@@ -768,6 +798,7 @@
     border: 1px solid var(--asp-line);
     border-radius: var(--asp-radius-md);
     overflow: hidden;
+    cursor: pointer;
     transition:
         transform var(--asp-dur-base) var(--asp-ease-decelerate),
         border-color var(--asp-dur-fast) var(--asp-ease),
@@ -871,6 +902,7 @@
     height: 30px;
     border-radius: var(--asp-radius-circle);
     color: var(--asp-ink-muted);
+    text-decoration: none;
     opacity: 0;
     transform: translateX(-4px);
     transition:
@@ -2728,10 +2760,25 @@
         gap: var(--asp-space-2);
     }
 
+    /* 移动行重排：上排类型方章与被引/箭头，下排标题与元信息占满整行，标题不再被侧栏压到 128px */
     .arc-row {
         grid-template-columns: 26px minmax(0, 1fr) auto;
-        row-gap: 8px;
-        padding-block: 12px;
+        grid-template-areas:
+            'seal side side'
+            'main main main';
+        align-items: center;
+        row-gap: 10px;
+        min-height: 120px;
+        padding: 12px 14px 14px;
+    }
+
+    .arc-row > .type-seal {
+        grid-area: seal;
+        justify-self: start;
+    }
+
+    .arc-row-main {
+        grid-area: main;
     }
 
     .arc-row-index {
@@ -2739,10 +2786,44 @@
     }
 
     .arc-row-side {
-        padding-left: var(--asp-space-1);
+        grid-area: side;
+        justify-self: end;
+        grid-template-columns: auto 30px;
+        grid-template-rows: auto;
+        column-gap: 10px;
+        row-gap: 0;
+        padding-left: 0;
+        border-left: 0;
     }
 
-    .arc-row-meter {
+    .arc-cite {
+        display: flex;
+        align-items: baseline;
+        justify-content: flex-end;
+        gap: 4px;
+        min-width: 0;
+    }
+
+    .arc-cite strong {
+        font-size: 18px;
+    }
+
+    .arc-cite-label {
+        font-size: 10px;
+    }
+
+    .arc-row-arrow {
+        grid-column: 2;
+        grid-row: 1;
+        width: 30px;
+        height: 30px;
+    }
+
+    .arc-row .arc-row-side .arc-row-meter {
+        display: none;
+    }
+
+    .arc-row-meta .arc-meta-inst {
         display: none;
     }
 
