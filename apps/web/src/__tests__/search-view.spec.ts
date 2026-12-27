@@ -1,6 +1,6 @@
 import { mount, flushPromises } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { configureForTest, resetForTest } from '@/api/client'
 import type { Envelope, SearchResult } from '@/api/contract'
@@ -195,6 +195,36 @@ describe('页面 01/02 检索页状态', () => {
         await wrapper.vm.$nextTick()
         expect(wrapper.findAll('.arc-card')).toHaveLength(1)
         expect(wrapper.find('a[href="/archive/outputs/900001"]').exists()).toBe(true)
+    })
+
+    it('行与卡片箭头是带无障碍名称的真实链接，整行与整卡空白点击也能进入详情', async () => {
+        respond(() => ({ status: 200, body: envelope(oneResult) }))
+        const row = await mountSearch({ q: '数据治理' })
+        const arrow = row.wrapper.get('a.arc-row-arrow')
+        expect(arrow.attributes('href')).toBe('/archive/outputs/900001')
+        expect(arrow.attributes('aria-label')).toBe('查看详情：学术成果平台的数据治理方法研究')
+        await row.wrapper.get('.arc-row').trigger('click')
+        await settle(row.wrapper)
+        expect(row.router.currentRoute.value.path).toBe('/archive/outputs/900001')
+
+        const card = await mountSearch({ q: '数据治理' })
+        await card.wrapper.get('[role="radiogroup"][aria-label="结果视图"]')
+            .findAll('[role="radio"]').find((button) => button.text().includes('卡片'))!.trigger('click')
+        await card.wrapper.vm.$nextTick()
+        expect(card.wrapper.get('a.arc-card-arrow').attributes('aria-label')).toBe('查看详情：学术成果平台的数据治理方法研究')
+        await card.wrapper.get('.arc-card').trigger('click')
+        await settle(card.wrapper)
+        expect(card.router.currentRoute.value.path).toBe('/archive/outputs/900001')
+    })
+
+    it('点击行内标题只触发一次导航', async () => {
+        respond(() => ({ status: 200, body: envelope(oneResult) }))
+        const { wrapper, router } = await mountSearch({ q: '数据治理' })
+        const pushSpy = vi.spyOn(router, 'push')
+        await wrapper.get('.arc-row-title a').trigger('click')
+        await settle(wrapper)
+        expect(router.currentRoute.value.path).toBe('/archive/outputs/900001')
+        expect(pushSpy).toHaveBeenCalledTimes(1)
     })
 
     it('无筛选条件进入时直接展示线上成果，学科分面显示可读名称', async () => {

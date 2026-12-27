@@ -45,6 +45,12 @@ function hasUnclaimed(item: OutputSummary): boolean {
     return item.authors.some((author) => author.claimState === 'unclaimed')
 }
 
+/** 整行/整卡空白区点击也进入详情；内部链接与按钮保留自身行为，避免重复导航。 */
+function openFromContainer(event: MouseEvent, id: string): void {
+    if ((event.target as HTMLElement).closest('a, button, input, select, textarea')) return
+    openOutput(event, id)
+}
+
 function claimedCount(item: OutputSummary): number {
     return item.authors.filter((author) => author.claimState === 'claimed').length
 }
@@ -57,7 +63,12 @@ function citeLabel(item: OutputSummary): string {
 <template>
     <div class="arc-list" :class="`is-${view}`">
         <template v-if="view === 'rows'">
-            <article v-for="(item, index) in items" :key="item.id" class="arc-row">
+            <article
+                v-for="(item, index) in items"
+                :key="item.id"
+                class="arc-row"
+                @click="openFromContainer($event, item.id)"
+            >
                 <span class="arc-row-index mono" aria-hidden="true">{{ String(index + 1).padStart(2, '0') }}</span>
                 <TypeSeal :type="item.type" compact :data-vt="`output:${item.id}`" />
                 <div class="arc-row-main">
@@ -96,7 +107,14 @@ function citeLabel(item: OutputSummary): string {
                         :max="peakCitations"
                         size="sm"
                     />
-                    <span class="arc-row-arrow" aria-hidden="true"><Icon name="forward" :size="20" /></span>
+                    <a
+                        class="arc-row-arrow"
+                        :href="outputHref(item.id)"
+                        :aria-label="`查看详情：${item.title}`"
+                        @click="openOutput($event, item.id)"
+                    >
+                        <Icon name="forward" :size="20" />
+                    </a>
                 </div>
 
                 <div class="arc-peek" aria-hidden="true">
@@ -132,7 +150,12 @@ function citeLabel(item: OutputSummary): string {
         </template>
 
         <div v-else class="arc-cards">
-            <article v-for="item in items" :key="item.id" class="arc-card">
+            <article
+                v-for="item in items"
+                :key="item.id"
+                class="arc-card"
+                @click="openFromContainer($event, item.id)"
+            >
                 <div class="arc-card-head">
                     <TypeSeal :type="item.type" :data-vt="`output:${item.id}`" />
                     <StatusBadge v-if="hasUnclaimed(item)" icon="unclaimed" label="含未认领" />
@@ -163,7 +186,14 @@ function citeLabel(item: OutputSummary): string {
                         />
                     </div>
                 </div>
-                <span class="arc-card-arrow" aria-hidden="true"><Icon name="forward" :size="20" /></span>
+                <a
+                    class="arc-card-arrow"
+                    :href="outputHref(item.id)"
+                    :aria-label="`查看详情：${item.title}`"
+                    @click="openOutput($event, item.id)"
+                >
+                    <Icon name="forward" :size="20" />
+                </a>
             </article>
         </div>
     </div>
