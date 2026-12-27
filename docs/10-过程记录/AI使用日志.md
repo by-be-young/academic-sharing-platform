@@ -53,6 +53,7 @@
 | v1.45 | 2026-12-27 | 吴昌骏 / 待评审 | 追加 UI-P14 统计页 UI/UX 全面优化与公网走查修复执行记录 |
 | v1.46 | 2026-12-27 | 吴昌骏 / 待评审 | 追加 AUTH-REG-01 认证开放匿名自助注册、注册页与 ECS 发布执行记录 |
 | v1.47 | 2026-12-27 | 吴昌骏 / 待评审 | 追加 UI-P15 统计页可视化筛选与年份柱信号黄修复执行记录 |
+| v1.48 | 2026-12-27 | 吴昌骏 / 待评审 | 追加 UI-P16 工作台页面全面优化：移动单行导航、统一空态、采集中文化状态药丸、审计筛选、治理与权限体验、门户维护内嵌学者搜索及发布验收记录 |
 
 ## 修订记录
 
@@ -2235,3 +2236,18 @@ deepseekV4.1flash 按用户“全部合入分组主分支，并且修复完善�
 | 回退 | 从 ECS 发布目录 `releases/auth-reg-05460ff-20261227` 的 `previous-dist`/`before-web.tar.gz`、`previous-auth.jar`、`previous-docker-compose.yml` 恢复现网文件，将 `scholaris-auth:before-auth-reg-05460ff-20261227` 与 `scholaris-web:before-auth-reg-05460ff-20261227` 重新标记为 latest 后单独重建 auth 与 web 容器；未演练回滚 |
 | 待确认 | [SPEC-SEC-001](../../specs/security/SPEC-SEC-001-认证鉴权与权限模型.md) v1.1（已署审核人吴昌骏，2026-12-27）、[契约 AUTH-REG-01](../../contracts/README.md) 与接口设计说明书 v1.6、UI 设计说明书 v1.21、页面 00 v1.14 的人工评审 |
 | 交接 | [AUTH-REG 交接](交接/AUTH-REG-20261227-交接.md) |
+
+## 2026-12-27 · UI 与交互优化第十七批（UI-P16 工作台页面全面优化）· PRM-CODEGEN-071 · 未评审
+
+| 项目 | 记录 |
+| --- | --- |
+| 任务 / 工具 / 模型 | UI-P16 工作台页面全面优化、PR 合并与 ECS 单服务发布公网验收；Agent 主代理；deepseekV4.1flash；吴昌骏；基线 `c7cc3d25`（develop，P15 文档合并后） |
+| 提示词 | [PRM-CODEGEN-071](../../prompts/codegen/PRM-CODEGEN-071-UI优化第十七批工作台页面全面优化.md)（v1.0.0），登记见 [prompts/README.md](../../prompts/README.md) §4.4 |
+| 范围 | 按“现在重点优化工作台页面”全面优化 `/workbench` 七个模块。`WorkbenchLayout.vue`：内部门禁全断点隐藏重复访客横幅、去掉“7 个模块”芯片、900 以下模块导航改单行横向滚动药丸并路由切换自动居中激活项、修正激活箭头优先级、640 以下页头身份芯片绝对定位右上角并隐藏重复 kicker；新增 `WorkEmpty.vue` 统一空态并接入我的申请、认领审核、采集、治理、审计，`WorkPanel.vue` 空结果隐藏分页，`ClaimQueue.vue` 按申请人/审核人及申请/申诉区分文案与动作；`CollectionView.vue` 创建表单桌面三列加增量/全量分段、状态筛选改七枚药丸按钮（状态灯与总数）、下游/结果/操作状态中文化、回执去重与按状态空态；`AuditView.vue` 三列两行筛选卡、已筛选计数、无筛选禁用重置、空态区分无事件/无匹配；`GovernanceView.vue` 单一空态、未选指引、无图标合并/更正/恢复分段、字段变化清空旧预览与回执、信号黄影响三环与“预览号”标签；`AccessView.vue` 权限变更实时摘要、撤销改深色 plate 主按钮与图标、窄屏权限矩阵 2×2 紧凑卡；`ProfileManageView.vue` 选人态新增工作台内学者姓名搜索（size=6、初始 0 请求、加载/空结果/失败重试，结果行隐藏裸数字编号、标题保留完整编号），点击携带 `scholar` 参数进入维护；`workbench.css` 配套样式、窄屏与 reduced-motion；单测扩至 13 文件 148 项。同步视觉规范 v3.18、UI 设计说明书 v1.23（§3.6/§3.18）、优化计划 v0.17（§11.16）、页面 05 v1.6、07 v1.6、08 v1.5、09 v1.6、10 v1.5，新增 UI-P16 交接单 |
+| 验证 | `npm run typecheck`、`npm run test --workspace @asp/web`（13 文件 148 项）、`npm run build`（入口 `assets/index-iXuChRvk.js`、总样式 `assets/index-DltdlvlA.css`，58 个构建文件）、`npm run check:docs`（功能与规范提交 1,101 个文本文件、138 份提示词、0 问题；文档留痕分支 1,102 个文本文件、138 份提示词、0 问题）与 `git diff --check` 通过；本地 Vite 4195 配合 Chrome CDP 9337 在 1366/375 访客与真实管理员登录遍历七模块无横向溢出，375 导航单行横向滚动且激活项居中、紧凑页头、权限 2×2 紧凑卡、治理单一空态、权限摘要与撤销主按钮、门户维护真实学者搜索（搜“张”返回 13 位学者显示前 6 位）可用；CDP `Fetch.enable` mock `/api/v1/admin/*` 富数据验证四条采集任务（运行/成功/失败/已停止）中文下游状态、信号黄进度条与操作表单，治理详情动作分段完整显示“合并/更正/恢复”、修改字段清空旧预览、预览号与信号黄三环，审计事件列表正常；取证存 `build/ui/p16-baseline-*.png`、`p16-auth-baseline-*.png`、`p16-local-*.png`、`p16-local-guest-*.png`、`p16-pick-search-*.png`、`p16-mock-*.png`、`p16-public-guest-*.png`、`p16-public-*.png` 与对应审计 JSON。公网复走查访客与管理员 1366/375 七模块无横向溢出 |
+| 未执行 | 外部 Playwright 走查 `node tools/ui/check-atlas.cjs` 未运行（本机未安装 Playwright）；未做 Chrome 以外浏览器验证；公网既有采集、认领、治理、审计业务列表为空，富数据视觉验证通过本地 CDP Fetch mock 完成，未向线上数据库写入业务数据；未验证公网真实业务写操作链路 |
+| 边界 | 未改后端、数据库、权限模型、用户契约、统计口径、首页首屏、全局顶栏、主导航与主路由；未新增依赖；未伪造真实接口数据写入后台；保持纸墨中性 + 信号黄主题，进度条与治理影响环信号黄 |
+| 合并与发布 | 功能与规范提交 `e1e3b126`、`bf001c22` 经 PR #95 的 `docs` 与两次 `verify` 检查全部通过后合入 develop（合并提交 `b4beb192`），从合并后 develop 构建并单服务发布 `web-ui-b4beb19-20261227`：`web.tar.gz` SHA256 `b5d2b9949cbbd2ef67cdc29a57273f2e4f9149bd7c39ead8653c3da6a7b2e025`，58 个构建文件逐项校验通过；旧镜像 `78e9b8eeaef3a615abf4571ee8b15cf7e96d74bd2528f138b2e55a935f7af367` 标记为 `scholaris-web:before-web-ui-b4beb19-20261227`，新镜像 `74d5cc97d2ed6c5fbf91249372f01390ec7efd045469eec15e00d917d7438446` 为 `scholaris-web:latest`；仅重建 web 容器，其余容器未变，健康状态 healthy。公网核对：HTTP 首页 301 跳转 HTTPS；入口 `assets/index-iXuChRvk.js` 远程 SHA256 与本地一致（`053a98970030cea3662c0ae37822a2f07dbcc06356f35da61f62ee0c0f4b5ffa`），总样式 `assets/index-DltdlvlA.css` 一致（`37c14a25e46e51be9cc509d3714001b4420dad7b53d1e6cc4200ec9569c96a2c`）；`/healthz` 200 返回 `ok`，`/api/v1/ping` 返回 `pong` |
+| 回退 | 从 ECS 发布目录 `releases/web-ui-b4beb19-20261227` 的 `previous-dist` 或 `before.tar.gz` 恢复现网 `apps/web/dist`，将 `scholaris-web:before-web-ui-b4beb19-20261227` 重新标记为 latest 后仅重建 web 容器；未演练回滚 |
+| 待确认 | [优化计划](../05-构件设计/ui/UI与交互优化计划.md) §11.16 收窄与结论；视觉规范 v3.18、UI 设计说明书 v1.23（§3.6/§3.18）、优化计划 v0.17、页面 05/07/08/09/10 的人工评审 |
+| 交接 | [UI-P16 交接](交接/UI-P16-20261227-交接.md) |
