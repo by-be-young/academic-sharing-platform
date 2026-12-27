@@ -48,6 +48,7 @@
 | v1.40 | 2026-12-27 | 吴昌骏 / 待评审 | 追加 UI-P9 工作台访客体验收口执行记录：WorkGate 访问门禁、鉴权模块访客分流、门户维护引导与登录回跳 |
 | v1.41 | 2026-12-27 | 吴昌骏 / 待评审 | 追加 UI-P10 进度语义统一与网络可读性收口执行记录：进度条统一信号黄、采集运行流光、合作网络焦点邻域默认视图 |
 | v1.42 | 2026-12-27 | 吴昌骏 / 待评审 | 追加 UI-P11 单值刻度条统一信号黄与首页概览收口执行记录 |
+| v1.43 | 2026-12-27 | 吴昌骏 / 待评审 | 追加 UI-P12 档案页行等高、移动端可读性与整卡交互执行记录 |
 
 ## 修订记录
 
@@ -2155,3 +2156,18 @@ deepseekV4.1flash 按用户“全部合入分组主分支，并且修复完善�
 | 回退 | 从 ECS 发布目录 `releases/web-ui-a9b375c-20261227` 的 `previous-dist` 或 `before.tar.gz` 恢复现网 `apps/web/dist`，将 `scholaris-web:before-web-ui-a9b375c-20261227` 重新标记为 latest 后仅重建 web 容器；未演练回滚 |
 | 待确认 | [优化计划](../05-构件设计/ui/UI与交互优化计划.md) §11 总决策、§11.11 收窄；视觉规范 v3.13、页面 00 v1.11、页面 01 v1.6、页面 06 v1.8、UI 设计说明书 v1.17、优化计划 v0.12 的人工评审 |
 | 交接 | [UI-P11 交接](交接/UI-P11-20261227-交接.md) |
+
+## 2026-12-27 · UI 与交互优化第十三批（UI-P12 档案页行等高、移动端可读性与整卡交互）· PRM-CODEGEN-066 · 未评审
+
+| 项目 | 记录 |
+| --- | --- |
+| 任务 / 工具 / 模型 | UI-P12 档案页行等高、移动端可读性与整卡交互；Agent 主代理；deepseekV4.1flash；吴昌骏；基线 54daf281（develop） |
+| 提示词 | [PRM-CODEGEN-066](../../prompts/codegen/PRM-CODEGEN-066-UI优化第十三批档案页行等高与整卡交互.md)，登记见 [prompts/README.md](../../prompts/README.md) §4.4 |
+| 范围 | 按用户截图与“本次聚焦档案页。我发现这些卡片高度不一致。除了这个问题以外，自己查找其他问题，一并优化”指令执行。行侧栏 `.arc-row-side` 显式两行（引用数 + 固定 6px 刻度槽，无刻度保留槽位，箭头跨两行居中），元信息 `.arc-row-meta` 不换行定高 24px，1366 行高统一 92px；≤640px 行网格改“类型章 + 被引/箭头”上行、“满宽标题 + 单行元信息”下行，隐藏序号、行内刻度与次要机构项，行高统一 120px、标题宽度由 128px 恢复 313px；整行/整卡空白点击进详情，内部链接不重复触发；箭头由装饰 `span` 改为真实 `a` 链接（真实 `href`、共享过渡、`aria-label`、`focus-visible` 焦点环）。更新 `search-view.spec.ts`；同步视觉规范 v3.14、页面 00 v1.12、页面 01 v1.7、UI 设计说明书 v1.18（§3.14）、优化计划 v0.13（§11.12），新增 UI-P12 交接单 |
+| 验证 | `npm run typecheck`、`npm run test --workspace @asp/web`（12 文件 126 项，新增箭头语义、整行/整卡空白点击、标题单次导航 3 项）、`npm run build`、`npm run check:docs`（功能提交时 1,086 个文本文件、133 份提示词、0 问题）与 `git diff --check` 通过；真实 Chrome 经调试协议在本地与公网核对：`/archive/outputs` 1366 行高 `[92]`、375 行高 `[120]` 且标题宽 313px，元信息高均为 24px；卡片视图 1366/375 均 196px 等高；两宽 `overflowX=false`；点击行空白、箭头与卡片空白分别到达 `/archive/outputs/1000071491375804431`、`/archive/outputs/1000013807237910828`、`/archive/outputs/1000013807237910828`，控制台无异常。证据存 `build/ui/p12-before-*.png`、`p12-before-audit.json`、`p12-after-*.png`、`p12-after-local-audit.json`、`p12-public-*.png`、`p12-public-audit.json`、`p12-public-click.json` |
+| 未执行 | 外部 Playwright 走查 `node tools/ui/check-atlas.cjs` 未运行（本机未安装 Playwright）；未做 Chrome 以外浏览器验证；未注入超长机构/缺失全部元信息的额外造数，布局由定高单行与省略规则约束 |
+| 边界 | 未改后端、数据面、契约、首屏、顶栏与主路由；移动端隐藏次要机构元信息与行内刻度，完整信息保留在卡片视图与详情页；不改接口与数据口径 |
+| 合并与发布 | 分支 `feature/feat/ui-p12-archive-rows` 提交 `34f0f19` 经 PR #82 的 `docs` 与两次 `verify` 检查全部通过后合入 develop（合并提交 `1f1c7ec7`）；从合并后的 develop 构建并单服务发布 `web-ui-1f1c7ec-20261227`，`web.tar.gz` SHA256 `607460e654db43b53a2183f0e2f3b4dfc5c2b9fc07048d5c63cafbe9aaa29a3c`，55 个构建文件校验通过，仅重建 web 容器，其余容器未变，健康状态 healthy；旧镜像标记 `scholaris-web:before-web-ui-1f1c7ec-20261227`（`dc9d233fae3ee679361d2babc5ab700d06fe0e2941c5363a7fb697ff4b34d412`），新镜像 `7fa295df8b81ac3626505126d088172b1efd80d92c0957cf4a1ce2506e9e9b26` 为 latest。公网 HTTP 首页 301 跳转 HTTPS，入口 `assets/index-BFnvRBBU.js` 与本地 SHA256 一致（`c8ba2273e3cade8a106331083f71d200847c1245f8eaab290b354eb649b2923c`），`/healthz` 200、`/api/v1/ping` 为 `pong`；公网真实 Chrome 复核行高、标题宽度、整卡点击与两宽无溢出通过，证据存 `build/ui/p12-public-*.png`、`p12-public-audit.json`、`p12-public-click.json` |
+| 回退 | 从 ECS 发布目录 `releases/web-ui-1f1c7ec-20261227` 的 `previous-dist` 或 `before.tar.gz` 恢复现网 `apps/web/dist`，将 `scholaris-web:before-web-ui-1f1c7ec-20261227` 重新标记为 latest 后仅重建 web 容器；未演练回滚 |
+| 待确认 | [优化计划](../05-构件设计/ui/UI与交互优化计划.md) §11 总决策、§11.12 收窄；视觉规范 v3.14、页面 00 v1.12、页面 01 v1.7、UI 设计说明书 v1.18、优化计划 v0.13 的人工评审 |
+| 交接 | [UI-P12 交接](交接/UI-P12-20261227-交接.md) |

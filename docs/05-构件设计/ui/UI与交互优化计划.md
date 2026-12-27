@@ -1,6 +1,6 @@
 # UI 与交互优化计划（草案）
 
-> **上游依据**：[视觉规范 v3.13](视觉规范.md)、[UI 设计说明书](UI设计说明书.md)、[页面 00～10](pages/00-通用约定.md)、[设计令牌](../../../apps/packages/ui-tokens/tokens.css)。
+> **上游依据**：[视觉规范 v3.14](视觉规范.md)、[UI 设计说明书](UI设计说明书.md)、[页面 00～10](pages/00-通用约定.md)、[设计令牌](../../../apps/packages/ui-tokens/tokens.css)。
 > **下游文档**：确认后修订视觉规范 v3.2、页面文档与 UI 设计说明书信息架构章节，并驱动 `apps/web` 改造。
 > **状态**：草案，待人工评审。本轮只产出本计划，不改动代码与既有规范正文。
 
@@ -20,6 +20,7 @@
 | v0.10 | 2026-12-27 | 吴昌骏 / 待评审 | 记录 P9 工作台访客体验收口：WorkGate 访问门禁、鉴权模块访客分流、门户维护引导与登录回跳、移动端首屏布局 |
 | v0.11 | 2026-12-27 | 吴昌骏 / 待评审 | 记录 P10 进度语义统一与合作网络可读性收口：全站进度条统一信号黄、采集运行流光、合作网络默认焦点邻域与完整网络切换 |
 | v0.12 | 2026-12-27 | 吴昌骏 / 待评审 | 记录 P11 单值横向刻度统一与首页概览收口：所有单值刻度条统一信号黄、类型 2×2 瓦片与两列学科分布布局 |
+| v0.13 | 2026-12-27 | 吴昌骏 / 待评审 | 记录 P12 档案页行等高、移动端标题满宽与整行/整卡交互收口 |
 
 ## 1. 目标与边界
 
@@ -510,9 +511,31 @@ P0 已按本清单修订并升到 v3.2；P1 追加 §6 页面范式、§7 窄屏
 
 发布（2026-12-27）：分支 `feature/feat/ui-p11-signal-bars` 提交 `2b57bdf` 经 PR #80 的 `docs` 与两次 `verify` 检查全部通过后合入 develop（合并提交 `a9b375cb`）；从合并后的 develop 构建并单服务发布 `web-ui-a9b375c-20261227`，`web.tar.gz` SHA256 为 `62a0f81b828cf583a2f191ce5ef8e307c4ea70f2407595ed4c0dbc543cf45662`，55 个构建文件逐个校验通过，仅重建 web 容器，其余容器未变，健康状态 healthy；旧镜像 `08638e4955a79959d3b5dbe42eecf40791373a83da2209568ae821ad4574f89a` 标记为 `scholaris-web:before-web-ui-a9b375c-20261227`，新镜像 `dc9d233fae3ee679361d2babc5ab700d06fe0e2941c5363a7fb697ff4b34d412` 为 latest。公网核对：HTTP 首页 301 跳转 HTTPS；入口 `assets/index-B382TQUI.js` 与本地 SHA256 一致（`5c5cff5cfbd0cf4b22a557406a15610d466ac26bc4a15f88adf167a2c4b72d31`）；`/healthz` 200，`/api/v1/ping` 返回 `pong`；公网真实 Chrome 复核刻度色、首页概览布局与 1366/375 无横向溢出均与本地一致，证据存 `build/ui/p11-public-*.png`、`p11-public-audit.json`。
 
+### 11.12 P12 实施记录（档案页行等高、移动端可读性与整卡交互）
+
+范围：按用户截图与“本次聚焦档案页。我发现这些卡片高度不一致。除了这个问题以外，自己查找其他问题，一并优化”执行。聚焦 `/archive/outputs` 成果档案，不改视觉主题、首页首屏、顶栏、主导航、主路由、数据口径与后端契约。
+
+| 问题/目标 | P12 实际落地 | 对应源码 |
+| --- | --- | --- |
+| 用户截图：有被引数的行（01、08）高 104–105px，被引未知的行高 92px | 根因是 `.arc-row-side` 自动排布：出现刻度条后箭头被挤到第二行。改为显式 `grid-template-rows: auto 6px`，引用数在首行、刻度在次行（无刻度保留槽位），箭头 `grid-row: 1 / span 2` 居中；`.arc-row-meta` 改为不换行、定高 24px，机构/作者各自省略、徽章不收缩；1366 全部行高 92px | `styles/archive.css` |
+| 375 宽行内标题只剩约 128px，几乎只显示 `SYNTHETIC …`，元信息竖排三行 | ≤640px 重排行网格为上行“类型方章 + 被引/箭头”、下行“满宽标题 + 单行元信息”；隐藏序号、行内刻度与次要机构项；全部行高 120px，标题宽度 313px，元信息单行省略 | `styles/archive.css` |
+| 箭头圆圈看起来可点却只是装饰 `span`，整行/整卡空白点击无反应 | 行与卡片空白点击进入详情，内部链接/按钮不重复触发；箭头改为真实 `a` 链接（真实 `href`、共享元素过渡、`aria-label="查看详情：标题"`），补手型指针与 `focus-visible` 焦点环；点击标题仅导航一次 | `components/SummaryList.vue`、`styles/archive.css` |
+| 回归保护 | `search-view.spec.ts` 新增箭头语义、整行/整卡空白点击与标题单次导航断言，12 文件 126 项通过 | `__tests__/search-view.spec.ts` |
+
+收窄与保留项：
+
+1. 卡片视图（1366/375 全部 196px）与学者目录卡片（193px）原本等高，保持原网格、悬停速览卡与共享元素过渡不改；本批的“卡片高度不一致”根因实际在行视图侧栏，不靠给卡片加固定像素硬凑。
+2. 移动行仅隐藏次要机构元信息与行内刻度，保留日期、作者、含未认领徽章、被引数与箭头；完整信息在卡片视图与详情页仍可见。
+3. 未改数据、接口、路由、`services`、`contracts`、`specs`、`data-plane`；未新增依赖；未改后端与鉴权。
+4. 机构排名双段等其它页面的既有空态与样式不在本批范围。
+
+验证（2026-12-27，仓库根）：`npm run typecheck` 通过；`npm run test --workspace @asp/web` 12 个文件 126 项通过；`npm run build` 通过；`npm run check:docs` 通过（功能提交时 1,086 个文本文件、133 份提示词、0 问题）；`git diff --check` 无空白错误。真实 Chrome 经调试协议在本地与公网核对：`/archive/outputs` 1366 行高集合 `[92]`、元信息高 24px；375 行高集合 `[120]`、标题可用宽度 313px、元信息高 24px；卡片视图 1366/375 均 196px；两宽均 `overflowX=false`；点击行空白、箭头与卡片空白分别进入 `/archive/outputs/1000071491375804431`、`/archive/outputs/1000013807237910828`、`/archive/outputs/1000013807237910828`，无控制台异常。证据存 `build/ui/p12-before-*.png`、`p12-before-audit.json`、`p12-after-*.png`、`p12-after-local-audit.json`、`p12-public-*.png`、`p12-public-audit.json`、`p12-public-click.json`。
+
+发布（2026-12-27）：分支 `feature/feat/ui-p12-archive-rows` 提交 `34f0f19` 经 PR #82 的 `docs` 与两次 `verify` 检查全部通过后合入 develop（合并提交 `1f1c7ec7`）；从合并后的 develop 构建并单服务发布 `web-ui-1f1c7ec-20261227`，`web.tar.gz` SHA256 为 `607460e654db43b53a2183f0e2f3b4dfc5c2b9fc07048d5c63cafbe9aaa29a3c`，55 个构建文件逐个校验通过，仅重建 web 容器，其余容器未变，健康状态 healthy；旧镜像 `dc9d233fae3ee679361d2babc5ab700d06fe0e2941c5363a7fb697ff4b34d412` 标记为 `scholaris-web:before-web-ui-1f1c7ec-20261227`，新镜像 `7fa295df8b81ac3626505126d088172b1efd80d92c0957cf4a1ce2506e9e9b26` 为 latest。公网核对：HTTP 首页 301 跳转 HTTPS；入口 `assets/index-BFnvRBBU.js` 与本地 SHA256 一致（`c8ba2273e3cade8a106331083f71d200847c1245f8eaab290b354eb649b2923c`）；`/healthz` 200，`/api/v1/ping` 返回 `pong`；公网真实 Chrome 复核行高、标题宽度、整卡点击与两宽无横向溢出均与本地一致，证据存 `build/ui/p12-public-*.png`、`p12-public-audit.json`、`p12-public-click.json`。
+
 ## 12. 过程留痕
 
-- 提示词登记：实施前在 `prompts/` 登记本次提示词并在 [prompts/README.md](../../../prompts/README.md) 登记一次，编号以清单实际最大值为准（P3 已登记至 PRM-CODEGEN-057，P4 已登记至 PRM-CODEGEN-058，P5 已登记至 PRM-CODEGEN-059，P6 已登记至 PRM-CODEGEN-060，P7 已登记至 PRM-CODEGEN-061，P8 已登记至 PRM-CODEGEN-062，P9 已登记至 PRM-CODEGEN-063，P10 已登记至 PRM-CODEGEN-064，P11 已登记至 PRM-CODEGEN-065）。
+- 提示词登记：实施前在 `prompts/` 登记本次提示词并在 [prompts/README.md](../../../prompts/README.md) 登记一次，编号以清单实际最大值为准（P3 已登记至 PRM-CODEGEN-057，P4 已登记至 PRM-CODEGEN-058，P5 已登记至 PRM-CODEGEN-059，P6 已登记至 PRM-CODEGEN-060，P7 已登记至 PRM-CODEGEN-061，P8 已登记至 PRM-CODEGEN-062，P9 已登记至 PRM-CODEGEN-063，P10 已登记至 PRM-CODEGEN-064，P11 已登记至 PRM-CODEGEN-065，P12 已登记至 PRM-CODEGEN-066）。
 - AI 使用日志：[AI 使用日志](../../10-过程记录/AI使用日志.md) 追加条目。
 - 交接单：每阶段按[任务拆解与 Agent 交接](../../09-协作规范/08-任务拆解与Agent交接.md) 出交接单。
 - 证据：走查截图与布局稳定性报告存 `build/ui`，测试报告按需入 `docs/06-测试`。
