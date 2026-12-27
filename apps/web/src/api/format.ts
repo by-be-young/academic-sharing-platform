@@ -35,6 +35,35 @@ export function formatCount(value: number | null | undefined): string {
     return typeof value === 'number' && Number.isFinite(value) ? value.toLocaleString('en-US') : '—'
 }
 
+/**
+ * 统计指标展示：预测值、误差等可能是浮点长尾（如 170.3333333333334），
+ * 统一最多保留一位小数并去掉无效尾零，避免长数字撑破图表、卡片与表格。
+ */
+export function formatMetric(value: number | null | undefined, digits = 1): string {
+    if (typeof value !== 'number' || !Number.isFinite(value)) return '—'
+    const factor = 10 ** digits
+    const rounded = Math.round((value + Number.EPSILON) * factor) / factor
+    return rounded.toLocaleString('en-US', { maximumFractionDigits: digits })
+}
+
+/**
+ * 度中心度是 0–1 的小数：展示保留 4 位并去掉无效尾零；
+ * 极小的非零值改用 3 位有效数字，避免显示成 0 或出现超长小数。
+ */
+export function formatDegree(value: number | null | undefined): string {
+    if (typeof value !== 'number' || !Number.isFinite(value)) return '—'
+    if (value === 0) return '0'
+    const fixed = Math.abs(value) >= 0.0001 ? value.toFixed(4) : value.toPrecision(3)
+    return fixed.replace(/\.?0+$/, '')
+}
+
+/** 快照编号通常为 60+ 字符的摘要串：元信息胶囊只展示首尾，完整值由 title 提供。 */
+export function shortSnapshotId(value: string | null | undefined): string {
+    if (!value) return '—'
+    if (value.length <= 12) return value
+    return `${value.slice(0, 5)}…${value.slice(-5)}`
+}
+
 /** 契约 RelatedDate：year/month/day 原样展示；unknown 显示“日期未知”，不补造月日。 */
 export function formatRelatedDate(date: RelatedDate | null | undefined): string {
     if (!date || date.precision === 'unknown' || !date.value) return '日期未知'

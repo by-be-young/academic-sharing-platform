@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 
 import Icon from './Icon.vue'
 import PlotFrame from './PlotFrame.vue'
+import { formatDegree } from '@/api/format'
 import type { Network } from '@/api/statistics'
 
 /**
@@ -114,13 +115,6 @@ const labelledIds = computed(() => {
 const labels = computed(() => nodes.value.map((node) => node.name + ' · 度中心度 ' + formatDegree(node.degreeCentrality)))
 const positions = computed(() => new Map(nodes.value.map((node) => [node.id, node])))
 
-/** 度中心度是 0–1 的小数，展示保留 4 位并去掉无效尾零，避免底栏出现超长小数 */
-function formatDegree(value: number): string {
-    if (!Number.isFinite(value)) return '—'
-    const fixed = Math.abs(value) >= 0.0001 ? value.toFixed(4) : value.toPrecision(3)
-    return fixed.replace(/\.?0+$/, '')
-}
-
 const ariaLabel = computed(
     () =>
         `学者合作网络（${displayView.value === 'ego' ? '焦点邻域' : '完整网络'}）：${nodes.value.length} 个节点，${viewEdges.value.length} 条合作关系`,
@@ -148,11 +142,6 @@ function onPath(a: string, b: string): boolean {
                 <span class="st-net-chip-icon" aria-hidden="true"><Icon name="share" :size="16" /></span>
                 <span>{{ displayView === 'ego' ? '直接关系' : '合作关系' }}</span>
                 <strong class="mono">{{ viewEdges.length }}</strong>
-            </li>
-            <li>
-                <span class="st-net-chip-icon" aria-hidden="true"><Icon name="network" :size="16" /></span>
-                <span>计算范围</span>
-                <strong class="mono">{{ graph.calculationNodeCount }}<small>人</small></strong>
             </li>
         </ul>
         <div class="st-net-scope">
@@ -182,15 +171,12 @@ function onPath(a: string, b: string): boolean {
                 </button>
             </div>
             <p class="st-net-scope-note">
-                {{
-                    displayView === 'ego'
-                        ? `焦点学者居中，外圈为直接合作者与合作路径节点；完整网络共 ${graph.nodes.length} 个节点、${graph.edges.length} 条关系。`
-                        : `当前显示快照内全部 ${graph.nodes.length} 个节点与 ${graph.edges.length} 条关系，可切回焦点邻域细读。`
-                }}
+                {{ displayView === 'ego' ? '焦点居中 · 外圈为直接合作者与路径节点' : '显示快照内全部节点与关系' }}
             </p>
         </div>
         <p class="sr-only">
-            计算范围 {{ graph.calculationNodeCount }} 人 · 当前显示 {{ nodes.length }} 个节点、{{ viewEdges.length }} 条关系
+            计算范围 {{ graph.calculationNodeCount }} 人 · 当前显示 {{ nodes.length }} 个节点、{{ viewEdges.length }} 条关系 ·
+            完整网络共 {{ graph.nodes.length }} 个节点、{{ graph.edges.length }} 条关系
         </p>
 
         <PlotFrame title="合作网络" :labels="labels" v-slot="{ index, select }">

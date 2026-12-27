@@ -1,14 +1,16 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
+import { formatMetric, shortSnapshotId } from '@/api/format'
+import { useChartBox } from '@/composables/useChartBox'
 import Icon from './Icon.vue'
 import MeterBar from './MeterBar.vue'
 import type { Forecast } from '@/api/statistics'
 
 /**
  * 预测图：历史观测用实心柱、预测值用斜纹柱并附图例，避免只靠颜色区分；
- * 就绪时给出方法、平均绝对误差与基线对比条；不可用时保留历史柱与数值表。
- * 视框固定 640×250，切换状态不改变占位。
+ * 就绪时给出方法、预测重点值、平均绝对误差与基线对比卡；不可用时保留历史柱与数值表。
+ * 视框按容器真实像素宽高绘制，数值统一最多 1 位小数；数据表默认折叠，避免页面过长。
  */
 const props = defineProps<{
     data: Forecast
@@ -18,12 +20,15 @@ const props = defineProps<{
     refreshing?: boolean
 }>()
 
-const WIDTH = 640
-const HEIGHT = 250
-const LEFT = 36
-const PLOT_WIDTH = 568
-const BASE = 204
-const RISE = 156
+const { frame, width, height } = useChartBox(640, 250)
+const TOP = 34
+const BOTTOM = 38
+
+const base = computed(() => Math.max(120, height.value - BOTTOM))
+const rise = computed(() => Math.max(60, base.value - TOP))
+const compact = computed(() => width.value < 520)
+const left = computed(() => (compact.value ? 20 : 30))
+const right = computed(() => (compact.value ? 12 : 20))
 
 const isReady = computed(() => props.data.state === 'ready')
 
@@ -36,33 +41,72 @@ const series = computed(() => {
 })
 
 const max = computed(() => Math.max(1, ...series.value.map((point) => point.value)))
+const slot = computed(() => (width.value - left.value - right.value) / Math.max(1, series.value.length))
 
 const bars = computed(() => {
-    const count = Math.max(1, series.value.length)
-    const slot = PLOT_WIDTH / count
-    const width = Math.max(8, Math.min(46, slot * 0.58))
+    const widthBar = Math.max(8, Math.min(46, slot.value * 0.54))
     return series.value.map((point, index) => ({
         ...point,
         index,
-        x: LEFT + slot * (index + 0.5),
-        width,
-        height: Math.max(0, (point.value / max.value) * RISE),
+        label: formatMetric(point.value),
+        x: left.value + slot.value * (index + 0.5),
+        width: widthBar,
+        height: Math.max(0, (point.value / max.value) * rise.value),
     }))
 })
 
+const historyCount = computed(() => props.data.history.length)
+const splitX = computed(() => {
+    if (!isReady.value || !props.data.forecast.length) return null
+    const before = bars.value[historyCount.value - 1]
+    const after = bars.value[historyCount.value]
+    if (!before || !after) return null
+    return (before.x + after.x) / 2
+})
+
+/** 数值标签按可用宽度与字符数决定是否显示；最新一期预测始终显示。 */
+function showValue(bar: { index: number; label: string }): boolean {
+    const last = bars.value.length - 1
+    if (bar.index === last) return true
+    const charWidth = compact.value ? 5.4 : 7.4
+    return bar.label.length * charWidth <= slot.value - 1
+}
+
+const gridLines = computed(() =>
+    [0.25, 0.5, 0.75].map((ratio) => ({
+        ratio,
+        y: base.value - rise.value * ratio,
+        value: Math.round(max.value * ratio),
+    })),
+)
+
 const historyLast = computed(() => props.data.history.at(-1)?.period)
 const forecastFirst = computed(() => (isReady.value ? props.data.forecast[0]?.period : undefined))
+const latestForecast = computed(() => (isReady.value ? props.data.forecast.at(-1) ?? null : null))
+const lastHistory = computed(() => props.data.history.at(-1) ?? null)
+
+const forecastDelta = computed(() => {
+    const latest = latestForecast.value
+    const last = lastHistory.value
+    if (!latest || !last || last.value <= 0) return null
+    return (latest.value - last.value) / last.value
+})
+
+function pctText(value: number): string {
+    return `${value > 0 ? '+' : ''}${(value * 100).toFixed(1)}%`
+}
 
 const unavailableReason = computed(() =>
     props.data.state === 'insufficient_data' ? '历史数据不足' : '模型未通过评估',
 )
 
 const errorMax = computed(() => Math.max(1, props.data.mae ?? 0, props.data.baselineMae ?? 0))
+const tableCount = computed(() => props.data.history.length + (isReady.value ? props.data.forecast.length : 0))
 
 const ariaLabel = computed(() => {
-    const parts = props.data.history.map((point) => `${point.period} 年 ${point.value} 项`)
+    const parts = props.data.history.map((point) => `${point.period} 年 ${formatMetric(point.value)} 项`)
     const future = isReady.value
-        ? props.data.forecast.map((point) => `${point.period} 年预测 ${point.value} 项`)
+        ? props.data.forecast.map((point) => `${point.period} 年预测 ${formatMetric(point.value)} 项`)
         : []
     const all = [...parts, ...future]
     if (!all.length) return '领域热点预测：暂无观测数据'
@@ -75,7 +119,10 @@ const ariaLabel = computed(() => {
         <ul class="st-meta" aria-label="预测快照信息">
             <li class="st-meta-item">
                 <Icon name="database" :size="14" aria-hidden="true" />
-                <span>预测快照 <span class="mono">{{ data.snapshotId ?? '暂无' }}</span></span>
+                <span aria-label="预测快照编号">
+                    预测快照
+                    <span class="mono" :title="data.snapshotId ?? ''">{{ shortSnapshotId(data.snapshotId) }}</span>
+                </span>
             </li>
             <li v-if="historyLast" class="st-meta-item">
                 <Icon name="calendar" :size="14" aria-hidden="true" />
@@ -91,11 +138,12 @@ const ariaLabel = computed(() => {
             </li>
         </ul>
 
-        <div class="st-chart-frame">
+        <div ref="frame" class="st-chart-frame">
             <svg
                 v-if="bars.length"
                 class="st-chart-svg"
-                :viewBox="`0 0 ${WIDTH} ${HEIGHT}`"
+                :class="{ 'is-compact': compact }"
+                :viewBox="`0 0 ${width} ${height}`"
                 role="img"
                 :aria-label="ariaLabel"
             >
@@ -110,13 +158,42 @@ const ariaLabel = computed(() => {
                         <line x1="0" y1="0" x2="0" y2="7" stroke="currentColor" stroke-width="2.4" />
                     </pattern>
                 </defs>
-                <line :x1="24" :y1="BASE" :x2="612" :y2="BASE" class="st-axis" />
+                <g class="st-chart-grid" aria-hidden="true">
+                    <template v-for="line in gridLines" :key="line.ratio">
+                        <line :x1="left - 6" :x2="width - right + 6" :y1="line.y" :y2="line.y" class="st-grid" />
+                        <text
+                            v-if="!compact"
+                            class="st-axis-tick"
+                            :x="left - 12"
+                            :y="line.y + 4"
+                            text-anchor="end"
+                        >{{ formatMetric(line.value, 0) }}</text>
+                    </template>
+                    <text
+                        v-if="!compact"
+                        class="st-axis-tick"
+                        :x="left - 12"
+                        :y="base - rise + 4"
+                        text-anchor="end"
+                    >{{ formatMetric(max, 0) }}</text>
+                </g>
+                <line :x1="left - 6" :y1="base" :x2="width - right + 6" :y2="base" class="st-axis" />
+                <template v-if="splitX !== null">
+                    <line
+                        class="st-forecast-split"
+                        :x1="splitX"
+                        :x2="splitX"
+                        y1="18"
+                        :y2="base"
+                    />
+                    <text class="st-forecast-split-label" :x="splitX" y="13" text-anchor="middle">预测</text>
+                </template>
                 <g
                     v-for="bar in bars"
                     :key="bar.kind + '-' + bar.period"
                     class="st-trend-bar"
                     :style="{ '--i': bar.index }"
-                    :transform="`translate(${bar.x} ${BASE})`"
+                    :transform="`translate(${bar.x} ${base})`"
                 >
                     <rect
                         v-if="bar.height > 0"
@@ -126,17 +203,21 @@ const ariaLabel = computed(() => {
                         :y="-bar.height"
                         :width="bar.width"
                         :height="bar.height"
-                        rx="1"
+                        rx="3"
                         :fill="bar.kind === 'forecast' ? 'url(#st-forecast-hatch)' : undefined"
                     />
                     <title>
-                        {{ bar.period }} · {{ bar.value }} ·
+                        {{ bar.period }} · {{ bar.label }} ·
                         {{ bar.kind === 'forecast' ? '预测' : '历史观测' }}
                     </title>
-                    <text class="st-bar-year" x="0" y="26" text-anchor="middle">{{ bar.period }}</text>
-                    <text v-if="bar.value > 0" class="st-bar-val" x="0" :y="-bar.height - 6" text-anchor="middle">
-                        {{ bar.value }}
-                    </text>
+                    <text class="st-bar-year" x="0" y="24" text-anchor="middle">{{ bar.period }}</text>
+                    <text
+                        v-if="bar.value > 0 && showValue(bar)"
+                        class="st-bar-val"
+                        x="0"
+                        :y="-bar.height - 7"
+                        text-anchor="middle"
+                    >{{ bar.label }}</text>
                 </g>
             </svg>
             <div v-else class="st-chart-empty">
@@ -153,12 +234,32 @@ const ariaLabel = computed(() => {
         <template v-if="isReady">
             <div class="st-forecast-head">
                 <span class="st-forecast-glyph" aria-hidden="true"><Icon name="sparkle" :size="18" /></span>
-                <span>预测值 · <strong>{{ data.method ?? '未标注方法' }}</strong></span>
+                <span class="st-forecast-method">
+                    预测值 · <strong>{{ data.method ?? '未标注方法' }}</strong>
+                </span>
+                <span v-if="latestForecast" class="st-forecast-target">
+                    <span class="st-forecast-period mono">{{ latestForecast.period }}</span>
+                    <strong class="mono">{{ formatMetric(latestForecast.value) }}</strong>
+                    <small>项</small>
+                    <span
+                        v-if="forecastDelta !== null"
+                        class="st-forecast-delta mono"
+                        :class="forecastDelta >= 0 ? 'is-up' : 'is-down'"
+                    >
+                        <Icon :name="forecastDelta >= 0 ? 'arrow-up' : 'arrow-down'" :size="12" aria-hidden="true" />
+                        {{ pctText(forecastDelta) }}
+                    </span>
+                </span>
             </div>
-            <p class="sr-only">平均绝对误差 {{ data.mae ?? '—' }} · 基线 {{ data.baselineMae ?? '—' }}</p>
-            <div class="st-errors">
-                <div class="st-error-row">
-                    <span class="st-error-label">平均绝对误差</span>
+            <p class="sr-only">
+                平均绝对误差 {{ formatMetric(data.mae) }} · 基线 {{ formatMetric(data.baselineMae) }}
+            </p>
+            <div class="st-errors" aria-label="预测误差对比">
+                <div class="st-error-card">
+                    <div class="st-error-row">
+                        <span class="st-error-label">平均绝对误差</span>
+                        <strong class="st-error-val mono">{{ formatMetric(data.mae) }}</strong>
+                    </div>
                     <MeterBar
                         v-if="data.mae !== null"
                         class="st-error-meter"
@@ -167,10 +268,12 @@ const ariaLabel = computed(() => {
                         :max="errorMax"
                         size="sm"
                     />
-                    <strong class="st-error-val mono">{{ data.mae ?? '—' }}</strong>
                 </div>
-                <div class="st-error-row">
-                    <span class="st-error-label">基线</span>
+                <div class="st-error-card">
+                    <div class="st-error-row">
+                        <span class="st-error-label">基线</span>
+                        <strong class="st-error-val mono">{{ formatMetric(data.baselineMae) }}</strong>
+                    </div>
                     <MeterBar
                         v-if="data.baselineMae !== null"
                         class="st-error-meter"
@@ -179,7 +282,6 @@ const ariaLabel = computed(() => {
                         :max="errorMax"
                         size="sm"
                     />
-                    <strong class="st-error-val mono">{{ data.baselineMae ?? '—' }}</strong>
                 </div>
             </div>
         </template>
@@ -189,37 +291,46 @@ const ariaLabel = computed(() => {
             <span>预测不可用 · {{ unavailableReason }}</span>
         </p>
 
-        <table v-if="bars.length" class="st-mini-table">
-            <caption class="sr-only">历史观测与预测值</caption>
-            <thead>
-                <tr>
-                    <th scope="col">时段</th>
-                    <th scope="col">值</th>
-                    <th scope="col">来源</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr v-for="point in data.history" :key="'h-' + point.period">
-                    <td class="mono">{{ point.period }}</td>
-                    <td class="mono">{{ point.value }}</td>
-                    <td>
-                        <span class="st-src is-history">
-                            <Icon name="clock" :size="13" aria-hidden="true" />历史观测
-                        </span>
-                    </td>
-                </tr>
-                <template v-if="isReady">
-                    <tr v-for="point in data.forecast" :key="'f-' + point.period" class="is-forecast">
-                        <td class="mono">{{ point.period }}</td>
-                        <td class="mono">{{ point.value }}</td>
-                        <td>
-                            <span class="st-src is-forecast">
-                                <Icon name="forecast" :size="13" aria-hidden="true" />预测
-                            </span>
-                        </td>
-                    </tr>
-                </template>
-            </tbody>
-        </table>
+        <details v-if="bars.length" class="st-data-details">
+            <summary>
+                <Icon name="rows" :size="16" aria-hidden="true" />
+                <span>数据表</span>
+                <span class="st-node-count mono">{{ tableCount }} 期</span>
+            </summary>
+            <div class="st-table-wrap">
+                <table class="st-mini-table">
+                    <caption class="sr-only">历史观测与预测值</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">时段</th>
+                            <th scope="col">值</th>
+                            <th scope="col">来源</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr v-for="point in data.history" :key="'h-' + point.period">
+                            <td class="mono">{{ point.period }}</td>
+                            <td class="mono">{{ formatMetric(point.value) }}</td>
+                            <td>
+                                <span class="st-src is-history">
+                                    <Icon name="clock" :size="13" aria-hidden="true" />历史观测
+                                </span>
+                            </td>
+                        </tr>
+                        <template v-if="isReady">
+                            <tr v-for="point in data.forecast" :key="'f-' + point.period" class="is-forecast">
+                                <td class="mono">{{ point.period }}</td>
+                                <td class="mono">{{ formatMetric(point.value) }}</td>
+                                <td>
+                                    <span class="st-src is-forecast">
+                                        <Icon name="forecast" :size="13" aria-hidden="true" />预测
+                                    </span>
+                                </td>
+                            </tr>
+                        </template>
+                    </tbody>
+                </table>
+            </div>
+        </details>
     </div>
 </template>

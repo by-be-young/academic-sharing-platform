@@ -9,6 +9,7 @@ import StatsPanel from '@/components/StatsPanel.vue'
 import TrendChart from '@/components/TrendChart.vue'
 import { statistics } from '@/api/statistics'
 import { usePanel } from '@/api/usePanel'
+import { formatCount } from '@/api/format'
 import { scopeOf, useStatsScope } from '@/composables/useStatsScope'
 
 /**
@@ -74,6 +75,27 @@ onBeforeUnmount(() => {
 const points = computed(() => trends.data?.snapshot?.result ?? [])
 const networkSnapshot = computed(() => graph.data?.snapshot ?? null)
 
+/** 趋势概览：用四个摘要块先给出跨度、累计、峰值与最新同比，再读图表与逐年明细。 */
+const summary = computed(() => {
+    const list = points.value
+    if (!list.length) return null
+    const total = list.reduce((sum, point) => sum + point.outputCount, 0)
+    const peak = list.reduce((best, point) => (point.outputCount > best.outputCount ? point : best), list[0])
+    const latest = list[list.length - 1]
+    const yoy = latest.yearOnYear
+    const yoyText =
+        yoy === null ? '—' : `${yoy > 0 ? '+' : ''}${(yoy * 100).toFixed(1)}%`
+    return {
+        span: `${list[0].year}–${latest.year}`,
+        years: list.length,
+        total,
+        peak,
+        latest,
+        yoy,
+        yoyText,
+    }
+})
+
 const forecastMetric = computed(() => {
     const data = forecast.data
     const network = networkSnapshot.value
@@ -104,6 +126,49 @@ const blockedMessage = computed(() =>
 
         <template v-else>
             <StatsPanel title="领域趋势" icon="trend" :panel="trends" variant="chart">
+                <ul v-if="summary" class="st-summary-strip" aria-label="趋势概览">
+                    <li class="st-summary-tile">
+                        <span class="st-summary-glyph" aria-hidden="true"><Icon name="calendar" :size="16" /></span>
+                        <span class="st-summary-copy">
+                            <span class="st-summary-label">年份跨度</span>
+                            <strong class="st-summary-value mono">{{ summary.span }}</strong>
+                        </span>
+                        <span class="st-summary-tag mono">{{ summary.years }} 年</span>
+                    </li>
+                    <li class="st-summary-tile">
+                        <span class="st-summary-glyph" aria-hidden="true"><Icon name="stats" :size="16" /></span>
+                        <span class="st-summary-copy">
+                            <span class="st-summary-label">区间累计</span>
+                            <strong class="st-summary-value mono">{{ formatCount(summary.total) }}</strong>
+                        </span>
+                        <span class="st-summary-tag">项</span>
+                    </li>
+                    <li class="st-summary-tile">
+                        <span class="st-summary-glyph is-signal" aria-hidden="true"><Icon name="award" :size="16" /></span>
+                        <span class="st-summary-copy">
+                            <span class="st-summary-label">峰值年份</span>
+                            <strong class="st-summary-value mono">{{ summary.peak.year }}</strong>
+                        </span>
+                        <span class="st-summary-tag mono">{{ formatCount(summary.peak.outputCount) }} 项</span>
+                    </li>
+                    <li class="st-summary-tile">
+                        <span
+                            class="st-summary-glyph"
+                            :class="summary.yoy === null ? '' : summary.yoy > 0 ? 'is-up' : summary.yoy < 0 ? 'is-down' : ''"
+                            aria-hidden="true"
+                        >
+                            <Icon :name="summary.yoy === null ? 'minus' : summary.yoy >= 0 ? 'arrow-up' : 'arrow-down'" :size="16" />
+                        </span>
+                        <span class="st-summary-copy">
+                            <span class="st-summary-label">最新同比 · {{ summary.latest.year }}</span>
+                            <strong
+                                class="st-summary-value mono"
+                                :class="summary.yoy === null ? '' : summary.yoy > 0 ? 'is-up' : summary.yoy < 0 ? 'is-down' : ''"
+                            >{{ summary.yoyText }}</strong>
+                        </span>
+                        <span class="st-summary-tag mono">{{ formatCount(summary.latest.outputCount) }} 项</span>
+                    </li>
+                </ul>
                 <TrendChart :points="points" />
             </StatsPanel>
 

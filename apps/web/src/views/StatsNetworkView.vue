@@ -3,11 +3,13 @@ import { computed, inject, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 
 import Icon from '@/components/Icon.vue'
+import MeterBar from '@/components/MeterBar.vue'
 import ScholarNetwork from '@/components/ScholarNetwork.vue'
 import StatePanel from '@/components/StatePanel.vue'
 import StatsPanel from '@/components/StatsPanel.vue'
 import { statistics } from '@/api/statistics'
 import { usePanel } from '@/api/usePanel'
+import { formatDegree } from '@/api/format'
 import {
     scopeOf,
     STATS_ADVANCED_KEY,
@@ -78,9 +80,14 @@ watch(
 )
 
 const network = computed(() => graph.data?.snapshot?.result ?? null)
-const centralityValue = computed(() =>
-    centrality.data ? centrality.data.degreeCentrality ?? '暂无可用快照' : null,
-)
+const centralityNumber = computed(() => {
+    const value = centrality.data?.degreeCentrality
+    return typeof value === 'number' && Number.isFinite(value) ? value : null
+})
+const centralityValue = computed(() => {
+    if (!centrality.data) return '暂无可用快照'
+    return centralityNumber.value === null ? '暂无可用快照' : formatDegree(centralityNumber.value)
+})
 
 function findPath(): void {
     const snapshot = graph.data?.snapshot
@@ -132,6 +139,7 @@ function findPath(): void {
                         <div class="st-net-card-head">
                             <span class="st-kpi-glyph" aria-hidden="true"><Icon name="share" :size="20" /></span>
                             <span class="st-kpi-label">度中心度</span>
+                            <span class="st-net-card-unit mono">0–1</span>
                         </div>
                         <p v-if="centrality.loading" class="st-note is-loading" role="status">
                             <Icon name="refresh" :size="16" class="is-spin" aria-hidden="true" />
@@ -141,9 +149,19 @@ function findPath(): void {
                             <Icon name="warning" :size="16" aria-hidden="true" />
                             <span>{{ centrality.message }}</span>
                         </p>
-                        <strong v-else class="st-net-degree mono">{{ centralityValue ?? '暂无可用快照' }}</strong>
+                        <template v-else>
+                            <strong class="st-net-degree mono">{{ centralityValue }}</strong>
+                            <MeterBar
+                                v-if="centralityNumber !== null"
+                                class="st-net-degree-meter"
+                                label="度中心度占满刻度比例"
+                                :value="centralityNumber"
+                                :max="1"
+                                size="sm"
+                            />
+                        </template>
                         <span class="st-net-hint">
-                            计算范围 <span class="mono">{{ network.calculationNodeCount }}</span> 人
+                            基于 <span class="mono">{{ network.calculationNodeCount }}</span> 人网络快照
                         </span>
                     </div>
 

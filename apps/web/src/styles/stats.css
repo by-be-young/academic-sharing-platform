@@ -5,12 +5,23 @@
  */
 
 /* —— 范围条 —— */
-.st-shell .shell-head {
+.st-shell .shell-head.st-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--asp-space-2) var(--asp-space-3);
+    padding-top: var(--asp-space-3);
     padding-bottom: var(--asp-space-1);
 }
 
+.st-subnav {
+    flex-shrink: 0;
+}
+
 .st-scope-wrap {
-    padding-top: var(--asp-space-1);
+    padding-top: var(--asp-space-2);
+    padding-bottom: 2px;
     border-bottom: 1px solid var(--asp-line);
     min-width: 0;
 }
@@ -123,43 +134,93 @@
     padding-bottom: var(--asp-space-4);
 }
 
-/* 机构排名空态：图标 + 原因解释 + 可继续查看的入口，避免只有一句“暂无数据”让人无路可走 */
+/* 机构排名空态：空柱阵图形 + 一句原因 + 可继续查看的入口，避免大段解释压住入口 */
 .st-empty {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--asp-space-2);
+    display: grid;
+    grid-template-columns: minmax(180px, 240px) minmax(0, 1fr);
+    align-items: center;
+    gap: var(--asp-space-4);
     padding: var(--asp-space-3) 0 var(--asp-space-2);
 }
 
-.st-empty-icon {
+.st-empty-art {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    height: 150px;
+    padding: 20px 22px 18px;
+    background: var(--asp-paper);
+    background-image: radial-gradient(var(--asp-line) 1px, transparent 1px);
+    background-size: 12px 12px;
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-lg);
+    overflow: hidden;
+}
+
+.st-empty-building {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    z-index: 1;
     display: grid;
     place-items: center;
-    width: 52px;
-    height: 52px;
-    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    background: var(--asp-signal);
+    color: var(--asp-signal-ink);
+    border: 1px solid var(--asp-ink);
     border-radius: var(--asp-radius-md);
-    background: var(--asp-panel-2, var(--asp-panel));
-    border: 1px solid var(--asp-line);
-    color: var(--asp-ink-muted);
 }
+
+.st-empty-bars {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 14px;
+    width: 100%;
+    height: 100%;
+}
+
+.st-empty-bars i {
+    width: 26px;
+    background: color-mix(in srgb, var(--asp-sunken) 72%, transparent);
+    border: 1.5px dashed var(--asp-line-strong);
+    border-bottom: 0;
+    border-radius: 4px 4px 0 0;
+    animation: st-rise var(--asp-dur-slow) var(--asp-ease-decelerate) both;
+}
+
+.st-empty-bars i:nth-child(2) { animation-delay: 60ms; }
+.st-empty-bars i:nth-child(3) { animation-delay: 120ms; }
+.st-empty-bars i:nth-child(4) { animation-delay: 180ms; }
 
 .st-empty-copy {
     display: flex;
     flex-direction: column;
+    align-items: flex-start;
     gap: 6px;
     min-width: 0;
 }
 
+.st-empty-eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--asp-ink-muted);
+}
+
 .st-empty-copy strong {
-    font-size: var(--asp-fs-sub);
+    font-size: var(--asp-fs-h3);
+    line-height: 1.25;
 }
 
 .st-empty-copy p {
     margin: 0;
-    max-width: 62ch;
+    max-width: 46ch;
     color: var(--asp-ink-muted);
     font-size: var(--asp-fs-meta);
-    line-height: 1.65;
+    line-height: 1.6;
 }
 
 .st-empty-links {
@@ -353,9 +414,9 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px 12px;
-    padding-top: 8px;
-    padding-bottom: 10px;
+    gap: 4px 10px;
+    padding-top: 6px;
+    padding-bottom: 8px;
     min-width: 0;
 }
 
@@ -546,6 +607,26 @@
     background: var(--asp-signal-wash);
     border-color: var(--asp-ink);
     color: var(--asp-ink);
+}
+
+/* 快照刷新失败但旧快照可用：中性胶囊说明来源，不用整条红色告警压住数据 */
+.st-meta-item.is-stale {
+    background: var(--asp-sunken);
+    border-color: var(--asp-line-strong);
+    color: var(--asp-ink-muted);
+}
+
+.st-meta-item.is-stale > svg {
+    color: var(--asp-ink-muted);
+}
+
+.st-meta-item.is-updating {
+    background: var(--asp-sunken);
+    color: var(--asp-ink-muted);
+}
+
+.st-meta-item .mono {
+    white-space: nowrap;
 }
 
 .st-note {
@@ -1016,6 +1097,43 @@
     font-size: var(--asp-fs-sub);
 }
 
+/* 通用 .data-table 将所有 td 右对齐并套等宽字体；机构列是文本列，需左对齐并允许长名称换行 */
+.st-table th:first-child,
+.st-table td:first-child {
+    width: 56px;
+    text-align: right;
+}
+
+.st-table th:nth-child(2),
+.st-table td:nth-child(2) {
+    text-align: left;
+}
+
+.st-table td:nth-child(2) {
+    font-family: inherit;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.st-table th:nth-child(3),
+.st-table td:nth-child(3),
+.st-table th:nth-child(4),
+.st-table td:nth-child(4) {
+    text-align: right;
+}
+
+.st-table th:nth-child(3),
+.st-table td:nth-child(3),
+.st-table th:nth-child(4),
+.st-table td:nth-child(4) {
+    width: 92px;
+}
+
+/* 列标签仅在窄屏表格改为卡片式行时显示 */
+.st-cell-label {
+    display: none;
+}
+
 .st-pager {
     display: flex;
     flex-wrap: wrap;
@@ -1093,7 +1211,7 @@
 .st-chart-frame {
     position: relative;
     width: 100%;
-    aspect-ratio: 640 / 250;
+    height: 264px;
     background: var(--asp-paper);
     border: 1px solid var(--asp-line);
     border-radius: var(--asp-radius-md);
@@ -1107,10 +1225,35 @@
     color: var(--asp-ink);
 }
 
+.st-grid {
+    stroke: var(--asp-line);
+    stroke-width: 1;
+    stroke-dasharray: 2 5;
+    stroke-opacity: 0.65;
+}
+
+.st-axis-tick {
+    fill: var(--asp-ink-muted);
+    font: 500 10px var(--asp-font-mono);
+}
+
 .st-axis {
     stroke: var(--asp-line-strong);
     stroke-width: 1;
     stroke-opacity: 0.35;
+}
+
+.st-forecast-split {
+    stroke: var(--asp-line-strong);
+    stroke-width: 1;
+    stroke-dasharray: 3 4;
+    stroke-opacity: 0.75;
+}
+
+.st-forecast-split-label {
+    fill: var(--asp-ink-muted);
+    font: 600 10px var(--asp-font-sans);
+    letter-spacing: 0.12em;
 }
 
 .st-bar-rect {
@@ -1145,16 +1288,24 @@
 
 .st-bar-year {
     fill: var(--asp-ink-muted);
-    font: 500 13px var(--asp-font-mono);
+    font: 500 12px var(--asp-font-mono);
     animation: st-fade var(--asp-dur-base) var(--asp-ease) both;
     animation-delay: calc(var(--i, 0) * 40ms + 80ms);
 }
 
 .st-bar-val {
     fill: var(--asp-ink);
-    font: 600 14px var(--asp-font-mono);
+    font: 600 12.5px var(--asp-font-mono);
     animation: st-fade var(--asp-dur-base) var(--asp-ease) both;
     animation-delay: calc(var(--i, 0) * 40ms + 140ms);
+}
+
+.st-chart-svg.is-compact .st-bar-year {
+    font-size: 10px;
+}
+
+.st-chart-svg.is-compact .st-bar-val {
+    font-size: 9.5px;
 }
 
 .st-chart-empty {
@@ -1165,6 +1316,102 @@
     height: 100%;
     color: var(--asp-ink-muted);
     font-size: var(--asp-fs-meta);
+}
+
+/* 趋势概览：四个摘要块先给出跨度、累计、峰值与最新同比 */
+.st-summary-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    min-width: 0;
+}
+
+.st-summary-tile {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 10px 12px;
+    background: var(--asp-paper);
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-md);
+    animation: st-rise var(--asp-dur-base) var(--asp-ease-decelerate) both;
+}
+
+.st-summary-tile:nth-child(2) { animation-delay: 40ms; }
+.st-summary-tile:nth-child(3) { animation-delay: 80ms; }
+.st-summary-tile:nth-child(4) { animation-delay: 120ms; }
+
+.st-summary-glyph {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    background: var(--asp-sunken);
+    border-radius: var(--asp-radius-md);
+    color: var(--asp-ink);
+}
+
+.st-summary-glyph.is-signal {
+    background: var(--asp-signal);
+    border: 1px solid var(--asp-ink);
+    color: var(--asp-signal-ink);
+}
+
+.st-summary-glyph.is-up {
+    background: color-mix(in srgb, var(--asp-success) 12%, var(--asp-paper));
+    color: var(--asp-success);
+}
+
+.st-summary-glyph.is-down {
+    background: color-mix(in srgb, var(--asp-danger) 10%, var(--asp-paper));
+    color: var(--asp-danger);
+}
+
+.st-summary-copy {
+    display: grid;
+    flex: 1;
+    gap: 2px;
+    min-width: 0;
+}
+
+.st-summary-label {
+    overflow: hidden;
+    color: var(--asp-ink-muted);
+    font-size: 11px;
+    line-height: 1.25;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.st-summary-value {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.st-summary-value.is-up {
+    color: color-mix(in srgb, var(--asp-success) 78%, var(--asp-ink));
+}
+
+.st-summary-value.is-down {
+    color: color-mix(in srgb, var(--asp-danger) 78%, var(--asp-ink));
+}
+
+.st-summary-tag {
+    flex-shrink: 0;
+    padding: 2px 6px;
+    background: var(--asp-sunken);
+    border-radius: var(--asp-radius-pill);
+    color: var(--asp-ink-muted);
+    font-size: 11px;
+    white-space: nowrap;
 }
 
 .st-trend-rows {
@@ -1269,13 +1516,15 @@
 
 .st-forecast-head {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 8px;
     font-size: var(--asp-fs-sub);
     min-width: 0;
 }
 
-.st-forecast-head > span:last-child {
+.st-forecast-method {
+    flex: 0 1 auto;
     min-width: 0;
 }
 
@@ -1290,9 +1539,65 @@
     color: var(--asp-ink);
 }
 
+.st-forecast-target {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-left: auto;
+    padding: 4px 10px;
+    background: var(--asp-paper);
+    border: 1px solid var(--asp-ink);
+    border-radius: var(--asp-radius-pill);
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.st-forecast-target > strong {
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+}
+
+.st-forecast-target > small {
+    color: var(--asp-ink-muted);
+    font-size: 11px;
+}
+
+.st-forecast-period {
+    color: var(--asp-ink-muted);
+    font-size: 11px;
+}
+
+.st-forecast-delta {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 1px 5px;
+    border-radius: var(--asp-radius-pill);
+    font-size: 11px;
+}
+
+.st-forecast-delta.is-up {
+    background: color-mix(in srgb, var(--asp-success) 12%, var(--asp-paper));
+    color: color-mix(in srgb, var(--asp-success) 80%, var(--asp-ink));
+}
+
+.st-forecast-delta.is-down {
+    background: color-mix(in srgb, var(--asp-danger) 10%, var(--asp-paper));
+    color: color-mix(in srgb, var(--asp-danger) 80%, var(--asp-ink));
+}
+
 .st-errors {
     display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
+}
+
+.st-error-card {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
     padding: 10px 12px;
     background: var(--asp-paper);
     border: 1px solid var(--asp-line);
@@ -1300,10 +1605,10 @@
 }
 
 .st-error-row {
-    display: grid;
-    grid-template-columns: 110px minmax(0, 1fr) 44px;
-    align-items: center;
-    gap: 10px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
     min-width: 0;
 }
 
@@ -1318,10 +1623,12 @@
 }
 
 .st-error-val {
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.1;
     text-align: right;
-    font-size: var(--asp-fs-meta);
-    font-weight: 600;
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
 }
 
 .st-unavailable {
@@ -1380,6 +1687,39 @@
 
 .st-src.is-forecast {
     font-weight: 600;
+}
+
+/* 预测数据表默认折叠：保持完整数值表可展开，又不让 10 期表格把整页拉长 */
+.st-data-details {
+    min-width: 0;
+    background: var(--asp-paper);
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-md);
+}
+
+.st-data-details summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 8px 12px;
+    font-size: var(--asp-fs-meta);
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+}
+
+.st-data-details summary::-webkit-details-marker {
+    display: none;
+}
+
+.st-data-details summary:focus-visible {
+    outline: 2px solid var(--asp-signal);
+    outline-offset: -2px;
+}
+
+.st-data-details .st-table-wrap {
+    padding: 0 12px 8px;
 }
 
 /* —— 合作网络 —— */
@@ -1657,7 +1997,7 @@
     display: grid;
     grid-template-columns: minmax(200px, 260px) minmax(0, 1fr);
     gap: var(--asp-space-2);
-    align-items: start;
+    align-items: stretch;
 }
 
 .st-net-card {
@@ -1676,17 +2016,30 @@
     gap: 8px;
 }
 
+.st-net-card-unit {
+    margin-left: auto;
+    padding: 1px 7px;
+    background: var(--asp-sunken);
+    border-radius: var(--asp-radius-pill);
+    color: var(--asp-ink-muted);
+    font-size: 11px;
+}
+
 .st-net-card .st-note,
 .st-net-card .st-alert {
     margin: 0;
 }
 
 .st-net-degree {
-    font-size: 34px;
+    font-size: 32px;
     font-weight: 700;
     line-height: 1.1;
     font-variant-numeric: tabular-nums;
-    overflow-wrap: anywhere;
+    white-space: nowrap;
+}
+
+.st-net-degree-meter {
+    min-width: 0;
 }
 
 .st-net-hint {
@@ -1891,6 +2244,34 @@
 }
 
 @media (max-width: 640px) {
+    .st-shell .shell-head.st-head {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 6px;
+        padding-top: var(--asp-space-2);
+        padding-bottom: 4px;
+    }
+
+    /* 四个子页导航在窄屏均分一行，避免换行后胶囊变高；选择器需压过 SubNav 自身的 is-pill 规则 */
+    .st-shell .subnav.st-subnav {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        width: 100%;
+    }
+
+    .st-shell .subnav.st-subnav .subnav-item {
+        gap: 4px;
+        min-height: 36px;
+        padding: 0 4px;
+        font-size: var(--asp-fs-meta);
+    }
+
+    .st-shell .subnav.st-subnav .subnav-item svg {
+        width: 16px;
+        height: 16px;
+        flex-shrink: 0;
+    }
+
     .st-scope {
         gap: 8px;
     }
@@ -1939,18 +2320,15 @@
         height: 32px;
     }
 
-    /* 窄屏图表保持可读字号：视框按比例加宽并在框内横向滑动，页面本身不溢出 */
+    /* 图表 SVG 按容器实测尺寸绘制，窄屏完整显示全部年份，不再横向裁切 */
     .st-chart-frame {
-        aspect-ratio: auto;
-        height: 232px;
-        overflow-x: auto;
-        overflow-y: hidden;
-        overscroll-behavior-x: contain;
+        height: 228px;
+        overflow: hidden;
     }
 
     .st-chart-svg {
-        width: 594px;
-        height: 232px;
+        width: 100%;
+        height: 100%;
     }
 
     /* 网络图在窄屏放大节点描边与标签，保留 PlotFrame 滑动切换 */
@@ -2029,18 +2407,204 @@
         justify-content: center;
     }
 
-    .st-trend-row {
-        grid-template-columns: 44px minmax(0, 1fr) auto;
-        grid-template-areas:
-            "year count yoy"
-            "meter meter meter";
-        row-gap: 6px;
-        padding: 8px 4px;
+    /* 窄屏工具栏：五个类型芯片紧凑排成一行，条形/表格切换单独一行右对齐，比三行堆叠少占约百像素 */
+    .st-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
     }
 
-    .st-error-row {
-        grid-template-columns: 92px minmax(0, 1fr) 40px;
-        gap: 8px;
+    .st-rank-types {
+        flex-wrap: nowrap;
+        gap: 3px;
+        width: 100%;
+    }
+
+    .st-shell .st-rank-types .chip {
+        flex: 0 0 auto;
+        min-height: 32px;
+        font-size: 11px;
+    }
+
+    .st-shell .st-rank-types .chip-main {
+        min-height: 30px;
+        padding: 0 4px;
+        gap: 2px;
+    }
+
+    .st-shell .st-rank-types .chip-main svg {
+        width: 12px;
+        height: 12px;
+    }
+
+    .st-toolbar .segmented {
+        margin-left: auto;
+    }
+
+    /* 窄屏表格改为两行式行卡片：机构名独占整行，数值落到第二行，长名称不再被挤成逐字竖排 */
+    .st-table thead {
+        display: none;
+    }
+
+    .st-table,
+    .st-table tbody {
+        display: block;
+        width: 100%;
+    }
+
+    .st-table tr {
+        display: grid;
+        grid-template-columns: 24px minmax(0, 1fr) auto;
+        grid-template-areas:
+            "rank name name"
+            "rank total claimed";
+        align-items: center;
+        gap: 2px 8px;
+        padding: 11px 2px;
+        border-bottom: 1px solid var(--asp-line);
+    }
+
+    .st-table td {
+        display: block;
+        width: auto;
+        padding: 0;
+        border: 0;
+        text-align: left;
+        white-space: normal;
+    }
+
+    .st-table td:nth-child(1),
+    .st-table td:nth-child(3),
+    .st-table td:nth-child(4) {
+        width: auto;
+    }
+
+    .st-table td:nth-child(1) {
+        grid-area: rank;
+        align-self: start;
+        padding-top: 2px;
+        text-align: center;
+        font-weight: 700;
+        color: var(--asp-ink-muted);
+    }
+
+    .st-table td:nth-child(2) {
+        grid-area: name;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.45;
+        overflow-wrap: anywhere;
+    }
+
+    .st-table td:nth-child(3) {
+        grid-area: total;
+        font-size: 12.5px;
+        color: var(--asp-ink-muted);
+    }
+
+    .st-table td:nth-child(4) {
+        grid-area: claimed;
+        justify-self: end;
+        font-size: 12.5px;
+        color: var(--asp-ink-muted);
+    }
+
+    .st-cell-label {
+        display: inline;
+        font-family: var(--asp-font-body);
+        font-size: 11px;
+    }
+
+    .st-trend-row {
+        grid-template-columns: 38px minmax(48px, 1fr) auto auto;
+        grid-template-areas: "year meter count yoy";
+        gap: 6px;
+        padding: 7px 4px;
+    }
+
+    .st-trend-year {
+        font-size: 12px;
+    }
+
+    .st-trend-count {
+        font-size: 13px;
+    }
+
+    .st-yoy {
+        min-height: 24px;
+        padding: 0 6px;
+        font-size: 11px;
+    }
+
+    .st-summary-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+    }
+
+    .st-summary-tile {
+        gap: 6px;
+        padding: 8px 9px;
+    }
+
+    .st-summary-glyph {
+        width: 26px;
+        height: 26px;
+    }
+
+    .st-summary-value {
+        font-size: 16px;
+    }
+
+    /* 窄屏两列摘要块只保留“标签 + 主值”，单位徽标让位，避免 2018–2025 被挤压截断 */
+    .st-summary-tag {
+        display: none;
+    }
+
+    .st-forecast-head {
+        gap: 6px;
+    }
+
+    .st-forecast-target {
+        margin-left: 0;
+    }
+
+    .st-error-card {
+        padding: 9px 10px;
+    }
+
+    .st-error-val {
+        font-size: 16px;
+    }
+
+    .st-empty {
+        grid-template-columns: 1fr;
+        gap: var(--asp-space-2);
+        padding-top: var(--asp-space-2);
+    }
+
+    .st-empty-art {
+        height: 108px;
+        padding: 14px 18px;
+    }
+
+    .st-empty-building {
+        top: 8px;
+        left: 8px;
+        width: 28px;
+        height: 28px;
+    }
+
+    .st-empty-bars {
+        gap: 10px;
+    }
+
+    .st-empty-bars i {
+        width: 20px;
+    }
+
+    .st-net-degree {
+        font-size: 26px;
     }
 
     .st-node-list li {
