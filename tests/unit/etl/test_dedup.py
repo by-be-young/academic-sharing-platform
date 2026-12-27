@@ -1,13 +1,52 @@
 """确定性去重、JW 边界与内容指纹的独立验收用例。"""
+import random
+
 import pytest
 
 from etl.dedup import compare, content_fingerprint, exact_key, jaro_winkler
 from etl.models import Author
 
 
+def _reference_jw(left: str, right: str) -> float:
+    """逐字符扫描参考实现，用于校验位掩码加速版语义等价。"""
+    if left == right:
+        return 1.0
+    if not left or not right:
+        return 0.0
+    window = max(0, max(len(left), len(right)) // 2 - 1)
+    a, b = [False] * len(left), [False] * len(right)
+    for i, c in enumerate(left):
+        for j in range(max(0, i - window), min(len(right), i + window + 1)):
+            if not b[j] and c == right[j]:
+                a[i], b[j] = True, True
+                break
+    matches = sum(a)
+    if not matches:
+        return 0.0
+    transpositions = sum(x != y for x, y in zip([c for c, ok in zip(left, a) if ok], [c for c, ok in zip(right, b) if ok])) / 2
+    score = (matches / len(left) + matches / len(right) + (matches - transpositions) / matches) / 3
+    prefix = 0
+    for x, y in zip(left[:4], right[:4]):
+        if x != y:
+            break
+        prefix += 1
+    return score + prefix * 0.1 * (1 - score) if score > 0.7 else score
+
+
 @pytest.mark.parametrize("a,b,score", [("MARTHA","MARHTA",0.9611111111),("DIXON","DICKSONX",0.8133333333),("abc","xyz",0),("","",1),("a","",0),("a","a",1)])
 def test_jw_reference(a,b,score):
     assert jaro_winkler(a,b) == pytest.approx(score)
+
+
+def test_jw_bitmask_equivalent_to_scan():
+    rng = random.Random(20261227)
+    alphabet = "abcde  fghij"
+    for _ in range(60):
+        a = "".join(rng.choice(alphabet) for _ in range(rng.randint(1, 45)))
+        b = "".join(rng.choice(alphabet) for _ in range(rng.randint(1, 45)))
+        assert jaro_winkler(a, b) == pytest.approx(_reference_jw(a, b), abs=1e-12)
+    for a, b in [("a" * 30, "a" * 29 + "b"), ("ababababab", "bababababa"), ("abcabcabc", "acbacbacb")]:
+        assert jaro_winkler(a, b) == pytest.approx(_reference_jw(a, b), abs=1e-12)
 
 
 def test_key_priority(record):

@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from etl.clean import clean_batch, name_normalize, text as clean_text
+from etl.dedup import digest
 from etl.merge import Merger, identifier
 from etl.merge.database import Database
 from etl.merge.registration import register_sources
@@ -164,6 +165,42 @@ def fetch_openalex_pages(work_dir: Path, pages: int, per_page: int) -> int:
         emit({"stage": "fetch-openalex", "page": page, "records": len(results), "total": payload.get("meta", {}).get("count")})
         if not results:
             break
+    return count
+
+
+def fetch_openalex_year_pages(work_dir: Path, years: list[int], pages_per_year: int, per_page: int,
+                               start_page: int = 51) -> int:
+    """无 API key 时按出版年份分区使用基本分页，每个分区最多前 50 页（10,000 条）。"""
+    raw_dir = work_dir / "raw" / "openalex"
+    raw_dir.mkdir(parents=True, exist_ok=True)
+    base = "https://api.openalex.org/works"
+    count = 0
+    next_page = start_page
+    for year in years:
+        for page in range(1, pages_per_year + 1):
+            global_page = next_page + page - 1
+            path = raw_dir / f"page-{global_page:03d}.json"
+            if path.exists():
+                payload = json.loads(path.read_text(encoding="utf-8"))
+            else:
+                params = {
+                    "per-page": per_page,
+                    "page": page,
+                    "select": ",".join(OPENALEX_SELECT),
+                    "filter": f"type:article,publication_year:{year}",
+                    "sort": "publication_date:desc",
+                }
+                url = base + "?" + urllib.parse.urlencode(params)
+                payload = request_json(url)
+                path.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+                time.sleep(2.2)
+            results = payload.get("results") or []
+            count += len(results)
+            emit({"stage": "fetch-openalex-year", "year": year, "year_page": page, "page": global_page,
+                  "records": len(results), "total": payload.get("meta", {}).get("count")})
+            if not results or len(results) < per_page:
+                break
+        next_page += pages_per_year
     return count
 
 
@@ -403,6 +440,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--work-dir", type=Path, default=Path(tempfile.gettempdir()) / "real-import")
     parser.add_argument("--openalex-pages", type=int, default=50)
+    parser.add_argument("--openalex-years", default="", help="按出版年份分区补抓的年份，逗号分隔，如 2026,2025")
+    parser.add_argument("--openalex-year-pages", type=int, default=50)
     parser.add_argument("--crossref-pages", type=int, default=10)
     parser.add_argument("--per-page", type=int, default=200)
     parser.add_argument("--crossref-rows", type=int, default=500)
@@ -415,7 +454,14 @@ def main() -> int:
     work_dir.mkdir(parents=True, exist_ok=True)
     fetched_at = datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
 
-    oa_count = fetch_openalex_pages(work_dir, args.openalex_pages, args.per_page)
+    years = [int(item) for item in args.openalex_years.split(",") if item.strip()]
+    if years:
+        fetch_openalex_pages(work_dir, 50, args.per_page)
+        fetch_openalex_year_pages(work_dir, years, args.openalex_year_pages, args.per_page, start_page=51)
+    else:
+        fetch_openalex_pages(work_dir, args.openalex_pages, args.per_page)
+    oa_count = sum(len(json.loads(path.read_text(encoding="utf-8")).get("results") or [])
+                   for path in sorted((work_dir / "raw" / "openalex").glob("page-*.json")))
     cr_count = fetch_crossref_pages(work_dir, args.crossref_pages, args.crossref_rows)
     emit({"stage": "fetched", "openalex_records": oa_count, "crossref_records": cr_count})
     if args.fetch_only:
@@ -439,17 +485,26 @@ def main() -> int:
 
     merger = Merger(db, formal=True, publish_real=True, strict_title_block=True)
     stats = {k: 0 for k in ("raw", "cleaned", "skipped", "created", "updated", "unchanged", "governance", "notices")}
+    with db.transaction() as session:
+        completed_shards = {row["object_id"] for row in session.all(
+            "SELECT object_id FROM sys_audit_log WHERE action='etl.receipt' AND object_type='etl_shard'")}
 
     oa_pages = sorted((work_dir / "raw" / "openalex").glob("page-*.json"))
     for start in range(0, len(oa_pages), args.shard_pages):
         group = oa_pages[start:start + args.shard_pages]
         shard = f"p{start + 1:03d}-p{start + len(group):03d}"
+        if digest(["real-openalex-20261227", shard]) in completed_shards:
+            emit({"stage": "merge-skip", "source": "openalex", "shard": shard, "reason": "receipt"})
+            continue
         merge_pages(db, merger, "openalex", group, aliases, fetched_at, shard, "real-openalex-20261227", stats)
     cr_pages = sorted((work_dir / "raw" / "crossref").glob("page-*.json"))
     cr_shard = min(args.shard_pages, 2)
     for start in range(0, len(cr_pages), cr_shard):
         group = cr_pages[start:start + cr_shard]
         shard = f"p{start + 1:03d}-p{start + len(group):03d}"
+        if digest(["real-crossref-20261227", shard]) in completed_shards:
+            emit({"stage": "merge-skip", "source": "crossref", "shard": shard, "reason": "receipt"})
+            continue
         merge_pages(db, merger, "crossref", group, aliases, fetched_at, shard, "real-crossref-20261227", stats)
 
     with db.transaction() as session:

@@ -165,6 +165,18 @@ def test_strict_title_block_keeps_exact_dedupe(etl_database,etl_records):
     assert updated.created==0 and updated.updated==1
 
 
+def test_strict_title_block_keeps_near_duplicate(etl_database,etl_records):
+    policy=load_policy()
+    title="A LONG STUDY OF QUANTUM MATERIALS AND DEVICE PHYSICS IN LAYERED SYSTEMS"
+    original=etl_records[0].model_copy(update={"doi_norm":None,"title":title,"title_norm":title.lower()})
+    merger=Merger(etl_database,policy,formal=False,strict_title_block=True)
+    assert merger.apply([original],receipt(1)).created==1
+    # 仅中间一个词轻微变化，同首字符且 4-gram 高度重叠，应仍被召回并归并。
+    variant=original.model_copy(update={"external_id":"near-duplicate","title_norm":title.lower().replace("device","devices")})
+    result=merger.apply([variant],receipt(2))
+    assert result.created==0 and result.updated==1
+
+
 @pytest.mark.parametrize("change", [{"external_id":None},{"fetched_at":None},{"output_type":"UNKNOWN"},{"title_norm":"","doi_norm":None}])
 def test_missing_identity_governance(etl_database,etl_records,change):
     assert Merger(etl_database,formal=False).apply([etl_records[0].model_copy(update=change)],receipt()).governance==1

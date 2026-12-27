@@ -74,6 +74,8 @@ class Merger:
         self.publish_synthetic = publish_synthetic
         self.publish_real = publish_real
         self.strict_title_block = strict_title_block
+        self._candidates: Candidates | None = None
+        self._candidates_signature: tuple[int, int] | None = None
         self._scholar_signature: tuple[int, int] | None = None
         self._scholar_catalog: list[tuple[int, str, str | None, frozenset[int]]] | None = None
         self._scholar_ids: set[int] = set()
@@ -145,7 +147,13 @@ class Merger:
                     raise Conflict("eventId 被不同分片复用")
                 result = MergeResult(input=len(records))
                 try:
-                    candidates = Candidates(db, strict_title_block=self.strict_title_block)
+                    signature_row = db.one(
+                        "SELECT COUNT(*) AS n, COALESCE(MAX(id),0) AS m FROM out_output WHERE deleted=0 AND merged_into IS NULL")
+                    candidates_signature = (int(signature_row["n"]), int(signature_row["m"]))
+                    if self._candidates is not None and self._candidates_signature == candidates_signature:
+                        candidates = self._candidates
+                    else:
+                        candidates = Candidates(db, strict_title_block=self.strict_title_block)
                 except ValueError as error:
                     raise Conflict(str(error)) from error
                 if records:
@@ -160,10 +168,17 @@ class Merger:
                 audit(db, receipt, "etl.receipt", "etl_shard", shard_key, None, {"hash": batch_hash, "result": result.model_dump()})
                 for key in (receipt.event_id, shard_key):
                     db.execute("INSERT INTO evt_consumed (consumer_code,event_id,aggregate_version,completed_at) VALUES (?,?,?,?)", ("etl-merge", key, 1, now()))
+                # 提交前的事实集合签名与内存候选保持一致，下一分片可直接增量复用。
+                signature_row = db.one(
+                    "SELECT COUNT(*) AS n, COALESCE(MAX(id),0) AS m FROM out_output WHERE deleted=0 AND merged_into IS NULL")
+                self._candidates = candidates
+                self._candidates_signature = (int(signature_row["n"]), int(signature_row["m"]))
                 return result
         except BaseException:
-            # 事务回滚时丢弃内存学者缓存，防止把未提交的学者用于下一次匹配。
+            # 事务回滚时丢弃内存学者与候选缓存，防止使用未提交状态。
             self._reset_scholars()
+            self._candidates = None
+            self._candidates_signature = None
             raise
 
     def _govern(self, db: Session, record: CleanedRecord, receipt: Receipt, reason: str, evidence: object, result: MergeResult) -> None:

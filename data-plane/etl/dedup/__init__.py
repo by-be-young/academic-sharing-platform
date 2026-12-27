@@ -42,23 +42,46 @@ def content_fingerprint(record: CleanedRecord, policy: Policy) -> str:
 
 
 def jaro_winkler(left: str, right: str) -> float:
-    """Jaro-Winkler 标准匹配窗口与最多四字符前缀；无近似替代算法。"""
+    """Jaro-Winkler 标准匹配窗口与最多四字符前缀；无近似替代算法。
+
+    用字符位置位掩码在同一次扫描内定位窗口内首个未占用字符，与逐位扫描语义等价，
+    仅降低批量真实数据去重的时间复杂度常数。
+    """
     if left == right:
         return 1.0
     if not left or not right:
         return 0.0
-    window = max(0, max(len(left), len(right)) // 2 - 1)
-    a, b = [False] * len(left), [False] * len(right)
+    left_len, right_len = len(left), len(right)
+    window = max(0, max(left_len, right_len) // 2 - 1)
+    masks: dict[str, int] = {}
+    for j, c in enumerate(right):
+        masks[c] = masks.get(c, 0) | (1 << j)
+    occupied = 0
+    matched_left: list[str] = []
     for i, c in enumerate(left):
-        for j in range(max(0, i - window), min(len(right), i + window + 1)):
-            if not b[j] and c == right[j]:
-                a[i], b[j] = True, True
-                break
-    matches = sum(a)
+        available = masks.get(c, 0) & ~occupied
+        if not available:
+            continue
+        lo = max(0, i - window)
+        hi = min(right_len, i + window + 1)
+        if lo or hi < right_len:
+            available &= ((1 << hi) - 1) ^ ((1 << lo) - 1)
+        if not available:
+            continue
+        bit = available & -available
+        occupied |= bit
+        matched_left.append(c)
+    matches = len(matched_left)
     if not matches:
         return 0.0
-    transpositions = sum(x != y for x, y in zip([c for c, ok in zip(left, a) if ok], [c for c, ok in zip(right, b) if ok])) / 2
-    score = (matches / len(left) + matches / len(right) + (matches - transpositions) / matches) / 3
+    matched_right: list[str] = []
+    pending = occupied
+    while pending:
+        bit = pending & -pending
+        matched_right.append(right[bit.bit_length() - 1])
+        pending ^= bit
+    transpositions = sum(a != b for a, b in zip(matched_left, matched_right)) / 2
+    score = (matches / left_len + matches / right_len + (matches - transpositions) / matches) / 3
     prefix = 0
     for x, y in zip(left[:4], right[:4]):
         if x != y:

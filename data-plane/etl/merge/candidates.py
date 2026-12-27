@@ -39,6 +39,7 @@ def _title_possible_counts(
     right_len: int,
     right_counts: Counter[str],
     threshold: float,
+    prefix: int | None = None,
 ) -> bool:
     if len(left_counts) <= len(right_counts):
         matches = sum(
@@ -55,7 +56,12 @@ def _title_possible_counts(
     if not matches:
         return False
     upper = (matches / left_len + matches / right_len + 1) / 3
-    return upper + 0.4 * (1 - upper) + 1e-12 >= threshold
+    if upper <= 0.7:
+        # 分数不超过 0.7 时 Jaro-Winkler 不计前缀奖励，字符多重集上界即最终上界。
+        return upper + 1e-12 >= threshold
+    if prefix is None:
+        return upper + 0.4 * (1 - upper) + 1e-12 >= threshold
+    return upper + 0.1 * prefix * (1 - upper) + 1e-12 >= threshold
 
 
 class _Entry:
@@ -177,6 +183,8 @@ class Candidates:
         left_key = exact_key(record)
         left_len = len(record.title_norm)
         left_counts = Counter(record.title_norm)
+        left_grams = ({record.title_norm[i:i + 4] for i in range(left_len - 3)}
+                      if self.strict_title_block and left_len >= 8 else None)
 
         ids: set[int] = set()
         if record.doi_norm:
@@ -199,6 +207,19 @@ class Candidates:
                     or (record.patent_no and record.patent_no == saved.patent_no)
                     or (left_key is not None and left_key == entry.ekey)
                     or not entry.title_norm
-                    or _title_possible_counts(left_len, left_counts, entry.title_len, entry.title_counts, policy.fuzzy_review)
                 ):
+                    yield output_id, saved
+                    continue
+                prefix = 0
+                for x, y in zip(record.title_norm[:4], entry.title_norm[:4]):
+                    if x != y:
+                        break
+                    prefix += 1
+                if _title_possible_counts(left_len, left_counts, entry.title_len, entry.title_counts,
+                                          policy.fuzzy_review, prefix=prefix):
+                    if left_grams is not None and len(entry.title_norm) >= 8:
+                        # 严格分块近似：标题近乎一致时 4-gram 重叠远高于 0.3，用于先剪掉长英文标题的误召回。
+                        right_grams = {entry.title_norm[i:i + 4] for i in range(len(entry.title_norm) - 3)}
+                        if left_grams and len(left_grams & right_grams) / min(len(left_grams), len(right_grams)) < 0.3:
+                            continue
                     yield output_id, saved
