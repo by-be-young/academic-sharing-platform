@@ -11,6 +11,7 @@ import AccessView from '@/views/AccessView.vue'
 import LoginView from '@/views/LoginView.vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import CollectionView from '@/views/CollectionView.vue'
+import WorkbenchLayout from '@/layouts/WorkbenchLayout.vue'
 
 /** 仅替换网关传输，保留序列化、错误映射、真实组件和按钮交互。 */
 function reply(data: unknown, status = 200) {
@@ -118,6 +119,45 @@ it('三项全部核对后才允许批准',async()=>{
     expect(approve.attributes('disabled')).toBeUndefined()
 })
 
+it('治理预览后修改字段会清空旧预览与执行回执', async () => {
+    const send = vi.fn().mockResolvedValueOnce(reply({ items: [{ id: 'g', status: 'pending', version: 2 }], total: 1, page: 1 }))
+        .mockResolvedValueOnce(reply({ previewId: 'p', version: 2, affectedIds: ['a'] }))
+    configureForTest({ fetch: send })
+    const wrapper = mount(GovernanceView, { global })
+    await flushPromises()
+    await wrapper.get('article button').trigger('click')
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+    expect(wrapper.text()).toContain('影响预览')
+    await wrapper.get('input[aria-label="执行理由"]').setValue('补充依据')
+    expect(wrapper.text()).not.toContain('影响预览')
+    expect(wrapper.findAll('button').some(button => button.text().includes('确认执行'))).toBe(false)
+})
+
+it('治理无数据时只显示一个不矛盾的说明空态', async () => {
+    configureForTest({ fetch: vi.fn().mockResolvedValue(reply({ items: [], total: 0, page: 1 })) })
+    const wrapper = mount(GovernanceView, { global })
+    await flushPromises()
+    expect(wrapper.text()).toContain('治理队列为空')
+    expect(wrapper.text()).not.toContain('选择一项治理任务')
+    expect(wrapper.findAll('.wb-empty-card')).toHaveLength(1)
+})
+
+it('工作台外壳精简顶部芯片并保留当前模块与登录态', async () => {
+    session.clear()
+    const router = createRouter({
+        history: createMemoryHistory(),
+        routes: [{ path: '/workbench/claims', name: 'claim-status', component: { template: '<div>claims</div>' } }],
+    })
+    await router.push('/workbench/claims')
+    const wrapper = mount(WorkbenchLayout, { global: { plugins: [router], stubs: { RouterLink: RouterLinkStub } } })
+    await flushPromises()
+    expect(wrapper.text()).not.toContain('7 个模块')
+    expect(wrapper.text()).toContain('我的申请')
+    expect(wrapper.text()).toContain('未登录')
+    expect(wrapper.findAll('.wb-chip')).toHaveLength(2)
+})
+
 it('采集列表显示六态与下游回执', async()=>{
     const items = ['PENDING','RUNNING','SUCCESS','FAILED','RETRYING','STOPPED'].map(status=>({
         id:status,status,downstream:{indexState:'ready',statsState:'processing'},failureReasons:[],
@@ -126,8 +166,66 @@ it('采集列表显示六态与下游回执', async()=>{
     const wrapper = mount(CollectionView,{global})
     await flushPromises()
     expect(wrapper.findAll('article')).toHaveLength(6)
-    expect(wrapper.text()).toContain('统计 processing')
+    const receipts = wrapper.findAll('.wb-receipt-state').map(node => node.text())
+    expect(receipts).toContain('处理中')
+    expect(receipts).toContain('就绪')
+    expect(receipts).toContain('等待中')
     expect(wrapper.findAll('[role="progressbar"]')).toHaveLength(6)
+})
+
+it('采集任务按状态药丸筛选，空结果给出清空条件的入口', async () => {
+    const send = vi.fn(async (_url: RequestInfo | URL, _init?: RequestInit) => reply({ items: [], total: 0, page: 1 }))
+    configureForTest({ fetch: send })
+    const wrapper = mount(CollectionView, { global })
+    await flushPromises()
+    expect(wrapper.text()).toContain('还没有采集任务')
+    expect(wrapper.find('.work-pager').exists()).toBe(false)
+    expect(wrapper.find('.wb-empty-btn').text()).toContain('填写来源编号')
+
+    const running = wrapper.findAll('.wb-status-pill').find(button => button.text().includes('运行中'))!
+    await running.trigger('click')
+    await flushPromises()
+    expect(String(send.mock.calls.at(-1)?.[0])).toContain('status=RUNNING')
+    expect(wrapper.text()).toContain('没有「运行中」任务')
+    expect(wrapper.find('.work-pager').exists()).toBe(false)
+
+    await wrapper.get('.wb-empty-btn').trigger('click')
+    await flushPromises()
+    expect(String(send.mock.calls.at(-1)?.[0])).not.toContain('status=RUNNING')
+    expect(wrapper.text()).toContain('还没有采集任务')
+})
+
+it('权限撤销展示变更摘要并使用深色确认按钮', async () => {
+    const wrapper = mount(AccessView, { global })
+    expect(wrapper.get('.wb-access-summary').text()).toContain('将授予账号')
+    await wrapper.get('input[aria-label="账号编号"]').setValue('9000001')
+    expect(wrapper.get('.wb-access-summary').text()).toContain('9000001')
+    const revoke = wrapper.findAll('.segmented-item').find(button => button.text().includes('撤销'))!
+    await revoke.trigger('click')
+    expect(wrapper.get('.wb-access-summary').text()).toContain('将撤销账号')
+    expect(wrapper.get('.wb-access-summary').text()).toContain('采集管理')
+    expect(wrapper.get('.wb-access-submit .btn').classes()).toContain('btn--action--plate')
+    expect(wrapper.get('.wb-access-submit .btn').text()).toContain('确认撤销')
+})
+
+it('审计筛选显示已筛选计数、重置禁用态与空结果引导', async () => {
+    const send = vi.fn(async (_url: RequestInfo | URL, _init?: RequestInit) => reply({ items: [], total: 0, page: 1 }))
+    configureForTest({ fetch: send })
+    const wrapper = mount(AuditView, { global })
+    await flushPromises()
+    expect(wrapper.text()).toContain('暂无审计事件')
+    expect(wrapper.get('.wb-filter-head .wb-btn').attributes('disabled')).toBeDefined()
+    await wrapper.get('input[aria-label="对象类型"]').setValue('output')
+    expect(wrapper.text()).toContain('已筛选 1 项')
+    expect(wrapper.get('.wb-filter-head .wb-btn').attributes('disabled')).toBeUndefined()
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+    expect(String(send.mock.calls.at(-1)?.[0])).toContain('objectType=output')
+    expect(wrapper.text()).toContain('没有符合条件的审计事件')
+    await wrapper.get('.wb-empty-btn').trigger('click')
+    await flushPromises()
+    expect(String(send.mock.calls.at(-1)?.[0])).not.toContain('objectType=output')
+    expect(wrapper.text()).toContain('暂无审计事件')
 })
 
 it('审计记录按字段并排对比、高亮差异并保留空值', async () => {

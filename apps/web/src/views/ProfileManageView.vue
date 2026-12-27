@@ -5,10 +5,11 @@ import { RouterLink, useRoute } from 'vue-router'
 import ActionButton from '@/components/ActionButton.vue'
 import Icon from '@/components/Icon.vue'
 import StatePanel from '@/components/StatePanel.vue'
+import ScholarAvatar from '@/components/ScholarAvatar.vue'
 import WorkGate from '@/components/WorkGate.vue'
 import type { IconName } from '@/components/icons'
 import { api, ApiError, session } from '@/api/client'
-import type { PortalCompleteness, ScholarPortal } from '@/api/contract'
+import type { PortalCompleteness, ScholarCard, ScholarPortal } from '@/api/contract'
 
 const route = useRoute()
 const scholarId = computed(() => String(route.query.scholar ?? ''))
@@ -30,6 +31,37 @@ const loginTo = computed(() => ({
     name: 'login',
     query: { redirect: route.fullPath },
 }))
+
+/** 选人态：工作台内直接按姓名或机构搜索公开学者，选中后携带 scholar 查询参数进入维护。 */
+const pickQuery = ref('')
+const pickState = ref<'idle' | 'loading' | 'done' | 'error'>('idle')
+const pickResults = ref<ScholarCard[]>([])
+const pickTotal = ref(0)
+const pickError = ref('')
+let pickSequence = 0
+
+async function searchScholars(): Promise<void> {
+    const keyword = pickQuery.value.trim()
+    if (!keyword) {
+        pickState.value = 'error'
+        pickError.value = '请输入学者姓名、机构或关键词后再搜索。'
+        return
+    }
+    const sequence = ++pickSequence
+    pickState.value = 'loading'
+    pickError.value = ''
+    try {
+        const result = await api.searchScholars({ q: keyword, page: 1, size: 6 })
+        if (sequence !== pickSequence) return
+        pickResults.value = result.items
+        pickTotal.value = result.total
+        pickState.value = 'done'
+    } catch (error) {
+        if (sequence !== pickSequence) return
+        pickError.value = error instanceof ApiError ? error.message : '学者搜索暂时不可用，请稍后重试。'
+        pickState.value = 'error'
+    }
+}
 
 async function load(): Promise<void> {
     const sequence = ++loadSequence
@@ -160,19 +192,88 @@ watch(scholarId, () => void load(), { immediate: true })
             secondary-label="浏览学者目录"
             secondary-to="/archive/scholars"
         />
-        <WorkGate
-            v-else-if="status === 'pick'"
-            tone="guide"
-            icon="id-card"
-            kicker="SCHOLAR PORTAL / 门户入口"
-            title="选择要维护的学者门户"
-            message="从学者目录找到本人档案并进入学者门户，点击「维护门户」即可编辑信息与可见范围。"
-            primary-label="去学者目录"
-            primary-icon="search"
-            primary-to="/archive/scholars"
-            secondary-label="返回我的申请"
-            secondary-to="/workbench/claims"
-        />
+        <section v-else-if="status === 'pick'" class="wb-pick" aria-labelledby="wb-pick-title">
+            <header class="wb-pick-head">
+                <span class="wb-pick-glyph" aria-hidden="true"><Icon name="id-card" :size="24" /></span>
+                <div class="wb-pick-head-text">
+                    <p class="wb-pick-kicker mono">SCHOLAR PORTAL / 门户入口</p>
+                    <h2 id="wb-pick-title">选择要维护的学者门户</h2>
+                    <p class="wb-pick-desc">搜索并选择学者档案，直接进入该门户维护信息与可见范围；未获授权时会给出提示。</p>
+                </div>
+            </header>
+
+            <form class="wb-pick-search" @submit.prevent="searchScholars">
+                <label class="sr-only" for="wb-pick-query">搜索学者姓名或机构</label>
+                <div class="wb-pick-search-box">
+                    <Icon name="search" :size="18" aria-hidden="true" />
+                    <input
+                        id="wb-pick-query"
+                        v-model.trim="pickQuery"
+                        type="search"
+                        placeholder="输入学者姓名或机构关键词"
+                        autocomplete="off"
+                    />
+                </div>
+                <button type="submit" class="wb-btn is-signal" :disabled="pickState === 'loading'">
+                    <Icon name="search" :size="16" aria-hidden="true" />
+                    <span>{{ pickState === 'loading' ? '搜索中…' : '搜索学者' }}</span>
+                </button>
+            </form>
+
+            <p v-if="pickState === 'error'" class="wb-pick-msg is-error" role="alert">
+                <Icon name="warning" :size="15" aria-hidden="true" />
+                <span>{{ pickError }}</span>
+            </p>
+            <p v-else-if="pickState === 'loading'" class="wb-pick-msg" role="status">
+                <Icon name="refresh" :size="15" class="wb-spin" aria-hidden="true" />
+                <span>正在搜索学者…</span>
+            </p>
+            <template v-else-if="pickState === 'done'">
+                <p v-if="!pickResults.length" class="wb-pick-msg">
+                    <Icon name="info" :size="15" aria-hidden="true" />
+                    <span>未找到匹配学者，可尝试更短的关键词，或前往学者目录按机构筛查。</span>
+                </p>
+                <template v-else>
+                    <p class="wb-pick-meta">
+                        找到 <strong class="mono">{{ pickTotal }}</strong> 位学者 · 显示前 {{ pickResults.length }} 位
+                    </p>
+                    <ul class="wb-pick-results">
+                        <li v-for="item in pickResults" :key="item.id">
+                            <RouterLink
+                                class="wb-pick-item"
+                                :to="{ name: 'profile-manage', query: { scholar: item.id } }"
+                                :title="`${item.name} · 学者编号 ${item.id}`"
+                            >
+                                <ScholarAvatar :name="item.name" size="sm" />
+                                <span class="wb-pick-item-main">
+                                    <strong>{{ item.name }}</strong>
+                                    <span>{{ item.institutionNames.join(' · ') || '机构未提供' }}</span>
+                                </span>
+                                <span class="wb-tag" :class="item.claimState === 'claimed' ? 'is-signal' : 'is-muted'">
+                                    {{ item.claimState === 'claimed' ? '已认领' : '未认领' }}
+                                </span>
+                                <span class="wb-pick-go">
+                                    <span>选择并维护</span>
+                                    <Icon name="forward" :size="14" aria-hidden="true" />
+                                </span>
+                            </RouterLink>
+                        </li>
+                    </ul>
+                </template>
+            </template>
+
+            <div class="wb-pick-links">
+                <RouterLink class="wb-gate-btn is-primary" to="/archive/scholars">
+                    <Icon name="search" :size="16" aria-hidden="true" />
+                    <span>去学者目录</span>
+                    <Icon class="wb-gate-btn-arrow" name="forward" :size="14" aria-hidden="true" />
+                </RouterLink>
+                <RouterLink class="wb-gate-btn" to="/workbench/claims">
+                    <Icon name="claim" :size="16" aria-hidden="true" />
+                    <span>返回我的申请</span>
+                </RouterLink>
+            </div>
+        </section>
         <StatePanel v-else-if="status === 'loading'" kind="loading" title="正在读取维护资格与门户" />
         <StatePanel v-else-if="status === 'forbidden'" kind="forbidden" title="无权维护此门户" :message="message" />
         <StatePanel v-else-if="status === 'error'" kind="error" title="门户维护暂时不可用" :message="message">

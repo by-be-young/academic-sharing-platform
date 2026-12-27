@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import Icon from '@/components/Icon.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
+import WorkEmpty from '@/components/WorkEmpty.vue'
 import WorkPanel from '@/components/WorkPanel.vue'
 import * as api from '@/api/workbench'
 import { session } from '@/api/client'
@@ -18,6 +19,8 @@ const signedIn = Boolean(session.accessToken)
 
 const page = ref(1), total = ref(0), rows = ref<api.AuditEvent[]>([])
 const filters = ref({ traceId: '', actorId: '', objectType: '', objectId: '', result: '' })
+const activeFilterCount = computed(() =>
+    Object.values(filters.value).filter((value) => value.trim() !== '').length)
 
 interface DiffRow {
     key: string
@@ -98,44 +101,58 @@ onMounted(() => {
         @load="load"
     >
         <form class="wb-audit-filter" @submit.prevent="load(1)">
+            <div class="wb-filter-head">
+                <span class="wb-subhead"><Icon name="filter" :size="14" aria-hidden="true" />筛选条件</span>
+                <span v-if="activeFilterCount" class="wb-tag is-signal">已筛选 {{ activeFilterCount }} 项</span>
+                <button
+                    type="button"
+                    class="wb-btn is-ghost"
+                    :disabled="!activeFilterCount"
+                    @click="resetFilters"
+                >
+                    <Icon name="reset" :size="15" aria-hidden="true" />
+                    <span>重置</span>
+                </button>
+            </div>
             <div class="wb-filter-grid">
                 <div class="wb-field">
-                    <span class="wb-field-cap"><Icon name="link" :size="13" aria-hidden="true" />追踪号</span>
-                    <input v-model.trim="filters.traceId" aria-label="追踪号" placeholder="traceId" />
+                    <span class="wb-field-cap">追踪号</span>
+                    <input v-model.trim="filters.traceId" aria-label="追踪号" placeholder="粘贴 traceId" />
                 </div>
                 <div class="wb-field">
-                    <span class="wb-field-cap"><Icon name="user" :size="13" aria-hidden="true" />操作人</span>
-                    <input v-model.trim="filters.actorId" aria-label="操作人" placeholder="账号编号" />
+                    <span class="wb-field-cap">操作人</span>
+                    <input v-model.trim="filters.actorId" aria-label="操作人" placeholder="如 9000001" />
                 </div>
                 <div class="wb-field">
-                    <span class="wb-field-cap"><Icon name="tag" :size="13" aria-hidden="true" />对象类型</span>
-                    <input v-model.trim="filters.objectType" aria-label="对象类型" placeholder="如 output" />
+                    <span class="wb-field-cap">对象类型</span>
+                    <input v-model.trim="filters.objectType" aria-label="对象类型" placeholder="如 output / scholar" />
                 </div>
                 <div class="wb-field">
-                    <span class="wb-field-cap"><Icon name="id-card" :size="13" aria-hidden="true" />对象编号</span>
-                    <input v-model.trim="filters.objectId" aria-label="对象编号" placeholder="对象 ID" />
+                    <span class="wb-field-cap">对象编号</span>
+                    <input v-model.trim="filters.objectId" aria-label="对象编号" placeholder="如 out_1024" />
                 </div>
                 <div class="wb-field">
-                    <span class="wb-field-cap"><Icon name="check" :size="13" aria-hidden="true" />结果</span>
-                    <input v-model.trim="filters.result" aria-label="结果" placeholder="如 success" />
+                    <span class="wb-field-cap">结果</span>
+                    <input v-model.trim="filters.result" aria-label="结果" placeholder="如 success / denied" />
                 </div>
                 <div class="wb-form-actions wb-filter-actions">
                     <button type="submit" class="wb-btn is-signal">
                         <Icon name="filter" :size="16" aria-hidden="true" />
                         <span>筛选</span>
                     </button>
-                    <button type="button" class="wb-btn" @click="resetFilters">
-                        <Icon name="reset" :size="16" aria-hidden="true" />
-                        <span>重置</span>
-                    </button>
                 </div>
             </div>
         </form>
 
-        <p v-if="!busy && !failed && !rows.length" class="wb-empty">
-            <Icon name="empty" :size="20" aria-hidden="true" />
-            <span>暂无匹配事件</span>
-        </p>
+        <WorkEmpty
+            v-if="!busy && !failed && !rows.length"
+            :icon="activeFilterCount ? 'filter' : 'file'"
+            :title="activeFilterCount ? '没有符合条件的审计事件' : '暂无审计事件'"
+            :description="activeFilterCount ? '放宽筛选条件或重置后重新查询，也可以缩短追踪号与对象编号。' : '数据治理、认领审核与权限变更执行后，会在这里留下可追溯的操作记录。'"
+            :action-label="activeFilterCount ? '重置筛选' : '刷新记录'"
+            :action-icon="activeFilterCount ? 'reset' : 'refresh'"
+            @action="activeFilterCount ? resetFilters() : load(1)"
+        />
 
         <section class="wb-audit-list" aria-label="审计事件列表">
             <article
