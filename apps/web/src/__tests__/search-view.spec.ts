@@ -171,6 +171,18 @@ describe('页面 01/02 检索页状态', () => {
         expect(wrapper.find('.arc-row').exists()).toBe(true)
     })
 
+    it('检索分面只请求轻量三面，不触发高基数机构分面', async () => {
+        const requests: URLSearchParams[] = []
+        respond(url => {
+            requests.push(new URL(url, 'https://gateway.invalid').searchParams)
+            return { status: 200, body: envelope(oneResult) }
+        })
+        await mountSearch({ q: '数据治理' })
+        expect(requests).toHaveLength(1)
+        expect(requests[0]?.getAll('facets')).toEqual(['type', 'field', 'year'])
+        expect(requests[0]?.has('institutionId')).toBe(false)
+    })
+
     it('成功：渲染契约字段、被引刻度、分面计数与方章', async () => {
         respond(() => ({ status: 200, body: envelope(oneResult) }))
         const { wrapper } = await mountSearch({ q: '数据治理' })

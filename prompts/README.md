@@ -300,3 +300,4 @@ git add prompts/ && git commit -m "feat(prompts): 新增 PRM-CODEGEN-001 服务�
 | [`PRM-CODEGEN-070`](./codegen/PRM-CODEGEN-070-认证开放自助注册与注册页面.md) | AUTH-REG-01 认证开放匿名自助注册：SPEC-SEC-001 v1.1、auth 契约 register 操作、auth-service 注册与限流审计、前端 /register 注册页与登录页入口、ECS 上线 | 1.0.0 | 4/5（Agent评估） | 未评审 | 吴昌骏 |
 | [`PRM-CODEGEN-071`](./codegen/PRM-CODEGEN-071-UI优化第十七批工作台页面全面优化.md) | UI-P16 工作台页面全面优化：单行横向滚动模块导航与紧凑页头、统一 WorkEmpty 空态、采集状态药丸与中文化状态、审计筛选计数、治理单一空态与动作分段、权限摘要与撤销深色主按钮、窄屏 2×2 权限卡、门户维护内嵌学者搜索 | 1.0.0 | 待评估 | 未评审 | 吴昌骏 |
 | [`PRM-CODEGEN-072`](./codegen/PRM-CODEGEN-072-UI优化第十八批首屏学科与学科中文名.md) | UI-P17 首屏学科接入线上真实学科分面并补全 OpenAlex 26 个学科与 4 个大类中文名，覆盖首页、检索、统计、成果详情与学者门户 | 1.0.0 | 待评估 | 未评审 | 吴昌骏 |
+| [`PRM-CODEGEN-074`](./codegen/PRM-CODEGEN-074-检索性能优化与百万条压测复测.md) | 依据性能测试报告优化检索吞吐与分面延迟：前端移除未展示机构分面、检索服务代次化 PIT/分面/首页缓存与 terms 聚合、连接池与部署配置，并在百万条索引完成 100 并发复测 | 1.0.0 | 4/5（Agent评估） | 未评审 | 吴昌骏 |

@@ -414,7 +414,7 @@ async function load(): Promise<void> {
             sort: sort.value,
             ...(cursor.value ? { cursor: cursor.value } : { page: page.value }),
             size: PAGE_SIZE,
-            facets: ['type', 'field', 'year', 'institutionId'],
+            facets: ['type', 'field', 'year'],
         })
         if (current !== sequence) return
         // 网关或代理返回缺字段信封时按错误态处理，避免模板访问不存在字段导致整页崩溃。
