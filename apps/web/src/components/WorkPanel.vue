@@ -22,6 +22,8 @@ const props = withDefaults(
         icon?: IconName
         code?: string
         guest?: boolean
+        forbidden?: boolean
+        forbiddenText?: string
         gateText?: string
         gateSecondaryLabel?: string
         gateSecondaryTo?: string
@@ -33,6 +35,8 @@ const props = withDefaults(
         icon: undefined,
         code: undefined,
         guest: false,
+        forbidden: false,
+        forbiddenText: undefined,
         gateText: undefined,
         gateSecondaryLabel: undefined,
         gateSecondaryTo: undefined,
@@ -50,6 +54,8 @@ const gateMessage = computed(() => props.gateText
     ?? (props.admin
         ? '这是管理模块，登录并获得对应权限后可查看数据与执行操作。'
         : '登录工作台账号后可查看个人申请与处理进度。'))
+const forbiddenMessage = computed(() => props.forbiddenText
+    ?? '当前账号没有该模块的操作权限。如需使用，请联系管理员授予对应权限。')
 </script>
 
 <template>
@@ -84,6 +90,20 @@ const gateMessage = computed(() => props.gateText
             :primary-to="loginTo"
             :secondary-label="gateSecondaryLabel ?? '浏览公开成果'"
             :secondary-to="gateSecondaryTo ?? '/archive/outputs'"
+        />
+
+        <WorkGate
+            v-else-if="forbidden"
+            tone="guide"
+            icon="locked"
+            kicker="PERMISSION REQUIRED / 权限不足"
+            :title="`当前账号无权访问「${title}」`"
+            :message="forbiddenMessage"
+            primary-icon="back"
+            primary-label="返回工作台"
+            :primary-to="{ name: 'claim-status' }"
+            secondary-label="浏览公开成果"
+            secondary-to="/archive/outputs"
         />
 
         <template v-else>

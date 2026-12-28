@@ -1662,6 +1662,35 @@ fieldset {
     color: var(--asp-ink-muted);
     font-size: var(--asp-fs-nano);
 }
+.footer-shortcuts {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--asp-space-2);
+}
+.footer-shortcut {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 5px;
+    border: 1px solid transparent;
+    border-radius: var(--asp-radius-sm);
+    background: transparent;
+    color: var(--asp-ink-muted);
+    font: inherit;
+    cursor: pointer;
+}
+.footer-shortcut:hover,
+.footer-shortcut:focus-visible {
+    border-color: var(--asp-line-strong);
+    background: var(--asp-panel);
+    color: var(--asp-ink);
+}
+.footer-shortcut kbd {
+    padding: 0 4px;
+    font-family: var(--asp-font-mono);
+    line-height: 1.6;
+}
 @media (min-width: 1200px) {
     .hero-copy {
         padding: var(--asp-space-4) calc(var(--asp-space-3) * 2);

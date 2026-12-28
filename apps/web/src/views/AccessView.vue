@@ -8,16 +8,18 @@ import WorkPanel from '@/components/WorkPanel.vue'
 import type { IconName } from '@/components/icons'
 import type { SegmentedOption } from '@/components/ui-types'
 import * as api from '@/api/workbench'
-import { session } from '@/api/client'
+import { ApiError, session } from '@/api/client'
+import { hasPermission } from '@/api/permissions'
 import { useTask } from '@/api/task'
 
 /**
  * 权限管理：四项权限范围的图形矩阵、授予/撤销切换与操作回执。
  * 权限校验与生效由服务端决定，界面只展示服务端回执，提交成功后清空理由。
  */
-const { busy, failed, message, run } = useTask()
-/** 访客只展示访问门禁，不渲染权限变更表单。 */
+const { busy, failed, message, error, run } = useTask()
+/** 访客只展示访问门禁，不渲染权限变更表单；无 permission:configure 权限时直接提示无权限。 */
 const signedIn = Boolean(session.accessToken)
+const forbidden = ref(signedIn && !hasPermission('permission:configure'))
 
 interface PermissionOption {
     value: api.PermissionChange['permission']
@@ -49,8 +51,15 @@ const selectedLabel = computed(() =>
 const permissionLabel = computed(() =>
     permissions.find((item) => item.value === (receipt.value?.permission ?? permission.value))?.label ?? permission.value)
 
-function submit() {
-    run(async () => {
+async function submit() {
+    if (forbidden.value) return
+    if (!account.value || !reason.value) {
+        error.value = null
+        failed.value = true
+        message.value = '请填写账号编号与变更理由'
+        return
+    }
+    await run(async () => {
         receipt.value = undefined
         const result = await (grant.value ? api.grantPermission : api.revokePermission)(
             account.value, { permission: permission.value, reason: reason.value })
@@ -58,6 +67,7 @@ function submit() {
         message.value = result.accountId + (result.granted ? ' 已授予 ' : ' 已撤销 ') + result.permission
         reason.value = ''
     })
+    if (error.value instanceof ApiError && error.value.status === 403) forbidden.value = true
 }
 </script>
 
@@ -71,6 +81,8 @@ function submit() {
         :failed="failed"
         :message="message"
         :guest="!signedIn"
+        :forbidden="forbidden"
+        forbidden-text="当前账号没有「权限配置」权限。如需授予或撤销权限，请联系管理员授予 permission:configure 权限。"
         gate-text="登录并具备权限配置权限后，可授予或撤销操作权限并查看回执。"
     >
         <form class="wb-form-card wb-access-form" @submit.prevent="submit">

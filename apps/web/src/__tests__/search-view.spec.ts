@@ -319,4 +319,68 @@ describe('页面 01/02 检索页状态', () => {
         await settle(wrapper)
         expect(wrapper.get<HTMLInputElement>('#archive-query').element.value).toBe('知识图谱')
     })
+
+    it('输入关键词后展示联想候选，点选候选更新关键词并发起检索', async () => {
+        const requests: string[] = []
+        respond(url => {
+            requests.push(url)
+            if (url.includes('/api/v1/search/suggest')) {
+                return { status: 200, body: envelope([
+                    { text: 'graph neural networks', entityType: 'output', entityId: 'out-1' },
+                    { text: 'Graph 学者', entityType: 'scholar', entityId: 'sch-1' },
+                ]) }
+            }
+            return { status: 200, body: envelope(oneResult) }
+        })
+        const { wrapper, router } = await mountSearch({})
+        const input = wrapper.get('#archive-query')
+        const swapBefore = wrapper.get('.arc-swap').element
+        await input.setValue('gra')
+        // 输入阶段不重挂载结果列表，避免每敲一个字符都触发动画跳动
+        expect(wrapper.get('.arc-swap').element).toBe(swapBefore)
+        await new Promise((resolve) => setTimeout(resolve, 300))
+        await settle(wrapper)
+        expect(requests.some((url) => url.includes('/api/v1/search/suggest') && url.includes('prefix=gra'))).toBe(true)
+        const items = wrapper.findAll('.arc-suggest-item')
+        expect(items).toHaveLength(2)
+        expect(items[0]!.text()).toContain('graph neural networks')
+        await items[0]!.trigger('click')
+        await settle(wrapper)
+        expect(router.currentRoute.value.query.q).toBe('graph neural networks')
+    })
+
+    it('年份空值或低于可用范围时落到分面最小年份', async () => {
+        const yearResult: SearchResult = {
+            ...oneResult,
+            facets: {
+                ...oneResult.facets,
+                year: [{ value: '2018', count: 3 }, { value: '2024', count: 2 }],
+            },
+        }
+        respond(() => ({ status: 200, body: envelope(yearResult) }))
+        const { wrapper, router } = await mountSearch({})
+        const from = wrapper.get('#year-from')
+        expect(from.attributes('min')).toBe('2018')
+        expect(from.attributes('max')).toBe('2024')
+        await from.setValue('1')
+        await from.trigger('change')
+        await settle(wrapper)
+        expect(router.currentRoute.value.query.yearFrom).toBe('2018')
+        expect(wrapper.get<HTMLInputElement>('#year-from').element.value).toBe('2018')
+    })
+
+    it('深页页码只在缺口处显示省略号并标出可直达边界', async () => {
+        respond(() => ({
+            status: 200,
+            body: envelope({ ...oneResult, page: null, total: 12000, nextCursor: 'next-cursor' }),
+        }))
+        const { wrapper } = await mountSearch({ q: 'SYNTHETIC', page: '1012', cursor: 'cursor-1' })
+        const numbers = wrapper.findAll('.arc-page-num')
+        expect(numbers.map((button) => button.text())).toEqual(['1', '999', '1000', '1012'])
+        expect(wrapper.findAll('.arc-page-gap')).toHaveLength(2)
+        const boundary = numbers.find((button) => button.text() === '1000')!
+        expect(boundary.classes()).toContain('is-boundary')
+        expect(boundary.attributes('title')).toContain('可直接跳转的最后一页')
+        expect(numbers.find((button) => button.text() === '1012')!.classes()).toContain('is-current')
+    })
 })

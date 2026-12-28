@@ -9,7 +9,7 @@ import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import { ApiError, api } from '@/api/client'
 import { BROWSE_SORT, BROWSE_YEAR_FROM } from '@/api/browse'
-import type { ScholarSearch } from '@/api/contract'
+import type { ScholarSearch, Suggestion } from '@/api/contract'
 import ActionButton from '@/components/ActionButton.vue'
 import Icon from '@/components/Icon.vue'
 import ScholarAvatar from '@/components/ScholarAvatar.vue'
@@ -17,6 +17,7 @@ import SkeletonBlock from '@/components/SkeletonBlock.vue'
 import StatePanel from '@/components/StatePanel.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
 import { navigateShared } from '@/composables/viewTransition'
+import { useSuggest } from '@/composables/useSuggest'
 
 interface AuthorChip {
     id: string
@@ -34,19 +35,59 @@ const bootstrapping = ref(false)
 const terms = computed(() => (typeof route.query.q === 'string' ? route.query.q.trim() : ''))
 const truncated = computed(() => !!result.value && result.value.total > result.value.items.length)
 let run = 0
+/** 学者检索只接受学者实体联想，成果标题候选不混入姓名输入。 */
+const {
+    items: suggestItems,
+    open: suggestOpen,
+    activeIndex: suggestActive,
+    query: querySuggest,
+    close: closeSuggest,
+    onKeydown: onSuggestKeydown,
+} = useSuggest({ filter: (item) => item.entityType === 'scholar' })
 
 function search(): void {
+    closeSuggest()
     router.push({ query: keyword.value.trim() ? { q: keyword.value.trim() } : {} })
 }
 
 function clearKeyword(): void {
     keyword.value = ''
+    closeSuggest()
     router.push({ query: {} })
+}
+
+function onKeywordInput(): void {
+    querySuggest(keyword.value)
+}
+
+function onKeywordFocus(): void {
+    if (keyword.value.trim() && !suggestOpen.value) querySuggest(keyword.value)
+}
+
+function onSuggestFocusOut(event: FocusEvent): void {
+    const next = event.relatedTarget as Node | null
+    if (!next || !(event.currentTarget as HTMLElement).contains(next)) closeSuggest()
+}
+
+function onKeywordKeydown(event: KeyboardEvent): void {
+    const chosen = onSuggestKeydown(event)
+    if (chosen) applySuggestion(chosen)
+}
+
+function applySuggestion(item: Suggestion): void {
+    keyword.value = item.text
+    closeSuggest()
+    search()
 }
 
 /** 保留真实 href，组合键与中键可继续在新标签页打开。 */
 function scholarHref(id: string): string {
     return router.resolve({ name: 'scholar-detail', params: { id } }).href
+}
+
+/** 机构字段可能缺失或含空项，统一过滤后展示，避免异常响应触发模板错误。 */
+function institutionText(names: unknown): string {
+    return Array.isArray(names) ? names.filter((name): name is string => typeof name === 'string' && name !== '').join('、') : ''
 }
 
 /** 缩写圈从目录卡变形到学者门户的档案卡；组合键与中键保留浏览器默认行为。 */
@@ -98,6 +139,7 @@ async function bootstrapAuthors(token: number): Promise<void> {
 
 async function load(): Promise<void> {
     const token = ++run
+    closeSuggest()
     keyword.value = terms.value
     if (!terms.value) {
         // 已有速览作者（例如用户清空了关键词）时直接回到首位作者，不停留在空态。
@@ -113,6 +155,9 @@ async function load(): Promise<void> {
     try {
         const response = await api.searchScholars({ q: terms.value, page: 1, size: 20 })
         if (token !== run) return
+        if (!response || !Array.isArray(response.items)) {
+            throw new ApiError(0, 50001, '学者检索响应格式异常')
+        }
         result.value = response
         status.value = 'ready'
     } catch (error) {
@@ -150,27 +195,61 @@ watch(
             </dl>
         </header>
 
-        <form class="arc-searchbar" role="search" @submit.prevent="search">
-            <span class="arc-searchbar-icon" aria-hidden="true"><Icon name="search" :size="20" /></span>
-            <label class="sr-only" for="scholar-query">检索学者</label>
-            <input
-                id="scholar-query"
-                v-model="keyword"
-                type="search"
-                :placeholder="authorChips[0] ? `按姓名检索学者，例如 ${authorChips[0].name}` : '输入姓名检索学者'"
-                autocomplete="off"
-            />
-            <button
-                v-if="keyword.trim()"
-                type="button"
-                class="arc-searchbar-clear"
-                aria-label="清空关键词"
-                @click="clearKeyword"
+        <div class="arc-search-shell" @focusout="onSuggestFocusOut">
+            <form class="arc-searchbar" role="search" @submit.prevent="search">
+                <span class="arc-searchbar-icon" aria-hidden="true"><Icon name="search" :size="20" /></span>
+                <label class="sr-only" for="scholar-query">检索学者</label>
+                <input
+                    id="scholar-query"
+                    v-model="keyword"
+                    type="search"
+                    role="combobox"
+                    aria-autocomplete="list"
+                    aria-controls="scholar-suggest-list"
+                    :aria-expanded="suggestOpen"
+                    :aria-activedescendant="suggestActive >= 0 ? `scholar-suggest-${suggestActive}` : undefined"
+                    :placeholder="authorChips[0] ? `按姓名检索学者，例如 ${authorChips[0].name}` : '输入姓名检索学者'"
+                    autocomplete="off"
+                    @input="onKeywordInput"
+                    @focus="onKeywordFocus"
+                    @keydown="onKeywordKeydown"
+                />
+                <button
+                    v-if="keyword.trim()"
+                    type="button"
+                    class="arc-searchbar-clear"
+                    aria-label="清空关键词"
+                    @click="clearKeyword"
+                >
+                    <Icon name="close" :size="16" />
+                </button>
+                <ActionButton text="查找学者" size="sm" variant="signal" :rail="false" type="submit" />
+            </form>
+            <ul
+                v-if="suggestOpen && suggestItems.length"
+                id="scholar-suggest-list"
+                class="arc-suggest"
+                role="listbox"
+                aria-label="学者联想"
             >
-                <Icon name="close" :size="16" />
-            </button>
-            <ActionButton text="查找学者" size="sm" variant="signal" :rail="false" type="submit" />
-        </form>
+                <li v-for="(item, index) in suggestItems" :key="item.entityType + item.entityId" role="presentation">
+                    <button
+                        :id="`scholar-suggest-${index}`"
+                        type="button"
+                        class="arc-suggest-item"
+                        :class="{ 'is-active': index === suggestActive }"
+                        role="option"
+                        :aria-selected="index === suggestActive"
+                        @mousedown.prevent
+                        @click="applySuggestion(item)"
+                    >
+                        <Icon name="user" :size="15" aria-hidden="true" />
+                        <span class="arc-suggest-text">{{ item.text }}</span>
+                        <span class="arc-suggest-kind">学者</span>
+                    </button>
+                </li>
+            </ul>
+        </div>
 
         <nav v-if="authorChips.length" class="arc-author-strip" aria-label="最近成果作者速览">
             <span class="arc-author-strip-label">
@@ -247,7 +326,7 @@ watch(
                     <h2 class="arc-scholar-name">{{ scholar.name }}</h2>
                     <p class="arc-scholar-inst">
                         <Icon name="building" :size="16" />
-                        <span>{{ scholar.institutionNames.join('、') || '机构未详' }}</span>
+                        <span>{{ institutionText(scholar.institutionNames) || '机构未详' }}</span>
                     </p>
                     <div class="arc-scholar-foot">
                         <span class="mono arc-scholar-id">#{{ scholar.id }}</span>

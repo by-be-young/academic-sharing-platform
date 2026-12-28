@@ -25,6 +25,8 @@ const help = ref<HTMLDialogElement>()
 const dial = ref<HTMLDialogElement>()
 const compass = ref<HTMLButtonElement>()
 const direction = ref(0)
+/** 指针连续角度（可为负或超过 360），保证跨分区切换始终走最短弧而不是绕行 270°。 */
+const angle = ref(0)
 const header = ref<HTMLElement>()
 let releaseHelp: (() => void) | null = null
 let releaseDial: (() => void) | null = null
@@ -47,8 +49,17 @@ function openHelp() {
 function closeHelp() {
     if (help.value?.open) help.value.close()
 }
+/** 按最短弧更新方向：四个分区时相邻切换为 ±90°，对向切换为 180°。 */
+function orient(index: number) {
+    const count = navigation.length
+    const next = ((index % count) + count) % count
+    const forward = ((next - direction.value) % count + count) % count
+    const shortest = forward > count / 2 ? forward - count : forward
+    angle.value += shortest * step
+    direction.value = next
+}
 function pointTo(index: number) {
-    direction.value = (index + navigation.length) % navigation.length
+    orient(index)
     dial.value?.querySelectorAll('a')[direction.value]?.focus()
 }
 function openDial() {
@@ -73,6 +84,19 @@ function onHelpClose() {
 function outside(event: Event) {
     if (event.target instanceof Node && !header.value?.contains(event.target)) menuOpen.value = false
 }
+async function focusSearch() {
+    closeMenu()
+    if (!['/', '/archive/outputs'].includes(route.path)) await router.push('/archive/outputs')
+    await nextTick()
+    document.querySelector<HTMLInputElement>('#home-query, #archive-query')?.focus()
+}
+/** 页脚快捷键按钮与全局键盘快捷键复用同一动作入口。 */
+function onShortcutRequest(event: Event) {
+    const action = (event as CustomEvent<string>).detail
+    if (action === 'dial') openDial()
+    else if (action === 'help') openHelp()
+    else if (action === 'search') void focusSearch()
+}
 async function shortcut(event: KeyboardEvent) {
     if (event.defaultPrevented || event.isComposing || event.repeat || event.ctrlKey || event.metaKey ||
         event.altKey || help.value?.open || dial.value?.open || !(event.target instanceof HTMLElement) ||
@@ -84,19 +108,18 @@ async function shortcut(event: KeyboardEvent) {
     else if (key === 'escape') closeMenu()
     else if (key === '/') {
         event.preventDefault()
-        closeMenu()
-        if (!['/', '/archive/outputs'].includes(route.path)) await router.push('/archive/outputs')
-        await nextTick()
-        document.querySelector<HTMLInputElement>('#home-query, #archive-query')?.focus()
+        await focusSearch()
     }
 }
 onMounted(() => {
     window.addEventListener('keydown', shortcut)
+    window.addEventListener('scholaris:shortcut', onShortcutRequest)
     document.addEventListener('pointerdown', outside)
     document.addEventListener('focusin', outside)
 })
 onUnmounted(() => {
     window.removeEventListener('keydown', shortcut)
+    window.removeEventListener('scholaris:shortcut', onShortcutRequest)
     document.removeEventListener('pointerdown', outside)
     document.removeEventListener('focusin', outside)
     releaseHelp?.()
@@ -150,9 +173,9 @@ watch(() => route.fullPath, () => { menuOpen.value = false; closeDial(); closeHe
         @click.self="closeDial" @close="onDialClose"
         @keydown.left.prevent="pointTo(direction - 1)" @keydown.right.prevent="pointTo(direction + 1)">
         <div class="dial-face">
-            <div class="dial-arm" :style="{ rotate: direction * step + 'deg' }"></div>
+            <div class="dial-arm" :style="{ rotate: angle + 'deg' }"></div>
             <RouterLink v-for="(item, i) in navigation" :key="item.to" :to="item.to" :style="{ '--angle': i * step + 'deg' }"
-                :class="{ selected: direction === i }" @focus="direction = i" @pointermove="pointTo(i)" @click="closeDial">
+                :class="{ selected: direction === i }" @focus="orient(i)" @pointermove="pointTo(i)" @click="closeDial">
                 <Icon :name="item.icon" /><span>{{ item.label }}</span>
             </RouterLink>
             <button type="button" @click="closeDial" aria-label="关闭分区导航">×</button>

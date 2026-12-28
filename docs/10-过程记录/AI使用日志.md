@@ -58,6 +58,7 @@
 | v1.50 | 2026-12-27 | 吴昌骏 / 待评审 | 追加真实数据批量采集与生产导入执行记录：OpenAlex/Crossref 14,984 条采集、14,578 条真实成果入库、ES 与学者投影重建、正式统计切换与 ECS 上线验证 |
 | v1.51 | 2026-12-27 | 吴昌骏 / 待评审 | 追加真实数据十万级扩容与 OpenAlex 二级领域分类执行记录：10.29 万真实公开成果入库、26 个二级领域幂等回填、ES v4/学者投影 v5/统计正式快照重建与公网复测 |
 | v1.52 | 2026-12-27 | 吴昌骏 / 待评审 | 追加真实数据二十万级扩容与线上刷新执行记录：20.85 万真实公开成果入库、OpenAlex 二级回填 99.65%、ES v5/学者投影 v6/统计快照刷新及成果详情堆内存修复 |
+| v1.53 | 2026-12-29 | 吴昌骏 / 待评审 | 追加三份测试材料前端 UI/UX 修复、健壮性加固与前端攻击性测试执行记录 |
 
 ## 修订记录
 
@@ -2311,3 +2312,17 @@ deepseekV4.1flash 按用户“全部合入分组主分支，并且修复完善�
 | 合并与发布 | 功能与文档提交 `4cf50626` 经 PR #97 的 `docs` 与两次 `verify` 检查全部通过后合入 develop（合并提交 `ef4b5ef32ee4ce6f8a58286142aba0a549b2e790`），从合并后 develop 构建并单服务发布 `web-ui-ef4b5ef-20261227`：`web.tar.gz` SHA256 `45b2daf788069329d558e3e3f12d3ec32653e3813dd13f86d31dc46b777deb94`，58 个构建文件逐项校验通过；旧镜像 `74d5cc97d2ed6c5fbf91249372f01390ec7efd045469eec15e00d917d7438446` 标记为 `scholaris-web:before-web-ui-ef4b5ef-20261227`，新镜像 `b01af37e96cbca726ad77bc8b29bf9bb9f526d6ab60cef31586247f4956b89d6` 为 `scholaris-web:latest`；仅重建 web 容器，其余容器未变，健康状态 healthy。公网核对：HTTP 首页 301 跳转 HTTPS；入口 `assets/index-CFKdG5q4.js` 远程 SHA256 与本地一致（`ebf896724588300671f2343c8665acd16be638df36dd8d7b627b75ab721fc3af`），总样式 `assets/index-BkWof33T.css` 一致（`644a748f8f172ddf3ea0a9ca87cbded6c7cadab4912dbcdcfe72eac52a72ec4d`）；`/healthz` 返回 200 且 body 为 `ok`，`/api/v1/ping` 返回 `pong`；公网 Chrome 1366/375 复走查无横向溢出，首屏学科中文名与加载/失败/就绪三态等高符合预期，证据存 `build/ui/p17-public-*.png`、`p17-public-audit.json` |
 | 待确认 | [优化计划](../05-构件设计/ui/UI与交互优化计划.md) §11.17 收窄与结论；视觉规范 v3.19、UI 设计说明书 v1.24（§3.19）、优化计划 v0.18、页面 00/01/03/04/06 的人工评审 |
 | 交接 | [UI-P17 交接](交接/UI-P17-20261227-交接.md) |
+
+## 2026-12-29 · 三份测试材料前端 UI/UX 修复与攻击性测试 · PRM-TEST-014 · 未评审
+
+| 项目 | 记录 |
+| --- | --- |
+| 任务 / 工具 / 模型 | 三份测试材料前端 UI/UX 修复与攻击性测试；Agent 主代理；模型未提供；吴昌骏；基线 `9ae4c3c3`（develop） |
+| 提示词 | [PRM-TEST-014](../../prompts/test/PRM-TEST-014-三份测试报告前端修复与攻击性测试.md)（v1.0.0），登记见 [prompts/README.md](../../prompts/README.md) §4.2 |
+| 范围 | 依据《吴文轩-公网界面走查记录-20261228》《格物志线上功能与性能测试报告》《人工测试缺陷清单-20261228》修复登录注册错误反馈合并、429 Retry-After 中文提示、保存登录身份、零权限隐藏管理入口、按权限门禁工作台模块、检索联想与防抖/键盘导航、年份按分面收敛、深页分页省略号与边界页、顶栏分区指针最短弧旋转、页脚快捷键按钮联动。攻击性测试暴露问题同步加固：登录与权限页空字段本地拦截；`api/client.ts` 对带 id 的 scholar/output 路径参数统一 `encodeURIComponent`，校验成功信封 `data` 字段，刷新响应非 JSON 或缺 data 时清空会话并回退原 401；检索非法页码统一回退第 1 页、`size<=0`/NaN 回退默认每页 10 条、缺 `items/facets` 展示格式异常；`useSuggest` 过滤 null/缺字段/非法实体类型候选；学者目录缺 `items` 显示错误态、机构缺失回退“机构未详”；`hasPermission` 要求权限数组；权限页空账号或空理由本地拦截 |
+| 测试 | 新增 `attack-auth.spec.ts`（47）、`attack-api.spec.ts`（26）、`attack-search.spec.ts`（42）、`attack-workbench.spec.ts`（35）、`attack-navigation.spec.ts`（15），共 5 文件 165 项；`search-view.spec.ts` 与 `workbench.spec.ts` 补充回归断言 |
+| 验证 | `npm run typecheck`、`npm run test --workspace @asp/web`（19 文件 324 项全部通过）、`npm run build`（205 个模块转换成功）、`npm run check:docs` 与 `git diff --check` 通过 |
+| 未执行 | 本轮未重新执行真实浏览器走查、公网部署验证或 Chrome 以外浏览器验证；BUG-03 刷新后会话恢复、BUG-07 按 IP 限流、BUG-11/BUG-12 分面计数与学科层级、UX-03 最近排序日期口径、F-01 相似成果 504 与 BUG-05 刷新后保留限流提示待跨端/产品/后端确认 |
+| 边界 | 仅改前端展示层、请求边界与测试；未改后端、数据库、契约、数据面与视觉主题；未新增依赖；改动提交至功能分支，未合入 develop |
+| 待确认 | 跨端/后端缺陷的处理方案；`PRM-TEST-014` 与新增 AI 日志条目的人工评审 |
+| 交接 | 本条目为执行记录，待功能分支评审后合入 develop |
