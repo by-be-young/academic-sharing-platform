@@ -50,6 +50,10 @@ class ElasticsearchOutputIndexTest {
             assertEquals(List.of("claimed", "unclaimed"), item.authors().stream().map(a -> a.claimState()).toList());
             assertEquals(List.of("样本机构"), item.authors().getFirst().institutionNames());
             assertEquals(2, es.requests.size());
+            var outputBody = JSON.readTree(es.requests.getFirst().body());
+            assertEquals(1, outputBody.get("sort").size());
+            assertTrue(outputBody.at("/sort/0").has("output_id"));
+            assertFalse(outputBody.get("_source").toString().contains("abstract"));
             var batch = es.requests.getLast();
             assertEquals(SCHOLAR_SEARCH, batch.path());
             assertEquals("POST", batch.method());
@@ -80,7 +84,7 @@ class ElasticsearchOutputIndexTest {
                  "aggregations":{"type":{"buckets":[{"key":{"value":"paper"},"doc_count":2}]}}}
                 """)) {
             var pit = es.index.open();
-            assertEquals("first", pit);
+            assertEquals("pit-1", pit);
             var after = JSON.readTree("[9,1,2]");
             for (var sort : List.of(Sort.citations, Sort.recency)) {
                 var filter = new Criteria("样本", List.of("paper"), List.of("AI"), List.of("1"), 2020, 2025, sort);
@@ -90,6 +94,9 @@ class ElasticsearchOutputIndexTest {
                 assertEquals(after, body.get("search_after"));
                 assertFalse(body.has("from"));
                 assertEquals(4, body.at("/query/bool/filter").size());
+                assertEquals("output_type", body.at("/aggs/type/terms/field").asText());
+                assertFalse(body.at("/aggs/type").has("composite"));
+                assertTrue(body.get("_source").isArray());
                 assertEquals("asc", body.at("/sort/2/output_id").asText());
                 assertEquals("desc", body.at(sort == Sort.citations
                         ? "/sort/0/citation_count/order" : "/sort/0/publish_date/order").asText());
@@ -98,6 +105,49 @@ class ElasticsearchOutputIndexTest {
             es.index.close(pit);
             assertEquals("DELETE", es.requests.getLast().method());
             assertEquals("new", JSON.readTree(es.requests.getLast().body()).get("id").asText());
+        }
+    }
+
+    @Test
+    void reusesPitAcrossRequestsWhenEnabled() throws IOException {
+        try (var es = new EsFixture("""
+                {"timed_out":false,"_shards":{"failed":0},"hits":{"total":{"value":2},"hits":[
+                  {"_source":{"scholar_id":"2","claim_status":"unclaimed"}},
+                  {"_source":{"scholar_id":"1","claim_status":"claimed"}}
+                ]}}
+                """, OUTPUTS, 10)) {
+            String first = es.index.open();
+            String second = es.index.open();
+            assertEquals("pit-1", first);
+            assertEquals("pit-1", second);
+            assertTrue(es.requests.getFirst().path().startsWith("/asp_outputs/_stats/refresh"));
+            assertEquals("/asp_outputs/_pit?keep_alive=2m", es.requests.get(1).path());
+            assertEquals(3, es.requests.size());
+            assertTrue(es.requests.getLast().path().startsWith("/asp_outputs/_stats/refresh"));
+        }
+    }
+
+    /** 同一 refresh 代次内热点查询只打一次 ES；代次变化后缓存自动失效。 */
+    @Test
+    void cachesHotPageWithinRefreshGenerationAndInvalidatesOnNextGeneration() throws IOException {
+        try (var es = new EsFixture("""
+                {"timed_out":false,"_shards":{"failed":0},"hits":{"total":{"value":2},"hits":[
+                  {"_source":{"scholar_id":"1","claim_status":"claimed"}},
+                  {"_source":{"scholar_id":"2","claim_status":"unclaimed"}}
+                ]}}
+                """, OUTPUTS, 10)) {
+            String pit = es.index.open();
+            var first = es.index.search(pit, QUERY, 0, null);
+            int afterFirst = es.requests.size();
+            var second = es.index.search(pit, QUERY, 0, null);
+            assertEquals(afterFirst, es.requests.size());
+            assertEquals(first.items(), second.items());
+
+            es.refreshGeneration = 2;
+            String nextPit = es.index.open();
+            assertNotEquals(pit, nextPit);
+            es.index.search(nextPit, QUERY, 0, null);
+            assertTrue(es.requests.size() > afterFirst + 2);
         }
     }
 
@@ -130,12 +180,17 @@ class ElasticsearchOutputIndexTest {
         private final HttpServer server;
         private final ElasticsearchOutputIndex index;
         private final ElasticsearchScholarIndex directory;
+        private volatile long refreshGeneration = 1;
 
         private EsFixture(String scholars) throws IOException {
-            this(scholars, OUTPUTS);
+            this(scholars, OUTPUTS, 0);
         }
 
         private EsFixture(String scholars, String outputs) throws IOException {
+            this(scholars, outputs, 0);
+        }
+
+        private EsFixture(String scholars, String outputs, long pitReuseSeconds) throws IOException {
             server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
             server.createContext("/", exchange -> {
                 try (exchange) {
@@ -144,7 +199,11 @@ class ElasticsearchOutputIndexTest {
                             new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8)));
                     var response = switch (path) {
                         case "/_alias/asp_outputs" -> "{\"asp_outputs_v1\":{}}";
-                        case "/asp_outputs/_pit?keep_alive=2m" -> "{\"id\":\"first\"}";
+                        case "/asp_outputs/_stats/refresh?filter_path=indices.*.primaries.refresh.total",
+                             "/asp_outputs/_stats/refresh?filter_path=indices.%2A.primaries.refresh.total" ->
+                                "{\"indices\":{\"asp_outputs_v1\":{\"primaries\":{\"refresh\":{\"total\":"
+                                        + refreshGeneration + "}}}}}";
+                        case "/asp_outputs/_pit?keep_alive=2m" -> "{\"id\":\"pit-" + refreshGeneration + "\"}";
                         case OUTPUT_SEARCH -> outputs;
                         case SCHOLAR_SEARCH -> scholars;
                         default -> "{}";
@@ -157,7 +216,7 @@ class ElasticsearchOutputIndexTest {
             });
             server.start();
             var client = RestClient.builder().baseUrl("http://127.0.0.1:" + server.getAddress().getPort()).build();
-            index = new ElasticsearchOutputIndex(client);
+            index = new ElasticsearchOutputIndex(client, FacetCache.disabled(), pitReuseSeconds);
             directory = new ElasticsearchScholarIndex(client);
         }
 

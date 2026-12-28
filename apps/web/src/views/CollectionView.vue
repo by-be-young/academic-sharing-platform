@@ -9,17 +9,23 @@ import WorkPanel from '@/components/WorkPanel.vue'
 import type { IconName } from '@/components/icons'
 import type { SegmentedOption, StatusTone } from '@/components/ui-types'
 import * as api from '@/api/workbench'
-import { session } from '@/api/client'
+import { ApiError, session } from '@/api/client'
 import { formatAsOf } from '@/api/format'
+import { hasPermission } from '@/api/permissions'
 import { useTask } from '@/api/task'
 
 /**
  * 采集任务管理：创建任务、按状态药丸筛选，列表用状态灯、信号黄进度条与下游三段回执表达进度；
  * 停止与重开携带服务端最新版本，操作理由必填。
  */
-const { busy, failed, message, run } = useTask()
-/** 访客只展示访问门禁，不请求采集任务列表。 */
+const { busy, failed, message, error, run } = useTask()
+/** 访客只展示访问门禁，不请求采集任务列表；无权限账号直接提示无权限，不渲染表单与筛选。 */
 const signedIn = Boolean(session.accessToken)
+const forbidden = ref(signedIn && !hasPermission('collection:manage'))
+async function act(job: () => Promise<void>) {
+    await run(job)
+    if (error.value instanceof ApiError && error.value.status === 403) forbidden.value = true
+}
 
 const page = ref(1), total = ref(0), rows = ref<api.CollectionTask[]>([])
 const status = ref<api.CollectionTask['status']>(), sourceId = ref('')
@@ -106,7 +112,10 @@ async function refresh(next: number) {
     total.value = data.total
     page.value = data.page
 }
-function load(next: number) { run(() => refresh(next)) }
+function load(next: number) {
+    if (forbidden.value) return
+    void act(() => refresh(next))
+}
 function selectStatus(next?: api.CollectionTask['status']) {
     if (status.value === next) return
     status.value = next
@@ -115,10 +124,10 @@ function selectStatus(next?: api.CollectionTask['status']) {
 function clearStatus() { selectStatus(undefined) }
 function focusSource() { sourceInput.value?.focus() }
 onMounted(() => {
-    if (signedIn) load(1)
+    if (signedIn && !forbidden.value) load(1)
 })
 function create() {
-    run(async () => {
+    act(async () => {
         const task = await api.createCollectionTask({ sourceId: sourceId.value, mode: mode.value, windowStart: null, windowEnd: null })
         sourceId.value = ''
         status.value = undefined
@@ -127,7 +136,7 @@ function create() {
     })
 }
 function change(task: api.CollectionTask) {
-    run(async () => {
+    act(async () => {
         const action = ['FAILED', 'STOPPED'].includes(task.status) ? 'reopen' : 'stop'
         await api.actOnCollectionTask(task.id, { action, version: task.version, reason: reasons.value[task.id]! })
         delete reasons.value[task.id]
@@ -149,6 +158,8 @@ function change(task: api.CollectionTask) {
         :page="page"
         :total="total"
         :guest="!signedIn"
+        :forbidden="forbidden"
+        forbidden-text="当前账号没有「采集管理」权限。如需创建或跟踪采集任务，请联系管理员授予 collection:manage 权限。"
         gate-text="登录并具备采集管理权限后，可创建、筛选与跟踪采集任务。"
         @load="load"
     >

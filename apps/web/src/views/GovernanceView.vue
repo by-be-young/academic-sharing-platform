@@ -8,16 +8,22 @@ import WorkEmpty from '@/components/WorkEmpty.vue'
 import WorkPanel from '@/components/WorkPanel.vue'
 import type { SegmentedOption } from '@/components/ui-types'
 import * as api from '@/api/workbench'
-import { session } from '@/api/client'
+import { ApiError, session } from '@/api/client'
+import { hasPermission } from '@/api/permissions'
 import { useTask } from '@/api/task'
 
 /**
  * 数据治理：左侧治理队列，右侧核对候选对比、影响三环与审计回执。
  * 预览固定对象版本，执行只提交 previewId 与 version，不重放旧预览。
  */
-const { busy, failed, message, run } = useTask()
-/** 访客只展示访问门禁，不读取治理队列。 */
+const { busy, failed, message, error, run } = useTask()
+/** 访客只展示访问门禁，不读取治理队列；无 data:govern 权限时直接提示无权限，不渲染治理表单。 */
 const signedIn = Boolean(session.accessToken)
+const forbidden = ref(signedIn && !hasPermission('data:govern'))
+async function act(job: () => Promise<void>) {
+    await run(job)
+    if (error.value instanceof ApiError && error.value.status === 403) forbidden.value = true
+}
 
 const page = ref(1), total = ref(0), rows = ref<api.GovernanceItem[]>([])
 const item = ref<api.GovernanceItem>()
@@ -75,9 +81,12 @@ async function refresh(next: number) {
     total.value = data.total
     page.value = data.page
 }
-function load(next: number) { run(() => refresh(next)) }
+function load(next: number) {
+    if (forbidden.value) return
+    void act(() => refresh(next))
+}
 onMounted(() => {
-    if (signedIn) load(1)
+    if (signedIn && !forbidden.value) load(1)
 })
 
 function pick(row: api.GovernanceItem) {
@@ -89,7 +98,7 @@ function pick(row: api.GovernanceItem) {
     execution.value = undefined
 }
 function check() {
-    run(async () => {
+    act(async () => {
         if (!item.value) return
         preview.value = await api.previewGovernance(item.value.id, {
             version: item.value.version,
@@ -101,7 +110,7 @@ function check() {
     })
 }
 function execute() {
-    run(async () => {
+    act(async () => {
         if (!item.value || !preview.value) return
         execution.value = await api.executeGovernance(item.value.id, {
             previewId: preview.value.previewId,
@@ -128,6 +137,8 @@ function execute() {
         :page="page"
         :total="total"
         :guest="!signedIn"
+        :forbidden="forbidden"
+        forbidden-text="当前账号没有「数据治理」权限。如需查看治理队列并执行变更，请联系管理员授予 data:govern 权限。"
         gate-text="登录并具备数据治理权限后，可查看治理队列、核对影响范围并执行变更。"
         @load="load"
     >

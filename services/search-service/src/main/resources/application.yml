@@ -1,12 +1,22 @@
 spring:
   application:
     name: search-service
+  data:
+    redis:
+      host: ${ASP_REDIS_HOST:127.0.0.1}
+      port: ${ASP_REDIS_PORT:6379}
+      password: ${ASP_REDIS_PASSWORD:}
+      connect-timeout: 300ms
+      timeout: 500ms
 server:
   address: ${ASP_SEARCH_BIND:127.0.0.1}
   port: ${ASP_SEARCH_PORT:8083}
 asp:
   search:
     cursor-key: "${ASP_SEARCH_CURSOR_KEY:}"
+    redis-prefix: "${ASP_SEARCH_REDIS_PREFIX:asp:search:}"
+    pit-reuse-seconds: ${ASP_SEARCH_PIT_REUSE_SECONDS:90}
+    facet-cache-ttl-seconds: ${ASP_SEARCH_FACET_CACHE_TTL_SECONDS:300}
   elasticsearch:
     endpoint: "${ASP_ES_ENDPOINT:http://127.0.0.1:9200}"
     user: "${ASP_ES_USER:}"

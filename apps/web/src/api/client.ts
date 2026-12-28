@@ -10,15 +10,18 @@ export class ApiError extends Error {
     readonly code: number
     readonly traceId: string | null
     readonly details: ErrorDetail[]
+    /** 限流响应的 Retry-After 秒数；缺失时为空，由界面回退为“稍后重试”。 */
+    readonly retryAfter: number | null
 
     constructor(status: number, code: number, message: string, traceId: string | null = null,
-                details: ErrorDetail[] = []) {
+                details: ErrorDetail[] = [], retryAfter: number | null = null) {
         super(message)
         this.name = 'ApiError'
         this.status = status
         this.code = code
         this.traceId = traceId
         this.details = details
+        this.retryAfter = retryAfter
     }
 
     /** 鏉冮檺涓嶈冻锛氶〉闈㈡嵁姝ゆ樉绀烘暣椤?403銆?*/
@@ -40,18 +43,28 @@ let fetchImpl: typeof fetch = (input, init) => fetch(input, init)
 let traceFactory: () => string = () =>
     globalThis.crypto?.randomUUID?.() ?? `trace-${Date.now()}-${Math.random().toString(16).slice(2)}`
 
+export interface SessionIdentity {
+    accountId: string
+    username: string
+    permissions: string[]
+    scholarId: string | null
+}
+
 /** 鍐呭瓨浼氳瘽锛氬埛鏂颁护鐗屼笉鍙锛岃闂护鐗屼笌 CSRF 鍙湪鏈〉鐢熷懡鍛ㄦ湡鍐呭瓨鍦ㄣ€?*/
 export const session = {
     accessToken: null as string | null,
     csrfToken: null as string | null,
+    identity: null as SessionIdentity | null,
     origin: 'https://localhost',
-    set(accessToken: string | null, csrfToken: string | null = null): void {
+    set(accessToken: string | null, csrfToken: string | null = null, identity: SessionIdentity | null = null): void {
         this.accessToken = accessToken
         this.csrfToken = csrfToken
+        this.identity = identity
     },
     clear(): void {
         this.accessToken = null
         this.csrfToken = null
+        this.identity = null
     },
 }
 
@@ -114,16 +127,19 @@ async function parse<T>(response: Response): Promise<T> {
     }
     if (!response.ok) {
         const error = (payload ?? {}) as Partial<ErrorEnvelope>
+        const retryHeader = response.headers.get('Retry-After')
+        const retryAfter = retryHeader && /^\d+$/.test(retryHeader.trim()) ? Number(retryHeader.trim()) : null
         throw new ApiError(
             response.status,
             error.code ?? response.status * 100 + 1,
             error.message ?? 'Request failed',
             error.traceId ?? null,
             error.details ?? [],
+            retryAfter,
         )
     }
     const envelope = payload as Envelope<T> | null
-    if (!envelope || typeof envelope !== 'object' || envelope.code !== 0) {
+    if (!envelope || typeof envelope !== 'object' || envelope.code !== 0 || !('data' in envelope)) {
         throw new ApiError(response.status, ERROR_CODES.server, 'Malformed response envelope', null)
     }
     return envelope.data
@@ -145,12 +161,19 @@ async function refreshAccessToken(): Promise<boolean> {
         session.clear()
         return false
     }
-    const payload = (await response.json()) as Envelope<{ accessToken: string; csrfToken: string }>
-    if (payload.code !== 0) {
+    let payload: Envelope<{ accessToken: string; csrfToken: string; identity?: SessionIdentity }>
+    try {
+        payload = (await response.json()) as Envelope<{ accessToken: string; csrfToken: string; identity?: SessionIdentity }>
+    } catch {
+        // 网关返回非 JSON 刷新响应时同样视作会话失效，避免解析异常掩盖原 401。
         session.clear()
         return false
     }
-    session.set(payload.data.accessToken, payload.data.csrfToken)
+    if (payload.code !== 0 || !payload.data) {
+        session.clear()
+        return false
+    }
+    session.set(payload.data.accessToken, payload.data.csrfToken, payload.data.identity ?? null)
     return true
 }
 
@@ -198,22 +221,24 @@ export const api = {
     getScholarTimeline: (id: string, page: number, type?: import('./contract').OutputType) =>
         request<{ items: import('./contract').OutputSummary[]; page: number; size: number; total: number }>(
             `/api/v1/scholars/${encodeURIComponent(id)}/timeline`, { query: { type, page, size: 20 } }),
-    getPortalCompleteness: (id: string) => request<import('./contract').PortalCompleteness>(`/api/v1/scholars/${id}/completeness`),
+    getPortalCompleteness: (id: string) => request<import('./contract').PortalCompleteness>(`/api/v1/scholars/${encodeURIComponent(id)}/completeness`),
     /** 公开合作者列表：契约为数组响应，分页信息在响应头，客户端只消费数组并按满页推断是否还有更多。 */
     getScholarCoauthors: (id: string, page = 1, size = 20) =>
         request<import('./contract').ScholarCard[]>(`/api/v1/scholars/${encodeURIComponent(id)}/coauthors`, { query: { page, size } }),
     updateScholarPortal: (id: string, body: import('./contract').PortalUpdate, key: string) =>
-        request<import('./contract').ChangeReceipt>(`/api/v1/scholars/${id}`, { method: 'PATCH', body, idempotencyKey: key }),
+        request<import('./contract').ChangeReceipt>(`/api/v1/scholars/${encodeURIComponent(id)}`, { method: 'PATCH', body, idempotencyKey: key }),
     setPortalVisibility: (id: string, body: import('./contract').PortalVisibility, key: string) =>
-        request<import('./contract').ChangeReceipt>(`/api/v1/scholars/${id}/visibility`, { method: 'PUT', body, idempotencyKey: key }),
+        request<import('./contract').ChangeReceipt>(`/api/v1/scholars/${encodeURIComponent(id)}/visibility`, { method: 'PUT', body, idempotencyKey: key }),
     searchOutputs: (query: SearchQuery) => request<import('./contract').SearchResult>('/api/v1/search/outputs', { query: { ...query } as Record<string, unknown> }),
     searchScholars: (query: { q: string; page?: number; size?: number; institutionId?: string[] }) =>
         request<import('./contract').ScholarSearch>('/api/v1/search/scholars', { query: { ...query } as Record<string, unknown> }),
-    getScholarPortal: (id: string) => request<import('./contract').ScholarPortal>(`/api/v1/scholars/${id}`),
-    getOutput: (id: string) => request<import('./contract').OutputDetail>(`/api/v1/outputs/${id}`),
-    getRelated: (id: string) => request<import('./contract').RelatedResults>(`/api/v1/outputs/${id}/related`),
+    suggestSearch: (prefix: string, limit = 10, signal?: AbortSignal) =>
+        request<import('./contract').Suggestion[]>('/api/v1/search/suggest', { query: { prefix, limit }, signal }),
+    getScholarPortal: (id: string) => request<import('./contract').ScholarPortal>(`/api/v1/scholars/${encodeURIComponent(id)}`),
+    getOutput: (id: string) => request<import('./contract').OutputDetail>(`/api/v1/outputs/${encodeURIComponent(id)}`),
+    getRelated: (id: string) => request<import('./contract').RelatedResults>(`/api/v1/outputs/${encodeURIComponent(id)}/related`),
     getSupplement: (id: string) =>
-        request<import('./contract').OutputSupplement>(`/api/v1/outputs/${id}/supplement`),
+        request<import('./contract').OutputSupplement>(`/api/v1/outputs/${encodeURIComponent(id)}/supplement`),
     getSourceCompleteness: (id: string) =>
-        request<import('./contract').SourceCompleteness>(`/api/v1/outputs/${id}/source-completeness`),
+        request<import('./contract').SourceCompleteness>(`/api/v1/outputs/${encodeURIComponent(id)}/source-completeness`),
 }

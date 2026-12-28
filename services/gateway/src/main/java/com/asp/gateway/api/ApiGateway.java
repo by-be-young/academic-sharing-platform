@@ -34,6 +34,7 @@ public class ApiGateway {
         "x-snapshot-id", "x-page", "x-page-size", "x-total-count");
 
     private final HttpClient client = HttpClient.newBuilder()
+        .version(HttpClient.Version.HTTP_1_1)
         .connectTimeout(Duration.ofSeconds(2)).build();
     private final ObjectMapper json;
     private final Map<String, String> routes;

@@ -58,6 +58,12 @@ export interface SearchResult {
     facets: SearchFacets
 }
 
+export interface Suggestion {
+    text: string
+    entityType: 'output' | 'scholar'
+    entityId: string
+}
+
 export interface ScholarFacet {
     name: 'field' | 'institutionId'
     buckets: FacetBucket[]

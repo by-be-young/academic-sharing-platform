@@ -5,17 +5,19 @@ import StatusBadge from '@/components/StatusBadge.vue'
 import WorkEmpty from '@/components/WorkEmpty.vue'
 import WorkPanel from '@/components/WorkPanel.vue'
 import * as api from '@/api/workbench'
-import { session } from '@/api/client'
+import { ApiError, session } from '@/api/client'
 import { formatAsOf } from '@/api/format'
+import { hasPermission } from '@/api/permissions'
 import { useTask } from '@/api/task'
 
 /**
  * 审计记录：按追踪号、操作人与对象筛选，事件以时间轴式条目展示，
  * 变更前后值按顶层字段并排对比并高亮差异字段；只展示服务已脱敏的快照。
  */
-const { busy, failed, message, run } = useTask()
-/** 访客只展示访问门禁，不读取审计记录。 */
+const { busy, failed, message, error, run } = useTask()
+/** 访客只展示访问门禁，不读取审计记录；无 data:govern 权限时直接提示无权限，不渲染筛选表单。 */
 const signedIn = Boolean(session.accessToken)
+const forbidden = ref(signedIn && !hasPermission('data:govern'))
 
 const page = ref(1), total = ref(0), rows = ref<api.AuditEvent[]>([])
 const filters = ref({ traceId: '', actorId: '', objectType: '', objectId: '', result: '' })
@@ -67,21 +69,23 @@ function resultTone(result: string): 'success' | 'danger' | 'neutral' {
     return 'neutral'
 }
 
-function load(next: number) {
-    run(async () => {
+async function load(next: number) {
+    if (forbidden.value) return
+    await run(async () => {
         rows.value = []
         const data = await api.listAuditEvents({ ...filters.value, page: next, size: 20 })
         rows.value = data.items
         page.value = data.page
         total.value = data.total
     })
+    if (error.value instanceof ApiError && error.value.status === 403) forbidden.value = true
 }
 function resetFilters() {
     filters.value = { traceId: '', actorId: '', objectType: '', objectId: '', result: '' }
     load(1)
 }
 onMounted(() => {
-    if (signedIn) load(1)
+    if (signedIn && !forbidden.value) load(1)
 })
 </script>
 
@@ -97,6 +101,8 @@ onMounted(() => {
         :page="page"
         :total="total"
         :guest="!signedIn"
+        :forbidden="forbidden"
+        forbidden-text="当前账号没有「数据治理」权限。如需查看审计记录，请联系管理员授予 data:govern 权限。"
         gate-text="登录并具备审计权限后，可按追踪号、操作人与对象筛选并查看审计记录。"
         @load="load"
     >

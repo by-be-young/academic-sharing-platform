@@ -10,8 +10,9 @@ import { useRoute, useRouter } from 'vue-router'
 
 import { ApiError, api } from '@/api/client'
 import { BROWSE_YEAR_FROM } from '@/api/browse'
-import type { SearchResult, SortMode } from '@/api/contract'
+import type { SearchResult, SortMode, Suggestion } from '@/api/contract'
 import { fieldLabel, typeLabel } from '@/api/format'
+import { useSuggest } from '@/composables/useSuggest'
 import ActionButton from '@/components/ActionButton.vue'
 import Chip from '@/components/Chip.vue'
 import Icon from '@/components/Icon.vue'
@@ -53,11 +54,21 @@ const keyword = ref('')
 const status = ref<'loading' | 'ready' | 'forbidden' | 'error'>('loading')
 const result = ref<SearchResult | null>(null)
 const failure = ref<ApiError | null>(null)
+/** 每次成功响应递增，仅在结果真正到达时触发一次入场动画，输入或筛选切换过程中不重播。 */
+const resultRevision = ref(0)
 /** 保留旧结果期间的更新标记，避免筛选时列表瞬间清空引起跳动 */
 const loading = ref(false)
 const view = ref<'rows' | 'cards'>('rows')
 const jumpValue = ref('')
 let sequence = 0
+const {
+    items: suggestItems,
+    open: suggestOpen,
+    activeIndex: suggestActive,
+    query: querySuggest,
+    close: closeSuggest,
+    onKeydown: onSuggestKeydown,
+} = useSuggest()
 
 function values(key: string): string[] {
     const raw = route.query[key]
@@ -69,7 +80,11 @@ const types = computed(() => values('type'))
 const fields = computed(() => values('field'))
 const years = computed(() => ({ from: values('yearFrom')[0] ?? '', to: values('yearTo')[0] ?? '' }))
 const sort = computed<SortMode>(() => (values('sort')[0] as SortMode) ?? 'relevance')
-const page = computed(() => Math.max(1, Number(values('page')[0] ?? 1) || 1))
+const page = computed(() => {
+    const raw = Number(values('page')[0] ?? 1)
+    // 非法、负数、小数与溢出页码统一回到第 1 页，避免把越界页码透传给网关。
+    return Number.isSafeInteger(raw) && raw >= 1 ? raw : 1
+})
 
 const windowEnd = 10000 / PAGE_SIZE
 const cursor = computed(() => (page.value > windowEnd ? values('cursor')[0] : undefined))
@@ -89,8 +104,9 @@ const hasConditions = computed(
 )
 
 const totalPages = computed(() => {
-    const total = result.value?.total ?? 0
-    const size = result.value?.size ?? PAGE_SIZE
+    const total = Math.max(0, Number(result.value?.total) || 0)
+    const rawSize = Number(result.value?.size)
+    const size = Number.isFinite(rawSize) && rawSize > 0 ? rawSize : PAGE_SIZE
     return Math.max(1, Math.ceil(total / size))
 })
 
@@ -180,53 +196,59 @@ const nextDisabled = computed(
     () => page.value >= totalPages.value || (page.value >= windowEnd && !result.value?.nextCursor),
 )
 
-const resultKey = computed(() =>
-    [
-        keyword.value.trim(),
-        types.value.join(','),
-        fields.value.join(','),
-        years.value.from,
-        years.value.to,
-        sort.value,
-        page.value,
-        cursor.value ?? '',
-        result.value?.items.map((item) => item.id).join(',') ?? '',
-    ].join('|'),
-)
+/** 前一万条内可直接跳页，深页只能从边界页继续用下一页按钮前进。 */
+const directPage = computed(() => Math.min(totalPages.value, windowEnd))
+/** 年份范围与步进以当前分面里有数据的年份为准；尚无分面数据时退回宽松范围。 */
+const yearBounds = computed(() => {
+    const years = (result.value?.facets.year ?? [])
+        .map((bucket) => ({ year: Number(bucket.value), count: bucket.count }))
+        .filter((item) => Number.isInteger(item.year) && item.year > 0 && item.count > 0)
+    if (!years.length) return null
+    return {
+        min: Math.min(...years.map((item) => item.year)),
+        max: Math.max(...years.map((item) => item.year)),
+    }
+})
+const yearMin = computed(() => yearBounds.value?.min ?? 1)
+const yearMax = computed(() => yearBounds.value?.max ?? 9999)
 
-/** 页码条：首尾页 + 当前页邻域，直跳只覆盖前一万条；深页由下一页按钮或浏览器历史到达。 */
+/** 页码条：首尾页 + 当前页邻域；省略号只在页码不连续处出现，深页时保留可直达的最后一页作为边界。 */
 type PageChip = { key: string; kind: 'page' | 'gap'; page?: number }
 
 const pageItems = computed<PageChip[]>(() => {
     const total = totalPages.value
-    const direct = Math.min(total, windowEnd)
+    const direct = directPage.value
     const current = page.value
-    const items: PageChip[] = []
-    const addPage = (value: number): void => {
-        items.push({ key: `p${value}`, kind: 'page', page: value })
-    }
-    const addGap = (at: number): void => {
-        if (items.length && items[items.length - 1]!.kind === 'gap') return
-        items.push({ key: `g${at}`, kind: 'gap' })
-    }
-    const has = (value: number): boolean => items.some((item) => item.page === value)
-
     if (total <= 7) {
-        for (let value = 1; value <= total; value += 1) addPage(value)
-        return items
+        return Array.from({ length: total }, (_, index) => ({
+            key: `p${index + 1}`,
+            kind: 'page' as const,
+            page: index + 1,
+        }))
     }
-    addPage(1)
-    const anchor = Math.min(current, direct)
-    const start = Math.max(2, anchor - 1)
-    const end = Math.min(direct - 1, anchor + 1)
-    if (start > 2) addGap(2)
-    for (let value = start; value <= end; value += 1) addPage(value)
-    if (end < direct - 1) addGap(end + 1)
-    if (!has(direct)) {
-        addGap(direct - 1)
-        addPage(direct)
+    const numbers = new Set<number>()
+    const add = (value: number): void => {
+        if (value >= 1 && value <= total) numbers.add(value)
     }
-    if (total > windowEnd && current > windowEnd && !has(current)) addPage(current)
+    add(1)
+    add(direct)
+    if (current > direct) {
+        add(direct - 1)
+        add(current)
+    } else {
+        add(current - 1)
+        add(current)
+        add(current + 1)
+    }
+    const sorted = [...numbers].sort((a, b) => a - b)
+    const items: PageChip[] = []
+    sorted.forEach((value, index) => {
+        const previous = sorted[index - 1]
+        if (previous !== undefined && value - previous > 1) {
+            items.push({ key: `g${previous}-${value}`, kind: 'gap' })
+        }
+        items.push({ key: `p${value}`, kind: 'page', page: value })
+    })
     return items
 })
 
@@ -271,6 +293,51 @@ function jumpTo(): void {
 function syncFromRoute(): void {
     const raw = route.query.q
     keyword.value = typeof raw === 'string' ? raw : ''
+    closeSuggest()
+}
+
+function onKeywordInput(): void {
+    querySuggest(keyword.value)
+}
+
+function onKeywordFocus(): void {
+    if (keyword.value.trim() && !suggestOpen.value) querySuggest(keyword.value)
+}
+
+function onSuggestFocusOut(event: FocusEvent): void {
+    const next = event.relatedTarget as Node | null
+    if (!next || !(event.currentTarget as HTMLElement).contains(next)) closeSuggest()
+}
+
+function onKeywordKeydown(event: KeyboardEvent): void {
+    const chosen = onSuggestKeydown(event)
+    if (chosen) applySuggestion(chosen)
+}
+
+function applySuggestion(item: Suggestion): void {
+    keyword.value = item.text
+    closeSuggest()
+    submit()
+}
+
+/** 年份输入：空值或低于数据可用年份时落到最小可用年份，超过最大可用年份时收束到最大年份。 */
+function onYearInput(which: 'from' | 'to', event: Event): void {
+    const input = event.target as HTMLInputElement
+    const raw = input.value.trim()
+    if (!raw) {
+        input.value = ''
+        push(which === 'from' ? { yearFrom: '' } : { yearTo: '' })
+        return
+    }
+    const parsed = Number(raw)
+    if (!Number.isFinite(parsed)) {
+        input.value = which === 'from' ? years.value.from : years.value.to
+        return
+    }
+    const clamp = Math.min(yearMax.value, Math.max(yearMin.value, Math.trunc(parsed)))
+    const next = String(clamp)
+    if (input.value !== next) input.value = next
+    push(which === 'from' ? { yearFrom: next } : { yearTo: next })
 }
 
 function push(next: Record<string, string | string[]>): void {
@@ -308,16 +375,19 @@ function onView(value: string): void {
 }
 
 function submit(): void {
+    closeSuggest()
     push({ q: keyword.value.trim() })
 }
 
 function clearKeyword(): void {
     keyword.value = ''
+    closeSuggest()
     push({ q: '' })
 }
 
 function reset(): void {
     keyword.value = ''
+    closeSuggest()
     router.push({ path: '/archive/outputs' })
 }
 
@@ -344,10 +414,19 @@ async function load(): Promise<void> {
             sort: sort.value,
             ...(cursor.value ? { cursor: cursor.value } : { page: page.value }),
             size: PAGE_SIZE,
-            facets: ['type', 'field', 'year', 'institutionId'],
+            facets: ['type', 'field', 'year'],
         })
         if (current !== sequence) return
+        // 网关或代理返回缺字段信封时按错误态处理，避免模板访问不存在字段导致整页崩溃。
+        if (
+            !response || !Array.isArray(response.items) || !response.facets ||
+            !Array.isArray(response.facets.type) || !Array.isArray(response.facets.field) ||
+            !Array.isArray(response.facets.year)
+        ) {
+            throw new ApiError(0, 50001, '检索响应格式异常')
+        }
         result.value = response
+        resultRevision.value += 1
         status.value = 'ready'
     } catch (error) {
         if (current !== sequence) return
@@ -367,10 +446,6 @@ watch(
     },
     { immediate: true },
 )
-
-function selectValue(event: Event): string {
-    return (event.target as HTMLInputElement).value
-}
 </script>
 
 <template>
@@ -397,27 +472,61 @@ function selectValue(event: Event): string {
             </dl>
         </header>
 
-        <form class="arc-searchbar" role="search" @submit.prevent="submit">
-            <span class="arc-searchbar-icon" aria-hidden="true"><Icon name="search" :size="20" /></span>
-            <label class="sr-only" for="archive-query">检索关键词</label>
-            <input
-                id="archive-query"
-                v-model="keyword"
-                type="search"
-                placeholder="标题、作者、关键词"
-                autocomplete="off"
-            />
-            <button
-                v-if="keyword.trim()"
-                type="button"
-                class="arc-searchbar-clear"
-                aria-label="清空关键词"
-                @click="clearKeyword"
+        <div class="arc-search-shell" @focusout="onSuggestFocusOut">
+            <form class="arc-searchbar" role="search" @submit.prevent="submit">
+                <span class="arc-searchbar-icon" aria-hidden="true"><Icon name="search" :size="20" /></span>
+                <label class="sr-only" for="archive-query">检索关键词</label>
+                <input
+                    id="archive-query"
+                    v-model="keyword"
+                    type="search"
+                    role="combobox"
+                    aria-autocomplete="list"
+                    aria-controls="archive-suggest-list"
+                    :aria-expanded="suggestOpen"
+                    :aria-activedescendant="suggestActive >= 0 ? `archive-suggest-${suggestActive}` : undefined"
+                    placeholder="标题、作者、关键词"
+                    autocomplete="off"
+                    @input="onKeywordInput"
+                    @focus="onKeywordFocus"
+                    @keydown="onKeywordKeydown"
+                />
+                <button
+                    v-if="keyword.trim()"
+                    type="button"
+                    class="arc-searchbar-clear"
+                    aria-label="清空关键词"
+                    @click="clearKeyword"
+                >
+                    <Icon name="close" :size="16" />
+                </button>
+                <ActionButton text="检索" size="sm" variant="signal" :rail="false" type="submit" />
+            </form>
+            <ul
+                v-if="suggestOpen && suggestItems.length"
+                id="archive-suggest-list"
+                class="arc-suggest"
+                role="listbox"
+                aria-label="搜索联想"
             >
-                <Icon name="close" :size="16" />
-            </button>
-            <ActionButton text="检索" size="sm" variant="signal" :rail="false" type="submit" />
-        </form>
+                <li v-for="(item, index) in suggestItems" :key="item.entityType + item.entityId" role="presentation">
+                    <button
+                        :id="`archive-suggest-${index}`"
+                        type="button"
+                        class="arc-suggest-item"
+                        :class="{ 'is-active': index === suggestActive }"
+                        role="option"
+                        :aria-selected="index === suggestActive"
+                        @mousedown.prevent
+                        @click="applySuggestion(item)"
+                    >
+                        <Icon :name="item.entityType === 'scholar' ? 'user' : 'paper'" :size="15" aria-hidden="true" />
+                        <span class="arc-suggest-text">{{ item.text }}</span>
+                        <span class="arc-suggest-kind">{{ item.entityType === 'scholar' ? '学者' : '成果' }}</span>
+                    </button>
+                </li>
+            </ul>
+        </div>
 
         <div class="arc-typebar" role="group" aria-label="成果类型">
             <Chip
@@ -466,21 +575,23 @@ function selectValue(event: Event): string {
                             :value="years.from"
                             type="number"
                             inputmode="numeric"
-                            min="1"
-                            max="9999"
+                            :min="yearMin"
+                            :max="yearMax"
                             placeholder="起"
-                            @change="push({ yearFrom: selectValue($event) })"
+                            :title="yearBounds ? `可用年份 ${yearMin}–${yearMax}` : undefined"
+                            @change="onYearInput('from', $event)"
                         />
                         <span aria-hidden="true">–</span>
                         <input
                             :value="years.to"
                             type="number"
                             inputmode="numeric"
-                            min="1"
-                            max="9999"
+                            :min="yearMin"
+                            :max="yearMax"
                             placeholder="止"
                             aria-label="结束年份"
-                            @change="push({ yearTo: selectValue($event) })"
+                            :title="yearBounds ? `可用年份 ${yearMin}–${yearMax}` : undefined"
+                            @change="onYearInput('to', $event)"
                         />
                     </div>
                 </div>
@@ -605,7 +716,7 @@ function selectValue(event: Event): string {
                 <template v-else>
                     <template v-if="result && result.items.length">
                         <div class="arc-results-body" :class="{ 'is-updating': loading }" :aria-busy="loading">
-                            <div :key="resultKey" class="arc-swap">
+                            <div :key="resultRevision" class="arc-swap">
                                 <SummaryList :items="result.items" :view="view" />
                             </div>
                         </div>
@@ -630,8 +741,13 @@ function selectValue(event: Event): string {
                                         v-else
                                         type="button"
                                         class="arc-page-btn arc-page-num"
-                                        :class="{ 'is-current': item.page === page }"
+                                        :class="{
+                                            'is-current': item.page === page,
+                                            'is-boundary': page > windowEnd && item.page === directPage,
+                                        }"
                                         :aria-current="item.page === page ? 'page' : undefined"
+                                        :aria-label="page > windowEnd && item.page === directPage ? `第 ${item.page} 页，可直接跳转的最后一页` : undefined"
+                                        :title="page > windowEnd && item.page === directPage ? '可直接跳转的最后一页' : undefined"
                                         :disabled="item.page === page"
                                         @click="goToPage(item.page!)"
                                     >

@@ -124,15 +124,75 @@
 }
 
 /* 检索条：与旧 .search-toolbar 同形，但输入框使用档案域自有边框与焦点样式 */
+.arc-search-shell {
+    position: relative;
+    min-width: 0;
+}
 .arc-searchbar {
     display: flex;
     align-items: center;
     gap: var(--asp-space-1);
-    padding: 5px 5px 5px var(--asp-space-2);
+    /* 右侧留出 10px：让 40px 高的按钮落在 9999px 圆角框的内切曲线内，不再压住圆弧边框 */
+    padding: 5px 10px 5px var(--asp-space-2);
     background: var(--asp-panel);
     border: 1px solid var(--asp-line-strong);
     border-radius: var(--asp-radius-pill);
     min-width: 0;
+}
+
+/* 搜索联想下拉：浮在检索条下方，不挤压后续类型条与结果区布局 */
+.arc-suggest {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    z-index: 30;
+    display: grid;
+    gap: 2px;
+    max-height: 320px;
+    margin: 0;
+    padding: 4px;
+    overflow: auto;
+    list-style: none;
+    background: var(--asp-panel);
+    border: 1px solid var(--asp-line-strong);
+    border-radius: var(--asp-radius-md);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12);
+}
+
+.arc-suggest-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 38px;
+    padding: 6px 10px;
+    border: 0;
+    border-radius: var(--asp-radius-sm);
+    background: transparent;
+    color: var(--asp-ink);
+    font-size: var(--asp-fs-meta);
+    text-align: left;
+    cursor: pointer;
+}
+
+.arc-suggest-item:hover,
+.arc-suggest-item.is-active {
+    background: var(--asp-sunken);
+}
+
+.arc-suggest-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.arc-suggest-kind {
+    flex-shrink: 0;
+    color: var(--asp-ink-muted);
+    font-size: var(--asp-fs-nano);
 }
 
 .arc-searchbar:focus-within {
@@ -485,6 +545,12 @@
     border-color: var(--asp-ink);
     color: var(--asp-paper);
     opacity: 1;
+}
+
+/* 深页场景下，可直达的最后一页用虚线与当前页区分 */
+.arc-page-btn.is-boundary:not(.is-current) {
+    border-style: dashed;
+    border-color: var(--asp-ink-muted);
 }
 
 .arc-page-gap {

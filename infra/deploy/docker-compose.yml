@@ -94,7 +94,7 @@ services:
       discovery.type: single-node
       cluster.routing.allocation.disk.threshold_enabled: "${ASP_ES_DISK_THRESHOLD:-false}"
       xpack.security.enabled: "false"
-      ES_JAVA_OPTS: "-Xms512m -Xmx512m"
+      ES_JAVA_OPTS: "${ASP_ES_JAVA_OPTS:--Xms1g -Xmx1g}"
     healthcheck:
       <<: *health
       test: ["CMD-SHELL", "curl -fsS 'localhost:9200/_cluster/health?wait_for_status=yellow&timeout=3s' | grep -q 'timed_out.:false'"]
@@ -178,9 +178,16 @@ services:
       ASP_SEARCH_BIND: 0.0.0.0
       ASP_ES_ENDPOINT: http://es:9200
       ASP_SEARCH_CURSOR_KEY: ${ASP_SEARCH_CURSOR_KEY:?缺少 ASP_SEARCH_CURSOR_KEY}
+      ASP_REDIS_HOST: redis
+      ASP_REDIS_PASSWORD: ${ASP_REDIS_PASSWORD:?缺少 ASP_REDIS_PASSWORD}
+      ASP_SEARCH_REDIS_PREFIX: ${ASP_SEARCH_REDIS_PREFIX:-asp:search:}
+      ASP_SEARCH_PIT_REUSE_SECONDS: ${ASP_SEARCH_PIT_REUSE_SECONDS:-90}
+      ASP_SEARCH_FACET_CACHE_TTL_SECONDS: ${ASP_SEARCH_FACET_CACHE_TTL_SECONDS:-300}
+      JAVA_TOOL_OPTIONS: -Xmx512m
     depends_on:
       auth: { condition: service_healthy }
       etl: { condition: service_healthy }
+      redis: { condition: service_healthy }
     healthcheck:
       <<: *health
       test: ["CMD","bash","-ec","exec 3<>/dev/tcp/127.0.0.1/8083; printf 'GET /health/ready HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3; read -r proto code rest <&3; test $$code = 200"]

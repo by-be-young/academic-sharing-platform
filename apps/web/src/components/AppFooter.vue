@@ -1,5 +1,12 @@
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
+
+type ShortcutAction = 'dial' | 'search' | 'help'
+
+/** 与顶栏快捷键共用事件入口：打开分区导航、进入并聚焦检索框、打开帮助。 */
+function runShortcut(action: ShortcutAction): void {
+    window.dispatchEvent(new CustomEvent('scholaris:shortcut', { detail: action }))
+}
 </script>
 <template>
     <footer class="site-footer">
@@ -21,8 +28,19 @@ import { RouterLink } from 'vue-router'
                 </div>
             </div>
             <div class="footer-bottom">
-                <span class="mono">ACADEMIC ARCHIVE / 2026</span><span>G 分区导航　 / 检索　 ? 帮助</span
-                ><a href="/NOTICE.txt">图形与许可 ↗</a>
+                <span class="mono">ACADEMIC ARCHIVE / 2026</span>
+                <span class="footer-shortcuts">
+                    <button type="button" class="footer-shortcut" title="打开分区导航 (G)" @click="runShortcut('dial')">
+                        <kbd>G</kbd><span>分区导航</span>
+                    </button>
+                    <button type="button" class="footer-shortcut" title="前往并聚焦检索框 (/)" @click="runShortcut('search')">
+                        <kbd>/</kbd><span>检索</span>
+                    </button>
+                    <button type="button" class="footer-shortcut" title="打开键盘与手势帮助 (?)" @click="runShortcut('help')">
+                        <kbd>?</kbd><span>帮助</span>
+                    </button>
+                </span>
+                <a href="/NOTICE.txt">图形与许可 ↗</a>
             </div>
         </div>
     </footer>

@@ -7,6 +7,8 @@ import com.asp.search.domain.OutputSearch.*;
 import com.fasterxml.jackson.databind.JsonNode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
@@ -19,54 +21,150 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
-/** Elasticsearch 查询入口。只从读别名打开 PIT，后续请求沿用原快照。 */
+/**
+ * Elasticsearch 查询入口。每次先读取读别名当前物理索引与 refresh 代次，
+ * 同一代次内复用 PIT、分面和首页结果；索引切换或数据刷新后自动失效，保证新查询可见性。
+ */
 @Component
 class ElasticsearchOutputIndex implements SearchOutputs.Index {
     private static final String READ_ALIAS = "asp_outputs";
     private static final String SCHOLAR_ALIAS = "asp_scholars";
     private static final String KEEP_ALIVE = "2m";
-    private static final int FACET_BATCH = 500;
+    private static final int MAX_PAGE_CACHE = 1024;
+    private static final int MAX_PIT_GENERATIONS = 128;
     private static final Logger LOG = LoggerFactory.getLogger(ElasticsearchOutputIndex.class);
     private static final Map<Facet, String> FIELDS = Map.of(
             Facet.type, "output_type", Facet.field, "field_codes",
             Facet.institutionId, "institution_ids", Facet.year, "publish_year");
+    private static final Map<Facet, Integer> FACET_LIMITS = Map.of(
+            Facet.type, 20, Facet.field, 500, Facet.institutionId, 200, Facet.year, 500);
+    private static final List<String> OUTPUT_SOURCE_FIELDS = List.of(
+            "output_id", "output_type", "title", "publish_date", "date_precision",
+            "citation_count", "source_ids", "authors");
+
     private final RestClient client;
+    private final FacetCache facetCache;
+    private final long pitReuseNanos;
+    private final Object pitLock = new Object();
+    private final ConcurrentHashMap<String, String> pitGenerations = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<SliceKey, Slice> pageCache = new ConcurrentHashMap<>();
+    private volatile CachedPit currentPit;
 
     ElasticsearchOutputIndex(RestClient elasticsearchClient) {
-        client = elasticsearchClient;
+        this(elasticsearchClient, FacetCache.disabled(), 0);
+    }
+
+    /** 生产装配：PIT 复用秒数可调，默认 90 秒（小于 ES 2 分钟 PIT 保活时限）。 */
+    @Autowired
+    ElasticsearchOutputIndex(RestClient elasticsearchClient, FacetCache facetCache,
+                             @Value("${asp.search.pit-reuse-seconds:90}") long pitReuseSeconds) {
+        this.client = elasticsearchClient;
+        this.facetCache = facetCache;
+        this.pitReuseNanos = Math.max(0, pitReuseSeconds) * 1_000_000_000L;
     }
 
     @Override
     public String open() {
+        var generation = readGeneration();
+        String generationKey = generation.key();
+        if (pitReuseNanos > 0) {
+            var cached = currentPit;
+            if (cached != null && cached.generation().equals(generationKey)
+                    && System.nanoTime() < cached.expiresAt()) {
+                return cached.id();
+            }
+        }
+        synchronized (pitLock) {
+            if (pitReuseNanos > 0) {
+                var cached = currentPit;
+                if (cached != null && cached.generation().equals(generationKey)
+                        && System.nanoTime() < cached.expiresAt()) {
+                    return cached.id();
+                }
+            }
+            try {
+                String id = client.post().uri("/{alias}/_pit?keep_alive={keepAlive}", READ_ALIAS, KEEP_ALIVE)
+                        .retrieve().body(JsonNode.class).required("id").asText();
+                if (pitReuseNanos > 0) {
+                    currentPit = new CachedPit(id, generationKey, System.nanoTime() + pitReuseNanos);
+                    pitGenerations.put(id, generationKey);
+                    if (pitGenerations.size() > MAX_PIT_GENERATIONS) {
+                        pitGenerations.keySet().removeIf(key -> !key.equals(id));
+                    }
+                    // 新一代快照建立后旧首页缓存不再命中；旧 PIT 保留给已签发游标按 2 分钟自然过期。
+                    pageCache.clear();
+                }
+                return id;
+            } catch (RestClientException failure) {
+                throw new Unavailable("无法从成果读别名打开 PIT", failure);
+            }
+        }
+    }
+
+    /** 用一次轻量 stats 请求同时确认唯一读别名与 refresh 代次，替代每请求的 PIT 打开。 */
+    private Generation readGeneration() {
         try {
-            var alias = client.get().uri("/_alias/{alias}", READ_ALIAS).retrieve().body(JsonNode.class);
-            if (alias.size() != 1 || !alias.fieldNames().next().matches("asp_outputs_v[1-9][0-9]*")) {
+            var stats = client.get()
+                    .uri("/{alias}/_stats/refresh?filter_path=indices.*.primaries.refresh.total", READ_ALIAS)
+                    .retrieve().body(JsonNode.class);
+            var indices = stats == null ? null : stats.path("indices");
+            if (indices == null || !indices.isObject() || indices.size() != 1) {
                 throw new Unavailable("成果读别名必须指向唯一版本化索引");
             }
-            return client.post().uri("/{alias}/_pit?keep_alive={keepAlive}", READ_ALIAS, KEEP_ALIVE)
-                    .retrieve().body(JsonNode.class).required("id").asText();
+            String index = indices.fieldNames().next();
+            if (!index.matches("asp_outputs_v[1-9][0-9]*")) {
+                throw new Unavailable("成果读别名必须指向唯一版本化索引");
+            }
+            long refresh = indices.required(index).required("primaries").required("refresh").required("total").asLong();
+            return new Generation(index, refresh);
         } catch (RestClientException failure) {
-            throw new Unavailable("无法从成果读别名打开 PIT", failure);
+            throw new Unavailable("无法读取成果读别名状态", failure);
         }
     }
 
     @Override
     public Slice search(String pit, Request request, int offset, JsonNode after) {
-        var query = query(request.criteria());
+        String generation = pitGenerations.getOrDefault(pit, pit);
+        if (pitReuseNanos <= 0 || after != null) {
+            return searchFresh(pit, generation, request, offset, after);
+        }
+        var facets = request.facets().stream().distinct().sorted().toList();
+        var key = new SliceKey(generation, request.criteria(), facets, offset, request.size());
+        var cached = pageCache.get(key);
+        if (cached != null) {
+            return cached;
+        }
+        if (pageCache.size() >= MAX_PAGE_CACHE) {
+            return searchFresh(pit, generation, request, offset, after);
+        }
+        // computeIfAbsent 对同一热点查询单飞，防止刷新边界瞬间并发击穿 Elasticsearch。
+        return pageCache.computeIfAbsent(key, ignored -> searchFresh(pit, generation, request, offset, null));
+    }
+
+    private Slice searchFresh(String pit, String generation, Request request, int offset, JsonNode after) {
+        var criteria = request.criteria();
+        var requestedFacets = request.facets();
+        Map<Facet, List<Bucket>> cachedFacets = requestedFacets.isEmpty()
+                ? null : facetCache.get(generation, criteria, requestedFacets);
+        boolean facetsCached = cachedFacets != null && cachedFacets.keySet().containsAll(requestedFacets);
+
+        var query = query(criteria);
         var body = new LinkedHashMap<String, Object>();
         body.put("query", query);
         body.put("track_total_hits", true);
         body.put("size", request.size());
-        body.put("sort", sort(request.criteria().sort()));
+        body.put("_source", OUTPUT_SOURCE_FIELDS);
+        body.put("sort", sort(criteria.sort(), !criteria.q().isEmpty()));
         if (after != null) {
             body.put("search_after", after);
         } else {
             body.put("from", offset);
         }
-        if (!request.facets().isEmpty()) {
+        if (!requestedFacets.isEmpty() && !facetsCached) {
             var aggs = new EnumMap<Facet, Object>(Facet.class);
-            request.facets().forEach(facet -> aggs.put(facet, aggregation(facet, null)));
+            requestedFacets.forEach(facet -> aggs.put(facet, aggregation(facet)));
             body.put("aggs", aggs);
         }
         var result = execute(pit, body, after != null);
@@ -83,27 +181,16 @@ class ElasticsearchOutputIndex implements SearchOutputs.Index {
         long total = hits.required("total").required("value").asLong();
         var facets = new EnumMap<Facet, List<Bucket>>(Facet.class);
         for (var facet : Facet.values()) {
-            var buckets = new ArrayList<Bucket>();
-            facets.put(facet, buckets);
-            if (!request.facets().contains(facet)) {
-                continue;
+            if (!requestedFacets.contains(facet)) {
+                facets.put(facet, new ArrayList<>());
+            } else if (facetsCached) {
+                facets.put(facet, new ArrayList<>(cachedFacets.getOrDefault(facet, List.of())));
+            } else {
+                facets.put(facet, buckets(result, facet));
             }
-            var group = result.required("aggregations").required(facet.name());
-            while (true) {
-                var page = group.required("buckets");
-                for (var bucket : page) {
-                    buckets.add(new Bucket(bucket.required("key").required("value").asText(),
-                            bucket.required("doc_count").asLong()));
-                }
-                if (page.size() < FACET_BATCH || !group.has("after_key")) {
-                    break;
-                }
-                // composite 按键逐批读取，避免 terms 的分片误差和截断。
-                var more = execute(pit, Map.of("query", query, "size", 0,
-                        "aggs", Map.of(facet, aggregation(facet, group.required("after_key")))), after != null);
-                pit = more.required("pit_id").asText();
-                group = more.required("aggregations").required(facet.name());
-            }
+        }
+        if (!requestedFacets.isEmpty() && !facetsCached) {
+            facetCache.put(generation, criteria, requestedFacets, facets);
         }
         return new Slice(pit, items, total, lastSort, facets);
     }
@@ -119,8 +206,11 @@ class ElasticsearchOutputIndex implements SearchOutputs.Index {
             }
             return response;
         } catch (RestClientResponseException failure) {
-            if (continuation && failure.getStatusCode().value() == 404) {
-                throw new InvalidQuery("cursor", "snapshot_unavailable_restart_search");
+            if (failure.getStatusCode().value() == 404) {
+                invalidatePit(pit);
+                if (continuation) {
+                    throw new InvalidQuery("cursor", "snapshot_unavailable_restart_search");
+                }
             }
             throw new Unavailable("Elasticsearch 搜索失败", failure);
         } catch (RestClientException failure) {
@@ -130,11 +220,27 @@ class ElasticsearchOutputIndex implements SearchOutputs.Index {
 
     @Override
     public void close(String pit) {
+        if (pitReuseNanos > 0) {
+            // 共享 PIT 可能仍被其他请求或游标引用；轮换后由 ES 按 2 分钟 keep_alive 回收。
+            return;
+        }
         try {
             client.method(org.springframework.http.HttpMethod.DELETE).uri("/_pit")
                     .body(Map.of("id", pit)).retrieve().toBodilessEntity();
         } catch (RestClientException failure) {
             LOG.debug("PIT 将按保活时限自动清理", failure);
+        }
+    }
+
+    private void invalidatePit(String pit) {
+        var cached = currentPit;
+        if (cached == null || !cached.id().equals(pit)) {
+            return;
+        }
+        synchronized (pitLock) {
+            if (currentPit != null && currentPit.id().equals(pit)) {
+                currentPit = null;
+            }
         }
     }
 
@@ -174,26 +280,41 @@ class ElasticsearchOutputIndex implements SearchOutputs.Index {
         }
     }
 
-    private static List<Object> sort(Sort sort) {
+    private static List<Object> sort(Sort sort, boolean hasQuery) {
         List<Object> order = new ArrayList<>();
         switch (sort) {
             case citations -> order.add(Map.of("citation_count", Map.of("order", "desc", "missing", -1)));
             case recency -> order.add(Map.of("publish_date", Map.of("order", "desc", "missing", "_last")));
             case relevance -> { }
         }
-        order.add(Map.of("_score", "desc"));
+        // 空查询的 _score 恒为 1，省略次排序键可避免 ES 为全部命中计算分数。
+        if (hasQuery) {
+            order.add(Map.of("_score", "desc"));
+        }
         order.add(Map.of("output_id", "asc"));
         return order;
     }
 
-    private static Object aggregation(Facet facet, JsonNode after) {
-        var composite = new LinkedHashMap<String, Object>();
-        composite.put("size", FACET_BATCH);
-        composite.put("sources", List.of(Map.of("value", Map.of("terms", Map.of("field", FIELDS.get(facet))))));
-        if (after != null) {
-            composite.put("after", after);
+    /** 单分片下 terms 聚合精确且一次返回，避免了高基数机构分面的多轮 composite 往返。 */
+    private static Object aggregation(Facet facet) {
+        var terms = new LinkedHashMap<String, Object>();
+        terms.put("field", FIELDS.get(facet));
+        terms.put("size", FACET_LIMITS.get(facet));
+        terms.put("order", List.of(Map.of("_count", "desc"), Map.of("_key", "asc")));
+        return Map.of("terms", terms);
+    }
+
+    private static List<Bucket> buckets(JsonNode result, Facet facet) {
+        var page = result.required("aggregations").required(facet.name()).required("buckets");
+        var buckets = new ArrayList<Bucket>();
+        for (var bucket : page) {
+            JsonNode key = bucket.required("key");
+            if (key.isObject()) {
+                key = key.path("value");
+            }
+            buckets.add(new Bucket(key.asText(), bucket.required("doc_count").asLong()));
         }
-        return Map.of("composite", composite);
+        return buckets;
     }
 
     /** 通过现有学者读别名批量补齐展示状态，避免伪造状态或跨域逐个取详情。 */
@@ -257,4 +378,13 @@ class ElasticsearchOutputIndex implements SearchOutputs.Index {
                 citations.isIntegralNumber() && citations.asInt() >= 0 ? citations.asInt() : null, sources,
                 sources == 0 ? "none" : sources == 1 ? "single" : "multi");
     }
+
+    private record Generation(String index, long refresh) {
+        String key() {
+            return index + ":" + refresh;
+        }
+    }
+
+    private record CachedPit(String id, String generation, long expiresAt) {}
+    private record SliceKey(String generation, Criteria criteria, List<Facet> facets, int offset, int size) {}
 }

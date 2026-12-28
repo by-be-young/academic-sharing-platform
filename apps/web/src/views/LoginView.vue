@@ -6,7 +6,8 @@
 import { computed, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 
-import { request, session } from '@/api/client'
+import { request, session, type SessionIdentity } from '@/api/client'
+import { firstAdminPath } from '@/api/permissions'
 import { useTask } from '@/api/task'
 import ActionButton from '@/components/ActionButton.vue'
 import Icon from '@/components/Icon.vue'
@@ -31,7 +32,7 @@ const redirect = computed(() => {
 /** 注册入口带上站内回跳目标；注册成功后按同一目标返回。 */
 const registerTo = computed(() => redirect.value ? { path: '/register', query: { redirect: redirect.value } } : '/register')
 
-const displayName = computed(() => username.value.trim() || '已登录账号')
+const displayName = computed(() => session.identity?.username || username.value.trim() || '已登录账号')
 
 const PERMISSIONS: ReadonlyArray<{ icon: IconName; label: string }> = [
     { icon: 'claim', label: '学者认领' },
@@ -40,24 +41,35 @@ const PERMISSIONS: ReadonlyArray<{ icon: IconName; label: string }> = [
     { icon: 'locked', label: '审核权限' },
 ]
 
-const WORK_ENTRIES: ReadonlyArray<{ to: string; icon: IconName; label: string; hint: string }> = [
-    { to: '/workbench/claims', icon: 'claim', label: '我的申请', hint: '查看认领进度' },
-    { to: '/workbench/admin/collection', icon: 'database', label: '管理工作台', hint: '采集、审核与治理' },
-]
+/** 零权限账号不显示管理工作台入口；有管理权限时直接落到第一个可访问模块。 */
+const workEntries = computed<ReadonlyArray<{ to: string; icon: IconName; label: string; hint: string }>>(() => {
+    if (!signedIn.value) return []
+    const entries: Array<{ to: string; icon: IconName; label: string; hint: string }> = [
+        { to: '/workbench/claims', icon: 'claim', label: '我的申请', hint: '查看认领进度' },
+    ]
+    const adminPath = firstAdminPath()
+    if (adminPath) entries.push({ to: adminPath, icon: 'database', label: '管理工作台', hint: '采集、审核与治理' })
+    return entries
+})
 
 function login(): void {
+    if (!username.value.trim() || !password.value) {
+        failed.value = true
+        message.value = '请输入账号和密码'
+        return
+    }
     run(async () => {
         try {
-            const tokens = await request<{ accessToken: string; csrfToken: string }>('/api/v1/auth/login',
+            const tokens = await request<{ accessToken: string; csrfToken: string; identity?: SessionIdentity }>('/api/v1/auth/login',
                 { method: 'POST', body: { username: username.value, password: password.value }, retried: true })
-            session.set(tokens.accessToken, tokens.csrfToken)
+            session.set(tokens.accessToken, tokens.csrfToken, tokens.identity ?? null)
             signedIn.value = true
             message.value = '登录成功'
             if (redirect.value) await router.replace(redirect.value)
         } finally {
             password.value = ''
         }
-    })
+    }, 'login')
 }
 
 function logout(): void {
@@ -117,8 +129,8 @@ function logout(): void {
 
             <section class="access-panel" aria-labelledby="access-title">
                 <div class="access-panel-head">
-                    <span class="eyebrow">SIGN IN / 账号验证</span>
-                    <h1 id="access-title">账号登录</h1>
+                    <span class="eyebrow">{{ signedIn ? 'ACCOUNT / 账号状态' : 'SIGN IN / 账号验证' }}</span>
+                    <h1 id="access-title">{{ signedIn ? '账号概览' : '账号登录' }}</h1>
                 </div>
 
                 <form v-if="!signedIn" class="access-form" @submit.prevent="login">
@@ -134,11 +146,7 @@ function logout(): void {
                         <input id="login-password" required type="password" autocomplete="current-password" placeholder="输入密码" v-model="password" />
                     </div>
 
-                    <ActionButton class="access-submit" type="submit" text="登录" variant="signal" icon="→" />
-                    <p v-if="message" class="access-feedback" :class="{ 'is-error': failed }" role="status">
-                        <Icon :name="failed ? 'failure' : 'success'" :size="16" />
-                        <span>{{ message }}</span>
-                    </p>
+                    <ActionButton class="access-submit" type="submit" :text="busy ? '登录中…' : '登录'" variant="signal" icon="→" :disabled="busy" />
                     <p class="access-switch">还没有账号？<RouterLink :to="registerTo">注册账号</RouterLink></p>
                 </form>
 
@@ -153,7 +161,7 @@ function logout(): void {
                     </div>
 
                     <div class="access-links">
-                        <RouterLink v-for="entry in WORK_ENTRIES" :key="entry.to" :to="entry.to" class="access-tile">
+                        <RouterLink v-for="entry in workEntries" :key="entry.to" :to="entry.to" class="access-tile">
                             <span class="access-tile-icon" aria-hidden="true"><Icon :name="entry.icon" :size="24" /></span>
                             <span class="access-tile-text">
                                 <strong>{{ entry.label }}</strong>
@@ -166,7 +174,7 @@ function logout(): void {
                     <ActionButton text="退出登录" icon="←" :disabled="busy" @click="logout" />
                 </div>
 
-                <p v-if="message" class="access-feedback access-feedback-outside" :class="{ 'is-error': failed }" role="status">
+                <p v-if="message" class="access-feedback" :class="{ 'is-error': failed, 'access-feedback-outside': signedIn }" role="status">
                     <Icon :name="failed ? 'failure' : 'success'" :size="16" />
                     <span>{{ message }}</span>
                 </p>

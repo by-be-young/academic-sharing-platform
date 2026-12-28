@@ -1,6 +1,6 @@
 import { RouterLinkStub, mount, flushPromises } from '@vue/test-utils'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { configureForTest, resetForTest, session } from '@/api/client'
+import { configureForTest, request, resetForTest, session } from '@/api/client'
 import { upload, useTask } from '@/api/task'
 import { grantPermission, listAuditEvents, revokePermission } from '@/api/workbench'
 import GovernanceView from '@/views/GovernanceView.vue'
@@ -19,7 +19,12 @@ function reply(data: unknown, status = 200) {
 }
 const global = { stubs: { RouterLink: RouterLinkStub } }
 beforeEach(() => {
-    session.set('test-token', 'test-csrf')
+    session.set('test-token', 'test-csrf', {
+        accountId: 'admin-1',
+        username: 'admin',
+        permissions: ['collection:manage', 'claim:review', 'data:govern', 'permission:configure'],
+        scholarId: null,
+    })
 })
 afterEach(resetForTest)
 
@@ -302,4 +307,89 @@ it('登录后按站内 redirect 回到原页面并忽略站外地址', async () 
     await flushPromises()
     expect(router.currentRoute.value.path).toBe('/login')
     blocked.unmount()
+})
+
+it('登录失败只显示一处凭证错误提示，不再误报登录状态失效', async () => {
+    session.clear()
+    configureForTest({
+        fetch: vi.fn(async () => new Response(JSON.stringify({
+            code: 40101, message: 'Invalid credentials', details: [], traceId: 'trace-bad-login',
+        }), { status: 401 })),
+    })
+    const router = createRouter({
+        history: createMemoryHistory(),
+        routes: [
+            { path: '/login', name: 'login', component: LoginView },
+            { path: '/register', name: 'register', component: { template: '<div />' } },
+            { path: '/workbench/claims', name: 'claim-status', component: { template: '<div />' } },
+        ],
+    })
+    await router.push('/login')
+    const wrapper = mount(LoginView, { global: { plugins: [router] } })
+    await wrapper.get('#login-username').setValue('tester')
+    await wrapper.get('#login-password').setValue('wrong-password')
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+    expect(wrapper.text()).toContain('账号或密码不正确，请检查后重试')
+    expect(wrapper.text()).not.toContain('登录状态已失效')
+    expect(wrapper.findAll('.access-feedback')).toHaveLength(1)
+})
+
+it('限流提示读取 Retry-After 并转成中文剩余秒数', async () => {
+    configureForTest({
+        fetch: vi.fn(async () => new Response(JSON.stringify({
+            code: 42901, message: 'Login rate limited', details: [], traceId: 'trace-429',
+        }), { status: 429, headers: { 'Retry-After': '42', 'Content-Type': 'application/json' } })),
+    })
+    const task = useTask()
+    await task.run(async () => {
+        await request('/api/v1/auth/login', { method: 'POST', body: { username: 'a', password: 'b' }, retried: true })
+    }, 'login')
+    expect(task.message.value).toBe('登录尝试过于频繁，请在 42 秒后重试')
+})
+
+it('零权限账号隐藏管理入口，直达管理模块立即显示无权限且不渲染表单', async () => {
+    session.set('token-zero', 'csrf-zero', { accountId: 'zero-1', username: 'zero', permissions: [], scholarId: null })
+    const router = createRouter({
+        history: createMemoryHistory(),
+        routes: [
+            { path: '/login', name: 'login', component: LoginView },
+            { path: '/register', name: 'register', component: { template: '<div />' } },
+            { path: '/workbench/claims', name: 'claim-status', component: { template: '<div />' } },
+            { path: '/workbench/admin/collection', name: 'admin-collection', component: { template: '<div />' } },
+            { path: '/workbench/admin/claims', name: 'admin-claims', component: { template: '<div />' } },
+            { path: '/workbench/admin/governance', name: 'admin-governance', component: { template: '<div />' } },
+            { path: '/workbench/admin/audit', name: 'admin-audit', component: { template: '<div />' } },
+            { path: '/workbench/admin/access', name: 'admin-access', component: { template: '<div />' } },
+        ],
+    })
+    await router.push('/login')
+    await router.isReady()
+    const login = mount(LoginView, { global: { plugins: [router] } })
+    expect(login.text()).toContain('账号概览')
+    expect(login.findAll('a.access-tile')).toHaveLength(1)
+    expect(login.get('a.access-tile').text()).toContain('我的申请')
+    expect(login.get('a.access-tile').text()).not.toContain('管理工作台')
+    login.unmount()
+
+    const send = vi.fn(async () => reply({}))
+    configureForTest({ fetch: send })
+    await router.push('/workbench/admin/audit')
+    const layout = mount(WorkbenchLayout, {
+        global: { plugins: [router], stubs: { RouterLink: RouterLinkStub, RouterView: true } },
+    })
+    expect(layout.get('.subnav').text()).toContain('我的申请')
+    expect(layout.get('.subnav').text()).not.toContain('采集任务')
+    expect(layout.get('.subnav').text()).not.toContain('审计记录')
+    layout.unmount()
+
+    const access = mount(AccessView, { global })
+    await flushPromises()
+    expect(access.text()).toContain('当前账号无权访问「权限管理」')
+    expect(access.find('form').exists()).toBe(false)
+    const audit = mount(AuditView, { global })
+    await flushPromises()
+    expect(audit.text()).toContain('当前账号无权访问「审计记录」')
+    expect(audit.find('form').exists()).toBe(false)
+    expect(send).not.toHaveBeenCalled()
 })

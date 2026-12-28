@@ -6,6 +6,7 @@ import Breadcrumb from '@/components/Breadcrumb.vue'
 import Icon from '@/components/Icon.vue'
 import type { IconName } from '@/components/icons'
 import { session } from '@/api/client'
+import { ADMIN_MODULE_PERMISSION, hasPermission, type PermissionCode } from '@/api/permissions'
 
 /**
  * 工作台外壳：桌面左侧模块图标导航，顶部面包屑与状态汇总芯片；
@@ -16,6 +17,7 @@ interface WorkModule {
     label: string
     route: string
     icon: IconName
+    permission?: PermissionCode
 }
 
 const groups: { key: string; title: string; items: WorkModule[] }[] = [
@@ -31,11 +33,11 @@ const groups: { key: string; title: string; items: WorkModule[] }[] = [
         key: 'admin',
         title: '管理模块',
         items: [
-            { label: '采集任务', route: 'admin-collection', icon: 'database' },
-            { label: '认领审核', route: 'admin-claims', icon: 'check' },
-            { label: '数据治理', route: 'admin-governance', icon: 'network' },
-            { label: '审计记录', route: 'admin-audit', icon: 'file' },
-            { label: '权限范围', route: 'admin-access', icon: 'locked' },
+            { label: '采集任务', route: 'admin-collection', icon: 'database', permission: ADMIN_MODULE_PERMISSION['admin-collection'] },
+            { label: '认领审核', route: 'admin-claims', icon: 'check', permission: ADMIN_MODULE_PERMISSION['admin-claims'] },
+            { label: '数据治理', route: 'admin-governance', icon: 'network', permission: ADMIN_MODULE_PERMISSION['admin-governance'] },
+            { label: '审计记录', route: 'admin-audit', icon: 'file', permission: ADMIN_MODULE_PERMISSION['admin-audit'] },
+            { label: '权限范围', route: 'admin-access', icon: 'locked', permission: ADMIN_MODULE_PERMISSION['admin-access'] },
         ],
     },
 ]
@@ -49,6 +51,17 @@ const currentModule = computed(() => allModules.find((item) => item.route === cu
 const signedIn = computed(() => {
     void route.fullPath
     return Boolean(session.accessToken)
+})
+/** 已登录但缺少对应权限的管理模块不进入导航；访客保留全部入口，点击后走登录门禁。 */
+const visibleGroups = computed(() => {
+    void route.fullPath
+    const signed = signedIn.value
+    return groups
+        .map((group) => ({
+            ...group,
+            items: group.items.filter((item) => !item.permission || !signed || hasPermission(item.permission)),
+        }))
+        .filter((group) => group.items.length > 0)
 })
 const loginTarget = computed(() => (signedIn.value
     ? { name: 'login' }
@@ -101,7 +114,7 @@ onMounted(revealActiveModule)
                 </div>
 
                 <nav ref="navEl" class="subnav wb-nav" aria-label="工作台模块">
-                    <div v-for="group in groups" :key="group.key" class="wb-nav-group">
+                    <div v-for="group in visibleGroups" :key="group.key" class="wb-nav-group">
                         <p class="wb-nav-group-title">{{ group.title }}</p>
                         <RouterLink
                             v-for="item in group.items"
