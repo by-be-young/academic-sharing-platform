@@ -30,7 +30,7 @@ class AuthServiceTest {
         when(accounts.byUsername("sample")).thenReturn(Optional.of(account));
         when(accounts.byId("1")).thenReturn(Optional.of(account));
         when(accounts.identity(account)).thenReturn(new Identity("1", "sample", Set.of("claim:review"), null));
-        service = new AuthService(accounts, sessions, passwords, tokens, clock, Set.of("https://example.test"), 5, 900);
+        service = new AuthService(accounts, sessions, passwords, tokens, clock, Set.of("https://example.test"), 5, 900, true);
     }
     @Test void loginStoresDigestsAndFixedClaims() {
         var result = service.login("sample", "synthetic-password", "127.0.0.1", "test-trace");
@@ -108,5 +108,69 @@ class AuthServiceTest {
         assertThrows(org.springframework.dao.DataAccessException.class,
             () -> service.login("sample", "synthetic-password", "source", "trace"));
         verify(sessions).revoke(anyString());
+    }
+    @Test void registrationCreatesZeroPermissionAccountAndSignsIn() {
+        when(accounts.identity(argThat(a -> "newsample".equals(a.username()))))
+            .thenReturn(new Identity("2", "newsample", Set.of(), null));
+        when(accounts.create(eq("newsample"), anyString())).thenAnswer(inv ->
+            Optional.of(new Accounts.Account("2", "newsample", inv.getArgument(1), true, 0)));
+        var result = service.register("newsample", "new-account-pass-123", "127.0.0.1", "trace-reg");
+        var stored = org.mockito.ArgumentCaptor.forClass(String.class);
+        verify(accounts).create(eq("newsample"), stored.capture());
+        assertTrue(passwords.matches("new-account-pass-123", stored.getValue()));
+        assertNotEquals("new-account-pass-123", stored.getValue());
+        assertEquals("2", tokens.verify(result.accessToken()).accountId());
+        verify(sessions).create(anyString(), any(), anyLong());
+        verify(accounts).audit("trace-reg", "2", "auth.register", "success");
+        verify(sessions).succeeded(anyString(), anyString());
+        assertTrue(result.identity().permissions().isEmpty());
+        assertFalse(result.toString().contains(result.accessToken()));
+    }
+    @Test void invalidRegistrationFieldsRejectedBeforeAnyStorage() {
+        for (String username : new String[]{"ab", "bad name", "名字一二三", "a".repeat(65), null}) {
+            assertEquals(400, assertThrows(AuthFailure.class, () ->
+                service.register(username, "new-account-pass-123", "source", "trace")).status());
+        }
+        assertEquals(400, assertThrows(AuthFailure.class, () ->
+            service.register("newsample", "too-short", "source", "trace")).status());
+        assertEquals(400, assertThrows(AuthFailure.class, () ->
+            service.register("newsample", "密".repeat(25), "source", "trace")).status());
+        verify(accounts, never()).create(anyString(), anyString());
+        verify(sessions, never()).create(anyString(), any(), anyLong());
+    }
+    @Test void duplicateUsernameAndConcurrentConflictReturnSame409() {
+        assertEquals(409, assertThrows(AuthFailure.class, () ->
+            service.register("sample", "new-account-pass-123", "source", "trace")).status());
+        when(accounts.create(eq("newsample"), anyString())).thenReturn(Optional.empty());
+        assertEquals(409, assertThrows(AuthFailure.class, () ->
+            service.register("newsample", "new-account-pass-123", "source", "trace")).status());
+        verify(accounts, never()).audit(eq("trace"), any(), eq("auth.register"), eq("success"));
+        verify(sessions, times(2)).failed(anyString(), anyString(), eq(900L));
+        verify(sessions, never()).create(anyString(), any(), anyLong());
+    }
+    @Test void registrationRateLimitedAndSwitchOffRejected() {
+        when(sessions.retryAfter(anyString(), anyString(), eq(5))).thenReturn(30L);
+        AuthFailure limited = assertThrows(AuthFailure.class, () ->
+            service.register("newsample", "new-account-pass-123", "source", "trace"));
+        assertEquals(429, limited.status());
+        assertEquals(30, limited.retryAfter());
+        verify(accounts, never()).create(anyString(), anyString());
+        AuthService closed = new AuthService(accounts, sessions, passwords, tokens, clock,
+            Set.of("https://example.test"), 5, 900, false);
+        assertEquals(403, assertThrows(AuthFailure.class, () ->
+            closed.register("newsample", "new-account-pass-123", "source", "trace")).status());
+        verify(accounts, never()).create(anyString(), anyString());
+    }
+    @Test void registrationAuditFailureRevokesIssuedSession() {
+        when(accounts.identity(argThat(a -> "newsample".equals(a.username()))))
+            .thenReturn(new Identity("2", "newsample", Set.of(), null));
+        when(accounts.create(eq("newsample"), anyString())).thenAnswer(inv ->
+            Optional.of(new Accounts.Account("2", "newsample", inv.getArgument(1), true, 0)));
+        doThrow(new org.springframework.dao.DataAccessResourceFailureException("test storage failure"))
+            .when(accounts).audit("trace-reg", "2", "auth.register", "success");
+        assertThrows(org.springframework.dao.DataAccessException.class,
+            () -> service.register("newsample", "new-account-pass-123", "source", "trace-reg"));
+        verify(sessions).revoke(anyString());
+        verify(sessions, never()).succeeded(anyString(), anyString());
     }
 }

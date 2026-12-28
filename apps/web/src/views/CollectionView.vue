@@ -2,17 +2,19 @@
 import { onMounted, ref } from 'vue'
 import ActionButton from '@/components/ActionButton.vue'
 import Icon from '@/components/Icon.vue'
+import Segmented from '@/components/Segmented.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
+import WorkEmpty from '@/components/WorkEmpty.vue'
 import WorkPanel from '@/components/WorkPanel.vue'
 import type { IconName } from '@/components/icons'
-import type { StatusTone } from '@/components/ui-types'
+import type { SegmentedOption, StatusTone } from '@/components/ui-types'
 import * as api from '@/api/workbench'
 import { session } from '@/api/client'
 import { formatAsOf } from '@/api/format'
 import { useTask } from '@/api/task'
 
 /**
- * 采集任务管理：创建任务、按状态筛选，列表用状态灯、进度条与下游三段回执表达进度；
+ * 采集任务管理：创建任务、按状态药丸筛选，列表用状态灯、信号黄进度条与下游三段回执表达进度；
  * 停止与重开携带服务端最新版本，操作理由必填。
  */
 const { busy, failed, message, run } = useTask()
@@ -23,6 +25,7 @@ const page = ref(1), total = ref(0), rows = ref<api.CollectionTask[]>([])
 const status = ref<api.CollectionTask['status']>(), sourceId = ref('')
 const mode = ref<api.CollectionTaskRequest['mode']>('incremental')
 const reasons = ref<Record<string, string>>({})
+const sourceInput = ref<HTMLInputElement | null>(null)
 
 const states: Record<api.CollectionTask['status'], string> = {
     PENDING: '等待中',
@@ -50,6 +53,47 @@ const stateVisual: Record<api.CollectionTask['status'], StateVisual> = {
     STOPPED: { label: '已停止', tone: 'neutral', icon: 'stopped', lamp: 'is-idle', progress: 'is-idle' },
 }
 
+const modeOptions: SegmentedOption[] = [
+    { value: 'incremental', label: '增量', icon: 'plus' },
+    { value: 'full', label: '全量', icon: 'database' },
+]
+
+const statusOptions: Array<{ value?: api.CollectionTask['status']; label: string; lamp?: string }> = [
+    { value: undefined, label: '全部' },
+    ...(Object.keys(states) as api.CollectionTask['status'][]).map((key) => ({
+        value: key,
+        label: states[key],
+        lamp: stateVisual[key].lamp,
+    })),
+]
+
+const downstreamLabels: Record<api.CollectionTask['downstream']['indexState'], string> = {
+    pending: '待处理',
+    processing: '处理中',
+    ready: '就绪',
+    failed: '失败',
+}
+
+const resultLabels: Record<NonNullable<api.CollectionTask['resultStatus']>, string> = {
+    complete: '完成',
+    partial_success: '部分成功',
+}
+
+const operationActionLabels: Record<NonNullable<api.CollectionTask['operation']>['action'], string> = {
+    stop: '停止',
+    reopen: '重新开启',
+}
+
+const operationStateLabels: Record<NonNullable<api.CollectionTask['operation']>['state'], string> = {
+    accepted: '已受理',
+    processing: '处理中',
+    completed: '已完成',
+}
+
+function downstreamLabel(state: api.CollectionTask['downstream']['indexState']): string {
+    return downstreamLabels[state] ?? state
+}
+
 function percent(task: api.CollectionTask): number | null {
     if (!task.total || task.total <= 0) return null
     return Math.min(100, Math.max(0, Math.round((task.processed / task.total) * 100)))
@@ -63,6 +107,13 @@ async function refresh(next: number) {
     page.value = data.page
 }
 function load(next: number) { run(() => refresh(next)) }
+function selectStatus(next?: api.CollectionTask['status']) {
+    if (status.value === next) return
+    status.value = next
+    load(1)
+}
+function clearStatus() { selectStatus(undefined) }
+function focusSource() { sourceInput.value?.focus() }
 onMounted(() => {
     if (signedIn) load(1)
 })
@@ -101,25 +152,35 @@ function change(task: api.CollectionTask) {
         gate-text="登录并具备采集管理权限后，可创建、筛选与跟踪采集任务。"
         @load="load"
     >
-        <form class="wb-form-card" @submit.prevent="create">
+        <form class="wb-form-card wb-collection-create" @submit.prevent="create">
             <header class="wb-form-card-head">
                 <span class="wb-form-glyph" aria-hidden="true"><Icon name="plus" :size="18" /></span>
                 <div>
                     <h2>创建采集任务</h2>
-                    <p>任务异步执行，创建后按状态与下游回执持续跟踪。</p>
+                    <p>选择已登记来源与采集方式，创建后持续跟踪进度和下游回执。</p>
                 </div>
             </header>
-            <div class="wb-form-grid">
+            <div class="wb-collection-form-grid">
                 <div class="wb-field">
-                    <span class="wb-field-cap"><Icon name="source" :size="13" aria-hidden="true" />已登记来源编号</span>
-                    <input v-model.trim="sourceId" required aria-label="已登记来源编号" placeholder="输入已登记来源编号" />
+                    <label class="wb-field-cap" for="collection-source">已登记来源编号</label>
+                    <input
+                        id="collection-source"
+                        ref="sourceInput"
+                        v-model.trim="sourceId"
+                        required
+                        aria-label="已登记来源编号"
+                        placeholder="如 src-2026-001"
+                    />
                 </div>
                 <div class="wb-field">
-                    <span class="wb-field-cap"><Icon name="refresh" :size="13" aria-hidden="true" />采集方式</span>
-                    <select v-model="mode" aria-label="采集方式">
-                        <option value="incremental">增量</option>
-                        <option value="full">全量</option>
-                    </select>
+                    <span class="wb-field-cap">采集方式</span>
+                    <Segmented
+                        :model-value="mode"
+                        :options="modeOptions"
+                        label="采集方式"
+                        block
+                        @update:model-value="(value) => (mode = value as api.CollectionTaskRequest['mode'])"
+                    />
                 </div>
                 <div class="wb-form-actions">
                     <ActionButton text="创建任务" type="submit" variant="signal" />
@@ -127,26 +188,39 @@ function change(task: api.CollectionTask) {
             </div>
         </form>
 
-        <div class="wb-filter-row">
-            <div class="wb-field">
-                <span class="wb-field-cap"><Icon name="filter" :size="13" aria-hidden="true" />按状态筛选</span>
-                <select v-model="status" aria-label="按状态筛选" @change="load(1)">
-                    <option :value="undefined">全部状态</option>
-                    <option v-for="(label, key) in states" :key="key" :value="key">{{ label }}</option>
-                </select>
+        <section class="wb-filter-panel" aria-label="任务筛选">
+            <div class="wb-filter-panel-head">
+                <span class="wb-subhead"><Icon name="filter" :size="14" aria-hidden="true" />按状态筛选</span>
+                <span class="wb-tag is-muted">
+                    <Icon name="rows" :size="13" aria-hidden="true" />共 {{ total }} 条
+                </span>
             </div>
-            <span v-if="status" class="wb-tag is-signal">
-                <Icon name="filter" :size="13" aria-hidden="true" />{{ states[status] }}
-            </span>
-            <span class="wb-tag is-muted">
-                <Icon name="rows" :size="13" aria-hidden="true" />共 {{ total }} 条
-            </span>
-        </div>
+            <div class="wb-status-pills" role="group" aria-label="按状态筛选">
+                <button
+                    v-for="option in statusOptions"
+                    :key="option.label"
+                    type="button"
+                    class="wb-status-pill"
+                    :class="{ 'is-active': status === option.value }"
+                    :aria-pressed="status === option.value"
+                    @click="selectStatus(option.value)"
+                >
+                    <Icon v-if="!option.lamp" name="rows" :size="14" aria-hidden="true" />
+                    <span v-else class="wb-lamp" :class="option.lamp" aria-hidden="true" />
+                    <span>{{ option.label }}</span>
+                </button>
+            </div>
+        </section>
 
-        <p v-if="!busy && !failed && !rows.length" class="wb-empty">
-            <Icon name="empty" :size="20" aria-hidden="true" />
-            <span>暂无匹配任务</span>
-        </p>
+        <WorkEmpty
+            v-if="!busy && !failed && !rows.length"
+            :icon="status ? 'filter' : 'database'"
+            :title="status ? `没有「${states[status]}」任务` : '还没有采集任务'"
+            :description="status ? '调整状态筛选或清空条件，查看全部采集任务。' : '在上方填写已登记来源编号并创建任务，进度、失败原因与索引、统计回执会显示在这里。'"
+            :action-label="status ? '查看全部任务' : '填写来源编号'"
+            :action-icon="status ? 'rows' : 'plus'"
+            @action="status ? clearStatus() : focusSource()"
+        />
 
         <div class="wb-task-list">
             <article
@@ -164,11 +238,11 @@ function change(task: api.CollectionTask) {
                         :icon="stateVisual[task.status].icon"
                     />
                     <span v-if="task.resultStatus" class="wb-tag" :class="task.resultStatus === 'partial_success' ? 'is-signal' : ''">
-                        <Icon name="info" :size="13" aria-hidden="true" />{{ task.resultStatus }}
+                        <Icon name="info" :size="13" aria-hidden="true" />{{ resultLabels[task.resultStatus] }}
                     </span>
                     <span v-if="task.operation" class="wb-tag is-signal">
                         <Icon name="running" :size="13" aria-hidden="true" />
-                        {{ task.operation.action }} · {{ task.operation.state }}
+                        {{ operationActionLabels[task.operation.action] }} · {{ operationStateLabels[task.operation.state] }}
                     </span>
                     <span class="wb-task-head-end">
                         <span class="mono">v{{ task.version }}</span>
@@ -209,15 +283,15 @@ function change(task: api.CollectionTask) {
                 <div class="wb-receipt" role="list" aria-label="采集与下游回执">
                     <div class="wb-receipt-step" :class="stateVisual[task.status].progress" role="listitem">
                         <span class="wb-receipt-cap"><Icon name="database" :size="13" aria-hidden="true" />采集</span>
-                        <span class="wb-receipt-state">采集 <strong>{{ states[task.status] }}</strong></span>
+                        <span class="wb-receipt-state"><strong>{{ states[task.status] }}</strong></span>
                     </div>
                     <div class="wb-receipt-step" :class="`is-${task.downstream.indexState}`" role="listitem">
                         <span class="wb-receipt-cap"><Icon name="file" :size="13" aria-hidden="true" />索引</span>
-                        <span class="wb-receipt-state">索引 <strong>{{ task.downstream.indexState }}</strong></span>
+                        <span class="wb-receipt-state"><strong>{{ downstreamLabel(task.downstream.indexState) }}</strong></span>
                     </div>
                     <div class="wb-receipt-step" :class="`is-${task.downstream.statsState}`" role="listitem">
                         <span class="wb-receipt-cap"><Icon name="stats" :size="13" aria-hidden="true" />统计</span>
-                        <span class="wb-receipt-state">统计 <strong>{{ task.downstream.statsState }}</strong></span>
+                        <span class="wb-receipt-state"><strong>{{ downstreamLabel(task.downstream.statsState) }}</strong></span>
                     </div>
                 </div>
 
@@ -232,7 +306,7 @@ function change(task: api.CollectionTask) {
                     @submit.prevent="change(task)"
                 >
                     <div class="wb-field">
-                        <span class="wb-field-cap"><Icon name="quote" :size="13" aria-hidden="true" />操作理由</span>
+                        <span class="wb-field-cap">操作理由</span>
                         <input
                             v-model.trim="reasons[task.id]"
                             required

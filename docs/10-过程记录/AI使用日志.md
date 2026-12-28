@@ -50,8 +50,14 @@
 | v1.42 | 2026-12-27 | 吴昌骏 / 待评审 | 追加 UI-P11 单值刻度条统一信号黄与首页概览收口执行记录 |
 | v1.43 | 2026-12-27 | 吴昌骏 / 待评审 | 追加 UI-P12 档案页行等高、移动端可读性与整卡交互执行记录 |
 | v1.44 | 2026-12-27 | 吴昌骏 / 待评审 | 追加 UI-P13 速览条完整显示、学科筛选限高滚动与首页前 8 学科收口执行记录 |
-| v1.45 | 2026-12-27 | 吴昌骏 / 待评审 | 追加真实数据批量采集与生产导入执行记录：OpenAlex/Crossref 14,984 条采集、14,578 条真实成果入库、ES 与学者投影重建、正式统计切换与 ECS 上线验证 |
-| v1.46 | 2026-12-27 | 吴昌骏 / 待评审 | 追加真实数据十万级扩容与 OpenAlex 二级领域分类执行记录：10.29 万真实公开成果入库、26 个二级领域幂等回填、ES v4/学者投影 v5/统计正式快照重建与公网复测 |
+| v1.45 | 2026-12-27 | 吴昌骏 / 待评审 | 追加 UI-P14 统计页 UI/UX 全面优化与公网走查修复执行记录 |
+| v1.46 | 2026-12-27 | 吴昌骏 / 待评审 | 追加 AUTH-REG-01 认证开放匿名自助注册、注册页与 ECS 发布执行记录 |
+| v1.47 | 2026-12-27 | 吴昌骏 / 待评审 | 追加 UI-P15 统计页可视化筛选与年份柱信号黄修复执行记录 |
+| v1.48 | 2026-12-27 | 吴昌骏 / 待评审 | 追加 UI-P16 工作台页面全面优化：移动单行导航、统一空态、采集中文化状态药丸、审计筛选、治理与权限体验、门户维护内嵌学者搜索及发布验收记录 |
+| v1.49 | 2026-12-27 | 吴昌骏 / 待评审 | 追加 UI-P17 首屏学科接入线上真实分面、移除演示静态学科与全站学科中文名映射执行记录 |
+| v1.50 | 2026-12-27 | 吴昌骏 / 待评审 | 追加真实数据批量采集与生产导入执行记录：OpenAlex/Crossref 14,984 条采集、14,578 条真实成果入库、ES 与学者投影重建、正式统计切换与 ECS 上线验证 |
+| v1.51 | 2026-12-27 | 吴昌骏 / 待评审 | 追加真实数据十万级扩容与 OpenAlex 二级领域分类执行记录：10.29 万真实公开成果入库、26 个二级领域幂等回填、ES v4/学者投影 v5/统计正式快照重建与公网复测 |
+| v1.52 | 2026-12-27 | 吴昌骏 / 待评审 | 追加真实数据二十万级扩容与线上刷新执行记录：20.85 万真实公开成果入库、OpenAlex 二级回填 99.65%、ES v5/学者投影 v6/统计快照刷新及成果详情堆内存修复 |
 
 ## 修订记录
 
@@ -2190,12 +2196,12 @@ deepseekV4.1flash 按用户“全部合入分组主分支，并且修复完善�
 | 待确认 | [优化计划](../05-构件设计/ui/UI与交互优化计划.md) §11 总决策、§11.13 收窄；视觉规范 v3.15、页面 00 v1.13、页面 01 v1.8、UI 设计说明书 v1.19、优化计划 v0.14 的人工评审 |
 | 交接 | [UI-P13 交接](交接/UI-P13-20261227-交接.md) |
 
-## 2026-12-27 · 真实数据批量采集与生产导入 · PRM-CODEGEN-069 · 未评审
+## 2026-12-27 · 真实数据批量采集与生产导入 · PRM-CODEGEN-073 · 未评审
 
 | 项目 | 记录 |
 | --- | --- |
 | 任务 / 工具 / 模型 | 按真实数据采集计划采集万级权威公开成果并部署上线；Agent 主代理；deepseekV4.1flash；吴昌骏；基线 e6f094e9（develop） |
-| 提示词 | [PRM-CODEGEN-069](../../prompts/codegen/PRM-CODEGEN-069-真实数据批量采集与生产导入.md)，登记见 [prompts/README.md](../../prompts/README.md) §4.2 |
+| 提示词 | [PRM-CODEGEN-073](../../prompts/codegen/PRM-CODEGEN-073-真实数据批量采集与生产导入.md)，登记见 [prompts/README.md](../../prompts/README.md) §4.2 |
 | 范围 | 新增 `data-plane/bulk/real_production_import.py`：OpenAlex Works 50 页×200（10,000 条，CC0）与 Crossref Works 10 页 cursor（4,984 条，公开元数据），来源登记 `col_source.id=9401/9402`、字段 `openalex-v1` 四领域、机构 4,855 个；原始分页缓存与分片回执支持幂等续跑。`etl/merge/__init__.py` 学者候选改为仅 ORCID 相同或姓名归一完全相同才比对，不确定候选写 `gov_governance_item`（pending）与 `sys_audit_log`（queued）但不阻断成果、挂未认领新档案，新学者同步机构关系，带 ORCID 新档案改用稳定 ID；`etl/merge/candidates.py` 新增可选 `strict_title_block` 首字符与长度带宽分块（默认关闭）；`infra/deploy/.env` 与 `docker-compose.yml` 切换 `publications-real`、`ASP_STATS_MOCK=false`（间隔 300 秒）；更新 `tests/etl/test_merge.py` |
 | 验证 | `tests/etl/test_merge.py` 26 passed；线上 MySQL 真实公开有效成果 14,578 条（OpenAlex 9,909、Crossref 4,684、17 条多来源合并），真实学者 51,523、机构 4,855；`asp_outputs_v3` 顶层 25,014 条并切别名，`asp_scholars_v4` 51,763 条并切别名；`GET /api/v1/search/outputs?yearFrom=1&sort=recency&size=3&facets=type` 返回 `total=24,909` 与真实论文；`GET /api/v1/outputs/1069624685053331425`、`/api/v1/search/scholars?q=Smith`、`/api/v1/scholars/1002645784115891640` 均 200；`GET /api/v1/stats/overview?field=OA-PHYS` 返回 `isMock=false`、`effectiveOutputs=4,761`（OA-SOC 2,649、OA-LIFE 972、OA-HEALTH 1,507）；ES 集群 green，14 个容器 healthy |
 | 未执行 | DBLP 官方 API 返回 202 反爬挑战，按合规未绕过；未采集专利/项目/获奖；完整 ETL 覆盖率套件未在本轮重跑（仅运行 `tests/etl/test_merge.py`）；统计正式快照回滚与 ES 回滚未演练；未用真实账号核对工作台页面 |
@@ -2204,30 +2210,104 @@ deepseekV4.1flash 按用户“全部合入分组主分支，并且修复完善�
 | 回退 | ES 可用 `etl.index rollback --from-version 3 --to-version 2` 回退成果索引；统计恢复 `.env` 与原 compose 备份后重建 `stats`、`stats-publisher`；真实数据撤回需按治理流程处理（未演练） |
 | 交接 | 无独立交接单；复现命令与线上验证见提示词 §4 与本次提交说明 |
 
-## 2026-12-27 · 真实数据十万级扩容与 OpenAlex 二级领域分类 · PRM-CODEGEN-069 · 未评审
+## 2026-12-27 · 真实数据十万级扩容与 OpenAlex 二级领域分类 · PRM-CODEGEN-073 · 未评审
 
 | 项目 | 记录 |
 | --- | --- |
 | 任务 / 工具 / 模型 | 真实数据扩容至约 10 万条并补齐 OpenAlex 二级领域分类后部署上线；Agent 主代理；deepseekV4.1flash；吴昌骏；基线 3e5d1cf9（`feature/feat/real-data-production-import`） |
-| 提示词 | [PRM-CODEGEN-069](../../prompts/codegen/PRM-CODEGEN-069-真实数据批量采集与生产导入.md) v1.1.0，登记见 [prompts/README.md](../../prompts/README.md) §4.2 |
+| 提示词 | [PRM-CODEGEN-073](../../prompts/codegen/PRM-CODEGEN-073-真实数据批量采集与生产导入.md) v1.1.0，登记见 [prompts/README.md](../../prompts/README.md) §4.2 |
 | 范围 | 复用 ECS 缓存续跑 OpenAlex 500 页（100,000 条）与 Crossref 10 页（4,984 条）分片；新增 `data-plane/etl/merge/taxonomy.py` 定义 OpenAlex 26 个 field 二级领域（`OA-F11`～`OA-F36`，挂到 4 个一级 domain），`sqlite.sql` 的 `sch_field` 增加 `depth`、`parent_id`；新增 `data-plane/bulk/openalex_secondary.py` 从 raw 的 `primary_topic.field`（回退 `topics[0].field`）解析二级代码并幂等补 `out_output_field` 非主关联，`real_production_import.py` 在 merge 后自动回填；新增 `tests/etl/test_taxonomy.py`；`apps/web/src/api/format.ts` 增加 4 个一级与 26 个二级中文标签；`infra/deploy/docker-compose.yml` 为 `stats` 增加 `JAVA_TOOL_OPTIONS: -Xmx1g` 与真实快照目录 `./data/publications-real`，`stats-publisher` 发布间隔默认 300 秒并与真实目录一致 |
 | 验证 | `py_compile` 检查 `taxonomy.py`、`openalex_secondary.py`、`real_production_import.py` 通过；SQLite 冒烟脚本在 Windows 与 ECS ETL 容器通过（4+26 层级、26 条二级、主领域保留、二级非主关联、二次执行幂等）；线上 MySQL：总成果 113,335、真实公开有效 102,899（OpenAlex 98,243、Crossref 4,684）、`out_output_field` 206,249（主 108,342、非主 97,907）、OpenAlex 二级覆盖 97,906/98,243=99.66%、层级错误 0、真实学者 311,220；ES `asp_outputs_v4` 113,335 条并切别名 `asp_outputs`，`asp_scholars_v5` 311,460 条并切别名 `asp_scholars`；公网 `GET /` 200、`GET /api/v1/search/outputs?yearFrom=1&size=1&facets=field` 200（`total=113230`、39 个分面，OA-F17=4,930、OA-F27=14,777、OA-F33=18,336、OA-PHYS=28,583、UNCLASSIFIED=4,993），按 OA-F17/OA-F27/OA-F33/OA-PHYS/OA-LIFE 筛选均 200 且 total 与分面一致；`GET /api/v1/search/scholars?q=Zhang` 200（total=3,664）；`GET /api/v1/outputs/9946194881837842` 返回 `fields=["物理科学","计算机科学"]`；`GET /api/v1/stats/overview?field=OA-F17` 200 返回 `isMock=false`、`effectiveOutputs=4930`、`scholars=14169`、`institutions=2767`，`stats` 容器 healthy |
 | 未执行 | 专利、项目、获奖按合规评估暂不采集；本地未安装 pytest，`tests/etl/test_taxonomy.py` 未跑完整 pytest 套件（仅手工烟雾与语法检查）；未做 ES/统计/学者投影回滚演练；线上 `apps/web` 当前来自 develop 的 UI 构建，本分支新增二级领域中文标签未整体覆盖现网前端，需随 PR 合入 develop 后由正常前端发布流程生效 |
 | 边界 | OpenAlex 一级 domain 仅 4 个，本次新增的是其 26 个二级 field 分类（不是新增一级学科）；`OA-F33` 为“社会科学（二级）”以避免与一级名称重复；Crossref 缺 subject 导致 4,993 条真实成果未分类；全库 113,335 中仍含 10,436 条既有合成成果，真实公开有效口径为 102,899；真实学者为未认领投影档案；学者投影重建完成前检索会因投影不完整返回 503，完成后已恢复 |
-| 合并与发布 | 代码改动位于本地/远端 `feature/feat/real-data-production-import` 分支，提交后更新 PR #88（待评审）；线上部署已按用户授权完成：数据面文件部署到 ECS 宿主机 `/opt/scholaris/data-plane` 与容器 `/work`，ES v4 全量重建并切别名，统计快照切换 `publications-real` 并修复 `stats` 堆内存，学者投影 v5 全量重建并切别名；`docker-compose.yml` 备份为 `.bak-secondary-20261227` |
+| 合并与发布 | 代码改动位于本地/远端 `feature/feat/real-data-production-import` 分支，提交后更新 PR #88（待评审）；线上部署已按用户授权完成：数据面文件部署到 ECS 部署目录的 data-plane 与容器工作目录，ES v4 全量重建并切别名，统计快照切换 `publications-real` 并修复 `stats` 堆内存，学者投影 v5 全量重建并切别名；`docker-compose.yml` 备份为 `.bak-secondary-20261227` |
 | 回退 | ES 可用既有版本回退流程切回旧 `asp_outputs`/`asp_scholars` 别名；统计可从 `scholaris_stats` 卷历史快照回退并恢复 compose 备份后重建 `stats`、`stats-publisher`；真实数据撤回需按治理流程处理（未演练） |
 | 交接 | 无独立交接单；复现命令与线上验证见提示词 §4.2 与本次提交说明 |
 
-## 2026-12-27 · 真实数据二十万级扩容与线上刷新 · PRM-CODEGEN-069 · 未评审
+## 2026-12-27 · 真实数据二十万级扩容与线上刷新 · PRM-CODEGEN-073 · 未评审
 
 | 项目 | 记录 |
 | --- | --- |
 | 任务 / 工具 / 模型 | 继续以 OpenAlex 为主采集真实公开成果至 20 万级并刷新线上；Agent 主代理；deepseekV4.1flash；吴昌骏；基线 966f7aa6（`feature/feat/real-data-production-import`） |
-| 提示词 | [PRM-CODEGEN-069](../../prompts/codegen/PRM-CODEGEN-069-真实数据批量采集与生产导入.md) v1.2.0，登记见 [prompts/README.md](../../prompts/README.md) §4.2 |
+| 提示词 | [PRM-CODEGEN-073](../../prompts/codegen/PRM-CODEGEN-073-真实数据批量采集与生产导入.md) v1.2.0，登记见 [prompts/README.md](../../prompts/README.md) §4.2 |
 | 范围 | 新增 11 个互不重叠出版日期窗口补采 OpenAlex `501–1050` 页（50 页×200/窗口），总缓存 1,050 页 210,000 条，规避单查询 10,000 条深分页上限；`real_production_import.py` 增加 `--skip-fetch`、`--max-new-shards`、数值页码排序、截断响应重试/原子写入与分片别名惰性收集；`etl/merge/candidates.py` 增加 rapidfuzz 4.x 严格模式打分与词级倒排快速路径（最终动作仍由 Python compare 判定）；`etl/merge/__init__.py` 减少存在性 SELECT 并批量直插；`etl/clean/__init__.py` 归一 Unicode 连字符并丢弃非 ASCII DOI，修复 `out_paper.doi ascii_bin` 写入失败；`data-plane/pyproject.toml` 增加 `rapidfuzz>=3,<5`；`infra/compose/stage2/scholar_projection.py` 改批量 `_bulk_index`；`infra/deploy/docker-compose.yml` 为 `output` 服务增加 `JAVA_TOOL_OPTIONS: -Xmx1g`；`tests/etl/test_taxonomy.py` 增加数值页码排序测试 |
 | 验证 | OpenAlex 缓存 1,050 页 210,000 条、Crossref 4,984 条；`py_compile` 与 `git diff --check` 通过；线上 MySQL 最终全库成果 218,908 条，真实公开有效 208,472 条（OpenAlex 203,836、Crossref 4,684，全部 paper；较上轮新增 105,573），真实学者 681,724、`sch_scholar_institution` 570,914、机构 27,877；二级回填 source_pairs 208,872、inserted 105,227、existing 97,927、invalid 0，`out_output_field` 416,698（主 213,565、depth=2 203,133），OpenAlex 二级覆盖率 99.65%；ES `asp_outputs_v5` 顶层 218,908 条并切别名 `asp_outputs`，`asp_scholars_v6` 681,964 条并切别名 `asp_scholars`，参考快照 `/refs/public.json` 50MB 同步发布；统计快照 `publications-real` 新文件 114MB 于 15:29 发布，`isMock=false`；公网 `/`、`/healthz`、`/api/v1/ping` 200，`/api/v1/search/outputs?yearFrom=1&size=1&facets=field` 200（`total=218,803`，OA-F17=11,732），按 OA-F17 筛选 11,732（分面 OA-F17 与 OA-PHYS 均 11,732），OA-F33=34,076；`/api/v1/search/scholars?q=Zhang` 200（8,966），学者详情 1027424052677979500 200；成果详情 9946194881837842、新成果 1069624685053331425/1112803685798583018 均 200；`/api/v1/stats/overview?field=OA-F17` 200（effectiveOutputs=11,732、scholars=32,996、institutions=4,649），OA-SOC 为 74,628/144,202/11,690；核心容器全部 healthy |
 | 未执行 | 本地无 pytest，`tests/etl/test_taxonomy.py` 未跑完整 pytest（仅语法/冒烟）；批量 ES 重建临时脚本未纳入仓库测试，仅以 40 条已索引样本与 `facts.load` 逐字段一致（ok=40 bad=0）校验后用于线上；未做 ES/统计/学者投影回滚演练；专利、项目、获奖按合规不采集 |
 | 边界 | 全库仍含 10,436 条既有合成成果，真实公开有效口径 208,472；OpenAlex 一级 4 个、二级 26 个；Crossref 无 subject 成果保持未分类；E-STATS 发布器与归并共用 `scholaris_etl_merge` 锁，收尾时暂停后重启；ECS 容器内 rapidfuzz 为手工安装 4.0.1，重建镜像需按 pyproject 安装；`output` 服务堆内存调整仅解决 50MB 参考快照解析，后续继续扩容需再评估 |
-| 合并与发布 | 线上部署已按用户授权完成：数据面文件同步 ECS `/opt/scholaris/data-plane` 与容器 `/work`，窗口缓存 210,000 条仅存容器 `/tmp/real-import` 未入仓；ES v5 重建并切别名，学者投影 v6 重建并切别名，统计快照刷新；`infra/deploy/docker-compose.yml` 备份为 `.bak-output-heap-20261227` 后为 output 增加 1G 堆并强制重建；`infra/compose/stage2/scholar_projection.py` 与本地一致 |
+| 合并与发布 | 线上部署已按用户授权完成：数据面文件同步到 ECS 部署目录的 data-plane 与容器工作目录，窗口缓存 210,000 条仅存容器运行时临时目录未入仓；ES v5 重建并切别名，学者投影 v6 重建并切别名，统计快照刷新；`infra/deploy/docker-compose.yml` 备份为 `.bak-output-heap-20261227` 后为 output 增加 1G 堆并强制重建；`infra/compose/stage2/scholar_projection.py` 与本地一致 |
 | 回退 | ES 可切回 `asp_outputs_v4`/`asp_scholars_v5` 别名；统计可恢复 `scholaris_stats` 卷历史 manifest 并重启 stats/publisher；compose 恢复 `.bak-output-heap-20261227` 后重建 output；真实数据撤回按治理流程处理（未演练） |
 | 交接 | 无独立交接单；复现命令、线上验证与交付报告见提示词 §4.3 与本次提交说明 |
+
+## 2026-12-27 · UI 与交互优化第十五批（UI-P14 统计页 UI/UX 全面优化）· PRM-CODEGEN-068 · 未评审
+
+| 项目 | 记录 |
+| --- | --- |
+| 任务 / 工具 / 模型 | UI-P14 统计页 UI/UX 全面优化与公网走查修复；Agent 主代理；deepseekV4.1flash；吴昌骏；基线 `71f0fbdc`（develop，P13 文档合并后） |
+| 提示词 | [PRM-CODEGEN-068](../../prompts/codegen/PRM-CODEGEN-068-UI优化第十五批统计页UIUX全面优化.md)（v1.0.2），登记见 [prompts/README.md](../../prompts/README.md) §4.4 |
+| 范围 | 按“现在特别优化统计页的 UIUX”对 `/stats` 总览、机构、趋势、网络四子页与共用范围条、面板统一治理。`api/format.ts` 新增 `formatMetric`/`formatDegree`/`shortSnapshotId`；新增 `composables/useChartBox.ts`；`StatsPanel.vue` 刷新失败旧快照改中性胶囊并新增 `error-help` 插槽；`StatsLayout.vue` 桌面页头与子页导航同行、窄屏四等分单行、默认不加重复条件芯片、学科下拉按展示名与编码去重；总览/机构/趋势/网络视图统一千分位、机构图形空态与数据态表格移动端行卡片、趋势四摘要块、预测重点值胶囊/双误差卡/折叠表、中心度 4 位与 0–1 信号黄刻度条、网络超限缩小范围指引；`styles/stats.css` 配套响应式与暗色样式；`stats-timeline.spec.ts` 扩至 18 项。同步视觉规范 v3.16、UI 设计说明书 v1.20（§3.16）、优化计划 v0.15（§11.14）、页面 06 §14，新增 UI-P14 交接单 |
+| 验证 | `npm run typecheck`、`npm run test --workspace @asp/web`（12 文件 135 项，含刷新失败沿用旧快照、预测小数/折叠表、中心度、机构图形空态、四位数千分位刻度留白、学科下拉去重、网络超限指引用例）、`npm run build`（入口 `assets/index-Dzg6-Z6n.js`、总样式 `assets/index-CXpyf8O8.css`）、`npm run check:docs`（功能提交时 1,091 个文本文件、135 份提示词、0 问题；文档更新后 1,092 个文本文件、135 份提示词、0 问题）与 `git diff --check` 通过；真实 Chrome 经调试协议在本地与公网 1366/375 宽核对：四页无整页横向溢出，机构数据态 1366 表格机构左对齐与 `1,200`/`860` 千分位、375 行卡片与长名换行、行高 68–88px，本地暗色趋势两宽正常；公网 `OA-HEALTH` 真实数据（1,507 有效成果、7,276 学者、1,182 机构）下趋势/预测 Y 轴 `1,507 / 1,130 / 754 / 377` 完整显示、学科下拉 `OA-HEALTH（1,507）`、机构榜真实 20 行、网络超限告警下有缩小范围指引与「调整范围」按钮。证据存 `build/ui/p14-baseline-*.png`、`p14-after-*.png`、`p14-data-inst-*.png`、`p14-dark-trends-*.png`、`p14-public-*.png`、`p14-public-v2-*.png` 与 `p14-public-audit.json`、`p14-public-v2-audit.json` |
+| 未执行 | 外部 Playwright 走查 `node tools/ui/check-atlas.cjs` 未运行（本机未安装 Playwright）；未做 Chrome 以外浏览器验证；公网网络页默认学者仍超过 500 节点/5000 边限制，未放宽后端上限，仅验证错误态指引 |
+| 边界 | 未改后端、数据面、契约、统计口径、首页首屏、全局顶栏、主导航与主路由；未新增依赖；未伪造机构或网络数据；单年 1,507 项下预测按既有规则提示“历史数据不足”，最新同比显示 `—` |
+| 合并与发布 | 首轮分支 `feature/feat/ui-p14-stats-ux` 提交 `35baf4e1` 经 PR #86 的 `docs` 与两次 `verify` 全部通过后合入 develop（合并提交 `e6f094e9`），从合并后 develop 构建并单服务发布 `web-ui-e6f094e-20261227`（`web.tar.gz` SHA256 `9e3c258cb1ac9845276de6bc483ac7218c9e55ba55e3d12158dfc8f82e471788`，新镜像 `db57f00552007394fdf3674f7ed111dc6be1d2aa2af44e514c45feb7da8c45d3` 为 latest）。公网走查发现千分位刻度裁切、学科下拉重复与网络超限无指引后，追加分支 `feature/fix/ui-p14-public-followup` 提交 `3daed5d` 经 PR #87 全部检查通过后合入 develop（合并提交 `5ac3f0e0`），重新构建并发布 `web-ui-5ac3f0e-20261227`（`web.tar.gz` SHA256 `140b0ea813a70ecee1365bb30124dc40abdadd29c4257da202bcdf697d5eb465`，55 个文件校验通过，旧镜像标记 `scholaris-web:before-web-ui-5ac3f0e-20261227`，新镜像 `8e943d54245e95abbd6e5239d2750ff1dd2825ec5c85f3d44d4d7c114d6a0d1e` 为 latest，仅重建 web 容器，其余容器未变，健康状态 healthy）。公网核对：HTTP 首页 301 跳转 HTTPS；入口 `assets/index-Dzg6-Z6n.js` 与本地 SHA256 一致（`f98087d5ca9e68acb09ec1982636b18d5b5fbe5d0b7099d271d405620255b3d3`）；`/healthz` 200 返回 `ok`，`/api/v1/ping` 返回 `pong` |
+| 回退 | 从 ECS 发布目录 `releases/web-ui-5ac3f0e-20261227` 的 `previous-dist` 或 `before.tar.gz` 恢复现网 `apps/web/dist`，把 `scholaris-web:before-web-ui-5ac3f0e-20261227` 重新标记为 latest 后仅重建 web 容器；未演练回滚 |
+| 待确认 | [优化计划](../05-构件设计/ui/UI与交互优化计划.md) §11.14 收窄与结论；视觉规范 v3.16、UI 设计说明书 v1.20（§3.16）、优化计划 v0.15、页面 06 §14 的人工评审 |
+| 交接 | [UI-P14 交接](交接/UI-P14-20261227-交接.md) |
+
+## 2026-12-27 · UI 与交互优化第十六批（UI-P15 统计页可视化筛选）· PRM-CODEGEN-069 · 未评审
+
+| 项目 | 记录 |
+| --- | --- |
+| 任务 / 工具 / 模型 | UI-P15 统计页可视化筛选与公网年份柱信号黄修复；Agent 主代理；deepseekV4.1flash；吴昌骏；基线 `76f1e895`（develop，P14 文档合并后） |
+| 提示词 | [PRM-CODEGEN-069](../../prompts/codegen/PRM-CODEGEN-069-UI优化第十六批统计页可视化筛选.md)（v1.0.0），登记见 [prompts/README.md](../../prompts/README.md) §4.4 |
+| 范围 | 按“统计页我还是不会用，一点也不方便，筛选条件我都不知道怎么输。需要非文字提示以及更方便的筛选功能”改造 `/stats` 共用范围条与筛选抽屉。`StatsLayout.vue` 将裸年份输入改为带日历图标、当前范围文案与箭头的年份触发按钮（默认“年份 不限”，点击打开抽屉并滚动定位年份区），筛选按钮带筛选图标与已选条件计数；抽屉新增四分区图标控件：两列带名称/编码/计数/勾选的学科方向图标选项网格（限高约 156px 内滚动）、全部/近 3 年/近 5 年预设与真实趋势信号黄年份柱（点击单年即选、再点清除）加起止年份下拉、当前学科机构榜生成的机构名称搜索列表、最近成果作者快捷缩写圈与 `searchScholars` 按姓名搜索（260ms 防抖、回车立即搜索）；机构/学者原始 ID 输入收进 `details.st-manual` 折叠兜底区；已应用条件芯片主按钮按类型打开对应分区，右侧 × 立即应用移除；共享链接机构 ID 后台补全可读名称；`useStatsScope.ts` 扩展 `StatsFilterSection`；`StatsNetworkView.vue` 空态按钮改“选择学者”并定位学者区，`StatsTrendsView.vue` 提示改“选择学者”；`styles/stats.css` 配套抽屉分区、选中勾选、限高滚动、细滚动条、移动端与暗色规则；`stats-timeline.spec.ts` 扩至 19 项；修复公网初版年份柱 45% 混色偏淡问题，柱体统一信号黄、悬停/选中加深。同步视觉规范 v3.17、UI 设计说明书 v1.22（§3.17）、优化计划 v0.16（§11.15）、页面 06 §15，新增 UI-P15 交接单 |
+| 验证 | `npm run typecheck`、`npm run test --workspace @asp/web`（12 文件 136 项，`stats-timeline.spec.ts` 19 项，含筛选按钮计数、学科图标选项、年份柱单年切换与近 3 年预设、机构名称搜索回填、最近作者与姓名搜索、手动 ID 折叠、应用后 URL 三芯片与移除年份计数断言）、`npm run build`（最终入口 `assets/index-C1vqNRaE.js`、总样式 `assets/index-D45llIIV.css`）、`npm run check:docs`（功能提交时 1,093 个文本文件、136 份提示词、0 问题）、`git diff --check` 通过；真实 Chrome 经调试协议在本地与公网 1366/375 宽核对：范围条默认“年份 不限”与筛选按钮、抽屉正文 `bodyScrollW = clientW`（1366 464、375 374）、选项/机构/学者列表限高滚动、年份柱信号黄，选中年份 2026 后下拉与地址栏同步 `yearFrom=2026&yearTo=2026`，机构 `Seoul National University` 与学者 `MA Prieto Rodríguez` 应用后 URL 同步三条件、三枚芯片计数 3，移除年份芯片后计数 2；网络页默认示例学者显示为已选卡片，点学者芯片打开抽屉并滚动定位学者区；公网 `OA-HEALTH` 真实数据下学科选项 12 项、机构榜首项 46 项成果、最近作者可快捷选择；两宽整页无横向溢出。证据存 `build/ui/p15-local-*.png`、`p15-local-audit.json`、`p15-public-*.png`、`p15-public-audit.json`、`p15-public-v2-*.png`、`p15-public-v2-audit.json` |
+| 未执行 | 外部 Playwright 走查 `node tools/ui/check-atlas.cjs` 未运行（本机未安装 Playwright）；未做 Chrome 以外浏览器验证；合作网络路径查询表单的终点学者仍为原始 `target` ID 输入，本批未改该路径工具表单 |
+| 边界 | 未改后端、数据面、契约、统计口径、首页首屏、全局顶栏、主导航与主路由；未新增依赖；未伪造筛选选项或网络数据；未放宽网络规模上限 |
+| 合并与发布 | 功能分支 `feature/feat/ui-p15-stats-filters` 提交 `68b80a2` 经 PR #90 的 `docs` 与两次 `verify` 全部通过后合入 develop（合并提交 `461ba556`），从合并后 develop 构建并单服务发布 `web-ui-461ba55-20261227`（`web.tar.gz` SHA256 `1c5384d3ae2d7c8ef654090d4300d17b88f353d6669911f1e0a990592f517fad`，55 个文件校验通过，旧镜像 `8e943d54245e95abbd6e5239d2750ff1dd2825ec5c85f3d44d4d7c114d6a0d1e` 标记为 `scholaris-web:before-web-ui-461ba55-20261227`，新镜像 `5fd545521c119410b256a03f2bddf5939c82529c63c1b554feed77bc24df1da4` 为 latest）。公网初版走查发现年份柱默认 45% 混色偏淡后，追加分支 `feature/fix/ui-p15-filter-bars` 提交 `35b03f1` 经 PR #91 全部检查通过后合入 develop（合并提交 `1a90f088`），重新构建并发布 `web-ui-1a90f08-20261227`（`web.tar.gz` SHA256 `8520c2aeb4f314e92364fe53d8e6b7243562f038eae1099f9fe5b2185b4f607a`，55 个文件校验通过，旧镜像 `5fd545521c119410b256a03f2bddf5939c82529c63c1b554feed77bc24df1da4` 标记为 `scholaris-web:before-web-ui-1a90f08-20261227`，新镜像 `92a4e782f9a0fcf782a39411ea0156aab2c937cd8e5e51683e7638761d89dce9` 为 latest，仅重建 web 容器，其余容器未变，健康状态 healthy）。公网核对：HTTP 首页 301 跳转 HTTPS；入口 `assets/index-C1vqNRaE.js` 与本地 SHA256 一致（`2f7f68ed22aade9f2daebbefdd9f0e4c773b52fb2bb6cf4269cc708a15adc6a0`）；`/healthz` 200 返回 `ok`，`/api/v1/ping` 返回 `pong` |
+| 回退 | 从 ECS 发布目录 `releases/web-ui-1a90f08-20261227` 的 `previous-dist` 或 `before.tar.gz` 恢复现网 `apps/web/dist`，把 `scholaris-web:before-web-ui-1a90f08-20261227` 重新标记为 latest 后仅重建 web 容器；未演练回滚 |
+| 待确认 | [优化计划](../05-构件设计/ui/UI与交互优化计划.md) §11.15 收窄与结论；视觉规范 v3.17、UI 设计说明书 v1.22（§3.17）、优化计划 v0.16、页面 06 §15 的人工评审 |
+| 交接 | [UI-P15 交接](交接/UI-P15-20261227-交接.md) |
+
+## 2026-12-27 · AUTH-REG-01 认证开放匿名自助注册与注册页 · PRM-CODEGEN-070 · 未评审
+
+| 项目 | 记录 |
+| --- | --- |
+| 任务 / 工具 / 模型 | AUTH-REG-01 认证开放匿名自助注册与注册页面；Agent 主代理；deepseekV4.1flash；吴昌骏；基线 76f1e895（develop，隔离 worktree 分支与主工作树 UI-P15 未提交改动隔离） |
+| 提示词 | [PRM-CODEGEN-070](../../prompts/codegen/PRM-CODEGEN-070-认证开放自助注册与注册页面.md)，登记见 [prompts/README.md](../../prompts/README.md) §4.4 |
+| 范围 | 按用户“修改 SPEC，提供自助注册。真正改代码，传仓库，合 develop，部署上线”指令与确认口径执行。SPEC-SEC-001 升 v1.1（审核人吴昌骏，2026-12-27）：五操作含 register、开放匿名自助注册、注册即登录、新账号默认零权限且无 scholarId、不做邮箱验证、`ASP_AUTH_REGISTRATION_ENABLED` 默认开启；auth 契约新增 `POST /api/v1/auth/register` 与 `RegisterRequest`（用户名 3–64 位 `[A-Za-z0-9_.-]`，口令 12–72 字符与 72 字节上限），聚合包与 `scripts/check-api-drafts.py` 同步为 55 业务操作 / 57 操作 / 70 Schema / 57 请求示例。auth-service：`Accounts.create`、`JdbcAccounts.create`（唯一索引冲突返回空）、`AuthService.register`（开关 403、参数 400、按用户名与来源限流 429、重名 409、审计失败撤销会话）、`AuthController` 返回 201 与刷新 Cookie；网关匿名放行沿用既有 `/api/v1/auth/` 规则。前端：新增 `/register` 注册页（三字段校验、错误映射、注册成功自动登录与零权限说明），登录页新增“注册账号”入口并保留 redirect，抽出共享 `access.css`。部署：`infra/deploy/docker-compose.yml` 与 `.env.example` 透传 `ASP_AUTH_REGISTRATION_ENABLED`。同步接口设计说明书 v1.6、术语表 v1.3、需求追溯矩阵 v1.2、UI 设计说明书 v1.21、页面 00 v1.14、开发导航 v1.35、specs/contracts README 与契约目录，新增交接单 |
+| 验证 | `mvnw verify` 全部模块 BUILD SUCCESS（auth-service 15 项服务用例与 3 项控制器用例，含注册成功零权限、非法字段、重名/并发冲突、限流与开关关闭、审计失败撤销会话、注册响应头与 Cookie、网关匿名放行）；`npm run typecheck`、`npm run test --workspace @asp/web`（13 文件 141 项，新增 `register-view.spec.ts` 5 项）、`npm run build`、`npm run check:docs`（1097 个文本文件、137 份提示词、0 问题）、`npm run test:docs` 与 `git diff --check` 通过；`.venv` Python 运行 `scripts/check-api-drafts.py`（55/57/57/70）与 `scripts/check-api-decisions.py`（101 边界用例）通过 |
+| 未执行 | 未用真实 Chrome 对公网 `/register` 做截图交互走查（以 curl 核对 `/register`、入口 `assets/index-L8YUKH4C.js` 与 `assets/RegisterView-DGRVleDs.js` 均 200，交互由 5 项 Vitest 覆盖）；未在公网验证关闭开关后的 403（单测覆盖）；未做邮箱验证、找回密码与第三方登录（按口径不做）；未演练回滚 |
+| 边界 | 未改 DDL、令牌、刷新会话与管理端授权规则；新账号默认零权限，需管理员授予；可经 `ASP_AUTH_REGISTRATION_ENABLED=false` 关闭注册；SRS、`.tex` 与 `.pdf` 未同步；保留历史分工与任务卡原文 |
+| 合并与发布 | 功能分支 `feature/feat/auth-register`（规范提交 `35970671`、后端 `2f82cd9a`、前端 `c7c93a83`、部署 `1f2a5721`，合并 develop UI-P15 提交 `9e6e76b4`），PR #92 的 `docs` 与两次 `verify` 检查全部通过后合入 develop（合并提交 `05460ff0`，同批已含 PR #91 的 `1a90f088`）；从合并后 develop 构建并发布 `auth-reg-05460ff-20261227`：`web.tar.gz` SHA256 `62e8fe1ebc33b94d2bc9b736045203202576d15d35361a718ecb8cf9918bb720`、57 个构建文件逐项校验通过，`auth-service-0.1.0-SNAPSHOT.jar` SHA256 `5f9c1ee2ac46405b3792858b29ad44904214f790f18f3a5a5c3cf84298c86b17`，ECS compose 校验和 `f55062a047df023875dfc89a815f1f186afef17b4687a7563bcfc53460e2dca1` 并在 `.env` 写入 `ASP_AUTH_REGISTRATION_ENABLED=true`；仅重建 auth 与 web 容器，其余容器未变，两者 healthy。旧 auth 镜像 `8002cb199337e706d0c2fc39c283d08ed54751cf64c0a6e5425b68881eabf909`（镜像记录已不在本地镜像库）由容器快照保存为 `scholaris-auth:before-auth-reg-05460ff-20261227`，新镜像 `5dd8940400e792bc3bc804e6fab3757432b30875eb51cea3bc96d2a8fb2559d0` 为 `scholaris-auth:latest`；旧 web 镜像 `92a4e782f9a0fcf782a39411ea0156aab2c937cd8e5e51683e7638761d89dce9`（并发部署的 `web-ui-1a90f08-20261227`）标记为 `scholaris-web:before-auth-reg-05460ff-20261227`，新镜像 `78e9b8eeaef3a615abf4571ee8b15cf7e96d74bd2528f138b2e55a935f7af367` 标记 `scholaris-web:web-ui-05460ff-20261227` 与 latest。公网核对（`https://124.70.96.229`，自签证书）：`/healthz` 200、`/api/v1/ping` 返回 `pong`，入口 `assets/index-L8YUKh4C.js` 与本地 SHA256 一致（`3f8affb2f4b8ecb4a88d2d874f123502518a1e2752e20249b89c29589b3675d1`），`/register` 与 `/login` 均 200；`POST /api/v1/auth/register` 新账号返回 201（`identity.accountId=176391961661556846`、`permissions=[]`、`scholarId=null`、`expiresIn=900`、返回 csrfToken 与 HttpOnly/Secure/SameSite=Strict 刷新 Cookie），重名再次注册 409、弱密码 400、占用 `admin` 名 409、新账号登录 200、`/api/v1/auth/me` 返回 200 且零权限、错密码 401、管理员登录 200（4 项权限） |
+| 回退 | 从 ECS 发布目录 `releases/auth-reg-05460ff-20261227` 的 `previous-dist`/`before-web.tar.gz`、`previous-auth.jar`、`previous-docker-compose.yml` 恢复现网文件，将 `scholaris-auth:before-auth-reg-05460ff-20261227` 与 `scholaris-web:before-auth-reg-05460ff-20261227` 重新标记为 latest 后单独重建 auth 与 web 容器；未演练回滚 |
+| 待确认 | [SPEC-SEC-001](../../specs/security/SPEC-SEC-001-认证鉴权与权限模型.md) v1.1（已署审核人吴昌骏，2026-12-27）、[契约 AUTH-REG-01](../../contracts/README.md) 与接口设计说明书 v1.6、UI 设计说明书 v1.21、页面 00 v1.14 的人工评审 |
+| 交接 | [AUTH-REG 交接](交接/AUTH-REG-20261227-交接.md) |
+
+## 2026-12-27 · UI 与交互优化第十七批（UI-P16 工作台页面全面优化）· PRM-CODEGEN-071 · 未评审
+
+| 项目 | 记录 |
+| --- | --- |
+| 任务 / 工具 / 模型 | UI-P16 工作台页面全面优化、PR 合并与 ECS 单服务发布公网验收；Agent 主代理；deepseekV4.1flash；吴昌骏；基线 `c7cc3d25`（develop，P15 文档合并后） |
+| 提示词 | [PRM-CODEGEN-071](../../prompts/codegen/PRM-CODEGEN-071-UI优化第十七批工作台页面全面优化.md)（v1.0.0），登记见 [prompts/README.md](../../prompts/README.md) §4.4 |
+| 范围 | 按“现在重点优化工作台页面”全面优化 `/workbench` 七个模块。`WorkbenchLayout.vue`：内部门禁全断点隐藏重复访客横幅、去掉“7 个模块”芯片、900 以下模块导航改单行横向滚动药丸并路由切换自动居中激活项、修正激活箭头优先级、640 以下页头身份芯片绝对定位右上角并隐藏重复 kicker；新增 `WorkEmpty.vue` 统一空态并接入我的申请、认领审核、采集、治理、审计，`WorkPanel.vue` 空结果隐藏分页，`ClaimQueue.vue` 按申请人/审核人及申请/申诉区分文案与动作；`CollectionView.vue` 创建表单桌面三列加增量/全量分段、状态筛选改七枚药丸按钮（状态灯与总数）、下游/结果/操作状态中文化、回执去重与按状态空态；`AuditView.vue` 三列两行筛选卡、已筛选计数、无筛选禁用重置、空态区分无事件/无匹配；`GovernanceView.vue` 单一空态、未选指引、无图标合并/更正/恢复分段、字段变化清空旧预览与回执、信号黄影响三环与“预览号”标签；`AccessView.vue` 权限变更实时摘要、撤销改深色 plate 主按钮与图标、窄屏权限矩阵 2×2 紧凑卡；`ProfileManageView.vue` 选人态新增工作台内学者姓名搜索（size=6、初始 0 请求、加载/空结果/失败重试，结果行隐藏裸数字编号、标题保留完整编号），点击携带 `scholar` 参数进入维护；`workbench.css` 配套样式、窄屏与 reduced-motion；单测扩至 13 文件 148 项。同步视觉规范 v3.18、UI 设计说明书 v1.23（§3.6/§3.18）、优化计划 v0.17（§11.16）、页面 05 v1.6、07 v1.6、08 v1.5、09 v1.6、10 v1.5，新增 UI-P16 交接单 |
+| 验证 | `npm run typecheck`、`npm run test --workspace @asp/web`（13 文件 148 项）、`npm run build`（入口 `assets/index-iXuChRvk.js`、总样式 `assets/index-DltdlvlA.css`，58 个构建文件）、`npm run check:docs`（功能与规范提交 1,101 个文本文件、138 份提示词、0 问题；文档留痕分支 1,102 个文本文件、138 份提示词、0 问题）与 `git diff --check` 通过；本地 Vite 4195 配合 Chrome CDP 9337 在 1366/375 访客与真实管理员登录遍历七模块无横向溢出，375 导航单行横向滚动且激活项居中、紧凑页头、权限 2×2 紧凑卡、治理单一空态、权限摘要与撤销主按钮、门户维护真实学者搜索（搜“张”返回 13 位学者显示前 6 位）可用；CDP `Fetch.enable` mock `/api/v1/admin/*` 富数据验证四条采集任务（运行/成功/失败/已停止）中文下游状态、信号黄进度条与操作表单，治理详情动作分段完整显示“合并/更正/恢复”、修改字段清空旧预览、预览号与信号黄三环，审计事件列表正常；取证存 `build/ui/p16-baseline-*.png`、`p16-auth-baseline-*.png`、`p16-local-*.png`、`p16-local-guest-*.png`、`p16-pick-search-*.png`、`p16-mock-*.png`、`p16-public-guest-*.png`、`p16-public-*.png` 与对应审计 JSON。公网复走查访客与管理员 1366/375 七模块无横向溢出 |
+| 未执行 | 外部 Playwright 走查 `node tools/ui/check-atlas.cjs` 未运行（本机未安装 Playwright）；未做 Chrome 以外浏览器验证；公网既有采集、认领、治理、审计业务列表为空，富数据视觉验证通过本地 CDP Fetch mock 完成，未向线上数据库写入业务数据；未验证公网真实业务写操作链路 |
+| 边界 | 未改后端、数据库、权限模型、用户契约、统计口径、首页首屏、全局顶栏、主导航与主路由；未新增依赖；未伪造真实接口数据写入后台；保持纸墨中性 + 信号黄主题，进度条与治理影响环信号黄 |
+| 合并与发布 | 功能与规范提交 `e1e3b126`、`bf001c22` 经 PR #95 的 `docs` 与两次 `verify` 检查全部通过后合入 develop（合并提交 `b4beb192`），从合并后 develop 构建并单服务发布 `web-ui-b4beb19-20261227`：`web.tar.gz` SHA256 `b5d2b9949cbbd2ef67cdc29a57273f2e4f9149bd7c39ead8653c3da6a7b2e025`，58 个构建文件逐项校验通过；旧镜像 `78e9b8eeaef3a615abf4571ee8b15cf7e96d74bd2528f138b2e55a935f7af367` 标记为 `scholaris-web:before-web-ui-b4beb19-20261227`，新镜像 `74d5cc97d2ed6c5fbf91249372f01390ec7efd045469eec15e00d917d7438446` 为 `scholaris-web:latest`；仅重建 web 容器，其余容器未变，健康状态 healthy。公网核对：HTTP 首页 301 跳转 HTTPS；入口 `assets/index-iXuChRvk.js` 远程 SHA256 与本地一致（`053a98970030cea3662c0ae37822a2f07dbcc06356f35da61f62ee0c0f4b5ffa`），总样式 `assets/index-DltdlvlA.css` 一致（`37c14a25e46e51be9cc509d3714001b4420dad7b53d1e6cc4200ec9569c96a2c`）；`/healthz` 200 返回 `ok`，`/api/v1/ping` 返回 `pong` |
+| 回退 | 从 ECS 发布目录 `releases/web-ui-b4beb19-20261227` 的 `previous-dist` 或 `before.tar.gz` 恢复现网 `apps/web/dist`，将 `scholaris-web:before-web-ui-b4beb19-20261227` 重新标记为 latest 后仅重建 web 容器；未演练回滚 |
+| 待确认 | [优化计划](../05-构件设计/ui/UI与交互优化计划.md) §11.16 收窄与结论；视觉规范 v3.18、UI 设计说明书 v1.23（§3.6/§3.18）、优化计划 v0.17、页面 05/07/08/09/10 的人工评审 |
+| 交接 | [UI-P16 交接](交接/UI-P16-20261227-交接.md) |
+
+## 2026-12-27 · UI 与交互优化第十八批（UI-P17 首屏学科与学科中文名）· PRM-CODEGEN-072 · 未评审
+
+| 项目 | 记录 |
+| --- | --- |
+| 任务 / 工具 / 模型 | UI-P17 首屏学科接入线上真实分面与全站学科中文名；Agent 主代理；deepseekV4.1flash；吴昌骏；基线 `93dd1b1b`（develop，P16 文档合并后） |
+| 提示词 | [PRM-CODEGEN-072](../../prompts/codegen/PRM-CODEGEN-072-UI优化第十八批首屏学科与学科中文名.md)（v1.0.0），登记见 [prompts/README.md](../../prompts/README.md) §4.4 |
+| 范围 | 按用户对首页的质疑“首屏三个学科是不是写死”“学科代码没有中文吗”及“那你就改啊”执行。`format.ts` 补全 OpenAlex 26 个学科字段 `OA-F11`～`OA-F36` 与四个大类（`OA-HEALTH/LIFE/PHYS/SOC`，兼容 `OA-SOCIAL`）中文名，大类附“（大类）”后缀，统一编码大写归一并保留 `SYN-Fxx`、旧演示码、未分类与未知编码回退；`HomeView.vue` 将线上 `field` 分面按成果数降序取前 3 驱动首屏、前 8 驱动学科分布与学科卡；`TerrainMap.vue` 移除 `demo.fields` 导入，改为 props 接收真实学科与请求状态，标尺两行显示中文名加小号编码并用 `title`/`aria-label` 带完整名称与编码，加载/失败态渲染与就绪态等高的占位（三条 44px 骨架标尺、状态文案、占位图注与“检索全部成果”）；`atlas.css` 调整标尺布局与 ≤600px 字号；`OutputView.vue` 领域字段与 `ScholarView.vue` 研究领域芯片改走 `fieldLabel`，研究领域 `title` 给“中文 · 编码”，链接仍传原始编码；`Chip.vue` 补 `title` 全称；新增 `home-terrain.spec.ts` 4 项、`detail-views.spec.ts` 研究领域映射用例，更新检索/统计/详情断言；同步视觉规范 v3.19、UI 设计说明书 v1.24（§3.19）、优化计划 v0.18（§11.17）、页面 00 v1.15、01 v1.9、03 v1.4、04 v1.6、06 v1.10，新增 UI-P17 交接单 |
+| 验证 | `npm run typecheck`、`npm run test --workspace @asp/web`（14 文件 153 项）、`npm run build`（入口 `assets/index-CFKdG5q4.js`、总样式 `assets/index-BkWof33T.css`）、`npm run check:docs` 与 `git diff --check` 通过；本地 Vite 4195 代理公网网关配合 Chrome CDP 9337 在 1366/375 走查：首屏标尺“社会科学（大类） OA-SOC”“物理科学（大类） OA-PHYS”“社会科学 OA-F33”，加载/失败/就绪三态地形桌面均 598px、375 宽均 394px；检索芯片、统计下拉“农业与生物科学 · OA-F11（6,177）”、OA-F17 成果详情“物理科学、计算机科学”均为中文；两宽全部页面无横向溢出；证据存 `build/ui/p17-local-*.png`、`p17-local-audit.json` |
+| 未执行 | 线上合成学者研究领域多数为空，学者门户研究领域中文字段以新增组件用例覆盖，未做公网富数据学者门户实测；未做 Chrome 以外浏览器验证；外部 Playwright 走查 `node tools/ui/check-atlas.cjs` 未运行（本机未安装 Playwright） |
+| 边界 | 仅改前端展示层；未改后端接口、数据库、统计口径、主路由与视觉主题；未新增依赖；未以中文名改写 API 原始编码值，筛选链接仍传原始编码；保持纸墨中性 + 信号黄主题 |
+| 合并与发布 | 功能与文档提交 `4cf50626` 经 PR #97 的 `docs` 与两次 `verify` 检查全部通过后合入 develop（合并提交 `ef4b5ef32ee4ce6f8a58286142aba0a549b2e790`），从合并后 develop 构建并单服务发布 `web-ui-ef4b5ef-20261227`：`web.tar.gz` SHA256 `45b2daf788069329d558e3e3f12d3ec32653e3813dd13f86d31dc46b777deb94`，58 个构建文件逐项校验通过；旧镜像 `74d5cc97d2ed6c5fbf91249372f01390ec7efd045469eec15e00d917d7438446` 标记为 `scholaris-web:before-web-ui-ef4b5ef-20261227`，新镜像 `b01af37e96cbca726ad77bc8b29bf9bb9f526d6ab60cef31586247f4956b89d6` 为 `scholaris-web:latest`；仅重建 web 容器，其余容器未变，健康状态 healthy。公网核对：HTTP 首页 301 跳转 HTTPS；入口 `assets/index-CFKdG5q4.js` 远程 SHA256 与本地一致（`ebf896724588300671f2343c8665acd16be638df36dd8d7b627b75ab721fc3af`），总样式 `assets/index-BkWof33T.css` 一致（`644a748f8f172ddf3ea0a9ca87cbded6c7cadab4912dbcdcfe72eac52a72ec4d`）；`/healthz` 返回 200 且 body 为 `ok`，`/api/v1/ping` 返回 `pong`；公网 Chrome 1366/375 复走查无横向溢出，首屏学科中文名与加载/失败/就绪三态等高符合预期，证据存 `build/ui/p17-public-*.png`、`p17-public-audit.json` |
+| 待确认 | [优化计划](../05-构件设计/ui/UI与交互优化计划.md) §11.17 收窄与结论；视觉规范 v3.19、UI 设计说明书 v1.24（§3.19）、优化计划 v0.18、页面 00/01/03/04/06 的人工评审 |
+| 交接 | [UI-P17 交接](交接/UI-P17-20261227-交接.md) |

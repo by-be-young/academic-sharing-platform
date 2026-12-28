@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { RouterLink, RouterView, useRoute } from 'vue-router'
 
 import Breadcrumb from '@/components/Breadcrumb.vue'
@@ -9,7 +9,7 @@ import { session } from '@/api/client'
 
 /**
  * 工作台外壳：桌面左侧模块图标导航，顶部面包屑与状态汇总芯片；
- * 窄屏模块导航换行完整展示，未登录时给出访客说明与登录、学者认领图形入口。
+ * 窄屏模块导航改为单行横向滚动并自动将当前模块滚入视野，未登录时给出访客说明与登录、学者认领图形入口。
  * 导航只表达入口，权限判断仍由网关与业务服务执行。
  */
 interface WorkModule {
@@ -57,6 +57,21 @@ const loginTarget = computed(() => (signedIn.value
 function isActive(item: WorkModule): boolean {
     return item.route === currentName.value
 }
+
+/** 窄屏模块导航为单行横向滚动：切换模块后把当前项滚到轨道中部。 */
+const navEl = ref<HTMLElement | null>(null)
+async function revealActiveModule(): Promise<void> {
+    await nextTick()
+    const nav = navEl.value
+    if (!nav || nav.scrollWidth <= nav.clientWidth + 1) return
+    const active = nav.querySelector<HTMLElement>('.wb-nav-item.is-active')
+    if (!active) return
+    const left = active.offsetLeft - (nav.clientWidth - active.offsetWidth) / 2
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    nav.scrollTo({ left: Math.max(0, left), behavior: reduced ? 'auto' : 'smooth' })
+}
+watch(() => route.name, revealActiveModule)
+onMounted(revealActiveModule)
 </script>
 
 <template>
@@ -64,10 +79,6 @@ function isActive(item: WorkModule): boolean {
         <div class="wrap wb-top">
             <Breadcrumb />
             <ul class="wb-chips" aria-label="工作台状态">
-                <li class="wb-chip">
-                    <Icon name="grid" :size="15" aria-hidden="true" />
-                    <span class="mono">{{ allModules.length }}</span> 个模块
-                </li>
                 <li v-if="currentModule" class="wb-chip">
                     <Icon :name="currentModule.icon" :size="15" aria-hidden="true" />
                     {{ currentModule.label }}
@@ -89,7 +100,7 @@ function isActive(item: WorkModule): boolean {
                     </div>
                 </div>
 
-                <nav class="subnav wb-nav" aria-label="工作台模块">
+                <nav ref="navEl" class="subnav wb-nav" aria-label="工作台模块">
                     <div v-for="group in groups" :key="group.key" class="wb-nav-group">
                         <p class="wb-nav-group-title">{{ group.title }}</p>
                         <RouterLink

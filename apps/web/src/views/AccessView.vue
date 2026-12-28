@@ -43,6 +43,9 @@ const permission = ref<api.PermissionChange['permission']>('collection:manage')
 const grant = ref(true)
 const receipt = ref<api.PermissionReceipt>()
 
+const selectedLabel = computed(() =>
+    permissions.find((item) => item.value === permission.value)?.label ?? permission.value)
+
 const permissionLabel = computed(() =>
     permissions.find((item) => item.value === (receipt.value?.permission ?? permission.value))?.label ?? permission.value)
 
@@ -70,7 +73,7 @@ function submit() {
         :guest="!signedIn"
         gate-text="登录并具备权限配置权限后，可授予或撤销操作权限并查看回执。"
     >
-        <form class="wb-form-card" @submit.prevent="submit">
+        <form class="wb-form-card wb-access-form" @submit.prevent="submit">
             <header class="wb-form-card-head">
                 <span class="wb-form-glyph" aria-hidden="true"><Icon name="locked" :size="18" /></span>
                 <div>
@@ -113,7 +116,7 @@ function submit() {
                         :model-value="grant ? 'grant' : 'revoke'"
                         :options="operationOptions"
                         label="操作"
-                        size="sm"
+                        block
                         @update:model-value="(value) => (grant = value === 'grant')"
                     />
                 </div>
@@ -123,8 +126,23 @@ function submit() {
                 </div>
             </div>
 
-            <div class="wb-form-actions">
-                <ActionButton type="submit" variant="signal" :text="grant ? '确认授予' : '确认撤销'" />
+            <div class="wb-access-submit">
+                <p class="wb-access-summary" role="status">
+                    <span class="wb-access-summary-glyph" :class="{ 'is-revoke': !grant }" aria-hidden="true">
+                        <Icon :name="grant ? 'plus' : 'minus'" :size="15" />
+                    </span>
+                    <span>
+                        将{{ grant ? '授予' : '撤销' }}账号
+                        <strong class="mono">{{ account || '待填写' }}</strong>
+                        的「{{ selectedLabel }}」权限
+                    </span>
+                </p>
+                <ActionButton
+                    type="submit"
+                    :variant="grant ? 'signal' : 'plate'"
+                    :icon="grant ? '✓' : '−'"
+                    :text="grant ? '确认授予' : '确认撤销'"
+                />
             </div>
         </form>
 

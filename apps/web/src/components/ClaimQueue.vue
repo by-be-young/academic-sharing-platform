@@ -4,6 +4,7 @@ import ActionButton from '@/components/ActionButton.vue'
 import Icon from '@/components/Icon.vue'
 import Segmented from '@/components/Segmented.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
+import WorkEmpty from '@/components/WorkEmpty.vue'
 import WorkPanel from '@/components/WorkPanel.vue'
 import type { IconName } from '@/components/icons'
 import type { SegmentedOption, StatusTone } from '@/components/ui-types'
@@ -136,6 +137,53 @@ function supplement(row: Entry) {
     })
 }
 
+interface EmptyCopy {
+    title: string
+    description: string
+    actionLabel: string
+    actionIcon: IconName
+}
+
+const emptyCopy = computed<EmptyCopy>(() => {
+    if (props.review) {
+        return appeals.value
+            ? {
+                title: '暂无待审核申诉',
+                description: '被驳回的认领申请提交申诉后会进入这里，等待复核。',
+                actionLabel: '刷新队列',
+                actionIcon: 'refresh',
+            }
+            : {
+                title: '暂无待审核申请',
+                description: '新的认领申请与补件提交后会进入队列；审核前请核对材料清晰、有效与身份一致。',
+                actionLabel: '刷新队列',
+                actionIcon: 'refresh',
+            }
+    }
+    if (appeals.value) {
+        return {
+            title: '暂无申诉记录',
+            description: '被驳回的认领申请可提交申诉，补充材料与复核结果会列在这里。',
+            actionLabel: '查看认领申请',
+            actionIcon: 'claim',
+        }
+    }
+    return {
+        title: '还没有认领申请',
+        description: '从学者目录找到本人档案并提交认领材料后，审核进度和结论会在这里更新。',
+        actionLabel: '查找学者档案',
+        actionIcon: 'search',
+    }
+})
+
+function emptyAction(): void {
+    if (props.review) {
+        load(1)
+    } else if (appeals.value) {
+        switchTab('claims')
+    }
+}
+
 /** 从其他页面携带 previous 进入时保留原行为；切换实例时清理上传表单引用 */
 watch(() => props.review, () => { files.value = undefined })
 onBeforeUnmount(() => { files.value = undefined })
@@ -174,10 +222,16 @@ onBeforeUnmount(() => { files.value = undefined })
             </div>
         </template>
 
-        <p v-if="!busy && !failed && !rows.length" class="wb-empty">
-            <Icon name="empty" :size="20" aria-hidden="true" />
-            <span>暂无记录</span>
-        </p>
+        <WorkEmpty
+            v-if="!busy && !failed && !rows.length"
+            :icon="appeals ? 'quote' : 'claim'"
+            :title="emptyCopy.title"
+            :description="emptyCopy.description"
+            :action-label="emptyCopy.actionLabel"
+            :action-icon="emptyCopy.actionIcon"
+            :action-to="!review && !appeals ? '/archive/scholars' : undefined"
+            @action="emptyAction"
+        />
 
         <div class="wb-queue">
             <article

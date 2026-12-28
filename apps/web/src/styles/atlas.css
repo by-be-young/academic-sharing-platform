@@ -209,19 +209,57 @@ html:has(dialog[open]) { overflow: hidden; }
 .bearing input::-moz-range-thumb { width: 6px; height: 18px; background: var(--asp-ink); border: none; border-radius: 0; }
 .site-ruler { display: flex; justify-content: center; gap: var(--asp-space-1); padding-block: var(--asp-space-2); }
 .site-ruler button {
+    display: flex;
     flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-width: 0;
     max-width: 160px;
+    overflow: hidden;
+    padding-inline: 0;
     border-radius: 0;
     border: none;
     border-top: 1px solid var(--asp-line-strong);
     color: var(--asp-ink-muted);
-    font: 600 var(--asp-fs-meta)/1 var(--asp-font-mono);
+    font: 600 var(--asp-fs-meta)/1.15 var(--asp-font-sans);
     background: repeating-linear-gradient(to right, currentColor 0 1px, transparent 1px 8px) top left/100% 6px no-repeat;
     padding-top: var(--asp-action-item-gap);
 }
+.site-ruler-name { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.site-ruler-code { font-size: 10px; font-weight: 500; letter-spacing: .02em; opacity: .72; }
 .site-ruler button[aria-pressed=true] { background-color: var(--asp-signal); color: var(--asp-signal-ink); clip-path: var(--asp-cut); }
+.site-ruler button[aria-pressed=true] .site-ruler-code { opacity: .82; }
 .site-ruler button:focus-visible { outline-offset: -4px; outline-color: currentColor; }
 .site-ruler button:hover { box-shadow: inset 0 -3px var(--asp-ink); }
+.terrain--pending .model-stage {
+    display: grid;
+    place-items: center;
+    background: radial-gradient(var(--asp-line) 1px, transparent 1px) 0 0 / 18px 18px;
+}
+.terrain-pending-copy {
+    display: grid;
+    gap: 6px;
+    justify-items: center;
+    max-width: min(82%, 360px);
+    padding: var(--asp-space-2) var(--asp-space-3);
+    border: 1px dashed var(--asp-line-strong);
+    background: color-mix(in srgb, var(--asp-paper) 90%, transparent);
+    text-align: center;
+}
+.terrain-pending-copy > span { color: var(--asp-ink-muted); font-size: 10px; letter-spacing: .08em; }
+.terrain-pending-copy strong { font-size: 16px; line-height: 1.35; }
+.terrain-pending-copy small { color: var(--asp-ink-muted); font-size: 12px; line-height: 1.4; }
+.terrain-pending-ruler span {
+    flex: 1;
+    max-width: 160px;
+    height: 44px;
+    border-top: 1px solid var(--asp-line-strong);
+    background: repeating-linear-gradient(to right, var(--asp-line-strong) 0 1px, transparent 1px 8px) top left/100% 6px no-repeat;
+}
+.terrain-pending-caption { min-height: 44px; align-content: center; font-size: 15px; }
+.terrain-pending-caption .mono { color: var(--asp-ink-muted); font-size: var(--asp-fs-meta); }
 .terrain figcaption { grid-column: 2; border: none; font-size: 18px; font-weight: 700; padding: 0 var(--asp-space-2) 0 0; }
 .terrain figcaption button, .terrain .atlas-link, .site-ruler button {
     transition: background-color var(--asp-dur-fast), color var(--asp-dur-fast);
@@ -379,6 +417,8 @@ html:has(dialog[open]) { overflow: hidden; }
     .terrain figcaption { grid-column: 1; padding: 0; }
     .terrain .atlas-link { justify-self: center; }
     .site-ruler { padding-block: var(--asp-space-1); }
+    .site-ruler button { font-size: 11px; }
+    .site-ruler-code { font-size: 9px; }
     .browse-index { display: none; }
     .page-heading .eyebrow { font-size: var(--asp-fs-nano); letter-spacing: 0; }
     .page-heading .eyebrow::before { flex: none; width: 15px; }

@@ -26,7 +26,7 @@ const emit = defineEmits<{ toggle: []; remove: [] }>()
 </script>
 
 <template>
-    <span v-if="plain" class="chip is-static">
+    <span v-if="plain" class="chip is-static" :title="label">
         <Icon v-if="icon" :name="icon" :size="16" />
         <span class="chip-label">{{ label }}</span>
         <span v-if="count !== undefined" class="chip-count mono">{{ count }}</span>
@@ -37,6 +37,7 @@ const emit = defineEmits<{ toggle: []; remove: [] }>()
             type="button"
             class="chip-main"
             :aria-pressed="pressed"
+            :title="label"
             :disabled="disabled"
             @click="emit('toggle')"
         >

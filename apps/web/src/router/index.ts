@@ -195,6 +195,12 @@ const routes: RouteRecordRaw[] = [
         meta: { title: '登录', section: 'account' },
     },
     {
+        path: '/register',
+        name: 'register',
+        component: () => import('@/views/RegisterView.vue'),
+        meta: { title: '注册账号', section: 'account' },
+    },
+    {
         // 开发期组件样张：不进入主导航，用于核对图标、图形组件与动效
         path: '/ui-kit',
         name: 'ui-kit',

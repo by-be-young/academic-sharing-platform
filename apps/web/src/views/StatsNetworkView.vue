@@ -103,7 +103,7 @@ function findPath(): void {
             kind="empty"
             art="search"
             title="等待领域条件"
-            message="在上方输入领域代码并查询，再指定学者 ID 查看合作网络。"
+            message="在上方选择学科方向并查询，再选择学者查看合作网络。"
         />
 
         <StatePanel
@@ -111,11 +111,11 @@ function findPath(): void {
             kind="empty"
             art="search"
             title="尚未指定学者"
-            message="展开范围条的高级条件，填写学者 ID，即可查看合作网络、度中心度与合作路径。"
+            message="打开范围条的筛选，点选最近成果作者或按姓名搜索学者，即可查看合作网络、度中心度与合作路径。"
         >
-            <button v-if="openAdvanced" type="button" class="st-search" @click="openAdvanced()">
+            <button v-if="openAdvanced" type="button" class="st-search" @click="openAdvanced('scholar')">
                 <Icon name="filter" :size="16" aria-hidden="true" />
-                <span>填写学者 ID</span>
+                <span>选择学者</span>
             </button>
         </StatePanel>
 
@@ -233,9 +233,9 @@ function findPath(): void {
                 <div class="st-net-error-help" role="status">
                     <p class="st-net-error-text">
                         <Icon name="filter" :size="16" aria-hidden="true" />
-                        <span>可缩小上方年份范围，或展开高级条件更换学者 ID 后重新查询。</span>
+                        <span>可缩小上方年份范围，或调整筛选更换学者后重新查询。</span>
                     </p>
-                    <button v-if="openAdvanced" type="button" class="st-empty-link" @click="openAdvanced()">
+                    <button v-if="openAdvanced" type="button" class="st-empty-link" @click="openAdvanced('scholar')">
                         <Icon name="filter" :size="14" aria-hidden="true" />
                         <span>调整范围</span>
                     </button>

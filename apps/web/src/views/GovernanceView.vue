@@ -1,9 +1,12 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import ActionButton from '@/components/ActionButton.vue'
 import Icon from '@/components/Icon.vue'
+import Segmented from '@/components/Segmented.vue'
 import StatusBadge from '@/components/StatusBadge.vue'
+import WorkEmpty from '@/components/WorkEmpty.vue'
 import WorkPanel from '@/components/WorkPanel.vue'
+import type { SegmentedOption } from '@/components/ui-types'
 import * as api from '@/api/workbench'
 import { session } from '@/api/client'
 import { useTask } from '@/api/task'
@@ -34,6 +37,19 @@ const actionLabel: Record<api.GovernanceChange['action'], string> = {
     correct: '更正',
     restore: '恢复',
 }
+
+const actionOptions: SegmentedOption[] = [
+    { value: 'merge', label: '合并' },
+    { value: 'correct', label: '更正' },
+    { value: 'restore', label: '恢复' },
+]
+
+/** 预览固定绑定当时的动作、目标与理由；任一字段改动后需要重新预览才能执行。 */
+watch([action, target, reason], () => {
+    if (!preview.value && !execution.value) return
+    preview.value = undefined
+    execution.value = undefined
+})
 
 const RING_CIRCUMFERENCE = 2 * Math.PI * 26
 const ringMax = computed(() => {
@@ -115,12 +131,18 @@ function execute() {
         gate-text="登录并具备数据治理权限后，可查看治理队列、核对影响范围并执行变更。"
         @load="load"
     >
-        <div class="wb-govern-layout">
+        <WorkEmpty
+            v-if="!busy && !failed && !rows.length"
+            icon="network"
+            title="治理队列为空"
+            description="重复、争议或待更正的档案会进入这里；选择治理项后可核对差异、预览影响范围并执行变更。"
+            action-label="刷新队列"
+            action-icon="refresh"
+            @action="load(1)"
+        />
+
+        <div v-else-if="rows.length || busy" class="wb-govern-layout">
             <section class="wb-govern-queue" aria-label="治理队列">
-                <p v-if="!busy && !failed && !rows.length" class="wb-empty">
-                    <Icon name="empty" :size="20" aria-hidden="true" />
-                    <span>暂无治理项</span>
-                </p>
                 <article
                     v-for="row in rows"
                     :key="row.id"
@@ -150,10 +172,11 @@ function execute() {
             </section>
 
             <section v-if="!item" class="wb-govern-detail">
-                <p class="wb-empty">
-                    <Icon name="grid" :size="20" aria-hidden="true" />
-                    <span>从左侧选择治理项，核对当前档案与拟执行变更。</span>
-                </p>
+                <WorkEmpty
+                    icon="grid"
+                    title="选择一项治理任务"
+                    description="从左侧队列选择治理项，查看当前档案与拟执行变更的对比。"
+                />
             </section>
 
             <section v-else class="wb-govern-detail" aria-label="治理核对与执行">
@@ -185,22 +208,24 @@ function execute() {
                     </div>
                 </div>
 
-                <form class="wb-form-card" @submit.prevent="check">
-                    <div class="wb-form-grid">
+                <form class="wb-form-card wb-govern-form" @submit.prevent="check">
+                    <div class="wb-govern-form-grid">
                         <div class="wb-field">
-                            <span class="wb-field-cap"><Icon name="edit" :size="13" aria-hidden="true" />治理动作</span>
-                            <select v-model="action" aria-label="治理动作">
-                                <option value="merge">合并</option>
-                                <option value="correct">更正</option>
-                                <option value="restore">恢复</option>
-                            </select>
+                            <span class="wb-field-cap">治理动作</span>
+                            <Segmented
+                                :model-value="action"
+                                :options="actionOptions"
+                                label="治理动作"
+                                block
+                                @update:model-value="(value) => (action = value as api.GovernanceChange['action'])"
+                            />
                         </div>
                         <div v-if="action === 'merge'" class="wb-field">
-                            <span class="wb-field-cap"><Icon name="link" :size="13" aria-hidden="true" />目标对象编号</span>
+                            <span class="wb-field-cap">目标对象编号</span>
                             <input v-model.trim="target" required aria-label="目标对象编号" placeholder="并入的目标对象编号" />
                         </div>
                         <div class="wb-field">
-                            <span class="wb-field-cap"><Icon name="quote" :size="13" aria-hidden="true" />执行理由</span>
+                            <span class="wb-field-cap">执行理由</span>
                             <input v-model.trim="reason" required aria-label="执行理由" placeholder="填写治理依据" />
                         </div>
                     </div>
@@ -212,7 +237,7 @@ function execute() {
                 <div v-if="preview" class="wb-preview-box">
                     <div class="wb-preview-head">
                         <span class="wb-subhead"><Icon name="eye" :size="14" aria-hidden="true" />影响预览</span>
-                        <span class="wb-tag is-muted mono">preview {{ preview.previewId }}</span>
+                        <span class="wb-tag is-muted mono">预览号 {{ preview.previewId }}</span>
                         <span class="wb-tag mono">v{{ preview.version }}</span>
                     </div>
                     <div class="wb-effect-rings">

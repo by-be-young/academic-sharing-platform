@@ -271,35 +271,55 @@
     }
 }
 
-.st-years {
-    display: flex;
-    align-items: center;
+/* 顶部年份入口：点击打开筛选抽屉并定位年份区，不再暴露裸数字输入框 */
+.st-year-trigger {
+    flex: 0 1 auto;
     gap: 6px;
-    min-width: 0;
+    padding-right: 10px;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition:
+        border-color var(--asp-dur-micro) var(--asp-ease),
+        box-shadow var(--asp-dur-micro) var(--asp-ease),
+        background var(--asp-dur-micro) var(--asp-ease);
 }
 
-.st-input--year {
-    width: 108px;
-    padding-inline: 8px;
+.st-year-trigger:hover {
+    border-color: var(--asp-ink);
 }
 
-.st-input--year input {
-    text-align: center;
-    font-family: var(--asp-font-mono);
-    font-size: var(--asp-fs-meta);
-    appearance: textfield;
-    -moz-appearance: textfield;
+.st-year-trigger:focus-visible {
+    outline: none;
+    border-color: var(--asp-ink);
+    box-shadow: 0 0 0 2px var(--asp-signal-wash);
 }
 
-.st-input--year input::-webkit-outer-spin-button,
-.st-input--year input::-webkit-inner-spin-button {
-    appearance: none;
-    margin: 0;
+.st-year-trigger.is-active,
+.st-year-trigger[aria-expanded='true'] {
+    border-color: var(--asp-ink);
+    background: var(--asp-sunken);
+    color: var(--asp-ink);
 }
 
-.st-dash {
+.st-year-trigger-label {
     color: var(--asp-ink-muted);
-    line-height: 1;
+    font-size: var(--asp-fs-meta);
+    white-space: nowrap;
+}
+
+.st-year-trigger-value {
+    color: var(--asp-ink);
+    font-size: var(--asp-fs-sub);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.st-year-trigger-caret {
+    margin-left: 2px;
+    flex-shrink: 0;
+    color: var(--asp-ink-muted);
 }
 
 .st-scope-actions {
@@ -430,6 +450,11 @@
     min-width: 0;
 }
 
+.st-applied-list li {
+    min-width: 0;
+    max-width: 100%;
+}
+
 .st-clear {
     display: inline-flex;
     align-items: center;
@@ -455,15 +480,722 @@
     outline-offset: 2px;
 }
 
-/* 高级条件抽屉表单 */
-.st-drawer-form {
+/* 筛选抽屉：图标分区 + 可点选选项 + 折叠手动 ID 兜底 */
+.st-filter-sheet {
     display: grid;
     gap: var(--asp-space-3);
+    min-width: 0;
+}
+
+.st-filter-section {
+    display: grid;
+    gap: 10px;
+    min-width: 0;
+    padding-bottom: var(--asp-space-3);
+    border-bottom: 1px solid var(--asp-line);
+}
+
+.st-filter-section:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.st-filter-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.st-filter-glyph {
+    display: inline-grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    background: var(--asp-sunken);
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-input);
+    color: var(--asp-ink);
+}
+
+.st-filter-glyph.is-signal {
+    background: var(--asp-signal-wash);
+    border-color: color-mix(in srgb, var(--asp-signal) 55%, var(--asp-line));
+}
+
+.st-filter-heading {
+    flex: 1;
+    min-width: 0;
+}
+
+.st-filter-heading h3 {
+    margin: 0;
+    font-size: var(--asp-fs-sub);
+    line-height: 1.3;
+}
+
+.st-filter-heading p {
+    margin: 2px 0 0;
+    color: var(--asp-ink-muted);
+    font-size: var(--asp-fs-meta);
+    line-height: 1.45;
+}
+
+.st-filter-loading {
+    flex-shrink: 0;
+    margin-left: auto;
+    color: var(--asp-ink-muted);
+    font-size: var(--asp-fs-meta);
+    white-space: nowrap;
+}
+
+.st-filter-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    max-height: 156px;
+    margin: 0;
+    padding: 2px 4px 2px 2px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    list-style: none;
+    scrollbar-width: thin;
+    scrollbar-color: var(--asp-line-strong) transparent;
+}
+
+.st-filter-fields::-webkit-scrollbar,
+.st-picker-list::-webkit-scrollbar,
+.st-quick-list::-webkit-scrollbar,
+.st-year-chart::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+.st-filter-fields::-webkit-scrollbar-thumb,
+.st-picker-list::-webkit-scrollbar-thumb,
+.st-quick-list::-webkit-scrollbar-thumb,
+.st-year-chart::-webkit-scrollbar-thumb {
+    background: var(--asp-line-strong);
+    border-radius: 999px;
+}
+
+.st-filter-fields::-webkit-scrollbar-track,
+.st-picker-list::-webkit-scrollbar-track,
+.st-quick-list::-webkit-scrollbar-track,
+.st-year-chart::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.st-filter-fields li {
+    min-width: 0;
+}
+
+.st-field-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    width: 100%;
+    min-height: 56px;
+    padding: 8px;
+    background: var(--asp-panel);
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-input);
+    color: var(--asp-ink);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition:
+        border-color var(--asp-dur-micro) var(--asp-ease),
+        background var(--asp-dur-micro) var(--asp-ease),
+        transform var(--asp-dur-micro) var(--asp-ease);
+}
+
+.st-field-option:hover {
+    border-color: var(--asp-ink);
+    transform: translateY(-1px);
+}
+
+.st-field-option:focus-visible {
+    outline: 2px solid var(--asp-signal);
+    outline-offset: 1px;
+}
+
+.st-field-option.is-active {
+    background: var(--asp-ink);
+    border-color: var(--asp-ink);
+    color: var(--asp-paper);
+    box-shadow: inset 3px 0 0 var(--asp-signal);
+}
+
+.st-field-option-main {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+    flex: 1;
+}
+
+.st-field-option-main strong {
+    overflow: hidden;
+    font-size: var(--asp-fs-meta);
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.st-field-option-main .mono {
+    opacity: 0.72;
+    font-size: 11px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.st-field-option-side {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
+}
+
+.st-field-option-count {
+    opacity: 0.76;
+    font-size: 10px;
+}
+
+.st-year-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.st-preset {
+    min-height: 32px;
+    padding: 0 12px;
+    background: var(--asp-panel);
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-pill);
+    color: var(--asp-ink);
+    font: inherit;
+    font-size: var(--asp-fs-meta);
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+        border-color var(--asp-dur-micro) var(--asp-ease),
+        background var(--asp-dur-micro) var(--asp-ease);
+}
+
+.st-preset:hover {
+    border-color: var(--asp-ink);
+}
+
+.st-preset:focus-visible {
+    outline: 2px solid var(--asp-signal);
+    outline-offset: 2px;
+}
+
+.st-preset.is-active {
+    background: var(--asp-ink);
+    border-color: var(--asp-ink);
+    color: var(--asp-paper);
+    box-shadow: inset 0 -2px 0 var(--asp-signal);
+}
+
+.st-year-chart {
+    min-width: 0;
+    padding: 10px 6px 6px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    background: var(--asp-sunken);
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-input);
+    scrollbar-width: thin;
+    scrollbar-color: var(--asp-line-strong) transparent;
+}
+
+.st-year-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--year-count, 6), minmax(28px, 1fr));
+    gap: 4px;
+    align-items: end;
+    width: max-content;
+    min-width: 100%;
+}
+
+.st-year-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    padding: 4px 2px;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    color: var(--asp-ink-muted);
+    font: inherit;
+    cursor: pointer;
+    transition:
+        background var(--asp-dur-micro) var(--asp-ease),
+        border-color var(--asp-dur-micro) var(--asp-ease);
+}
+
+.st-year-col:hover {
+    background: var(--asp-panel);
+}
+
+.st-year-col:focus-visible {
+    outline: 2px solid var(--asp-signal);
+    outline-offset: 1px;
+}
+
+.st-year-col.is-selected {
+    background: var(--asp-panel);
+    border-color: var(--asp-ink);
+    color: var(--asp-ink);
+}
+
+.st-year-track {
+    display: flex;
+    align-items: flex-end;
+    width: min(100%, 46px);
+    height: 48px;
+    margin-inline: auto;
+    padding: 0 3px;
+}
+
+.st-year-fill {
+    display: block;
+    width: 100%;
+    min-height: 6px;
+    border-radius: 4px 4px 2px 2px;
+    background: var(--asp-signal);
+    transition:
+        height var(--asp-dur-base) var(--asp-ease-decelerate),
+        background var(--asp-dur-micro) var(--asp-ease);
+}
+
+.st-year-col:hover .st-year-fill {
+    background: var(--asp-signal-deep);
+}
+
+.st-year-col.is-in-range .st-year-fill {
+    background: var(--asp-signal);
+}
+
+.st-year-col.is-selected .st-year-fill {
+    background: var(--asp-signal-deep);
+}
+
+.st-year-tick {
+    font-size: 10px;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.st-year-col.is-in-range .st-year-tick {
+    color: var(--asp-ink);
+    font-weight: 700;
+}
+
+.st-year-pickers {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 8px;
+    align-items: end;
+}
+
+.st-year-sep {
+    padding-bottom: 11px;
+    color: var(--asp-ink-muted);
+    font-size: var(--asp-fs-meta);
+}
+
+.st-filter-select {
+    width: 100%;
+    min-height: 38px;
+    padding: 0 28px 0 8px;
+}
+
+.st-filter-select select {
+    height: 36px;
+    font-size: var(--asp-fs-meta);
+    font-weight: 500;
+}
+
+.st-filter-select::after {
+    right: 10px;
+    width: 6px;
+    height: 6px;
+}
+
+.st-filter-error {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    color: var(--asp-danger);
+    font-size: var(--asp-fs-meta);
+    line-height: 1.45;
+}
+
+.st-filter-error svg {
+    flex-shrink: 0;
+}
+
+.st-filter-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 10px;
+    background: var(--asp-panel);
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-input);
+    color: var(--asp-ink-muted);
+    transition:
+        border-color var(--asp-dur-micro) var(--asp-ease),
+        box-shadow var(--asp-dur-micro) var(--asp-ease);
+}
+
+.st-filter-search:focus-within {
+    border-color: var(--asp-ink);
+    box-shadow: 0 0 0 2px var(--asp-signal-wash);
+    color: var(--asp-ink);
+}
+
+.st-filter-search input {
+    flex: 1;
+    min-width: 0;
+    height: 38px;
+    padding: 0;
+    background: transparent;
+    border: 0;
+    outline: none;
+    color: var(--asp-ink);
+    font: inherit;
+    font-size: var(--asp-fs-meta);
+}
+
+.st-filter-search input::placeholder {
+    color: var(--asp-ink-muted);
+    opacity: 0.85;
+}
+
+.st-filter-search input::-webkit-search-cancel-button {
+    display: none;
+}
+
+.st-filter-search-clear {
+    display: inline-grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    padding: 0;
+    background: var(--asp-sunken);
+    border: 0;
+    border-radius: 50%;
+    color: var(--asp-ink-muted);
+    cursor: pointer;
+}
+
+.st-filter-search-clear:hover {
+    color: var(--asp-ink);
+}
+
+.st-picker-list {
+    display: grid;
+    gap: 4px;
+    max-height: 196px;
+    margin: 0;
+    padding: 2px 4px 2px 2px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    list-style: none;
+    scrollbar-width: thin;
+    scrollbar-color: var(--asp-line-strong) transparent;
+}
+
+.st-picker-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 48px;
+    padding: 6px 10px;
+    background: var(--asp-panel);
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-input);
+    color: var(--asp-ink);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition:
+        border-color var(--asp-dur-micro) var(--asp-ease),
+        background var(--asp-dur-micro) var(--asp-ease);
+}
+
+.st-picker-row:hover {
+    border-color: var(--asp-ink);
+}
+
+.st-picker-row:focus-visible {
+    outline: 2px solid var(--asp-signal);
+    outline-offset: 1px;
+}
+
+.st-picker-row.is-active {
+    background: var(--asp-sunken);
+    border-color: var(--asp-ink);
+    box-shadow: inset 3px 0 0 var(--asp-signal);
+}
+
+.st-picker-row > svg:last-child {
+    flex-shrink: 0;
+}
+
+.st-picker-avatar {
+    display: inline-grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+    background: var(--asp-sunken);
+    border: 1px solid var(--asp-line);
+    border-radius: 50%;
+    color: var(--asp-ink-muted);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.st-picker-avatar.is-person {
+    background: color-mix(in srgb, var(--asp-signal) 34%, var(--asp-panel));
+    border-color: color-mix(in srgb, var(--asp-signal) 48%, var(--asp-line));
+    color: var(--asp-ink);
+    font-family: var(--asp-font-mono);
+    letter-spacing: 0.02em;
+}
+
+.st-picker-copy {
+    display: grid;
+    gap: 2px;
+    flex: 1;
+    min-width: 0;
+}
+
+.st-picker-copy strong {
+    overflow: hidden;
+    font-size: var(--asp-fs-meta);
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.st-picker-sub,
+.st-picker-eyebrow {
+    color: var(--asp-ink-muted);
+    font-size: 11px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.st-picker-state {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    padding: 4px 2px;
+    color: var(--asp-ink-muted);
+    font-size: var(--asp-fs-meta);
+    line-height: 1.5;
+}
+
+.st-picker-state.is-error {
+    color: var(--asp-danger);
+}
+
+.st-picker-state svg {
+    flex-shrink: 0;
+}
+
+.st-picker-state .is-spin {
+    animation: st-boot-spin 1.2s linear infinite;
+}
+
+.st-picked-inline {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    margin: 0;
+    color: var(--asp-ink-muted);
+    font-size: var(--asp-fs-meta);
+}
+
+.st-picked-inline span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.st-picked-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    padding: 8px 10px;
+    background: var(--asp-sunken);
+    border: 1px solid var(--asp-line-strong);
+    border-radius: var(--asp-radius-input);
+    box-shadow: inset 3px 0 0 var(--asp-signal);
+}
+
+.st-picked-clear {
+    display: inline-grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    padding: 0;
+    background: var(--asp-panel);
+    border: 1px solid var(--asp-line);
+    border-radius: 50%;
+    color: var(--asp-ink-muted);
+    cursor: pointer;
+}
+
+.st-picked-clear:hover {
+    border-color: var(--asp-ink);
+    color: var(--asp-ink);
+}
+
+.st-quick-scholars {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+}
+
+.st-quick-title {
+    color: var(--asp-ink-muted);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+}
+
+.st-quick-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    max-height: 104px;
+    padding: 2px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--asp-line-strong) transparent;
+}
+
+.st-quick-scholar {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    min-height: 36px;
+    padding: 3px 10px 3px 4px;
+    background: var(--asp-panel);
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-pill);
+    color: var(--asp-ink);
+    font: inherit;
+    font-size: var(--asp-fs-meta);
+    cursor: pointer;
+    transition: border-color var(--asp-dur-micro) var(--asp-ease);
+}
+
+.st-quick-scholar:hover {
+    border-color: var(--asp-ink);
+}
+
+.st-quick-scholar:focus-visible {
+    outline: 2px solid var(--asp-signal);
+    outline-offset: 2px;
+}
+
+.st-quick-scholar.is-active {
+    background: var(--asp-sunken);
+    border-color: var(--asp-ink);
+    box-shadow: inset 0 -2px 0 var(--asp-signal);
+}
+
+.st-quick-scholar .st-picker-avatar {
+    width: 26px;
+    height: 26px;
+    font-size: 10px;
+}
+
+.st-quick-name {
+    max-width: 170px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.st-manual {
+    min-width: 0;
+    padding-top: 8px;
+    border-top: 1px dashed var(--asp-line);
+}
+
+.st-manual summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 30px;
+    color: var(--asp-ink-muted);
+    font-size: var(--asp-fs-meta);
+    cursor: pointer;
+    list-style: none;
+}
+
+.st-manual summary::-webkit-details-marker {
+    display: none;
+}
+
+.st-manual summary::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    flex-shrink: 0;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: rotate(-45deg);
+    transition: transform var(--asp-dur-fast) var(--asp-ease);
+}
+
+.st-manual[open] summary::before {
+    transform: rotate(45deg);
+}
+
+.st-manual summary:hover {
+    color: var(--asp-ink);
+}
+
+.st-manual summary:focus-visible {
+    outline: 2px solid var(--asp-signal);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+.st-manual .st-drawer-field {
+    margin-top: 6px;
 }
 
 .st-drawer-field {
     display: grid;
     gap: 6px;
+    min-width: 0;
 }
 
 .st-drawer-label {
@@ -2318,14 +3050,12 @@
         max-width: none;
     }
 
-    .st-years {
+    .st-year-trigger {
         flex: 1 1 100%;
     }
 
-    .st-input--year {
-        flex: 1 1 0;
-        width: auto;
-        min-width: 0;
+    .st-year-trigger-caret {
+        margin-left: auto;
     }
 
     .st-scope-actions {

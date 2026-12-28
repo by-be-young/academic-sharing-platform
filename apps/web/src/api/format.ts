@@ -13,13 +13,48 @@ export function typeLabel(type: OutputType): string {
 }
 
 /**
- * 学科分面展示名：演示口径的旧学科码使用中文名，线上合成数据的 SYN-Fxx 显示为“学科方向 NN”，
- * 不把没有依据的合成编码映射成真实学科名称；未分类单列。
+ * 学科分面展示名：
+ * - OpenAlex 26 个学科字段（OA-F11 至 OA-F36）使用其中文译名；
+ * - OA-LIFE/PHYS/HEALTH/SOC 是四个领域大类，加“（大类）”与同名字段区分（如 OA-F33 社会科学）；
+ * - 旧演示口径的 0812/0701/0805 保留兼容中文名；
+ * - 线上合成数据的 SYN-Fxx 显示为“学科方向 NN”，不映射成真实学科名称；
+ * - 未知编码回退原编码，不凭空编造中文名。
  */
 const FIELD_LABEL: Record<string, string> = {
     '0812': '计算机科学与技术',
     '0701': '数学',
     '0805': '材料科学与工程',
+    'OA-F11': '农业与生物科学',
+    'OA-F12': '艺术与人文',
+    'OA-F13': '生物化学、遗传学与分子生物学',
+    'OA-F14': '商业、管理与会计',
+    'OA-F15': '化学工程',
+    'OA-F16': '化学',
+    'OA-F17': '计算机科学',
+    'OA-F18': '决策科学',
+    'OA-F19': '地球与行星科学',
+    'OA-F20': '经济学、计量经济学与金融',
+    'OA-F21': '能源',
+    'OA-F22': '工程',
+    'OA-F23': '环境科学',
+    'OA-F24': '免疫学与微生物学',
+    'OA-F25': '材料科学',
+    'OA-F26': '数学',
+    'OA-F27': '医学',
+    'OA-F28': '神经科学',
+    'OA-F29': '护理学',
+    'OA-F30': '药理学、毒理学与药剂学',
+    'OA-F31': '物理学与天文学',
+    'OA-F32': '心理学',
+    'OA-F33': '社会科学',
+    'OA-F34': '兽医学',
+    'OA-F35': '口腔医学',
+    'OA-F36': '健康职业',
+    'OA-LIFE': '生命科学（大类）',
+    'OA-PHYS': '物理科学（大类）',
+    'OA-HEALTH': '健康科学（大类）',
+    'OA-SOC': '社会科学（大类）',
+    'OA-SOCIAL': '社会科学（大类）',
     'UNCLASSIFIED': '未分类',
     'OA-LIFE': '生命科学',
     'OA-PHYS': '物理科学',
@@ -54,8 +89,9 @@ const FIELD_LABEL: Record<string, string> = {
 }
 
 export function fieldLabel(value: string): string {
-    if (FIELD_LABEL[value]) return FIELD_LABEL[value]
-    const synthetic = /^SYN-F(\d{2})$/i.exec(value)
+    const normalized = value.trim().toUpperCase()
+    if (FIELD_LABEL[normalized]) return FIELD_LABEL[normalized]
+    const synthetic = /^SYN-F(\d{2})$/.exec(normalized)
     if (synthetic) return `学科方向 ${synthetic[1]}`
     return value
 }

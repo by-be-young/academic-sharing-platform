@@ -180,7 +180,35 @@ describe('页面 03 门户维护', () => {
         expect(pick.text()).toContain('选择要维护的学者门户')
         expect(pick.text()).toContain('去学者目录')
         expect(pick.text()).not.toContain('门户维护暂时不可用')
-        expect(pick.find('form').exists()).toBe(false)
+        expect(pick.find('#wb-pick-query').exists()).toBe(true)
+        expect(pick.find('#profile-name').exists()).toBe(false)
         pick.unmount()
+    })
+
+    it('选人态按关键词搜索学者并携带 scholar 进入维护', async () => {
+        const calls = respond(call => call.url.includes('/search/scholars')
+            ? {
+                status: 200,
+                data: {
+                    items: [{ id: '10', name: '示例学者', institutionNames: ['示例大学'], claimState: 'claimed' }],
+                    total: 1,
+                    page: 1,
+                    size: 6,
+                    nextCursor: null,
+                },
+            }
+            : { status: 503 })
+        const wrapper = await open('/profile/manage')
+        expect(calls).toHaveLength(0)
+        await wrapper.get('#wb-pick-query').setValue('示例')
+        await wrapper.get('form.wb-pick-search').trigger('submit')
+        await flushPromises()
+        expect(calls).toHaveLength(1)
+        expect(decodeURIComponent(calls[0].url)).toContain('/search/scholars?')
+        expect(decodeURIComponent(calls[0].url)).toContain('q=示例')
+        expect(wrapper.text()).toContain('示例大学')
+        expect(wrapper.text()).toContain('已认领')
+        expect(wrapper.get('.wb-pick-item').attributes('href')).toContain('scholar=10')
+        wrapper.unmount()
     })
 })
