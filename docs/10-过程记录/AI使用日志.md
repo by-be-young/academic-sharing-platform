@@ -55,6 +55,9 @@
 | v1.47 | 2026-12-27 | 吴昌骏 / 待评审 | 追加 UI-P15 统计页可视化筛选与年份柱信号黄修复执行记录 |
 | v1.48 | 2026-12-27 | 吴昌骏 / 待评审 | 追加 UI-P16 工作台页面全面优化：移动单行导航、统一空态、采集中文化状态药丸、审计筛选、治理与权限体验、门户维护内嵌学者搜索及发布验收记录 |
 | v1.49 | 2026-12-27 | 吴昌骏 / 待评审 | 追加 UI-P17 首屏学科接入线上真实分面、移除演示静态学科与全站学科中文名映射执行记录 |
+| v1.50 | 2026-12-27 | 吴昌骏 / 待评审 | 追加真实数据批量采集与生产导入执行记录：OpenAlex/Crossref 14,984 条采集、14,578 条真实成果入库、ES 与学者投影重建、正式统计切换与 ECS 上线验证 |
+| v1.51 | 2026-12-27 | 吴昌骏 / 待评审 | 追加真实数据十万级扩容与 OpenAlex 二级领域分类执行记录：10.29 万真实公开成果入库、26 个二级领域幂等回填、ES v4/学者投影 v5/统计正式快照重建与公网复测 |
+| v1.52 | 2026-12-27 | 吴昌骏 / 待评审 | 追加真实数据二十万级扩容与线上刷新执行记录：20.85 万真实公开成果入库、OpenAlex 二级回填 99.65%、ES v5/学者投影 v6/统计快照刷新及成果详情堆内存修复 |
 
 ## 修订记录
 
@@ -2192,6 +2195,48 @@ deepseekV4.1flash 按用户“全部合入分组主分支，并且修复完善�
 | 回退 | 从 ECS 发布目录 `releases/web-ui-732ea26-20261227` 的 `previous-dist` 或 `before.tar.gz` 恢复现网 `apps/web/dist`，将 `scholaris-web:before-web-ui-732ea26-20261227` 重新标记为 latest 后仅重建 web 容器；未演练回滚 |
 | 待确认 | [优化计划](../05-构件设计/ui/UI与交互优化计划.md) §11 总决策、§11.13 收窄；视觉规范 v3.15、页面 00 v1.13、页面 01 v1.8、UI 设计说明书 v1.19、优化计划 v0.14 的人工评审 |
 | 交接 | [UI-P13 交接](交接/UI-P13-20261227-交接.md) |
+
+## 2026-12-27 · 真实数据批量采集与生产导入 · PRM-CODEGEN-073 · 未评审
+
+| 项目 | 记录 |
+| --- | --- |
+| 任务 / 工具 / 模型 | 按真实数据采集计划采集万级权威公开成果并部署上线；Agent 主代理；deepseekV4.1flash；吴昌骏；基线 e6f094e9（develop） |
+| 提示词 | [PRM-CODEGEN-073](../../prompts/codegen/PRM-CODEGEN-073-真实数据批量采集与生产导入.md)，登记见 [prompts/README.md](../../prompts/README.md) §4.2 |
+| 范围 | 新增 `data-plane/bulk/real_production_import.py`：OpenAlex Works 50 页×200（10,000 条，CC0）与 Crossref Works 10 页 cursor（4,984 条，公开元数据），来源登记 `col_source.id=9401/9402`、字段 `openalex-v1` 四领域、机构 4,855 个；原始分页缓存与分片回执支持幂等续跑。`etl/merge/__init__.py` 学者候选改为仅 ORCID 相同或姓名归一完全相同才比对，不确定候选写 `gov_governance_item`（pending）与 `sys_audit_log`（queued）但不阻断成果、挂未认领新档案，新学者同步机构关系，带 ORCID 新档案改用稳定 ID；`etl/merge/candidates.py` 新增可选 `strict_title_block` 首字符与长度带宽分块（默认关闭）；`infra/deploy/.env` 与 `docker-compose.yml` 切换 `publications-real`、`ASP_STATS_MOCK=false`（间隔 300 秒）；更新 `tests/etl/test_merge.py` |
+| 验证 | `tests/etl/test_merge.py` 26 passed；线上 MySQL 真实公开有效成果 14,578 条（OpenAlex 9,909、Crossref 4,684、17 条多来源合并），真实学者 51,523、机构 4,855；`asp_outputs_v3` 顶层 25,014 条并切别名，`asp_scholars_v4` 51,763 条并切别名；`GET /api/v1/search/outputs?yearFrom=1&sort=recency&size=3&facets=type` 返回 `total=24,909` 与真实论文；`GET /api/v1/outputs/1069624685053331425`、`/api/v1/search/scholars?q=Smith`、`/api/v1/scholars/1002645784115891640` 均 200；`GET /api/v1/stats/overview?field=OA-PHYS` 返回 `isMock=false`、`effectiveOutputs=4,761`（OA-SOC 2,649、OA-LIFE 972、OA-HEALTH 1,507）；ES 集群 green，14 个容器 healthy |
+| 未执行 | DBLP 官方 API 返回 202 反爬挑战，按合规未绕过；未采集专利/项目/获奖；完整 ETL 覆盖率套件未在本轮重跑（仅运行 `tests/etl/test_merge.py`）；统计正式快照回滚与 ES 回滚未演练；未用真实账号核对工作台页面 |
+| 边界 | 4,689 条 Crossref 记录源数据无 subject 标记未分类；原 10,436 条合成成果仍公开（统计已只含真实数据）；真实学者为未认领档案，同名不同 ORCID 不自动合并；`strict_title_block` 与学者候选入队不阻断口径属待人工评审取舍；prompt 资产在实现后补存，不能证明实现前已登记 |
+| 合并与发布 | 改动已写入本地仓库 `feature/feat/real-data-production-import` 分支（提交 `5929b97`，PR #88 待评审）；生产部署已按用户授权完成于 ECS：同步数据面补丁并保留 `.bak-real-20261227` 备份，执行真实导入、ES 重建、学者投影与统计重建（`stats`、`stats-publisher`）；本地 Windows 与 ECS 代码在功能上一致，仅导入脚本默认工作目录改用运行时临时目录 |
+| 回退 | ES 可用 `etl.index rollback --from-version 3 --to-version 2` 回退成果索引；统计恢复 `.env` 与原 compose 备份后重建 `stats`、`stats-publisher`；真实数据撤回需按治理流程处理（未演练） |
+| 交接 | 无独立交接单；复现命令与线上验证见提示词 §4 与本次提交说明 |
+
+## 2026-12-27 · 真实数据十万级扩容与 OpenAlex 二级领域分类 · PRM-CODEGEN-073 · 未评审
+
+| 项目 | 记录 |
+| --- | --- |
+| 任务 / 工具 / 模型 | 真实数据扩容至约 10 万条并补齐 OpenAlex 二级领域分类后部署上线；Agent 主代理；deepseekV4.1flash；吴昌骏；基线 3e5d1cf9（`feature/feat/real-data-production-import`） |
+| 提示词 | [PRM-CODEGEN-073](../../prompts/codegen/PRM-CODEGEN-073-真实数据批量采集与生产导入.md) v1.1.0，登记见 [prompts/README.md](../../prompts/README.md) §4.2 |
+| 范围 | 复用 ECS 缓存续跑 OpenAlex 500 页（100,000 条）与 Crossref 10 页（4,984 条）分片；新增 `data-plane/etl/merge/taxonomy.py` 定义 OpenAlex 26 个 field 二级领域（`OA-F11`～`OA-F36`，挂到 4 个一级 domain），`sqlite.sql` 的 `sch_field` 增加 `depth`、`parent_id`；新增 `data-plane/bulk/openalex_secondary.py` 从 raw 的 `primary_topic.field`（回退 `topics[0].field`）解析二级代码并幂等补 `out_output_field` 非主关联，`real_production_import.py` 在 merge 后自动回填；新增 `tests/etl/test_taxonomy.py`；`apps/web/src/api/format.ts` 增加 4 个一级与 26 个二级中文标签；`infra/deploy/docker-compose.yml` 为 `stats` 增加 `JAVA_TOOL_OPTIONS: -Xmx1g` 与真实快照目录 `./data/publications-real`，`stats-publisher` 发布间隔默认 300 秒并与真实目录一致 |
+| 验证 | `py_compile` 检查 `taxonomy.py`、`openalex_secondary.py`、`real_production_import.py` 通过；SQLite 冒烟脚本在 Windows 与 ECS ETL 容器通过（4+26 层级、26 条二级、主领域保留、二级非主关联、二次执行幂等）；线上 MySQL：总成果 113,335、真实公开有效 102,899（OpenAlex 98,243、Crossref 4,684）、`out_output_field` 206,249（主 108,342、非主 97,907）、OpenAlex 二级覆盖 97,906/98,243=99.66%、层级错误 0、真实学者 311,220；ES `asp_outputs_v4` 113,335 条并切别名 `asp_outputs`，`asp_scholars_v5` 311,460 条并切别名 `asp_scholars`；公网 `GET /` 200、`GET /api/v1/search/outputs?yearFrom=1&size=1&facets=field` 200（`total=113230`、39 个分面，OA-F17=4,930、OA-F27=14,777、OA-F33=18,336、OA-PHYS=28,583、UNCLASSIFIED=4,993），按 OA-F17/OA-F27/OA-F33/OA-PHYS/OA-LIFE 筛选均 200 且 total 与分面一致；`GET /api/v1/search/scholars?q=Zhang` 200（total=3,664）；`GET /api/v1/outputs/9946194881837842` 返回 `fields=["物理科学","计算机科学"]`；`GET /api/v1/stats/overview?field=OA-F17` 200 返回 `isMock=false`、`effectiveOutputs=4930`、`scholars=14169`、`institutions=2767`，`stats` 容器 healthy |
+| 未执行 | 专利、项目、获奖按合规评估暂不采集；本地未安装 pytest，`tests/etl/test_taxonomy.py` 未跑完整 pytest 套件（仅手工烟雾与语法检查）；未做 ES/统计/学者投影回滚演练；线上 `apps/web` 当前来自 develop 的 UI 构建，本分支新增二级领域中文标签未整体覆盖现网前端，需随 PR 合入 develop 后由正常前端发布流程生效 |
+| 边界 | OpenAlex 一级 domain 仅 4 个，本次新增的是其 26 个二级 field 分类（不是新增一级学科）；`OA-F33` 为“社会科学（二级）”以避免与一级名称重复；Crossref 缺 subject 导致 4,993 条真实成果未分类；全库 113,335 中仍含 10,436 条既有合成成果，真实公开有效口径为 102,899；真实学者为未认领投影档案；学者投影重建完成前检索会因投影不完整返回 503，完成后已恢复 |
+| 合并与发布 | 代码改动位于本地/远端 `feature/feat/real-data-production-import` 分支，提交后更新 PR #88（待评审）；线上部署已按用户授权完成：数据面文件部署到 ECS 部署目录的 data-plane 与容器工作目录，ES v4 全量重建并切别名，统计快照切换 `publications-real` 并修复 `stats` 堆内存，学者投影 v5 全量重建并切别名；`docker-compose.yml` 备份为 `.bak-secondary-20261227` |
+| 回退 | ES 可用既有版本回退流程切回旧 `asp_outputs`/`asp_scholars` 别名；统计可从 `scholaris_stats` 卷历史快照回退并恢复 compose 备份后重建 `stats`、`stats-publisher`；真实数据撤回需按治理流程处理（未演练） |
+| 交接 | 无独立交接单；复现命令与线上验证见提示词 §4.2 与本次提交说明 |
+
+## 2026-12-27 · 真实数据二十万级扩容与线上刷新 · PRM-CODEGEN-073 · 未评审
+
+| 项目 | 记录 |
+| --- | --- |
+| 任务 / 工具 / 模型 | 继续以 OpenAlex 为主采集真实公开成果至 20 万级并刷新线上；Agent 主代理；deepseekV4.1flash；吴昌骏；基线 966f7aa6（`feature/feat/real-data-production-import`） |
+| 提示词 | [PRM-CODEGEN-073](../../prompts/codegen/PRM-CODEGEN-073-真实数据批量采集与生产导入.md) v1.2.0，登记见 [prompts/README.md](../../prompts/README.md) §4.2 |
+| 范围 | 新增 11 个互不重叠出版日期窗口补采 OpenAlex `501–1050` 页（50 页×200/窗口），总缓存 1,050 页 210,000 条，规避单查询 10,000 条深分页上限；`real_production_import.py` 增加 `--skip-fetch`、`--max-new-shards`、数值页码排序、截断响应重试/原子写入与分片别名惰性收集；`etl/merge/candidates.py` 增加 rapidfuzz 4.x 严格模式打分与词级倒排快速路径（最终动作仍由 Python compare 判定）；`etl/merge/__init__.py` 减少存在性 SELECT 并批量直插；`etl/clean/__init__.py` 归一 Unicode 连字符并丢弃非 ASCII DOI，修复 `out_paper.doi ascii_bin` 写入失败；`data-plane/pyproject.toml` 增加 `rapidfuzz>=3,<5`；`infra/compose/stage2/scholar_projection.py` 改批量 `_bulk_index`；`infra/deploy/docker-compose.yml` 为 `output` 服务增加 `JAVA_TOOL_OPTIONS: -Xmx1g`；`tests/etl/test_taxonomy.py` 增加数值页码排序测试；合并后修复 `verify` 回归：`tests/unit/test_scholar_projection.py` 的 FakeElasticsearch 增加端点/请求头并模拟 `_bulk` 响应以覆盖批量写入路径；`apps/web/src/api/format.ts` 的 OpenAlex 学科映射合并后出现重复键，保留 develop UI-P17 的 26 学科与 4 大类（大类）映射并移除本分支旧映射块，修复 `vue-tsc` TS1117 |
+| 验证 | OpenAlex 缓存 1,050 页 210,000 条、Crossref 4,984 条；`py_compile` 与 `git diff --check` 通过；线上 MySQL 最终全库成果 218,908 条，真实公开有效 208,472 条（OpenAlex 203,836、Crossref 4,684，全部 paper；较上轮新增 105,573），真实学者 681,724、`sch_scholar_institution` 570,914、机构 27,877；二级回填 source_pairs 208,872、inserted 105,227、existing 97,927、invalid 0，`out_output_field` 416,698（主 213,565、depth=2 203,133），OpenAlex 二级覆盖率 99.65%；ES `asp_outputs_v5` 顶层 218,908 条并切别名 `asp_outputs`，`asp_scholars_v6` 681,964 条并切别名 `asp_scholars`，参考快照 `/refs/public.json` 50MB 同步发布；统计快照 `publications-real` 新文件 114MB 于 15:29 发布，`isMock=false`；公网 `/`、`/healthz`、`/api/v1/ping` 200，`/api/v1/search/outputs?yearFrom=1&size=1&facets=field` 200（`total=218,803`，OA-F17=11,732），按 OA-F17 筛选 11,732（分面 OA-F17 与 OA-PHYS 均 11,732），OA-F33=34,076；`/api/v1/search/scholars?q=Zhang` 200（8,966），学者详情 1027424052677979500 200；成果详情 9946194881837842、新成果 1069624685053331425/1112803685798583018 均 200；`/api/v1/stats/overview?field=OA-F17` 200（effectiveOutputs=11,732、scholars=32,996、institutions=4,649），OA-SOC 为 74,628/144,202/11,690；核心容器全部 healthy |
+| 未执行 | 本地无 pytest，`tests/etl/test_taxonomy.py` 未跑完整 pytest（仅语法/冒烟）；批量 ES 重建临时脚本未纳入仓库测试，仅以 40 条已索引样本与 `facts.load` 逐字段一致（ok=40 bad=0）校验后用于线上；未做 ES/统计/学者投影回滚演练；专利、项目、获奖按合规不采集 |
+| 边界 | 全库仍含 10,436 条既有合成成果，真实公开有效口径 208,472；OpenAlex 一级 4 个、二级 26 个；Crossref 无 subject 成果保持未分类；E-STATS 发布器与归并共用 `scholaris_etl_merge` 锁，收尾时暂停后重启；ECS 容器内 rapidfuzz 为手工安装 4.0.1，重建镜像需按 pyproject 安装；`output` 服务堆内存调整仅解决 50MB 参考快照解析，后续继续扩容需再评估 |
+| 合并与发布 | 线上部署已按用户授权完成：数据面文件同步到 ECS 部署目录的 data-plane 与容器工作目录，窗口缓存 210,000 条仅存容器运行时临时目录未入仓；ES v5 重建并切别名，学者投影 v6 重建并切别名，统计快照刷新；`infra/deploy/docker-compose.yml` 备份为 `.bak-output-heap-20261227` 后为 output 增加 1G 堆并强制重建；`infra/compose/stage2/scholar_projection.py` 与本地一致 |
+| 回退 | ES 可切回 `asp_outputs_v4`/`asp_scholars_v5` 别名；统计可恢复 `scholaris_stats` 卷历史 manifest 并重启 stats/publisher；compose 恢复 `.bak-output-heap-20261227` 后重建 output；真实数据撤回按治理流程处理（未演练） |
+| 交接 | 无独立交接单；复现命令、线上验证与交付报告见提示词 §4.3 与本次提交说明 |
 
 ## 2026-12-27 · UI 与交互优化第十五批（UI-P14 统计页 UI/UX 全面优化）· PRM-CODEGEN-068 · 未评审
 

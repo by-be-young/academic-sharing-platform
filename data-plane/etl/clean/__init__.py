@@ -133,7 +133,12 @@ def _clean_record(raw: dict[str, Any] | None, source: SourceSpec, *, formal: boo
                               raw_affiliation=raw_affiliation, institution_ids=ids, orcid=item.get("orcid")))
     doi = text(data.get("doi")).lower()
     doi = re.sub(r"^(?:https?://(?:dx\.)?doi\.org/|doi:\s*)", "", doi)
-    if doi and not re.fullmatch(r"10\.\d{4,9}/\S+", doi, re.ASCII):
+    # 个别公开源 DOI 混入 Unicode 连字符/减号；归一为 ASCII 后仍非法或非 ASCII 的按无效 DOI 丢弃。
+    doi = doi.translate(str.maketrans({
+        "\u2010": "-", "\u2011": "-", "\u2012": "-", "\u2013": "-", "\u2014": "-",
+        "\u2015": "-", "\u2043": "-", "\u2212": "-", "\u00ad": "",
+    }))
+    if doi and (not doi.isascii() or not re.fullmatch(r"10\.\d{4,9}/\S+", doi, re.ASCII)):
         warnings.append("invalid:doi")
         doi = ""
     patent = re.sub(r"[\s./-]", "", text(data.get("patentNo"))).upper()

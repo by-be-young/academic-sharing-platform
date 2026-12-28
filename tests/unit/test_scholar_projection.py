@@ -20,6 +20,8 @@ class FakeElasticsearch:
         self.alias: set[str] = set()
         self.documents: dict[str, dict[str, dict]] = {}
         self.actions = []
+        self.endpoint = "http://es.test"
+        self.headers = {"Content-Type": "application/json"}
 
     def request(self, method: str, path: str, data=None):
         self.actions.append((method, path))
@@ -75,6 +77,30 @@ def test_scholar_projection_publishes_public_fields_and_tracks_visibility(
         db.execute("INSERT INTO out_output_author(id,output_id,scholar_id,author_order) VALUES (3,102,2,1)")
 
     fake = FakeElasticsearch()
+
+    class FakeBulkResponse:
+        def __init__(self, payload):
+            self._data = json.dumps(payload).encode("utf-8")
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def read(self):
+            return self._data
+
+    def fake_urlopen(request, timeout=0):
+        assert request.full_url == fake.endpoint + "/_bulk"
+        assert request.headers["Content-type"] == "application/x-ndjson"
+        lines = [json.loads(line) for line in request.data.decode("utf-8").splitlines() if line.strip()]
+        for meta, doc in zip(lines[::2], lines[1::2], strict=True):
+            action = meta["index"]
+            fake.documents.setdefault(action["_index"], {})[action["_id"]] = doc
+        return FakeBulkResponse({"errors": False, "items": []})
+
+    monkeypatch.setattr(module, "urlopen", fake_urlopen)
     monkeypatch.setattr(module.Elasticsearch, "from_env", classmethod(lambda cls: fake))
     monkeypatch.setattr(Database, "from_env", classmethod(lambda cls: etl_database))
 

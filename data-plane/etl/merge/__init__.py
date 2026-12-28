@@ -62,7 +62,8 @@ def state(db: Session, output_id: int) -> dict | None:
 class Merger:
     def __init__(self, database: Database, policy: Policy | None = None, *, formal: bool = True,
                  checkpoint: Callable[[str], None] = lambda stage: None,
-                 publish_synthetic: bool = False, publish_real: bool = False):
+                 publish_synthetic: bool = False, publish_real: bool = False,
+                 strict_title_block: bool = False):
         if publish_synthetic and publish_real:
             raise ValueError("公开合成与公开真实策略互斥")
         if formal and publish_synthetic:
@@ -72,10 +73,15 @@ class Merger:
         self.database, self.policy, self.formal, self.checkpoint = database, policy or load_policy(), formal, checkpoint
         self.publish_synthetic = publish_synthetic
         self.publish_real = publish_real
+        self.strict_title_block = strict_title_block
+        self._candidates: Candidates | None = None
+        self._candidates_signature: tuple[int, int] | None = None
         self._scholar_signature: tuple[int, int] | None = None
         self._scholar_catalog: list[tuple[int, str, str | None, frozenset[int]]] | None = None
         self._scholar_ids: set[int] = set()
-        self._scholar_decisions: dict[tuple[str, str | None, tuple[int, ...]], tuple[list[int], list[dict]]] = {}
+        self._scholar_decisions: dict[tuple[str, str | None, tuple[int, ...]], tuple[list[int], list[dict], list[int]]] = {}
+        self._scholar_by_name: dict[str, list[tuple[int, str, str | None, frozenset[int]]]] | None = None
+        self._scholar_by_orcid: dict[str, list[tuple[int, str, str | None, frozenset[int]]]] | None = None
         self._field_cache: dict[tuple[str, str], int] = {}
 
     def _reset_scholars(self) -> None:
@@ -83,6 +89,8 @@ class Merger:
         self._scholar_catalog = None
         self._scholar_ids = set()
         self._scholar_decisions = {}
+        self._scholar_by_name = None
+        self._scholar_by_orcid = None
         self._field_cache = {}
 
     def _load_scholars(self, db: Session) -> None:
@@ -98,8 +106,18 @@ class Merger:
             for item in scholars
         ]
         self._scholar_ids = {item[0] for item in self._scholar_catalog}
+        self._scholar_by_name = defaultdict(list)
+        self._scholar_by_orcid = defaultdict(list)
+        for item in self._scholar_catalog:
+            self._index_scholar(item)
         self._scholar_decisions = {}
         self._scholar_signature = signature
+
+    def _index_scholar(self, item: tuple[int, str, str | None, frozenset[int]]) -> None:
+        if self._scholar_by_name is not None:
+            self._scholar_by_name[item[1]].append(item)
+        if self._scholar_by_orcid is not None and item[2]:
+            self._scholar_by_orcid[item[2]].append(item)
 
     def _sync_scholars(self, db: Session) -> None:
         if self._scholar_catalog is None or self._scholar_signature is None:
@@ -129,7 +147,13 @@ class Merger:
                     raise Conflict("eventId 被不同分片复用")
                 result = MergeResult(input=len(records))
                 try:
-                    candidates = Candidates(db)
+                    signature_row = db.one(
+                        "SELECT COUNT(*) AS n, COALESCE(MAX(id),0) AS m FROM out_output WHERE deleted=0 AND merged_into IS NULL")
+                    candidates_signature = (int(signature_row["n"]), int(signature_row["m"]))
+                    if self._candidates is not None and self._candidates_signature == candidates_signature:
+                        candidates = self._candidates
+                    else:
+                        candidates = Candidates(db, strict_title_block=self.strict_title_block)
                 except ValueError as error:
                     raise Conflict(str(error)) from error
                 if records:
@@ -144,10 +168,17 @@ class Merger:
                 audit(db, receipt, "etl.receipt", "etl_shard", shard_key, None, {"hash": batch_hash, "result": result.model_dump()})
                 for key in (receipt.event_id, shard_key):
                     db.execute("INSERT INTO evt_consumed (consumer_code,event_id,aggregate_version,completed_at) VALUES (?,?,?,?)", ("etl-merge", key, 1, now()))
+                # 提交前的事实集合签名与内存候选保持一致，下一分片可直接增量复用。
+                signature_row = db.one(
+                    "SELECT COUNT(*) AS n, COALESCE(MAX(id),0) AS m FROM out_output WHERE deleted=0 AND merged_into IS NULL")
+                self._candidates = candidates
+                self._candidates_signature = (int(signature_row["n"]), int(signature_row["m"]))
                 return result
         except BaseException:
-            # 事务回滚时丢弃内存学者缓存，防止把未提交的学者用于下一次匹配。
+            # 事务回滚时丢弃内存学者与候选缓存，防止使用未提交状态。
             self._reset_scholars()
+            self._candidates = None
+            self._candidates_signature = None
             raise
 
     def _govern(self, db: Session, record: CleanedRecord, receipt: Receipt, reason: str, evidence: object, result: MergeResult) -> None:
@@ -161,6 +192,17 @@ class Merger:
                   {"record": record.model_dump(mode="json"), "reason": reason, "evidence": evidence}, result="pending")
         result.governance += 1
 
+    def _queue(self, db: Session, record: CleanedRecord, receipt: Receipt, reason: str, evidence: object) -> None:
+        """写入待人工处理队列但不阻断成果发布；用于不确定的学者候选对。"""
+        object_id = (identifier(record.source_id, record.external_id, record.source_version) if record.external_id
+                     else identifier(record.source_id, None, record.source_version, content_fingerprint(record, self.policy)))
+        item_id = identifier("governance", object_id, reason)
+        if not db.one("SELECT id FROM gov_governance_item WHERE id=?", (item_id,)):
+            db.execute("INSERT INTO gov_governance_item (id,kind,status,object_type,object_id,evidence_ref,decision_note,version) VALUES (?,?,?,?,?,?,?,?)",
+                       (item_id, reason, "pending", "source_record", object_id, record.snapshot_key, json_text(evidence)[:1024], 1))
+            audit(db, receipt, "etl.governance", "source_record", object_id, None,
+                  {"record": record.model_dump(mode="json"), "reason": reason, "evidence": evidence}, result="queued")
+
     def _authors(self, db: Session, record: CleanedRecord) -> tuple[list[Author], list[dict]]:
         if self._scholar_catalog is None:
             self._sync_scholars(db)
@@ -172,20 +214,45 @@ class Merger:
             if cached is None:
                 author_matches: list[int] = []
                 author_reviews: list[dict] = []
-                for scholar_id, name_norm, orcid, institutions in catalog:
+                exact_orcid: list[int] = []
+                candidates: list[tuple[int, str, str | None, frozenset[int]]] = []
+                seen_ids: set[int] = set()
+                # 候选只取 ORCID 相同或姓名归一完全相同的档案，避免无关同名候选阻断海量真实数据。
+                if author.orcid and self._scholar_by_orcid is not None:
+                    for item in self._scholar_by_orcid.get(author.orcid, ()):
+                        if item[0] not in seen_ids:
+                            seen_ids.add(item[0]); candidates.append(item)
+                if self._scholar_by_name is not None:
+                    for item in self._scholar_by_name.get(author.name_norm, ()):
+                        if item[0] not in seen_ids:
+                            seen_ids.add(item[0]); candidates.append(item)
+                for scholar_id, name_norm, orcid, institutions in candidates:
                     decision = disambiguate(Scholar(name_norm=author.name_norm, orcid=author.orcid, institutions=set(author.institution_ids)),
                                             Scholar(name_norm=name_norm, orcid=orcid, institutions=set(institutions)), self.policy)
                     if decision.action == "review":
                         author_reviews.append({"candidate": scholar_id, **decision.model_dump()})
                     if decision.action == "match":
                         author_matches.append(scholar_id)
-                cached = (author_matches, author_reviews)
+                    if author.orcid and orcid == author.orcid:
+                        exact_orcid.append(scholar_id)
+                cached = (author_matches, author_reviews, exact_orcid)
                 self._scholar_decisions[cache_key] = cached
-            matches, author_reviews = cached
+            matches, author_reviews, exact_orcid = cached
             reviews.extend(author_reviews)
             if len(matches) > 1:
                 reviews.append({"reason": "multiple_scholars", "candidates": matches})
-            resolved.append(author.model_copy(update={"scholar_id": matches[0] if len(matches) == 1 else identifier("scholar", record.source_id, record.external_id, author.name_norm)}))
+            if exact_orcid:
+                scholar_id = exact_orcid[0]
+            elif author_reviews:
+                # 不确定候选对进入人工审核队列但不阻断成果发布；作者挂到未认领新档案，绝不自动合并。
+                scholar_id = (identifier("scholar", "orcid", author.orcid) if author.orcid
+                              else identifier("scholar", record.source_id, record.external_id, author.name_norm))
+            elif len(matches) == 1:
+                scholar_id = matches[0]
+            else:
+                scholar_id = (identifier("scholar", "orcid", author.orcid) if author.orcid
+                              else identifier("scholar", record.source_id, record.external_id, author.name_norm))
+            resolved.append(author.model_copy(update={"scholar_id": scholar_id}))
         return resolved, reviews
 
     def _record(self, db: Session, record: CleanedRecord, receipt: Receipt, result: MergeResult, expected: dict[int, int], candidates: Candidates) -> None:
@@ -201,10 +268,12 @@ class Merger:
             if record.source_version == previous["record_version"] and source_hash != previous["content_fingerprint"]:
                 raise Conflict("同来源版本异内容")
         source_record_id = identifier(record.source_id, record.external_id, record.source_version)
-        if not db.one("SELECT id FROM out_source_record WHERE id=?", (source_record_id,)):
+        # 同一来源版本唯一；无历史或更高版本时直接插入，避免每条新记录多一次 SQL 查询。
+        if previous is None or record.source_version > previous["record_version"]:
             db.execute("INSERT INTO out_source_record (id,source_id,external_id,content_fingerprint,record_version,collected_at) VALUES (?,?,?,?,?,?)",
                        (source_record_id, record.source_id, record.external_id, source_hash, record.source_version, record.fetched_at.replace(tzinfo=None)))
-        linked = db.one("SELECT s.output_id FROM out_output_source s JOIN out_source_ref r ON r.id=s.source_ref_id WHERE r.source_id=? AND r.external_id=?", (record.source_id, record.external_id))
+        linked = (db.one("SELECT s.output_id FROM out_output_source s JOIN out_source_ref r ON r.id=s.source_ref_id WHERE r.source_id=? AND r.external_id=?", (record.source_id, record.external_id))
+                  if previous is not None else None)
         match_ids, reviews = [], []
         for candidate_id, saved in candidates.find(record, self.policy):
             decision = compare(record, saved, self.policy)
@@ -222,8 +291,9 @@ class Merger:
         if "ambiguous:institution" in record.warnings:
             scholar_reviews.append({"reason": "ambiguous_institution"})
         if scholar_reviews:
-            self._govern(db, record, receipt, "scholar_candidate", scholar_reviews, result)
-            return
+            # 学者候选对不自动合并、也不阻断成果发布：先以未认领新档案署名并写入人工审核队列。
+            self._queue(db, record, receipt, "scholar_candidate", scholar_reviews)
+            result.notices += 1
         principals = [a for a in authors if name_normalize(a.original_name) == name_normalize(str(record.details.get("leaderName") or ""))]
         if record.output_type == "project" and len(principals) != 1:
             self._govern(db, record, receipt, "missing_principal", {}, result)
@@ -232,7 +302,11 @@ class Merger:
             self._govern(db, record, receipt, "missing_award_name", {}, result)
             return
         output_id = next(iter(ids)) if ids else identifier("output", record.source_id, record.external_id)
-        existing = db.one("SELECT * FROM out_output WHERE id=?", (output_id,))
+        # 全新来源记录且无任何候选/既有来源关联时，成果主键必为新值，省去一次主表查询。
+        if ids or linked or previous is not None:
+            existing = db.one("SELECT * FROM out_output WHERE id=?", (output_id,))
+        else:
+            existing = None
         if existing and (existing["deleted"] or existing["merged_into"] is not None):
             raise Conflict("已下架或已归并事实需先治理")
         if existing and existing["output_type"] != record.output_type:
@@ -314,14 +388,21 @@ class Merger:
                 db.execute("DELETE FROM out_output_author_institution WHERE author_id=?", (row["id"],))
             db.execute("DELETE FROM out_output_author WHERE output_id=?", (output_id,))
         seen = set()
+        inserted_institutions: set[tuple[int, int]] = set()
         for record in records:
             for author in record.authors:
                 sid = author.scholar_id
-                if sid not in self._scholar_ids and not db.one("SELECT id FROM sch_scholar WHERE id=?", (sid,)):
+                # 内存学者目录启动时已加载全量，且每新增一位立即登记；未命中即可安全插入。
+                if sid not in self._scholar_ids:
                     db.execute("INSERT INTO sch_scholar (id,display_name,name_norm,orcid) VALUES (?,?,?,?)", (sid, author.display_name, author.name_norm, author.orcid))
                     self._scholar_ids.add(sid)
+                    scholar_item = (sid, author.name_norm, author.orcid, frozenset(author.institution_ids))
                     if self._scholar_catalog is not None:
-                        self._scholar_catalog.append((sid, author.name_norm, author.orcid, frozenset()))
+                        self._scholar_catalog.append(scholar_item)
+                    self._index_scholar(scholar_item)
+                    # 新学者不可能已有机构关系；同机构去重后直接插入。
+                    for iid in set(author.institution_ids):
+                        db.execute("INSERT INTO sch_scholar_institution (scholar_id,institution_id) VALUES (?,?)", (sid, iid))
                     if self._scholar_signature is not None:
                         self._scholar_signature = (self._scholar_signature[0] + 1, max(self._scholar_signature[1], sid))
                     self._scholar_decisions = {}
@@ -332,11 +413,16 @@ class Merger:
                     db.execute("INSERT INTO out_output_author (id,output_id,scholar_id,author_order,author_role) VALUES (?,?,?,?,?)",
                                (aid, output_id, sid, author.author_order, author.author_role))
                     seen.add(aid)
-                for iid in author.institution_ids:
-                    if not db.one("SELECT author_id FROM out_output_author_institution WHERE author_id=? AND institution_id=?", (aid, iid)):
+                for iid in set(author.institution_ids):
+                    pair = (aid, iid)
+                    if pair not in inserted_institutions:
                         db.execute("INSERT INTO out_output_author_institution (author_id,institution_id) VALUES (?,?)", (aid, iid))
+                        inserted_institutions.add(pair)
             ref = identifier("source", record.source_id, record.external_id)
-            if db.one("SELECT id FROM out_source_ref WHERE id=?", (ref,)):
+            if is_new:
+                db.execute("INSERT INTO out_source_ref (id,source_id,external_id,source_url,snapshot_key,attribution,collected_at) VALUES (?,?,?,?,?,?,?)",
+                           (ref, record.source_id, record.external_id, record.source_url, record.snapshot_key, record.attribution, record.fetched_at.replace(tzinfo=None)))
+            elif db.one("SELECT id FROM out_source_ref WHERE id=?", (ref,)):
                 db.execute("UPDATE out_source_ref SET source_url=?,snapshot_key=?,attribution=?,collected_at=? WHERE id=?", (record.source_url, record.snapshot_key, record.attribution, record.fetched_at.replace(tzinfo=None), ref))
             else:
                 db.execute("INSERT INTO out_source_ref (id,source_id,external_id,source_url,snapshot_key,attribution,collected_at) VALUES (?,?,?,?,?,?,?)",

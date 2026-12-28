@@ -141,8 +141,40 @@ def test_orcid_conflict_never_automerge(etl_database,etl_records):
     candidate=original.model_copy(deep=True)
     candidate.external_id="other"
     candidate.authors[0].orcid="0000-0000-0000-0002"
-    assert merger.apply([candidate],receipt(2)).governance==1
-    assert count(etl_database,"out_output")==1 and count(etl_database,"sch_scholar")==1
+    result=merger.apply([candidate],receipt(2))
+    assert result.governance==0 and result.notices>=1
+    assert count(etl_database,"out_output")==1 and count(etl_database,"sch_scholar")==2
+    with etl_database.transaction() as db:
+        scholar=db.one("SELECT id FROM sch_scholar WHERE orcid='0000-0000-0000-0002'")
+        assert scholar is not None and db.one("SELECT id FROM sch_scholar WHERE orcid='0000-0000-0000-0001'") is not None
+        assert db.one("SELECT status FROM gov_governance_item WHERE kind='scholar_candidate'")=={"status":"pending"}
+        assert db.one("SELECT result FROM sys_audit_log WHERE action='etl.governance' AND result='queued' ORDER BY created_at DESC,id DESC LIMIT 1")=={"result":"queued"}
+        assert count_scholar_relation(db,result.output_ids[0],scholar["id"])==1
+
+
+def test_strict_title_block_keeps_exact_dedupe(etl_database,etl_records):
+    policy=load_policy()
+    original=etl_records[0].model_copy(update={"doi_norm":"10.1000/strict","title":"ALPHA PAPER TITLE","title_norm":"alpha paper title"})
+    merger=Merger(etl_database,policy,formal=False,strict_title_block=True)
+    assert merger.apply([original],receipt(1)).created==1
+    other=original.model_copy(update={"external_id":"other-first","doi_norm":None,"title":"XLPHA PAPER TITLE","title_norm":"xlpha paper title"})
+    result=merger.apply([other],receipt(2))
+    assert result.created==1 and result.governance==0
+    same=original.model_copy(update={"external_id":"same-doi"})
+    updated=merger.apply([same],receipt(3))
+    assert updated.created==0 and updated.updated==1
+
+
+def test_strict_title_block_keeps_near_duplicate(etl_database,etl_records):
+    policy=load_policy()
+    title="A LONG STUDY OF QUANTUM MATERIALS AND DEVICE PHYSICS IN LAYERED SYSTEMS"
+    original=etl_records[0].model_copy(update={"doi_norm":None,"title":title,"title_norm":title.lower()})
+    merger=Merger(etl_database,policy,formal=False,strict_title_block=True)
+    assert merger.apply([original],receipt(1)).created==1
+    # 仅中间一个词轻微变化，同首字符且 4-gram 高度重叠，应仍被召回并归并。
+    variant=original.model_copy(update={"external_id":"near-duplicate","title_norm":title.lower().replace("device","devices")})
+    result=merger.apply([variant],receipt(2))
+    assert result.created==0 and result.updated==1
 
 
 @pytest.mark.parametrize("change", [{"external_id":None},{"fetched_at":None},{"output_type":"UNKNOWN"},{"title_norm":"","doi_norm":None}])
