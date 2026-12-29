@@ -246,7 +246,31 @@
       "forecast" : [ ],
       "method" : null,
       "mae" : null,
-      "baselineMae" : null
+      "baselineMae" : null,
+      "methodVersion" : "rolling_annual_models-v2",
+      "horizons" : [ {
+        "period" : "2026",
+        "steps" : 4,
+        "kind" : "insufficient_data",
+        "value" : null,
+        "method" : null,
+        "bestModel" : null,
+        "mae" : null,
+        "baselineMae" : null,
+        "validationYears" : [ ],
+        "reason" : "insufficient_history"
+      }, {
+        "period" : "2027",
+        "steps" : 5,
+        "kind" : "insufficient_data",
+        "value" : null,
+        "method" : null,
+        "bestModel" : null,
+        "mae" : null,
+        "baselineMae" : null,
+        "validationYears" : [ ],
+        "reason" : "insufficient_history"
+      } ]
     },
     "traceId" : "c2-02-http-test"
   }
@@ -264,7 +288,9 @@
       "forecast" : [ ],
       "method" : null,
       "mae" : null,
-      "baselineMae" : null
+      "baselineMae" : null,
+      "methodVersion" : "rolling_annual_models-v2",
+      "horizons" : [ ]
     },
     "traceId" : "c2-02-http-test"
   }
@@ -280,33 +306,57 @@
       "snapshotId" : "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmqx7T8y2hLrm1CXJRInvLH",
       "history" : [ {
         "period" : "2018",
-        "value" : 1.0
+        "value" : 4.0
       }, {
         "period" : "2019",
-        "value" : 1.0
+        "value" : 4.0
       }, {
         "period" : "2020",
-        "value" : 1.0
+        "value" : 4.0
       }, {
         "period" : "2021",
-        "value" : 1.0
+        "value" : 7.0
       }, {
         "period" : "2022",
-        "value" : 1.0
+        "value" : 10.0
       }, {
         "period" : "2023",
-        "value" : 11.0
+        "value" : 9.0
       }, {
         "period" : "2024",
-        "value" : 11.0
+        "value" : 10.0
       }, {
         "period" : "2025",
-        "value" : 11.0
+        "value" : 10.0
       } ],
       "forecast" : [ ],
-      "method" : "moving_average_3",
-      "mae" : 6.666666666666667,
-      "baselineMae" : 3.3333333333333335
+      "method" : "weighted_moving_average_3",
+      "mae" : 0.777777777777778,
+      "baselineMae" : 0.6666666666666666,
+      "methodVersion" : "rolling_annual_models-v2",
+      "horizons" : [ {
+        "period" : "2026",
+        "steps" : 1,
+        "kind" : "baseline",
+        "value" : 10.0,
+        "method" : "last_observation",
+        "bestModel" : "weighted_moving_average_3",
+        "mae" : 0.777777777777778,
+        "baselineMae" : 0.6666666666666666,
+        "validationYears" : [ 2023, 2024, 2025 ],
+        "reason" : "all_models_worse_than_baseline"
+      }, {
+        "period" : "2027",
+        "steps" : 2,
+        "kind" : "baseline",
+        "value" : 10.0,
+        "method" : "last_observation",
+        "bestModel" : "mean_increment",
+        "mae" : 1.3333333333333333,
+        "baselineMae" : 1.0,
+        "validationYears" : [ 2023, 2024, 2025 ],
+        "reason" : "all_models_worse_than_baseline"
+      } ]
     },
     "traceId" : "c2-02-http-test"
   }
@@ -414,7 +464,31 @@
       } ],
       "method" : "moving_average_3",
       "mae" : 0.0,
-      "baselineMae" : 0.0
+      "baselineMae" : 0.0,
+      "methodVersion" : "rolling_annual_models-v2",
+      "horizons" : [ {
+        "period" : "2026",
+        "steps" : 1,
+        "kind" : "model",
+        "value" : 1.0,
+        "method" : "moving_average_3",
+        "bestModel" : "moving_average_3",
+        "mae" : 0.0,
+        "baselineMae" : 0.0,
+        "validationYears" : [ 2023, 2024, 2025 ],
+        "reason" : "lowest_mae_within_baseline"
+      }, {
+        "period" : "2027",
+        "steps" : 2,
+        "kind" : "model",
+        "value" : 1.0,
+        "method" : "moving_average_3",
+        "bestModel" : "moving_average_3",
+        "mae" : 0.0,
+        "baselineMae" : 0.0,
+        "validationYears" : [ 2023, 2024, 2025 ],
+        "reason" : "lowest_mae_within_baseline"
+      } ]
     },
     "traceId" : "c2-02-http-test"
   }
@@ -569,7 +643,31 @@
       } ],
       "method" : "moving_average_3",
       "mae" : 0.0,
-      "baselineMae" : 0.0
+      "baselineMae" : 0.0,
+      "methodVersion" : "rolling_annual_models-v2",
+      "horizons" : [ {
+        "period" : "2026",
+        "steps" : 1,
+        "kind" : "model",
+        "value" : 1.0,
+        "method" : "moving_average_3",
+        "bestModel" : "moving_average_3",
+        "mae" : 0.0,
+        "baselineMae" : 0.0,
+        "validationYears" : [ 2023, 2024, 2025 ],
+        "reason" : "lowest_mae_within_baseline"
+      }, {
+        "period" : "2027",
+        "steps" : 2,
+        "kind" : "model",
+        "value" : 1.0,
+        "method" : "moving_average_3",
+        "bestModel" : "moving_average_3",
+        "mae" : 0.0,
+        "baselineMae" : 0.0,
+        "validationYears" : [ 2023, 2024, 2025 ],
+        "reason" : "lowest_mae_within_baseline"
+      } ]
     },
     "traceId" : "c2-02-http-test"
   }

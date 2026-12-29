@@ -7561,7 +7561,7 @@
       "get": {
         "operationId": "getFieldForecast",
         "summary": "查询领域热度预测",
-        "description": "按请求 UTC 当前年排除当年及以后实绩，至少5期训练和最后3期顺序验证，不足返回insufficient_data。前三期实绩均值的MAE不高于上一期值基线时逐年递推三期均值，仅返回今年和明年，否则prediction_unavailable。指定snapshotId时继承原年份和机构范围，领域及显式年份冲突400；回显snapshotId。",
+        "description": "按 UTC 当前年排除当年及以后实绩。今明两年按实际步长独立滚动回测，两步至少训练 4 期，其他步长至少训练 5 期，均至少验证 3 个目标年。最低候选 MAE 不高于同一步长基线时返回模型预测；否则返回基线参考。指定 snapshotId 时继承原筛选范围，显式条件冲突返回 400。",
         "security": [],
         "responses": {
           "200": {
@@ -11660,6 +11660,105 @@
               "prediction_unavailable"
             ]
           },
+          "methodVersion": {
+            "type": "string",
+            "minLength": 1
+          },
+          "horizons": {
+            "description": "逐目标年的回测与展示信息，按年份升序。基线参考仅在这里返回。",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "period": {
+                  "type": "string"
+                },
+                "steps": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "model",
+                    "baseline",
+                    "insufficient_data"
+                  ]
+                },
+                "value": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "method": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "moving_average_3",
+                    "weighted_moving_average_3",
+                    "linear_trend",
+                    "exponential_smoothing",
+                    "mean_increment",
+                    "median_increment",
+                    "last_observation",
+                    null
+                  ]
+                },
+                "bestModel": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "mae": {
+                  "description": "最佳候选模型 MAE，基线参考时仍用于说明降级原因。",
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "baselineMae": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "validationYears": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  }
+                },
+                "reason": {
+                  "type": "string",
+                  "enum": [
+                    "lowest_mae_within_baseline",
+                    "all_models_worse_than_baseline",
+                    "insufficient_history"
+                  ]
+                }
+              },
+              "required": [
+                "period",
+                "steps",
+                "kind",
+                "value",
+                "method",
+                "bestModel",
+                "mae",
+                "baselineMae",
+                "validationYears",
+                "reason"
+              ],
+              "additionalProperties": false
+            }
+          },
           "snapshotId": {
             "anyOf": [
               {
@@ -11692,6 +11791,7 @@
             }
           },
           "forecast": {
+            "description": "通过门槛的模型预测。逐年选择、基线参考及缺样详见 horizons。",
             "type": "array",
             "items": {
               "type": "object",
@@ -11713,6 +11813,7 @@
             }
           },
           "method": {
+            "description": "首个模型预测目标的方法；全部降级时为首个有评估目标的最佳候选方法。",
             "anyOf": [
               {
                 "type": "string",

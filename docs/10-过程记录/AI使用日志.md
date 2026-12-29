@@ -66,6 +66,7 @@
 | v1.58 | 2026-12-29 | 吴昌骏 / 吴昌骏 | 站点标志重做为嵌套等高线方框与信号黄楔形光束的无文字徽记，重导出站点图标，同步视觉规范 v3.25、素材许可清单 v1.12、ASSETS、NOTICE 与 PRM-CODEGEN-081 记录 |
 | v1.59 | 2026-12-29 | 吴昌骏 / 吴昌骏 | PR #104 合入 develop（`061e1df8`）并单服务发布 `web-ui-061e1df8-20261229`：重建 web 镜像并校验 60 个构建文件与公网入口哈希，补记发布与回退记录 |
 | v1.60 | 2026-12-29 | 吴昌骏 / 吴昌骏 | 修复成果详情点击关键词进入检索仍显示并搜索全部范围：关键词标签链接携带 `searchIn=keyword`，补单测与页面 04 规范 v1.7，登记 PRM-CODEGEN-085 |
+| v1.61 | 2026-12-29 | 吴昌骏 / 待评审 | 修复首页概览「学科方向」「成果类型」指标卡点击仅改地址不滚动：路由滚动策略支持锚点落位，同页哈希变化时平滑滚动到目标区块，跨页与首屏带哈希进入时等待目标区块挂载后落位，重复点击同一锚点仍会再次滚动；同步视觉规范 v3.29、UI 设计说明书 v2.2，登记 PRM-CODEGEN-100 |
 
 ## 修订记录
 
@@ -2592,6 +2593,37 @@ deepseekV4.1flash 按用户“全部合入分组主分支，并且修复完善�
 | 范围 | `SearchView.vue` 增加 `RECOMMEND_SIZE=6`、`RECOMMEND_SORT='citations'`、`MAX_SEARCH_PAGES=10`、`MAX_SEARCH_RESULTS=100`；无已生效条件时请求四类 OR 兜底 `sort=citations&page=1&size=6` 并保留分面，隐藏全库总数/页码/排序分段/分页与计数徽标，显示推荐结果头与页尾引导；检索态页码与跳页上限 10，超 100 条标注仅展示前 100 条，`page>10` 且存在条件时不发请求并显示返回第一页；已生效关键词改由 URL `q` 派生；`archive.css` 新增 `.arc-rec-note`；更新 `search-view.spec.ts`、`attack-search.spec.ts`；页面 00 升 v1.17、页面 01 升 v1.13、UI 设计说明书升 v2.1、视觉规范升 v3.28、UI 与交互优化计划升 v0.19 |
 | 验证 | `npm run typecheck` 通过；`npm run test --workspace @asp/web` 23 文件 360 项通过；`npm run build` 通过；`npm run check:docs` 通过（1181 个文本文件、166 份提示词、0 个问题）；`git diff --check` 无空白错误；PR #141 的 `docs` 与 `verify` 检查通过后合并 develop（`0e9cba22`）；从合并提交重新构建前端（入口 `assets/index-XHPHh3PL.js`、样式 `assets/index-Cdqtzycp.css`），打包 62 个文件经 `publish-web.sh` 原子发布到线上并逐文件校验通过；公网入口与本地 JS SHA256 一致（`85f960b41c5d1ab700c240dc5c14425b00eaec9790a11e1c77c5857984cb1af2`），旧入口 `assets/index-An43gI3I.js` 保留且 200，`https://124.70.96.229/api/v1/ping` 返回 `pong`；公网无头 Chrome 复核：空条件 `/archive/outputs` 显示 6 条、`06 项推荐 按被引量精选`、页尾引导语且无分页；`?q=learning` 显示 10 条、`第 1 / 10 页 共 17252 项 仅展示前 100 条`、页码条仅 1～5 与 10；直接访问 `?page=101` 显示“仅展示前 100 条结果”与“返回第一页”，点击后回到 `?q=learning` 并恢复 10 条结果 |
 | 交接 | 无独立交接单；经 PR #141 合入 develop（`0e9cba22`）并完成线上前端发布，发布包与校验清单存 `build/deploy/release-search-rec-0e9cba22/`，发布脚本 `build/deploy/deploy-web-search-rec-0e9cba22.sh` |
+
+## 2026-12-29 · 基础设施目录与部署检查 · PRM-CODEGEN-099 · 初版已通过评审
+
+| 项目 | 记录 |
+| --- | --- |
+| 任务 / 工具 / 模型 | 代码编写第二阶段收口，共同维护，初查 `ea7c2134`，整合基线 `13713219`，Codex，GPT-6 |
+| 提示词 | [PRM-CODEGEN-099](../../prompts/codegen/PRM-CODEGEN-099-基础设施目录与部署检查.md) |
+| 范围 | `infra` 编排检查与 HTTP 巡检、Makefile、第二阶段 CI、部署与运维 v1.3、项目导航 v2.1 和索引。整合 F2-02 演练、定期备份、容器资源告警与验收材料 |
+| 验证 | 三套编排、10 项运维测试、3 项文档测试与文档门禁通过。14 服务启动、三项 HTTP 巡检、越限告警、日周备份导入、四类样本恢复和 ES 重建通过。生产未变更 |
+| 评审与交接 | [交接记录](交接/基础设施目录与部署检查-20261229-交接.md)，初版审核人雷俊杰，后续集成验证见 PR |
+
+## 2026-12-29 · 首页概览锚点卡片滚动修复 · PRM-CODEGEN-100 · 未评审
+
+| 项目 | 记录 |
+| --- | --- |
+| 任务 / 工具 / 模型 | 代码编写第二阶段共同维护，吴昌骏，基线 `a807d629`，豆包 Agent，模型未提供 |
+| 提示词 | [PRM-CODEGEN-100](../../prompts/codegen/PRM-CODEGEN-100-首页概览锚点卡片滚动修复.md)，修复首页概览「学科方向」「成果类型」指标卡点击只改地址不滚动的问题 |
+| 范围 | `router/index.ts` 的 `scrollBehavior` 增加锚点分支：同页仅哈希变化时按 `html { scroll-padding-top }` 计算目标区块落点并平滑滚动，跨页与首屏带锚点进入时等待目标区块挂载后落位，同页筛选分页仍保留位置；`HomeView.vue` 概览指标卡补点击兜底，地址已含同一哈希时主动滚动目标区块；`routes.smoke.spec.ts` 补锚点滚动用例与两条锚点链接断言；视觉规范升 v3.29、UI 设计说明书升 v2.2 |
+| 验证 | `npm run typecheck` 通过；`npm run test --workspace @asp/web` 20 文件 337 项通过（新增 3 项）；`npm run build` 通过；Chrome 1366/375 本地接公网网关与公网实测：点击学科方向 `scrollY` 774→1295、目标顶边 96px；点击成果类型 774→1002、目标顶边 96px；同哈希重复点击 300→1002；直接打开 `/#hm-disciplines` 与 375 宽点击同样落位。合入前基于 `origin/develop` 在分支 `feature/fix/home-anchor-scroll` 重跑 `npm run typecheck`、`npm run test --workspace @asp/web`（22 文件 346 项）、`npm run build`、`npm run check:docs`（1164 个文本文件、158 份提示词、0 问题）均通过 |
+| 交接 | 无独立交接单；以 `origin/develop`（`e51b197d`）隔离工作树构建并发布 `web-ui-anchor-20261229`，入口 `assets/index-_mZMnkvF.js`，60 个文件校验通过，仅重建 `scholaris-web-1`（healthy）且其他容器未变，旧镜像保留为 `scholaris-web:before-web-ui-anchor-20261229`，公网复核截图存 `build/ui/verify-anchor/public-*.png` |
+
+### 2026-12-29 领域预测多模型回测
+
+| 项目 | 内容 |
+| --- | --- |
+| 阶段与范围 | 代码阶段后续优化，共同维护。按会话授权更新预测算法、统计接口、趋势页、SRS/SPEC 和回归测试。 |
+| 工具与提示词 | Codex（GPT-6），[`PRM-CODEGEN-101`](../../prompts/codegen/PRM-CODEGEN-101-领域预测多模型回测.md)。 |
+| 基线 | `44c1b279` 对应的开发版本，独立目录验证。 |
+| 产出 | 按步长滚动回测，六种模型与末期实绩基线比较，逐年返回预测、基线参考或缺样，保留候选评分并更新 HTTP 样例。 |
+| 实际验证 | stats-service 41 项和 commons 5 项测试通过；趋势和方法说明 23 项测试通过；Vue 类型检查、生产构建、57 项操作的聚合契约一致性检查、统计契约 3 项通过。 |
+| 验证范围 | 覆盖分步长换模型、自然年截断、筛选导致的跨年步长、同误差、基线参考、缺样、HTTP 输出及记录落盘。方案 A 经用户确认。使用 30 个公网领域 2018–2025 年历史在本地回放，2026 年 20 个、2027 年 25 个、两年同时 18 个通过。独立复算 60 个目标与 360 个候选误差一致。独立接口复核待完成。 |
 
 ## 2026-12-29 · PRM-CODEGEN-102 · 百万条公网热缓存读写
 

@@ -63,8 +63,9 @@ function memoryRouter() {
     return createRouter({ history: createMemoryHistory(), routes: router.options.routes })
 }
 
-/** 测试只关心路径与是否已匹配；空 matched 表示首屏尚无前序路由。 */
+/** 测试只关心路径、锚点与是否已匹配；空 matched 表示首屏尚无前序路由。 */
 const at = (path: string) => ({ path, matched: [{ path }] }) as unknown as RouteLocationNormalizedLoaded
+const anchor = (path: string, hash: string) => ({ path, hash, matched: [{ path }] }) as unknown as RouteLocationNormalizedLoaded
 
 beforeAll(() => {
     // jsdom 未实现滚动，滚动策略只验证解析结果
@@ -137,6 +138,9 @@ describe('路由结构', () => {
         expect(home.text()).not.toContain('计算机科学与技术')
         expect(home.findAll('.hm-metric-link')).toHaveLength(3)
         expect(home.findAll('.hm-metric-link')[0]!.attributes('href')).toBe('/archive/outputs')
+        // 学科方向与成果类型是首页内锚点：地址落到 /#hm-*，由路由滚动到对应区块
+        expect(home.findAll('.hm-metric-link')[1]!.attributes('href')).toBe('/#hm-disciplines')
+        expect(home.findAll('.hm-metric-link')[2]!.attributes('href')).toBe('/#hm-types')
         expect(home.findAll('.hm-metric-link')[1]!.text()).toContain('2')
         expect(home.findAll('.hm-type-legend a')).toHaveLength(4)
         expect(home.findAll('.hm-type-legend a')[0]!.attributes('href')).toContain('type=paper')
@@ -315,6 +319,48 @@ describe('滚动策略', () => {
         const result = scrollBehavior(at('/'), fresh, null)
         expect(result).not.toBeInstanceOf(Promise)
         expect(result).toEqual({ left: 0, top: 0 })
+    })
+
+    /** 首页概览卡片的两个锚点目标区块。 */
+    function mountAnchor(id: string): HTMLElement {
+        const section = document.createElement('section')
+        section.id = id
+        document.body.appendChild(section)
+        return section
+    }
+
+    it('同页锚点变化滚动到目标区块，同一锚点与缺失目标不滚动', () => {
+        const section = mountAnchor('hm-disciplines')
+        try {
+            const target = scrollBehavior(anchor('/', '#hm-disciplines'), at('/'), null)
+            expect(target).toMatchObject({ left: 0, top: 0, behavior: 'smooth' })
+            expect(scrollBehavior(anchor('/', '#hm-disciplines'), anchor('/', '#hm-disciplines'), null)).toBe(false)
+            expect(scrollBehavior(anchor('/', '#hm-missing'), at('/'), null)).toBe(false)
+        } finally {
+            section.remove()
+        }
+    })
+
+    it('跨页进入锚点地址在放行后落位到目标区块', async () => {
+        const section = mountAnchor('hm-types')
+        try {
+            const pending = scrollBehavior(anchor('/', '#hm-types'), at('/archive/outputs'), null)
+            expect(pending).toBeInstanceOf(Promise)
+            releaseScroll()
+            await expect(pending).resolves.toMatchObject({ left: 0, top: 0, behavior: 'smooth' })
+        } finally {
+            section.remove()
+        }
+    })
+
+    it('首屏带锚点地址时落位到目标区块', async () => {
+        const section = mountAnchor('hm-types')
+        try {
+            const fresh = { matched: [] } as unknown as RouteLocationNormalizedLoaded
+            await expect(scrollBehavior(anchor('/', '#hm-types'), fresh, null)).resolves.toMatchObject({ left: 0, behavior: 'smooth' })
+        } finally {
+            section.remove()
+        }
     })
 })
 

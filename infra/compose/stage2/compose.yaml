@@ -2,7 +2,7 @@ name: scholaris-stage2
 x-base: &base
   logging: { driver: local, options: { max-size: "10m", max-file: "3" } }
 x-build: &build
-  context: ${ASP_BUILD_CONTEXT:-.}
+  context: ${ASP_BUILD_CONTEXT:-../../..}
   dockerfile: infra/compose/stage2/Dockerfile
   target: service
 x-health: &health
@@ -95,7 +95,7 @@ services:
       <<: [*db, *auth]
       ASP_AUTH_BIND: 0.0.0.0
       ASP_REDIS_HOST: redis
-      ASP_AUTH_ALLOWED_ORIGINS: http://127.0.0.1:${ASP_WEB_PORT:-18081}
+      ASP_AUTH_ALLOWED_ORIGINS: http://127.0.0.1:${ASP_WEB_PORT:-18080}
     depends_on:
       mysql: { condition: service_healthy }
       redis: { condition: service_healthy }

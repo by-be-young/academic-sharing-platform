@@ -51,7 +51,12 @@ public final class StatsView {
 
     public record ForecastPoint(String period, double value) {}
 
+    public record ForecastHorizon(String period, int steps, String kind, Double value, String method,
+                                  String bestModel, Double mae, Double baselineMae, List<Integer> validationYears,
+                                  String reason) {}
+
     public record ForecastResult(String state, String snapshotId, List<ForecastPoint> history,
                                  List<ForecastPoint> forecast, String method,
-                                 Double mae, Double baselineMae) {}
+                                 Double mae, Double baselineMae, String methodVersion,
+                                 List<ForecastHorizon> horizons) {}
 }

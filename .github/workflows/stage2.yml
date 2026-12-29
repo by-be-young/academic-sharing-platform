@@ -20,6 +20,8 @@ jobs:
         with:
           node-version: '24'
           cache: npm
+      - name: 编排静态检查与巡检脚本测试
+        run: bash infra/docker/check.sh
       - name: 后端构建与单测
         working-directory: services
         run: sh mvnw -B -ntp verify
@@ -65,16 +67,8 @@ jobs:
             exit 1
           fi
           python scripts/stage2.py ps
-          python - <<'PY'
-          import json
-          from urllib.request import urlopen
-          with urlopen("http://127.0.0.1:18080/", timeout=15) as home:
-              assert home.status == 200
-          with urlopen("http://127.0.0.1:18080/api/v1/stats/overview?field=SYNTHETIC", timeout=15) as reply:
-              body = json.load(reply)
-          assert body["code"] == 0, body
-          assert body["data"]["state"] in ("not_generated", "ready"), body
-          PY
+          python infra/monitoring/probe.py --stage2
+          python infra/monitoring/containers.py stage2
       - name: 失败时输出容器日志
         if: failure()
         run: |

@@ -243,12 +243,22 @@ const routes: RouteRecordRaw[] = [
     { path: '/:pathMatch(.*)*', name: 'not-found', component: placeholder, meta: { title: '页面不存在' } },
 ]
 
+/** 滚动落点：窗口坐标与可选滚动行为。 */
+interface ScrollTarget {
+    left: number
+    top: number
+    behavior?: ScrollOptions['behavior']
+}
+
 /**
- * 滚动策略固定：进入新页面回到顶部；同页筛选、分页与轮询保留位置；
+ * 滚动策略固定：进入新页面回到顶部；同页筛选、分页与轮询保留位置，仅锚点（hash）变化时滚动到目标区块；
  * 浏览器前进后退优先恢复原位置。返回 false 表示不滚动。
  * 跨页滚动的目标在出场过渡结束后由 App.vue 放行，避免过渡期间页面先跳到顶部。
  */
 let release: (() => void) | null = null
+
+/** 跨页进入带锚点的路由时，等待目标区块挂载的最长时间。 */
+const ANCHOR_WAIT_MS = 800
 
 /** 出场过渡结束（或没有过渡）时放行一次待定的滚动。 */
 export function releaseScroll(): void {
@@ -256,28 +266,93 @@ export function releaseScroll(): void {
     release = null
 }
 
+/** 锚点哈希转元素 id；空哈希、纯 `#` 与不合法编码返回空串。 */
+function anchorId(hash: string): string {
+    const raw = hash.replace(/^#/, '')
+    if (!raw) return ''
+    try {
+        return decodeURIComponent(raw)
+    } catch {
+        return raw
+    }
+}
+
+/** 顶部留白：与样式表 `html { scroll-padding-top }` 同口径，避免锚点目标被吸顶顶栏遮住。 */
+function anchorOffset(): number {
+    if (typeof window === 'undefined' || !document.documentElement) return 0
+    const value = Number.parseFloat(window.getComputedStyle(document.documentElement).scrollPaddingTop)
+    return Number.isFinite(value) ? value : 0
+}
+
+/** 目标区块的滚动落点；元素不存在时返回 null，交给调用方决定是否等待或回退。 */
+function anchorPosition(hash: string): ScrollTarget | null {
+    const id = anchorId(hash)
+    if (!id || typeof document === 'undefined') return null
+    const el = document.getElementById(id)
+    if (!el) return null
+    // 直接给出窗口坐标：与 scrollIntoView 一致使用 scroll-padding-top，避免横向按元素左边缘偏移
+    const top = el.getBoundingClientRect().top + window.scrollY - anchorOffset()
+    return { left: 0, top: Math.max(0, Math.round(top)), behavior: 'smooth' }
+}
+
+/**
+ * 等待锚点元素出现：跨页进入时目标区块在出场过渡结束后才挂载，逐帧探测直至超时。
+ * 元素已存在或环境不支持逐帧调度时立即结算。
+ */
+function waitForAnchor(hash: string, timeout = ANCHOR_WAIT_MS): Promise<ScrollTarget | null> {
+    const immediate = anchorPosition(hash)
+    if (immediate || typeof window === 'undefined' || typeof window.requestAnimationFrame !== 'function') {
+        return Promise.resolve(immediate)
+    }
+    return new Promise((resolve) => {
+        const deadline = Date.now() + timeout
+        const probe = (): void => {
+            const position = anchorPosition(hash)
+            if (position || Date.now() >= deadline) {
+                resolve(position)
+                return
+            }
+            window.requestAnimationFrame(probe)
+        }
+        window.requestAnimationFrame(probe)
+    })
+}
+
 export function scrollBehavior(
     to: RouteLocationNormalizedLoaded,
     from: RouteLocationNormalizedLoaded,
     savedPosition: { left: number; top: number } | null,
-): { left: number; top: number } | { el: string; top: number } | false | Promise<{ left: number; top: number }> {
+): ScrollTarget | false | Promise<ScrollTarget> {
+    // 同页：筛选、分页与轮询保留位置；仅锚点变化时滚动到目标区块。
+    // SPA 内哈希跳转由路由处理，浏览器不会执行默认的锚点滚动，需要在这里显式落点。
     if (to.path === from.path) {
-        // 同页锚点（如首页指标卡跳到学科方向/成果类型）必须滚动到目标区块。
-        return to.hash ? { el: to.hash, top: 84 } : false
+        if (!to.hash || to.hash === from.hash) return false
+        return anchorPosition(to.hash) ?? false
     }
     // 首屏没有出场过渡：直接落位，避免 scrollBehavior 的 Promise 拖到 500ms 兜底才挂载页面
-    if (!from.matched.length) return { left: 0, top: 0 }
+    if (!from.matched.length) {
+        if (!to.hash) return { left: 0, top: 0 }
+        return waitForAnchor(to.hash).then((position) => position ?? { left: 0, top: 0 })
+    }
     const target = savedPosition ?? { left: 0, top: 0 }
     return new Promise((resolve) => {
         // 上一次导航尚未放行时先结算，避免悬挂
         release?.()
-        const done = (): void => {
-            if (release === done) release = null
-            resolve(target)
+        let settled = false
+        const finish = (): void => {
+            if (settled) return
+            settled = true
+            if (release === finish) release = null
+            if (to.hash) {
+                // 目标区块在新页面挂载后才出现：先等新页放行，再等锚点元素落位
+                void waitForAnchor(to.hash).then((position) => resolve(position ?? target))
+            } else {
+                resolve(target)
+            }
         }
-        release = done
+        release = finish
         // 兜底：首屏、浮层或异常情况下没有出场过渡时直接滚动
-        window.setTimeout(done, 500)
+        window.setTimeout(finish, 500)
     })
 }
 

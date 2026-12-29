@@ -24,7 +24,6 @@ import org.springframework.stereotype.Service;
 /** 统计口径计算：所有结果从同一份只读事实集派生，并绑定同一个统计发布快照标识。 */
 @Service
 public class StatsService {
-    private static final String FORECAST_METHOD = "moving_average_3";
 
     private final PublicationStore publications;
     private final ForecastAudit forecastAudit;
@@ -121,24 +120,35 @@ public class StatsService {
                 : List.<ForecastEvaluator.Period>of();
         var evaluation = new ForecastEvaluator().evaluate(periods, currentYear);
         try {
-            forecastAudit.save(new ForecastAudit.Run(actualId, "metric-v1", FORECAST_METHOD + "-v2",
+            forecastAudit.save(new ForecastAudit.Run(actualId, filtered.publication().metricVersion(), ForecastEvaluator.VERSION,
                     actualScope, filtered.dataset().dataAsOf(), now, evaluation));
         } catch (StatsUnavailable failure) {
             throw new ApiException(503, "预测评估记录暂不可用");
         }
         var history = periods.stream().map(point ->
                 new ForecastPoint(Integer.toString(point.year()), point.value())).toList();
-        if (evaluation.state() == ForecastEvaluator.State.INSUFFICIENT_DATA) {
-            return new ForecastResult("insufficient_data", actualId, history, List.of(), null, null, null);
-        }
-        if (evaluation.state() == ForecastEvaluator.State.UNAVAILABLE) {
-            return new ForecastResult("prediction_unavailable", actualId, history, List.of(), FORECAST_METHOD,
-                    evaluation.mae(), evaluation.baselineMae());
-        }
-        var forecast = evaluation.forecast().stream().map(point ->
-                new ForecastPoint(Integer.toString(point.year()), point.value())).toList();
-        return new ForecastResult("ready", actualId, history, forecast, FORECAST_METHOD,
-                evaluation.mae(), evaluation.baselineMae());
+        var horizons = evaluation.horizons().stream().map(target -> {
+            String reason = switch (target.kind()) {
+                case MODEL -> "lowest_mae_within_baseline";
+                case BASELINE -> "all_models_worse_than_baseline";
+                case INSUFFICIENT_DATA -> "insufficient_history";
+            };
+            return new ForecastHorizon(Integer.toString(target.year()), target.steps(),
+                    target.kind().name().toLowerCase(java.util.Locale.ROOT), target.value(), target.method(),
+                    target.best() == null ? null : target.best().method(),
+                    target.best() == null ? null : target.best().mae(), target.baselineMae(),
+                    target.validation().stream().map(ForecastEvaluator.Period::year).toList(), reason);
+        }).toList();
+        var forecast = horizons.stream().filter(target -> target.kind().equals("model"))
+                .map(target -> new ForecastPoint(target.period(), target.value())).toList();
+        // 顶层字段兼容旧页面，逐目标结果由 horizons 提供。
+        var summary = horizons.stream().filter(target -> target.kind().equals("model")).findFirst()
+                .orElseGet(() -> horizons.stream().filter(target -> target.mae() != null).findFirst().orElse(null));
+        String state = !forecast.isEmpty() ? "ready"
+                : summary == null ? "insufficient_data" : "prediction_unavailable";
+        return new ForecastResult(state, actualId, history, forecast,
+                summary == null ? null : summary.bestModel(), summary == null ? null : summary.mae(),
+                summary == null ? null : summary.baselineMae(), ForecastEvaluator.VERSION, horizons);
     }
 
     private ScholarGraph graph(Filtered filtered) {
