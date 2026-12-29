@@ -44,6 +44,8 @@ const includeMock = computed(() => {
 })
 const truncated = computed(() => !!result.value && result.value.total > result.value.items.length)
 let run = 0
+/** 用户主动清空关键词后停在空态，不再被自动检索首位作者填回默认姓名。 */
+let clearedByUser = false
 /** 学者检索只接受学者实体联想，成果标题候选不混入姓名输入。 */
 const {
     items: suggestItems,
@@ -60,13 +62,15 @@ function queryFor(name: string): Record<string, string> {
 
 function search(): void {
     closeSuggest()
-    router.push({ query: keyword.value.trim() ? queryFor(keyword.value.trim()) : (includeMock.value ? {} : { includeMock: 'false' }) })
+    const name = keyword.value.trim()
+    // 提交空关键词与点清空等效：清空输入并停在空态，不再自动选回首位作者。
+    clearedByUser = !name
+    router.push({ query: name ? queryFor(name) : (includeMock.value ? {} : { includeMock: 'false' }) })
 }
 
 function clearKeyword(): void {
     keyword.value = ''
-    closeSuggest()
-    router.push({ query: includeMock.value ? {} : { includeMock: 'false' } })
+    search()
 }
 
 function onIncludeMock(event: Event): void {
@@ -125,15 +129,8 @@ function openScholar(event: MouseEvent, id: string): void {
     )
 }
 
-/**
- * 无关键词时不再停在空态：读取最近线上成果，去重收集作者作为“最近成果作者速览”，
- * 并自动用首位作者姓名发起一次合法检索（学者检索 q 必填）。
- * 若最近成果没有作者信息或请求失败，则降级为提示输入姓名的空态。
- */
-async function bootstrapAuthors(token: number): Promise<void> {
-    bootstrapping.value = true
-    status.value = 'idle'
-    result.value = null
+/** 读取最近线上成果并按作者去重，取前 8 位作为速览候选；请求失败或已被新检索取代时返回 null。 */
+async function fetchAuthorChips(token: number): Promise<AuthorChip[] | null> {
     try {
         const recent = await api.searchOutputs({
             yearFrom: BROWSE_YEAR_FROM,
@@ -141,7 +138,7 @@ async function bootstrapAuthors(token: number): Promise<void> {
             size: 8,
             includeMock: includeMock.value,
         })
-        if (token !== run) return
+        if (token !== run) return null
         const seen = new Set<string>()
         const chips: AuthorChip[] = []
         for (const item of recent.items ?? []) {
@@ -153,15 +150,36 @@ async function bootstrapAuthors(token: number): Promise<void> {
             }
             if (chips.length >= 8) break
         }
-        authorChips.value = chips
-        bootstrapping.value = false
-        if (!chips.length) return
-        status.value = 'loading'
-        await router.replace({ name: 'scholars', query: queryFor(chips[0].name) })
+        return chips
     } catch {
-        if (token !== run) return
-        bootstrapping.value = false
+        return null
     }
+}
+
+/**
+ * 无关键词进入目录时读取最近线上成果，去重收集作者作为“最近成果作者速览”，
+ * 并自动用首位作者姓名发起一次合法检索（学者检索 q 必填）。
+ * 若最近成果没有作者信息或请求失败，则降级为提示输入姓名的空态。
+ */
+async function bootstrapAuthors(token: number): Promise<void> {
+    bootstrapping.value = true
+    status.value = 'idle'
+    result.value = null
+    const chips = await fetchAuthorChips(token)
+    if (token !== run) return
+    bootstrapping.value = false
+    if (!chips) return
+    authorChips.value = chips
+    if (!chips.length) return
+    status.value = 'loading'
+    await router.replace({ name: 'scholars', query: queryFor(chips[0].name) })
+}
+
+/** 清空后切换合成数据范围时静默刷新速览作者，不改变当前空态，也不自动发起检索。 */
+async function refreshAuthorChips(token: number): Promise<void> {
+    const chips = await fetchAuthorChips(token)
+    if (token !== run || !chips) return
+    authorChips.value = chips
 }
 
 async function load(): Promise<void> {
@@ -169,7 +187,15 @@ async function load(): Promise<void> {
     closeSuggest()
     keyword.value = terms.value
     if (!terms.value) {
-        // 已有速览作者（例如用户清空了关键词）时直接回到首位作者，不停留在空态。
+        status.value = 'idle'
+        result.value = null
+        failure.value = null
+        // 用户清空或提交空关键词：保持输入框为空并停在空态，速览作者仍可点选。
+        if (clearedByUser) {
+            void refreshAuthorChips(token)
+            return
+        }
+        // 直接进入目录（无 q）时复用已有速览作者，或读取最近成果作者后自动检索首位。
         if (authorChips.value.length) {
             await router.replace({ name: 'scholars', query: queryFor(authorChips.value[0].name) })
             return
@@ -177,6 +203,7 @@ async function load(): Promise<void> {
         await bootstrapAuthors(token)
         return
     }
+    clearedByUser = false
     status.value = 'loading'
     failure.value = null
     try {
@@ -333,8 +360,10 @@ watch(
             v-else-if="status === 'idle'"
             kind="empty"
             art="search"
-            title="暂时没有可速览的作者"
-            message="最近成果暂未提供可识别的作者姓名；请在上方输入学者姓名进行检索。"
+            :title="authorChips.length ? '输入姓名检索学者' : '暂时没有可速览的作者'"
+            :message="authorChips.length
+                ? '在上方检索框输入学者姓名后点「查找学者」，或从「最近成果作者」中点选一位。'
+                : '最近成果暂未提供可识别的作者姓名；请在上方输入学者姓名进行检索。'"
         />
         <StatePanel
             v-else-if="!result || result.items.length === 0"
