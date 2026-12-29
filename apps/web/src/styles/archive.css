@@ -221,6 +221,12 @@
     outline: none;
 }
 
+/* 清空统一由检索条右侧按钮负责，隐藏浏览器自带的搜索清除图标，避免重复的清空入口。 */
+.arc-searchbar input[type='search']::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+}
+
 .arc-searchbar input::placeholder {
     color: var(--asp-ink-muted);
     opacity: 0.8;

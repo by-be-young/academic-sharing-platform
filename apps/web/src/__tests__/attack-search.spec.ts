@@ -949,4 +949,86 @@ describe('学者目录攻击性与边界用例', () => {
         expect(requests.some((url) => url.includes('/api/v1/search/scholars') && url.includes('q=%E4%BD%9C%E8%80%850'))).toBe(true)
         wrapper.unmount()
     })
+
+    it('清空关键词后输入框保持为空并停在空态，不再自动填回首位作者', async () => {
+        const requests: string[] = []
+        respond((url) => {
+            requests.push(url)
+            if (url.includes('/api/v1/search/outputs')) {
+                return {
+                    status: 200,
+                    body: envelope({
+                        ...oneResult,
+                        items: [{
+                            ...oneResult.items[0]!,
+                            authors: [
+                                { id: 'A0', name: '默认作者', institutionNames: [], claimState: 'claimed' },
+                                { id: 'A1', name: '次位作者', institutionNames: [], claimState: 'claimed' },
+                            ],
+                        }],
+                    }),
+                }
+            }
+            return { status: 200, body: envelope(scholarResult) }
+        })
+        const { wrapper, router } = await mountScholars({})
+        await settle(wrapper)
+        await settle(wrapper)
+        const input = wrapper.get('#scholar-query').element as HTMLInputElement
+        expect(router.currentRoute.value.query.q).toBe('默认作者')
+        expect(input.value).toBe('默认作者')
+        expect(wrapper.findAll('.arc-scholar')).toHaveLength(1)
+        const searchesBefore = requests.filter((url) => url.includes('/api/v1/search/scholars')).length
+
+        await wrapper.get('.arc-searchbar-clear').trigger('click')
+        await settle(wrapper)
+        await settle(wrapper)
+
+        expect(router.currentRoute.value.query.q).toBeUndefined()
+        expect(input.value).toBe('')
+        expect(wrapper.find('.arc-searchbar-clear').exists()).toBe(false)
+        expect(wrapper.findAll('.arc-scholar')).toHaveLength(0)
+        expect(wrapper.findAll('.arc-author-chip')).toHaveLength(2)
+        expect(wrapper.text()).toContain('输入姓名检索学者')
+        expect(wrapper.text()).not.toContain('暂时没有可速览的作者')
+        expect(requests.filter((url) => url.includes('/api/v1/search/scholars')).length).toBe(searchesBefore)
+
+        // 清空后仍可点选速览作者重新发起检索。
+        await wrapper.findAll('.arc-author-chip')[1]!.trigger('click')
+        await settle(wrapper)
+        expect(router.currentRoute.value.query.q).toBe('次位作者')
+        expect(input.value).toBe('次位作者')
+        expect(wrapper.findAll('.arc-scholar')).toHaveLength(1)
+        wrapper.unmount()
+    })
+
+    it('提交空关键词同样清空并停在空态，不自动填回首位作者', async () => {
+        respond((url) => {
+            if (url.includes('/api/v1/search/outputs')) {
+                return {
+                    status: 200,
+                    body: envelope({
+                        ...oneResult,
+                        items: [{
+                            ...oneResult.items[0]!,
+                            authors: [{ id: 'A0', name: '默认作者', institutionNames: [], claimState: 'claimed' }],
+                        }],
+                    }),
+                }
+            }
+            return { status: 200, body: envelope(scholarResult) }
+        })
+        const { wrapper, router } = await mountScholars({ q: '默认作者' })
+        const input = wrapper.get('#scholar-query')
+        await input.setValue('   ')
+        await wrapper.get('form').trigger('submit')
+        await settle(wrapper)
+        await settle(wrapper)
+
+        expect(router.currentRoute.value.query.q).toBeUndefined()
+        expect((input.element as HTMLInputElement).value).toBe('')
+        expect(wrapper.findAll('.arc-scholar')).toHaveLength(0)
+        expect(wrapper.find('.arc-scholar-grid').exists()).toBe(false)
+        wrapper.unmount()
+    })
 })
