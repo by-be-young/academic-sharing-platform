@@ -2,6 +2,7 @@
 import MethodHelp from '@/components/MethodHelp.vue'
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
+import type { RouteLocationRaw } from 'vue-router'
 import ActionButton from '@/components/ActionButton.vue'
 import DisciplineThumb from '@/components/DisciplineThumb.vue'
 import Icon from '@/components/Icon.vue'
@@ -11,7 +12,7 @@ import TypeSeal from '@/components/TypeSeal.vue'
 import type { IconName } from '@/components/icons'
 import { api } from '@/api/client'
 import wordmarkSvg from '@/assets/brand/wordmark.svg?raw'
-import { BROWSE_SORT, BROWSE_YEAR_FROM } from '@/api/browse'
+import { BROWSE_SORT, BROWSE_TYPES } from '@/api/browse'
 import type { OutputType, SearchResult } from '@/api/contract'
 import { authorLine, fieldLabel, formatCount, formatRelatedDate, typeLabel } from '@/api/format'
 
@@ -20,9 +21,16 @@ const query = ref('')
 const showMock = ref(true)
 const router = useRouter()
 
+/** 关闭“显示合成数据”时，首页各成果入口携带同一开关，跳转后的检索范围与首页计数一致。 */
+const mockQuery = computed<Record<string, string>>((): Record<string, string> => (showMock.value ? {} : { includeMock: 'false' }))
+
+function archiveQuery(extra: Record<string, string> = {}): Record<string, string> {
+    return { ...extra, ...mockQuery.value }
+}
+
 function search(): void {
     const q = query.value.trim()
-    router.push({ path: '/archive/outputs', query: { ...(q ? { q } : {}), ...(showMock.value ? {} : { includeMock: 'false' }) } })
+    router.push({ path: '/archive/outputs', query: { ...(q ? { q } : {}), ...mockQuery.value } })
 }
 
 /** 首屏快捷入口与顶端检索区保持既有结构，不在本批改动。 */
@@ -45,7 +53,7 @@ async function loadLive(): Promise<void> {
     liveError.value = ''
     try {
         const response = await api.searchOutputs({
-            yearFrom: BROWSE_YEAR_FROM,
+            type: [...BROWSE_TYPES],
             sort: BROWSE_SORT,
             size: 3,
             includeMock: showMock.value,
@@ -76,8 +84,8 @@ const liveFields = computed(() =>
         .map((bucket) => ({ ...bucket, name: fieldLabel(bucket.value) })),
 )
 
-const overview = computed<{ key: string; label: string; en: string; icon: IconName; value: number | null; to: string }[]>(() => [
-    { key: 'outputs', label: '成果档案', en: 'OUTPUTS', icon: 'archive', value: liveReady.value ? live.value!.total : null, to: '/archive/outputs' },
+const overview = computed<{ key: string; label: string; en: string; icon: IconName; value: number | null; to: RouteLocationRaw }[]>(() => [
+    { key: 'outputs', label: '成果档案', en: 'OUTPUTS', icon: 'archive', value: liveReady.value ? live.value!.total : null, to: { path: '/archive/outputs', query: mockQuery.value } },
     { key: 'fields', label: '学科方向', en: 'FIELDS', icon: 'book', value: liveReady.value ? liveFields.value.length : null, to: '#hm-disciplines' },
     { key: 'types', label: '成果类型', en: 'TYPES', icon: 'grid', value: liveReady.value ? live.value!.facets.type.length : null, to: '#hm-types' },
 ])
@@ -94,7 +102,7 @@ const typeStats = computed(() => {
             label: typeLabel(value),
             count,
             share: total > 0 ? Math.round((count / total) * 100) : 0,
-            to: { path: '/archive/outputs', query: { type: value } },
+            to: { path: '/archive/outputs', query: archiveQuery({ type: value }) },
         }
     })
 })
@@ -115,7 +123,7 @@ const fieldStats = computed(() => {
         scene: index % 3,
         ratio: field.count / max,
         share: total > 0 ? Math.round((field.count / total) * 100) : 0,
-        to: { path: '/archive/outputs', query: { field: field.value, sort: 'recency' } },
+        to: { path: '/archive/outputs', query: archiveQuery({ field: field.value, sort: 'recency' }) },
     }))
 })
 
@@ -208,7 +216,7 @@ const maxCitations = computed(() => Math.max(1, ...latest.value.map((item) => it
                 <Icon name="warning" :size="16" aria-hidden="true" />
                 <span>线上成果暂时读取失败（{{ liveError }}）。可重试，或直接进入成果检索。</span>
                 <button type="button" class="hm-inline-btn" @click="loadLive">重试</button>
-                <RouterLink class="hm-inline-btn" to="/archive/outputs">进入成果检索</RouterLink>
+                <RouterLink class="hm-inline-btn" :to="{ path: '/archive/outputs', query: mockQuery }">进入成果检索</RouterLink>
             </p>
 
             <div class="hm-distributions">
@@ -267,7 +275,7 @@ const maxCitations = computed(() => Math.max(1, ...latest.value.map((item) => it
                     <span class="eyebrow">01 / EXPLORE BY DISCIPLINE</span>
                     <h2 id="hm-discipline-title">按学科浏览</h2>
                 </div>
-                <RouterLink class="text-link" to="/archive/outputs">全部成果 ↗</RouterLink>
+                <RouterLink class="text-link" :to="{ path: '/archive/outputs', query: mockQuery }">全部成果 ↗</RouterLink>
             </div>
             <div v-if="featuredFields.length" class="discipline-grid">
                 <RouterLink
@@ -309,7 +317,7 @@ const maxCitations = computed(() => Math.max(1, ...latest.value.map((item) => it
                     <span class="eyebrow">02 / RECENT ADDITIONS</span>
                     <h2 id="hm-latest-title">最近归档</h2>
                 </div>
-                <RouterLink class="text-link" :to="{ path: '/archive/outputs', query: { type: 'paper', sort: 'recency' } }">
+                <RouterLink class="text-link" :to="{ path: '/archive/outputs', query: archiveQuery({ type: 'paper', sort: 'recency' }) }">
                     浏览论文 ↗
                 </RouterLink>
             </div>

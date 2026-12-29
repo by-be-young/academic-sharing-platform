@@ -9,7 +9,7 @@ import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import { ApiError, api } from '@/api/client'
-import { BROWSE_SORT, BROWSE_YEAR_FROM } from '@/api/browse'
+import { BROWSE_SORT, BROWSE_TYPES } from '@/api/browse'
 import type { ScholarSearch, Suggestion } from '@/api/contract'
 import ActionButton from '@/components/ActionButton.vue'
 import HighlightText from '@/components/HighlightText.vue'
@@ -133,7 +133,7 @@ function openScholar(event: MouseEvent, id: string): void {
 async function fetchAuthorChips(token: number): Promise<AuthorChip[] | null> {
     try {
         const recent = await api.searchOutputs({
-            yearFrom: BROWSE_YEAR_FROM,
+            type: [...BROWSE_TYPES],
             sort: BROWSE_SORT,
             size: 8,
             includeMock: includeMock.value,
