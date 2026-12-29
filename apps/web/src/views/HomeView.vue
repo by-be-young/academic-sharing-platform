@@ -26,8 +26,8 @@ const route = useRoute()
  * 概览卡片的锚点入口（学科方向、成果类型）：地址已带同一哈希时 RouterLink 只会产生重复导航，
  * 路由不会再次滚动，这里主动把目标区块滚入视野，保证每次点击都有响应。
  */
-function onMetricClick(target: string): void {
-    if (!target.startsWith('#') || route.hash !== target) return
+function onMetricClick(target: RouteLocationRaw): void {
+    if (typeof target !== 'string' || !target.startsWith('#') || route.hash !== target) return
     document.getElementById(target.slice(1))?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
