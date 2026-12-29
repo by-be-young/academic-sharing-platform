@@ -9,29 +9,22 @@
     padding-bottom: 0;
 }
 
-/* 首屏品牌字：上排「格物」、下排「志」在左「SCHOLARIS」在右，沿用既有重体字阶与等宽英文。 */
+/* 首屏品牌字：工业标识风竖排字标（上排「格物」、下排「志」＋ SCHOLARIS 墨块），
+   字形为上排大字削角重体，墨块与黄点随 currentColor 与信号黄令牌适配明暗主题。 */
 .atlas .hm-lockup {
-    margin: var(--asp-space-3) 0 var(--asp-space-2) -.045em;
-    font-weight: 950;
-    line-height: 1;
-    letter-spacing: .03em;
+    margin: var(--asp-space-3) 0 var(--asp-space-2);
+    width: min(100%, clamp(248px, 27vw, 368px));
+    line-height: 0;
 }
 
-.hm-lockup-row {
+.hm-lockup-art,
+.hm-lockup-art svg {
     display: block;
-    white-space: nowrap;
 }
 
-.hm-lockup-row--base {
-    display: flex;
-    align-items: baseline;
-    gap: .32em;
-    margin-top: .05em;
-}
-
-.hm-lockup-en {
-    font: 700 .34em/1 var(--asp-font-mono);
-    letter-spacing: .14em;
+.hm-lockup-art svg {
+    width: 100%;
+    height: auto;
 }
 
 .hm-tagline {
@@ -1003,6 +996,10 @@
 }
 
 @media (max-width: 900px) {
+    .atlas .hm-lockup {
+        width: min(100%, clamp(240px, 38vw, 320px));
+    }
+
     .hm-distributions {
         grid-template-columns: minmax(0, 1fr);
     }
