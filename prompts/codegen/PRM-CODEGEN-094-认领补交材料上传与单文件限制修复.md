@@ -1,5 +1,5 @@
 ---
-id: PRM-CODEGEN-093
+id: PRM-CODEGEN-094
 category: codegen
 purpose: 修复工作台我的申请补交材料无法读取所选文件而被服务端拒绝的问题，并将认领申请与补交材料统一为每次仅上传 1 份证明材料
 version: 1.0.0
