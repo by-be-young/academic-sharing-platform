@@ -321,9 +321,6 @@ html:has(dialog[open]) { overflow: hidden; }
 .work-panel .admin-nav-note { flex-basis: auto; }
 .empty-state[aria-busy=true] .empty-symbol { animation: survey-scan var(--asp-dur-scan) ease-in-out infinite alternate; }
 @keyframes survey-scan { from { opacity: .4; } to { opacity: 1; } }
-.site-footer { border-top: 2px solid var(--asp-ink); }
-.footer-main .text-link { font-size: var(--asp-fs-meta); font-weight: 700; }
-.footer-links { max-width: 64%; justify-content: flex-end; }
 @media (max-width: 1199px) {
     .header-inner { padding-inline: var(--asp-space-3); }
     .header-tools { margin-left: 0; }
@@ -378,7 +375,6 @@ html:has(dialog[open]) { overflow: hidden; }
     .browse-index { position: static; justify-self: start; }
     .model-tools { right: 0; top: 16%; }
     .bearing { left: 0; bottom: 0; }
-    .footer-links { max-width: none; justify-content: flex-start; }
 }
 @media (max-width: 600px) {
     .workspace > .filter-bar:has([name=scholar]) {
@@ -424,7 +420,6 @@ html:has(dialog[open]) { overflow: hidden; }
     .page-heading .eyebrow::before { flex: none; width: 15px; }
     .page-heading .eyebrow .mono { text-align: right; }
     .heading-line h1 { font-size: 28px; }
-    .footer-main { flex-direction: column; }
 }
 @media (max-width: 390px) {
     .atlas form > svg { display: none; }

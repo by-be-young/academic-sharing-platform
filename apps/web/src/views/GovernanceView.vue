@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import MethodHelp from '@/components/MethodHelp.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import ActionButton from '@/components/ActionButton.vue'
 import Icon from '@/components/Icon.vue'
@@ -142,6 +143,7 @@ function execute() {
         gate-text="登录并具备数据治理权限后，可查看治理队列、核对影响范围并执行变更。"
         @load="load"
     >
+        <template #method><MethodHelp topic="governance" /></template>
         <WorkEmpty
             v-if="!busy && !failed && !rows.length"
             icon="network"

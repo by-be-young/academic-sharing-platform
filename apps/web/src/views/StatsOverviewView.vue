@@ -72,7 +72,7 @@ function meterMax(): number {
             message="在上方输入领域代码并查询，查看该领域的成果总量、类型构成与统计口径。"
         />
 
-        <StatsPanel v-else title="统计总览" icon="stats" :panel="overview" variant="panel">
+        <StatsPanel method="overview" v-else title="统计总览" icon="stats" :panel="overview" variant="panel">
             <template v-if="totals">
                 <div class="st-kpis">
                     <article class="st-kpi is-primary">

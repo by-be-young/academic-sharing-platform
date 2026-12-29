@@ -41,6 +41,10 @@ class StatsServiceTest {
     }
 
     private static StatsService service(StatsDataset dataset) {
+        return service(dataset, AS_OF);
+    }
+
+    private static StatsService service(StatsDataset dataset, Instant now) {
         return new StatsService(key -> new Publication(dataset.publishedSnapshot() ? "ready" : "not_generated",
                 dataset.publishedSnapshot() ? "k".repeat(43) : "", "metric-v1", AS_OF, dataset), run -> {},
                 new AnalysisSnapshots() {
@@ -51,7 +55,7 @@ class StatsServiceTest {
                     public Optional<StatsView.Meta> find(String id) {
                         return Optional.ofNullable(snapshots.get(id));
                     }
-                });
+                }, java.time.Clock.fixed(now, java.time.ZoneOffset.UTC));
     }
 
     @Test
@@ -164,9 +168,27 @@ class StatsServiceTest {
         assertEquals(forecast, service(eightYears).forecast("AI", null, null));
         assertEquals(before, eightYears.toString());
         assertEquals("ready", forecast.state());
-        assertEquals(1, forecast.forecast().size());
-        assertEquals("2023", forecast.forecast().getFirst().period());
+        assertEquals(2, forecast.forecast().size());
+        assertEquals("2026", forecast.forecast().getFirst().period());
+        assertEquals("2027", forecast.forecast().getLast().period());
         assertEquals(1.0, forecast.forecast().getFirst().value(), 0.0001);
+    }
+
+    @Test
+    void utcYearBoundaryChangesEligibilityEvenWithSameFacts() {
+        var outputs = new ArrayList<StatsDataset.OutputFact>();
+        for (int year = 2018; year <= 2027; year++) {
+            outputs.add(new StatsDataset.OutputFact(year, "paper", year, false, List.of(), List.of(1L)));
+        }
+        var facts = new StatsDataset(outputs, List.of(), Map.of(1L, "AI"), Set.of(), AS_OF, false, true);
+        var midnight = Instant.parse("2026-01-01T00:00:00Z");
+        assertEquals("insufficient_data", service(facts, midnight.minusSeconds(1)).forecast("AI", null, null).state());
+        var result = service(facts, midnight).forecast("AI", null, null);
+        assertEquals(8, result.history().size());
+        assertEquals("2025", result.history().getLast().period());
+        assertEquals("2026", result.forecast().getFirst().period());
+        assertEquals("2027", result.forecast().getLast().period());
+        assertTrue(service(facts, midnight).forecast("AI", 2026, null).history().isEmpty());
     }
 
     @Test

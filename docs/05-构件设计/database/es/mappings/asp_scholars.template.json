@@ -55,6 +55,7 @@
         "output_count": { "type": "integer", "null_value": 0 },
         "citation_sum": { "type": "integer", "null_value": 0 },
         "claim_status": { "type": "keyword" },
+        "is_mock": { "type": "boolean" },
         "updated_at": { "type": "date" }
       }
     },

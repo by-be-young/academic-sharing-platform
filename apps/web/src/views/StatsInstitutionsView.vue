@@ -109,7 +109,7 @@ function pageCount(): number {
             message="在上方输入领域代码并查询，查看机构成果排名与认领情况。"
         />
 
-        <StatsPanel v-else title="机构排名" icon="rank" :panel="ranking" variant="row">
+        <StatsPanel method="ranking" v-else title="机构排名" icon="rank" :panel="ranking" variant="row">
             <template v-if="ranks">
                 <div class="st-toolbar">
                     <div class="st-rank-types" role="group" aria-label="排名类型">

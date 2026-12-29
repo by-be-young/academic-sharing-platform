@@ -47,7 +47,8 @@ class StatsHttpTest {
         var service = new StatsService(key -> new Publication("ready", "m".repeat(43), "metric-v1",
                 Instant.parse("2026-12-17T00:00:00Z"), facts()),
                 new FileForecastAudit(directory.resolve("audit").toString(), JSON),
-                new FileAnalysisSnapshots(directory.resolve("snapshots").toString(), JSON));
+                new FileAnalysisSnapshots(directory.resolve("snapshots").toString(), JSON),
+                java.time.Clock.fixed(Instant.parse("2026-12-29T00:00:00Z"), java.time.ZoneOffset.UTC));
         app = (ServletWebServerApplicationContext) new SpringApplicationBuilder(HttpTestApp.class)
                 .properties("server.port=0", "server.address=127.0.0.1", "spring.main.banner-mode=off",
                         "logging.level.root=WARN")
@@ -68,7 +69,7 @@ class StatsHttpTest {
 
     @Test
     void fourOperationsUseOneSnapshotAndForecastRecordsItsSplit() throws Exception {
-        var network = get("getScholarNetwork", "/api/v1/stats/network/1?field=AI&yearFrom=2020&yearTo=2027&institutionId=10", 200);
+        var network = get("getScholarNetwork", "/api/v1/stats/network/1?field=AI&yearFrom=2018&yearTo=2027&institutionId=10", 200);
         String id = network.at("/data/snapshot/meta/snapshotId").asText();
         assertEquals(5, network.at("/data/snapshot/result/calculationNodeCount").asInt());
         var path = get("getNetworkPath", "/api/v1/stats/network/1/path?targetScholarId=3&snapshotId=" + id, 200);
@@ -83,6 +84,10 @@ class StatsHttpTest {
         var forecast = get("getFieldForecast", "/api/v1/stats/fields/AI/forecast?snapshotId=" + id, 200);
         assertEquals(id, forecast.at("/data/snapshotId").asText());
         assertEquals("ready", forecast.at("/data/state").asText());
+        assertEquals(8, forecast.at("/data/history").size());
+        assertEquals("2025", forecast.at("/data/history/7/period").asText());
+        assertEquals("2026", forecast.at("/data/forecast/0/period").asText());
+        assertEquals("2027", forecast.at("/data/forecast/1/period").asText());
         try (var files = Files.list(directory.resolve("audit"))) {
             var run = files.map(file -> {
                 try { return JSON.readTree(file.toFile()); }
@@ -90,7 +95,7 @@ class StatsHttpTest {
             }).filter(saved -> id.equals(saved.path("snapshotId").asText())).findFirst().orElseThrow();
             assertEquals(5, run.at("/evaluation/training").size());
             assertEquals(3, run.at("/evaluation/validation").size());
-            assertEquals(2025, run.at("/evaluation/validation/0/year").asInt());
+            assertEquals(2023, run.at("/evaluation/validation/0/year").asInt());
             assertEquals("10", run.at("/scope/institutionId").asText());
             JSON.writerWithDefaultPrettyPrinter().writeValue(Path.of("target/c2-02-forecast-evaluation.json").toFile(), run);
         }
@@ -159,17 +164,17 @@ class StatsHttpTest {
 
     private static StatsDataset facts() {
         var outputs = new ArrayList<StatsDataset.OutputFact>();
-        for (int year = 2020; year <= 2027; year++) {
+        for (int year = 2018; year <= 2027; year++) {
             outputs.add(output(outputs.size() + 1, year, 1, 1));
         }
-        outputs.add(output(outputs.size() + 1, 2020, 1, 1, 2));
-        outputs.add(output(outputs.size() + 1, 2020, 1, 2, 3));
-        outputs.add(output(outputs.size() + 1, 2020, 1, 4, 5));
+        outputs.add(output(outputs.size() + 1, 2018, 1, 1, 2));
+        outputs.add(output(outputs.size() + 1, 2018, 1, 2, 3));
+        outputs.add(output(outputs.size() + 1, 2018, 1, 4, 5));
         for (int year = 2020; year <= 2022; year++) {
             outputs.add(output(outputs.size() + 1, year, 2, 1));
         }
-        for (int year = 2020; year <= 2027; year++) {
-            for (int count = 0; count < (year < 2025 ? 1 : 11); count++) {
+        for (int year = 2018; year <= 2027; year++) {
+            for (int count = 0; count < (year < 2023 ? 1 : 11); count++) {
                 outputs.add(output(outputs.size() + 1, year, 3, 1));
             }
         }

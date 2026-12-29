@@ -226,6 +226,36 @@
     opacity: 0.8;
 }
 
+/* 检索范围选择：嵌在检索条左侧，与输入框以细线区隔，窄屏收敛宽度不挤压输入 */
+.arc-search-scope {
+    flex: 0 0 auto;
+    max-width: 120px;
+    height: 32px;
+    padding: 0 4px 0 2px;
+    border: 0;
+    border-right: 1px solid var(--asp-line);
+    border-radius: 0;
+    background: transparent;
+    color: var(--asp-ink);
+    font-size: var(--asp-fs-meta);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.arc-search-scope:focus-visible {
+    outline: none;
+}
+
+/* 检索命中词高亮：深色文字压在信号黄上，悬停反色时仍保持可读 */
+.arc-hit {
+    padding: 0 1px;
+    border-radius: 2px;
+    background: var(--asp-signal);
+    color: #111;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+}
+
 .arc-searchbar-clear {
     display: grid;
     place-items: center;
@@ -246,8 +276,49 @@
 .arc-typebar {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: var(--asp-space-1);
     min-width: 0;
+}
+
+/* 合成数据开关：与类型条同排靠右，取消勾选后仅保留真实成果/学者。 */
+.arc-mock-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+    padding: 5px 10px;
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-pill);
+    background: var(--asp-panel);
+    color: var(--asp-ink-muted);
+    font-size: var(--asp-fs-meta);
+    line-height: 1.2;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+}
+
+.arc-mock-toggle input {
+    width: 15px;
+    height: 15px;
+    margin: 0;
+    accent-color: var(--asp-signal);
+    cursor: pointer;
+}
+
+.arc-search-options {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: var(--asp-space-1);
+}
+
+.arc-search-options .arc-mock-toggle {
+    margin-left: 0;
+}
+
+.hm-mock-toggle {
+    flex-shrink: 0;
 }
 
 /* —— 成果检索：左栏 + 结果 —— */
@@ -3033,6 +3104,11 @@
 
     .arc-searchbar {
         padding-left: var(--asp-space-1);
+    }
+
+    .arc-search-scope {
+        max-width: 92px;
+        font-size: var(--asp-fs-nano);
     }
 
     .arc-pager {

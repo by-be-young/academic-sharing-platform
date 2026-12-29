@@ -16,8 +16,6 @@ const props = defineProps<{
     data: Forecast
     /** 仅当网络快照与预测快照一致时由父页传入，用于展示口径 */
     metricVersion?: string
-    /** 重新读取时对旧内容降透明度，占位不变 */
-    refreshing?: boolean
 }>()
 
 const { frame, width, height } = useChartBox(640, 250)
@@ -88,22 +86,23 @@ const gridLines = computed(() =>
 
 const historyLast = computed(() => props.data.history.at(-1)?.period)
 const forecastFirst = computed(() => (isReady.value ? props.data.forecast[0]?.period : undefined))
-const latestForecast = computed(() => (isReady.value ? props.data.forecast.at(-1) ?? null : null))
-const lastHistory = computed(() => props.data.history.at(-1) ?? null)
-
-const forecastDelta = computed(() => {
-    const latest = latestForecast.value
-    const last = lastHistory.value
-    if (!latest || !last || last.value <= 0) return null
-    return (latest.value - last.value) / last.value
-})
+// 今年与最后一个实绩比较，明年与今年预测比较，避免把跨年差值误当作同比。
+const targets = computed(() => props.data.forecast.map((point, index) => {
+    const previous = index === 0 ? props.data.history.at(-1) : props.data.forecast[index - 1]
+    const delta = previous && previous.value > 0 && Number(previous.period) + 1 === Number(point.period)
+        ? (point.value - previous.value) / previous.value : null
+    return { ...point, delta }
+}))
 
 function pctText(value: number): string {
     return `${value > 0 ? '+' : ''}${(value * 100).toFixed(1)}%`
 }
 
 const unavailableReason = computed(() =>
-    props.data.state === 'insufficient_data' ? '历史数据不足' : '模型未通过评估',
+    props.data.state === 'insufficient_data' ? '历史数据不足，至少需要 8 个完整年度'
+        : props.data.mae != null && props.data.baselineMae != null
+            ? `模型平均绝对误差 ${formatMetric(props.data.mae)} 高于基线 ${formatMetric(props.data.baselineMae)}，暂不展示预测值`
+            : '模型未通过评估',
 )
 
 const errorMax = computed(() => Math.max(1, props.data.mae ?? 0, props.data.baselineMae ?? 0))
@@ -121,7 +120,7 @@ const ariaLabel = computed(() => {
 </script>
 
 <template>
-    <div class="st-forecast" :class="{ 'is-refreshing': refreshing }">
+    <div class="st-forecast">
         <ul class="st-meta" aria-label="预测快照信息">
             <li class="st-meta-item">
                 <Icon name="database" :size="14" aria-hidden="true" />
@@ -144,6 +143,7 @@ const ariaLabel = computed(() => {
             </li>
         </ul>
 
+        <p class="st-note">今年和明年的收录数据尚不完整，预测只使用往年实绩。明年按前两年数据和今年预测值递推。</p>
         <div ref="frame" class="st-chart-frame">
             <svg
                 v-if="bars.length"
@@ -243,17 +243,17 @@ const ariaLabel = computed(() => {
                 <span class="st-forecast-method">
                     预测值 · <strong>{{ data.method ?? '未标注方法' }}</strong>
                 </span>
-                <span v-if="latestForecast" class="st-forecast-target">
-                    <span class="st-forecast-period mono">{{ latestForecast.period }}</span>
-                    <strong class="mono">{{ formatMetric(latestForecast.value) }}</strong>
+                <span v-for="target in targets" :key="target.period" class="st-forecast-target">
+                    <span class="st-forecast-period mono">{{ target.period }}</span>
+                    <strong class="mono">{{ formatMetric(target.value) }}</strong>
                     <small>项</small>
                     <span
-                        v-if="forecastDelta !== null"
+                        v-if="target.delta !== null"
                         class="st-forecast-delta mono"
-                        :class="forecastDelta >= 0 ? 'is-up' : 'is-down'"
+                        :class="target.delta >= 0 ? 'is-up' : 'is-down'"
                     >
-                        <Icon :name="forecastDelta >= 0 ? 'arrow-up' : 'arrow-down'" :size="12" aria-hidden="true" />
-                        {{ pctText(forecastDelta) }}
+                        <Icon :name="target.delta >= 0 ? 'arrow-up' : 'arrow-down'" :size="12" aria-hidden="true" />
+                        {{ pctText(target.delta) }}
                     </span>
                 </span>
             </div>

@@ -17,6 +17,7 @@
 | v1.7 | 2026-12-18 | 雷俊杰 | 按用户补充指令登记 C2-03 当前任务负责人雷俊杰 |
 | v1.8 | 2026-12-27 | 吴昌骏 / 吴昌骏 | SPEC-SEC-001 升 v1.1：开放匿名自助注册，认证扩为五个操作（含 `register`）；登记实现与本地测试入口 |
 | v1.9 | 2026-12-29 | 吴昌骏 / 吴昌骏 | 核对并同步 12 份 SPEC 的实现版本与真实代码/测试路径；SPEC-SRCH-001 升 v0.9 对齐索引字段与响应期派生口径，清除规划态与失效路径 |
+| v1.10 | 2026-12-29 | 吴昌骏 | 同步 SPEC-STAT-001 v0.14 与两年递推回归入口 |
 
 ## 修订记录
 
@@ -37,6 +38,7 @@
 | 2026-12-18 | 雷俊杰 | C2-03 本次任务负责人更正为雷俊杰，原默认署名条目保留为历史 |
 | 2026-12-27 | 吴昌骏 | 按 AUTH-REG-01 将 SPEC-SEC-001 升 v1.1：开放匿名自助注册，认证操作扩为注册、登录、刷新、退出、当前身份五个；同步规范清单与对应关系表 |
 | 2026-12-29 | 吴昌骏 | 依据代码/测试实际落点更新规范清单与对应关系表：同步 ETL-001/002/003、COLL-001/002、SRCH-001、PORT-001、ADM-001、INN-001、STAT-001 版本与路径，修正失效测试路径与表格断行 |
+| 2026-12-29 | 吴昌骏 | 同步 SPEC-STAT-001 v0.14 与两年递推回归入口 |
 
 ## 规范目录
 
@@ -90,7 +92,7 @@ C2-03 A 组任务负责人雷俊杰。任务分支接续：COLL-001/002 的四�
 | SPEC-SRCH-001 | v0.9 | `data-plane/etl/index/**`（已实现）、`services/search-service/**`、`docs/05-构件设计/database/es/mappings/*.template.json` | `tests/etl/test_output_index.py`、`tests/bulk/test_local_index.py`、`services/search-service/src/test/java/com/asp/search/**` | 未统计（未纳入 CI 覆盖率门禁） | 2026-12-29 字段口径核对、search-service 24 项与本地索引测试通过 |
 | SPEC-SRCH-002 | v0.8 | `services/search-service/**`（已实现，含可配置 `function_score` 相关性打分） | `services/search-service/src/test/**`（`RankingConfigTest`、`ElasticsearchOutputIndexTest` 等） | 未统计（未纳入 CI 覆盖率门禁） | 2026-12-29 search-service 24 项通过；真实 ES 默认/改配置两组排序复核一致 |
 | SPEC-PORT-001 | v0.11 | `services/scholar-service/**`（已实现，含 C2-05 六项维护操作） | `services/scholar-service/src/test/java/com/asp/scholar/**`；`apps/web/src/__tests__/profile-manage.spec.ts`、`workbench.spec.ts` | 本轮维护服务 87.8%、写持久化 85.1%（C2-05 交接记录，本轮未重测） | 2026-12-29 Maven 全量通过；2026-12-16 11 项门户 HTTP、4 项维护页回归通过；真实 MySQL/网关联调待补 |
-| SPEC-STAT-001 | v0.13 | `services/stats-service/**`（C2-01 三项发布卷查询与 C2-02 四项操作）、`data-plane/etl/stats_snapshot.py` | `services/stats-service/src/test/**`、`tests/etl/test_f101_stats.py`、`tests/contract/test_c2_02_contracts.py` | 图/预测 100%，应用层 96.9%（C2-02 交接记录，本轮未重测）；其余统计范围独立验收 | 2026-12-29 Maven 全量通过；2026-12-17 Maven 34 项、契约 3 项通过（C2-02 交接） |
+| SPEC-STAT-001 | v0.14 | `services/stats-service/**`（C2-01 三项发布卷查询与 C2-02 四项操作）、`data-plane/etl/stats_snapshot.py` | `services/stats-service/src/test/**`（含 ForecastEvaluatorTest、StatsHttpTest）、`apps/web/src/__tests__/stats-timeline.spec.ts`、`tests/etl/test_f101_stats.py`、`tests/contract/test_c2_02_contracts.py` | 图/预测 100%，应用层 96.9%（C2-02 交接记录，本轮未重测）；其余统计范围独立验收 | 2026-12-29 Maven 全量通过；2026-12-17 Maven 34 项、契约 3 项通过（C2-02 交接） |
 | SPEC-SEC-001 | v1.1 | `services/auth-service/**`、`services/gateway/**`（认证五操作、注册与权限模型已实现） | `services/auth-service/src/test/java/com/asp/auth/**`、`services/gateway/src/test/java/com/asp/gateway/api/GatewaySecurityTest.java` | 未统计 JaCoCo | 2026-12-27 AUTH-REG-01 auth-service 18 项、commons/gateway 通过 |
 | SPEC-ADM-001 | v1.2 | `services/admin-service/**`（已实现）、`services/output-service/**`（成果纠正） | `services/admin-service/src/test/java/com/asp/admin/**`、`services/output-service/src/test/java/com/asp/output/application/CorrectionServiceTest.java` | 未统计（未纳入 CI 覆盖率门禁） | 2026-12-29 Maven 全量通过 |
 | SPEC-INN-001 | v0.6 | `services/stats-service/**`、`services/output-service/**`、`services/scholar-service/**`、`services/admin-service/**`（九项能力分布）；`data-plane/analytics/**` 未建立 | `services/stats-service/src/test/**`、`services/output-service/src/test/**`、`services/scholar-service/src/test/**`、`services/admin-service/src/test/**` | 未统计；独立验收待人工评审 | 2026-12-29 Maven 全量通过 |

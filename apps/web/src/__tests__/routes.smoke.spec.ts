@@ -4,7 +4,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
 import { createMemoryHistory, createRouter, type RouteLocationNormalizedLoaded } from 'vue-router'
 
-import { configureForTest, resetForTest } from '@/api/client'
+import { configureForTest, resetForTest, session } from '@/api/client'
 import type { Envelope, SearchResult } from '@/api/contract'
 
 import AppHeader from '@/components/AppHeader.vue'
@@ -308,7 +308,11 @@ describe('壳层', () => {
         expect(wrapper.findAll('.subnav a')[1].attributes('aria-current')).toBe('page')
     })
 
-    it('工作台外壳列出全部模块并高亮当前模块', async () => {
+    it('有全部管理权限且已绑定学者时列出全部模块并高亮当前模块', async () => {
+        session.set('token', 'csrf', {
+            accountId: '1', username: 'manager', scholarId: '10',
+            permissions: ['claim:review', 'collection:manage', 'data:govern', 'permission:configure'],
+        })
         const memory = memoryRouter()
         await memory.push('/workbench/admin/audit')
         const wrapper = mount(WorkbenchLayout, { global: { plugins: [memory], stubs: { RouterView: true } } })
@@ -316,6 +320,8 @@ describe('壳层', () => {
         expect(links).toHaveLength(7)
         expect(links[5].attributes('aria-current')).toBe('page')
         expect(links[5].text()).toContain('审计记录')
+        wrapper.unmount()
+        session.clear()
     })
 
     it('顶栏与窄屏底栏收敛为四个主页面入口', async () => {

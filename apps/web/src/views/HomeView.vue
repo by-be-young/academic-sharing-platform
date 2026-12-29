@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import MethodHelp from '@/components/MethodHelp.vue'
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import ActionButton from '@/components/ActionButton.vue'
@@ -14,11 +15,13 @@ import type { OutputType, SearchResult } from '@/api/contract'
 import { authorLine, fieldLabel, formatCount, formatRelatedDate, typeLabel } from '@/api/format'
 
 const query = ref('')
+/** 首页概览与检索入口同口径：默认包含合成数据，可切换为仅真实数据。 */
+const showMock = ref(true)
 const router = useRouter()
 
 function search(): void {
     const q = query.value.trim()
-    router.push({ path: '/archive/outputs', query: q ? { q } : {} })
+    router.push({ path: '/archive/outputs', query: { ...(q ? { q } : {}), ...(showMock.value ? {} : { includeMock: 'false' }) } })
 }
 
 /** 首屏快捷入口与顶端检索区保持既有结构，不在本批改动。 */
@@ -44,6 +47,7 @@ async function loadLive(): Promise<void> {
             yearFrom: BROWSE_YEAR_FROM,
             sort: BROWSE_SORT,
             size: 3,
+            includeMock: showMock.value,
             facets: ['type', 'field', 'year'],
         })
         if (current !== liveSequence) return
@@ -58,6 +62,10 @@ async function loadLive(): Promise<void> {
 }
 
 onMounted(() => { void loadLive() })
+
+function onShowMockChange(): void {
+    void loadLive()
+}
 
 const liveReady = computed(() => liveState.value === 'ready' && live.value !== null)
 
@@ -122,8 +130,11 @@ const maxCitations = computed(() => Math.max(1, ...latest.value.map((item) => it
         <!-- 首屏保持 P5 结构与样式不变 -->
         <section class="atlas hm-hero">
             <div class="atlas-intro hm-intro">
-                <div class="atlas-kicker mono"><i aria-hidden="true"></i> SCHOLARIS <span>/</span> 学术成果分享平台</div>
-                <h1>格物志</h1>
+                <div class="atlas-kicker mono"><i aria-hidden="true"></i> 学术成果分享平台</div>
+                <h1 class="hm-lockup">
+                    <span class="hm-lockup-row">格物</span>
+                    <span class="hm-lockup-row hm-lockup-row--base"><span>志</span><span class="hm-lockup-en">SCHOLARIS</span></span>
+                </h1>
                 <p class="hm-tagline">循作者与学科，探寻研究脉络。</p>
                 <form role="search" @submit.prevent="search">
                     <label class="sr-only" for="home-query">检索学术成果</label>
@@ -163,6 +174,15 @@ const maxCitations = computed(() => Math.max(1, ...latest.value.map((item) => it
                     <Icon name="reset" :size="13" aria-hidden="true" />读取失败，重试
                 </button>
                 <span v-else class="demo-label hm-legend"><Icon name="info" :size="13" aria-hidden="true" />线上检索数据</span>
+                <label class="arc-mock-toggle hm-mock-toggle" for="home-include-mock">
+                    <input
+                        id="home-include-mock"
+                        type="checkbox"
+                        :checked="showMock"
+                        @change="showMock = ($event.target as HTMLInputElement).checked; onShowMockChange()"
+                    />
+                    <span>显示合成数据</span>
+                </label>
             </header>
 
             <div class="hm-metrics">
@@ -221,7 +241,7 @@ const maxCitations = computed(() => Math.max(1, ...latest.value.map((item) => it
                 <article class="hm-dist">
                     <header class="hm-dist-head">
                         <span class="eyebrow">DISCIPLINES</span>
-                        <h3>学科分布</h3>
+                        <h3>学科分布<MethodHelp topic="fields" /></h3>
                     </header>
                     <ul v-if="featuredFields.length" class="hm-field-bars">
                         <li v-for="(field, index) in featuredFields" :key="field.code">

@@ -15,6 +15,9 @@ export type DatePrecision = 'year' | 'month' | 'day' | 'unknown'
 
 export type SortMode = 'relevance' | 'citations' | 'recency'
 
+/** 关键词检索范围，与 search.openapi.yaml 的 searchIn 枚举一致。 */
+export type SearchIn = 'all' | 'title' | 'author' | 'keyword' | 'institution'
+
 export interface RelatedDate {
     value: string | null
     precision: DatePrecision

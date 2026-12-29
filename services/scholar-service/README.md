@@ -17,7 +17,7 @@ java -jar scholar-service/target/scholar-service-0.1.0-SNAPSHOT.jar
 | --- | --- |
 | `ASP_SERVER_ADDRESS`、`ASP_SERVER_PORT` | 默认 `127.0.0.1:8082` |
 | `ASP_DB_URL`、`ASP_DB_USER`、`ASP_DB_PASSWORD` | 应用数据库连接，与本地 Compose 或运行环境一致 |
-| `ASP_ES_ENDPOINT`、`ASP_ES_USER`、`ASP_ES_PASSWORD` | 成果检索读别名连接 |
+| `ASP_ES_ENDPOINT`、`ASP_ES_USER`、`ASP_ES_PASSWORD` | 成果检索读别名连接与 `asp_scholars` 认领状态投影更新 |
 | `ASP_AUTH_SERVICE_URL` | 认证服务 origin，默认 `http://127.0.0.1:8081`。逐请求调用 `GET /api/v1/auth/me` |
 | `ASP_CLAIM_PRIVATE_DIR` | 加密材料文件目录，默认 `./claim-evidence.local`。由服务账号独占，部署时挂载持久卷 |
 | `ASP_CLAIM_PRIVATE_KEY` | Base64 编码的随机 32 字节密钥，由运行环境注入。用于申请快照、幂等响应和材料本体，相关操作在密钥缺失时返回 503 |
@@ -50,6 +50,8 @@ java -jar scholar-service/target/scholar-service-0.1.0-SNAPSHOT.jar
 - 未绑定材料仅上传者可读，24 小时到期。已绑定材料的 90 天从审核决定或无审核终结时点起算。曾绑定的材料保留原归属，不能复用至其他申请。本地维护任务清理到期对象和元数据。生产运行须把私有卷副本和备份纳入同一保留策略。
 
 `claim.reviewed` 与 `claim.approved` 按事件契约持久化到 Outbox。提交事件的冻结契约要求单一成果类型，含一种已知佐证成果类型的申请会写入 `claim.submitted`。所有提交都写业务审计。消息发布、云 OBS 和备份生命周期由部署联调验证。
+
+认领审核或申诉通过后，服务将该学者的 `asp_scholars` 投影 `claim_status` 即时更新为 `claimed`，确保学者目录与成果检索中的认领徽章和门户详情一致。投影更新失败不回滚已提交的认领事务；后台维护任务按有效授权与投影中已认领文档对账，自动修复同步失败、历史认领或授权撤销造成的差异。对账初始延迟与周期可由 `asp.claim.projection-initial-ms`、`asp.claim.projection-sync-ms` 调整，默认 15 秒与 10 秒。
 
 ## 验证
 

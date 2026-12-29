@@ -301,6 +301,9 @@ class ElasticsearchOutputIndex implements SearchOutputs.Index {
         terms(filters, Facet.type, criteria.types());
         terms(filters, Facet.field, criteria.fields());
         terms(filters, Facet.institutionId, criteria.institutions());
+        if (!criteria.includeMock()) {
+            filters.add(Map.of("term", Map.of("is_mock", false)));
+        }
         var range = new LinkedHashMap<String, Integer>();
         if (criteria.yearFrom() != null) {
             range.put("gte", criteria.yearFrom());
@@ -316,14 +319,40 @@ class ElasticsearchOutputIndex implements SearchOutputs.Index {
         bool.put("must_not", List.of(Map.of("term", Map.of("is_deleted", true)),
                 Map.of("exists", Map.of("field", "merged_into"))));
         if (!criteria.q().isEmpty()) {
-            var text = Map.of("multi_match", Map.of("query", criteria.q(), "fields",
-                    List.of("title^3", "abstract", "keywords_text", "venue", "author_names_text")));
-            var affiliation = Map.of("nested", Map.of("path", "authors",
-                    "query", Map.of("match", Map.of("authors.affiliation_raw", criteria.q()))));
-            bool.put("must", List.of(Map.of("bool",
-                    Map.of("should", List.of(text, affiliation), "minimum_should_match", 1))));
+            bool.put("must", List.of(textQuery(criteria)));
         }
         return bool;
+    }
+
+    /** 按用户选择的检索范围构造关键词查询；默认 all 保留跨字段检索与机构嵌套匹配。 */
+    private static Map<String, Object> textQuery(Criteria criteria) {
+        String q = criteria.q();
+        return switch (criteria.searchIn()) {
+            case title -> Map.of("multi_match", Map.of("query", q, "fields", List.of("title^3")));
+            case author -> Map.of("bool", Map.of("should", List.of(
+                    Map.of("wildcard", Map.of("author_names_text.keyword",
+                            Map.of("value", "*" + escapeWildcard(q) + "*", "case_insensitive", true, "boost", 5))),
+                    Map.of("match", Map.of("author_names_text", Map.of("query", q, "operator", "and"))),
+                    Map.of("nested", Map.of("path", "authors",
+                            "query", Map.of("match", Map.of("authors.name", Map.of("query", q, "operator", "and")))))),
+                    "minimum_should_match", 1));
+            case keyword -> Map.of("multi_match", Map.of("query", q,
+                    "fields", List.of("keywords_text^2", "abstract", "venue")));
+            case institution -> Map.of("nested", Map.of("path", "authors",
+                    "query", Map.of("match", Map.of("authors.affiliation_raw", q))));
+            case all -> {
+                var text = Map.of("multi_match", Map.of("query", q, "fields",
+                        List.of("title^3", "abstract", "keywords_text", "venue", "author_names_text")));
+                var affiliation = Map.of("nested", Map.of("path", "authors",
+                        "query", Map.of("match", Map.of("authors.affiliation_raw", q))));
+                yield Map.of("bool", Map.of("should", List.of(text, affiliation), "minimum_should_match", 1));
+            }
+        };
+    }
+
+    /** 转义 wildcard 查询中的通配符，保证作者姓名按字面量做包含匹配。 */
+    private static String escapeWildcard(String value) {
+        return value.replace("\\", "\\\\").replace("*", "\\*").replace("?", "\\?");
     }
 
     private static void terms(List<Object> filters, Facet facet, List<String> values) {

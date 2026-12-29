@@ -7,6 +7,7 @@ from typing import Any, Iterable
 
 from pydantic import ValidationError
 
+from etl.clean.names import normalize_author_display
 from etl.models import Author, CleanedRecord, Model, SourceSpec
 
 PRIVACY = re.compile(r"[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|(?<!\d)(?:\+?86[- ]?)?1[3-9]\d{9}(?!\d)|(?<!\d)\d{17}[\dXx](?!\d)")
@@ -132,8 +133,10 @@ def _clean_record(raw: dict[str, Any] | None, source: SourceSpec, *, formal: boo
         if not original:
             continue
         display = text(original)
-        # 缩写原样保留；完整西文姓名按 Last, First，已带逗号者不重排。
-        if re.fullmatch(r"[A-Za-z]+(?: [A-Za-z]+)+", display):
+        # 中文姓名统一为“姓 名”并去掉倒序；西文姓名按 Last, First，已带逗号者不重排。
+        if re.search(r"[\u3400-\u4dbf\u4e00-\u9fff]", display):
+            display = normalize_author_display(display)
+        elif re.fullmatch(r"[A-Za-z]+(?: [A-Za-z]+)+", display):
             first, last = display.rsplit(" ", 1)
             display = f"{last}, {first}"
         raw_affiliation = field(item.get("affiliation"), "raw_affiliation", 255)

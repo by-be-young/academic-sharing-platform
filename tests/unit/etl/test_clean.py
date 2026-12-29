@@ -97,3 +97,17 @@ def test_illegal_row_does_not_break_batch(etl_source):
     assert result.skipped==4
     assert [item.reason for item in result.rejections] == [
         "invalid_record", "invalid_fields", "invalid_binary_field", "invalid_fields"]
+
+
+def test_chinese_author_display_order():
+    from etl.clean.names import normalize_author_display
+
+    assert normalize_author_display("一飞 刘") == "刘一飞"
+    assert normalize_author_display("静 赵") == "赵静"
+    assert normalize_author_display("程 翔") == "程翔"
+    assert normalize_author_display("强 赵") == "赵强"
+    assert normalize_author_display("Liqiang 励强 Liu 刘") == "刘励强"
+    assert normalize_author_display("Wei 刘 Liu 伟") == "刘伟"
+    # 日文姓名姓氏在前且不在中文姓氏表内时保持原样
+    assert normalize_author_display("山中 雄一") == "山中 雄一"
+    assert normalize_author_display("Praveen Pandey") == "Praveen Pandey"

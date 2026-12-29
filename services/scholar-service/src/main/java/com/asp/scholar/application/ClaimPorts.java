@@ -27,6 +27,17 @@ public final class ClaimPorts {
         <T> T transact(Function<Session,T> work);
     }
 
+    /** 将有效认领授权的变化同步到公开检索投影，并支持定时对账修复历史差异。 */
+    public interface ClaimProjection {
+        void scholarClaimState(long scholarId, boolean claimed);
+        void reconcile();
+
+        ClaimProjection NONE = new ClaimProjection() {
+            @Override public void scholarClaimState(long scholarId, boolean claimed) {}
+            @Override public void reconcile() {}
+        };
+    }
+
     public record Replay(String digest, int status, String location, String data, Instant expiresAt) {}
 
     public interface Session {

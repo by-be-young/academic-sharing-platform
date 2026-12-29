@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import MethodHelp from '@/components/MethodHelp.vue'
 /**
  * 页面 04 成果详情：档案栏、正文、来源追溯、来源完整度与相关成果。
  * 详情失败按状态整页处理：403 整页无权限、404 未找到；相关成果、来源完整度与补充信息失败只降级各自板块。
@@ -459,7 +460,7 @@ watch(outputId, () => void load(), { immediate: true })
                                 </p>
                                 <template v-else-if="supplement.data">
                                     <p v-if="supplement.data.generated" class="arc-supp-origin mono">
-                                        来源：{{ detail.sources.map((s) => s.attribution || s.url).join('、') || '未提供' }}
+                                        <MethodHelp topic="supplement" />来源：{{ detail.sources.map((s) => s.attribution || s.url).join('、') || '未提供' }}
                                     </p>
                                     <ul v-if="supplement.data.questions.length" class="arc-supp-list">
                                         <li v-for="question in supplement.data.questions" :key="question">
@@ -506,7 +507,7 @@ watch(outputId, () => void load(), { immediate: true })
 
                         <section class="arc-completeness notice" aria-label="来源完整度">
                             <header class="arc-completeness-head">
-                                <h3><span class="arc-completeness-icon" aria-hidden="true"><Icon name="check" :size="20" /></span>来源完整度</h3>
+                                <h3><span class="arc-completeness-icon" aria-hidden="true"><Icon name="check" :size="20" /></span>来源完整度<MethodHelp topic="sources" /></h3>
                                 <span v-if="completeness" class="arc-rule mono">口径 {{ completeness.ruleVersion }}</span>
                             </header>
                             <p v-if="completenessFailed" class="arc-quiet">
@@ -555,7 +556,7 @@ watch(outputId, () => void load(), { immediate: true })
                         <div class="arc-related-head">
                             <div>
                                 <span class="eyebrow">RELATED / PUBLIC TITLE &amp; KEYWORDS</span>
-                                <h2>相关成果</h2>
+                                <h2>相关成果<MethodHelp topic="related" /></h2>
                             </div>
                             <span class="arc-basis">{{ relatedBasis }}</span>
                         </div>

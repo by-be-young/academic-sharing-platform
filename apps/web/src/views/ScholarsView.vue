@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import MethodHelp from '@/components/MethodHelp.vue'
 /**
  * 页面 02 学者目录：调用 /api/v1/search/scholars（q 必填）。
  * 结果只含公开档案卡；未认领档案带徽章，不按认领状态过滤。
@@ -11,6 +12,7 @@ import { ApiError, api } from '@/api/client'
 import { BROWSE_SORT, BROWSE_YEAR_FROM } from '@/api/browse'
 import type { ScholarSearch, Suggestion } from '@/api/contract'
 import ActionButton from '@/components/ActionButton.vue'
+import HighlightText from '@/components/HighlightText.vue'
 import Icon from '@/components/Icon.vue'
 import ScholarAvatar from '@/components/ScholarAvatar.vue'
 import SkeletonBlock from '@/components/SkeletonBlock.vue'
@@ -33,6 +35,13 @@ const failure = ref<ApiError | null>(null)
 const authorChips = ref<AuthorChip[]>([])
 const bootstrapping = ref(false)
 const terms = computed(() => (typeof route.query.q === 'string' ? route.query.q.trim() : ''))
+const highlightTerms = computed(() => terms.value.split(/\s+/).filter(Boolean))
+/** 默认显示合成学者；取消勾选后 URL 写入 includeMock=false，仅看真实学者。 */
+const includeMock = computed(() => {
+    const raw = route.query.includeMock
+    const value = Array.isArray(raw) ? raw[0] : raw
+    return value !== 'false'
+})
 const truncated = computed(() => !!result.value && result.value.total > result.value.items.length)
 let run = 0
 /** 学者检索只接受学者实体联想，成果标题候选不混入姓名输入。 */
@@ -43,17 +52,30 @@ const {
     query: querySuggest,
     close: closeSuggest,
     onKeydown: onSuggestKeydown,
-} = useSuggest({ filter: (item) => item.entityType === 'scholar' })
+} = useSuggest({ filter: (item) => item.entityType === 'scholar', includeMock: () => includeMock.value })
+
+function queryFor(name: string): Record<string, string> {
+    return { q: name, ...(includeMock.value ? {} : { includeMock: 'false' }) }
+}
 
 function search(): void {
     closeSuggest()
-    router.push({ query: keyword.value.trim() ? { q: keyword.value.trim() } : {} })
+    router.push({ query: keyword.value.trim() ? queryFor(keyword.value.trim()) : (includeMock.value ? {} : { includeMock: 'false' }) })
 }
 
 function clearKeyword(): void {
     keyword.value = ''
     closeSuggest()
-    router.push({ query: {} })
+    router.push({ query: includeMock.value ? {} : { includeMock: 'false' } })
+}
+
+function onIncludeMock(event: Event): void {
+    const checked = (event.target as HTMLInputElement).checked
+    closeSuggest()
+    const query: Record<string, string> = { ...route.query } as Record<string, string>
+    if (checked) delete query.includeMock
+    else query.includeMock = 'false'
+    router.push({ query })
 }
 
 function onKeywordInput(): void {
@@ -113,6 +135,7 @@ async function bootstrapAuthors(token: number): Promise<void> {
             yearFrom: BROWSE_YEAR_FROM,
             sort: BROWSE_SORT,
             size: 8,
+            includeMock: includeMock.value,
         })
         if (token !== run) return
         const seen = new Set<string>()
@@ -130,7 +153,7 @@ async function bootstrapAuthors(token: number): Promise<void> {
         bootstrapping.value = false
         if (!chips.length) return
         status.value = 'loading'
-        await router.replace({ name: 'scholars', query: { q: chips[0].name } })
+        await router.replace({ name: 'scholars', query: queryFor(chips[0].name) })
     } catch {
         if (token !== run) return
         bootstrapping.value = false
@@ -144,7 +167,7 @@ async function load(): Promise<void> {
     if (!terms.value) {
         // 已有速览作者（例如用户清空了关键词）时直接回到首位作者，不停留在空态。
         if (authorChips.value.length) {
-            await router.replace({ name: 'scholars', query: { q: authorChips.value[0].name } })
+            await router.replace({ name: 'scholars', query: queryFor(authorChips.value[0].name) })
             return
         }
         await bootstrapAuthors(token)
@@ -153,7 +176,7 @@ async function load(): Promise<void> {
     status.value = 'loading'
     failure.value = null
     try {
-        const response = await api.searchScholars({ q: terms.value, page: 1, size: 20 })
+        const response = await api.searchScholars({ q: terms.value, page: 1, size: 20, includeMock: includeMock.value })
         if (token !== run) return
         if (!response || !Array.isArray(response.items)) {
             throw new ApiError(0, 50001, '学者检索响应格式异常')
@@ -170,7 +193,7 @@ async function load(): Promise<void> {
 }
 
 watch(
-    () => route.query.q,
+    () => [route.query.q, route.query.includeMock],
     () => void load(),
     { immediate: true },
 )
@@ -181,7 +204,7 @@ watch(
         <header class="arc-masthead">
             <div class="arc-masthead-main">
                 <span class="eyebrow">ARCHIVE / 02 · SCHOLAR DIRECTORY</span>
-                <h1>学者目录</h1>
+                <h1>学者目录<MethodHelp topic="scholars" /></h1>
             </div>
             <dl class="arc-masthead-stats" aria-label="当前检索概况">
                 <div>
@@ -251,6 +274,18 @@ watch(
             </ul>
         </div>
 
+        <div class="arc-search-options">
+            <label class="arc-mock-toggle" for="scholar-include-mock">
+                <input
+                    id="scholar-include-mock"
+                    type="checkbox"
+                    :checked="includeMock"
+                    @change="onIncludeMock"
+                />
+                <span>显示合成数据</span>
+            </label>
+        </div>
+
         <nav v-if="authorChips.length" class="arc-author-strip" aria-label="最近成果作者速览">
             <span class="arc-author-strip-label">
                 <Icon name="user" :size="15" aria-hidden="true" />
@@ -260,7 +295,7 @@ watch(
                 <RouterLink
                     v-for="author in authorChips"
                     :key="author.id"
-                    :to="{ name: 'scholars', query: { q: author.name } }"
+                    :to="{ name: 'scholars', query: queryFor(author.name) }"
                     class="arc-author-chip"
                     :class="{ 'is-active': author.name === terms }"
                     :aria-current="author.name === terms ? 'page' : undefined"
@@ -323,7 +358,7 @@ watch(
                             :label="scholar.claimState === 'claimed' ? '已认领' : '未认领'"
                         />
                     </div>
-                    <h2 class="arc-scholar-name">{{ scholar.name }}</h2>
+                    <h2 class="arc-scholar-name"><HighlightText :text="scholar.name" :terms="highlightTerms" /></h2>
                     <p class="arc-scholar-inst">
                         <Icon name="building" :size="16" />
                         <span>{{ institutionText(scholar.institutionNames) || '机构未详' }}</span>

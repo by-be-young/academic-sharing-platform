@@ -395,4 +395,40 @@ describe('页面 01/02 检索页状态', () => {
         expect(boundary.attributes('title')).toContain('可直接跳转的最后一页')
         expect(numbers.find((button) => button.text() === '1012')!.classes()).toContain('is-current')
     })
+
+    it('可取消显示合成数据，URL 与请求同步切换 includeMock=false', async () => {
+        const requests: URLSearchParams[] = []
+        respond(url => {
+            requests.push(new URL(url, 'https://gateway.invalid').searchParams)
+            return { status: 200, body: envelope(oneResult) }
+        })
+        const { wrapper, router } = await mountSearch({ q: '数据治理' })
+        const toggle = wrapper.get<HTMLInputElement>('#archive-include-mock')
+        expect(toggle.element.checked).toBe(true)
+        expect(requests[0]?.get('includeMock')).toBe('true')
+        await toggle.setValue(false)
+        await settle(wrapper)
+        expect(router.currentRoute.value.query.includeMock).toBe('false')
+        expect(requests.at(-1)?.get('includeMock')).toBe('false')
+        expect(wrapper.get<HTMLInputElement>('#archive-include-mock').element.checked).toBe(false)
+    })
+
+    it('可按作者手动切换检索范围并在结果中高亮命中词', async () => {
+        const requests: URLSearchParams[] = []
+        respond(url => {
+            requests.push(new URL(url, 'https://gateway.invalid').searchParams)
+            return { status: 200, body: envelope(oneResult) }
+        })
+        const { wrapper, router } = await mountSearch({ q: '数据治理' })
+        expect(requests[0]?.has('searchIn')).toBe(false)
+        expect(wrapper.findAll('.arc-row-title .arc-hit').map((node) => node.text())).toContain('数据治理')
+        const scope = wrapper.get<HTMLSelectElement>('#archive-scope')
+        expect(scope.element.value).toBe('all')
+        await scope.setValue('author')
+        await settle(wrapper)
+        expect(router.currentRoute.value.query).toMatchObject({ q: '数据治理', searchIn: 'author' })
+        expect(requests.at(-1)?.get('searchIn')).toBe('author')
+        expect(requests.at(-1)?.get('q')).toBe('数据治理')
+        expect(scope.element.value).toBe('author')
+    })
 })

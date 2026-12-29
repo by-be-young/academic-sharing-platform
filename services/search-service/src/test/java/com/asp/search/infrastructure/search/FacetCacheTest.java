@@ -38,4 +38,18 @@ class FacetCacheTest {
         assertEquals(FacetCache.key("g", left, List.of(Facet.year, Facet.type)),
                 FacetCache.key("g", right, List.of(Facet.type, Facet.year)));
     }
+
+    @Test
+    void separatesCacheKeysBySearchScopeAndSyntheticToggle() {
+        var all = new Criteria("q", List.of(), List.of(), List.of(), null, null,
+                Sort.relevance, com.asp.search.domain.OutputSearch.SearchIn.all, true);
+        var realOnly = new Criteria("q", List.of(), List.of(), List.of(), null, null,
+                Sort.relevance, com.asp.search.domain.OutputSearch.SearchIn.all, false);
+        var titleOnly = new Criteria("q", List.of(), List.of(), List.of(), null, null,
+                Sort.relevance, com.asp.search.domain.OutputSearch.SearchIn.title, true);
+        assertNotEquals(FacetCache.key("g", all, List.of(Facet.field)),
+                FacetCache.key("g", realOnly, List.of(Facet.field)));
+        assertNotEquals(FacetCache.key("g", all, List.of(Facet.field)),
+                FacetCache.key("g", titleOnly, List.of(Facet.field)));
+    }
 }

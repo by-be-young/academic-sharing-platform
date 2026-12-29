@@ -30,7 +30,8 @@ public final class FileForecastAudit implements ForecastAudit {
         Path temporary = null;
         try {
             Files.createDirectories(directory);
-            byte[] key = json.writeValueAsBytes(new Object[]{run.snapshotId(), run.methodVersion(), run.scope()});
+            byte[] key = json.writeValueAsBytes(new Object[]{run.snapshotId(), run.methodVersion(), run.scope(),
+                    run.evaluatedAt().atZone(java.time.ZoneOffset.UTC).getYear()});
             String name = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(key));
             temporary = Files.createTempFile(directory, "evaluation-", ".tmp");
             json.writerWithDefaultPrettyPrinter().writeValue(temporary.toFile(), run);

@@ -9,6 +9,31 @@
     padding-bottom: 0;
 }
 
+/* 首屏品牌字：上排「格物」、下排「志」在左「SCHOLARIS」在右，沿用既有重体字阶与等宽英文。 */
+.atlas .hm-lockup {
+    margin: var(--asp-space-3) 0 var(--asp-space-2) -.045em;
+    font-weight: 950;
+    line-height: 1;
+    letter-spacing: .03em;
+}
+
+.hm-lockup-row {
+    display: block;
+    white-space: nowrap;
+}
+
+.hm-lockup-row--base {
+    display: flex;
+    align-items: baseline;
+    gap: .32em;
+    margin-top: .05em;
+}
+
+.hm-lockup-en {
+    font: 700 .34em/1 var(--asp-font-mono);
+    letter-spacing: .14em;
+}
+
 .hm-tagline {
     max-width: 30ch;
     color: var(--asp-ink-muted);

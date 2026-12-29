@@ -2,7 +2,16 @@ package com.asp.stats.infrastructure;
 
 import com.asp.stats.domain.*;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.fasterxml.jackson.databind.util.StdConverter;
 import java.io.IOException;
+import java.nio.file.attribute.BasicFileAttributes;
+import java.nio.file.attribute.FileTime;
+import java.security.DigestInputStream;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.MessageDigest;
@@ -58,44 +67,74 @@ public class FileStatsFacts implements PublicationStore {
         }
     }
 
-    /** SHA-256 同时校验内容并提供 43 位不透明版本键，余下 21 位绑定查询范围。 */
-    private Publication decode(String digest, String state, boolean mock) throws IOException {
+    // Jackson 按条转换署名，不同时保留整卷字节、JSON 树和领域对象。
+    private record Payload(String metricVersion, Instant generatedAt, Instant dataAsOf, boolean mock,
+                           Map<Long, String> fieldCodes, Set<Long> claimedScholarIds,
+                           List<StatsDataset.Institution> institutions,
+                           @JsonDeserialize(contentConverter = OutputConverter.class)
+                           List<StatsDataset.OutputFact> outputs) {}
+
+    private record Output(long id, String type, Integer year, boolean simulated,
+                          List<Author> authorships, List<Long> fieldIds) {}
+
+    private record Author(long scholarId, String scholarName, Long institutionId, Set<Long> institutionIds) {
+        StatsDataset.Authorship toFact() {
+            var ids = institutionId != null ? Set.of(institutionId)
+                    : institutionIds != null ? institutionIds : Set.<Long>of();
+            return new StatsDataset.Authorship(scholarId, scholarName, ids);
+        }
+    }
+
+    static final class OutputConverter extends StdConverter<Output, StatsDataset.OutputFact> {
+        @Override
+        public StatsDataset.OutputFact convert(Output row) {
+            return new StatsDataset.OutputFact(row.id(), row.type(), row.year(), row.simulated(),
+                    row.authorships().stream().map(Author::toFact).toList(), row.fieldIds());
+        }
+    }
+
+    private record FileVersion(String digest, long size, FileTime modified, Object fileKey) {}
+    private FileVersion cachedVersion;
+    private Publication cached;
+
+    /** 单次只解析一卷，缓存最近一份已校验的不可变事实。每次请求仍读取清单状态并检查卷是否被替换。 */
+    private synchronized Publication decode(String digest, String state, boolean mock) throws IOException {
         if (!digest.matches("[0-9a-f]{64}")) {
             throw new IOException("快照摘要格式错误");
         }
-        byte[] bytes = Files.readAllBytes(directory.resolve(digest + ".json"));
-        byte[] hash;
+        Path file = directory.resolve(digest + ".json");
+        var attrs = Files.readAttributes(file, BasicFileAttributes.class);
+        var version = new FileVersion(digest, attrs.size(), attrs.lastModifiedTime(), attrs.fileKey());
+        if (version.equals(cachedVersion) && cached.facts().mock() == mock) {
+            return new Publication(state, cached.key(), cached.metricVersion(), cached.generatedAt(), cached.facts());
+        }
+
+        MessageDigest checksum;
         try {
-            hash = MessageDigest.getInstance("SHA-256").digest(bytes);
+            checksum = MessageDigest.getInstance("SHA-256");
         } catch (NoSuchAlgorithmException impossible) {
             throw new IllegalStateException(impossible);
         }
+        Payload data;
+        try (var stream = new DigestInputStream(Files.newInputStream(file), checksum)) {
+            // 读至 EOF，连同末尾空白一起校验。
+            data = mapper.readerFor(Payload.class).with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
+                    .readValue(stream);
+        }
+        byte[] hash = checksum.digest();
         if (!HexFormat.of().formatHex(hash).equals(digest)) {
             throw new IOException("快照校验失败");
         }
-        if (!(mapper.readTree(bytes) instanceof com.fasterxml.jackson.databind.node.ObjectNode data)) {
-            throw new IOException("快照结构错误");
+        if (data == null || !"metric-v1".equals(data.metricVersion()) || data.mock() != mock
+                || data.generatedAt() == null || data.dataAsOf() == null || data.outputs() == null
+                || data.institutions() == null || data.fieldCodes() == null || data.claimedScholarIds() == null) {
+            throw new IOException("快照结构、口径或模拟标记不匹配");
         }
-        String version = data.path("metricVersion").asText();
-        if (!"metric-v1".equals(version) || data.path("mock").asBoolean() != mock) {
-            throw new IOException("快照口径或模拟标记不匹配");
-        }
-        data.remove("metricVersion");
-        Instant generated = mapper.treeToValue(data.remove("generatedAt"), Instant.class);
-        data.put("publishedSnapshot", true);
-        // 发布卷按署名机构逐行记录，网络模型使用集合。校验原始字节后再适配。
-        for (var output : data.path("outputs")) {
-            for (var item : output.path("authorships")) {
-                var author = (com.fasterxml.jackson.databind.node.ObjectNode) item;
-                if (author.has("institutionId")) {
-                    var id = author.remove("institutionId");
-                    var ids = author.putArray("institutionIds");
-                    if (!id.isNull()) ids.add(id);
-                }
-            }
-        }
-        var facts = mapper.treeToValue(data, StatsDataset.class);
-        return new Publication(state, Base64.getUrlEncoder().withoutPadding().encodeToString(hash),
-                version, generated, facts);
+        var facts = new StatsDataset(data.outputs(), data.institutions(), data.fieldCodes(),
+                data.claimedScholarIds(), data.dataAsOf(), mock, true);
+        cached = new Publication(state, Base64.getUrlEncoder().withoutPadding().encodeToString(hash),
+                data.metricVersion(), data.generatedAt(), facts);
+        cachedVersion = version;
+        return cached;
     }
 }
