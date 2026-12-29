@@ -11,6 +11,7 @@ import './styles/home.css'
 import './styles/motion.css'
 
 import App from './App.vue'
+import { restoreSession } from './api/client'
 import { initTheme } from './composables/useTheme'
 import { mountRevealListeners, revealDirective } from './directives/reveal'
 import { router } from './router'
@@ -19,8 +20,11 @@ import { router } from './router'
 initTheme()
 mountRevealListeners()
 
-createApp(App)
-    .use(createPinia())
-    .use(router)
-    .directive('reveal', revealDirective)
-    .mount('#app')
+// 先用刷新 Cookie 恢复会话再挂载：首屏直接按已登录身份渲染，避免顶栏与工作台先闪成未登录
+void restoreSession().finally(() => {
+    createApp(App)
+        .use(createPinia())
+        .use(router)
+        .directive('reveal', revealDirective)
+        .mount('#app')
+})
