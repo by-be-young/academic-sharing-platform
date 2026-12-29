@@ -218,9 +218,9 @@ const nextDisabled = computed(
 
 /** 前一万条内可直接跳页，深页只能从边界页继续用下一页按钮前进。 */
 const directPage = computed(() => Math.min(totalPages.value, windowEnd))
-/** 年份范围与步进以当前分面里有数据的年份为准；尚无分面数据时退回宽松范围。 */
-const yearBounds = computed(() => {
-    const years = (result.value?.facets.year ?? [])
+/** 从年份分面提取可用年份上下界；忽略零计数、非整数与非正年份。 */
+function facetYearBounds(buckets: SearchResult['facets']['year']): { min: number; max: number } | null {
+    const years = buckets
         .map((bucket) => ({ year: Number(bucket.value), count: bucket.count }))
         .filter((item) => Number.isInteger(item.year) && item.year > 0 && item.count > 0)
     if (!years.length) return null
@@ -228,7 +228,13 @@ const yearBounds = computed(() => {
         min: Math.min(...years.map((item) => item.year)),
         max: Math.max(...years.map((item) => item.year)),
     }
-})
+}
+/**
+ * 年份输入的可调范围只取未带年份筛选时的分面：年份分面计数与筛选后的结果集一致，
+ * 带年份筛选后分面会收缩到当前区间，若跟着收缩输入会被收束回原值而无法再调整。
+ * 尚无完整范围（例如直接打开带年份条件的链接）时保留宽松范围，不限制调整。
+ */
+const yearBounds = ref<{ min: number; max: number } | null>(null)
 const yearMin = computed(() => yearBounds.value?.min ?? 1)
 const yearMax = computed(() => yearBounds.value?.max ?? 9999)
 
@@ -433,6 +439,8 @@ async function load(): Promise<void> {
     loading.value = true
     if (!result.value) status.value = 'loading'
     const browsing = !hasConditions.value
+    const filterFrom = years.value.from
+    const filterTo = years.value.to
     try {
         const response = await api.searchOutputs({
             q: keyword.value.trim() || undefined,
@@ -441,8 +449,8 @@ async function load(): Promise<void> {
             type: types.value.length ? types.value : undefined,
             field: fields.value.length ? fields.value : undefined,
             // 空条件浏览：契约禁止空查询，用 yearFrom=1 覆盖全部有年份的成果，仅随请求发送。
-            yearFrom: years.value.from ? Number(years.value.from) : browsing ? BROWSE_YEAR_FROM : undefined,
-            yearTo: years.value.to ? Number(years.value.to) : undefined,
+            yearFrom: filterFrom ? Number(filterFrom) : browsing ? BROWSE_YEAR_FROM : undefined,
+            yearTo: filterTo ? Number(filterTo) : undefined,
             sort: sort.value,
             ...(cursor.value ? { cursor: cursor.value } : { page: page.value }),
             size: PAGE_SIZE,
@@ -458,6 +466,7 @@ async function load(): Promise<void> {
             throw new ApiError(0, 50001, '检索响应格式异常')
         }
         result.value = response
+        if (!filterFrom && !filterTo) yearBounds.value = facetYearBounds(response.facets.year)
         resultRevision.value += 1
         status.value = 'ready'
     } catch (error) {
