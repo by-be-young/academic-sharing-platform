@@ -2557,3 +2557,12 @@ deepseekV4.1flash 按用户“全部合入分组主分支，并且修复完善�
 | 范围 | `ScholarsView.vue` 区分首次进入与主动清空（含提交空关键词），清空后停在空态并保留最近成果作者速览，空态文案按有无速览区分；`archive.css` 隐藏浏览器原生搜索清除图标；`attack-search.spec.ts` 新增 2 项回归；`02-学者检索页.md` 升 v1.5 |
 | 验证 | `npm run typecheck`、前端 23 文件 349 项单测、`npm run build`、`npm run check:docs`（1174 个文本文件、161 份提示词、0 个问题）通过；PR #127 CI verify/docs success 合并 develop（`e9322c71`），从合并提交重新构建入口 `assets/index-BzYOcA8R.js`，经 publish-web.sh 合并旧分片发布；公网 1280 宽实测默认 `Yan-xia Cheng` 点清空后 URL 移除 q、输入为空、结果清空并显示空态、速览保留，点选 `Mei-juan Sun` 恢复检索；发布前入口 `assets/index-CJfeYRHu.js` 保留且 200 |
 | 交接 | 交接单：[学者目录清空关键词未清空修复-20261229-交接](交接/学者目录清空关键词未清空修复-20261229-交接.md) |
+
+## 2026-12-29 · 认领补交材料上传与单文件限制修复 · PRM-CODEGEN-094 · 未评审
+| 项目 | 记录 |
+| --- | --- |
+| 任务 / 工具 / 模型 | 代码编写第二阶段共同维护，吴昌骏，基线 `796b2708`，豆包 Agent，模型未提供 |
+| 提示词 | [PRM-CODEGEN-094](../../prompts/codegen/PRM-CODEGEN-094-认领补交材料上传与单文件限制修复.md)，修复我的申请补交材料选择文件后提示材料或成果标识列表格式不正确，并将认领申请与补交材料收口为每次仅上传 1 份 |
+| 范围 | `ClaimQueue.vue` 补交/申诉表单改用 change 事件记录单份文件并按版本提交材料引用；`ClaimView.vue` 移除 multiple、拖放只保留首份、容量区改为文件大小（单份上限 5 MB、每次 1 份）；`task.ts` 拒绝多于 1 份文件；补交提交与单文件限制回归测试；页面 05 升 v1.7 并同步 UI 设计说明书与视觉规范 |
+| 验证 | `npm run typecheck`、前端 23 文件 348 项单测、`npm run build`、`npm run check:docs`（1174 个文本文件、162 份提示词、0 个问题）通过；PR #130 CI verify/docs success 合并 develop（`33f8b625`），从合并提交重新构建入口 `assets/index-Bwz5ZQBT.js`，经 publish-web.sh 合并旧分片发布；公网分片核对 ClaimQueue 不再含 ref_key files/multiple 且改用 change 事件，ClaimView 无 multiple 并显示每次仅可上传 1 份，task 含每次仅可上传一份证明材料；发布前入口 `assets/index-BzYOcA8R.js` 保留且 200 |
+| 交接 | 交接单：[认领补交材料上传与单文件限制修复-20261229-交接](交接/认领补交材料上传与单文件限制修复-20261229-交接.md) |
