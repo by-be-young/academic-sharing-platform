@@ -8,7 +8,7 @@ public final class ForecastEvaluator {
     public static final int VALIDATION_PERIODS = 3;
     private static final int WINDOW = 3;
 
-    public Evaluation evaluate(List<Period> history) {
+    public Evaluation evaluate(List<Period> history, int currentYear) {
         if (history.size() < MIN_TRAINING_PERIODS + VALIDATION_PERIODS) {
             return new Evaluation(State.INSUFFICIENT_DATA, List.copyOf(history), List.of(),
                     null, null, List.of());
@@ -35,15 +35,19 @@ public final class ForecastEvaluator {
             return new Evaluation(State.UNAVAILABLE, training, validation, mae, baselineMae, List.of());
         }
 
-        Period last = history.getLast();
-        Period prediction = new Period(last.year() + 1, meanLastThree(history, history.size()));
-        return new Evaluation(State.READY, training, validation, mae, baselineMae, List.of(prediction));
-    }
-
-    private static double meanLastThree(List<Period> history, int endExclusive) {
-        return (history.get(endExclusive - WINDOW).value()
-                + history.get(endExclusive - WINDOW + 1).value()
-                + history.get(endExclusive - 1).value()) / (double) WINDOW;
+        // 筛选截止年可能早于去年。只滚动三个值，不把中间推算当作历史或验证样本。
+        int end = history.size();
+        double a = history.get(end - 3).value();
+        double b = history.get(end - 2).value();
+        double c = history.getLast().value();
+        for (int year = history.getLast().year() + 1; year <= currentYear; year++) {
+            double next = (a + b + c) / WINDOW;
+            a = b;
+            b = c;
+            c = next;
+        }
+        return new Evaluation(State.READY, training, validation, mae, baselineMae,
+                List.of(new Period(currentYear, c), new Period(currentYear + 1, (a + b + c) / WINDOW)));
     }
 
     public enum State { READY, INSUFFICIENT_DATA, UNAVAILABLE }

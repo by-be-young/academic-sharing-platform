@@ -12,14 +12,14 @@ class ForecastEvaluatorTest {
 
     @Test
     void requiresFiveTrainingAndThreeValidationPeriods() {
-        var result = evaluator.evaluate(periods(1, 2, 3, 4, 5, 6, 7));
+        var result = evaluator.evaluate(periods(1, 2, 3, 4, 5, 6, 7), 2017);
         assertEquals(ForecastEvaluator.State.INSUFFICIENT_DATA, result.state());
         assertTrue(result.forecast().isEmpty());
     }
 
     @Test
     void recordsChronologicalSplitAndAcceptsMaeEqualToBaseline() {
-        var result = evaluator.evaluate(periods(2, 2, 2, 2, 2, 2, 2, 2));
+        var result = evaluator.evaluate(periods(2, 2, 2, 2, 2, 2, 2, 2), 2018);
         assertEquals(ForecastEvaluator.State.READY, result.state());
         assertEquals(5, result.training().size());
         assertEquals(2010, result.training().getFirst().year());
@@ -32,7 +32,7 @@ class ForecastEvaluatorTest {
 
     @Test
     void suppressesForecastWhenMovingAverageIsWorseThanBaseline() {
-        var result = evaluator.evaluate(periods(0, 0, 0, 0, 0, 10, 10, 10));
+        var result = evaluator.evaluate(periods(0, 0, 0, 0, 0, 10, 10, 10), 2018);
         assertEquals(ForecastEvaluator.State.UNAVAILABLE, result.state());
         assertTrue(result.mae() > result.baselineMae());
         assertTrue(result.forecast().isEmpty());
@@ -40,18 +40,27 @@ class ForecastEvaluatorTest {
 
     @Test
     void rollingValidationUsesOnlyPrecedingActualsAndKeepsFinalThreeAsHoldout() {
-        var result = evaluator.evaluate(periods(1, 1, 1, 1, 1, 1, 4, 1, 4));
+        var result = evaluator.evaluate(periods(1, 1, 1, 1, 1, 1, 4, 1, 4), 2019);
         assertEquals(6, result.training().size());
         assertEquals(2016, result.validation().getFirst().year());
         assertEquals(2.0, result.mae(), 1e-12);
         assertEquals(3.0, result.baselineMae(), 1e-12);
         assertEquals(ForecastEvaluator.State.READY, result.state());
-        assertEquals(3.0, result.forecast().getFirst().value(), 1e-12);
+        assertEquals(List.of(new ForecastEvaluator.Period(2019, 3.0),
+                new ForecastEvaluator.Period(2020, 8.0 / 3)), result.forecast());
+    }
+
+    @Test
+    void carriesUnroundedEstimatesAcrossEarlierFilterEnd() {
+        var result = evaluator.evaluate(periods(1, 1, 1, 1, 1, 1, 4, 1, 4), 2021);
+        assertEquals(2, result.forecast().size());
+        assertEquals(2021, result.forecast().getFirst().year());
+        assertEquals((4 + 3 + 8.0 / 3) / 3, result.forecast().getFirst().value(), 1e-12);
     }
 
     @Test
     void equalNonzeroMaeIsNotRejectedBecauseOfOneThirdRounding() {
-        var result = evaluator.evaluate(periods(0, 0, 0, 1, 3, 2, 2, 2));
+        var result = evaluator.evaluate(periods(0, 0, 0, 1, 3, 2, 2, 2), 2018);
         assertEquals(ForecastEvaluator.State.READY, result.state());
         assertEquals(1.0 / 3.0, result.mae());
         assertEquals(result.baselineMae(), result.mae());
