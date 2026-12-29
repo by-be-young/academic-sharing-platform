@@ -64,6 +64,7 @@
 | v1.56 | 2026-12-29 | 吴昌骏 / 待评审 | 修正 PRM-CODEGEN-081 记录为终末地式工业标识重绘：首屏内联 SVG 竖排字标 wordmark.svg、满版切角「志」字标志与站点图标同步重做 |
 | v1.57 | 2026-12-29 | 吴昌骏 / 待评审 | 站点标志改为无文字三层阶地几何图形并重导出 favicon 与 Apple 图标，同步视觉规范 v3.24、素材许可清单 v1.11、ASSETS、NOTICE 与 PRM-CODEGEN-081 记录 |
 | v1.58 | 2026-12-29 | 吴昌骏 / 待评审 | 站点标志重做为嵌套等高线方框与信号黄楔形光束的无文字徽记，重导出站点图标，同步视觉规范 v3.25、素材许可清单 v1.12、ASSETS、NOTICE 与 PRM-CODEGEN-081 记录 |
+| v1.59 | 2026-12-29 | 吴昌骏 / 待评审 | PR #104 合入 develop（`061e1df8`）并单服务发布 `web-ui-061e1df8-20261229`：重建 web 镜像并校验 60 个构建文件与公网入口哈希，补记发布与回退记录 |
 
 ## 修订记录
 
@@ -2431,8 +2432,9 @@ deepseekV4.1flash 按用户“全部合入分组主分支，并且修复完善�
 | 任务 / 工具 / 模型 | 代码编写第二阶段共同维护，吴昌骏，基线 `79506fbd`，豆包 Agent，模型未提供 |
 | 提示词 | [PRM-CODEGEN-081](../../prompts/codegen/PRM-CODEGEN-081-手写品牌字标与标志重绘.md)，先按其排版格式纯文本排版，再按《明日方舟：终末地》工业标识语言重绘 |
 | 范围 | 首页首屏品牌字改为内联 SVG 竖排字标 `src/assets/brand/wordmark.svg`：上排削角重体「格物」，下排「志」与右下切角墨块并排，墨块左上信号黄方块、底部强压缩粗体 SCHOLARIS；汉字轮廓取自 Noto Sans SC Black（SIL OFL 1.1）削角转曲，英文取自系统 Bahnschrift 转曲，随 `currentColor` 适配明暗主题；`mark.svg` 重做为无文字嵌套等高线徽记（满版切角墨块内两重白色等高线方框、中心白点与左下角信号黄楔形光束）并重导出 favicon 与 Apple 图标；同步视觉规范 v3.25、素材许可清单 v1.12、ASSETS 与 NOTICE；未复制终末地字形或标志 |
-| 验证 | `vue-tsc --noEmit` 通过；首页/路由/导航 50 项单测通过；`vite build` 通过；`npm run check:docs` 0 问题；1440/1024/390 宽与暗色截图走查无溢出，页头标志明暗主题与 16–180px 图标清晰可辨。未提交、推送或合并 |
-| 交接 | 无独立交接单；改动均在 `apps/web` 与 UI 视觉文档内 |
+| 验证 | `vue-tsc --noEmit` 通过；首页/路由/导航 50 项单测通过；`vite build` 通过；`npm run check:docs` 0 问题；1440/1024/390 宽与暗色截图走查无溢出，页头标志明暗主题与 16–180px 图标清晰可辨。PR #104 的 docs 与两次 verify 检查全部通过后合入 develop（合并提交 `061e1df8`）；从合并后的 develop 重新构建并单服务发布 `web-ui-061e1df8-20261229`，`web.tar.gz` SHA256 `bdba9bc562c2358ab2bb38d728a41dc592a636d8bbff6b64d19d54e1c567affd`，60 个构建文件逐项校验通过；仅重建 web 容器，其余容器未变，健康状态 healthy；公网入口 `assets/index-DOOMCCaF.js` 与 `assets/index-CAP6L1qU.css` 哈希与本地一致，`mark.svg` 一致，`/healthz` 200 且 body 为 `ok`，`/api/v1/ping` 返回 `pong` |
+| 回退 | 从发布目录 `releases/web-ui-061e1df8-20261229` 的 `previous-dist` 或 `before.tar.gz` 恢复现网 `apps/web/dist`，将 `scholaris-web:before-web-ui-061e1df8-20261229` 重新标记为 latest 后仅重建 web 容器；未演练回滚 |
+| 交接 | 无独立交接单；改动均在 `apps/web` 与 UI 视觉文档内，合并与发布记录见本条目 |
 
 ## 2026-12-29 · 页脚按视觉规范重做 · PRM-CODEGEN-082 · 未评审
 
