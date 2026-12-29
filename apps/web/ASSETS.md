@@ -4,8 +4,8 @@
 
 | 使用位置 | 可复核来源 | 使用依据 |
 | --- | --- | --- |
-| 首页品牌字 | [HomeView.vue](src/views/HomeView.vue)、[home.css](src/styles/home.css)，上排重体「格物」、下排「志」与等宽 SCHOLARIS | 系统无衬线与等宽字体栈排版，无位图、无外部字体 |
-| 顶栏与重绘标志 | [mark.svg](public/mark.svg)，切角墨块内「志」字与信号黄圆点 | 2026-12-29 按新品牌格式重绘：由系统粗体「志」字轮廓转为矢量并置于切角墨块，用于顶栏品牌、favicon 与站点图标，项目自用 |
+| 首页品牌字 | [wordmark.svg](src/assets/brand/wordmark.svg)、[HomeView.vue](src/views/HomeView.vue)、[home.css](src/styles/home.css)，上排削角重体「格物」、下排「志」与 SCHOLARIS 墨块 | 2026-12-29 参考《明日方舟：终末地》工业标识排布自绘：汉字轮廓取自开源 Noto Sans SC Black（SIL OFL 1.1）并作 45° 削角转曲，英文取自系统 Bahnschrift 转曲；内联为 SVG，随 currentColor 适配主题，项目自用，不复制终末地标志 |
+| 顶栏与重绘标志 | [mark.svg](public/mark.svg)，满版切角墨块内嵌套等高线方框与信号黄楔形光束 | 2026-12-29 改为无文字纯几何图形标志：由项目自绘两重等高线方框、中心白点与左下角信号黄斜向光束，与首页字标共用切角墨块和信号黄语言，用于顶栏品牌、页脚、favicon 与站点图标，项目自用 |
 | 学科模型、地层、林木和仪器 | [terrain.ts](src/components/terrain.ts)、[TerrainScene.vue](src/components/TerrainScene.vue)，名称取 [demo.ts](src/data/demo.ts) | 自建 Canvas 正交投影与 SVG 标尺，未加载外部模型 |
 | 分区盘、导航和工具图标 | [AppHeader.vue](src/components/AppHeader.vue)、[atlas.css](src/styles/atlas.css) | 自建 SVG 路径和 CSS 几何图形 |
 | 图内点阵和切换箭头 | [app.css](src/styles/app.css) 的 plot-surface、[PlotFrame.vue](src/components/PlotFrame.vue) | 本项目 CSS 与系统字符 |
@@ -20,7 +20,7 @@
 | 线性图标集（69 个） | [icons.ts](src/components/icons.ts)、[Icon.vue](src/components/Icon.vue) | UI-P0 自绘 SVG 路径，UI-P2 补 7 个档案字段图标；24px 网格、1.5px 描边，未引用外部图标库 |
 | 空状态图形（5 种） | [EmptyArt.vue](src/components/EmptyArt.vue) | UI-P0 自绘几何线条插画，未使用渐变与外部图片 |
 | 档案域图形组件（占比环、年份直方图、步骤条、时间轴、类型方章、状态徽章、缩写圈） | [RingGauge.vue](src/components/RingGauge.vue)、[YearHistogram.vue](src/components/YearHistogram.vue)、[StepRail.vue](src/components/StepRail.vue)、[TimelineRail.vue](src/components/TimelineRail.vue)、[TypeSeal.vue](src/components/TypeSeal.vue)、[StatusBadge.vue](src/components/StatusBadge.vue)、[ScholarAvatar.vue](src/components/ScholarAvatar.vue) | UI-P2 自绘 SVG 与 CSS 图形，样式在 [archive.css](src/styles/archive.css)，未使用位图、渐变与外部图标 |
-| 正文、标题、数字和操作符号 | 系统 UI 和等宽字体栈，见 [视觉规范](../../docs/05-构件设计/ui/视觉规范.md) | 使用操作系统字体许可，未打包或远程加载字库 |
+| 正文、标题、数字和操作符号 | 系统 UI 和等宽字体栈，见 [视觉规范](../../docs/05-构件设计/ui/视觉规范.md) | 使用操作系统字体许可，未打包或远程加载字库；品牌字标仅将 Noto Sans SC Black（SIL OFL 1.1）与 Bahnschrift 字形轮廓转为矢量路径，未分发字体文件 |
 | 历史印章原图、裁切版 | [原图](src/assets/brand/logo-original.png)、[裁切版](src/assets/brand/logo.png) | b4e2ece 归档的本项目品牌，限本项目，现行顶栏与站点图标已换用新标志 mark.svg |
 | 站点图标位图 | [16](public/favicon-16x16.png)、[32](public/favicon-32x32.png)、[180](public/apple-touch-icon.png)、[ICO](public/favicon.ico) | 2026-12-29 由标志 mark.svg 导出（Apple 图标为满版墨底），限本项目 |
 | 首页和帮助文字 | [首页](src/views/HomeView.vue)、[导航帮助](src/components/AppHeader.vue)、[页脚](src/components/AppFooter.vue) | 本项目编写 |

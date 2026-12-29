@@ -10,6 +10,7 @@ import TerrainMap from '@/components/TerrainMap.vue'
 import TypeSeal from '@/components/TypeSeal.vue'
 import type { IconName } from '@/components/icons'
 import { api } from '@/api/client'
+import wordmarkSvg from '@/assets/brand/wordmark.svg?raw'
 import { BROWSE_SORT, BROWSE_YEAR_FROM } from '@/api/browse'
 import type { OutputType, SearchResult } from '@/api/contract'
 import { authorLine, fieldLabel, formatCount, formatRelatedDate, typeLabel } from '@/api/format'
@@ -132,8 +133,7 @@ const maxCitations = computed(() => Math.max(1, ...latest.value.map((item) => it
             <div class="atlas-intro hm-intro">
                 <div class="atlas-kicker mono"><i aria-hidden="true"></i> 学术成果分享平台</div>
                 <h1 class="hm-lockup">
-                    <span class="hm-lockup-row">格物</span>
-                    <span class="hm-lockup-row hm-lockup-row--base"><span>志</span><span class="hm-lockup-en">SCHOLARIS</span></span>
+                    <span class="hm-lockup-art" v-html="wordmarkSvg"></span>
                 </h1>
                 <p class="hm-tagline">循作者与学科，探寻研究脉络。</p>
                 <form role="search" @submit.prevent="search">

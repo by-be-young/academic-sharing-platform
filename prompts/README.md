@@ -307,7 +307,7 @@ git add prompts/ && git commit -m "feat(prompts): 新增 PRM-CODEGEN-001 服务�
 | [`PRM-CODEGEN-078`](./codegen/PRM-CODEGEN-078-未来年份元数据异常清洗规则与线上清洗.md) | 新增 SPEC-ETL-001 R12 日期年份可信上限（来源年份 > 处理时刻 UTC 年 + 1 按 implausible_date 丢弃），补 etl.merge 下架维护与测试，并清洗线上 288 条 2028–2203 年异常成果及索引/统计/学者投影/参考快照 | 1.0.0 | 4/5（Agent评估） | 未评审 | 吴昌骏 |
 | [`PRM-CODEGEN-079`](./codegen/PRM-CODEGEN-079-统计超时与今明两年预测.md) | 统计超时与今明两年预测、文档同步及公网部署 | 1.0.0 | 4/5（Agent评估） | 未评审 | 吴昌骏 |
 | [`PRM-CODEGEN-080`](./codegen/PRM-CODEGEN-080-算法说明与入口权限.md) | 算法说明与入口权限、前端公网发布 | 1.0.0 | 4/5（Agent评估） | 未评审 | 吴昌骏 |
-| [`PRM-CODEGEN-081`](./codegen/PRM-CODEGEN-081-手写品牌字标与标志重绘.md) | 首屏「格物 / 志 SCHOLARIS」两行排版、标志重绘与站点图标导出 | 1.0.0 | 4/5（Agent评估） | 未评审 | 吴昌骏 |
+| [`PRM-CODEGEN-081`](./codegen/PRM-CODEGEN-081-手写品牌字标与标志重绘.md) | 按终末地式工业标识语言重绘首屏「格物 / 志 + SCHOLARIS 墨块」竖排 SVG 字标，站点标志改为无文字嵌套等高线方框加信号黄楔形光束几何图形并重导出图标 | 1.4.0 | 4/5（Agent评估） | 未评审 | 吴昌骏 |
 | [`PRM-CODEGEN-082`](./codegen/PRM-CODEGEN-082-页脚按视觉规范重做.md) | 页脚按档案工业风视觉规范重做：品牌区、分栏入口、键帽快捷键与沉底版权条 | 1.0.0 | 4/5（Agent评估） | 未评审 | 吴昌骏 |
 | [`PRM-CODEGEN-083`](./codegen/PRM-CODEGEN-083-认领状态不一致修复.md) | 认领通过后同步 ES 学者投影的 claim_status 并定时对账，修复线上列表与详情认领状态不一致 | 1.0.0 | 4/5（Agent评估） | 未评审 | 吴昌骏 |
 | [`PRM-CODEGEN-084`](./codegen/PRM-CODEGEN-084-检索命中规则与短语优先修复.md) | 修复检索默认 OR 匹配导致完整标题命中近全库且目标排不进第一页：收紧命中阈值 `3<75%` 并增加完整短语优先层 | 1.0.0 | 4/5（Agent评估） | 未评审 | 吴昌骏 |
