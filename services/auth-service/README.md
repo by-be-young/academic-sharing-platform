@@ -15,8 +15,9 @@
 | `ASP_DB_URL`、`ASP_DB_USER`、`ASP_DB_PASSWORD` | MySQL 连接，默认端口 3307 |
 | `ASP_REDIS_HOST`、`ASP_REDIS_PORT`、`ASP_REDIS_PASSWORD` | Redis 连接，默认端口 6379 |
 | `ASP_AUTH_BCRYPT_COST` | 默认 12，邹恒洲于 2026-12-02 确认 |
-| `ASP_AUTH_LOGIN_FAILURE_LIMIT` | 默认 5，按账号标识和来源分别计数 |
-| `ASP_AUTH_LOGIN_WINDOW_SECONDS` | 默认 900，达到阈值后返回 429 和 Retry-After |
+| `ASP_AUTH_LOGIN_FAILURE_LIMIT` | 默认 5，同一账号（或同一注册名）在窗口内的失败次数上限 |
+| `ASP_AUTH_LOGIN_SOURCE_ACCOUNT_LIMIT` | 默认 10，同一来源在窗口内失败涉及的不同账号数上限；单个账号反复失败不会限流同来源的其他账号 |
+| `ASP_AUTH_LOGIN_WINDOW_SECONDS` | 默认 900，达到阈值后返回 429 和 Retry-After；登录成功只清当前账号计数 |
 | `ASP_AUTH_BOOTSTRAP_ENABLED` | 默认 false，启用后从环境初始化管理员 |
 | `ASP_AUTH_BOOTSTRAP_USERNAME`、`ASP_AUTH_BOOTSTRAP_PASSWORD` | 初始化登录名及口令，口令至少 12 字符且 UTF-8 最多 72 字节 |
 | `ASP_AUTH_BOOTSTRAP_ID` | 默认 9000001，账号及初始化授权记录的正整数主键 |

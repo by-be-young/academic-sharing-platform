@@ -61,6 +61,9 @@
 | v1.53 | 2026-12-29 | 吴昌骏 / 待评审 | 追加三份测试材料前端 UI/UX 修复、健壮性加固与前端攻击性测试执行记录 |
 | v1.54 | 2026-12-29 | 吴昌骏 / 待评审 | 追加检索性能优化、百万条索引 100 并发服务端压测复测与 ECS 部署记录 |
 | v1.55 | 2026-12-29 | 吴昌骏 / 待评审 | 追加未来年份元数据异常清洗规则（SPEC-ETL-001 R12）与线上 288 条异常年份成果清洗执行记录 |
+| v1.56 | 2026-12-29 | 吴昌骏 / 待评审 | 修正 PRM-CODEGEN-081 记录为终末地式工业标识重绘：首屏内联 SVG 竖排字标 wordmark.svg、满版切角「志」字标志与站点图标同步重做 |
+| v1.57 | 2026-12-29 | 吴昌骏 / 待评审 | 站点标志改为无文字三层阶地几何图形并重导出 favicon 与 Apple 图标，同步视觉规范 v3.24、素材许可清单 v1.11、ASSETS、NOTICE 与 PRM-CODEGEN-081 记录 |
+| v1.58 | 2026-12-29 | 吴昌骏 / 待评审 | 站点标志重做为嵌套等高线方框与信号黄楔形光束的无文字徽记，重导出站点图标，同步视觉规范 v3.25、素材许可清单 v1.12、ASSETS、NOTICE 与 PRM-CODEGEN-081 记录 |
 
 ## 修订记录
 
@@ -2426,9 +2429,9 @@ deepseekV4.1flash 按用户“全部合入分组主分支，并且修复完善�
 | 项目 | 记录 |
 | --- | --- |
 | 任务 / 工具 / 模型 | 代码编写第二阶段共同维护，吴昌骏，基线 `79506fbd`，豆包 Agent，模型未提供 |
-| 提示词 | [PRM-CODEGEN-081](../../prompts/codegen/PRM-CODEGEN-081-手写品牌字标与标志重绘.md)，按用户手写稿重绘 |
-| 范围 | 首页首屏品牌字改为「格物 / 志 SCHOLARIS」两行错落文字排版（沿用系统重体与等宽英文，不使用手写字体）；重绘 `mark.svg`（切角墨块内「志」字轮廓配信号黄圆点）并导出 favicon 与 Apple 图标；同步视觉规范 v3.21、素材许可清单、ASSETS 与 NOTICE |
-| 验证 | `vue-tsc --noEmit` 通过；首页/路由/导航 50 项单测通过；`vite build` 通过；1440/1024/390 宽与暗色截图走查无溢出。未提交、推送或合并 |
+| 提示词 | [PRM-CODEGEN-081](../../prompts/codegen/PRM-CODEGEN-081-手写品牌字标与标志重绘.md)，先按其排版格式纯文本排版，再按《明日方舟：终末地》工业标识语言重绘 |
+| 范围 | 首页首屏品牌字改为内联 SVG 竖排字标 `src/assets/brand/wordmark.svg`：上排削角重体「格物」，下排「志」与右下切角墨块并排，墨块左上信号黄方块、底部强压缩粗体 SCHOLARIS；汉字轮廓取自 Noto Sans SC Black（SIL OFL 1.1）削角转曲，英文取自系统 Bahnschrift 转曲，随 `currentColor` 适配明暗主题；`mark.svg` 重做为无文字嵌套等高线徽记（满版切角墨块内两重白色等高线方框、中心白点与左下角信号黄楔形光束）并重导出 favicon 与 Apple 图标；同步视觉规范 v3.25、素材许可清单 v1.12、ASSETS 与 NOTICE；未复制终末地字形或标志 |
+| 验证 | `vue-tsc --noEmit` 通过；首页/路由/导航 50 项单测通过；`vite build` 通过；`npm run check:docs` 0 问题；1440/1024/390 宽与暗色截图走查无溢出，页头标志明暗主题与 16–180px 图标清晰可辨。未提交、推送或合并 |
 | 交接 | 无独立交接单；改动均在 `apps/web` 与 UI 视觉文档内 |
 
 ## 2026-12-29 · 页脚按视觉规范重做 · PRM-CODEGEN-082 · 未评审
@@ -2450,6 +2453,16 @@ deepseekV4.1flash 按用户“全部合入分组主分支，并且修复完善�
 | 范围 | `ClaimPorts` 新增 `ClaimProjection`；`ClaimService` 审核通过、`AppealService` 申诉通过提交后即时更新 `asp_scholars` 投影 `claim_status`；新增 `ElasticsearchScholarClaims` 与定时对账，修复线上 Yan-xia Cheng 的投影漂移；同步服务 README |
 | 验证 | `./mvnw.cmd -B -pl scholar-service -am test` 57 项通过、2 项跳过；线上重建 `scholaris-scholar-1` 后首轮对账置为已认领 1 条，公网检索列表与门户详情均返回 `claimState=claimed`。未提交、推送或合并 |
 | 交接 | 无独立交接单；投影同步失败由定时对账兜底，旧镜像 `scholaris-scholar:before-claim-sync-20261229` 保留 |
+
+## 2026-12-29 · 检索命中规则与完整短语优先修复 · PRM-CODEGEN-084 · 未评审
+
+| 项目 | 记录 |
+| --- | --- |
+| 任务 / 工具 / 模型 | 代码编写第二阶段共同维护，吴昌骏，基线 `a807d629`，豆包 Agent，模型未提供 |
+| 提示词 | [PRM-CODEGEN-084](../../prompts/codegen/PRM-CODEGEN-084-检索命中规则与短语优先修复.md)：标题范围完整输入论文标题却命中 12,631 项且目标不在第一页 |
+| 范围 | `ElasticsearchOutputIndex`：`title`/`keyword`/`all` 文本 `multi_match` 统一 `minimum_should_match=3<75%`；`relevance` 且 `q` 非空时 `function_score` 增加 `filter: match_phrase` 优先层（`title`/`all` 判 `title`，`keyword` 判 `keywords_text`，权重取配置和 `w1+w2+w3`，`score_mode=sum`）；同步 SPEC-SRCH-002 v0.9、SPEC-SRCH-001 v0.10、其他构件设计说明书 v0.6、`apps/web/src/data/methods.ts` 与 `ElasticsearchOutputIndexTest`；建档 PRM-CODEGEN-084 |
+| 验证 | `./mvnw.cmd -B -pl search-service -am test` 28 项通过；`npm run typecheck`、`method-entries.spec.ts` 2 项、`npm run build`、`npm run check:docs`（1,148 文件 / 152 提示词 / 0 问题）通过；线上 ES 直接复核后，PR #103 合并入 develop（`bf9c52bf`）并从合并提交重建部署 `scholaris-search-1`（release `search-title-fix-bf9c52bf-20261229`，镜像 `sha256:424c48fa…`，healthy）；公网接口复核完整标题命中 1 项且为 `New monoterpenes from Paeonia lactiflora Pall`，`Paeonia lactiflora` 与省略末词的标题同样命中 1 项，`all` 范围目标升至第 1，`deep learning` 等原有查询结果稳定 |
+| 交接 | 无独立交接单；前端 `methods.ts` 说明改动随 develop 下次 web 发布生效，旧镜像 `scholaris-search:before-title-fix-bf9c52bf-20261229` 保留 |
 
 ## 2026-12-29 · 图形与许可站内页与静态文本字符集修复 · PRM-CODEGEN-087 · 未评审
 
