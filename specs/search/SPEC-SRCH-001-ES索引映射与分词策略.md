@@ -11,6 +11,7 @@
 | v0.7 | 2026-11-30 | 吴昌骏 / 吴昌骏 | 同义词种子由规划改为已建立；登记 `data/seeds/synonyms.txt` 与 ES 挂载路径，索引模板同步验证 |
 | v0.8 | 2026-11-30 | 吴昌骏 / 吴昌骏 | 明确同义词仅在查询分析器生效：索引分析器只用 IK，`synonym_graph` 只挂搜索分析器；补 Pinyin 分析器实跑口径 |
 | v0.9 | 2026-12-29 | 吴昌骏 | 对齐实现字段：关键词摘要字段为 `abstract`，分面用 `publish_year`，排序用 `publish_date` 与 `output_id`；来源完整度由 `source_ids` 响应期派生 `sourceCount`/`sourceCompleteness`；登记索引与检索服务实现及测试落点 |
+| v0.10 | 2026-12-29 | 吴昌骏 | §2.2 I 关键词行补查询用法：`multi_match` 设 `minimum_should_match=3<75%`，完整短语优先层用 `match_phrase`（`title` 或 `keywords_text`），口径见 SPEC-SRCH-002 §2.2 B；映射与分词策略不变 |
 
 ## 修订记录
 
@@ -20,12 +21,13 @@
 | 2026-11-30 | 吴昌骏 | 同义词种子由规划改为已建立，登记种子路径与 ES 挂载路径；版本升 v0.7 |
 | 2026-11-30 | 吴昌骏 | 明确同义词仅查询期生效，三份模板索引分析器去除 `synonym_graph`；版本升 v0.8 |
 | 2026-12-29 | 吴昌骏 | 按索引模板与检索服务实现对齐 §2.2 I 字段口径并登记实现/测试路径；版本升 v0.9 |
+| 2026-12-29 | 吴昌骏 | §2.2 I 关键词行补 `minimum_should_match=3<75%` 与完整短语优先层查询用法；版本升 v0.10 |
 
 | 项 | 内容 |
 | --- | --- |
 | 规范编号 | SPEC-SRCH-001 |
-| 版本 | v0.9 |
-| 状态 | 文档评审通过（2026-11-03授权）；v0.8 登记同义词查询期生效与 Pinyin 实跑口径；v0.9（2026-12-29）对齐索引字段与响应期派生口径，索引构建与检索服务已实现 |
+| 版本 | v0.10 |
+| 状态 | 文档评审通过（2026-11-03授权）；v0.8 登记同义词查询期生效与 Pinyin 实跑口径；v0.9（2026-12-29）对齐索引字段与响应期派生口径，索引构建与检索服务已实现；v0.10 补关键词查询命中阈值与短语优先层用法，映射与分词未变 |
 | 负责人 | 张曹远臻 |
 | 创建日期 | 2026-10-24 |
 | 上游依据 | SRS-SRCH-001/002/003、SRS-DAT-001～004；领域分类方案；架构 §6.3/§8.5；根 AGENTS §4 |
@@ -126,7 +128,7 @@
 | --- | --- | --- | --- |
 | 机构 | `institution_ids`（keyword 数组）、`authors.institution_id`（nested） | `terms` 过滤，同字段多值 OR；分面用 `terms` 聚合 | 扁平副本供过滤与聚合，nested 供署名单位精确定位与展示 |
 | 领域 | `field_codes`（keyword 数组）、`primary_field_code`、`field_version` | `terms` 过滤（多值 OR）；分面 `terms` 聚合；默认浏览用主领域 | 全部标签保留，主标签唯一（§2.2 C） |
-| 关键词 | `title`、`abstract`、`keywords_text`、`venue`、`author_names_text`（text）、`keywords`（keyword 数组） | `multi_match` 打分（`title^3`、`abstract`、`keywords_text`、`venue`、`author_names_text`）；`keywords` 精确过滤 | 精确过滤与分词检索分列，避免相互污染 |
+| 关键词 | `title`、`abstract`、`keywords_text`、`venue`、`author_names_text`（text）、`keywords`（keyword 数组） | `multi_match` 打分（`title^3`、`abstract`、`keywords_text`、`venue`、`author_names_text`），`minimum_should_match=3<75%`；完整短语优先层用 `match_phrase`（`title` 或 `keywords_text`，权重口径见 SPEC-SRCH-002 §2.2 B）；`keywords` 精确过滤 | 精确过滤与分词检索分列，避免相互污染 |
 | 来源完整度 | `source_ids`（keyword 数组）；响应期由 `source_ids` 元素数派生展示字段 `sourceCount`、`sourceCompleteness`，不写入索引 | 仅展示；不参与打分、不作默认过滤 | 取值 `none`/`single`/`multi`（0/1/>1），口径由 `getSourceCompleteness` 统一 |
 | 分面 | `output_type`、`field_codes`、`institution_ids`、`publish_year`（由 `publish_date` 派生年份） | 均需 `doc_values`；`filter + terms` 组合 | 分面域与过滤域一致，口径见 SPEC-SRCH-002 §2.2 C |
 | 排序 | `citation_count`（integer）、`publish_date`、`publish_year`、`date_precision`、`_score`、`output_id` | 引用量/时间排序需 `doc_values`；相关性用 `_score`，`output_id` 作稳定 tie-breaker | 时间排序按精度归一，不把仅年记录排到具体日期之间 |
@@ -214,6 +216,7 @@
 | v0.7 | 2026-11-30 | 吴昌骏 | 同义词种子由规划改为已建立，登记 `data/seeds/synonyms.txt` 与 ES 挂载路径，索引模板同步验证 |
 | v0.8 | 2026-11-30 | 吴昌骏 | 明确同义词仅查询期生效：索引分析器只用 IK，`synonym_graph` 只挂搜索分析器；补 Pinyin 分析器实跑口径 |
 | v0.9 | 2026-12-29 | 吴昌骏 | 对齐实现字段与响应期来源完整度派生口径，登记索引与检索服务实现及测试落点 |
+| v0.10 | 2026-12-29 | 吴昌骏 | §2.2 I 关键词行补 `minimum_should_match=3<75%` 与完整短语优先层查询用法；映射与分词策略未变 |
 
 ---
 
