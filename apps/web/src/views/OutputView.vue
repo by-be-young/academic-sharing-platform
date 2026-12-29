@@ -389,7 +389,7 @@ watch(outputId, () => void load(), { immediate: true })
                                         :key="word"
                                         class="arc-keyword"
                                         :title="word"
-                                        :to="{ name: 'search', query: { q: word } }"
+                                        :to="{ name: 'search', query: { q: word, searchIn: 'keyword' } }"
                                     >
                                         <span>{{ word }}</span>
                                         <Icon name="external" :size="16" />

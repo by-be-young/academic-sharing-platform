@@ -309,6 +309,50 @@ describe('页面 04 成果详情：权限与局部失败', () => {
         expect(wrapper.text()).not.toContain('来源追溯')
     })
 
+    it('关键词链接带检索范围 keyword，点击后按关键词/摘要检索', async () => {
+        respond((url) => {
+            if (url.includes('/related')) return { status: 200, body: envelope({ items: [], total: 0 }) }
+            if (url.includes('/source-completeness')) {
+                return { status: 200, body: envelope({ sourceCount: 0, registeredSourceCount: 0, missingFields: [], ruleVersion: 'SRC-COMP-1' }) }
+            }
+            if (url.includes('/supplement')) {
+                return { status: 200, body: envelope({ generated: false, questions: [], contributions: [], links: [] }) }
+            }
+            return {
+                status: 200,
+                body: envelope({
+                    summary: {
+                        id: '900002', type: 'paper', title: 'SYNTHETIC 关键词跳转样例',
+                        authors: [{ id: '900001', name: '林一', institutionNames: ['示例大学'], claimState: 'claimed' }],
+                        relatedDate: { value: '2024', precision: 'year' }, citationCount: 1,
+                    },
+                    abstract: '关键词跳转样例摘要。',
+                    sources: [{ sourceId: '900402', url: 'https://example.org/2', collectedAt: '2026-11-12T02:00:00Z' }],
+                    typeDetails: { type: 'paper', doi: null, venue: null, keywords: ['digital activism', '自由表达'], citationCount: 1 },
+                    authorships: [{ scholarId: '900001', name: '林一', authorOrder: 1, role: null, institutionIds: ['900101'] }],
+                    institutions: [{ id: '900101', name: '示例大学' }],
+                    fields: ['0812'],
+                    keywords: ['digital activism', '自由表达'],
+                    relatedOutputs: [],
+                }),
+            }
+        })
+        const router = routerAt('/archive/outputs/900002')
+        await router.isReady()
+        const wrapper = mount(OutputView, { global: { plugins: [router] } })
+        await settle(wrapper)
+
+        const anchors = wrapper.findAll('a.arc-keyword')
+        expect(anchors).toHaveLength(2)
+        const target = new URL(anchors[0]!.attributes('href')!, 'https://example.invalid')
+        expect(target.pathname).toBe('/archive/outputs')
+        expect(target.searchParams.get('q')).toBe('digital activism')
+        expect(target.searchParams.get('searchIn')).toBe('keyword')
+        await anchors[0]!.trigger('click')
+        await settle(wrapper)
+        expect(router.currentRoute.value.query).toMatchObject({ q: 'digital activism', searchIn: 'keyword' })
+    })
+
     it.each(['成功', '空字段', '失败'])('补充信息%s时正文、引用及来源独立可用', async (scenario) => {
         const writeText = vi.fn().mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error('denied'))
         vi.spyOn(window, 'navigator', 'get').mockReturnValue(

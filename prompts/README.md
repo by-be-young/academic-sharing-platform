@@ -311,6 +311,7 @@ git add prompts/ && git commit -m "feat(prompts): 新增 PRM-CODEGEN-001 服务�
 | [`PRM-CODEGEN-082`](./codegen/PRM-CODEGEN-082-页脚按视觉规范重做.md) | 页脚按档案工业风视觉规范重做：品牌区、分栏入口、键帽快捷键与沉底版权条 | 1.0.0 | 4/5（Agent评估） | 未评审 | 吴昌骏 |
 | [`PRM-CODEGEN-083`](./codegen/PRM-CODEGEN-083-认领状态不一致修复.md) | 认领通过后同步 ES 学者投影的 claim_status 并定时对账，修复线上列表与详情认领状态不一致 | 1.0.0 | 4/5（Agent评估） | 未评审 | 吴昌骏 |
 | [`PRM-CODEGEN-084`](./codegen/PRM-CODEGEN-084-检索命中规则与短语优先修复.md) | 修复检索默认 OR 匹配导致完整标题命中近全库且目标排不进第一页：收紧命中阈值 `3<75%` 并增加完整短语优先层 | 1.0.0 | 4/5（Agent评估） | 未评审 | 吴昌骏 |
+| [`PRM-CODEGEN-085`](./codegen/PRM-CODEGEN-085-关键词跳转检索范围修复.md) | 成果详情关键词标签跳转携带 `searchIn=keyword`，落到关键词/摘要范围检索，修复点击关键词后仍显示并搜索全部范围的问题 | 1.0.0 | 4/5（Agent评估） | 未评审 | 吴昌骏 |
 | [`PRM-CODEGEN-086`](./codegen/PRM-CODEGEN-086-认证页无效文字清理.md) | 移除注册页与登录页的无效说明文字（左侧说明句、令牌与明文密码提示、注册后零权限提示），清理无用样式并同步单测与 UI 文档 | 1.0.0 | 4/5（Agent评估） | 未评审 | 吴昌骏 |
 | [`PRM-CODEGEN-087`](./codegen/PRM-CODEGEN-087-前端发布分片保留与导航失败恢复.md) | 修复线上偶发点击按钮不跳转、刷新后恢复：前端识别懒加载分片失败并整页恢复到目标路由，部署侧保留旧哈希分片并原子替换静态目录 | 1.0.0 | 4/5（Agent评估） | 未评审 | 吴昌骏 |
 | [`PRM-CODEGEN-088`](./codegen/PRM-CODEGEN-088-刷新页面会话恢复.md) | 修复刷新页面后登录状态消失：后端下发非 HttpOnly 的 `csrf_token` 双提交 Cookie，前端启动时用刷新 Cookie 恢复会话并合并并发刷新，同步认证契约、SPEC-SEC-001 v1.3 与说明文档 | 1.0.0 | 4/5（Agent评估） | 未评审 | 吴昌骏 |

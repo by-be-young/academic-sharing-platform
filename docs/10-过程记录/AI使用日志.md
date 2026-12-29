@@ -65,6 +65,7 @@
 | v1.57 | 2026-12-29 | 吴昌骏 / 待评审 | 站点标志改为无文字三层阶地几何图形并重导出 favicon 与 Apple 图标，同步视觉规范 v3.24、素材许可清单 v1.11、ASSETS、NOTICE 与 PRM-CODEGEN-081 记录 |
 | v1.58 | 2026-12-29 | 吴昌骏 / 待评审 | 站点标志重做为嵌套等高线方框与信号黄楔形光束的无文字徽记，重导出站点图标，同步视觉规范 v3.25、素材许可清单 v1.12、ASSETS、NOTICE 与 PRM-CODEGEN-081 记录 |
 | v1.59 | 2026-12-29 | 吴昌骏 / 待评审 | PR #104 合入 develop（`061e1df8`）并单服务发布 `web-ui-061e1df8-20261229`：重建 web 镜像并校验 60 个构建文件与公网入口哈希，补记发布与回退记录 |
+| v1.60 | 2026-12-29 | 吴昌骏 / 待评审 | 修复成果详情点击关键词进入检索仍显示并搜索全部范围：关键词标签链接携带 `searchIn=keyword`，补单测与页面 04 规范 v1.7，登记 PRM-CODEGEN-085 |
 
 ## 修订记录
 
@@ -2505,3 +2506,13 @@ deepseekV4.1flash 按用户“全部合入分组主分支，并且修复完善�
 | 范围 | `terrain.ts` 高度场按学科与采样密度缓存、`color-mix` 明暗色换算为 `rgb()` 缓存、地形面片按 32 级明暗批量填充、等高线/林木/地层线/刻度/天线肋条合并单条路径，批量路径以回到起点的 `lineTo` 替代 `closePath`；`TerrainScene.vue` 去除画布 `:key` 重建，后备尺寸按显示宽度 × `min(devicePixelRatio, 2)` 适配并监听尺寸变化 |
 | 验证 | `npm run typecheck`、`apps/web` 内 `vitest run` 的 `home-terrain.spec.ts` 与 `routes.smoke.spec.ts` 38 项、`npm run build` 通过；Chrome 无头 1520×1080 基准整幅绘制 130–155ms → 17–18ms（首次 30ms）、拖动帧 6–9ms → 1–1.5ms；新旧 12 组逐像素对比平均通道差约 1/255 且截图一致；1440×1000 DPR 1 实际首页画布 710×504、切换学科无双帧以上长任务。未提交、推送或合并，未发布公网 |
 | 交接 | 无独立交接单；改动限定在首页地形绘制与画布尺寸适配，线上部署需按发布流程单独进行 |
+
+## 2026-12-29 · 关键词跳转检索范围修复 · PRM-CODEGEN-085 · 未评审
+
+| 项目 | 记录 |
+| --- | --- |
+| 任务 / 工具 / 模型 | 代码编写第二阶段共同维护，吴昌骏，基线 `32f5b3ab`，豆包 Agent，模型未提供 |
+| 提示词 | [PRM-CODEGEN-085](../../prompts/codegen/PRM-CODEGEN-085-关键词跳转检索范围修复.md)，修复点击关键词进入的检索仍搜索全部的问题 |
+| 范围 | `OutputView.vue` 关键词标签链接增加 `searchIn=keyword`；`detail-views.spec.ts` 新增链接参数与点击路由用例；`04-成果详情页.md` 升 v1.7 补关键词跳转范围口径；多词过宽命中沿用 develop 已有 PRM-CODEGEN-084 |
+| 验证 | 前端 `vue-tsc --noEmit`、20 文件 334 项单测、`vite build`、`npm run check:docs` 通过；并入 develop 后从合并提交重新构建并发布 web 与 search，公网点击 `freedom of expression` 范围显示“关键词/摘要”、命中 116 项 |
+| 交接 | 无独立交接单；由合并后的 develop 构建发布，旧镜像保留为 `scholaris-web:before-kwfix-20261229`、`scholaris-search:before-kwfix-20261229` |
