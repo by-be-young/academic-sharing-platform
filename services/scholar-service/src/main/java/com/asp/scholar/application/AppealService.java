@@ -2,6 +2,8 @@ package com.asp.scholar.application;
 
 import com.asp.scholar.domain.ClaimProblem;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -23,15 +25,22 @@ import static com.asp.scholar.domain.ClaimRules.*;
  */
 public final class AppealService {
     private static final String APPEAL_PATH = "/api/v1/claim-appeals/";
+    private static final Logger LOG = LoggerFactory.getLogger(AppealService.class);
 
     private final Database database;
     private final ObjectMapper json;
     private final Clock clock;
+    private final ClaimProjection projection;
 
     public AppealService(Database database, ObjectMapper json, Clock clock) {
+        this(database, json, clock, ClaimProjection.NONE);
+    }
+
+    public AppealService(Database database, ObjectMapper json, Clock clock, ClaimProjection projection) {
         this.database = database;
         this.json = json;
         this.clock = clock;
+        this.projection = projection;
     }
 
     public record Reply(int status, String location, com.fasterxml.jackson.databind.JsonNode data) {}
@@ -62,7 +71,8 @@ public final class AppealService {
 
     public Reply review(Actor actor, long appealId, Review request, String trace) {
         require(actor.canReview(), 40301, "缺少认领审核权限");
-        return database.transact(db -> {
+        long[] grantedScholar = {0L};
+        Reply reply = database.transact(db -> {
             Claim appeal = db.appeal(appealId);
             require(appeal != null, 40401, "申诉不存在");
             if (request.decision() == Decision.approve) {
@@ -76,6 +86,7 @@ public final class AppealService {
                 require(!db.hasAccountGrant(appeal.account()), 40905, "账号已持有有效门户资格");
                 require(!db.hasScholarGrant(appeal.scholar()), 40904, "目标门户已有有效资格");
                 db.grant(id(), appeal, now);
+                grantedScholar[0] = appeal.scholar();
                 audit(db, trace, actor.id(), "claim.appeal.approved", appeal.id(), null,
                         Map.of("claimId", Long.toString(appeal.id())), now);
             }
@@ -88,6 +99,14 @@ public final class AppealService {
                     Map.of("decision", request.decision().name()), now);
             return new Reply(200, null, json.valueToTree(view(db, updated)));
         });
+        if (grantedScholar[0] != 0L) {
+            try {
+                projection.scholarClaimState(grantedScholar[0], true);
+            } catch (RuntimeException failure) {
+                LOG.warn("申诉通过后的认领状态投影同步失败 appealId={} scholarId={}", appealId, grantedScholar[0]);
+            }
+        }
+        return reply;
     }
 
     public AppealPage mine(Actor actor, int page, int size) {
