@@ -2482,8 +2482,8 @@ deepseekV4.1flash 按用户“全部合入分组主分支，并且修复完善�
 | 任务 / 工具 / 模型 | 代码编写第二阶段共同维护，吴昌骏，基线 `e51b197d`，豆包 Agent，模型未提供 |
 | 提示词 | [PRM-CODEGEN-087](../../prompts/codegen/PRM-CODEGEN-087-前端发布分片保留与导航失败恢复.md)，修复线上偶发点击按钮不跳转、刷新后恢复 |
 | 范围 | 新增 `apps/web/src/composables/navigationRecovery.ts` 并接入 `main.ts`、`viewTransition.ts`、`SummaryList.vue`、`ScholarsView.vue`；新增导航恢复单测；`infra/deploy/docker-compose.yml` 挂载 `apps/web`，`nginx.conf` 指向挂载内 `dist`，新增 `publish-web.sh` 合并旧分片并原子切换；补部署说明文档 |
-| 验证 | 前端 337 项单测通过（新增 4 项）、`npm run typecheck`、`npm run build`；Playwright 验证首次分片 404 自动整页到 `/archive/outputs`、持续 404 仅刷新一次并显示提示；临时目录验证 `publish-web.sh` 保留旧分片与清理过期文件。未提交、推送或合并 |
-| 交接 | 无独立交接单；线上发布待合并 develop 后执行并补记结果 |
+| 验证 | 合并最新 develop 后前端 343 项单测（22 文件，含新增 4 项）、`npm run typecheck`、`npm run build`、`npm run check:docs` 通过；Playwright 验证首次分片 404 自动整页到 `/archive/outputs`、持续 404 仅刷新一次并显示提示；临时目录验证 `publish-web.sh` 保留旧分片与清理过期文件；PR #112 合并入 develop（`514e0345`），从合并后代码构建 `e1a9c72e` 并发布线上（入口 `assets/index-n_NP074r.js`），web 容器改为只读挂载 `apps/web`、nginx 根目录指向挂载内 `dist`；公网验证新入口、上一版入口与旧 `SearchView` 分片均 200，主要按钮巡检全部正常跳转，公网注入分片首次/持续 404 分别恢复至 `/archive/outputs` 与仅刷新一次并显示过期提示 |
+| 交接 | 无独立交接单；发布脚本与部署配置已落地部署主机并保留既有热修，旧配置与旧前端已备份；后续前端发布直接执行 `infra/deploy/publish-web.sh <新 dist>`，无需重建容器 |
 
 ## 2026-12-29 · 刷新页面登录状态保持 · PRM-CODEGEN-088 · 未评审
 | 项目 | 记录 |
@@ -2514,11 +2514,19 @@ deepseekV4.1flash 按用户“全部合入分组主分支，并且修复完善�
 | 范围 | `OutputView.vue` 关键词标签链接增加 `searchIn=keyword`；`detail-views.spec.ts` 新增链接参数与点击路由用例；`04-成果详情页.md` 升 v1.7 补关键词跳转范围口径；多词过宽命中沿用 develop 已有 PRM-CODEGEN-084 |
 | 验证 | 前端 `vue-tsc --noEmit`、20 文件 334 项单测、`vite build`、`npm run check:docs` 通过；并入 develop 后从合并提交重新构建并发布 web 与 search，公网点击 `freedom of expression` 范围显示“关键词/摘要”、命中 116 项 |
 | 交接 | 无独立交接单；由合并后的 develop 构建发布，旧镜像保留为 `scholaris-web:before-kwfix-20261229`、`scholaris-search:before-kwfix-20261229` |
-## 2026-12-29 · 图形与许可站内页与静态文本字符集修复 · PRM-CODEGEN-090 · 未评审
+## 2026-12-29 · 数据库注入回归测试 · PRM-CODEGEN-090 · 未评审
+| 项目 | 记录 |
+| --- | --- |
+| 任务 / 工具 / 模型 | 代码编写第二阶段共同维护，吴昌骏，基线 `44c1b279`，豆包 Agent，模型未提供 |
+| 提示词 | [PRM-CODEGEN-090](../../prompts/codegen/PRM-CODEGEN-090-数据库注入回归测试.md)，验证数据库访问对 SQL 注入的防护并保留回归测试 |
+| 范围 | 新增 `output-service` 的 `SqlInjectionRegressionTest`（2 项）、`scholar-service` 的 `SqlInjectionHttpRegressionTest`（1 项）、`auth-service` 的 `SqlInjectionBindingTest`（2 项）；不改业务代码 |
+| 验证 | `output-service` 2 项、`scholar-service` 1 项、`auth-service` 2 项测试通过；H2 MySQL 兼容模式、真实 HTTP 端口与 Mockito 绑定捕获均验证恶意载荷只按字面值处理、表结构不变。未在真实 MySQL 实例复跑 |
+| 交接 | 无独立交接单；改动限定为 3 份测试文件与提示词/AI 日志记录 |
+## 2026-12-29 · 图形与许可站内页与静态文本字符集修复 · PRM-CODEGEN-091 · 未评审
 | 项目 | 记录 |
 | --- | --- |
 | 任务 / 工具 / 模型 | 代码编写第二阶段共同维护，吴昌骏，基线 `bf9c52bf`，豆包 Agent，模型未提供 |
-| 提示词 | [PRM-CODEGEN-090](../../prompts/codegen/PRM-CODEGEN-090-图形与许可站内页与静态文本字符集修复.md)，修复页脚图形与许可入口乱码与裸文本样式 |
+| 提示词 | [PRM-CODEGEN-090](../../prompts/codegen/PRM-CODEGEN-091-图形与许可站内页与静态文本字符集修复.md)，修复页脚图形与许可入口乱码与裸文本样式 |
 | 范围 | `infra/deploy/nginx.conf` 增加 `charset utf-8;`；新增 `NoticeView.vue` 与 `/notice` 路由，页脚入口改为站内路由；补 `notice-view.spec.ts` 与规范路由清单；同步提示词登记 |
 | 验证 | 前端 21 文件 335 项单测、`vue-tsc --noEmit`、`vite build`、`npm run check:docs` 通过；公网 `/notice` 桌面与 375 宽点击页脚跳转正常，`/NOTICE.txt` 响应 `text/plain; charset=utf-8`。经 PR 合入 develop 后重建 `scholaris-web-1` |
 | 交接 | 无独立交接单；仅重建 web 容器，旧镜像保留为 `scholaris-web:before-notice-page-bf9c52b-20261229` |
