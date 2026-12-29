@@ -316,6 +316,8 @@ services:
     volumes:
       - ./certs:/etc/nginx/certs:ro
       - ./acme-webroot:/usr/share/nginx/html/acme:ro
+      # 静态目录挂载宿主机 apps/web：发布只原子替换 dist，保留旧哈希分片且无需重建容器
+      - ../../apps/web:/srv/web:ro
     depends_on:
       gateway: { condition: service_healthy }
     healthcheck:

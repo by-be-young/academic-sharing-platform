@@ -1,4 +1,7 @@
 import { nextTick, ref } from 'vue'
+import type { RouteLocationRaw } from 'vue-router'
+
+import { handleNavigationError } from './navigationRecovery'
 
 /**
  * L3 共享元素过渡（浏览器原生 View Transitions）。
@@ -92,12 +95,21 @@ function waitForTarget(key: string, oldNodes: Set<HTMLElement>, timeout = TARGET
 
 /**
  * 以共享元素方式执行一次导航。
- * 条件不满足时直接执行 navigate；导航本身抛错或目标缺失时正常结束并清理内联样式。
+ * 条件不满足时直接执行 navigate；导航抛错或目标缺失时正常结束并清理内联样式，
+ * 分片加载失败交给导航恢复模块整页打开目标路由，避免点击无反应。
  */
-export async function navigateShared(key: string, navigate: () => Promise<unknown>): Promise<void> {
+export async function navigateShared(
+    key: string,
+    navigate: () => Promise<unknown>,
+    target?: RouteLocationRaw,
+): Promise<void> {
     const start = (document as DocumentWithVT).startViewTransition
     if (!canUseSharedViewTransition() || typeof start !== 'function') {
-        await navigate()
+        try {
+            await navigate()
+        } catch (error) {
+            handleNavigationError(error, target)
+        }
         return
     }
 
@@ -108,9 +120,15 @@ export async function navigateShared(key: string, navigate: () => Promise<unknow
     document.documentElement.classList.add('vt-shared')
 
     let transition: ViewTransitionLike | null = null
+    let navigationError: unknown = null
     try {
         transition = start.call(document, async () => {
-            await navigate()
+            try {
+                await navigate()
+            } catch (error) {
+                navigationError = error
+                throw error
+            }
             await nextTick()
             await waitForTarget(key, oldNodes)
             for (const node of oldNodes) node.style.viewTransitionName = ''
@@ -119,8 +137,9 @@ export async function navigateShared(key: string, navigate: () => Promise<unknow
         })
         await transition.finished
     } catch {
-        // 过渡被浏览器跳过或导航取消时不影响页面已到达的目标状态
+        // 过渡被浏览器跳过或导航取消时不影响页面已到达的目标状态；分片加载失败单独恢复
         transition?.skipTransition?.()
+        if (navigationError !== null) handleNavigationError(navigationError, target)
     } finally {
         for (const node of oldNodes) node.style.viewTransitionName = ''
         unmark(key, false)

@@ -1,5 +1,5 @@
 ---
-id: PRM-CODEGEN-087
+id: PRM-CODEGEN-090
 category: codegen
 purpose: 修复页脚「图形与许可」打开 NOTICE.txt 中文乱码且页面简陋的问题：Nginx 统一声明静态文本 UTF-8，并提供与站点视觉一致的 /notice 站内页面
 version: 1.0.0
