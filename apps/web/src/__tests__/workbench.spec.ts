@@ -47,34 +47,66 @@ it('驳回显示意见，重新申请保留学者和原申请编号，仍可独�
     expect(router.currentRoute.value.query).toEqual({ scholar: '42', previous: 'old' })
 })
 
-it('材料按 multipart 上传，超限、空文件和错误类型不发请求',async()=>{
+it('材料按 multipart 上传，超限、空文件、多文件和错误类型不发请求',async()=>{
     const send = vi.fn(async (_url:RequestInfo|URL,_init?:RequestInit)=>reply({id:'doc'}))
     configureForTest({fetch:send})
     const file = (size:number,type='application/pdf')=>new File([new Uint8Array(size)],'a.pdf',{type})
     expect(await upload([file(5000000)])).toEqual(['doc'])
     expect(send.mock.calls[0]?.[1]?.body).toBeInstanceOf(FormData)
     expect(send.mock.calls[0]?.[1]?.headers).not.toHaveProperty('Content-Type')
-    for (const files of [[file(0)],[file(1,'text/html')],[file(5000001)],Array(5).fill(file(5000000))])
+    await expect(upload([file(10), file(10)])).rejects.toThrow('每次仅可上传一份证明材料')
+    for (const files of [[file(0)],[file(1,'text/html')],[file(5000001)]])
         await expect(upload(files)).rejects.toThrow()
     expect(send).toHaveBeenCalledTimes(1)
 })
 
-it('多件材料按顺序上传，第二件失败后重试复用首件引用不重复上传',async()=>{
-    const file = (name:string,type='application/pdf')=>new File([new Uint8Array(10)],name,{type})
-    const many = vi.fn(async (_url:RequestInfo|URL,_init?:RequestInit)=>reply({id:'doc'}))
-    configureForTest({fetch:many})
-    expect(await upload([file('a.pdf'), file('b.png','image/png')])).toEqual(['doc','doc'])
-    expect(many).toHaveBeenCalledTimes(2)
-    const first = file('c.pdf'), second = file('d.png','image/png')
-    const partial = vi.fn(async (_url:RequestInfo|URL,_init?:RequestInit)=>reply({id:'doc-1'}))
-        .mockResolvedValueOnce(reply({id:'doc-1'}))
+it('单份材料上传失败后重试复用同一文件对象，成功后不重复上传',async()=>{
+    const file = new File([new Uint8Array(10)],'retry.pdf',{type:'application/pdf'})
+    const send = vi.fn(async (_url:RequestInfo|URL,_init?:RequestInit)=>reply({id:'doc-retry'}))
         .mockResolvedValueOnce(new Response(JSON.stringify({code:50001,data:null,message:'上传失败'}),{status:500}))
-        .mockResolvedValueOnce(reply({id:'doc-2'}))
-    configureForTest({fetch:partial})
-    await expect(upload([first, second])).rejects.toThrow()
-    expect(partial).toHaveBeenCalledTimes(2)
-    expect(await upload([first, second])).toEqual(['doc-1','doc-2'])
-    expect(partial).toHaveBeenCalledTimes(3)
+    configureForTest({fetch:send})
+    await expect(upload([file])).rejects.toThrow()
+    expect(await upload([file])).toEqual(['doc-retry'])
+    expect(await upload([file])).toEqual(['doc-retry'])
+    expect(send).toHaveBeenCalledTimes(2)
+})
+
+it('补交材料在列表循环内仍能读取所选文件并提交材料引用', async () => {
+    const pending = { id: 'c1', scholarId: '42', status: 'pending_conditions', queueState: 'normal',
+        missingConditions: ['请上传至少一份认领证明材料'], reviewReason: null, version: 1,
+        submittedAt: '2026-12-29T09:28:50Z', reviewedAt: null, applicantId: 'a1', evidence: [],
+        previousApplicationId: null, applicantName: '张三', institution: null,
+        contactEmail: 'zhangsan@example.org', statement: '', selectedOutputIds: [] }
+    const supplementBodies: Array<Record<string, unknown>> = []
+    const send = vi.fn(async (url: RequestInfo | URL, init?: RequestInit) => {
+        const path = String(url)
+        if (path.includes('/claims/mine')) return reply({ items: [pending], total: 1, page: 1 })
+        if (path.includes('/claim-evidence')) return reply({ id: 'ev-9', mediaType: 'application/pdf', sizeBytes: 3 })
+        if (path.includes('/claims/c1/evidence')) {
+            supplementBodies.push(JSON.parse(String(init?.body)) as Record<string, unknown>)
+            return reply(pending)
+        }
+        return reply(pending)
+    })
+    configureForTest({ fetch: send })
+    const router = createRouter({ history: createMemoryHistory(), routes: [
+        { path: '/claim/status', component: ClaimStatusView }, { path: '/claim', component: { template: '<div />' } },
+    ] })
+    await router.push('/claim/status')
+    const wrapper = mount(ClaimStatusView, { global: { plugins: [router] } })
+    await flushPromises()
+    await wrapper.get('article button').trigger('click')
+    await flushPromises()
+    const input = wrapper.get('input[type="file"]')
+    expect(input.attributes('multiple')).toBeUndefined()
+    const file = new File(['abc'], '03-需求分析报告.pdf', { type: 'application/pdf' })
+    Object.defineProperty(input.element, 'files', { value: [file], configurable: true })
+    await input.trigger('change')
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+    expect(supplementBodies).toEqual([{ version: 1, evidenceIds: ['ev-9'] }])
+    expect(send.mock.calls.some(([url]) => String(url).endsWith('/claim-evidence'))).toBe(true)
+    expect(wrapper.text()).toContain('已提交，请查看最新进度')
 })
 
 it('阻止并发提交并区分无权、冲突与审计筛选分页',async()=>{
