@@ -2486,7 +2486,6 @@ deepseekV4.1flash 按用户“全部合入分组主分支，并且修复完善�
 | 交接 | 无独立交接单；发布脚本与部署配置已落地部署主机并保留既有热修，旧配置与旧前端已备份；后续前端发布直接执行 `infra/deploy/publish-web.sh <新 dist>`，无需重建容器 |
 
 ## 2026-12-29 · 刷新页面登录状态保持 · PRM-CODEGEN-088 · 未评审
-
 | 项目 | 记录 |
 | --- | --- |
 | 任务 / 工具 / 模型 | 代码编写第二阶段共同维护，吴昌骏，基线 `7a6c7d42`，豆包 Agent，模型未提供 |
@@ -2496,7 +2495,6 @@ deepseekV4.1flash 按用户“全部合入分组主分支，并且修复完善�
 | 交接 | 无独立交接单；公网接口与前端入口已复核，未在真实浏览器人工点检刷新页面；旧镜像 `scholaris-auth:before-session-c21cfd8e-20261229`、`scholaris-web:before-web-ui-c21cfd8e-20261229` 保留用于回滚 |
 
 ## 2026-12-29 · 首页学科地形模型性能优化 · PRM-CODEGEN-089 · 未评审
-
 | 项目 | 记录 |
 | --- | --- |
 | 任务 / 工具 / 模型 | 代码编写第二阶段共同维护，吴昌骏，基线 `867b2a93`，豆包 Agent，模型未提供 |
@@ -2506,8 +2504,9 @@ deepseekV4.1flash 按用户“全部合入分组主分支，并且修复完善�
 | 交接 | 交接单：[首页地形模型性能优化-20261229-交接](交接/首页地形模型性能优化-20261229-交接.md) |
 
 
+| 验证 | `npm run typecheck`、`apps/web` 内 `vitest run` 的 `home-terrain.spec.ts` 与 `routes.smoke.spec.ts` 38 项、`npm run build` 通过；Chrome 无头 1520×1080 基准整幅绘制 130–155ms → 17–18ms（首次 30ms）、拖动帧 6–9ms → 1–1.5ms；新旧 12 组逐像素对比平均通道差约 1/255 且截图一致；1440×1000 DPR 1 实际首页画布 710×504、切换学科无双帧以上长任务。未提交、推送或合并，未发布公网 |
+| 交接 | 无独立交接单；改动限定在首页地形绘制与画布尺寸适配，线上部署需按发布流程单独进行 |
 ## 2026-12-29 · 关键词跳转检索范围修复 · PRM-CODEGEN-085 · 未评审
-
 | 项目 | 记录 |
 | --- | --- |
 | 任务 / 工具 / 模型 | 代码编写第二阶段共同维护，吴昌骏，基线 `32f5b3ab`，豆包 Agent，模型未提供 |
@@ -2515,9 +2514,7 @@ deepseekV4.1flash 按用户“全部合入分组主分支，并且修复完善�
 | 范围 | `OutputView.vue` 关键词标签链接增加 `searchIn=keyword`；`detail-views.spec.ts` 新增链接参数与点击路由用例；`04-成果详情页.md` 升 v1.7 补关键词跳转范围口径；多词过宽命中沿用 develop 已有 PRM-CODEGEN-084 |
 | 验证 | 前端 `vue-tsc --noEmit`、20 文件 334 项单测、`vite build`、`npm run check:docs` 通过；并入 develop 后从合并提交重新构建并发布 web 与 search，公网点击 `freedom of expression` 范围显示“关键词/摘要”、命中 116 项 |
 | 交接 | 无独立交接单；由合并后的 develop 构建发布，旧镜像保留为 `scholaris-web:before-kwfix-20261229`、`scholaris-search:before-kwfix-20261229` |
-
 ## 2026-12-29 · 数据库注入回归测试 · PRM-CODEGEN-090 · 未评审
-
 | 项目 | 记录 |
 | --- | --- |
 | 任务 / 工具 / 模型 | 代码编写第二阶段共同维护，吴昌骏，基线 `44c1b279`，豆包 Agent，模型未提供 |
@@ -2525,3 +2522,11 @@ deepseekV4.1flash 按用户“全部合入分组主分支，并且修复完善�
 | 范围 | 新增 `output-service` 的 `SqlInjectionRegressionTest`（2 项）、`scholar-service` 的 `SqlInjectionHttpRegressionTest`（1 项）、`auth-service` 的 `SqlInjectionBindingTest`（2 项）；不改业务代码 |
 | 验证 | `output-service` 2 项、`scholar-service` 1 项、`auth-service` 2 项测试通过；H2 MySQL 兼容模式、真实 HTTP 端口与 Mockito 绑定捕获均验证恶意载荷只按字面值处理、表结构不变。未在真实 MySQL 实例复跑 |
 | 交接 | 无独立交接单；改动限定为 3 份测试文件与提示词/AI 日志记录 |
+## 2026-12-29 · 图形与许可站内页与静态文本字符集修复 · PRM-CODEGEN-091 · 未评审
+| 项目 | 记录 |
+| --- | --- |
+| 任务 / 工具 / 模型 | 代码编写第二阶段共同维护，吴昌骏，基线 `bf9c52bf`，豆包 Agent，模型未提供 |
+| 提示词 | [PRM-CODEGEN-090](../../prompts/codegen/PRM-CODEGEN-091-图形与许可站内页与静态文本字符集修复.md)，修复页脚图形与许可入口乱码与裸文本样式 |
+| 范围 | `infra/deploy/nginx.conf` 增加 `charset utf-8;`；新增 `NoticeView.vue` 与 `/notice` 路由，页脚入口改为站内路由；补 `notice-view.spec.ts` 与规范路由清单；同步提示词登记 |
+| 验证 | 前端 21 文件 335 项单测、`vue-tsc --noEmit`、`vite build`、`npm run check:docs` 通过；公网 `/notice` 桌面与 375 宽点击页脚跳转正常，`/NOTICE.txt` 响应 `text/plain; charset=utf-8`。经 PR 合入 develop 后重建 `scholaris-web-1` |
+| 交接 | 无独立交接单；仅重建 web 容器，旧镜像保留为 `scholaris-web:before-notice-page-bf9c52b-20261229` |

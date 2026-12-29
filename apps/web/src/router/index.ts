@@ -189,6 +189,12 @@ const routes: RouteRecordRaw[] = [
         meta: { title: '接口文档', section: 'account' },
     },
     {
+        path: '/notice',
+        name: 'notice',
+        component: () => import('@/views/NoticeView.vue'),
+        meta: { title: '图形与许可', section: 'account' },
+    },
+    {
         path: '/login',
         name: 'login',
         component: () => import('@/views/LoginView.vue'),

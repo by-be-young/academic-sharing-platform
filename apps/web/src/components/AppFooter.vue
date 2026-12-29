@@ -76,7 +76,7 @@ const shortcuts: Array<{ action: ShortcutAction; key: string; label: string; tit
                 </h2>
                 <ul class="footer-list">
                     <li><RouterLink to="/docs">能力目录</RouterLink></li>
-                    <li><a href="/NOTICE.txt">图形与许可</a></li>
+                    <li><RouterLink to="/notice">图形与许可</RouterLink></li>
                 </ul>
             </nav>
 
