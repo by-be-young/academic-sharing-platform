@@ -2,6 +2,7 @@
     "name": "@asp/web",
     "version": "0.1.0",
     "private": true,
+    "license": "SEE LICENSE IN LICENSE",
     "type": "module",
     "description": "知脉 · 学术门户前端（Vue 3 + TypeScript + Vite）",
     "engines": {

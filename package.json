@@ -2,6 +2,7 @@
     "name": "academic-sharing-platform",
     "version": "0.1.0",
     "private": true,
+    "license": "SEE LICENSE IN LICENSE",
     "description": "格物志（SCHOLARIS）· 学术成果分享平台 —— 前端工作区根",
     "type": "module",
     "workspaces": [

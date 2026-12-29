@@ -2,6 +2,7 @@
     "name": "@asp/ui-tokens",
     "version": "0.1.0",
     "private": true,
+    "license": "SEE LICENSE IN LICENSE",
     "description": "格物志 · 设计令牌（唯一视觉来源，工业编辑风）",
     "files": [
         "tokens.css",

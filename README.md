@@ -95,3 +95,9 @@ data/        样本与种子；原始抓取数据不入库
 
 后端连通性启动见 [asp-core](services/asp-core/README.md)：JDK 25，在 `services` 运行
 `./mvnw.cmd -pl asp-core spring-boot:run`，访问 `http://localhost:8080/ping`；无需数据库或其他中间件。
+
+## 开源协议
+
+本项目原创的代码、文档与设计成果采用 **MIT + No Capture License（MITNC-1.1）**，条款全文见 [LICENSE](LICENSE)，协议源自 [the-shop/mitnc v1.1](https://github.com/the-shop/mitnc/tree/v1.1)。该许可基于 MIT 许可，向除排除对象（Excluded Party）之外的任何人授予使用、复制、修改、合并、发布、分发、再许可和销售本作品的权利，并明确保留文本与数据挖掘权利；排除对象指其控制集团利用公开第三方作品训练或委托训练通用或基础 AI 模型，并对该模型或其系列实施「不对称研究限制」（阻止或降级公众的合法科研与 AI/ML 研究，同时让内部或特权模型不受限制）或「不对称 VIP 门控」（向小范围受邀或独家伙伴提供前沿模型或能力层级，却未按公开、非歧视条款向公众提供实质等同能力）的实体，以及为其行事的员工与承包商和由其运行或为其运行的相关自动化系统。
+
+MITNC-1.1 属于源代码可用许可，并非 OSI 定义的开源许可证。第三方代码、素材与数据仍按各自原许可执行，详见 [NOTICE](NOTICE) 与[前端视觉素材与开源借鉴许可清单](docs/05-构件设计/ui/素材许可清单.md)。
