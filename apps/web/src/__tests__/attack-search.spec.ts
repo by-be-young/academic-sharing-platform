@@ -578,15 +578,13 @@ describe('检索页攻击性与边界用例', () => {
         [8, 3, ['1', '2', '3', '4', '5', '8'], 1],
         [8, 4, ['1', '2', '3', '4', '5', '6', '7', '8'], 0],
         [8, 6, ['1', '4', '5', '6', '7', '8'], 1],
-        [100, 4, ['1', '2', '3', '4', '5', '6', '100'], 1],
-        [104128, 1, ['1', '2', '3', '4', '5', '104128'], 1],
-        [104128, 3, ['1', '2', '3', '4', '5', '104128'], 1],
-        [104128, 4, ['1', '2', '3', '4', '5', '6', '104128'], 1],
-        [104128, 1009, ['1', '1007', '1008', '1009', '1010', '1011', '104128'], 2],
-        [104128, 104126, ['1', '104124', '104125', '104126', '104127', '104128'], 1],
-        [104128, 104128, ['1', '104124', '104125', '104126', '104127', '104128'], 1],
+        [100, 4, ['1', '2', '3', '4', '5', '6', '10'], 1],
+        [104128, 1, ['1', '2', '3', '4', '5', '10'], 1],
+        [104128, 4, ['1', '2', '3', '4', '5', '6', '10'], 1],
+        [104128, 8, ['1', '6', '7', '8', '9', '10'], 1],
+        [104128, 10, ['1', '6', '7', '8', '9', '10'], 1],
     ])(
-        '页码条在 total=%s、current=%s 时显示首末页与当前页前后各两页',
+        '页码条在 total=%s、current=%s 时最多展示前 10 页并按首末页与当前页前后各两页收口',
         async (total, current, expectedNumbers, expectedGaps) => {
             respond(() => ({
                 status: 200,
@@ -608,35 +606,28 @@ describe('检索页攻击性与边界用例', () => {
         },
     )
 
-    it('深页所有展示页码与首末页均可直接点击，不再置灰深页按钮', async () => {
+    it('结果达到页数上限时末页全部可点且下一页禁用，超上限页码不请求深页', async () => {
         respond(() => ({
             status: 200,
             body: envelope({ ...oneResult, page: null, total: 1041280, nextCursor: 'next-cursor' }),
         }))
-        const { wrapper, router } = await mountSearch({ q: '治理', page: '1009' })
+        const { wrapper, router } = await mountSearch({ q: '治理', page: '10' })
         const buttons = wrapper.findAll('.arc-page-num')
-        expect(buttons.map((button) => button.text())).toEqual(['1', '1007', '1008', '1009', '1010', '1011', '104128'])
+        expect(buttons.map((button) => button.text())).toEqual(['1', '6', '7', '8', '9', '10'])
         const state = Object.fromEntries(
             buttons.map((button) => [button.text(), button.attributes('disabled') === undefined]),
         )
-        expect(state).toEqual({
-            '1': true,
-            '1007': true,
-            '1008': true,
-            '1009': false,
-            '1010': true,
-            '1011': true,
-            '104128': true,
-        })
-        expect(buttons.find((button) => button.text() === '1009')!.classes()).toContain('is-current')
-        expect(buttons.find((button) => button.text() === '1')!.attributes('title')).toBeUndefined()
-        await buttons.find((button) => button.text() === '1011')!.trigger('click')
+        expect(state).toEqual({ '1': true, '6': true, '7': true, '8': true, '9': true, '10': false })
+        expect(buttons.find((button) => button.text() === '10')!.classes()).toContain('is-current')
+        expect(wrapper.get('[aria-label="下一页"]').attributes('disabled')).toBeDefined()
+        expect(wrapper.get('.arc-pager-info').text()).toContain('仅展示前 100 条')
+        await buttons.find((button) => button.text() === '9')!.trigger('click')
         await settle(wrapper)
-        expect(router.currentRoute.value.query).toEqual({ q: '治理', page: '1011' })
+        expect(router.currentRoute.value.query).toEqual({ q: '治理', page: '9' })
         wrapper.unmount()
     })
 
-    it('跳页输入拒绝零、负数、小数、非数字、越界与当前页，1001 以上合法页码可跳转', async () => {
+    it('跳页输入拒绝零、负数、小数、非数字、越界与当前页，最多跳到第 10 页', async () => {
         respond(() => ({
             status: 200,
             body: envelope({ ...oneResult, total: 120000, page: 5 }),
@@ -646,8 +637,8 @@ describe('检索页攻击性与边界用例', () => {
         const button = wrapper.get('.arc-page-go')
 
         expect(input.attributes('min')).toBe('1')
-        expect(input.attributes('max')).toBe('12000')
-        for (const invalid of ['0', '-1', '1.5', 'abc', '12001', '999999', '5']) {
+        expect(input.attributes('max')).toBe('10')
+        for (const invalid of ['0', '-1', '1.5', 'abc', '11', '12001', '999999', '5']) {
             await input.setValue(invalid)
             expect(button.attributes('disabled')).toBeDefined()
             await wrapper.get('.arc-pager-jump').trigger('submit')
@@ -655,11 +646,11 @@ describe('检索页攻击性与边界用例', () => {
             expect(router.currentRoute.value.query.page).toBe('5')
         }
 
-        await input.setValue('1001')
+        await input.setValue('10')
         expect(button.attributes('disabled')).toBeUndefined()
         await wrapper.get('.arc-pager-jump').trigger('submit')
         await settle(wrapper)
-        expect(router.currentRoute.value.query.page).toBe('1001')
+        expect(router.currentRoute.value.query.page).toBe('10')
         expect(router.currentRoute.value.query.cursor).toBeUndefined()
         wrapper.unmount()
     })

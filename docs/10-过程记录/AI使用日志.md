@@ -2583,3 +2583,12 @@ deepseekV4.1flash 按用户“全部合入分组主分支，并且修复完善�
 | 范围 | `api/browse.ts` 以 `BROWSE_TYPES`（四类合法成果类型 OR）替换 `BROWSE_YEAR_FROM`；`HomeView.vue` 概览改按四类 OR 读取并在关闭合成数据时向类型、学科、全部成果、浏览论文与失败入口透传 `includeMock=false`；`SearchView.vue` 空条件浏览发送四类 OR、移除 `yearFrom`、空条件徽标改为「全部成果」；`StatsLayout.vue` 与 `ScholarsView.vue` 默认浏览同步改用 `BROWSE_TYPES`；新增首页与检索回归断言；页面 01 升 v1.11、页面 06 升 v1.4、UI 设计说明书升 v1.26，新增 PRM-CODEGEN-096 并登记清单 |
 | 验证 | 线上 ES 核对 `asp_outputs` 有效文档 1,049,712 条且全部属于四类、8,439 条缺 `publish_year`；`npm run typecheck`、前端 23 文件 360 项单测、`npm run build`、`npm run check:docs`（1,178 个文本文件、164 份提示词、0 个问题）通过；PR #134 的 `verify` 与 `docs` 检查通过后合并 develop（`4c151d57`），从合并提交重新构建入口 `assets/index-D6R0qjBm.js` 并经 `publish-web.sh` 发布；公网无头 Chrome 渲染 DOM 复核：首页成果档案 1,049,712、论文 418,566 / 专利 210,382 / 项目 210,382 / 获奖 210,382、SYN-F04 105,762，点进 `?type=paper` 为 418,566、`?field=SYN-F04&sort=recency` 为 105,762、空条件 `/archive/outputs` 为 1,049,712 并显示「全部成果」徽标；新入口哈希与本地一致，旧入口 `assets/index-Bwz5ZQBT.js` 保留且 200 |
 | 交接 | 交接单：[首页计数与档案结果口径一致修复-20261229-交接](交接/首页计数与档案结果口径一致修复-20261229-交接.md) |
+
+## 2026-12-29 · 检索推荐态与结果展示上限 · PRM-CODEGEN-098 · 未评审
+| 项目 | 记录 |
+| --- | --- |
+| 任务 / 工具 / 模型 | 代码编写第二阶段共同维护，吴昌骏，基线 `ea7c2134`，豆包 Agent，模型未提供 |
+| 提示词 | [PRM-CODEGEN-098](../../prompts/codegen/PRM-CODEGEN-098-检索推荐态与结果展示上限.md)，设计成果检索页推荐态与结果展示上限并同步 UI 文档口径 |
+| 范围 | `SearchView.vue` 增加 `RECOMMEND_SIZE=6`、`RECOMMEND_SORT='citations'`、`MAX_SEARCH_PAGES=10`、`MAX_SEARCH_RESULTS=100`；无已生效条件时请求四类 OR 兜底 `sort=citations&page=1&size=6` 并保留分面，隐藏全库总数/页码/排序分段/分页与计数徽标，显示推荐结果头与页尾引导；检索态页码与跳页上限 10，超 100 条标注仅展示前 100 条，`page>10` 且存在条件时不发请求并显示返回第一页；已生效关键词改由 URL `q` 派生；`archive.css` 新增 `.arc-rec-note`；更新 `search-view.spec.ts`、`attack-search.spec.ts`；页面 00 升 v1.17、页面 01 升 v1.13、UI 设计说明书升 v2.1、视觉规范升 v3.28、UI 与交互优化计划升 v0.19 |
+| 验证 | `npm run typecheck` 通过；`npm run test --workspace @asp/web` 23 文件 360 项通过；`npm run build` 通过；`npm run check:docs` 通过（1181 个文本文件、166 份提示词、0 个问题）；`git diff --check` 无空白错误 |
+| 交接 | 无独立交接单；经 feature 分支与 PR 合入 develop |
