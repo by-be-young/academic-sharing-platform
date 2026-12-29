@@ -1,10 +1,15 @@
 ﻿/**
- * 缁熶竴 HTTP 瀹㈡埛绔細鍙闂綉鍏筹紝璐熻矗淇″皝瑙ｅ寘銆侀敊璇爜銆乼raceId銆佷护鐗屽埛鏂颁笌 CSRF銆? *
- * 瀹夊叏鍙ｅ緞锛圫PEC-SEC-001 涓庣粍闀胯鍐筹級锛氳闂护鐗屽彧椹荤暀鍐呭瓨锛屽埛鏂颁护鐗岀敱甯?HttpOnly 鐨?Cookie 鎵胯浇锛? * 鍓嶇涓嶅啓 localStorage / sessionStorage锛涜法鍩熻姹備竴寰?`credentials: 'include'`銆? */
+ * 统一 HTTP 客户端：只访问网关，负责信封解包、错误码、traceId、令牌刷新与 CSRF。
+ * 安全口径（SPEC-SEC-001 与组长约束）：访问令牌只驻留内存，刷新令牌由带 HttpOnly 的 Cookie 承载；
+ * 前端不写 localStorage / sessionStorage；跨域请求一律 `credentials: 'include'`。
+ * 页面重载后内存令牌清空，前端读取后端下发的 `csrf_token` 双提交 Cookie 作为 `X-CSRF-Token`，
+ * 调用刷新接口换取新会话并恢复身份。
+ */
+import { shallowReactive } from 'vue'
 import type { Envelope, ErrorDetail, ErrorEnvelope } from './contract'
 import { ERROR_CODES } from './contract'
 
-/** 濂戠害閿欒锛氫繚鐣?HTTP 鐘舵€併€佷笟鍔＄爜涓?traceId锛屼究浜庨〉闈㈠垎娴?403/404/409銆?*/
+/** 契约错误：保留 HTTP 状态、业务码与 traceId，便于页面分流 403/404/409。 */
 export class ApiError extends Error {
     readonly status: number
     readonly code: number
@@ -24,7 +29,7 @@ export class ApiError extends Error {
         this.retryAfter = retryAfter
     }
 
-    /** 鏉冮檺涓嶈冻锛氶〉闈㈡嵁姝ゆ樉绀烘暣椤?403銆?*/
+    /** 权限不足：页面据此显示整页 403。 */
     get isForbidden(): boolean {
         return this.status === 403
     }
@@ -50,8 +55,8 @@ export interface SessionIdentity {
     scholarId: string | null
 }
 
-/** 鍐呭瓨浼氳瘽锛氬埛鏂颁护鐗屼笉鍙锛岃闂护鐗屼笌 CSRF 鍙湪鏈〉鐢熷懡鍛ㄦ湡鍐呭瓨鍦ㄣ€?*/
-export const session = {
+/** 内存会话：刷新令牌不可读，访问令牌与 CSRF 只在当前页面生命周期内存在。 */
+export const session = shallowReactive({
     accessToken: null as string | null,
     csrfToken: null as string | null,
     identity: null as SessionIdentity | null,
@@ -66,7 +71,7 @@ export const session = {
         this.csrfToken = null
         this.identity = null
     },
-}
+})
 
 /** 渚涙祴璇曟敞鍏ワ細鏇挎崲 fetch 涓?trace 鐢熸垚鍣ㄣ€?*/
 export function configureForTest(options: { fetch?: typeof fetch; base?: string; trace?: () => string }): void {
@@ -79,7 +84,26 @@ export function resetForTest(): void {
     fetchImpl = (input, init) => fetch(input, init)
     baseUrl = (import.meta.env?.VITE_ASP_GATEWAY ?? '') as string
     traceFactory = () => globalThis.crypto?.randomUUID?.() ?? `trace-${Date.now()}`
+    refreshInFlight = null
+    restoreInFlight = null
     session.clear()
+}
+
+/** 读取后端下发的非 HttpOnly `csrf_token` Cookie；不存在时返回 null。 */
+export function readCsrfCookie(): string | null {
+    if (typeof document === 'undefined') return null
+    for (const part of document.cookie.split(';')) {
+        const separator = part.indexOf('=')
+        if (separator < 0 || part.slice(0, separator).trim() !== 'csrf_token') continue
+        const raw = part.slice(separator + 1).trim()
+        if (!raw) return null
+        try {
+            return decodeURIComponent(raw)
+        } catch {
+            return raw
+        }
+    }
+    return null
 }
 
 export interface RequestOptions {
@@ -88,7 +112,7 @@ export interface RequestOptions {
     query?: Record<string, unknown>
     body?: unknown
     signal?: AbortSignal
-    /** 鍐呴儴鏍囪锛氬凡閲嶈瘯杩囧埛鏂帮紝閬垮厤寰幆銆?*/
+    /** 内部标记：已重试过刷新，避免循环。 */
     retried?: boolean
     binary?: boolean
 }
@@ -145,15 +169,31 @@ async function parse<T>(response: Response): Promise<T> {
     return envelope.data
 }
 
-/** 鍒锋柊璁块棶浠ょ墝锛涘埛鏂板け璐ュ嵆瑙嗕负浼氳瘽澶辨晥锛屼笉鎶婁护鐗屽啓鍏ユ寔涔呭瓨鍌ㄣ€?*/
-async function refreshAccessToken(): Promise<boolean> {
-    if (!session.csrfToken) return false
+let refreshInFlight: Promise<boolean> | null = null
+let restoreInFlight: Promise<void> | null = null
+
+/**
+ * 刷新访问令牌；并发 401 共用同一次刷新，避免刷新令牌轮换竞争触发重用检测。
+ * 刷新失败即视为会话失效，不把令牌写入持久存储。
+ */
+function refreshAccessToken(): Promise<boolean> {
+    if (refreshInFlight) return refreshInFlight
+    // 页面重载后内存令牌为空，此时从双提交 Cookie 取 CSRF 值；接口响应中的 csrfToken 仍优先。
+    const csrf = session.csrfToken ?? readCsrfCookie()
+    if (!csrf) return Promise.resolve(false)
+    refreshInFlight = performRefresh(csrf).finally(() => {
+        refreshInFlight = null
+    })
+    return refreshInFlight
+}
+
+async function performRefresh(csrf: string): Promise<boolean> {
     const response = await fetchImpl(buildUrl('/api/v1/auth/refresh'), {
         method: 'POST',
         credentials: 'include',
         headers: {
             Accept: 'application/json',
-            'X-CSRF-Token': session.csrfToken,
+            'X-CSRF-Token': csrf,
             'X-Trace-Id': traceFactory(),
         },
     })
@@ -177,7 +217,29 @@ async function refreshAccessToken(): Promise<boolean> {
     return true
 }
 
-/** 缁熶竴璇锋眰鍏ュ彛锛?01 鏃跺埛鏂颁竴娆″苟閲嶆斁锛屽叾浣欓敊璇師鏍锋姏鍑恒€?*/
+/**
+ * 页面启动时恢复会话：刷新令牌仍在 HttpOnly Cookie 中，用 `csrf_token` Cookie 值作为 CSRF 头调用刷新接口，
+ * 成功则把新访问令牌、CSRF 与身份写回内存。没有 CSRF Cookie 时直接跳过；
+ * 刷新失败或网络异常保持未登录，不阻塞页面挂载。
+ */
+export function restoreSession(): Promise<void> {
+    if (session.accessToken) return Promise.resolve()
+    if (restoreInFlight) return restoreInFlight
+    const csrf = readCsrfCookie()
+    if (!csrf) return Promise.resolve()
+    restoreInFlight = (async () => {
+        try {
+            await refreshAccessToken()
+        } catch {
+            session.clear()
+        } finally {
+            restoreInFlight = null
+        }
+    })()
+    return restoreInFlight
+}
+
+/** 统一请求入口：401 时刷新一次并重放，其余错误原样抛出。 */
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
     const method = options.method ?? 'GET'
     const response = await fetchImpl(buildUrl(path, options.query), {
@@ -202,9 +264,11 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
     return parse<T>(response)
 }
 
-/** 鍙妫€绱細鍙傛暟涓庡绾?search.openapi.yaml 鍚屽悕鍚屼箟銆?*/
+/** 只读检索：参数与契约 search.openapi.yaml 同名同义。 */
 export interface SearchQuery {
     q?: string
+    searchIn?: import('./contract').SearchIn
+    includeMock?: boolean
     type?: string[]
     field?: string[]
     institutionId?: string[]
@@ -221,6 +285,9 @@ export const api = {
     getScholarTimeline: (id: string, page: number, type?: import('./contract').OutputType) =>
         request<{ items: import('./contract').OutputSummary[]; page: number; size: number; total: number }>(
             `/api/v1/scholars/${encodeURIComponent(id)}/timeline`, { query: { type, page, size: 20 } }),
+    getScholarOutputs: (id: string, page = 1, size = 100) =>
+        request<{ items: import('./contract').OutputSummary[]; page: number; size: number; total: number }>(
+            `/api/v1/scholars/${encodeURIComponent(id)}/outputs`, { query: { page, size } }),
     getPortalCompleteness: (id: string) => request<import('./contract').PortalCompleteness>(`/api/v1/scholars/${encodeURIComponent(id)}/completeness`),
     /** 公开合作者列表：契约为数组响应，分页信息在响应头，客户端只消费数组并按满页推断是否还有更多。 */
     getScholarCoauthors: (id: string, page = 1, size = 20) =>
@@ -230,10 +297,10 @@ export const api = {
     setPortalVisibility: (id: string, body: import('./contract').PortalVisibility, key: string) =>
         request<import('./contract').ChangeReceipt>(`/api/v1/scholars/${encodeURIComponent(id)}/visibility`, { method: 'PUT', body, idempotencyKey: key }),
     searchOutputs: (query: SearchQuery) => request<import('./contract').SearchResult>('/api/v1/search/outputs', { query: { ...query } as Record<string, unknown> }),
-    searchScholars: (query: { q: string; page?: number; size?: number; institutionId?: string[] }) =>
+    searchScholars: (query: { q: string; page?: number; size?: number; institutionId?: string[]; field?: string[]; claimState?: 'claimed' | 'unclaimed'; facets?: string[]; sort?: string; includeMock?: boolean }) =>
         request<import('./contract').ScholarSearch>('/api/v1/search/scholars', { query: { ...query } as Record<string, unknown> }),
-    suggestSearch: (prefix: string, limit = 10, signal?: AbortSignal) =>
-        request<import('./contract').Suggestion[]>('/api/v1/search/suggest', { query: { prefix, limit }, signal }),
+    suggestSearch: (prefix: string, limit = 10, signal?: AbortSignal, includeMock?: boolean) =>
+        request<import('./contract').Suggestion[]>('/api/v1/search/suggest', { query: { prefix, limit, ...(includeMock === false ? { includeMock: false } : {}) }, signal }),
     getScholarPortal: (id: string) => request<import('./contract').ScholarPortal>(`/api/v1/scholars/${encodeURIComponent(id)}`),
     getOutput: (id: string) => request<import('./contract').OutputDetail>(`/api/v1/outputs/${encodeURIComponent(id)}`),
     getRelated: (id: string) => request<import('./contract').RelatedResults>(`/api/v1/outputs/${encodeURIComponent(id)}/related`),

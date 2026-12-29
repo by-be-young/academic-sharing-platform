@@ -9,6 +9,24 @@
     padding-bottom: 0;
 }
 
+/* 首屏品牌字：工业标识风竖排字标（上排「格物」、下排「志」＋ SCHOLARIS 墨块），
+   字形为上排大字削角重体，墨块与黄点随 currentColor 与信号黄令牌适配明暗主题。 */
+.atlas .hm-lockup {
+    margin: var(--asp-space-3) 0 var(--asp-space-2);
+    width: min(100%, clamp(248px, 27vw, 368px));
+    line-height: 0;
+}
+
+.hm-lockup-art,
+.hm-lockup-art svg {
+    display: block;
+}
+
+.hm-lockup-art svg {
+    width: 100%;
+    height: auto;
+}
+
 .hm-tagline {
     max-width: 30ch;
     color: var(--asp-ink-muted);
@@ -208,7 +226,8 @@
 
 .hm-metrics {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    /* 成果档案计数远长于其余两项，加宽首列避免大数字贴边或溢出。 */
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr);
     border-bottom: 1px solid var(--asp-line);
 }
 
@@ -290,10 +309,11 @@
     display: block;
     min-width: 2ch;
     font-synthesis: none;
-    font-size: clamp(42px, 4.1vw, 62px);
+    font-size: clamp(34px, 3.2vw, 54px);
     line-height: 0.95;
     font-weight: 500;
     letter-spacing: -0.02em;
+    white-space: nowrap;
 }
 
 .hm-metric-num .metric-value {
@@ -978,6 +998,10 @@
 }
 
 @media (max-width: 900px) {
+    .atlas .hm-lockup {
+        width: min(100%, clamp(240px, 38vw, 320px));
+    }
+
     .hm-distributions {
         grid-template-columns: minmax(0, 1fr);
     }
@@ -1072,7 +1096,7 @@
     }
 
     .hm-metric-num {
-        font-size: 30px;
+        font-size: clamp(22px, 7.6vw, 30px);
     }
 
     .hm-metric-label {

@@ -8,6 +8,7 @@ import StatePanel from '@/components/StatePanel.vue'
 import ScholarAvatar from '@/components/ScholarAvatar.vue'
 import WorkGate from '@/components/WorkGate.vue'
 import type { IconName } from '@/components/icons'
+import { canMaintainPortal } from '@/api/permissions'
 import { api, ApiError, session } from '@/api/client'
 import type { PortalCompleteness, ScholarCard, ScholarPortal } from '@/api/contract'
 
@@ -53,8 +54,8 @@ async function searchScholars(): Promise<void> {
     try {
         const result = await api.searchScholars({ q: keyword, page: 1, size: 6 })
         if (sequence !== pickSequence) return
-        pickResults.value = result.items
-        pickTotal.value = result.total
+        pickResults.value = result.items.filter(item => canMaintainPortal(item.id))
+        pickTotal.value = pickResults.value.length
         pickState.value = 'done'
     } catch (error) {
         if (sequence !== pickSequence) return
@@ -72,6 +73,11 @@ async function load(): Promise<void> {
     visibility.value = ''
     if (!signedIn) {
         status.value = 'guest'
+        return
+    }
+    if (!canMaintainPortal(id || undefined)) {
+        status.value = 'forbidden'
+        message.value = '请使用已获该学者门户维护授权的账号。'
         return
     }
     if (!id) {
@@ -198,7 +204,7 @@ watch(scholarId, () => void load(), { immediate: true })
                 <div class="wb-pick-head-text">
                     <p class="wb-pick-kicker mono">SCHOLAR PORTAL / 门户入口</p>
                     <h2 id="wb-pick-title">选择要维护的学者门户</h2>
-                    <p class="wb-pick-desc">搜索并选择学者档案，直接进入该门户维护信息与可见范围；未获授权时会给出提示。</p>
+                    <p class="wb-pick-desc">搜索结果只列出当前账号可维护的学者门户。</p>
                 </div>
             </header>
 

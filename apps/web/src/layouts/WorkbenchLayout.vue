@@ -6,7 +6,7 @@ import Breadcrumb from '@/components/Breadcrumb.vue'
 import Icon from '@/components/Icon.vue'
 import type { IconName } from '@/components/icons'
 import { session } from '@/api/client'
-import { ADMIN_MODULE_PERMISSION, hasPermission, type PermissionCode } from '@/api/permissions'
+import { ADMIN_MODULE_PERMISSION, hasPermission, portalTarget, showPortalEntry, type PermissionCode } from '@/api/permissions'
 
 /**
  * 工作台外壳：桌面左侧模块图标导航，顶部面包屑与状态汇总芯片；
@@ -23,7 +23,7 @@ interface WorkModule {
 const groups: { key: string; title: string; items: WorkModule[] }[] = [
     {
         key: 'applicant',
-        title: '申请与维护',
+        title: '个人工作台',
         items: [
             { label: '我的申请', route: 'claim-status', icon: 'claim' },
             { label: '门户维护', route: 'profile-manage', icon: 'id-card' },
@@ -42,27 +42,19 @@ const groups: { key: string; title: string; items: WorkModule[] }[] = [
     },
 ]
 
-const allModules = groups.flatMap((group) => group.items)
-
 const route = useRoute()
 const currentName = computed(() => String(route.name ?? ''))
-const currentModule = computed(() => allModules.find((item) => item.route === currentName.value))
-/** 会话令牌只在内存保存；路由切换时重新读取以反映登录或退出 */
-const signedIn = computed(() => {
-    void route.fullPath
-    return Boolean(session.accessToken)
-})
-/** 已登录但缺少对应权限的管理模块不进入导航；访客保留全部入口，点击后走登录门禁。 */
-const visibleGroups = computed(() => {
-    void route.fullPath
-    const signed = signedIn.value
-    return groups
-        .map((group) => ({
-            ...group,
-            items: group.items.filter((item) => !item.permission || !signed || hasPermission(item.permission)),
-        }))
-        .filter((group) => group.items.length > 0)
-})
+const signedIn = computed(() => Boolean(session.accessToken))
+/** 当前页标记与导航使用同一份可见清单，访客不暴露管理模块。 */
+const visibleGroups = computed(() => groups.map(group => ({
+    ...group,
+    items: group.items.filter(item => {
+        if (item.route === 'profile-manage') return showPortalEntry()
+        return !item.permission || hasPermission(item.permission)
+    }),
+})).filter(group => group.items.length > 0))
+const currentModule = computed(() => visibleGroups.value
+    .flatMap(group => group.items).find(item => item.route === currentName.value))
 const loginTarget = computed(() => (signedIn.value
     ? { name: 'login' }
     : { name: 'login', query: { redirect: route.fullPath } }))
@@ -121,7 +113,7 @@ onMounted(revealActiveModule)
                             :key="item.route"
                             class="wb-nav-item"
                             :class="{ 'is-active': isActive(item) }"
-                            :to="{ name: item.route }"
+                            :to="item.route === 'profile-manage' ? portalTarget() : { name: item.route }"
                             :aria-current="isActive(item) ? 'page' : undefined"
                         >
                             <span class="wb-nav-icon" aria-hidden="true"><Icon :name="item.icon" :size="18" /></span>

@@ -3,7 +3,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, provide, reactive, ref,
 import { RouterView, useRoute, useRouter } from 'vue-router'
 
 import { api } from '@/api/client'
-import { BROWSE_SORT, BROWSE_YEAR_FROM } from '@/api/browse'
+import { BROWSE_SORT, BROWSE_TYPES } from '@/api/browse'
 import type { ScholarCard } from '@/api/contract'
 import { fieldLabel, formatCount, typeLabel } from '@/api/format'
 import { statistics } from '@/api/statistics'
@@ -38,7 +38,7 @@ import {
 const route = useRoute()
 const router = useRouter()
 
-const FALLBACK_FIELD = 'SYN-F01'
+const FALLBACK_FIELD = 'OA-SOC'
 type FilterSection = StatsFilterSection
 type YearPreset = 'all' | 'recent3' | 'recent5'
 
@@ -483,7 +483,7 @@ async function runScholarSearch(query: string): Promise<void> {
     scholarError.value = ''
     scholarSearched.value = false
     try {
-        const result = await api.searchScholars({ q: query, page: 1, size: 6 })
+        const result = await api.searchScholars({ q: query, page: 1, size: 6, includeMock: false })
         if (token !== scholarToken) return
         scholarResults.value = mapScholars(result.items ?? [])
         scholarSearched.value = true
@@ -629,9 +629,10 @@ async function prepareScope(): Promise<void> {
     let exampleScholarName = ''
     try {
         const result = await api.searchOutputs({
-            yearFrom: BROWSE_YEAR_FROM,
+            type: [...BROWSE_TYPES],
             sort: BROWSE_SORT,
             size: 6,
+            includeMock: false,
             facets: ['field'],
         })
         options = (result.facets.field ?? [])

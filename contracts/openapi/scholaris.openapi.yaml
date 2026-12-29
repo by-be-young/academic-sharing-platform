@@ -56,7 +56,8 @@ paths:
                 type: string
                 minLength: 1
             Set-Cookie:
-              description: 刷新 Cookie 使用 HttpOnly、Secure 和同站策略；退出时令 Cookie 立即过期。
+              description: 响应下发两个会话 Cookie：`refresh_token` 为 HttpOnly、Secure、SameSite=Strict、Path=/api/v1/auth 的刷新凭据；`csrf_token`
+                为非 HttpOnly、Secure、SameSite=Strict、Path=/ 的双提交值，与响应体 `csrfToken` 同值，供页面重载后读取并填入 `X-CSRF-Token`。退出时两者均令 Cookie 立即过期。
               schema:
                 type: string
             Cache-Control:
@@ -140,7 +141,8 @@ paths:
                 type: string
                 minLength: 1
             Set-Cookie:
-              description: 刷新 Cookie 使用 HttpOnly、Secure 和同站策略；退出时令 Cookie 立即过期。
+              description: 响应下发两个会话 Cookie：`refresh_token` 为 HttpOnly、Secure、SameSite=Strict、Path=/api/v1/auth 的刷新凭据；`csrf_token`
+                为非 HttpOnly、Secure、SameSite=Strict、Path=/ 的双提交值，与响应体 `csrfToken` 同值，供页面重载后读取并填入 `X-CSRF-Token`。退出时两者均令 Cookie 立即过期。
               schema:
                 type: string
             Cache-Control:
@@ -212,7 +214,8 @@ paths:
     post:
       operationId: refreshToken
       summary: 刷新会话
-      description: 校验可信 Origin、CSRF 值及刷新会话，轮换刷新 Cookie；检测到旧令牌重用时撤销会话。
+      description: 校验可信 Origin、CSRF 值及刷新会话，轮换刷新 Cookie 与 CSRF Cookie；检测到旧令牌重用时撤销会话。页面重载后前端读取 `csrf_token` Cookie 的值填入 `X-CSRF-Token`
+        调用本操作恢复会话。
       security:
       - refreshCookie: []
         csrfHeader: []
@@ -226,7 +229,8 @@ paths:
                 type: string
                 minLength: 1
             Set-Cookie:
-              description: 刷新 Cookie 使用 HttpOnly、Secure 和同站策略；退出时令 Cookie 立即过期。
+              description: 响应下发两个会话 Cookie：`refresh_token` 为 HttpOnly、Secure、SameSite=Strict、Path=/api/v1/auth 的刷新凭据；`csrf_token`
+                为非 HttpOnly、Secure、SameSite=Strict、Path=/ 的双提交值，与响应体 `csrfToken` 同值，供页面重载后读取并填入 `X-CSRF-Token`。退出时两者均令 Cookie 立即过期。
               schema:
                 type: string
             Cache-Control:
@@ -304,7 +308,8 @@ paths:
                 type: string
                 minLength: 1
             Set-Cookie:
-              description: 刷新 Cookie 使用 HttpOnly、Secure 和同站策略；退出时令 Cookie 立即过期。
+              description: 响应下发两个会话 Cookie：`refresh_token` 为 HttpOnly、Secure、SameSite=Strict、Path=/api/v1/auth 的刷新凭据；`csrf_token`
+                为非 HttpOnly、Secure、SameSite=Strict、Path=/ 的双提交值，与响应体 `csrfToken` 同值，供页面重载后读取并填入 `X-CSRF-Token`。退出时两者均令 Cookie 立即过期。
               schema:
                 type: string
             Cache-Control:
@@ -430,8 +435,8 @@ paths:
     get:
       operationId: searchOutputs
       summary: 成果检索与分面
-      description: 空查询40001；size超100截断，非法sort回退relevance并记录；三种模式relevance/citations/recency，不兼容旧字段加方向写法。分面基于全部过滤结果，不按认领默认过滤/降权。ES失败50301。深分页PIT+search_after及窗口/时限见common的x-pagination-policy。
-        同一过滤字段按 OR 匹配，跨字段按 AND 组合。
+      description: 空查询40001；size超100截断，非法sort回退relevance并记录，非法searchIn回退all并记录；三种排序模式relevance/citations/recency，不兼容旧字段加方向写法。分面基于全部过滤结果，不按认领默认过滤/降权。includeMock
+        默认true包含合成样例，false仅返回真实成果。ES失败50301。深分页PIT+search_after及窗口/时限见common的x-pagination-policy。 同一过滤字段按 OR 匹配，跨字段按 AND 组合。
       security: []
       responses:
         '200':
@@ -529,6 +534,26 @@ paths:
         description: 关键词；关键词和过滤条件至少有一项。
         schema:
           type: string
+      - name: searchIn
+        in: query
+        required: false
+        description: 关键词检索范围：all（默认，跨标题、摘要、关键词、来源与作者/机构）、title（标题）、author（作者姓名）、keyword（关键词、摘要与来源）、institution（作者机构）；其他值回退all并记录。
+        schema:
+          type: string
+          enum:
+          - all
+          - title
+          - author
+          - keyword
+          - institution
+          default: all
+      - name: includeMock
+        in: query
+        required: false
+        description: 是否包含合成样例数据，默认true；false仅返回真实成果，非法布尔值返回400。
+        schema:
+          type: boolean
+          default: true
       - name: type
         in: query
         required: false
@@ -641,7 +666,8 @@ paths:
     get:
       operationId: searchScholars
       summary: 学者检索
-      description: 仅返回允许公开的档案，不按认领状态默认过滤；普通列表默认20、上限100超限截断。本操作当前只有页码入口，不提供游标。 同一过滤字段按 OR 匹配，跨字段按 AND 组合。
+      description: 仅返回允许公开的档案，不按认领状态默认过滤；普通列表默认20、上限100超限截断。includeMock 默认true包含合成样例，false仅返回真实学者。本操作当前只有页码入口，不提供游标。 同一过滤字段按 OR
+        匹配，跨字段按 AND 组合。
       security: []
       responses:
         '200':
@@ -750,6 +776,13 @@ paths:
           uniqueItems: true
         style: form
         explode: true
+      - name: includeMock
+        in: query
+        required: false
+        description: 是否包含合成样例学者，默认true；false仅返回真实学者，非法布尔值返回400。
+        schema:
+          type: boolean
+          default: true
       x-request-example:
         method: GET
         path: /api/v1/search/scholars
@@ -759,7 +792,7 @@ paths:
     get:
       operationId: suggestSearch
       summary: 搜索联想
-      description: 按标题或学者姓名的前缀/拼音联想，最多返回 limit 条公开建议，不返回未公开对象。
+      description: 按标题或学者姓名的前缀/拼音联想，最多返回 limit 条公开建议，不返回未公开对象。includeMock 默认true包含合成样例，false仅返回真实数据。
       security: []
       responses:
         '200':
@@ -813,6 +846,13 @@ paths:
           type: integer
           minimum: 1
           default: 10
+      - name: includeMock
+        in: query
+        required: false
+        description: 是否包含合成样例，默认true；false仅返回真实成果与学者，非法布尔值返回400。
+        schema:
+          type: boolean
+          default: true
       x-request-example:
         method: GET
         path: /api/v1/search/suggest
@@ -5163,7 +5203,7 @@ paths:
     get:
       operationId: getFieldForecast
       summary: 查询领域热度预测
-      description: 前三期均值预测，至少5期训练和最后3期顺序验证；MAE不高于上一期值基线才展示，否则prediction_unavailable。指定snapshotId时继承原年份和机构范围，领域及显式年份冲突400；回显snapshotId。
+      description: 按请求 UTC 当前年排除当年及以后实绩，至少5期训练和最后3期顺序验证，不足返回insufficient_data。前三期实绩均值的MAE不高于上一期值基线时逐年递推三期均值，仅返回今年和明年，否则prediction_unavailable。指定snapshotId时继承原年份和机构范围，领域及显式年份冲突400；回显snapshotId。
       security: []
       responses:
         '200':
@@ -8176,6 +8216,11 @@ components:
       in: header
       name: X-CSRF-Token
       description: 与会话绑定的 CSRF 值，同时检查 Origin。
+    csrfCookie:
+      type: apiKey
+      in: cookie
+      name: csrf_token
+      description: 非 HttpOnly 的双提交 Cookie，值与响应体 `csrfToken` 相同并随刷新轮换；页面重载后前端读取其值填入 `X-CSRF-Token`，本身不单独作为鉴权凭据。
 x-review-status:
   reviewer: 吴昌骏
   reviewedAt: '2026-11-30'
@@ -8189,7 +8234,8 @@ x-auth-policy:
   accessTokenSeconds: 900
   refreshIdleSeconds: 604800
   refreshAbsoluteSeconds: 2592000
-  description: 访问令牌存于页面内存；刷新采用同站 HttpOnly、Secure Cookie、轮换和重用检测。刷新与退出检查 Origin 及 CSRF。退出和撤权即时生效。网关去除外部身份头并注入可信身份，服务执行对象级授权。注册匿名开放，注册即签发会话，新账号默认零权限，用户名唯一。
+  description: 访问令牌存于页面内存；刷新采用同站 HttpOnly、Secure Cookie、轮换和重用检测，CSRF 值另写入同站 Secure 的 `csrf_token` 双提交 Cookie，页面重载后前端读取其值并以刷新 Cookie
+    换取新访问令牌、恢复会话。刷新与退出检查 Origin 及 CSRF；前端不写 localStorage 与 sessionStorage。退出和撤权即时生效。网关去除外部身份头并注入可信身份，服务执行对象级授权。注册匿名开放，注册即签发会话，新账号默认零权限，用户名唯一。
   operations:
   - register
   - login
@@ -8204,7 +8250,7 @@ x-pagination-policy:
   decision: D-02
   defaultSize: 20
   maxSize: 100
-  maxPageWindow: 10000
+  maxPageWindow: 2000000
   pitKeepAliveSeconds: 120
   cursorMaxAgeSeconds: 900
   description: 普通列表页码>=1、默认20、上限100超限截断并返回生效size；非法page/size返回400。成果深分页采用PIT+search_after，page与cursor互斥；有效page*size<=10000。游标服务端校验并绑定查询/排序/可见范围/快照；过滤排序改变须重查；PIT每次保活2分钟，应用游标从首次查询起最长15分钟。无效/到期/权限变化/旧索引移除400并给可区分原因要求重查；索引切换不静默迁移旧游标，旧索引清理兼容活动PIT。榜单另按固定快照。

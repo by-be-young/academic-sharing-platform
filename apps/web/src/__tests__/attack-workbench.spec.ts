@@ -127,14 +127,14 @@ describe('权限工具函数攻击性与边界用例', () => {
 })
 
 describe('工作台导航权限矩阵攻击性用例', () => {
-    it('访客保留全部 7 个入口，显示访客说明与带回跳的登录链接', async () => {
+    it('访客只保留个人入口，显示访客说明与带回跳的登录链接', async () => {
         session.clear()
         const { wrapper } = await mountLayout('/workbench/admin/collection')
 
         expect(wrapper.findAll('.wb-nav-label').map((item) => item.text())).toEqual([
-            '我的申请', '门户维护', '采集任务', '认领审核', '数据治理', '审计记录', '权限范围',
+            '我的申请', '门户维护',
         ])
-        expect(wrapper.text()).toContain('管理模块')
+        expect(wrapper.text()).not.toContain('管理模块')
         expect(wrapper.get('.wb-guest').text()).toContain('访客模式')
         expect(wrapper.text()).toContain('未登录')
         const loginLinks = wrapper.findAllComponents(RouterLinkStub)
@@ -147,11 +147,11 @@ describe('工作台导航权限矩阵攻击性用例', () => {
         wrapper.unmount()
     })
 
-    it('已登录零权限只保留申请与维护入口，隐藏管理分组与访客条', async () => {
+    it('已登录未绑定学者只保留申请入口，隐藏管理分组与访客条', async () => {
         signIn([])
         const { wrapper } = await mountLayout('/workbench/admin/collection')
 
-        expect(wrapper.findAll('.wb-nav-label').map((item) => item.text())).toEqual(['我的申请', '门户维护'])
+        expect(wrapper.findAll('.wb-nav-label').map((item) => item.text())).toEqual(['我的申请'])
         expect(wrapper.text()).not.toContain('管理模块')
         expect(wrapper.find('.wb-guest').exists()).toBe(false)
         expect(wrapper.text()).toContain('已登录')
@@ -173,7 +173,7 @@ describe('工作台导航权限矩阵攻击性用例', () => {
         const { wrapper } = await mountLayout('/workbench/claims')
 
         expect(wrapper.findAll('.wb-nav-label').map((item) => item.text())).toEqual([
-            '我的申请', '门户维护', ...expectedAdmin,
+            '我的申请', ...expectedAdmin,
         ])
         expect(wrapper.text().includes('管理模块')).toBe(expectedAdmin.length > 0)
         wrapper.unmount()
@@ -182,21 +182,36 @@ describe('工作台导航权限矩阵攻击性用例', () => {
     it('permissions 为 null 的畸形身份按零权限处理，不崩溃', async () => {
         signIn(null)
         const { wrapper } = await mountLayout('/workbench/admin/claims')
-        expect(wrapper.findAll('.wb-nav-label').map((item) => item.text())).toEqual(['我的申请', '门户维护'])
+        expect(wrapper.findAll('.wb-nav-label').map((item) => item.text())).toEqual(['我的申请'])
         wrapper.unmount()
     })
 
-    it('会话清空后路由切换重新显示访客模式与全部入口', async () => {
+    it('会话清空后立即切换访客模式，隐藏所有管理入口', async () => {
         const { wrapper, router } = await mountLayout('/workbench/claims')
         expect(wrapper.find('.wb-guest').exists()).toBe(false)
 
         session.clear()
+        await flushPromises()
+        expect(wrapper.findAll('.wb-nav-label').map(item => item.text())).toEqual(['我的申请', '门户维护'])
         await router.push('/workbench/admin/claims')
         await flushPromises()
 
         expect(wrapper.find('.wb-guest').exists()).toBe(true)
-        expect(wrapper.findAll('.wb-nav-label')).toHaveLength(7)
+        expect(wrapper.findAll('.wb-nav-label')).toHaveLength(2)
         expect(wrapper.text()).toContain('未登录')
+        wrapper.unmount()
+    })
+
+    it('绑定学者可以维护自己的门户，管理权限不替代门户授权', async () => {
+        signIn(['data:govern'])
+        const { wrapper } = await mountLayout('/workbench/claims')
+        expect(wrapper.text()).not.toContain('门户维护')
+        session.set('token', 'csrf', { ...identity(['data:govern']), scholarId: '123' })
+        await flushPromises()
+        expect(wrapper.findAll('.wb-nav-label').map(item => item.text()))
+            .toEqual(['我的申请', '门户维护', '数据治理', '审计记录'])
+        const link = wrapper.findAllComponents(RouterLinkStub).find(item => item.text().includes('门户维护'))
+        expect(link?.props('to')).toEqual({ name: 'profile-manage', query: { scholar: '123' } })
         wrapper.unmount()
     })
 

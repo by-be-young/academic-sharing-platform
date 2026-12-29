@@ -2,7 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { configureForTest, resetForTest } from '@/api/client'
+import { configureForTest, resetForTest, session } from '@/api/client'
 import type { Envelope, ScholarCard, ScholarPortal } from '@/api/contract'
 import OutputView from '@/views/OutputView.vue'
 import ScholarView from '@/views/ScholarView.vue'
@@ -88,7 +88,7 @@ describe('页面 03 门户：局部失败', () => {
         expect(router.currentRoute.value.path).toBe('/archive/scholars/2')
     })
 
-    it('学者目录无关键词时从最近成果作者自动检索首位，并展示可点击作者速览', async () => {
+    it('学者目录无关键词时只展示最近成果作者速览，不自动填入默认姓名发起检索', async () => {
         const requested: string[] = []
         respond(url => {
             requested.push(url)
@@ -126,11 +126,15 @@ describe('页面 03 门户：局部失败', () => {
         await settle(wrapper)
         await settle(wrapper)
 
-        expect(router.currentRoute.value.query.q).toBe('甲作者')
+        expect(router.currentRoute.value.query.q).toBeUndefined()
         expect(wrapper.findAll('.arc-author-chip')).toHaveLength(2)
         expect(wrapper.get('.arc-author-strip').text()).toContain('乙作者')
+        expect(requested.some(url => url.includes('/search/scholars') && url.includes('q='))).toBe(false)
+        expect(wrapper.get<HTMLInputElement>('#scholar-query').element.value).toBe('')
+        await wrapper.findAll('.arc-author-chip')[0]!.trigger('click')
+        await settle(wrapper)
+        expect(router.currentRoute.value.query.q).toBe('甲作者')
         expect(wrapper.findAll('.arc-scholar')).toHaveLength(1)
-        expect(requested.some(url => url.includes('/search/scholars') && url.includes('q='))).toBe(true)
     })
 
     it('研究领域不可用时仅该板块降级，成果计数照常展示', async () => {
@@ -223,7 +227,27 @@ describe('页面 03 门户：局部失败', () => {
         expect(wrapper.findAll('button').some((button) => button.text().includes('加载更多'))).toBe(false)
     })
 
+    it('管理员未获当前学者授权时隐藏维护和完善度，即使 URL 指定完善度也不请求', async () => {
+        session.set('token', 'csrf', { accountId: '1', username: 'admin', scholarId: '2', permissions: ['data:govern'] })
+        const calls: string[] = []
+        respond(url => {
+            calls.push(url)
+            if (url.includes('/timeline')) return { status: 200, body: envelope({ items: [], page: 1, size: 20, total: 0 }) }
+            return { status: 200, body: envelope(portal) }
+        })
+        const router = routerAt('/archive/scholars/900001?tab=completeness')
+        await router.isReady()
+        const wrapper = mount(ScholarView, { global: { plugins: [router] } })
+        await settle(wrapper)
+        expect(wrapper.find('.arc-profile-tabs').exists()).toBe(true)
+        expect(wrapper.text()).not.toContain('维护门户')
+        expect(wrapper.text()).not.toContain('完善度')
+        expect(calls.some(url => url.includes('/completeness'))).toBe(false)
+        wrapper.unmount()
+    })
+
     it('完善度分段：登录后可查看，缺失项以时间轴展示', async () => {
+        session.set('token', 'csrf', { accountId: '1', username: 'owner', scholarId: '900001', permissions: [] })
         respond(url => {
             if (url.includes('/completeness')) {
                 return {
@@ -246,6 +270,7 @@ describe('页面 03 门户：局部失败', () => {
         const wrapper = mount(ScholarView, { global: { plugins: [router] } })
         await settle(wrapper)
 
+        expect(wrapper.text()).toContain('维护门户')
         const tiles = wrapper.get('.arc-completeness-tiles')
         expect(tiles.text()).toContain('缺失字段')
         expect(tiles.text()).toContain('未关联成果')
@@ -286,6 +311,50 @@ describe('页面 04 成果详情：权限与局部失败', () => {
 
         expect(wrapper.text()).toContain('无权查看这项成果')
         expect(wrapper.text()).not.toContain('来源追溯')
+    })
+
+    it('关键词链接带检索范围 keyword，点击后按关键词/摘要检索', async () => {
+        respond((url) => {
+            if (url.includes('/related')) return { status: 200, body: envelope({ items: [], total: 0 }) }
+            if (url.includes('/source-completeness')) {
+                return { status: 200, body: envelope({ sourceCount: 0, registeredSourceCount: 0, missingFields: [], ruleVersion: 'SRC-COMP-1' }) }
+            }
+            if (url.includes('/supplement')) {
+                return { status: 200, body: envelope({ generated: false, questions: [], contributions: [], links: [] }) }
+            }
+            return {
+                status: 200,
+                body: envelope({
+                    summary: {
+                        id: '900002', type: 'paper', title: 'SYNTHETIC 关键词跳转样例',
+                        authors: [{ id: '900001', name: '林一', institutionNames: ['示例大学'], claimState: 'claimed' }],
+                        relatedDate: { value: '2024', precision: 'year' }, citationCount: 1,
+                    },
+                    abstract: '关键词跳转样例摘要。',
+                    sources: [{ sourceId: '900402', url: 'https://example.org/2', collectedAt: '2026-11-12T02:00:00Z' }],
+                    typeDetails: { type: 'paper', doi: null, venue: null, keywords: ['digital activism', '自由表达'], citationCount: 1 },
+                    authorships: [{ scholarId: '900001', name: '林一', authorOrder: 1, role: null, institutionIds: ['900101'] }],
+                    institutions: [{ id: '900101', name: '示例大学' }],
+                    fields: ['0812'],
+                    keywords: ['digital activism', '自由表达'],
+                    relatedOutputs: [],
+                }),
+            }
+        })
+        const router = routerAt('/archive/outputs/900002')
+        await router.isReady()
+        const wrapper = mount(OutputView, { global: { plugins: [router] } })
+        await settle(wrapper)
+
+        const anchors = wrapper.findAll('a.arc-keyword')
+        expect(anchors).toHaveLength(2)
+        const target = new URL(anchors[0]!.attributes('href')!, 'https://example.invalid')
+        expect(target.pathname).toBe('/archive/outputs')
+        expect(target.searchParams.get('q')).toBe('digital activism')
+        expect(target.searchParams.get('searchIn')).toBe('keyword')
+        await anchors[0]!.trigger('click')
+        await settle(wrapper)
+        expect(router.currentRoute.value.query).toMatchObject({ q: 'digital activism', searchIn: 'keyword' })
     })
 
     it.each(['成功', '空字段', '失败'])('补充信息%s时正文、引用及来源独立可用', async (scenario) => {

@@ -469,6 +469,56 @@ describe('检索页攻击性与边界用例', () => {
         wrapper.unmount()
     })
 
+    it('选定年份后分面收缩，起止年份仍可继续调整', async () => {
+        respond((url) => {
+            const params = new URL(url, 'https://gateway.invalid').searchParams
+            const filtered = params.get('yearFrom') !== null && params.get('yearFrom') !== '1'
+            const year = filtered
+                ? [{ value: '2021', count: 1 }]
+                : [{ value: '2020', count: 3 }, { value: '2021', count: 1 }, { value: '2022', count: 2 }]
+            return { status: 200, body: envelope({ ...oneResult, facets: { ...oneResult.facets, year } }) }
+        })
+        const { wrapper, router } = await mountSearch({})
+        const from = wrapper.get('#year-from')
+
+        await from.setValue('2021')
+        await from.trigger('change')
+        await settle(wrapper)
+        expect(router.currentRoute.value.query).toEqual({ yearFrom: '2021' })
+        // 带年份筛选的响应只剩 2021 一个分面桶，输入范围仍保留完整可用年份
+        expect(wrapper.get('#year-from').attributes('min')).toBe('2020')
+        expect(wrapper.get('#year-from').attributes('max')).toBe('2022')
+
+        await from.setValue('2020')
+        await from.trigger('change')
+        await settle(wrapper)
+        expect(router.currentRoute.value.query).toEqual({ yearFrom: '2020' })
+
+        const to = wrapper.get('input[aria-label="结束年份"]')
+        await to.setValue('2022')
+        await to.trigger('change')
+        await settle(wrapper)
+        expect(router.currentRoute.value.query).toEqual({ yearFrom: '2020', yearTo: '2022' })
+        wrapper.unmount()
+    })
+
+    it('直接打开带年份条件的链接也能调整起止年份', async () => {
+        respond(() => ({
+            status: 200,
+            body: envelope({ ...oneResult, facets: { ...oneResult.facets, year: [{ value: '2021', count: 1 }] } }),
+        }))
+        const { wrapper, router } = await mountSearch({ yearFrom: '2021', yearTo: '2021' })
+        const from = wrapper.get('#year-from')
+
+        expect(from.attributes('min')).toBe('1')
+        expect(from.attributes('max')).toBe('9999')
+        await from.setValue('2020')
+        await from.trigger('change')
+        await settle(wrapper)
+        expect(router.currentRoute.value.query).toEqual({ yearFrom: '2020', yearTo: '2021' })
+        wrapper.unmount()
+    })
+
     it('清空结束年份会移除 URL 中的 yearTo，同时保留其他条件', async () => {
         respond(() => ({ status: 200, body: envelope(oneResult) }))
         const { wrapper, router } = await mountSearch({ q: '治理', yearFrom: '2018', yearTo: '2024' })
@@ -507,7 +557,7 @@ describe('检索页攻击性与边界用例', () => {
     it.each([
         [5, ['1', '2', '3', '4', '5'], 0],
         [7, ['1', '2', '3', '4', '5', '6', '7'], 0],
-        [8, ['1', '2', '8'], 1],
+        [8, ['1', '2', '3', '4', '5', '8'], 1],
     ])('小页码场景 total=%s 时省略号仅在缺口出现', async (total, expectedNumbers, expectedGaps) => {
         respond(() => ({
             status: 200,
@@ -524,13 +574,18 @@ describe('检索页攻击性与边界用例', () => {
     })
 
     it.each([
-        [1000, 1000, ['1', '999', '1000'], 1, false],
-        [1001, 1001, ['1', '999', '1000', '1001'], 1, true],
-        [2500, 1000, ['1', '999', '1000', '1001'], 1, false],
-        [100000, 5000, ['1', '999', '1000', '5000'], 2, true],
+        [8, 1, ['1', '2', '3', '4', '5', '8'], 1],
+        [8, 3, ['1', '2', '3', '4', '5', '8'], 1],
+        [8, 4, ['1', '2', '3', '4', '5', '6', '7', '8'], 0],
+        [8, 6, ['1', '4', '5', '6', '7', '8'], 1],
+        [100, 4, ['1', '2', '3', '4', '5', '6', '10'], 1],
+        [104128, 1, ['1', '2', '3', '4', '5', '10'], 1],
+        [104128, 4, ['1', '2', '3', '4', '5', '6', '10'], 1],
+        [104128, 8, ['1', '6', '7', '8', '9', '10'], 1],
+        [104128, 10, ['1', '6', '7', '8', '9', '10'], 1],
     ])(
-        '页码条在 total=%s、current=%s 时无重复省略号并正确标记边界',
-        async (total, current, expectedNumbers, expectedGaps, boundary) => {
+        '页码条在 total=%s、current=%s 时最多展示前 10 页并按首末页与当前页前后各两页收口',
+        async (total, current, expectedNumbers, expectedGaps) => {
             respond(() => ({
                 status: 200,
                 body: envelope({ ...oneResult, page: null, total: total * 10, nextCursor: 'next-cursor' }),
@@ -538,23 +593,41 @@ describe('检索页攻击性与边界用例', () => {
             const { wrapper } = await mountSearch({
                 q: '治理',
                 page: String(current),
-                ...(current > 1000 ? { cursor: 'cursor-1' } : {}),
             })
 
-            expect(wrapper.findAll('.arc-page-num').map((button) => button.text())).toEqual(expectedNumbers)
+            const numbers = wrapper.findAll('.arc-page-num')
+            expect(numbers.map((button) => button.text())).toEqual(expectedNumbers)
             expect(wrapper.findAll('.arc-page-gap')).toHaveLength(expectedGaps)
-            const boundaryButton = wrapper.findAll('.arc-page-num').find((button) => button.text() === '1000')!
-            if (current > 1000) {
-                expect(boundaryButton.classes()).toContain('is-boundary')
-            } else {
-                expect(boundaryButton.classes()).not.toContain('is-boundary')
-            }
-            expect(boundary).toBe(current > 1000)
+            numbers.forEach((button) => expect(button.classes()).not.toContain('is-boundary'))
+            const currentButton = numbers.find((button) => button.text() === String(current))!
+            expect(currentButton.classes()).toContain('is-current')
+            expect(currentButton.attributes('disabled')).toBeDefined()
             wrapper.unmount()
         },
     )
 
-    it('跳页输入拒绝零、负数、小数、非数字、越界、深页与当前页，合法页码可跳转', async () => {
+    it('结果达到页数上限时末页全部可点且下一页禁用，超上限页码不请求深页', async () => {
+        respond(() => ({
+            status: 200,
+            body: envelope({ ...oneResult, page: null, total: 1041280, nextCursor: 'next-cursor' }),
+        }))
+        const { wrapper, router } = await mountSearch({ q: '治理', page: '10' })
+        const buttons = wrapper.findAll('.arc-page-num')
+        expect(buttons.map((button) => button.text())).toEqual(['1', '6', '7', '8', '9', '10'])
+        const state = Object.fromEntries(
+            buttons.map((button) => [button.text(), button.attributes('disabled') === undefined]),
+        )
+        expect(state).toEqual({ '1': true, '6': true, '7': true, '8': true, '9': true, '10': false })
+        expect(buttons.find((button) => button.text() === '10')!.classes()).toContain('is-current')
+        expect(wrapper.get('[aria-label="下一页"]').attributes('disabled')).toBeDefined()
+        expect(wrapper.get('.arc-pager-info').text()).toContain('仅展示前 100 条')
+        await buttons.find((button) => button.text() === '9')!.trigger('click')
+        await settle(wrapper)
+        expect(router.currentRoute.value.query).toEqual({ q: '治理', page: '9' })
+        wrapper.unmount()
+    })
+
+    it('跳页输入拒绝零、负数、小数、非数字、越界与当前页，最多跳到第 10 页', async () => {
         respond(() => ({
             status: 200,
             body: envelope({ ...oneResult, total: 120000, page: 5 }),
@@ -564,8 +637,8 @@ describe('检索页攻击性与边界用例', () => {
         const button = wrapper.get('.arc-page-go')
 
         expect(input.attributes('min')).toBe('1')
-        expect(input.attributes('max')).toBe('1000')
-        for (const invalid of ['0', '-1', '1.5', 'abc', '1001', '1200', '999999', '5']) {
+        expect(input.attributes('max')).toBe('10')
+        for (const invalid of ['0', '-1', '1.5', 'abc', '11', '12001', '999999', '5']) {
             await input.setValue(invalid)
             expect(button.attributes('disabled')).toBeDefined()
             await wrapper.get('.arc-pager-jump').trigger('submit')
@@ -573,11 +646,11 @@ describe('检索页攻击性与边界用例', () => {
             expect(router.currentRoute.value.query.page).toBe('5')
         }
 
-        await input.setValue('120')
+        await input.setValue('10')
         expect(button.attributes('disabled')).toBeUndefined()
         await wrapper.get('.arc-pager-jump').trigger('submit')
         await settle(wrapper)
-        expect(router.currentRoute.value.query.page).toBe('120')
+        expect(router.currentRoute.value.query.page).toBe('10')
         expect(router.currentRoute.value.query.cursor).toBeUndefined()
         wrapper.unmount()
     })
@@ -866,7 +939,79 @@ describe('学者目录攻击性与边界用例', () => {
         expect(wrapper.findAll('.arc-author-chip-name').map((chip) => chip.text())).toEqual([
             '作者0', '作者1', '作者2', '作者3', '作者4', '作者5', '作者6', '作者7',
         ])
-        expect(requests.some((url) => url.includes('/api/v1/search/scholars') && url.includes('q=%E4%BD%9C%E8%80%850'))).toBe(true)
+        expect(requests.some((url) => url.includes('/api/v1/search/scholars'))).toBe(false)
+        expect(wrapper.get<HTMLInputElement>('#scholar-query').element.value).toBe('')
+        wrapper.unmount()
+    })
+
+    it('无关键词进入时停在空态且不自动检索默认作者', async () => {
+        const requests: string[] = []
+        respond((url) => {
+            requests.push(url)
+            if (url.includes('/api/v1/search/outputs')) {
+                return {
+                    status: 200,
+                    body: envelope({
+                        ...oneResult,
+                        items: [{
+                            ...oneResult.items[0]!,
+                            authors: [
+                                { id: 'A0', name: '默认作者', institutionNames: [], claimState: 'claimed' },
+                                { id: 'A1', name: '次位作者', institutionNames: [], claimState: 'claimed' },
+                            ],
+                        }],
+                    }),
+                }
+            }
+            return { status: 200, body: envelope(scholarResult) }
+        })
+        const { wrapper, router } = await mountScholars({})
+        await settle(wrapper)
+        await settle(wrapper)
+        const input = wrapper.get('#scholar-query').element as HTMLInputElement
+        expect(router.currentRoute.value.query.q).toBeUndefined()
+        expect(input.value).toBe('')
+        expect(wrapper.findAll('.arc-scholar')).toHaveLength(0)
+        expect(wrapper.findAll('.arc-author-chip')).toHaveLength(2)
+        expect(wrapper.text()).toContain('输入姓名检索学者')
+        expect(requests.filter((url) => url.includes('/api/v1/search/scholars'))).toHaveLength(0)
+
+        // 清空后仍可点选速览作者重新发起检索。
+        await wrapper.findAll('.arc-author-chip')[1]!.trigger('click')
+        await settle(wrapper)
+        expect(router.currentRoute.value.query.q).toBe('次位作者')
+        expect(input.value).toBe('次位作者')
+        expect(wrapper.findAll('.arc-scholar')).toHaveLength(1)
+        wrapper.unmount()
+    })
+
+    it('提交空关键词同样清空并停在空态，不自动填回首位作者', async () => {
+        respond((url) => {
+            if (url.includes('/api/v1/search/outputs')) {
+                return {
+                    status: 200,
+                    body: envelope({
+                        ...oneResult,
+                        items: [{
+                            ...oneResult.items[0]!,
+                            authors: [{ id: 'A0', name: '默认作者', institutionNames: [], claimState: 'claimed' }],
+                        }],
+                    }),
+                }
+            }
+            return { status: 200, body: envelope(scholarResult) }
+        })
+        const { wrapper, router } = await mountScholars({ q: '默认作者' })
+        const input = wrapper.get('#scholar-query')
+        await input.setValue('   ')
+        await wrapper.get('form').trigger('submit')
+        await settle(wrapper)
+        await settle(wrapper)
+
+        expect(router.currentRoute.value.query.q).toBeUndefined()
+        expect((input.element as HTMLInputElement).value).toBe('')
+        expect(wrapper.findAll('.arc-scholar')).toHaveLength(0)
+        expect(wrapper.find('.arc-scholar-grid').exists()).toBe(false)
         wrapper.unmount()
     })
 })

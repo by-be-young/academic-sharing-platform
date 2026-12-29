@@ -15,6 +15,34 @@ from etl.merge.database import Database
 from etl.stats_snapshot import publish
 
 
+def test_reuse_identical_facts_without_hiding_changes_or_corruption(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """水位未变也必须识别认领关系变化；重复刷新不覆盖上一版本。"""
+    db = Database(tmp_path / "facts.db")
+    db.initialize_fixture()
+    volume = tmp_path / "publications"
+    facts = {"claimedScholarIds": [], "dataAsOf": "2025-12-31T00:00:00Z", "metricVersion": "metric-v1"}
+    times = iter(f"2026-12-29T00:0{i}:00Z" for i in range(6))
+    monkeypatch.setattr("etl.stats_snapshot.collect", lambda *_: dict(facts, generatedAt=next(times)))
+
+    def refresh() -> dict:
+        publish(db, volume)
+        return json.loads((volume / "manifest.json").read_bytes())
+
+    first = refresh()
+    assert refresh() == first
+    facts["claimedScholarIds"] = [1]
+    second = refresh()
+    assert second["current"] != first["current"] and second["previous"] == first["current"]
+    assert refresh() == second
+    assert len(list(volume.glob("*.json"))) == 3
+    file = volume / (second["current"] + ".json")
+    file.write_bytes(file.read_bytes().replace(b"[1]", b"[2]"))
+    repaired = refresh()
+    assert repaired["current"] != second["current"]
+    (volume / (repaired["current"] + ".json")).unlink()
+    assert refresh()["current"] != repaired["current"]
+
+
 @pytest.mark.skipif(os.getenv("ASP_F101_TEST") != "1", reason="需要已打包的 stats-service 和 JDK 25")
 def test_published_analysis(tmp_path):
     target = Path(__file__).resolve().parents[2] / "services/stats-service/target"

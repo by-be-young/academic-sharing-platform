@@ -43,18 +43,31 @@ class AuthControllerTest {
             .content("{\"username\":\"sample\",\"password\":\"synthetic-password\"}"))
             .andExpect(status().isOk()).andExpect(header().string("Cache-Control", "no-store"))
             .andExpect(cookie().httpOnly("refresh_token", true)).andExpect(cookie().secure("refresh_token", true))
+            // 双提交 CSRF Cookie 前端可读，供页面重载后读取并填入 X-CSRF-Token。
+            .andExpect(cookie().httpOnly("csrf_token", false)).andExpect(cookie().secure("csrf_token", true))
+            .andExpect(cookie().value("csrf_token", "synthetic-csrf")).andExpect(cookie().path("csrf_token", "/"))
             .andExpect(jsonPath("$.data.expiresIn").value(900))
             .andExpect(jsonPath("$.data.identity.accountId").value("1"))
             .andExpect(jsonPath("$.data.refreshToken").doesNotExist());
         mvc.perform(post("/api/v1/auth/refresh").cookie(new jakarta.servlet.http.Cookie("refresh_token", "synthetic-refresh"))
             .header("Origin", "https://example.test").header("X-CSRF-Token", "synthetic-csrf"))
-            .andExpect(status().isOk());
+            .andExpect(status().isOk())
+            .andExpect(res -> {
+                var cookies = res.getResponse().getHeaders("Set-Cookie");
+                // 刷新轮换同时下发刷新 Cookie 与可读 CSRF Cookie，二者都只在同站发送。
+                org.junit.jupiter.api.Assertions.assertEquals(2, cookies.size());
+                org.junit.jupiter.api.Assertions.assertTrue(cookies.stream()
+                    .allMatch(value -> value.contains("SameSite=Strict") && value.contains("Secure")));
+                org.junit.jupiter.api.Assertions.assertTrue(cookies.stream()
+                    .anyMatch(value -> value.startsWith("csrf_token=synthetic-csrf;") && !value.contains("HttpOnly")));
+            });
         mvc.perform(get("/api/v1/auth/me").header("Authorization", "Bearer synthetic-access"))
             .andExpect(status().isOk()).andExpect(jsonPath("$.data.username").value("sample"));
         mvc.perform(post("/api/v1/auth/logout").cookie(new jakarta.servlet.http.Cookie("refresh_token", "synthetic-refresh"))
             .header("Origin", "https://example.test").header("X-CSRF-Token", "synthetic-csrf"))
             .andExpect(status().isOk()).andExpect(jsonPath("$.data.revoked").value(true))
-            .andExpect(cookie().maxAge("refresh_token", 0));
+            .andExpect(cookie().maxAge("refresh_token", 0))
+            .andExpect(cookie().maxAge("csrf_token", 0)).andExpect(cookie().path("csrf_token", "/"));
         verify(auth).logout(eq("synthetic-refresh"), eq("synthetic-csrf"), eq("https://example.test"), nullable(String.class));
     }
 

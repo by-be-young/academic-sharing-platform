@@ -3,7 +3,7 @@ id: PRM-CODEGEN-002
 category: codegen
 purpose: "在数据库表 / ES Mapping / 领域实体 / DTO / 契约 Schema 之间建立字段映射，并生成转换代码"
 version: "1.0.0"
-model: "不适用（尚未使用，执行时登记实际模型）"
+model: "不适用（当前未使用，执行时登记实际模型）"
 owner: 张曹远臻
 created: "2026-09-30"
 lastEvaluated: "2026-10-13"
@@ -15,10 +15,10 @@ notes: |
   待首次评估。高风险：字段幻觉（编造不存在的列名）。
   规避：必须提供真实 DDL 与 Mapping，禁止让模型"补全"缺失字段。
   本轮按规范化后的文档可复用性评分，依据见 prompts/_evaluation/提示词文档规范化与评审报告.md；不新增运行或人工统计。
-taskId: "不适用（尚未使用的共享模板）"
+taskId: "不适用（当前未使用的共享模板）"
 group: "共享模板"
-stage: "不适用（尚未使用）"
-baseline: "不适用（尚未使用）"
+stage: "不适用（当前未使用）"
+baseline: "不适用（当前未使用）"
 ---
 
 # 数据字段映射与实体转换

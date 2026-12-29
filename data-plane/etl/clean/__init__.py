@@ -1,12 +1,13 @@
-"""ETL-001 R1–R11：无 I/O 的字段归一；词典由调用者显式提供。"""
+"""ETL-001 R1–R12：无 I/O 的字段归一；词典由调用者显式提供。"""
 import html
 import re
 import unicodedata
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from typing import Any, Iterable
 
 from pydantic import ValidationError
 
+from etl.clean.names import normalize_author_display
 from etl.models import Author, CleanedRecord, Model, SourceSpec
 
 PRIVACY = re.compile(r"[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|(?<!\d)(?:\+?86[- ]?)?1[3-9]\d{9}(?!\d)|(?<!\d)\d{17}[\dXx](?!\d)")
@@ -61,7 +62,22 @@ def parse_date(*values: Any) -> tuple[int | None, int | None, str | None, str]:
     return None, None, None, "unknown"
 
 
-def _clean_record(raw: dict[str, Any] | None, source: SourceSpec, *, formal: bool = True) -> CleanedRecord | None:
+# 来源年份最多允许领先处理时刻 1 年（在线优先、预排次年卷期的论文），更远的年份属于元数据录入错误。
+MAX_FUTURE_YEARS = 1
+
+
+def max_plausible_year(today: date | None = None) -> int:
+    """年份可信上限：处理时刻 UTC 年份 + 1；跨年重放时上限随处理时刻变化。"""
+    return (today or datetime.now(timezone.utc).date()).year + MAX_FUTURE_YEARS
+
+
+def year_plausible(year: int | None, *, today: date | None = None) -> bool:
+    """超过可信上限的年份（如 Crossref 登记成 2081/2100 的论文）判为元数据异常。"""
+    return year is None or year <= max_plausible_year(today)
+
+
+def _clean_record(raw: dict[str, Any] | None, source: SourceSpec, *, formal: bool = True,
+                  today: date | None = None) -> CleanedRecord | None:
     """过滤隐私并保留空值/能力标记；缺词典或未准入直接失败。"""
     if not source.approved or not source.robots_allowed or not source.license.strip():
         raise ValueError("数据源未准入")
@@ -106,6 +122,8 @@ def _clean_record(raw: dict[str, Any] | None, source: SourceSpec, *, formal: boo
         kind = "UNKNOWN"
         warnings.append("UNKNOWN:type")
     year, month, day, precision = parse_date(data.get("date"), data.get("publishDate"), data.get("year"))
+    if not year_plausible(year, today=today):
+        return None
     if precision == "unknown":
         warnings.append("UNKNOWN:date")
     authors = []
@@ -115,8 +133,10 @@ def _clean_record(raw: dict[str, Any] | None, source: SourceSpec, *, formal: boo
         if not original:
             continue
         display = text(original)
-        # 缩写原样保留；完整西文姓名按 Last, First，已带逗号者不重排。
-        if re.fullmatch(r"[A-Za-z]+(?: [A-Za-z]+)+", display):
+        # 中文姓名统一为“姓 名”并去掉倒序；西文姓名按 Last, First，已带逗号者不重排。
+        if re.search(r"[\u3400-\u4dbf\u4e00-\u9fff]", display):
+            display = normalize_author_display(display)
+        elif re.fullmatch(r"[A-Za-z]+(?: [A-Za-z]+)+", display):
             first, last = display.rsplit(" ", 1)
             display = f"{last}, {first}"
         raw_affiliation = field(item.get("affiliation"), "raw_affiliation", 255)
@@ -198,10 +218,11 @@ class CleanResult(Model):
     warning_count: int
 
 
-def clean_batch(records: Iterable[dict[str, Any] | None], source: SourceSpec, *, formal: bool = True) -> CleanResult:
+def clean_batch(records: Iterable[dict[str, Any] | None], source: SourceSpec, *, formal: bool = True,
+                today: date | None = None) -> CleanResult:
     cleaned, rejected = [], []
     for row, raw in enumerate(records, 1):
-        result = clean_record(raw, source, formal=formal)
+        result = clean_record(raw, source, formal=formal, today=today)
         if result is None:
             if not isinstance(raw, dict):
                 reason = "invalid_record"
@@ -209,6 +230,8 @@ def clean_batch(records: Iterable[dict[str, Any] | None], source: SourceSpec, *,
                 reason = "missing_title"
             elif isinstance(raw["title"], bytes):
                 reason = "invalid_binary_field"
+            elif not year_plausible(parse_date(raw.get("date"), raw.get("publishDate"), raw.get("year"))[0], today=today):
+                reason = "implausible_date"
             else:
                 reason = "invalid_fields"
             rejected.append(Rejection(row=row, reason=reason))
@@ -218,11 +241,12 @@ def clean_batch(records: Iterable[dict[str, Any] | None], source: SourceSpec, *,
                        warning_count=sum(len(r.warnings) for r in cleaned))
 
 
-def clean_record(raw: dict[str, Any] | None, source: SourceSpec, *, formal: bool = True) -> CleanedRecord | None:
+def clean_record(raw: dict[str, Any] | None, source: SourceSpec, *, formal: bool = True,
+                 today: date | None = None) -> CleanedRecord | None:
     """非法单条结构计入丢弃；来源准入错误继续 fail-fast。"""
     if raw is not None and not isinstance(raw, dict):
         return None
     try:
-        return _clean_record(raw, source, formal=formal)
+        return _clean_record(raw, source, formal=formal, today=today)
     except (TypeError, AttributeError, UnicodeError, ValidationError):
         return None

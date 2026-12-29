@@ -6,12 +6,17 @@ import com.asp.search.domain.OutputSearch.Facet;
 import com.asp.search.domain.OutputSearch.Bucket;
 import com.asp.search.domain.OutputSearch.RelatedDate;
 import com.asp.search.domain.OutputSearch.Request;
+import com.asp.search.domain.OutputSearch.SearchIn;
 import com.asp.search.domain.OutputSearch.Sort;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import org.junit.jupiter.api.Test;
@@ -33,6 +38,15 @@ class ElasticsearchOutputIndexTest {
             """;
     private static final Request QUERY = new Request(new Criteria("", List.of("paper"), List.of(), List.of(),
             null, null, Sort.relevance), List.of(), 1, 20, null);
+    private static final Instant NOW = Instant.parse("2026-12-29T00:00:00Z");
+    private static final Clock FIXED_CLOCK = Clock.fixed(NOW, ZoneOffset.UTC);
+    private static final RankingConfig RANKING = new RankingConfig(0.6, 0.3, 0.1, 180, 10000, "rank-test-v1");
+    private static final String SCHOLARS = """
+            {"timed_out":false,"_shards":{"failed":0},"hits":{"total":{"value":2},"hits":[
+              {"_source":{"scholar_id":"2","claim_status":"unclaimed"}},
+              {"_source":{"scholar_id":"1","claim_status":"claimed"}}
+            ]}}
+            """;
 
     @Test
     void mapsUnknownDateAndBatchesEachAuthorsPublishedClaimState() throws IOException {
@@ -53,6 +67,7 @@ class ElasticsearchOutputIndexTest {
             var outputBody = JSON.readTree(es.requests.getFirst().body());
             assertEquals(1, outputBody.get("sort").size());
             assertTrue(outputBody.at("/sort/0").has("output_id"));
+            assertTrue(outputBody.at("/query/function_score").isMissingNode());
             assertFalse(outputBody.get("_source").toString().contains("abstract"));
             var batch = es.requests.getLast();
             assertEquals(SCHOLAR_SEARCH, batch.path());
@@ -172,6 +187,122 @@ class ElasticsearchOutputIndexTest {
         }
     }
 
+    /** 相关性排序经 function_score 叠加完整短语优先层、引用量对数归一与时间指数衰减，参数全部来自配置与时钟。 */
+    @Test
+    void relevanceQueryAppliesConfiguredFunctionScore() throws IOException {
+        try (var es = new EsFixture(SCHOLARS, OUTPUTS, 10)) {
+            var criteria = new Criteria("样本", List.of("paper"), List.of(), List.of(), null, null, Sort.relevance);
+            es.index.search(es.index.open(), new Request(criteria, List.of(), 1, 20, null), 0, null);
+            var body = outputBody(es);
+            assertEquals("样本", body.at("/query/function_score/query/bool/must/0/bool/should/0/multi_match/query").asText());
+            assertEquals("3<75%", body.at("/query/function_score/query/bool/must/0/bool/should/0/multi_match/minimum_should_match").asText());
+            assertEquals("sum", body.at("/query/function_score/score_mode").asText());
+            assertEquals("replace", body.at("/query/function_score/boost_mode").asText());
+            var functions = body.at("/query/function_score/functions");
+            assertEquals(2, functions.size());
+            assertEquals("样本", functions.at("/0/filter/match_phrase/title").asText());
+            assertEquals(RANKING.w1() + RANKING.w2() + RANKING.w3(), functions.at("/0/weight").asDouble(), 1e-9);
+            var script = functions.at("/1/script_score/script");
+            assertTrue(script.path("source").asText().contains("Math.exp(-days / params.tauDays)"));
+            var params = script.path("params");
+            assertEquals(RANKING.w1(), params.path("w1").asDouble(), 1e-9);
+            assertEquals(RANKING.w2(), params.path("w2").asDouble(), 1e-9);
+            assertEquals(RANKING.w3(), params.path("w3").asDouble(), 1e-9);
+            assertEquals(RANKING.tauDays(), params.path("tauDays").asDouble(), 1e-9);
+            assertEquals(Math.log1p(RANKING.maxCitation()), params.path("logMaxCitation").asDouble(), 1e-9);
+            assertEquals(NOW.toEpochMilli(), params.path("nowMillis").asLong());
+            assertEquals("desc", body.at("/sort/0/_score").asText());
+            assertEquals("asc", body.at("/sort/1/output_id").asText());
+            // 完整短语命中的优先权重严格大于任一未命中短语的成果基础分上限（w1+w2+w3），保证短语命中整体在前。
+            double baseCeiling = RANKING.w1() + RANKING.w2() + RANKING.w3();
+            assertTrue(functions.at("/0/weight").asDouble() >= baseCeiling);
+        }
+    }
+
+    /** 改配置不改代码：更换权重/τ/maxCitation 后请求参数随之变化，按 SPEC-SRCH-002 公式排序结果翻转。 */
+    @Test
+    void changedRankingConfigChangesScoringAndOrder() throws IOException {
+        var tuned = new RankingConfig(0.2, 0.5, 0.3, 90, 5000, "rank-test-v2");
+        try (var base = new EsFixture(SCHOLARS, OUTPUTS, 10);
+             var changed = new EsFixture(SCHOLARS, OUTPUTS, 10, tuned)) {
+            var criteria = new Criteria("样本", List.of(), List.of(), List.of(), null, null, Sort.relevance);
+            base.index.search(base.index.open(), new Request(criteria, List.of(), 1, 20, null), 0, null);
+            changed.index.search(changed.index.open(), new Request(criteria, List.of(), 1, 20, null), 0, null);
+            var baseParams = outputBody(base).at("/query/function_score/functions/1/script_score/script/params");
+            var tunedParams = outputBody(changed).at("/query/function_score/functions/1/script_score/script/params");
+            assertEquals(0.6, baseParams.path("w1").asDouble(), 1e-9);
+            assertEquals(0.2, tunedParams.path("w1").asDouble(), 1e-9);
+            assertEquals(180.0, baseParams.path("tauDays").asDouble(), 1e-9);
+            assertEquals(90.0, tunedParams.path("tauDays").asDouble(), 1e-9);
+            assertEquals(Math.log1p(10000), baseParams.path("logMaxCitation").asDouble(), 1e-9);
+            assertEquals(Math.log1p(5000), tunedParams.path("logMaxCitation").asDouble(), 1e-9);
+            assertEquals(0.6 + 0.3 + 0.1, outputBody(base).at("/query/function_score/functions/0/weight").asDouble(), 1e-9);
+            assertEquals(0.2 + 0.5 + 0.3, outputBody(changed).at("/query/function_score/functions/0/weight").asDouble(), 1e-9);
+            // 参考计算与 Painless 脚本同式：高分低引的新论文与低分高引的旧论文在两组配置下先后翻转。
+            assertTrue(score(baseParams, 8.0, 5, 30) > score(baseParams, 0.5, 5000, 700));
+            assertTrue(score(tunedParams, 0.5, 5000, 700) > score(tunedParams, 8.0, 5, 30));
+        }
+    }
+
+    /** 手动检索范围只改变关键词查询目标与短语优先字段，过滤条件与分页排序保持一致。 */
+    @Test
+    void appliesSelectedSearchScopeToTextQuery() throws IOException {
+        try (var es = new EsFixture(SCHOLARS, OUTPUTS)) {
+            for (var scope : List.of(SearchIn.title, SearchIn.author, SearchIn.keyword, SearchIn.institution)) {
+                es.requests.clear();
+                var criteria = new Criteria("刘一飞", List.of("paper"), List.of(), List.of(),
+                        null, null, Sort.relevance, scope);
+                es.index.search(es.index.open(), new Request(criteria, List.of(), 1, 20, null), 0, null);
+                var must = outputBody(es).at("/query/function_score/query/bool/must/0");
+                var functions = outputBody(es).at("/query/function_score/functions");
+                switch (scope) {
+                    case title -> {
+                        assertEquals("刘一飞", must.at("/multi_match/query").asText());
+                        assertEquals(List.of("title^3"), JSON.convertValue(must.at("/multi_match/fields"), List.class));
+                        assertEquals("3<75%", must.at("/multi_match/minimum_should_match").asText());
+                        assertEquals(2, functions.size());
+                        assertEquals("刘一飞", functions.at("/0/filter/match_phrase/title").asText());
+                        assertFalse(functions.at("/0/weight").isMissingNode());
+                    }
+                    case author -> {
+                        assertEquals("*刘一飞*", must.at("/bool/should/0/wildcard/author_names_text.keyword/value").asText());
+                        assertEquals("and", must.at("/bool/should/1/match/author_names_text/operator").asText());
+                        assertEquals("authors", must.at("/bool/should/2/nested/path").asText());
+                        assertEquals("刘一飞", must.at("/bool/should/2/nested/query/match/authors.name/query").asText());
+                        assertEquals(1, functions.size());
+                        assertTrue(functions.at("/0/script_score").isObject());
+                    }
+                    case keyword -> {
+                        assertTrue(must.at("/multi_match/fields").toString().contains("keywords_text^2"));
+                        assertTrue(must.at("/multi_match/fields").toString().contains("abstract"));
+                        assertEquals("3<75%", must.at("/multi_match/minimum_should_match").asText());
+                        assertEquals("刘一飞", functions.at("/0/filter/match_phrase/keywords_text").asText());
+                    }
+                    case institution -> {
+                        assertEquals("authors", must.at("/nested/path").asText());
+                        assertEquals("刘一飞", must.at("/nested/query/match/authors.affiliation_raw").asText());
+                        assertEquals(1, functions.size());
+                        assertTrue(functions.at("/0/script_score").isObject());
+                    }
+                    default -> fail("unexpected scope " + scope);
+                }
+            }
+        }
+    }
+
+    private static double score(JsonNode params, double textScore, long citations, long daysAgo) {
+        double text = textScore / (1.0 + textScore);
+        double cites = citations > 0 ? Math.log1p(citations) / params.path("logMaxCitation").asDouble() : 0;
+        double recency = Math.exp(-daysAgo / params.path("tauDays").asDouble());
+        return params.path("w1").asDouble() * text + params.path("w2").asDouble() * cites
+                + params.path("w3").asDouble() * recency;
+    }
+
+    private static JsonNode outputBody(EsFixture es) throws IOException {
+        return JSON.readTree(es.requests.stream().filter(call -> call.path().equals(OUTPUT_SEARCH))
+                .findFirst().orElseThrow().body());
+    }
+
     private record Call(String path, String method, String body) {}
 
     /** 用本地 HTTP 桩复现两个读请求，验证请求体和实际反序列化。 */
@@ -191,6 +322,10 @@ class ElasticsearchOutputIndexTest {
         }
 
         private EsFixture(String scholars, String outputs, long pitReuseSeconds) throws IOException {
+            this(scholars, outputs, pitReuseSeconds, RANKING);
+        }
+
+        private EsFixture(String scholars, String outputs, long pitReuseSeconds, RankingConfig ranking) throws IOException {
             server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
             server.createContext("/", exchange -> {
                 try (exchange) {
@@ -216,7 +351,7 @@ class ElasticsearchOutputIndexTest {
             });
             server.start();
             var client = RestClient.builder().baseUrl("http://127.0.0.1:" + server.getAddress().getPort()).build();
-            index = new ElasticsearchOutputIndex(client, FacetCache.disabled(), pitReuseSeconds);
+            index = new ElasticsearchOutputIndex(client, FacetCache.disabled(), ranking, pitReuseSeconds, FIXED_CLOCK);
             directory = new ElasticsearchScholarIndex(client);
         }
 

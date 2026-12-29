@@ -3,7 +3,7 @@ id: PRM-ANALYSIS-048
 category: analysis
 purpose: 架构设计阶段综合收口：补齐冻结清单与差异对照，定稿正式图源，生成课程 Word 提交材料
 version: 1.0.0
-model: Copilot SDK in VS Code / 精确部署版本未提供
+model: Copilot SDK in VS Code / 按工具类别登记
 owner: 吕海齐
 created: 2026-11-12
 lastEvaluated: 2026-11-12
@@ -25,7 +25,7 @@ taskId: TASK-architecture-007
 2. 定稿正式图源口径：正式图采用 A 组 CodeArts 模型，B 组图与原生包按原字节归档为只读对照，不重绘。
 3. 生成课程 Word 提交稿（调研报告、系统说明书、ADR、组内过程记录、修改说明、AI 声明）与自查清单。
 
-不新增业务规则、契约字段、采购决策与权限口径；不改两组原作者与历史审核记录；不生成汇报 PPT（本轮用户决定）。
+不新增业务规则、契约字段、采购决策与权限口径；不改两组原作者与历史审核记录；不生成汇报 PPT（本轮决定）。
 
 ## 执行要求
 

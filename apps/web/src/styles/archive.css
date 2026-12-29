@@ -221,9 +221,45 @@
     outline: none;
 }
 
+/* 清空统一由检索条右侧按钮负责，隐藏浏览器自带的搜索清除图标，避免重复的清空入口。 */
+.arc-searchbar input[type='search']::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+}
+
 .arc-searchbar input::placeholder {
     color: var(--asp-ink-muted);
     opacity: 0.8;
+}
+
+/* 检索范围选择：嵌在检索条左侧，与输入框以细线区隔，窄屏收敛宽度不挤压输入 */
+.arc-search-scope {
+    flex: 0 0 auto;
+    max-width: 120px;
+    height: 32px;
+    padding: 0 4px 0 2px;
+    border: 0;
+    border-right: 1px solid var(--asp-line);
+    border-radius: 0;
+    background: transparent;
+    color: var(--asp-ink);
+    font-size: var(--asp-fs-meta);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.arc-search-scope:focus-visible {
+    outline: none;
+}
+
+/* 检索命中词高亮：深色文字压在信号黄上，悬停反色时仍保持可读 */
+.arc-hit {
+    padding: 0 1px;
+    border-radius: 2px;
+    background: var(--asp-signal);
+    color: #111;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
 }
 
 .arc-searchbar-clear {
@@ -246,8 +282,49 @@
 .arc-typebar {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: var(--asp-space-1);
     min-width: 0;
+}
+
+/* 合成数据开关：与类型条同排靠右，取消勾选后仅保留真实成果/学者。 */
+.arc-mock-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+    padding: 5px 10px;
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-pill);
+    background: var(--asp-panel);
+    color: var(--asp-ink-muted);
+    font-size: var(--asp-fs-meta);
+    line-height: 1.2;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+}
+
+.arc-mock-toggle input {
+    width: 15px;
+    height: 15px;
+    margin: 0;
+    accent-color: var(--asp-signal);
+    cursor: pointer;
+}
+
+.arc-search-options {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: var(--asp-space-1);
+}
+
+.arc-search-options .arc-mock-toggle {
+    margin-left: 0;
+}
+
+.hm-mock-toggle {
+    flex-shrink: 0;
 }
 
 /* —— 成果检索：左栏 + 结果 —— */
@@ -362,19 +439,47 @@
     outline-offset: 0;
 }
 
-/* 学科方向最多展示 4 行（4×32 + 3×6 = 146），超出在块内滚动；学科再多也不会把整栏与页面撑高 */
+/* 学科方向默认展示 4 行左右，可拖动底部把手调整高度，超出在块内滚动 */
 .arc-chips {
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: column;
+    flex-wrap: nowrap;
     align-content: flex-start;
-    gap: 6px;
+    gap: 8px;
     min-width: 0;
-    max-height: 152px;
+    min-height: 96px;
+    height: 152px;
+    max-height: 55vh;
     padding-right: 4px;
+    overflow-x: hidden;
     overflow-y: auto;
+    resize: vertical;
     overscroll-behavior: contain;
     scrollbar-width: thin;
     scrollbar-color: var(--asp-line-strong) transparent;
+}
+
+.arc-chip-group {
+    display: grid;
+    gap: 5px;
+}
+
+.arc-chip-group-label {
+    color: var(--asp-ink-muted);
+    font-size: 10px;
+    font-weight: 650;
+    letter-spacing: 0.08em;
+}
+
+.arc-chip-group-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.arc-chip-group + .arc-chip-group {
+    padding-left: 8px;
+    border-left: 2px solid var(--asp-line);
 }
 
 /* 还有隐藏学科且未滚动到底时，底部 26px 渐隐提示可继续滚动；滚到底恢复完整显示 */
@@ -458,6 +563,14 @@
 
 .arc-results-body.is-updating {
     opacity: 0.55;
+}
+
+.arc-rec-note {
+    margin: 0;
+    padding-top: var(--asp-space-2);
+    border-top: 1px solid var(--asp-line);
+    color: var(--asp-ink-muted);
+    font-size: var(--asp-fs-meta);
 }
 
 /* 结果整批替换时自下而上淡入 8px；不叠加旧列表，避免两套行同时占位 */
@@ -545,12 +658,6 @@
     border-color: var(--asp-ink);
     color: var(--asp-paper);
     opacity: 1;
-}
-
-/* 深页场景下，可直达的最后一页用虚线与当前页区分 */
-.arc-page-btn.is-boundary:not(.is-current) {
-    border-style: dashed;
-    border-color: var(--asp-ink-muted);
 }
 
 .arc-page-gap {
@@ -3035,6 +3142,11 @@
         padding-left: var(--asp-space-1);
     }
 
+    .arc-search-scope {
+        max-width: 92px;
+        font-size: var(--asp-fs-nano);
+    }
+
     .arc-pager {
         justify-content: flex-start;
     }
@@ -3087,4 +3199,66 @@
     .arc-row .arc-peek {
         animation: none;
     }
+}
+/* 学者目录认领状态与机构筛选区 */
+.arc-scholar-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--asp-space-2) var(--asp-space-3);
+    margin: 0 0 var(--asp-space-2);
+}
+
+.arc-scholar-filters .arc-chip-group-label {
+    color: var(--asp-ink-muted);
+    font-size: 10px;
+    font-weight: 650;
+    letter-spacing: 0.08em;
+}
+
+/* 认领材料列表头与目标学者成果选择 */
+.arc-file-list-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: var(--asp-space-2);
+    color: var(--asp-ink-muted);
+    font-size: var(--asp-text-sm);
+}
+
+.arc-output-picker {
+    display: grid;
+    gap: 6px;
+    max-height: 260px;
+    padding: 6px;
+    overflow-y: auto;
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-sm);
+}
+
+.arc-output-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: var(--asp-radius-sm);
+    cursor: pointer;
+}
+
+.arc-output-option:hover {
+    background: var(--asp-surface-2);
+}
+
+.arc-output-main {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+}
+
+.arc-output-main strong {
+    font-weight: 600;
+}
+
+.arc-output-main small {
+    color: var(--asp-ink-muted);
 }

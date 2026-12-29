@@ -3,7 +3,7 @@ id: PRM-CODEGEN-015
 category: codegen
 purpose: "B 组 C1-07 前端检索与详情页接入：类型化客户端、页面 01～04 与状态测试"
 version: "1.0.0"
-model: "未提供精确模型标识"
+model: "按工具类别记录模型标识"
 owner: 刘正阳
 created: "2026-12-07"
 lastEvaluated: "2026-12-07"

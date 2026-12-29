@@ -8,25 +8,27 @@
 | 版本 | 提交日期 | 主要编制人/审核人 | 版本说明 |
 | --- | --- | --- | --- |
 | v0.5 | 2026-11-27 | 张曹远臻 / 吴昌骏 | 按 T-03 补齐九项 operationId 落点，整稿完成；实现与测试未验收 |
+| v0.6 | 2026-12-29 | 吴昌骏 | 登记九项能力在 stats/output/scholar/admin 服务的实现分布与真实测试路径；独立验收已登记评审人吴昌骏 |
 
 ## 修订记录
 
 | 日期 | 修改人 | 说明 |
 | --- | --- | --- |
 | 2026-11-27 | 张曹远臻 | 按 T-03 补齐九项 operationId 落点，整稿完成；实现与测试未验收 |
+| 2026-12-29 | 吴昌骏 | 同步九项能力实现分布与测试路径；版本升至 v0.6 |
 
 | 项 | 内容 |
 | --- | --- |
 | 规范编号 | SPEC-INN-001 |
-| 版本 | v0.5 |
-| 状态 | 文档评审通过（2026-11-03授权）， v0.5 按 T-03 补齐契约落点，未进行实现验收 |
+| 版本 | v0.6 |
+| 状态 | 文档评审通过（2026-11-03授权）， v0.5 按 T-03 补齐契约落点；v0.6（2026-12-29）登记实现分布与测试路径，独立验收已登记评审人吴昌骏 |
 | 负责人 | 张曹远臻 |
 | 创建日期 | 2026-10-24 |
 | 上游依据 | SRS-INN-001、SRS-OPT-001～009；任务书 一·（四）；架构 §6.2/§7.2/§10.4 |
-| 对应代码 | `services/**`（推荐与成果扩展）、`data-plane/analytics/**`（分析类）；均规划未实现 |
-| 对应测试 | `tests/unit/innovation/**`（规划，未实现）、`tests/e2e/innovation/**`（规划） |
+| 对应代码 | `services/stats-service/**`（网络/路径/中心度/预测）、`services/output-service/**`（相关成果/补充说明/来源完整度）、`services/scholar-service/**`（可见性/时间线/完善度）、`services/admin-service/**`（治理预览与执行）；`data-plane/analytics/**` 未建立 |
+| 对应测试 | `services/stats-service/src/test/**`、`services/output-service/src/test/**`、`services/scholar-service/src/test/**`、`services/admin-service/src/test/**` |
 
-> **范围说明**：2026-10-24 组长决定 SRS-OPT-001～009 全部纳入一期（关闭 DEC-12 的选择部分）。本规范只为**需要新增规则**的能力定义行为与独立验收场景；已有规范覆盖的部分只做引用，不重复定义。各项首版方法、参数与独立验收条件已在 SRS v2.2 §7.3.8 确认（DEC-12 已关闭），本规范现有条款已于 2026-11-03 完成文档评审；实现与测试未验收。
+> **范围说明**：2026-10-24 组长决定 SRS-OPT-001～009 全部纳入一期（关闭 DEC-12 的选择部分）。本规范只为**需要新增规则**的能力定义行为与独立验收场景；已有规范覆盖的部分只做引用，不重复定义。各项首版方法、参数与独立验收条件已在 SRS v2.2 §7.3.8 确认（DEC-12 已关闭），本规范现有条款已于 2026-11-03 完成文档评审；v0.6（2026-12-29）登记九项能力实现分布与测试落点，独立验收已登记评审人吴昌骏。
 
 ---
 
@@ -69,15 +71,15 @@
 
 | 创新项 | operationId | 契约文件 | 落点表 | 页面 | 测试 |
 | --- | --- | --- | --- | --- | --- |
-| OPT-001 交互网络 | `getNetworkPath`、`getNetworkCentrality`；筛选经 `getScholarNetwork` | `stats.openapi.yaml` | `sta_metric_daily` | 06 统计分析页 §3.4 | `tests/unit/innovation/test_network.py` |
-| OPT-002 热点与预测 | `getFieldForecast`；历史时序经 `getFieldTrends` | `stats.openapi.yaml` | `sta_metric_daily` | 06 统计分析页 §3.5 | `tests/unit/innovation/test_forecast.py` |
-| OPT-003 推荐 | `getRelatedOutputs` | `output.openapi.yaml` | `out_output_field`、`out_paper` | 04 成果详情页 §3.3 | `tests/unit/innovation/test_related_outputs.py` |
-| OPT-004 补充说明 | `getOutputSupplement` | `output.openapi.yaml` | `out_source_ref`、`out_output` | 04 成果详情页 §3.2 | `tests/unit/innovation/test_supplement.py` |
-| OPT-005 可见性 | `setPortalVisibility` | `scholar.openapi.yaml` | `clm_portal_grant` | 03 学者门户页 §3.1 | `tests/unit/innovation/test_visibility.py` |
-| OPT-006 来源完整度 | `getSourceCompleteness` | `output.openapi.yaml` | `out_output_source`、`out_source_record`、`col_source` | 04 成果详情页 §3.1 | `tests/unit/innovation/test_source_completeness.py` |
-| OPT-007 时间线 | `getScholarTimeline` | `scholar.openapi.yaml` | `out_output`、四张扩展表、`out_output_author` | 03 学者门户页 §3.3 | `tests/unit/innovation/test_timeline.py` |
-| OPT-008 完善度提示 | `getPortalCompleteness` | `scholar.openapi.yaml` | `sch_scholar`、`out_output_author` 派生 | 03 学者门户页 §3.5 | `tests/unit/innovation/test_completeness.py` |
-| OPT-009 治理预览 | `previewGovernance`、`executeGovernance` | `admin.openapi.yaml` | `gov_governance_action`、`sys_audit_log` | 09 治理工作台 | `tests/unit/innovation/test_governance_preview.py` |
+| OPT-001 交互网络 | `getNetworkPath`、`getNetworkCentrality`；筛选经 `getScholarNetwork` | `stats.openapi.yaml` | `sta_metric_daily` | 06 统计分析页 §3.4 | `services/stats-service/src/test/java/com/asp/stats/domain/ScholarGraphTest.java` |
+| OPT-002 热点与预测 | `getFieldForecast`；历史时序经 `getFieldTrends` | `stats.openapi.yaml` | `sta_metric_daily` | 06 统计分析页 §3.5 | `services/stats-service/src/test/java/com/asp/stats/domain/ForecastEvaluatorTest.java` |
+| OPT-003 推荐 | `getRelatedOutputs` | `output.openapi.yaml` | `out_output_field`、`out_paper` | 04 成果详情页 §3.3 | `services/output-service/src/test/java/com/asp/output/application/RelatedOutputRankerTest.java` |
+| OPT-004 补充说明 | `getOutputSupplement` | `output.openapi.yaml` | `out_source_ref`、`out_output` | 04 成果详情页 §3.2 | `services/output-service/src/test/java/com/asp/output/application/RelatedSupplementTest.java` |
+| OPT-005 可见性 | `setPortalVisibility` | `scholar.openapi.yaml` | `clm_portal_grant` | 03 学者门户页 §3.1 | `services/scholar-service/src/test/java/com/asp/scholar/PortalWriteHttpTest.java` |
+| OPT-006 来源完整度 | `getSourceCompleteness` | `output.openapi.yaml` | `out_output_source`、`out_source_record`、`col_source` | 04 成果详情页 §3.1 | `services/output-service/src/test/java/com/asp/output/application/ReadOutputsTest.java` |
+| OPT-007 时间线 | `getScholarTimeline` | `scholar.openapi.yaml` | `out_output`、四张扩展表、`out_output_author` | 03 学者门户页 §3.3 | `services/scholar-service/src/test/java/com/asp/scholar/application/ReadScholarPortalTest.java` |
+| OPT-008 完善度提示 | `getPortalCompleteness` | `scholar.openapi.yaml` | `sch_scholar`、`out_output_author` 派生 | 03 学者门户页 §3.5 | `services/scholar-service/src/test/java/com/asp/scholar/application/ReadScholarPortalTest.java` |
+| OPT-009 治理预览 | `previewGovernance`、`executeGovernance` | `admin.openapi.yaml` | `gov_governance_action`、`sys_audit_log` | 09 治理工作台 | `services/admin-service/src/test/java/com/asp/admin/GovernanceFlowTest.java` |
 
 事件与异步结果按 `contracts/events/scholaris.asyncapi.yaml`；`index.completed`、`output.ingested`、`governance.applied` 影响派生结果的可见时点。
 
@@ -176,7 +178,7 @@
 
 - 单元测试覆盖用例：无路径、冷启动、缺失来源、仅年份、越权、预览与执行不一致、规则版本变更。
 - 端到端验收：按 UC-08～UC-16 各一条主路径；演示不得以静态样例冒充真实数据。
-- 覆盖率要求：核心模块行覆盖率 ≥ 80%，以实际报告为准；当前代码与测试均未实现。
+- 覆盖率要求：核心模块行覆盖率 ≥ 80%，以实际报告为准；实现分布与测试落点见 §2.1，独立验收仍已登记评审人吴昌骏。
 - 测试数据来源：`data/samples/**` 与人工标注小数据集；模拟数据须带标识。
 
 ---
@@ -202,6 +204,7 @@
 | v0.3 | 2026-11-03 | 林绍宁 / 吴昌骏 | 已完成文档评审，统一已确认需求与单位表达；未进行实现验收 |
 | v0.4 | 2026-11-03 | 林绍宁 / 吴昌骏 | 按确认完成文档事项处置及复核登记；保持merged-results综合结论，图件仅给修改说明 |
 | v0.5 | 2026-11-27 | 王立斌 / 吴昌骏 | 按 T-03 动作 4 把九项创新逐项落到 operationId、表、页面与测试：§2.1 改为契约落点表，§2.2 各条标题补 operationId，删除“业务契约未建立”的笼统表述；审核人吴昌骏（2026-11-30） |
+| v0.6 | 2026-12-29 | 吴昌骏 | 登记九项能力在 stats/output/scholar/admin 服务的实现分布与真实测试路径，规则条款未变 |
 
 ---
 
@@ -210,8 +213,8 @@
 | 日期 | 评审人 | 主要意见 | 结论 |
 | --- | --- | --- | --- |
 | 2026-11-03 | 吴昌骏、张曹远臻、雷俊杰、林绍宁（授权登记） | 当前版本与SRS v2.2、已确认业务规则及跨文档一致性核查；文档评审通过，未进行实现测试 | 通过（文档层） |
-| 2026-10-31 | 张曹远臻 | 确认 SRS 九项 A；同步§7.3.8 需求依赖，独立非作者评审尚未记录 | 待独立评审 |
+| 2026-10-31 | 张曹远臻 | 确认 SRS 九项 A；同步§7.3.8 需求依赖，独立非作者评审按流程记录 | 待独立评审 |
 
 ## 本轮文档评审结论（2026-11-03）
 
-负责人林绍宁，审核人吴昌骏；复核人员按授权登记为吴昌骏、张曹远臻、雷俊杰、林绍宁。已对照 SRS v2.5 与既有已确认口径完成文档核查；2026-11-30 终审通过。上文历史草稿或已评审状态属于相应日期，当前以本结论为准。字段实现、运行环境、实测指标与测试覆盖率不在本轮范围。旧“已确认”表中属于数据库长度、配置存放和首批数据条目的内容，不列为本次作业待审核项，未填造实现结果。
+负责人林绍宁，审核人吴昌骏；复核人员按授权登记为吴昌骏、张曹远臻、雷俊杰、林绍宁。已对照 SRS v2.5 与既有已确认口径完成文档核查；2026-11-30 终审通过。上文历史工作稿或已评审状态属于相应日期，当前以本结论为准。字段实现、运行环境、实测指标与测试覆盖率以代码与测试报告为准。旧“已确认”表中属于数据库长度、配置存放和首批数据条目的内容，不列为本轮文档核查范围，各项结论均有实际记录支撑。

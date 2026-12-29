@@ -7,17 +7,16 @@ import { computed, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import { request, session, type SessionIdentity } from '@/api/client'
-import { firstAdminPath } from '@/api/permissions'
+import { useAccountEntries } from '@/composables/useAccountEntries'
 import { useTask } from '@/api/task'
 import ActionButton from '@/components/ActionButton.vue'
 import Icon from '@/components/Icon.vue'
 import ScholarAvatar from '@/components/ScholarAvatar.vue'
-import type { IconName } from '@/components/icons'
 
 const route = useRoute()
 const router = useRouter()
 const username = ref(''), password = ref('')
-const signedIn = ref(Boolean(session.accessToken))
+const { signedIn, permissions, workEntries } = useAccountEntries()
 const { run, busy, failed, message } = useTask()
 
 /** 只接受站内工作台路径回跳，避免开放重定向或回到登录页自身。 */
@@ -34,24 +33,6 @@ const registerTo = computed(() => redirect.value ? { path: '/register', query: {
 
 const displayName = computed(() => session.identity?.username || username.value.trim() || '已登录账号')
 
-const PERMISSIONS: ReadonlyArray<{ icon: IconName; label: string }> = [
-    { icon: 'claim', label: '学者认领' },
-    { icon: 'id-card', label: '门户维护' },
-    { icon: 'database', label: '采集管理' },
-    { icon: 'locked', label: '审核权限' },
-]
-
-/** 零权限账号不显示管理工作台入口；有管理权限时直接落到第一个可访问模块。 */
-const workEntries = computed<ReadonlyArray<{ to: string; icon: IconName; label: string; hint: string }>>(() => {
-    if (!signedIn.value) return []
-    const entries: Array<{ to: string; icon: IconName; label: string; hint: string }> = [
-        { to: '/workbench/claims', icon: 'claim', label: '我的申请', hint: '查看认领进度' },
-    ]
-    const adminPath = firstAdminPath()
-    if (adminPath) entries.push({ to: adminPath, icon: 'database', label: '管理工作台', hint: '采集、审核与治理' })
-    return entries
-})
-
 function login(): void {
     if (!username.value.trim() || !password.value) {
         failed.value = true
@@ -63,7 +44,6 @@ function login(): void {
             const tokens = await request<{ accessToken: string; csrfToken: string; identity?: SessionIdentity }>('/api/v1/auth/login',
                 { method: 'POST', body: { username: username.value, password: password.value }, retried: true })
             session.set(tokens.accessToken, tokens.csrfToken, tokens.identity ?? null)
-            signedIn.value = true
             message.value = '登录成功'
             if (redirect.value) await router.replace(redirect.value)
         } finally {
@@ -76,7 +56,6 @@ function logout(): void {
     run(async () => {
         await request('/api/v1/auth/logout', { method: 'POST' })
         session.clear()
-        signedIn.value = false
         message.value = '已退出登录'
     })
 }
@@ -116,10 +95,9 @@ function logout(): void {
                 <div class="access-visual-foot">
                     <div>
                         <strong>通行身份</strong>
-                        <p>认领、维护与管理工作台共用同一会话。</p>
                     </div>
                     <ul class="access-perms">
-                        <li v-for="permission in PERMISSIONS" :key="permission.label">
+                        <li v-for="permission in permissions" :key="permission.label">
                             <Icon :name="permission.icon" :size="16" />
                             <span>{{ permission.label }}</span>
                         </li>
@@ -178,10 +156,6 @@ function logout(): void {
                     <Icon :name="failed ? 'failure' : 'success'" :size="16" />
                     <span>{{ message }}</span>
                 </p>
-                <div v-if="!signedIn" class="access-meta">
-                    <span><Icon name="locked" :size="16" /> 令牌仅在当前会话内存保管</span>
-                    <span><Icon name="info" :size="16" /> 不保存明文密码</span>
-                </div>
             </section>
         </div>
     </div>

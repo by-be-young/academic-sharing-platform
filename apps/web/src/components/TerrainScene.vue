@@ -9,14 +9,32 @@ const canvas = ref<HTMLCanvasElement>()
 const initial = 36
 const bearing = ref(initial)
 const zoom = ref(false)
-let drag: { x: number; angle: number } | undefined
+const sliderActive = ref(false)
+let drag: { x: number; y: number; cx: number; cy: number; angle: number; bearing: number } | undefined
 let frame = 0
+let observer: ResizeObserver | undefined
 
-// 只在视角、学科或主题变化时重绘，静置时不运行渲染循环。
+// 画布分辨率跟随实际显示宽度与设备像素比（封顶 2 倍），小尺寸显示时不再固定按 1520×1080 全量绘制。
+function fit(): void {
+    const el = canvas.value
+    if (!el) return
+    const width = el.clientWidth
+    if (!width) return
+    const ratio = Math.min(window.devicePixelRatio || 1, 2) * (zoom.value ? 1.28 : 1)
+    const nextWidth = Math.max(320, Math.round(width * ratio))
+    const nextHeight = Math.round(nextWidth * 540 / 760)
+    if (el.width === nextWidth && el.height === nextHeight) return
+    el.width = nextWidth
+    el.height = nextHeight
+}
+
+// 只在视角、学科、主题或尺寸变化时重绘，静置时不运行渲染循环。
 function render() {
     cancelAnimationFrame(frame)
     frame = requestAnimationFrame(() => {
-        if (canvas.value) drawTerrain(canvas.value, props.scene, bearing.value * Math.PI / 180, !!drag)
+        if (!canvas.value) return
+        fit()
+        drawTerrain(canvas.value, props.scene, bearing.value * Math.PI / 180, !!drag || sliderActive.value)
     })
 }
 function rotate(angle: number) {
@@ -28,20 +46,62 @@ function reset() {
 }
 function start(event: PointerEvent) {
     if (event.pointerType === 'touch' || event.button !== 0) return
-    canvas.value?.setPointerCapture(event.pointerId)
-    drag = { x: event.clientX, angle: bearing.value }
+    const el = canvas.value
+    if (!el) return
+    el.setPointerCapture(event.pointerId)
+    const rect = el.getBoundingClientRect()
+    const cx = rect.left + rect.width * 0.5
+    const cy = rect.top + rect.height * 0.63
+    drag = {
+        x: event.clientX,
+        y: event.clientY,
+        cx,
+        cy,
+        angle: Math.atan2(event.clientY - cy, event.clientX - cx),
+        bearing: bearing.value,
+    }
 }
 function move(event: PointerEvent) {
-    if (drag) rotate(drag.angle + Math.round((event.clientX - drag.x) * .65))
+    if (!drag) return
+    // 以模型中心为圆心按指针绕行角旋转，顺时针轨迹拖动也能连续跟随；
+    // 指针贴近圆心时角度不稳定，退回水平位移。
+    const radius = Math.hypot(event.clientX - drag.cx, event.clientY - drag.cy)
+    if (radius < 28) {
+        rotate(drag.bearing + Math.round((event.clientX - drag.x) * .65))
+        return
+    }
+    const angle = Math.atan2(event.clientY - drag.cy, event.clientX - drag.cx)
+    let delta = angle - drag.angle
+    if (delta > Math.PI) delta -= Math.PI * 2
+    if (delta < -Math.PI) delta += Math.PI * 2
+    rotate(drag.bearing + delta * 180 / Math.PI)
 }
 function finish() {
     drag = undefined
     render()
 }
-onMounted(render)
-watch([bearing, theme], render, { flush: 'post' })
+function startSlider() {
+    sliderActive.value = true
+}
+function finishSlider() {
+    if (!sliderActive.value) return
+    sliderActive.value = false
+    render()
+}
+onMounted(() => {
+    fit()
+    render()
+    if (typeof ResizeObserver !== 'undefined' && canvas.value) {
+        observer = new ResizeObserver(() => render())
+        observer.observe(canvas.value)
+    }
+})
+watch([bearing, theme, zoom], render, { flush: 'post' })
 watch(() => props.scene, () => { reset(); render() })
-onBeforeUnmount(() => cancelAnimationFrame(frame))
+onBeforeUnmount(() => {
+    cancelAnimationFrame(frame)
+    observer?.disconnect()
+})
 </script>
 <template>
     <div class="model-stage">
@@ -66,7 +126,7 @@ onBeforeUnmount(() => cancelAnimationFrame(frame))
                 <path d="M14 346h50m632 0h50M380 32v28M380 505v25M40 85h16m-8-8v16M706 461h16m-8-8v16" />
             </g>
         </svg>
-        <canvas ref="canvas" :key="scene" class="model" :class="{ magnified: zoom }" width="1520" height="1080"
+        <canvas ref="canvas" class="model" :class="{ magnified: zoom }" width="1520" height="1080"
             role="img" aria-label="学科地形示意图，可拖动旋转，双击回正"
             @pointerdown="start" @pointermove="move" @lostpointercapture="finish" @dblclick="reset" />
         <div class="model-tools">
@@ -80,6 +140,8 @@ onBeforeUnmount(() => cancelAnimationFrame(frame))
         <label class="bearing">
             <span class="mono">{{ String(bearing).padStart(3, '0') }}°</span>
             <input v-model.number="bearing" type="range" min="0" max="359" aria-label="地形旋转角度" :aria-valuetext="bearing + '度'"
+                @pointerdown="startSlider" @pointerup="finishSlider" @pointercancel="finishSlider"
+                @keydown="startSlider" @keyup="finishSlider" @blur="finishSlider"
                 @keydown.left.stop @keydown.right.stop />
         </label>
     </div>

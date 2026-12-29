@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import MethodHelp from '@/components/MethodHelp.vue'
 import { computed, onBeforeUnmount, watch } from 'vue'
 
 import ForecastChart from '@/components/ForecastChart.vue'
@@ -20,9 +21,9 @@ import { scopeOf, useStatsScope } from '@/composables/useStatsScope'
 const state = useStatsScope()
 const scope = computed(() => scopeOf(state.value))
 
-const trends = usePanel(statistics.getFieldTrends, { keep: true })
-const graph = usePanel(statistics.getScholarNetwork, { keep: true })
-const forecast = usePanel(statistics.getFieldForecast, { keep: true })
+const trends = usePanel(statistics.getFieldTrends)
+const graph = usePanel(statistics.getScholarNetwork)
+const forecast = usePanel(statistics.getFieldForecast)
 
 let run = 0
 
@@ -31,20 +32,19 @@ async function load(): Promise<void> {
     if (!current) return
     const token = ++run
 
+    // 等待网络快照时也须立即作废上一查询的预测，避免迟到的结果串到其他领域。
+    forecast.clear()
     void trends.load(current)
 
     const id = state.value.scholar
     if (!id) {
         graph.clear()
-        if (current.institutionId) forecast.clear()
-        else void forecast.load(current)
+        if (!current.institutionId) void forecast.load(current)
         return
     }
 
     // 机构范围不能把全领域预测误标为机构预测：先取网络快照再查预测。
-    if (current.institutionId) forecast.clear()
-    const pending = graph.load(id, current)
-    await pending
+    await graph.load(id, current)
     if (token !== run) return
     const network = graph.data?.snapshot
     if (!current.institutionId) {
@@ -58,6 +58,7 @@ watch(
     () => state.value,
     () => {
         if (!scope.value) {
+            run++
             trends.clear()
             graph.clear()
             forecast.clear()
@@ -104,7 +105,7 @@ const forecastMetric = computed(() => {
 })
 
 const forecastPending = computed(
-    () => forecast.loading || (!!scope.value?.institutionId && !!state.value.scholar && graph.loading),
+    () => forecast.loading || graph.loading,
 )
 
 const blockedMessage = computed(() =>
@@ -125,7 +126,7 @@ const blockedMessage = computed(() =>
         />
 
         <template v-else>
-            <StatsPanel title="领域趋势" icon="trend" :panel="trends" variant="chart">
+            <StatsPanel method="trends" title="领域趋势" icon="trend" :panel="trends" variant="chart">
                 <ul v-if="summary" class="st-summary-strip" aria-label="趋势概览">
                     <li class="st-summary-tile">
                         <span class="st-summary-glyph" aria-hidden="true"><Icon name="calendar" :size="16" /></span>
@@ -176,10 +177,7 @@ const blockedMessage = computed(() =>
                 <header class="st-panel-head">
                     <span class="st-panel-glyph" aria-hidden="true"><Icon name="forecast" :size="20" /></span>
                     <h2 class="st-panel-title">领域热点预测</h2>
-                    <span v-if="forecastPending && forecast.data" class="st-panel-busy" role="status">
-                        <Icon name="refresh" :size="14" class="is-spin" aria-hidden="true" />
-                        <span>更新中</span>
-                    </span>
+                    <MethodHelp topic="forecast" />
                 </header>
 
                 <template v-if="forecastPending">
@@ -187,7 +185,7 @@ const blockedMessage = computed(() =>
                         <Icon name="refresh" :size="16" class="is-spin" aria-hidden="true" />
                         <span>正在读取预测…</span>
                     </p>
-                    <SkeletonBlock v-if="!forecast.data" variant="chart" label="正在读取预测" />
+                    <SkeletonBlock variant="chart" label="正在读取预测" />
                 </template>
 
                 <p v-if="forecast.message && !forecastPending" class="st-alert" role="alert">
@@ -199,7 +197,6 @@ const blockedMessage = computed(() =>
                     v-if="forecast.data"
                     :data="forecast.data"
                     :metric-version="forecastMetric"
-                    :refreshing="forecastPending"
                 />
 
                 <p

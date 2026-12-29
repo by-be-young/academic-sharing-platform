@@ -11,7 +11,10 @@ import com.asp.stats.domain.PublicationStore;
 import com.asp.stats.domain.ScholarGraph;
 import com.asp.stats.domain.StatsDataset;
 import com.asp.stats.domain.StatsUnavailable;
+import java.time.Clock;
 import java.time.Instant;
+import java.time.ZoneOffset;
+import org.springframework.beans.factory.annotation.Autowired;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -27,7 +30,16 @@ public class StatsService {
     private final ForecastAudit forecastAudit;
     private final AnalysisSnapshots scopes;
 
+    private final Clock clock;
+
+    @Autowired
     public StatsService(PublicationStore publications, ForecastAudit forecastAudit, AnalysisSnapshots scopes) {
+        this(publications, forecastAudit, scopes, Clock.systemUTC());
+    }
+
+    public StatsService(PublicationStore publications, ForecastAudit forecastAudit, AnalysisSnapshots scopes,
+                        Clock clock) {
+        this.clock = clock;
         this.publications = publications;
         this.forecastAudit = forecastAudit;
         this.scopes = scopes;
@@ -99,16 +111,18 @@ public class StatsService {
     }
 
     public ForecastResult forecast(String fieldCode, Integer yearFrom, Integer yearTo, String snapshotId) {
+        Instant now = clock.instant();
+        int currentYear = now.atZone(ZoneOffset.UTC).getYear();
         var scope = new Scope(yearFrom, yearTo, fieldCode, null);
         var filtered = analysis(scope, snapshotId);
         String actualId = filtered.dataset().publishedSnapshot() ? meta(filtered, scope).snapshotId() : null;
         Scope actualScope = filtered.pinnedMeta() == null ? scope : filtered.pinnedMeta().scope();
-        var periods = filtered.dataset().publishedSnapshot() ? forecastPeriods(filtered)
+        var periods = filtered.dataset().publishedSnapshot() ? forecastPeriods(filtered, currentYear)
                 : List.<ForecastEvaluator.Period>of();
-        var evaluation = new ForecastEvaluator().evaluate(periods);
+        var evaluation = new ForecastEvaluator().evaluate(periods, currentYear);
         try {
-            forecastAudit.save(new ForecastAudit.Run(actualId, "metric-v1", FORECAST_METHOD + "-v1",
-                    actualScope, filtered.dataset().dataAsOf(), Instant.now(), evaluation));
+            forecastAudit.save(new ForecastAudit.Run(actualId, "metric-v1", FORECAST_METHOD + "-v2",
+                    actualScope, filtered.dataset().dataAsOf(), now, evaluation));
         } catch (StatsUnavailable failure) {
             throw new ApiException(503, "预测评估记录暂不可用");
         }
@@ -221,9 +235,9 @@ public class StatsService {
         return "refresh_failed".equals(filtered.publication().state()) ? "refresh_failed" : "not_generated";
     }
 
-    private List<ForecastEvaluator.Period> forecastPeriods(Filtered filtered) {
+    private List<ForecastEvaluator.Period> forecastPeriods(Filtered filtered, int currentYear) {
         Map<Integer, Long> counts = new HashMap<>();
-        filtered.outputs().stream().filter(output -> output.year() != null)
+        filtered.outputs().stream().filter(output -> output.year() != null && output.year() < currentYear)
                 .forEach(output -> counts.merge(output.year(), 1L, Long::sum));
         if (counts.isEmpty()) {
             return List.of();

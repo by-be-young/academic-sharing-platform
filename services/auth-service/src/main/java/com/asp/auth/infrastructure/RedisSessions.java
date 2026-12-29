@@ -46,11 +46,12 @@ public class RedisSessions implements Sessions {
         end
         return sid
         """, String.class);
+    // 账号键按失败次数计数；来源键只记录失败涉及的账号集合，单个账号反复失败不会把同来源的其他账号一起限流。
     private static final DefaultRedisScript<Long> FAIL = new DefaultRedisScript<>("""
-        for _, key in ipairs(KEYS) do
-            local value = redis.call('INCR', key)
-            if value == 1 then redis.call('EXPIRE', key, ARGV[1]) end
-        end
+        local value = redis.call('INCR', KEYS[1])
+        if value == 1 then redis.call('EXPIRE', KEYS[1], ARGV[1]) end
+        redis.call('SADD', KEYS[2], ARGV[2])
+        if redis.call('TTL', KEYS[2]) < 0 then redis.call('EXPIRE', KEYS[2], ARGV[1]) end
         return 1
         """, Long.class);
 
@@ -92,22 +93,26 @@ public class RedisSessions implements Sessions {
     @Override public void revoke(String sid) {
         redis.opsForHash().put(prefix + "session:" + sid, "revoked", "1");
     }
-    @Override public long retryAfter(String accountKey, String sourceKey, int maximum) {
+    @Override public long retryAfter(String accountKey, String sourceKey, int maximum, int sourceMaximum) {
         long retry = 0;
-        for (String key : List.of(accountKey, sourceKey)) {
-            String full = prefix + "failure:" + key;
-            String value = redis.opsForValue().get(full);
-            if (value != null && Long.parseLong(value) >= maximum) {
-                retry = Math.max(retry, Math.max(1, redis.getExpire(full)));
-            }
+        String account = prefix + "failure:" + accountKey;
+        String value = redis.opsForValue().get(account);
+        if (value != null && Long.parseLong(value) >= maximum) {
+            retry = Math.max(1, redis.getExpire(account));
+        }
+        String source = prefix + "failure-source:" + sourceKey;
+        Long accounts = redis.opsForSet().size(source);
+        if (accounts != null && accounts >= sourceMaximum) {
+            retry = Math.max(retry, Math.max(1, redis.getExpire(source)));
         }
         return retry;
     }
     @Override public void failed(String accountKey, String sourceKey, long windowSeconds) {
-        redis.execute(FAIL, List.of(prefix + "failure:" + accountKey, prefix + "failure:" + sourceKey),
-            Long.toString(windowSeconds));
+        redis.execute(FAIL, List.of(prefix + "failure:" + accountKey, prefix + "failure-source:" + sourceKey),
+            Long.toString(windowSeconds), accountKey);
     }
-    @Override public void succeeded(String accountKey, String sourceKey) {
-        redis.delete(List.of(prefix + "failure:" + accountKey, prefix + "failure:" + sourceKey));
+    @Override public void succeeded(String accountKey) {
+        // 成功只清当前账号计数，不清来源集合，避免用自有账号登录抵消同来源的撞库记录。
+        redis.delete(List.of(prefix + "failure:" + accountKey));
     }
 }

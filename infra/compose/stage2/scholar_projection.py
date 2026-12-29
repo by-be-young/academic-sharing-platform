@@ -57,7 +57,11 @@ def publish():
             raise
     with Database.from_env().transaction() as db:
         rows = db.all("""SELECT s.id, s.display_name, s.name_norm, EXISTS(SELECT 1 FROM clm_portal_grant g
-                         WHERE g.scholar_id=s.id AND g.revoked_at IS NULL) AS claimed
+                         WHERE g.scholar_id=s.id AND g.revoked_at IS NULL) AS claimed,
+                         EXISTS(SELECT 1 FROM out_output_author a JOIN out_output o ON o.id=a.output_id
+                                WHERE a.scholar_id=s.id AND o.is_simulated=1) AS has_sim,
+                         EXISTS(SELECT 1 FROM out_output_author a JOIN out_output o ON o.id=a.output_id
+                                WHERE a.scholar_id=s.id AND o.is_simulated=0) AS has_real
                          FROM sch_scholar s ORDER BY s.id""")
         institutions = defaultdict(list)
         for row in db.all("""SELECT si.scholar_id, i.id, i.name FROM sch_scholar_institution si
@@ -92,6 +96,7 @@ def publish():
                 "name": row["display_name"],
                 "name_pinyin": row["name_norm"] or row["display_name"],
                 "claim_status": "claimed" if row["claimed"] else "unclaimed",
+                "is_mock": bool(row["has_sim"]) and not bool(row["has_real"]),
                 "institution_id": [item[0] for item in inst],
                 "institution_name": [item[1] for item in inst if item[1]],
                 "field_codes": fields.get(sid, []),

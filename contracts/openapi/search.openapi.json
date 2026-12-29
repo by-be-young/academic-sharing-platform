@@ -15,7 +15,7 @@
       "get": {
         "operationId": "searchOutputs",
         "summary": "成果检索",
-        "description": "空查询40001；非法sort回退relevance；size超100截断；ES不可用503。D-02：PIT+search_after游标绑定查询、排序、可见性和快照，PIT每次保活2分钟，应用游标首次查询起最长15分钟。page/cursor互斥，页码窗口最多10000条。过期/无效/权限变化/旧索引移除400，必须重新查询；索引切换不静默迁移游标。",
+        "description": "空查询40001；非法sort回退relevance；size超100截断；ES不可用503。D-02：PIT+search_after游标绑定查询、排序、可见性和快照，PIT每次保活2分钟，应用游标首次查询起最长15分钟。page/cursor互斥，线性页码在2,000,000条索引窗口内均可直接访问，超过400并提示page_out_of_window。",
         "tags": [
           "search"
         ],

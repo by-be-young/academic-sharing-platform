@@ -29,6 +29,7 @@ public final class AuthService {
     private final Clock clock;
     private final Set<String> origins;
     private final int maximumFailures;
+    private final int sourceMaximumAccounts;
     private final long failureWindow;
     private final boolean registrationEnabled;
     private final String dummyHash;
@@ -38,13 +39,15 @@ public final class AuthService {
         @Override public String toString() { return "AuthResult[redacted]"; }
     }
     public AuthService(Accounts accounts, Sessions sessions, PasswordEncoder passwords, JwtTokens tokens,
-                       Clock clock, Set<String> origins, int maximumFailures, long failureWindow,
-                       boolean registrationEnabled) {
+                       Clock clock, Set<String> origins, int maximumFailures, int sourceMaximumAccounts,
+                       long failureWindow, boolean registrationEnabled) {
         this.accounts = accounts; this.sessions = sessions; this.passwords = passwords; this.tokens = tokens;
         this.clock = clock; this.origins = Set.copyOf(origins);
-        this.maximumFailures = maximumFailures; this.failureWindow = failureWindow;
+        this.maximumFailures = maximumFailures; this.sourceMaximumAccounts = sourceMaximumAccounts;
+        this.failureWindow = failureWindow;
         this.registrationEnabled = registrationEnabled;
-        if (origins.isEmpty() || maximumFailures < 1 || failureWindow < 1) throw new IllegalArgumentException("Invalid auth configuration");
+        if (origins.isEmpty() || maximumFailures < 1 || sourceMaximumAccounts < 1 || failureWindow < 1)
+            throw new IllegalArgumentException("Invalid auth configuration");
         dummyHash = passwords.encode(UUID.randomUUID().toString());
     }
     public Result login(String username, String password, String source, String traceId) {
@@ -57,7 +60,7 @@ public final class AuthService {
         String accountKey = "account:" + hash(account == null
             ? username.toLowerCase(java.util.Locale.ROOT) : account.id());
         String sourceKey = "source:" + hash(source);
-        long retry = sessions.retryAfter(accountKey, sourceKey, maximumFailures);
+        long retry = sessions.retryAfter(accountKey, sourceKey, maximumFailures, sourceMaximumAccounts);
         if (retry > 0) throw new AuthFailure(429, "Login rate limited", retry);
         boolean matches = passwords.matches(password, account == null ? dummyHash : account.passwordHash());
         if (!matches || account == null) {
@@ -80,7 +83,7 @@ public final class AuthService {
             sessions.revoke(sid);
             throw error;
         }
-        sessions.succeeded(accountKey, sourceKey);
+        sessions.succeeded(accountKey);
         return new Result(tokens.issue(account.id(), sid, account.tokenVersion()), refresh, csrf, identity);
     }
 
@@ -90,10 +93,10 @@ public final class AuthService {
             || password.length() < 12 || password.getBytes(StandardCharsets.UTF_8).length > 72) {
             throw new AuthFailure(400, "Invalid registration request");
         }
-        // 注册名与来源共用登录失败窗口计数，防止批量抢注或反复试探已占用账号。
+        // 注册名按失败次数计数，来源按失败涉及的不同注册名数计数，防止批量抢注或反复试探已占用账号。
         String nameKey = "register:" + hash(username.toLowerCase(Locale.ROOT));
         String sourceKey = "register-source:" + hash(source);
-        long retry = sessions.retryAfter(nameKey, sourceKey, maximumFailures);
+        long retry = sessions.retryAfter(nameKey, sourceKey, maximumFailures, sourceMaximumAccounts);
         if (retry > 0) throw new AuthFailure(429, "Registration rate limited", retry);
         if (accounts.byUsername(username).isPresent()) {
             sessions.failed(nameKey, sourceKey, failureWindow);
@@ -117,7 +120,7 @@ public final class AuthService {
             sessions.revoke(sid);
             throw error;
         }
-        sessions.succeeded(nameKey, sourceKey);
+        sessions.succeeded(nameKey);
         return new Result(tokens.issue(created.id(), sid, created.tokenVersion()), refresh, csrf, identity);
     }
 

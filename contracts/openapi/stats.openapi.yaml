@@ -595,7 +595,7 @@ paths:
     get:
       operationId: getFieldForecast
       summary: 查询领域热度预测
-      description: 前三期均值预测，至少5期训练和最后3期顺序验证；MAE不高于上一期值基线才展示，否则prediction_unavailable。指定snapshotId时继承原年份和机构范围，领域及显式年份冲突400；回显snapshotId。
+      description: 按请求 UTC 当前年排除当年及以后实绩，至少5期训练和最后3期顺序验证，不足返回insufficient_data。前三期实绩均值的MAE不高于上一期值基线时逐年递推三期均值，仅返回今年和明年，否则prediction_unavailable。指定snapshotId时继承原年份和机构范围，领域及显式年份冲突400；回显snapshotId。
       security: []
       responses:
         '200':

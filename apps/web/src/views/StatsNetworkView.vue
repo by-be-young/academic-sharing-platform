@@ -121,6 +121,7 @@ function findPath(): void {
 
         <StatsPanel
             v-else
+            method="network"
             :title="networkTitle"
             icon="network"
             :panel="graph"

@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import mmap
 import os
 from datetime import datetime, timezone
 from pathlib import Path
@@ -80,6 +81,32 @@ def atomic_write(path: Path, content: bytes) -> None:
         temp.unlink(missing_ok=True)
 
 
+def _same_publication(directory: Path, current: str | None, content: bytes) -> bool:
+    """仅忽略本次生成时间。先校验磁盘原件，再用原时间重算候选摘要，避免反序列化两份全量事实。"""
+    if not current or len(current) != 64 or any(c not in "0123456789abcdef" for c in current):
+        return False
+    # 发布器按固定顺序序列化，顶层 generatedAt 位于所有业务字段之后。
+    marker = b'"generatedAt": "'
+    offset = content.rindex(marker) + len(marker)
+    end = content.index(b'"', offset)
+    try:
+        with (directory / (current + ".json")).open("rb") as stream:
+            if os.fstat(stream.fileno()).st_size <= offset:
+                return False
+            with mmap.mmap(stream.fileno(), 0, access=mmap.ACCESS_READ) as saved:
+                if saved[offset - len(marker):offset] != marker or hashlib.sha256(saved).hexdigest() != current:
+                    return False
+                stop = saved.find(b'"', offset)
+                if stop < 0:
+                    return False
+                candidate = hashlib.sha256(memoryview(content)[:offset])
+                candidate.update(saved[offset:stop])
+                candidate.update(memoryview(content)[end:])
+                return candidate.hexdigest() == current
+    except FileNotFoundError:
+        return False
+
+
 def publish(database: Database, directory: Path, mock: bool = False) -> None:
     """单写者按清单发布，刷新期间和失败时保留旧版本引用。"""
     directory.mkdir(parents=True, exist_ok=True)
@@ -97,6 +124,9 @@ def publish(database: Database, directory: Path, mock: bool = False) -> None:
     try:
         with database.transaction() as db:
             content = json.dumps(collect(db, mock), ensure_ascii=False).encode()
+        if _same_publication(directory, current, content):
+            switch("ready", current, previous)
+            return
         digest = hashlib.sha256(content).hexdigest()
         atomic_write(directory / (digest + ".json"), content)
         switch("ready", digest, current)

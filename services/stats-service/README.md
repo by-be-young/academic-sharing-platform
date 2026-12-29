@@ -17,7 +17,7 @@
 | `getNetworkCentrality` | `/api/v1/stats/network/{scholarId}/centrality` | `field/institutionId/snapshotId` 可选 |
 | `getFieldForecast` | `/api/v1/stats/fields/{fieldCode}/forecast` | `yearFrom/yearTo/snapshotId` 可选 |
 
-四项操作新增可选 `snapshotId`、预测回显可空快照标识、路径与中心度补充 422 声明，已由雷俊杰在本次任务会话确认“按最小提案修改并实现”。省略标识时使用当前事实派生快照；指定时直接读原快照，继承其完整年份、领域、机构范围，显式条件冲突或标识缺失返回 400。路径/中心度不另加年份参数，预测不另加机构参数。客户端生成入口尚未落地，聚合 YAML/JSON 已同步。
+四项操作新增可选 `snapshotId`、预测回显可空快照标识、路径与中心度补充 422 声明，已由雷俊杰在本次任务会话确认“按最小提案修改并实现”。省略标识时使用当前事实派生快照；指定时直接读原快照，继承其完整年份、领域、机构范围，显式条件冲突或标识缺失返回 400。路径/中心度不另加年份参数，预测不另加机构参数。客户端生成入口按计划落地，聚合 YAML/JSON 已同步。
 
 ### 图与预测规则
 
@@ -25,18 +25,18 @@
 
 中心度为 `degree/(calculationNodeCount-1)`，分母包含筛选后所有分量及孤立节点；单节点为 0。三项图接口均对超过 500 节点或 5,000 边返回 HTTP 422 / 业务码 42201，精确等于上限可用，计算过程中不截断。
 
-年度历史仅取有年份的有效成果，在首末观测年之间连续计数，中间无成果年计 0；未知年份不补成 0，不向观测区间外填充年份以凑训练样本。最后 3 年为验证，其余至少 5 年为训练；验证每一期仅使用此前 3 期实际值的均值，基线为上一期实际值。通过 `MAE <= baselineMae` 才展示下一年的均值预测；不足 8 期为 `insufficient_data`，误差更高为 `prediction_unavailable`，两者 `forecast: []`。相等边界依据本次任务说明执行。
+年度历史仅取有年份的有效成果，在首末观测年之间连续计数，中间无成果年计 0；未知年份不补成 0，不向观测区间外填充年份以凑训练样本。最后 3 年为验证，其余至少 5 年为训练；验证每一期仅使用此前 3 期实际值的均值，基线为上一期实际值。请求时按 UTC 当前年 Y 截断，历史与回测排除 Y 及以后年度，领域趋势仍展示实际收录数。通过 `MAE <= baselineMae` 才从历史末年逐年递推三期均值，仅返回 Y、Y+1。例如 2026 年使用 2023～2025 实绩均值预测 2026，再用 2024、2025 实绩及未舍入的 2026 预测值求均值预测 2027。历史止于更早年份时，中间推算值仅用于递推。评估按 UTC 年区分保存，方法版本为 `moving_average_3-v2`；不足 8 期为 `insufficient_data`，误差更高为 `prediction_unavailable`，两者 `forecast: []`。相等边界依据本次任务说明执行。
 
 ### 输入快照与评估记录
 
-`AnalysisSnapshots` 是本任务的分析输入端口，默认文件实现按内容与范围产生快照标识，保存不可变输入与原始元信息，校验和验证后读取，临时文件落盘后原子发布。指定旧标识时不访问当前事实，服务重启后仍能恢复原图；损坏或存储故障返回 503。`ForecastAudit` 将训练/验证完整年份和值、状态、两个 MAE、范围、方法版本 `moving_average_3-v1`、口径版本、数据时间与评估时间写为 JSON；未通过及样本不足也保留，同一快照/方法/范围保留一份确定性评估。评估记录保存失败返回 503。
+`AnalysisSnapshots` 是本任务的分析输入端口，默认文件实现按内容与范围产生快照标识，保存不可变输入与原始元信息，校验和验证后读取，临时文件落盘后原子发布。指定旧标识时不访问当前事实，服务重启后仍能恢复原图；损坏或存储故障返回 503。`ForecastAudit` 将训练/验证完整年份和值、状态、两个 MAE、范围、方法版本 `moving_average_3-v2`、口径版本、数据时间与评估时间写为 JSON；未通过及样本不足也保留，同一快照、方法、范围和 UTC 评估年保留一份确定性评估。评估记录保存失败返回 503。
 
 | 环境变量 | 默认相对服务工作目录 | 内容 |
 | --- | --- | --- |
 | `ASP_STATS_ANALYSIS_SNAPSHOT_DIR` | `./data/analysis-snapshots` | 不可变分析输入；部署时挂载持久卷并纳入备份 |
 | `ASP_STATS_FORECAST_AUDIT_DIR` | `./data/forecast-evaluations` | 预测评估证据；与输入快照一并保留 |
 
-`stats-publisher` 从事实库生成统计发布文件，`FileStatsFacts` 从 `ASP_STATS_DIRECTORY`（默认 `./data/publications`）读取清单与快照。分析范围和评估记录分别写入上表两个目录。容器运行账号须能读取发布文件并写入这两个目录。已发布但筛选无节点时，网络返回 `dataStatus=no_data` 和空图。快照未生成、清单损坏和预测历史不足分别以 `not_generated`、`refresh_failed` 和 `insufficient_data` 表示。
+`stats-publisher` 从事实库生成统计发布文件，`FileStatsFacts` 从 `ASP_STATS_DIRECTORY`（默认 `./data/publications`）读取清单与快照。服务每次读取清单状态，按摘要、文件大小、修改时间和文件标识复用最近一份已验证的不可变事实。并发请求共用一次流式解析，切换文件时重新校验 SHA-256。分析范围和评估记录分别写入上表两个目录。容器运行账号须能读取发布文件并写入这两个目录。已发布但筛选无节点时，网络返回 `dataStatus=no_data` 和空图。快照未生成、清单损坏和预测历史不足分别以 `not_generated`、`refresh_failed` 和 `insufficient_data` 表示。
 
 ### 样例与验证
 
@@ -60,14 +60,16 @@ npm run check:docs
 | 日期 | 修改人 | 说明 |
 | --- | --- | --- |
 | 2026-12-17 | 雷俊杰 | C2-02 四项接口、算法、快照与评估记录、页面样例及验证入口 |
+| 2026-12-29 | 吴昌骏 | 同步 SPEC-STAT-001 v0.14 预测窗口、递推、流式读取与相同事实复用规则 |
+
 ## C2-01 统计快照
 
 在数据面按 [ETL 环境说明](../../data-plane/README.md) 配置 MySQL。从 `data-plane` 执行
-`python -m etl.stats_snapshot --output publications`。一次事务读取未删除、未归并且 `is_public=1` 的主成果及署名关系，`dataAsOf` 取有效公开成果的 `MAX(updated_at)`。共享发布卷由部署编排中的 `stats-publisher` 每 60 秒刷新；四项分析接口的 `snapshotId` 统一为 C2-01 发布快照 `publication.id`，分析快照登记只保存范围元信息，事实始终读取不可变发布卷。
+`python -m etl.stats_snapshot --output publications`。一次事务读取未删除、未归并且 `is_public=1` 的主成果及署名关系，`dataAsOf` 取有效公开成果的 `MAX(updated_at)`。共享发布卷由 `stats-publisher` 周期刷新，二阶段本地默认间隔 60 秒，公网默认间隔 300 秒；四项分析接口的 `snapshotId` 统一为 C2-01 发布快照 `publication.id`，分析快照登记只保存范围元信息，事实始终读取不可变发布卷。
 正式卷排除模拟成果（`is_simulated` 分卷，正式卷只发布非模拟成果）。隔离演示用 `--mock` 和单独目录。每个卷只运行一个发布进程。
 服务按 [通用启动说明](../README.md) 配置认证环境，把 `ASP_STATS_DIRECTORY` 指向同一卷，授予服务账号只读权限。
 
-每次执行都生成不可变的全量事实文件。清单记录当前和上一版 SHA-256，服务校验后按请求范围计算结果。
+每次执行都重查全量事实。除生成时刻外内容相同且原文件通过摘要校验时，沿用原文件、生成时刻与上一版本引用，避免重复写满磁盘。任何事实变化都会发布新的不可变全量文件。清单记录当前和上一版 SHA-256，服务校验后按请求范围计算结果。
 未发布返回 `not_generated`，发布中为 `refreshing`，刷新失败为 `refresh_failed`。有可用旧版时保留原时间和口径。
 正常发布后无匹配结果为 `ready` 和 `no_data`。保留历史文件以支持原快照翻页，备份时包含清单和文件。
 

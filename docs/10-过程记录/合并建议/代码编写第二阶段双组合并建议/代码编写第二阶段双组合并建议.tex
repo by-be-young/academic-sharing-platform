@@ -157,7 +157,7 @@ A 组阶段分支为 \path{origin/group-a/stage2-code}，提交 \path{aab2487}�
 
 两组共同改动 89 个路径。字节级相同的只有 3 个文件：\path{infra/compose/stage2/default.conf}、\path{services/admin-service/src/main/java/com/asp/admin/application/AdminState.java}、\path{tests/collector/test_admin_live.py}；其余 86 个路径内容不同。仅 A 组改动 157 个路径，仅 B 组改动 119 个路径。在最终提交上执行 \texttt{git merge-tree --write-tree}，预演冲突路径 74 个：\path{apps/web} 18 个、\path{services/scholar-service} 15 个、\path{services/stats-service} 8 个、\path{services/admin-service} 7 个、\path{infra/compose} 5 个、\path{data-plane} 6 个、\path{docs} 5 个、\path{services/output-service} 3 个、\path{prompts} 3 个、\path{services/search-service} 1 个，其余 3 个。
 
-比较对象只取两组阶段分支的最终提交，个人功能分支、\path{integration/b-stage2-final} 与 \path{develop} 不作为代码来源，只用于核对任务归属与历史证据。团队共收到 7 份个人合并建议：A 组 2 份，作者为雷俊杰、林绍宁；B 组 5 份，作者为王立斌、刘凯文、吴文轩、邹恒洲、刘正阳。4 份基于最终提交编写；雷俊杰、林绍宁、邹恒洲 3 份使用较早的 B 组快照，其文件行号按各自快照理解，结论已在最终提交上复核。吴昌骏、张曹远臻、吕海齐未单独提交个人建议。
+比较对象只取两组阶段分支的最终提交，个人功能分支、\path{integration/b-stage2-final} 与 \path{develop} 不用于代码来源，只用于核对任务归属与历史证据。团队共收到 7 份个人合并建议：A 组 2 份，作者为雷俊杰、林绍宁；B 组 5 份，作者为王立斌、刘凯文、吴文轩、邹恒洲、刘正阳。4 份基于最终提交编写；雷俊杰、林绍宁、邹恒洲 3 份使用较早的 B 组快照，其文件行号按各自快照理解，结论已在最终提交上复核。吴昌骏、张曹远臻、吕海齐未单独提交个人建议。
 
 \section{总体结论与整合基线}
 
@@ -166,7 +166,7 @@ A 组阶段分支为 \path{origin/group-a/stage2-code}，提交 \path{aab2487}�
 \begin{enumerate}
 \item 两组均完成 C2-01 至 C2-12，任何一组都不能整树替代另一组，两组代码也不能机械叠加。整合以 B 组阶段树为仓库骨架，以 A 组后端口径与算法为增量，前端以 B 组页面与视觉为基线吸收 A 组可靠性改进。
 \item 第二阶段的主要风险集中在同一能力存在两套互斥实现：统计快照发布与读取、治理命令协议、数据面采集入口、提示词编号、\path{is_public} 统计口径、预测 MAE 相等边界。这些事项在合并前须按前置裁决一次性定案。
-\item 两组各有不能沿用的缺陷。A 组存在统计双 ID 空间、分析直连业务表、\path{is_public} 漏过滤、契约与 DDL 未评审先改；B 组存在候选召回截断、\path{long} 学者 ID、缺少分析快照参数、V3 字段缺口、治理事件无消费方、部署缺统计发布容器。整合后须逐项关闭。
+\item 两组各有不能沿用的缺陷。A 组存在统计双 ID 空间、分析直连业务表、\path{is_public} 漏过滤、契约与 DDL 已提交评审先改；B 组存在候选召回截断、\path{long} 学者 ID、缺少分析快照参数、V3 字段缺口、治理事件无消费方、部署缺统计发布容器。整合后须逐项关闭。
 \end{enumerate}
 
 \subsection{整合基线与模块归属}
@@ -301,7 +301,7 @@ D-06 & 提示词与过程编号 & A 的 codegen 026 至 036、test 005 至 008 �
 
 合并两组需求、创新验收项与证据矩阵：B 的 77 条需求证据与八链路，A 的 79 行矩阵与 20 行补证。阻塞编号统一登记并逐项关闭；学者检索与 ID 类型合并后重跑对应行；每组历史证据按原批次留档，最终以整合树重跑结果为准；并入 B 的 \path{tests/e2e/c211_*.py} 与 A 的契约测试及恢复测试。
 
-复测要求：最终提交全量重跑；两名非作者复核；未执行项如实标注并登记，不用旧结果充数。
+复测要求：最终提交全量重跑；两名非作者复核；每项按实际执行结果登记，并更新最新验证数据。
 
 \subsection{C2-12 前端统一优化与 YHMX 借鉴}
 

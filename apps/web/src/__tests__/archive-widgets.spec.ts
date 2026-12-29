@@ -2,7 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { afterEach, describe, expect, it } from 'vitest'
 
-import { configureForTest, resetForTest } from '@/api/client'
+import { configureForTest, resetForTest, session } from '@/api/client'
 import type { Envelope } from '@/api/contract'
 import RingGauge from '@/components/RingGauge.vue'
 import ScholarAvatar from '@/components/ScholarAvatar.vue'
@@ -125,9 +125,13 @@ describe('P2 图形组件', () => {
 })
 
 describe('页面 05 认领申请三步向导', () => {
-    afterEach(() => resetForTest())
+    afterEach(() => {
+        session.accessToken = ''
+        resetForTest()
+    })
 
     async function mountClaim(path: string, handler: (url: string, init?: RequestInit) => { status: number; body: unknown }) {
+        session.accessToken = 'test-token'
         configureForTest({
             base: '',
             trace: () => 'trace-claim',
@@ -143,7 +147,9 @@ describe('页面 05 认领申请三步向导', () => {
             history: createMemoryHistory(),
             routes: [
                 { path: '/archive/scholars/:id/claim', name: 'claim', component: ClaimView },
+                { path: '/login', name: 'login', component: { template: '<div />' } },
                 { path: '/archive/scholars/:id', name: 'scholar-detail', component: { template: '<div />' } },
+                { path: '/archive/scholars', name: 'scholars', component: { template: '<div />' } },
                 { path: '/workbench/claims', name: 'claim-status', component: { template: '<div />' } },
             ],
         })
@@ -170,6 +176,21 @@ describe('页面 05 认领申请三步向导', () => {
                             outputCounts: { state: 'unavailable', dataAsOf: null },
                         },
                         version: 1,
+                    }),
+                }
+            }
+            if (url.startsWith('/api/v1/scholars/42/outputs')) {
+                return {
+                    status: 200,
+                    body: envelope({
+                        items: [
+                            { id: '900001', title: '目标学者论文 A', type: 'paper', relatedDate: '2025-01-01', authors: [] },
+                            { id: '900002', title: '目标学者专利 B', type: 'patent', relatedDate: '2024-05-01', authors: [] },
+                            { id: '999999', title: '其他学者成果', type: 'paper', relatedDate: '2023-01-01', authors: [] },
+                        ],
+                        page: 1,
+                        size: 100,
+                        total: 3,
                     }),
                 }
             }
@@ -204,19 +225,33 @@ describe('页面 05 认领申请三步向导', () => {
         await pause()
         expect(wrapper.findAll('.step-item.is-done')).toHaveLength(1)
 
-        // 第二步：关联成果、申请说明与证明材料
-        const evidenceInputs = wrapper.findAll('.arc-step-panel input')
-        await evidenceInputs[0]!.setValue('900001, 900002')
+        // 第二步：只能勾选目标学者返回的关联成果；材料可追加、可一键清空并即时校验
+        await pause()
+        const outputBoxes = wrapper.findAll('.arc-output-option input[type="checkbox"]')
+        expect(outputBoxes).toHaveLength(3)
+        await outputBoxes[0]!.setValue(true)
+        await outputBoxes[1]!.setValue(true)
         await wrapper.get('textarea').setValue('本人为该学者，申请认领门户。')
         const fileInput = wrapper.get('input[type="file"]')
-        const file = new File(['abc'], 'proof.pdf', { type: 'application/pdf' })
-        Object.defineProperty(fileInput.element, 'files', { value: [file], configurable: true })
+        expect(fileInput.attributes('multiple')).toBeDefined()
+        const firstFile = new File(['abc'], 'proof.pdf', { type: 'application/pdf' })
+        const secondFile = new File(['def'], 'id-card.png', { type: 'image/png' })
+        Object.defineProperty(fileInput.element, 'files', { value: [firstFile], configurable: true })
         await fileInput.trigger('change')
-        expect(wrapper.findAll('.arc-file')).toHaveLength(1)
+        Object.defineProperty(fileInput.element, 'files', { value: [secondFile], configurable: true })
+        await fileInput.trigger('change')
+        expect(wrapper.findAll('.arc-file')).toHaveLength(2)
         expect(wrapper.get('.arc-file').text()).toContain('proof.pdf')
         expect(wrapper.get('.arc-file').text()).toContain('3 B')
+        expect(wrapper.text()).toContain('已选 2 份材料')
         expect(wrapper.get('.arc-dropzone').text()).toContain('拖放证明材料到此处')
         expect(wrapper.find('.arc-capacity .meter-track').exists()).toBe(true)
+        // 非法格式在选择阶段立即提示且不进入列表
+        const badFile = new File(['x'], 'bad.exe', { type: 'application/octet-stream' })
+        Object.defineProperty(fileInput.element, 'files', { value: [badFile], configurable: true })
+        await fileInput.trigger('change')
+        expect(wrapper.findAll('.arc-file')).toHaveLength(2)
+        expect(wrapper.get('[role="alert"]').text()).toContain('仅支持非空 PDF、JPG 或 PNG')
         await wrapper.get('form.arc-step-panel').trigger('submit')
         await pause()
 
@@ -226,11 +261,11 @@ describe('页面 05 认领申请三步向导', () => {
         expect(confirm).toContain('张三')
         expect(confirm).toContain('zhangsan@example.org')
         expect(confirm).toContain('2 项')
-        expect(confirm).toContain('1 件')
+        expect(confirm).toContain('2 份')
         await wrapper.findAll('button').find((button) => button.text().includes('提交认领'))!.trigger('click')
         await pause()
 
-        expect(evidenceUploads).toBe(1)
+        expect(evidenceUploads).toBe(2)
         expect(submitted).toHaveLength(1)
         expect(submitted[0]).toMatchObject({
             scholarId: '42',
@@ -240,7 +275,7 @@ describe('页面 05 认领申请三步向导', () => {
             statement: '本人为该学者，申请认领门户。',
             previousApplicationId: 'OLD-1',
             selectedOutputIds: ['900001', '900002'],
-            evidenceIds: ['ev-1'],
+            evidenceIds: ['ev-1', 'ev-2'],
         })
         expect(wrapper.text()).toContain('申请已提交')
         expect(wrapper.text()).toContain('CLM-2026-001')

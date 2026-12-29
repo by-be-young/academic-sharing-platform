@@ -134,6 +134,7 @@ services:
       ASP_REDIS_PASSWORD: ${ASP_REDIS_PASSWORD:?缺少 ASP_REDIS_PASSWORD}
       ASP_AUTH_BCRYPT_COST: ${ASP_AUTH_BCRYPT_COST:-12}
       ASP_AUTH_LOGIN_FAILURE_LIMIT: ${ASP_AUTH_LOGIN_FAILURE_LIMIT:-5}
+      ASP_AUTH_LOGIN_SOURCE_ACCOUNT_LIMIT: ${ASP_AUTH_LOGIN_SOURCE_ACCOUNT_LIMIT:-10}
       ASP_AUTH_LOGIN_WINDOW_SECONDS: ${ASP_AUTH_LOGIN_WINDOW_SECONDS:-900}
       ASP_AUTH_BOOTSTRAP_ENABLED: ${ASP_AUTH_BOOTSTRAP_ENABLED:-true}
       ASP_AUTH_BOOTSTRAP_USERNAME: ${ASP_AUTH_BOOTSTRAP_USERNAME:?缺少 ASP_AUTH_BOOTSTRAP_USERNAME}
@@ -183,6 +184,12 @@ services:
       ASP_SEARCH_REDIS_PREFIX: ${ASP_SEARCH_REDIS_PREFIX:-asp:search:}
       ASP_SEARCH_PIT_REUSE_SECONDS: ${ASP_SEARCH_PIT_REUSE_SECONDS:-90}
       ASP_SEARCH_FACET_CACHE_TTL_SECONDS: ${ASP_SEARCH_FACET_CACHE_TTL_SECONDS:-300}
+      ASP_SEARCH_RANK_VERSION: ${ASP_SEARCH_RANK_VERSION:-rank-2026-12-29.1}
+      ASP_SEARCH_RANK_W1: ${ASP_SEARCH_RANK_W1:-0.6}
+      ASP_SEARCH_RANK_W2: ${ASP_SEARCH_RANK_W2:-0.3}
+      ASP_SEARCH_RANK_W3: ${ASP_SEARCH_RANK_W3:-0.1}
+      ASP_SEARCH_RANK_TAU_DAYS: ${ASP_SEARCH_RANK_TAU_DAYS:-180}
+      ASP_SEARCH_RANK_MAX_CITATION: ${ASP_SEARCH_RANK_MAX_CITATION:-47418}
       JAVA_TOOL_OPTIONS: -Xmx512m
     depends_on:
       auth: { condition: service_healthy }
@@ -202,7 +209,7 @@ services:
       ASP_OUTPUT_BIND: 0.0.0.0
       ASP_AUTH_SERVICE_URL: http://auth:8081
       ASP_OUTPUT_REFERENCES: /refs/public.json
-      JAVA_TOOL_OPTIONS: -Xmx1g
+      JAVA_TOOL_OPTIONS: -Xmx1536m
     volumes: [refs:/refs:ro]
     depends_on:
       auth: { condition: service_healthy }
@@ -309,6 +316,8 @@ services:
     volumes:
       - ./certs:/etc/nginx/certs:ro
       - ./acme-webroot:/usr/share/nginx/html/acme:ro
+      # 静态目录挂载宿主机 apps/web：发布只原子替换 dist，保留旧哈希分片且无需重建容器
+      - ../../apps/web:/srv/web:ro
     depends_on:
       gateway: { condition: service_healthy }
     healthcheck:

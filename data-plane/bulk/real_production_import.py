@@ -21,10 +21,12 @@ from pathlib import Path
 from typing import Any
 
 from etl.clean import clean_batch, name_normalize, text as clean_text
+from etl.clean.names import normalize_author_display
 from etl.dedup import digest
 from etl.merge import Merger, identifier
 from etl.merge.database import Database
 from etl.merge.registration import register_sources
+from etl.merge.reference import seed_reference_data
 from etl.merge.taxonomy import (
     enrich_secondary_fields,
     seed_secondary_fields,
@@ -381,6 +383,8 @@ def map_crossref_item(item: dict[str, Any], fetched_at: str) -> dict[str, Any] |
             continue
         name = " ".join(part for part in (person.get("given"), person.get("family")) if part) or person.get("name") or ""
         name = clean_text(name)[:255]
+        if re.search(r"[\u3400-\u4dbf\u4e00-\u9fff]", name):
+            name = normalize_author_display(name)
         if not name:
             continue
         affiliation = None
@@ -467,34 +471,9 @@ def build_spec(key: str, aliases: dict[str, list[int]]) -> SourceSpec:
 
 
 def prepare_reference(db: Database, aliases: dict[str, dict[str, Any]]) -> None:
+    """登记来源、领域字典与机构别名；业务表写入统一委托 etl.merge 入口。"""
     register_sources(db, [SOURCES["openalex"], SOURCES["crossref"]])
-    with db.transaction() as session:
-        for code, name in FIELD_NAMES.items():
-            if session.one("SELECT id FROM sch_field WHERE code=? AND taxonomy_version=?", (code, TAXONOMY)):
-                continue
-            if db.mysql:
-                session.execute(
-                    "INSERT INTO sch_field (id,code,name,taxonomy_version,depth) VALUES (?,?,?,?,?)",
-                    (identifier("field", TAXONOMY, code), code, name, TAXONOMY, 1),
-                )
-            else:
-                session.execute(
-                    "INSERT INTO sch_field (id,code,name,taxonomy_version) VALUES (?,?,?,?)",
-                    (identifier("field", TAXONOMY, code), code, name, TAXONOMY),
-                )
-        for norm, meta in aliases.items():
-            if session.one("SELECT id FROM sch_institution WHERE id=?", (meta["id"],)):
-                continue
-            if db.mysql:
-                session.execute(
-                    "INSERT INTO sch_institution (id,name,name_norm,country_code) VALUES (?,?,?,?)",
-                    (meta["id"], meta["name"][:255], norm[:255], meta.get("country")),
-                )
-            else:
-                session.execute(
-                    "INSERT INTO sch_institution (id,name,name_norm) VALUES (?,?,?)",
-                    (meta["id"], meta["name"][:255], norm[:255]),
-                )
+    seed_reference_data(db, FIELD_NAMES, aliases, taxonomy_version=TAXONOMY)
 
 
 def merge_pages(db: Database, merger: Merger, key: str, page_paths: list[Path], aliases: dict[str, dict[str, Any]],

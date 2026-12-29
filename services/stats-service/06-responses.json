@@ -109,10 +109,10 @@
       "state" : "ready",
       "snapshot" : {
         "meta" : {
-          "snapshotId" : "snap-306cb9c4d0ac4f6ed0b4caa23d88c520945676e5788c1562b7a0f18e",
+          "snapshotId" : "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmQI9jISd0VpUAWykaeysKK",
           "metricVersion" : "metric-v1",
           "dataAsOf" : "2026-12-17T00:00:00Z",
-          "generatedAt" : "2026-12-17T13:20:55.328435200Z",
+          "generatedAt" : "2026-12-17T00:00:00Z",
           "scope" : {
             "yearFrom" : null,
             "yearTo" : null,
@@ -165,7 +165,7 @@
   }
 }, {
   "operationId" : "getNetworkPath",
-  "request" : "/api/v1/stats/network/1/path?targetScholarId=3&field=SHORT&snapshotId=snap-306cb9c4d0ac4f6ed0b4caa23d88c520945676e5788c1562b7a0f18e",
+  "request" : "/api/v1/stats/network/1/path?targetScholarId=3&field=SHORT&snapshotId=mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmQI9jISd0VpUAWykaeysKK",
   "status" : 400,
   "body" : {
     "code" : 40001,
@@ -175,7 +175,7 @@
   }
 }, {
   "operationId" : "getNetworkCentrality",
-  "request" : "/api/v1/stats/network/1/centrality?institutionId=11&snapshotId=snap-306cb9c4d0ac4f6ed0b4caa23d88c520945676e5788c1562b7a0f18e",
+  "request" : "/api/v1/stats/network/1/centrality?institutionId=11&snapshotId=mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmQI9jISd0VpUAWykaeysKK",
   "status" : 400,
   "body" : {
     "code" : 40001,
@@ -185,7 +185,7 @@
   }
 }, {
   "operationId" : "getFieldForecast",
-  "request" : "/api/v1/stats/fields/SHORT/forecast?snapshotId=snap-306cb9c4d0ac4f6ed0b4caa23d88c520945676e5788c1562b7a0f18e",
+  "request" : "/api/v1/stats/fields/SHORT/forecast?snapshotId=mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmQI9jISd0VpUAWykaeysKK",
   "status" : 400,
   "body" : {
     "code" : 40001,
@@ -232,7 +232,7 @@
     "message" : "ok",
     "data" : {
       "state" : "insufficient_data",
-      "snapshotId" : "snap-ee802147652a17539835d88927ad1e7bc03a30224227f089e971a432",
+      "snapshotId" : "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmT35-diwXsI-U5MMvNd6o6",
       "history" : [ {
         "period" : "2020",
         "value" : 1.0
@@ -259,7 +259,7 @@
     "message" : "ok",
     "data" : {
       "state" : "insufficient_data",
-      "snapshotId" : "snap-e4c830abf9c4af3f2a8ffdf59a910a1a4c4cf68156b2bde8228c8832",
+      "snapshotId" : "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmrNJzuQYCv5irFscSQEl79",
       "history" : [ ],
       "forecast" : [ ],
       "method" : null,
@@ -277,8 +277,14 @@
     "message" : "ok",
     "data" : {
       "state" : "prediction_unavailable",
-      "snapshotId" : "snap-00d100737d8f57dec08eb7862e5ac6365cf8828855bb75b27efbd3e8",
+      "snapshotId" : "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmqx7T8y2hLrm1CXJRInvLH",
       "history" : [ {
+        "period" : "2018",
+        "value" : 1.0
+      }, {
+        "period" : "2019",
+        "value" : 1.0
+      }, {
         "period" : "2020",
         "value" : 1.0
       }, {
@@ -289,18 +295,12 @@
         "value" : 1.0
       }, {
         "period" : "2023",
-        "value" : 1.0
+        "value" : 11.0
       }, {
         "period" : "2024",
-        "value" : 1.0
+        "value" : 11.0
       }, {
         "period" : "2025",
-        "value" : 11.0
-      }, {
-        "period" : "2026",
-        "value" : 11.0
-      }, {
-        "period" : "2027",
         "value" : 11.0
       } ],
       "forecast" : [ ],
@@ -379,10 +379,16 @@
     "message" : "ok",
     "data" : {
       "state" : "ready",
-      "snapshotId" : "snap-fff047c7919638419d42b378c13c592864af285937c438ffb7967682",
+      "snapshotId" : "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmLLu2ahEzoK09KCkuLQAji",
       "history" : [ {
-        "period" : "2020",
+        "period" : "2018",
         "value" : 4.0
+      }, {
+        "period" : "2019",
+        "value" : 1.0
+      }, {
+        "period" : "2020",
+        "value" : 1.0
       }, {
         "period" : "2021",
         "value" : 1.0
@@ -398,15 +404,12 @@
       }, {
         "period" : "2025",
         "value" : 1.0
-      }, {
+      } ],
+      "forecast" : [ {
         "period" : "2026",
         "value" : 1.0
       }, {
         "period" : "2027",
-        "value" : 1.0
-      } ],
-      "forecast" : [ {
-        "period" : "2028",
         "value" : 1.0
       } ],
       "method" : "moving_average_3",
@@ -417,7 +420,7 @@
   }
 }, {
   "operationId" : "getScholarNetwork",
-  "request" : "/api/v1/stats/network/1?field=AI&yearFrom=2020&yearTo=2027&institutionId=10",
+  "request" : "/api/v1/stats/network/1?field=AI&yearFrom=2018&yearTo=2027&institutionId=10",
   "status" : 200,
   "body" : {
     "code" : 0,
@@ -426,12 +429,12 @@
       "state" : "ready",
       "snapshot" : {
         "meta" : {
-          "snapshotId" : "snap-328c6708bddf14dc2f845bf2200772b6a59d9af5363ad61c1ff15858",
+          "snapshotId" : "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm7-JiHw5uV6SLHFlKU543U",
           "metricVersion" : "metric-v1",
           "dataAsOf" : "2026-12-17T00:00:00Z",
-          "generatedAt" : "2026-12-17T13:20:55.599630600Z",
+          "generatedAt" : "2026-12-17T00:00:00Z",
           "scope" : {
-            "yearFrom" : 2020,
+            "yearFrom" : 2018,
             "yearTo" : 2027,
             "field" : "AI",
             "institutionId" : "10"
@@ -482,59 +485,65 @@
   }
 }, {
   "operationId" : "getNetworkPath",
-  "request" : "/api/v1/stats/network/1/path?targetScholarId=3&snapshotId=snap-328c6708bddf14dc2f845bf2200772b6a59d9af5363ad61c1ff15858",
+  "request" : "/api/v1/stats/network/1/path?targetScholarId=3&snapshotId=mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm7-JiHw5uV6SLHFlKU543U",
   "status" : 200,
   "body" : {
     "code" : 0,
     "message" : "ok",
     "data" : {
       "state" : "ready",
-      "snapshotId" : "snap-328c6708bddf14dc2f845bf2200772b6a59d9af5363ad61c1ff15858",
+      "snapshotId" : "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm7-JiHw5uV6SLHFlKU543U",
       "scholarIds" : [ "1", "2", "3" ]
     },
     "traceId" : "c2-02-http-test"
   }
 }, {
   "operationId" : "getNetworkPath",
-  "request" : "/api/v1/stats/network/1/path?targetScholarId=4&snapshotId=snap-328c6708bddf14dc2f845bf2200772b6a59d9af5363ad61c1ff15858",
+  "request" : "/api/v1/stats/network/1/path?targetScholarId=4&snapshotId=mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm7-JiHw5uV6SLHFlKU543U",
   "status" : 200,
   "body" : {
     "code" : 0,
     "message" : "ok",
     "data" : {
       "state" : "no_path",
-      "snapshotId" : "snap-328c6708bddf14dc2f845bf2200772b6a59d9af5363ad61c1ff15858",
+      "snapshotId" : "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm7-JiHw5uV6SLHFlKU543U",
       "scholarIds" : [ ]
     },
     "traceId" : "c2-02-http-test"
   }
 }, {
   "operationId" : "getNetworkCentrality",
-  "request" : "/api/v1/stats/network/2/centrality?snapshotId=snap-328c6708bddf14dc2f845bf2200772b6a59d9af5363ad61c1ff15858",
+  "request" : "/api/v1/stats/network/2/centrality?snapshotId=mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm7-JiHw5uV6SLHFlKU543U",
   "status" : 200,
   "body" : {
     "code" : 0,
     "message" : "ok",
     "data" : {
       "state" : "ready",
-      "snapshotId" : "snap-328c6708bddf14dc2f845bf2200772b6a59d9af5363ad61c1ff15858",
+      "snapshotId" : "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm7-JiHw5uV6SLHFlKU543U",
       "degreeCentrality" : 0.5
     },
     "traceId" : "c2-02-http-test"
   }
 }, {
   "operationId" : "getFieldForecast",
-  "request" : "/api/v1/stats/fields/AI/forecast?snapshotId=snap-328c6708bddf14dc2f845bf2200772b6a59d9af5363ad61c1ff15858",
+  "request" : "/api/v1/stats/fields/AI/forecast?snapshotId=mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm7-JiHw5uV6SLHFlKU543U",
   "status" : 200,
   "body" : {
     "code" : 0,
     "message" : "ok",
     "data" : {
       "state" : "ready",
-      "snapshotId" : "snap-328c6708bddf14dc2f845bf2200772b6a59d9af5363ad61c1ff15858",
+      "snapshotId" : "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm7-JiHw5uV6SLHFlKU543U",
       "history" : [ {
-        "period" : "2020",
+        "period" : "2018",
         "value" : 4.0
+      }, {
+        "period" : "2019",
+        "value" : 1.0
+      }, {
+        "period" : "2020",
+        "value" : 1.0
       }, {
         "period" : "2021",
         "value" : 1.0
@@ -550,15 +559,12 @@
       }, {
         "period" : "2025",
         "value" : 1.0
-      }, {
+      } ],
+      "forecast" : [ {
         "period" : "2026",
         "value" : 1.0
       }, {
         "period" : "2027",
-        "value" : 1.0
-      } ],
-      "forecast" : [ {
-        "period" : "2028",
         "value" : 1.0
       } ],
       "method" : "moving_average_3",

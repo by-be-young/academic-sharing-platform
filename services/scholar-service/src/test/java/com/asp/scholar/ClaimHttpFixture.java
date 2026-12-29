@@ -85,7 +85,8 @@ abstract class ClaimHttpFixture {
                 "--asp.mysql.url=" + DB, "--asp.mysql.user=" + USER, "--asp.mysql.password=" + PASSWORD,
                 "--asp.claim.auth-url=http://127.0.0.1:" + auth.getAddress().getPort(),
                 "--asp.claim.private-dir=" + privateRoot,
-                "--asp.claim.private-key=" + Base64.getEncoder().encodeToString(new byte[32]));
+                "--asp.claim.private-key=" + Base64.getEncoder().encodeToString(new byte[32]),
+                "--asp.claim.projection-initial-ms=3600000", "--asp.claim.projection-sync-ms=3600000");
         base = "http://127.0.0.1:" + app.getWebServer().getPort();
     }
 

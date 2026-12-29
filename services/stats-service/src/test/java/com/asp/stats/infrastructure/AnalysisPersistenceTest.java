@@ -32,7 +32,7 @@ class AnalysisPersistenceTest {
         FileStatsFacts store = publish(volume);
         var scopesDir = directory.resolve("snapshots");
         var first = new StatsService(store, run -> {}, new FileAnalysisSnapshots(scopesDir.toString(), json));
-        var network = first.network(new Scope(2020, 2027, "AI", "10"), "1");
+        var network = first.network(new Scope(2018, 2027, "AI", "10"), "1");
         String id = network.snapshot().meta().snapshotId();
         assertEquals(64, id.length());
 
@@ -57,6 +57,19 @@ class AnalysisPersistenceTest {
     }
 
     @Test
+    void sharesVerifiedFactsAcrossReadersButRereadsManifestState() throws Exception {
+        Path volume = directory.resolve("publications");
+        FileStatsFacts store = publish(volume);
+        var current = store.read(null);
+        assertTrue(current.facts().publishedSnapshot());
+        assertSame(current.facts(), store.read(current.key()).facts());
+        Path manifest = volume.resolve("manifest.json");
+        Files.writeString(manifest, Files.readString(manifest).replace("ready", "refreshing"));
+        assertEquals("refreshing", store.read(null).state());
+        assertSame(current.facts(), store.read(null).facts());
+    }
+
+    @Test
     void corruptedPublicationNeverFallsBackToCurrentFacts() throws Exception {
         Path volume = directory.resolve("publications");
         FileStatsFacts store = publish(volume);
@@ -76,7 +89,7 @@ class AnalysisPersistenceTest {
         var audit = new FileForecastAudit(directory.toString(), json);
         var history = java.util.stream.IntStream.range(0, 8)
                 .mapToObj(i -> new ForecastEvaluator.Period(2020 + i, i < 5 ? 1 : 11)).toList();
-        var result = new ForecastEvaluator().evaluate(history);
+        var result = new ForecastEvaluator().evaluate(history, 2028);
         audit.save(new ForecastAudit.Run("sample", "metric-v1", "moving_average_3-v1",
                 new Scope(null, null, "AI", null), Instant.EPOCH, Instant.EPOCH, result));
         try (var files = Files.list(directory)) {
@@ -111,7 +124,7 @@ class AnalysisPersistenceTest {
         dataset.put("generatedAt", "2026-12-17T00:00:00Z");
         dataset.put("dataAsOf", "2026-12-16T00:00:00Z");
         var outputs = dataset.putArray("outputs");
-        for (int year = 2020; year <= 2027; year++) {
+        for (int year = 2018; year <= 2025; year++) {
             var output = outputs.addObject();
             output.put("id", year);
             output.put("type", "paper");

@@ -14,7 +14,25 @@ export const ADMIN_MODULE_PERMISSION: Record<string, PermissionCode> = {
 /** 登录响应中的 identity.permissions 是唯一来源；未保存身份时按无权限处理。 */
 export function hasPermission(code: PermissionCode): boolean {
     const permissions = session.identity?.permissions
-    return Array.isArray(permissions) && permissions.includes(code)
+    return Boolean(session.accessToken) && Array.isArray(permissions) && permissions.includes(code)
+}
+
+/** 门户授权与管理权限独立。账号没有绑定学者时，不能据管理角色推断维护资格。 */
+export function canMaintainPortal(scholarId?: string): boolean {
+    const bound = session.identity?.scholarId
+    return Boolean(session.accessToken && bound && (scholarId === undefined || bound === scholarId))
+}
+
+/** 访客可以从门户入口进入登录引导，已登录用户只显示自己的维护入口。 */
+export function showPortalEntry(scholarId?: string): boolean {
+    return !session.accessToken || canMaintainPortal(scholarId)
+}
+
+export function portalTarget() {
+    const scholar = session.identity?.scholarId
+    return session.accessToken && scholar
+        ? { name: 'profile-manage', query: { scholar } }
+        : { name: 'profile-manage' }
 }
 
 export function hasAnyAdminPermission(): boolean {

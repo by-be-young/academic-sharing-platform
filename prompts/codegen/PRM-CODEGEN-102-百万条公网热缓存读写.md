@@ -1,5 +1,5 @@
 ---
-id: PRM-CODEGEN-075
+id: PRM-CODEGEN-102
 category: codegen
 purpose: 优化百万条成果部署下的公网热缓存读写并复测 100 并发
 version: 1.0.0

@@ -185,6 +185,28 @@ describe('页面 06 统计分析（P3 四个子页）', () => {
         expect(requests.filter(url => url.searchParams.get('snapshotId') === 'typed')).toHaveLength(1)
     })
 
+    it('换领域后趋势超时、预测失败均不展示上一次的图表', async () => {
+        respond(url => {
+            if (url.pathname.endsWith('/trends')) return url.searchParams.get('field') === 'AI'
+                ? snapshot([{ year: 2025, outputCount: 12, yearOnYear: null, comparisonStatus: 'no_base_period' }])
+                : 504
+            return url.pathname.includes('/AI/') ? {
+                state: 'ready', history: [{ period: '2025', value: 12 }], snapshotId: 'old',
+                forecast: [{ period: '2026', value: 10 }, { period: '2027', value: 11 }],
+                method: 'moving_average_3', mae: 1, baselineMae: 2,
+            } : 500
+        })
+        const { wrapper, router } = await mountView(StatsTrendsView, '/stats/trends?field=AI')
+        await settle()
+        expect(wrapper.find('.st-forecast').exists()).toBe(true)
+        expect(wrapper.find('.st-trend-row').exists()).toBe(true)
+        await router.push('/stats/trends?field=OA-SOC')
+        await settle()
+        expect(wrapper.findAll('[role="alert"]')).toHaveLength(2)
+        expect(wrapper.find('.st-forecast').exists()).toBe(false)
+        expect(wrapper.find('.st-trend-row').exists()).toBe(false)
+    })
+
     it('趋势给出同比箭头与无基期说明，预测用斜纹柱并锁定网络快照', async () => {
         const requests = respond(url => {
             switch (url.pathname.split('/').pop()) {
@@ -193,7 +215,7 @@ describe('页面 06 统计分析（P3 四个子页）', () => {
                     { year: 2025, outputCount: 25, yearOnYear: 0.25, comparisonStatus: 'comparable' },
                 ])
                 case 'forecast': return { state: 'ready', history: [{ period: '2025', value: 32 }],
-                    forecast: [{ period: '2026', value: 40 }], method: 'moving_average_3', mae: 1, baselineMae: 2, snapshotId: 'fixed' }
+                    forecast: [{ period: '2026', value: 40 }, { period: '2027', value: 44 }], method: 'moving_average_3', mae: 1, baselineMae: 2, snapshotId: 'fixed' }
                 default: return network
             }
         })
@@ -211,9 +233,11 @@ describe('页面 06 统计分析（P3 四个子页）', () => {
         expect(wrapper.get('.st-legend').text()).toContain('历史观测')
         expect(wrapper.get('.st-legend').text()).toContain('预测值')
         expect(wrapper.findAll('.st-forecast .st-bar-rect.is-history')).toHaveLength(1)
-        expect(wrapper.findAll('rect[fill="url(#st-forecast-hatch)"]')).toHaveLength(1)
+        expect(wrapper.findAll('rect[fill="url(#st-forecast-hatch)"]')).toHaveLength(2)
+        expect(wrapper.findAll('.st-forecast-target')[1].text()).toContain('+10.0%')
         const rows = wrapper.findAll('.st-mini-table tbody tr')
-        expect(rows).toHaveLength(2)
+        expect(rows).toHaveLength(3)
+        expect(rows[2].text()).toContain('2027')
         expect(rows[1].text()).toContain('2026')
         expect(rows[1].text()).toContain('40')
         expect(rows[1].text()).toContain('预测')
@@ -406,7 +430,7 @@ describe('页面 06 统计分析（P3 四个子页）', () => {
         expect(filterButton.attributes('aria-expanded')).toBe('true')
         expect(wrapper.get('.drawer-title').text()).toBe('筛选条件')
 
-        await wrapper.get('select[name="field"]').setValue('SYN-F01')
+        await wrapper.get('select[name="field"]').setValue('OA-SOC')
         await wrapper.get('[name="yearFrom"]').setValue('2026')
         await wrapper.get('[name="yearTo"]').setValue('2020')
         await wrapper.get('form.st-scope').trigger('submit')
@@ -420,9 +444,9 @@ describe('页面 06 统计分析（P3 四个子页）', () => {
         await wrapper.get('form.st-scope').trigger('submit')
         await flushPromises()
         expect(memory.currentRoute.value.path).toBe('/stats/overview')
-        expect(memory.currentRoute.value.query).toEqual({ field: 'SYN-F01', yearFrom: '2020', yearTo: '2024', scholar: '1' })
+        expect(memory.currentRoute.value.query).toEqual({ field: 'OA-SOC', yearFrom: '2020', yearTo: '2024', scholar: '1' })
         expect(wrapper.text()).toContain('2020–2024')
-        expect(wrapper.find('.st-applied').text()).not.toContain('学科方向 01 · SYN-F01')
+        expect(wrapper.find('.st-applied').text()).not.toContain('社会学')
         wrapper.unmount()
     })
 

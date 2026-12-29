@@ -11,7 +11,7 @@ effectScore: 4/5
 inputs: [specs/security/SPEC-SEC-001-认证鉴权与权限模型.md, contracts/openapi/auth.openapi.yaml, contracts/openapi/common.openapi.yaml, services/auth-service/src/main/java/com/asp/auth, services/gateway, apps/web/src/views/LoginView.vue, apps/web/src/router/index.ts, docs/05-构件设计/api/接口设计说明书.md, docs/05-构件设计/ui/pages/00-通用约定.md]
 outputs: [SPEC-SEC-001 v1.1 自助注册规则与验收, auth 契约 POST /api/v1/auth/register 与 RegisterRequest, auth-service 注册实现与单测, 前端 /register 注册页与登录页入口及单测, 页面与接口文档同步, AI 日志与交接单, ECS auth 与 web 单服务发布及公网实测]
 relatedSpec: specs/security/SPEC-SEC-001-认证鉴权与权限模型.md、contracts/openapi/auth.openapi.yaml、docs/05-构件设计/api/接口设计说明书.md、docs/05-构件设计/ui/pages/00-通用约定.md
-notes: 按用户确认口径执行：开放匿名自助注册、注册即登录、新账号默认零权限、不做邮箱验证与找回密码、提供 ASP_AUTH_REGISTRATION_ENABLED 开关（默认开启）；不改 DDL、令牌与刷新会话既有规则；保留主工作树 UI-P15 未提交改动，使用独立 worktree 从 origin/develop 76f1e895 建立分支并合入 develop
+notes: 按确认口径执行：开放匿名自助注册、注册即登录、新账号默认零权限、不做邮箱验证与找回密码、提供 ASP_AUTH_REGISTRATION_ENABLED 开关（默认开启）；不改 DDL、令牌与刷新会话既有规则；保留主工作树 UI-P15 未提交改动，使用独立 worktree 从 origin/develop 76f1e895 建立分支并合入 develop
 taskId: AUTH-REG-01（认证开放自助注册与注册页面）
 group: 共同维护
 stage: 测试与修复第二阶段
@@ -20,13 +20,13 @@ baseline: 76f1e895
 
 # 认证开放自助注册与注册页面
 
-> **版本** v1.0.0　|　**日期** 2026-12-27　|　**负责人** 吴昌骏　|　**评审状态** 【未评审】
+> **版本** v1.0.0　|　**日期** 2026-12-27　|　**负责人** 吴昌骏　|　**评审状态** 已提交评审
 > **上游依据**：用户“那就修改SPEC，提供自助注册。真正改代码，传仓库，合develop，部署上线”；`specs/security/SPEC-SEC-001-认证鉴权与权限模型.md` v1.0；`contracts/openapi/auth.openapi.yaml` v1.0
 > **下游文档**：`prompts/README.md` 资产清单、`docs/10-过程记录/AI使用日志.md`、`docs/10-过程记录/交接/AUTH-REG-20261227-交接.md`
 
 ## 1. 使用场景
 
-平台原按 SPEC-SEC-001 v1.0 不开放自助注册，账号仅由管理员初始化，公网只存在 `/login` 登录页。用户确认开放匿名自助注册，要求同步修改规范、契约与代码，合入 develop 并在 ECS 上线，使访客能自行注册账号并登录。
+平台原按 SPEC-SEC-001 v1.0 不开放自助注册，账号仅由管理员初始化，公网只存在 `/login` 登录页。确认开放匿名自助注册，要求同步修改规范、契约与代码，合入 develop 并在 ECS 上线，使访客能自行注册账号并登录。
 
 不适用于：邮箱验证、密码找回、第三方登录/单点登录、管理员建号页面、账号管理后台；不改变四类权限码与对象级授权模型。
 

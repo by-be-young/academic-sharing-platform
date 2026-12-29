@@ -6,7 +6,11 @@ import org.springframework.stereotype.Service;
 /** 公开成果标题与学者姓名联想的应用编排。 */
 @Service
 public class SearchSuggestions {
-    public record Query(String prefix, int limit) {}
+    public record Query(String prefix, int limit, boolean includeMock) {
+        public Query(String prefix, int limit) {
+            this(prefix, limit, true);
+        }
+    }
     public record Suggestion(String text, String entityType, String entityId) {}
 
     public interface Index {
@@ -28,7 +32,7 @@ public class SearchSuggestions {
             throw new InvalidQuery("limit", "positive_integer_required");
         }
         int limit = Math.min(query.limit(), 20);
-        return index.search(new Query(query.prefix().strip(), limit)).stream().limit(limit).toList();
+        return index.search(new Query(query.prefix().strip(), limit, query.includeMock())).stream().limit(limit).toList();
     }
 
     /** 与成果检索共用 40001 业务错误类型，保持匿名公开接口的错误信封一致。 */

@@ -63,7 +63,8 @@ class OutputSearchController {
                 values(parameters, "field", value -> !value.isBlank()),
                 parameters.getFirst("sort") == null ? "relevance" : parameters.getFirst("sort"),
                 values(parameters, "facets", Set.of("field", "institutionId")::contains),
-                integer(parameters, "page", 1), integer(parameters, "size", 20));
+                integer(parameters, "page", 1), integer(parameters, "size", 20),
+                bool(parameters, "includeMock", true), parameters.getFirst("claimState"));
         return new Envelope(0, "ok", directory.execute(query), TraceFilter.traceId(http));
     }
 
@@ -116,6 +117,15 @@ class OutputSearchController {
                 LOG.info("traceId={} 非法成果排序已回退为 relevance", traceId);
             }
         }
+        var searchIn = SearchIn.all;
+        String requestedSearchIn = parameters.getFirst("searchIn");
+        if (requestedSearchIn != null) {
+            try {
+                searchIn = SearchIn.valueOf(requestedSearchIn);
+            } catch (IllegalArgumentException invalid) {
+                LOG.info("traceId={} 非法检索范围已回退为 all", traceId);
+            }
+        }
         var facetNames = values(parameters, "facets",
                 value -> Set.of("type", "field", "institutionId", "year").contains(value));
         var page = integer(parameters, "page", 1);
@@ -131,10 +141,12 @@ class OutputSearchController {
         if (cursor != null && parameters.containsKey("page")) {
             throw new InvalidQuery("cursor", "page_and_cursor_are_mutually_exclusive");
         }
-        if ((long) page * size > 10_000) {
-            throw new InvalidQuery("page", "use_cursor_beyond_page_window");
+        // 线性页码在索引 max_result_window（2,000,000 条）内均可直接访问；深分页游标仍作为可选入口保留。
+        if ((long) (page - 1) * size + size > 2_000_000) {
+            throw new InvalidQuery("page", "page_out_of_window");
         }
-        return new Request(new Criteria(q, types, fields, institutions, from, to, sort),
+        var includeMock = bool(parameters, "includeMock", true);
+        return new Request(new Criteria(q, types, fields, institutions, from, to, sort, searchIn, includeMock),
                 facetNames.stream().map(Facet::valueOf).toList(), cursor == null ? page : null, size, cursor);
     }
 
@@ -147,7 +159,17 @@ class OutputSearchController {
         if (limit < 1) {
             throw new SearchSuggestions.InvalidQuery("limit", "positive_integer_required");
         }
-        return new SearchSuggestions.Query(prefixes.getFirst(), Math.min(limit, 20));
+        return new SearchSuggestions.Query(prefixes.getFirst(), Math.min(limit, 20),
+                bool(parameters, "includeMock", true));
+    }
+
+    /** 解析布尔开关；缺省使用回退值，非法值返回 400 避免静默改变结果范围。 */
+    private static boolean bool(MultiValueMap<String, String> parameters, String field, boolean fallback) {
+        String value = parameters.getFirst(field);
+        if (value == null || value.isBlank()) return fallback;
+        if ("true".equalsIgnoreCase(value) || "1".equals(value)) return true;
+        if ("false".equalsIgnoreCase(value) || "0".equals(value)) return false;
+        throw new InvalidQuery(field, "boolean_required");
     }
 
     private static List<String> values(MultiValueMap<String, String> parameters, String field,

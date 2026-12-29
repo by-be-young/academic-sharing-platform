@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import MethodHelp from '@/components/MethodHelp.vue'
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
+import type { RouteLocationRaw } from 'vue-router'
 import ActionButton from '@/components/ActionButton.vue'
 import DisciplineThumb from '@/components/DisciplineThumb.vue'
 import Icon from '@/components/Icon.vue'
@@ -9,16 +11,26 @@ import TerrainMap from '@/components/TerrainMap.vue'
 import TypeSeal from '@/components/TypeSeal.vue'
 import type { IconName } from '@/components/icons'
 import { api } from '@/api/client'
-import { BROWSE_SORT, BROWSE_YEAR_FROM } from '@/api/browse'
+import wordmarkSvg from '@/assets/brand/wordmark.svg?raw'
+import { BROWSE_SORT, BROWSE_TYPES } from '@/api/browse'
 import type { OutputType, SearchResult } from '@/api/contract'
 import { authorLine, fieldLabel, formatCount, formatRelatedDate, typeLabel } from '@/api/format'
 
 const query = ref('')
+/** 首页概览与检索入口同口径：默认包含合成数据，可切换为仅真实数据。 */
+const showMock = ref(true)
 const router = useRouter()
+
+/** 关闭“显示合成数据”时，首页各成果入口携带同一开关，跳转后的检索范围与首页计数一致。 */
+const mockQuery = computed<Record<string, string>>((): Record<string, string> => (showMock.value ? {} : { includeMock: 'false' }))
+
+function archiveQuery(extra: Record<string, string> = {}): Record<string, string> {
+    return { ...extra, ...mockQuery.value }
+}
 
 function search(): void {
     const q = query.value.trim()
-    router.push({ path: '/archive/outputs', query: q ? { q } : {} })
+    router.push({ path: '/archive/outputs', query: { ...(q ? { q } : {}), ...mockQuery.value } })
 }
 
 /** 首屏快捷入口与顶端检索区保持既有结构，不在本批改动。 */
@@ -41,9 +53,10 @@ async function loadLive(): Promise<void> {
     liveError.value = ''
     try {
         const response = await api.searchOutputs({
-            yearFrom: BROWSE_YEAR_FROM,
+            type: [...BROWSE_TYPES],
             sort: BROWSE_SORT,
             size: 3,
+            includeMock: showMock.value,
             facets: ['type', 'field', 'year'],
         })
         if (current !== liveSequence) return
@@ -59,6 +72,10 @@ async function loadLive(): Promise<void> {
 
 onMounted(() => { void loadLive() })
 
+function onShowMockChange(): void {
+    void loadLive()
+}
+
 const liveReady = computed(() => liveState.value === 'ready' && live.value !== null)
 
 const liveFields = computed(() =>
@@ -67,8 +84,8 @@ const liveFields = computed(() =>
         .map((bucket) => ({ ...bucket, name: fieldLabel(bucket.value) })),
 )
 
-const overview = computed<{ key: string; label: string; en: string; icon: IconName; value: number | null; to: string }[]>(() => [
-    { key: 'outputs', label: '成果档案', en: 'OUTPUTS', icon: 'archive', value: liveReady.value ? live.value!.total : null, to: '/archive/outputs' },
+const overview = computed<{ key: string; label: string; en: string; icon: IconName; value: number | null; to: RouteLocationRaw }[]>(() => [
+    { key: 'outputs', label: '成果档案', en: 'OUTPUTS', icon: 'archive', value: liveReady.value ? live.value!.total : null, to: { path: '/archive/outputs', query: mockQuery.value } },
     { key: 'fields', label: '学科方向', en: 'FIELDS', icon: 'book', value: liveReady.value ? liveFields.value.length : null, to: '#hm-disciplines' },
     { key: 'types', label: '成果类型', en: 'TYPES', icon: 'grid', value: liveReady.value ? live.value!.facets.type.length : null, to: '#hm-types' },
 ])
@@ -85,7 +102,7 @@ const typeStats = computed(() => {
             label: typeLabel(value),
             count,
             share: total > 0 ? Math.round((count / total) * 100) : 0,
-            to: { path: '/archive/outputs', query: { type: value } },
+            to: { path: '/archive/outputs', query: archiveQuery({ type: value }) },
         }
     })
 })
@@ -106,7 +123,7 @@ const fieldStats = computed(() => {
         scene: index % 3,
         ratio: field.count / max,
         share: total > 0 ? Math.round((field.count / total) * 100) : 0,
-        to: { path: '/archive/outputs', query: { field: field.value, sort: 'recency' } },
+        to: { path: '/archive/outputs', query: archiveQuery({ field: field.value, sort: 'recency' }) },
     }))
 })
 
@@ -122,8 +139,10 @@ const maxCitations = computed(() => Math.max(1, ...latest.value.map((item) => it
         <!-- 首屏保持 P5 结构与样式不变 -->
         <section class="atlas hm-hero">
             <div class="atlas-intro hm-intro">
-                <div class="atlas-kicker mono"><i aria-hidden="true"></i> SCHOLARIS <span>/</span> 学术成果分享平台</div>
-                <h1>格物志</h1>
+                <div class="atlas-kicker mono"><i aria-hidden="true"></i> 学术成果分享平台</div>
+                <h1 class="hm-lockup">
+                    <span class="hm-lockup-art" v-html="wordmarkSvg"></span>
+                </h1>
                 <p class="hm-tagline">循作者与学科，探寻研究脉络。</p>
                 <form role="search" @submit.prevent="search">
                     <label class="sr-only" for="home-query">检索学术成果</label>
@@ -163,6 +182,15 @@ const maxCitations = computed(() => Math.max(1, ...latest.value.map((item) => it
                     <Icon name="reset" :size="13" aria-hidden="true" />读取失败，重试
                 </button>
                 <span v-else class="demo-label hm-legend"><Icon name="info" :size="13" aria-hidden="true" />线上检索数据</span>
+                <label class="arc-mock-toggle hm-mock-toggle" for="home-include-mock">
+                    <input
+                        id="home-include-mock"
+                        type="checkbox"
+                        :checked="showMock"
+                        @change="showMock = ($event.target as HTMLInputElement).checked; onShowMockChange()"
+                    />
+                    <span>显示合成数据</span>
+                </label>
             </header>
 
             <div class="hm-metrics">
@@ -188,7 +216,7 @@ const maxCitations = computed(() => Math.max(1, ...latest.value.map((item) => it
                 <Icon name="warning" :size="16" aria-hidden="true" />
                 <span>线上成果暂时读取失败（{{ liveError }}）。可重试，或直接进入成果检索。</span>
                 <button type="button" class="hm-inline-btn" @click="loadLive">重试</button>
-                <RouterLink class="hm-inline-btn" to="/archive/outputs">进入成果检索</RouterLink>
+                <RouterLink class="hm-inline-btn" :to="{ path: '/archive/outputs', query: mockQuery }">进入成果检索</RouterLink>
             </p>
 
             <div class="hm-distributions">
@@ -221,7 +249,7 @@ const maxCitations = computed(() => Math.max(1, ...latest.value.map((item) => it
                 <article class="hm-dist">
                     <header class="hm-dist-head">
                         <span class="eyebrow">DISCIPLINES</span>
-                        <h3>学科分布</h3>
+                        <h3>学科分布<MethodHelp topic="fields" /></h3>
                     </header>
                     <ul v-if="featuredFields.length" class="hm-field-bars">
                         <li v-for="(field, index) in featuredFields" :key="field.code">
@@ -247,7 +275,7 @@ const maxCitations = computed(() => Math.max(1, ...latest.value.map((item) => it
                     <span class="eyebrow">01 / EXPLORE BY DISCIPLINE</span>
                     <h2 id="hm-discipline-title">按学科浏览</h2>
                 </div>
-                <RouterLink class="text-link" to="/archive/outputs">全部成果 ↗</RouterLink>
+                <RouterLink class="text-link" :to="{ path: '/archive/outputs', query: mockQuery }">全部成果 ↗</RouterLink>
             </div>
             <div v-if="featuredFields.length" class="discipline-grid">
                 <RouterLink
@@ -289,7 +317,7 @@ const maxCitations = computed(() => Math.max(1, ...latest.value.map((item) => it
                     <span class="eyebrow">02 / RECENT ADDITIONS</span>
                     <h2 id="hm-latest-title">最近归档</h2>
                 </div>
-                <RouterLink class="text-link" :to="{ path: '/archive/outputs', query: { type: 'paper', sort: 'recency' } }">
+                <RouterLink class="text-link" :to="{ path: '/archive/outputs', query: archiveQuery({ type: 'paper', sort: 'recency' }) }">
                     浏览论文 ↗
                 </RouterLink>
             </div>

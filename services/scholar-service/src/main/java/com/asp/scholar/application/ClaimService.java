@@ -6,6 +6,8 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -31,6 +33,7 @@ import static com.asp.scholar.domain.ClaimRules.*;
 /** 在同一事务内处理认领、证据关系、审核、授权与审计。 */
 public final class ClaimService {
     private static final SecureRandom IDS = new SecureRandom();
+    private static final Logger LOG = LoggerFactory.getLogger(ClaimService.class);
     private static final String CLAIM_PATH = "/api/v1/claims/";
     private static final String MATERIAL_PATH = "/api/v1/claim-evidence/";
 
@@ -38,12 +41,19 @@ public final class ClaimService {
     private final PrivateObjects objects;
     private final ObjectMapper json;
     private final Clock clock;
+    private final ClaimProjection projection;
 
     public ClaimService(Database database, PrivateObjects objects, ObjectMapper json, Clock clock) {
+        this(database, objects, json, clock, ClaimProjection.NONE);
+    }
+
+    public ClaimService(Database database, PrivateObjects objects, ObjectMapper json, Clock clock,
+                        ClaimProjection projection) {
         this.database = database;
         this.objects = objects;
         this.json = json;
         this.clock = clock;
+        this.projection = projection;
     }
 
     public record Reply(int status, String location, JsonNode data) {}
@@ -133,7 +143,7 @@ public final class ClaimService {
 
     public Summary review(Actor actor, long claimId, Review request, String trace) {
         reviewer(actor);
-        return database.transact(db -> {
+        Summary reviewed = database.transact(db -> {
             Claim original = find(db, claimId);
             if (request.decision() == Decision.approve) {
                 db.lockAccount(original.account());
@@ -174,6 +184,19 @@ public final class ClaimService {
             }
             return summary(db, updated);
         });
+        if (request.decision() == Decision.approve) {
+            syncClaimProjection(claimId, reviewed.scholarId());
+        }
+        return reviewed;
+    }
+
+    /** 投影同步失败不回滚已提交的认领事务，由维护任务按有效授权对账修复。 */
+    private void syncClaimProjection(long claimId, String scholarId) {
+        try {
+            projection.scholarClaimState(Long.parseLong(scholarId), true);
+        } catch (RuntimeException failure) {
+            LOG.warn("认领状态投影同步失败 claimId={} scholarId={}", claimId, scholarId);
+        }
     }
 
     public Page page(Actor actor, boolean forReview, int page, int size) {

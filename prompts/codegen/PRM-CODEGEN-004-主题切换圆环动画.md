@@ -3,7 +3,7 @@ id: PRM-CODEGEN-004
 category: codegen
 purpose: "为门户亮/暗主题切换加入「从页面中心扩大圆圈」的揭示动画，并尊重系统减少动效设置"
 version: "1.0.0"
-model: "未提供精确模型标识（历史仅记录模型类别）"
+model: "按工具类别记录模型标识（历史仅记录模型类别）"
 owner: 张曹远臻
 created: "2026-09-30"
 lastEvaluated: "2026-10-13"

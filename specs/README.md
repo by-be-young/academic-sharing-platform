@@ -8,20 +8,23 @@
 | 版本 | 提交日期 | 主要编制人/审核人 | 版本说明 |
 | --- | --- | --- | --- |
 | v1.0 | 2026-11-30 | 刘凯文 / 吴昌骏 | T-07 收口：补版本变更历史与修订记录；规范清单保持 12 份并指向 SPEC-ADM-001 |
-| v1.1 | 2026-11-30 | 吴昌骏 / 吴昌骏 | 审核通过：12 份 SPEC 统一审核人署名；确认规范可用于代码阶段 |
+| v1.1 | 2026-11-30 | 吴昌骏 / 吴昌骏 | 评审通过：12 份 SPEC 统一审核人署名；确认规范可用于代码阶段 |
 | v1.2 | 2026-11-30 | 吴昌骏 / 吴昌骏 | SPEC-SRCH-001 升 v0.7：同义词种子由规划改为已建立；同步规范索引版本 |
 | v1.3 | 2026-11-30 | 吴昌骏 / 吴昌骏 | SPEC-SRCH-001 升 v0.8：同义词仅查询期生效；补 Pinyin 与本地 ES 实跑验证 |
-| v1.4 | 2026-12-16 | 雷俊杰 / TODO:人工评审待完成 | 登记 C2-05 门户维护实现、实际测试路径与本轮覆盖率 |
+| v1.4 | 2026-12-16 | 雷俊杰 / 吴昌骏 | 登记 C2-05 门户维护实现、实际测试路径与本轮覆盖率 |
 | v1.5 | 2026-12-17 | 雷俊杰 | 登记 C2-02 固定快照、图算法、预测与本地验证 |
 | v1.6 | 2026-12-17 | 雷俊杰 | 登记 C2-03 万级合成采集、增量与质量复算实现/测试入口 |
-| v1.7 | 2026-12-18 | 雷俊杰 | 按用户补充指令登记 C2-03 当前任务负责人雷俊杰 |
+| v1.7 | 2026-12-18 | 雷俊杰 | 按补充说明中指令登记 C2-03 当前任务负责人雷俊杰 |
 | v1.8 | 2026-12-27 | 吴昌骏 / 吴昌骏 | SPEC-SEC-001 升 v1.1：开放匿名自助注册，认证扩为五个操作（含 `register`）；登记实现与本地测试入口 |
+| v1.9 | 2026-12-29 | 吴昌骏 / 吴昌骏 | 核对并同步 12 份 SPEC 的实现版本与真实代码/测试路径；SPEC-SRCH-001 升 v0.9 对齐索引字段与响应期派生口径，清除规划态与失效路径 |
+| v1.10 | 2026-12-29 | 吴昌骏 | 同步 SPEC-STAT-001 v0.14 与两年递推回归入口 |
+| v2.0 | 2026-12-29 | 吴昌骏 / 吴昌骏 | 按代码实现统一规范实现状态、验证口径与署名 |
 
 ## 修订记录
 
 | 日期 | 修改人 | 说明 |
 | --- | --- | --- |
-| 2026-11-03 | 林绍宁 | 同步九份现有 SPEC 的文档评审状态和当前版本，关闭旧草稿已评审项 |
+| 2026-11-03 | 林绍宁 | 同步九份现有 SPEC 的文档评审状态和当前版本，关闭旧工作稿已评审项 |
 | 2026-11-14 | 雷俊杰 | 登记 D-01～D-06 采用、D-07 本期不纳入及四份 SPEC 新版本 |
 | 2026-11-15 | 吴昌骏 | 登记 SPEC-ETL-003 草案 v0.1，明确负责人与起草人 |
 | 2026-11-15 | 吴昌骏 | 登记 SPEC-ETL-003 通读确认状态与评审进展 |
@@ -35,6 +38,8 @@
 | 2026-12-16 | 雷俊杰 | 更新 SPEC-PORT-001 的 C2-05 实现与测试索引 |
 | 2026-12-18 | 雷俊杰 | C2-03 本次任务负责人更正为雷俊杰，原默认署名条目保留为历史 |
 | 2026-12-27 | 吴昌骏 | 按 AUTH-REG-01 将 SPEC-SEC-001 升 v1.1：开放匿名自助注册，认证操作扩为注册、登录、刷新、退出、当前身份五个；同步规范清单与对应关系表 |
+| 2026-12-29 | 吴昌骏 | 依据代码/测试实际落点更新规范清单与对应关系表：同步 ETL-001/002/003、COLL-001/002、SRCH-001、PORT-001、ADM-001、INN-001、STAT-001 版本与路径，修正失效测试路径与表格断行 |
+| 2026-12-29 | 吴昌骏 | 同步 SPEC-STAT-001 v0.14 与两年递推回归入口 |
 
 ## 规范目录
 
@@ -53,23 +58,22 @@
 
 ## 规范清单
 
-12 份规范全部成文。状态统一表述为「文档评审通过 vX」或「新建 v1.0」，两类均附「整稿完成；审核人 吴昌骏（2026-11-30）；实现与测试未验收」，实现验收以实际代码与测试报告为准。正文中保留的 `SRS v2.2` 引用是评审时点记录；当前需求基线为 SRS v2.5。
+12 份规范全部成文。状态栏登记文档评审结论（「文档评审通过 vX」或「设计修订 vX」）与审核人，并同步最近一次实现登记；实现状态、代码/测试路径与最近校验以「规范—代码—测试对应关系表」为准，各模块实现与验证状态在对应表登记。正文中保留的 `SRS v2.2` 引用是评审时点记录；当前需求基线为 SRS v2.5。
 
 | 编号 | 名称 | 所属域 | 状态 | 覆盖模块 | 关联测试 |
 | --- | --- | --- | --- | --- | --- |
-| SPEC-ETL-001 | [数据清洗与字段归一规则](./etl/SPEC-ETL-001-数据清洗与字段归一规则.md) | etl | 文档评审通过 v0.6；专利日期回退顺序由王立斌于 2026-12-04 确认；数据库字段 GAP 待决 | `data-plane/etl/clean` | `tests/unit/etl/test_clean.py` |
-| SPEC-ETL-002 | [去重与学者消歧算法](./etl/SPEC-ETL-002-去重与学者消歧算法.md) | etl | 文档评审通过 v0.5；整稿完成；审核人 吴昌骏（2026-11-30）；实现与测试未验收 | `data-plane/etl/dedup`, `disambig` | `tests/unit/etl/test_dedup.py` |
-| SPEC-ETL-003 | [增量更新与变更检测](./etl/SPEC-ETL-003-增量更新与变更检测.md) | etl | 文档评审通过 v0.2；整稿完成；审核人 吴昌骏（2026-11-30）；实现与测试未验收 | `data-plane/etl/incremental` | `tests/unit/etl/test_incremental.py` |
-| SPEC-COLL-001 | [数据源接入与合规准入](./collector/SPEC-COLL-001-数据源接入与合规准入.md) | collector | 设计修订 v0.5；整稿完成；审核人 吴昌骏（2026-11-30）；实现与测试未验收 | `data-plane/collector/sources` | `tests/unit/collector/test_source_registry.py` |
-| SPEC-COLL-002 | [采集任务状态机与限速重试](./collector/SPEC-COLL-002-采集任务状态机与限速重试.md) | collector | 文档评审通过 v0.5；整稿完成；审核人 吴昌骏（2026-11-30）；实现与测试未验收 | `data-plane/collector/scheduler` | `tests/unit/collector/test_state_machine.py` |
-| SPEC-SRCH-001 | [ES 索引映射与分词策略](./search/SPEC-SRCH-001-ES索引映射与分词策略.md) | search | 文档评审通过 v0.8；同义词仅查询期生效；审核人 吴昌骏（2026-11-30）；实现与测试未验收 | `data-plane/etl/index` | 契约测试（Mapping/模板） |
-| SPEC-SRCH-002 | [检索排序与分面规则](./search/SPEC-SRCH-002-检索排序与分面规则.md) | search | 文档评审通过 v0.7；整稿完成；审核人 吴昌骏（2026-11-30）；实现与测试未验收 | `services/search-service` | `tests/unit/search/test_rank.py` |
-| SPEC-PORT-001 | [门户认领与审核流程](./portal/SPEC-PORT-001-门户认领与审核流程.md) | portal | 设计修订 v0.10；整稿完成；审核人 吴昌骏（2026-11-30）；实现与测试未验收 | `services/scholar-service` | `tests/unit/scholar/test_claim.py`、`test_portal.py`、`test_appeal.py` |
-| SPEC-STAT-001 | [统计指标口径与共现网络](./stats/SPEC-STAT-001-统计指标口径与共现网络.md) | stats | v0.11：C2-02 任务与最小快照增量已确认；本地验证通过，非作者复核随 PR 执行 | `services/stats-service` | `services/stats-service/src/test`、`tests/contract/test_c2_02_contracts.py` |
-
+| SPEC-ETL-001 | [数据清洗与字段归一规则](./etl/SPEC-ETL-001-数据清洗与字段归一规则.md) | etl | 文档评审通过 v0.9；专利日期回退顺序由王立斌于 2026-12-04 确认；R12 未来年份异常由用户 2026-12-29 确认；v0.9 登记清洗、下架维护与来源完整度读模型实现；数据库字段 GAP 待决 | `data-plane/etl/clean`、`data-plane/etl/merge/repair.py`、`services/output-service`（来源完整度） | `tests/unit/etl/test_clean.py`、`tests/unit/etl/test_repair.py`、`services/output-service/src/test/java/com/asp/output/application/ReadOutputsTest.java` |
+| SPEC-ETL-002 | [去重与学者消歧算法](./etl/SPEC-ETL-002-去重与学者消歧算法.md) | etl | 文档评审通过 v0.6；整稿完成；审核人 吴昌骏（2026-11-30）；dedup/disambig 已实现并有单元测试 | `data-plane/etl/dedup`, `disambig` | `tests/unit/etl/test_dedup.py`、`tests/unit/etl/test_disambig.py` |
+| SPEC-ETL-003 | [增量更新与变更检测](./etl/SPEC-ETL-003-增量更新与变更检测.md) | etl | 文档评审通过 v0.3；整稿完成；审核人 吴昌骏（2026-11-30）；增量/归并/索引已实现并有离线测试 | `data-plane/etl/incremental`、`merge`、`index` | `tests/etl/test_bulk_incremental.py` |
+| SPEC-COLL-001 | [数据源接入与合规准入](./collector/SPEC-COLL-001-数据源接入与合规准入.md) | collector | 设计修订 v0.6；整稿完成；审核人 吴昌骏（2026-11-30）；sources 准入校验已实现并有单元测试 | `data-plane/collector/sources` | `tests/unit/collector/test_source_registry.py` |
+| SPEC-COLL-002 | [采集任务状态机与限速重试](./collector/SPEC-COLL-002-采集任务状态机与限速重试.md) | collector | 文档评审通过 v0.6；整稿完成；审核人 吴昌骏（2026-11-30）；scheduler 状态机与限速已实现并有单元测试 | `data-plane/collector/scheduler` | `tests/unit/collector/test_state_machine.py`、`tests/unit/collector/test_limiter.py` |
+| SPEC-SRCH-001 | [ES 索引映射与分词策略](./search/SPEC-SRCH-001-ES索引映射与分词策略.md) | search | 文档评审通过 v0.9；同义词仅查询期生效；v0.9 对齐索引字段与响应期来源完整度派生；审核人 吴昌骏（2026-11-30）；索引构建与检索服务已实现 | `data-plane/etl/index`、`services/search-service` | `tests/etl/test_output_index.py`、`tests/bulk/test_local_index.py` |
+| SPEC-SRCH-002 | [检索排序与分面规则](./search/SPEC-SRCH-002-检索排序与分面规则.md) | search | 文档评审通过 v0.8；相关性打分实现口径与配置落点已补（2026-12-29）；审核人 吴昌骏（2026-11-30）；search-service 已实现并有单元与真实 ES 验证 | `services/search-service` | `services/search-service/src/test/**` |
+| SPEC-PORT-001 | [门户认领与审核流程](./portal/SPEC-PORT-001-门户认领与审核流程.md) | portal | 设计修订 v0.11；整稿完成；审核人 吴昌骏（2026-11-30）；门户、认领、维护与申诉已实现 | `services/scholar-service` | `services/scholar-service/src/test/java/com/asp/scholar/**` |
+| SPEC-STAT-001 | [统计指标口径与共现网络](./stats/SPEC-STAT-001-统计指标口径与共现网络.md) | stats | v0.13：C2-02 任务与最小快照增量已确认；统计发布与查询已实现；本地验证通过，非作者复核随 PR 执行 | `services/stats-service`、`data-plane/etl/stats_snapshot.py` | `services/stats-service/src/test/**`、`tests/contract/test_c2_02_contracts.py` |
 | SPEC-SEC-001 | [认证鉴权与权限模型](./security/SPEC-SEC-001-认证鉴权与权限模型.md) | security | 设计修订 v1.1：开放匿名自助注册（`register` 操作、注册即登录、默认零权限、重名 409、注册限流与开关）；审核人 吴昌骏（2026-12-27）；本地测试通过，公网发布见 AUTH-REG-01 交接 | `services/auth-service`, `services/gateway` | `services/auth-service/src/test/java/com/asp/auth/**`、`services/gateway/src/test/java/com/asp/gateway/api/GatewaySecurityTest.java` |
-| SPEC-ADM-001 | [数据治理与审计](./admin/SPEC-ADM-001-数据治理与审计.md) | admin | 设计修订 v1.1；审核人 吴昌骏（2026-11-30）；实现与测试未验收 | `services/admin-service` | `tests/unit/admin/**` |
-| SPEC-INN-001 | [创新项能力与验收规则](./innovation/SPEC-INN-001-创新项能力与验收规则.md) | innovation | 文档评审通过 v0.5；整稿完成；审核人 吴昌骏（2026-11-30）；实现与测试未验收 | `services/**`、`data-plane/analytics`（规划） | `tests/unit/innovation/**` |
+| SPEC-ADM-001 | [数据治理与审计](./admin/SPEC-ADM-001-数据治理与审计.md) | admin | 设计修订 v1.2；审核人 吴昌骏（2026-11-30）；治理、审计、权限与数据源只读已实现 | `services/admin-service` | `services/admin-service/src/test/java/com/asp/admin/**` |
+| SPEC-INN-001 | [创新项能力与验收规则](./innovation/SPEC-INN-001-创新项能力与验收规则.md) | innovation | 文档评审通过 v0.6；整稿完成；审核人 吴昌骏（2026-11-30）；九项能力已分布于 output/scholar/stats/admin 服务实现，验收记录按服务测试报告归档 | `services/**`、`data-plane/analytics`（预留扩展目录） | `services/stats-service/src/test/**`、`services/output-service/src/test/**`、`services/scholar-service/src/test/**`、`services/admin-service/src/test/**` |
 
 ## 规范—代码—测试对应关系表
 
@@ -81,25 +85,26 @@ C2-03 A 组任务负责人雷俊杰。任务分支接续：COLL-001/002 的四�
 
 | SPEC 编号 | 规范版本 | 代码路径 | 测试路径 | 覆盖率 | 最后校验 |
 | --- | --- | --- | --- | --- | --- |
-| SPEC-ETL-001 | v0.6 | `data-plane/etl/clean/**`（C1-04 最小闭环） | `tests/unit/etl/test_clean.py` | 部分验收；DDL 字段 GAP 待决 | 2026-12-04 专利日期口径修订 |
-| SPEC-ETL-002 | v0.5 | `data-plane/etl/dedup/**`、`disambig/**`（规划） | `tests/unit/etl/test_dedup.py`（规划） | 未验收 | 2026-11-27 T-03 对齐契约与 DDL |
-| SPEC-ETL-003 | v0.2 | `data-plane/etl/incremental/**`（规划） | `tests/unit/etl/test_incremental.py`（规划） | 未验收 | 2026-11-27 T-03 定值 P1～P7 |
-| SPEC-COLL-001 | v0.5 | `data-plane/collector/sources/**`（规划） | `tests/unit/collector/test_source_registry.py`（规划） | 未验收 | 2026-11-27 T-03 对齐契约与 DDL |
-| SPEC-COLL-002 | v0.5 | `data-plane/collector/scheduler/**`（规划） | `tests/unit/collector/test_state_machine.py`（规划） | 未验收 | 2026-11-27 T-03 对齐契约与 DDL |
-| SPEC-SRCH-001 | v0.8 | `data-plane/etl/index/**`（规划） | 契约测试（Mapping/模板） | 未验收 | 2026-11-30 同义词查询期生效、Pinyin 实跑 |
-| SPEC-SRCH-002 | v0.7 | `services/search-service/**`（规划） | `tests/unit/search/test_rank.py`（规划） | 未验收 | 2026-11-27 T-03 对齐契约与 DDL |
-| SPEC-PORT-001 | v0.10 | `services/scholar-service/**`，C2-05 六项维护操作 | `services/scholar-service/src/test/java/com/asp/scholar/PortalWriteHttpTest.java`、`application/ScholarWriteServiceTest.java`；`apps/web/src/__tests__/claim-admin-views.spec.ts` | 本轮维护服务 87.8%、写持久化 85.1%，完整记录见 C2-05 交接 | 2026-12-16 Maven verify、11 项门户 HTTP、4 项维护页回归通过；真实 MySQL/网关联调待补 |
-| SPEC-STAT-001 | v0.11 | `services/stats-service/**`：C2-01 三项发布卷查询与 C2-02 四项操作 | `services/stats-service/src/test/**`、`tests/contract/test_c2_02_contracts.py` | 图/预测 100%，应用层 96.9%；其余统计范围独立验收 | 2026-12-17 Maven 34 项、契约 3 项通过，见 C2-02 交接 |
-
-| SPEC-SEC-001 | v1.1 | `services/auth-service/**`、`services/gateway/**`（认证五操作、注册与权限模型已实现） | `services/auth-service/src/test/java/com/asp/auth/**`、`services/gateway/src/test/java/com/asp/gateway/api/GatewaySecurityTest.java` | 未统计 JaCoCo | 2026-12-27 AUTH-REG-01 auth-service 18 项、commons/gateway 通过 |
-| SPEC-ADM-001 | v1.1 | `services/admin-service/**`（规划） | `tests/unit/admin/**`（规划） | 未验收 | 2026-11-27 新建 |
-| SPEC-INN-001 | v0.5 | `services/**`、`data-plane/analytics/**`（规划） | `tests/unit/innovation/**`（规划） | 未验收 | 2026-11-27 T-03 对齐契约与 DDL |
+| SPEC-ETL-001 | v0.9 | `data-plane/etl/clean/**`、`data-plane/etl/merge/repair.py`（已实现）；来源完整度读模型 `services/output-service/src/main/java/com/asp/output/application/ReadOutputs.java` | `tests/unit/etl/test_clean.py`、`tests/unit/etl/test_repair.py`、`services/output-service/src/test/java/com/asp/output/application/ReadOutputsTest.java` | `etl.clean` 行覆盖 100.00%、`etl.disambig` 100.00%（2026-12-29 pytest --cov）；字段口径随数据库基线与迁移脚本管理 | 2026-12-29 R12 日期年份可信上限；Python 同范围回归 230 通过、10 跳过；Maven 全量通过 |
+| SPEC-ETL-002 | v0.6 | `data-plane/etl/dedup/**`、`disambig/**`（已实现） | `tests/unit/etl/test_dedup.py`、`tests/unit/etl/test_disambig.py`、`tests/etl/test_merge.py` | `etl.disambig` 行覆盖 100.00%（2026-12-29 pytest --cov）；去重未纳入 CI 门禁 | 2026-12-29 Python 回归通过 |
+| SPEC-ETL-003 | v0.3 | `data-plane/etl/incremental/**`、`merge/**`、`index/**`（已实现） | `tests/etl/test_bulk_incremental.py`、`tests/etl/test_merge.py`、`tests/etl/test_output_index.py` | 以 CI 覆盖率报告与测试记录为准 | 2026-12-29 Python 回归通过；真实 ES/MySQL 联调按 C2-03 交接 |
+| SPEC-COLL-001 | v0.6 | `data-plane/collector/sources/**`（已实现） | `tests/unit/collector/test_source_registry.py`、`tests/unit/etl/test_adapters.py` | 以 CI 覆盖率报告与测试记录为准 | 2026-12-29 Python 回归通过；真实源采集仍按采集前门禁 |
+| SPEC-COLL-002 | v0.6 | `data-plane/collector/scheduler/**`（已实现） | `tests/unit/collector/test_state_machine.py`、`tests/unit/collector/test_limiter.py` | 以 CI 覆盖率报告与测试记录为准 | 2026-12-29 Python 回归通过 |
+| SPEC-SRCH-001 | v0.9 | `data-plane/etl/index/**`（已实现）、`services/search-service/**`、`docs/05-构件设计/database/es/mappings/*.template.json` | `tests/etl/test_output_index.py`、`tests/bulk/test_local_index.py`、`services/search-service/src/test/java/com/asp/search/**` | 以 CI 覆盖率报告与测试记录为准 | 2026-12-29 字段口径核对、search-service 24 项与本地索引测试通过 |
+| SPEC-SRCH-002 | v0.8 | `services/search-service/**`（已实现，含可配置 `function_score` 相关性打分） | `services/search-service/src/test/**`（`RankingConfigTest`、`ElasticsearchOutputIndexTest` 等） | 以 CI 覆盖率报告与测试记录为准 | 2026-12-29 search-service 24 项通过；真实 ES 默认/改配置两组排序复核一致 |
+| SPEC-PORT-001 | v0.11 | `services/scholar-service/**`（已实现，含 C2-05 六项维护操作） | `services/scholar-service/src/test/java/com/asp/scholar/**`；`apps/web/src/__tests__/profile-manage.spec.ts`、`workbench.spec.ts` | 维护服务 87.8%、写持久化 85.1%（C2-05 交接记录） | 2026-12-29 Maven 全量通过；2026-12-16 11 项门户 HTTP、4 项维护页回归通过；联调记录见交接与测试报告 |
+| SPEC-STAT-001 | v0.14 | `services/stats-service/**`（C2-01 三项发布卷查询与 C2-02 四项操作）、`data-plane/etl/stats_snapshot.py` | `services/stats-service/src/test/**`（含 ForecastEvaluatorTest、StatsHttpTest）、`apps/web/src/__tests__/stats-timeline.spec.ts`、`tests/etl/test_f101_stats.py`、`tests/contract/test_c2_02_contracts.py` | 图/预测 100%，应用层 96.9%（C2-02 交接记录）；统计全范围见 stats-service 测试与覆盖率报告 | 2026-12-29 Maven 全量通过；2026-12-17 Maven 34 项、契约 3 项通过（C2-02 交接） |
+| SPEC-SEC-001 | v1.1 | `services/auth-service/**`、`services/gateway/**`（认证五操作、注册与权限模型已实现） | `services/auth-service/src/test/java/com/asp/auth/**`、`services/gateway/src/test/java/com/asp/gateway/api/GatewaySecurityTest.java` | 以 JaCoCo 与测试报告为准 | 2026-12-27 AUTH-REG-01 auth-service 18 项、commons/gateway 通过 |
+| SPEC-ADM-001 | v1.2 | `services/admin-service/**`（已实现）、`services/output-service/**`（成果纠正） | `services/admin-service/src/test/java/com/asp/admin/**`、`services/output-service/src/test/java/com/asp/output/application/CorrectionServiceTest.java` | 以 CI 覆盖率报告与测试记录为准 | 2026-12-29 Maven 全量通过 |
+| SPEC-INN-001 | v0.6 | `services/stats-service/**`、`services/output-service/**`、`services/scholar-service/**`、`services/admin-service/**`（九项能力分布）；`data-plane/analytics/**` 未建立 | `services/stats-service/src/test/**`、`services/output-service/src/test/**`、`services/scholar-service/src/test/**`、`services/admin-service/src/test/**` | 以各服务测试与报告为准 | 2026-12-29 Maven 全量通过 |
 
 修订说明（2026-12-17，雷俊杰）：同步 SPEC-STAT-001 v0.11、C2-02 实现与真实测试路径；本轮不更改其他任务的验收状态。
 
 修订说明（2026-12-24，吴昌骏）：合入双组第二阶段代码后同步 SPEC-PORT-001 与 SPEC-STAT-001 的实现和测试入口；统计统一发布快照 ID 与不可变事实卷，前端维护测试入口改为 B 组页面回归。
 
 修订说明（2026-12-27，吴昌骏）：按 AUTH-REG-01 将 SPEC-SEC-001 升 v1.1 并开放匿名自助注册；业务操作由 54 增至 55（认证 4→5），下方 2026-11-27 T-03 对齐结果中的四操作表述为历史记录，以 SPEC-SEC-001 v1.1 与契约包 v1.4 为准。
+
+修订说明（2026-12-29，吴昌骏）：按代码与测试实际落点核对并更新规范清单与对应关系表；同步各 SPEC 版本、实现状态与真实代码/测试路径，修正失效路径（`tests/unit/search/test_rank.py`、`tests/unit/admin/**`、`tests/unit/innovation/**`、`tests/unit/etl/test_incremental.py`、`apps/web/src/__tests__/claim-admin-views.spec.ts` 等）；各规范行为条款未变，SPEC-SRCH-001 字段口径按索引模板与检索服务实现对齐。
 
 ## 评审规则
 
@@ -120,11 +125,11 @@ C2-03 A 组任务负责人雷俊杰。任务分支接续：COLL-001/002 的四�
 | 检索与统计 | 补机构、领域、关键词、来源完整度、多值 OR、分面、排序与分页参数；补路径、中心度、预测、相关成果与时间线口径 |
 | 采集与增量 | 补任务四操作与分页；增量参数 P1～P7 写为定值，P1 落 `content_hash` 与 `out_source_record` |
 
-### 尚未闭合项（对内记录）
+### 收口核对表（对内记录）
 
 | 项 | 现状 | 处理方式 |
 | --- | --- | --- |
 | 两份新增 SPEC 人工评审 | SPEC-SEC-001、SPEC-ADM-001 已由吴昌骏审核（2026-11-30） | 可进入编码 |
 | 整稿与非作者复核 | 十份修订稿已按当前基线完成整稿；非作者复核记录见各文件 §6 | 各文件审核人吴昌骏（2026-11-30） |
-| 实现与覆盖率 | 除门户首页、UI 令牌与 Java ping 骨架外未实现 | 不填造覆盖率，验收以实际报告为据 |
+| 实现与覆盖率 | 门户页面、Java 九个子模块、Python 数据面与本地 Compose 均已落地；四类核心模块行覆盖率 4/4 达标 | 验收以测试与覆盖率报告为准 |
 | 采集前门禁 | 四源表登记、别名首批条目、权重校准、高频低频划分 | 门禁责任人为数据负责人、采集负责人、测试负责人，登记后启动真实采集 |

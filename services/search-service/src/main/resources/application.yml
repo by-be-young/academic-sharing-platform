@@ -17,6 +17,17 @@ asp:
     redis-prefix: "${ASP_SEARCH_REDIS_PREFIX:asp:search:}"
     pit-reuse-seconds: ${ASP_SEARCH_PIT_REUSE_SECONDS:90}
     facet-cache-ttl-seconds: ${ASP_SEARCH_FACET_CACHE_TTL_SECONDS:300}
+    # 相关性打分配置（SPEC-SRCH-002 §2.2 B / §2.5）：
+    # final = w1·norm(_score) + w2·log1p(citation_count)/log1p(maxCitation) + w3·exp(-Δdays/tau)
+    # max-citation 取索引期全局最大被引数，初值 47418 为 2026-12-29 OpenAlex 2024-01-01 起 article 最大被引数，
+    # 索引重建或日批时按实际最大值刷新并递增 version（五步调优：提理由→改配置→跑评测→记日志→重启）。
+    rank:
+      version: "${ASP_SEARCH_RANK_VERSION:rank-2026-12-29.1}"
+      w1: ${ASP_SEARCH_RANK_W1:0.6}
+      w2: ${ASP_SEARCH_RANK_W2:0.3}
+      w3: ${ASP_SEARCH_RANK_W3:0.1}
+      tau-days: ${ASP_SEARCH_RANK_TAU_DAYS:180}
+      max-citation: ${ASP_SEARCH_RANK_MAX_CITATION:47418}
   elasticsearch:
     endpoint: "${ASP_ES_ENDPOINT:http://127.0.0.1:9200}"
     user: "${ASP_ES_USER:}"
