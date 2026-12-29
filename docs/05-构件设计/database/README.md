@@ -23,7 +23,7 @@
 | --- | --- | --- |
 | 2026-11-29 | 邹恒洲 | 提交版同步 v2.2；补申请快照、可见性持久化与缺项登记约束 |
 | 2026-11-30 | 刘凯文 | 按 T-07 动作 6 统一为模板四列表头并补审核人吴昌骏（2026-11-30）、新增修订记录；同步当前基线为 v2.2 |
-| 2026-11-30 | 吴昌骏 | 审核通过；确认 36 表、267 列、30 CHECK 与迁移脚本和契约一致 |
+| 2026-11-30 | 吴昌骏 | 评审通过；确认 36 表、267 列、30 CHECK 与迁移脚本和契约一致 |
 | 2026-11-30 | 吴昌骏 | 补记 ES 模板实跑验证；当前基线升至 v2.3，提交版 PDF 同步重编 |
 
 新增 7 表：`out_source_record`（来源级记录与指纹）、`out_correction`（纠错受理）、`gov_governance_item` / `gov_governance_action`（治理项与治理动作，含预览、幂等键、前后值）、`sys_role` / `sys_user_role` / `sys_role_permission`（角色与四类权限码）；按分工要求不建 `out_update_record`。
@@ -37,7 +37,7 @@
 - [数据库设计说明书](数据库设计说明书.md) · [提交版](../../05-构件设计/提交材料/数据库设计说明书/数据库设计说明书.md)
 - [概念 E-R 图](概念ER图.png) · [LogicFlow JSON](概念ER图.logicflow.json) · [编辑页](概念ER图.html)
 - [Elasticsearch 索引映射](es/index-mapping.md) · [成果索引模板](es/mappings/asp_outputs.template.json)
-- 根目录 `asp_outputs.template.json` 为 A 组历史稿，不作为当前模板；当前三份模板以 `es/mappings/` 为准。
+- 根目录 `asp_outputs.template.json` 为 A 组历史稿，不用于当前模板；当前三份模板以 `es/mappings/` 为准。
 
 ### 校验口径
 

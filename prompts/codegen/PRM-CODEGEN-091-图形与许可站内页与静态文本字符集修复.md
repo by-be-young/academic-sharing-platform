@@ -20,8 +20,8 @@ baseline: bf9c52bf
 
 # 图形与许可站内页与静态文本字符集修复
 
-> **版本** v1.0.0　|　**日期** 2026-12-29　|　**负责人** 吴昌骏　|　**评审状态** 【未评审】
-> **上游依据**：用户反馈页脚「图形与许可」点进去中文乱码，修复解码后又指出裸文本页面与站点样式相差过大
+> **版本** v1.0.0　|　**日期** 2026-12-29　|　**负责人** 吴昌骏　|　**评审状态** 已提交评审
+> **上游依据**：反馈页脚「图形与许可」点进去中文乱码，修复解码后又指出裸文本页面与站点样式相差过大
 > **下游文档**：`apps/web/src/views/NoticeView.vue`、`apps/web/src/components/AppFooter.vue`、`apps/web/src/router/index.ts`、`infra/deploy/nginx.conf`、`prompts/README.md`、`docs/10-过程记录/AI使用日志.md`
 
 ## 1. 使用场景

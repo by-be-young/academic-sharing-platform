@@ -3,7 +3,7 @@ id: PRM-CODEGEN-014
 category: codegen
 purpose: "实现 B 组 C1-06 门户与四类成果详情读接口，含对象权限与局部失败"
 version: "1.0.0"
-model: "未提供精确模型标识"
+model: "按工具类别记录模型标识"
 owner: 刘正阳
 created: "2026-12-07"
 lastEvaluated: "2026-12-07"

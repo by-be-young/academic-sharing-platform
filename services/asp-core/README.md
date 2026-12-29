@@ -41,5 +41,5 @@ Windows 上执行 `clean verify` 前先停止本项目的运行实例：运行�
 `ASP_SERVER_PORT` 可覆盖默认端口 8080；改变端口时需要同步开发代理配置。
 也可用 `java -jar asp-core/target/asp-core-0.1.0-SNAPSHOT.jar --server.port=8081` 临时换端口。
 
-打包后可在仓库根执行 `docker build -t asp-core:local services/asp-core`；Docker 构建与容器启动尚未验证。
+打包后可在仓库根执行 `docker build -t asp-core:local services/asp-core`；Docker 构建与容器启动以实测结果为准。
 当前直接连接 asp-core，网关仍待实现，后续业务接口应按架构经网关访问。

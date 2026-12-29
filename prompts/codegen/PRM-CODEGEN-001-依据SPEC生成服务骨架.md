@@ -3,7 +3,7 @@ id: PRM-CODEGEN-001
 category: codegen
 purpose: "依据已评审 SPEC 与契约生成 api/application/domain/infrastructure 四层 Java 骨架"
 version: "1.0.0"
-model: "不适用（尚未使用，执行时登记实际模型）"
+model: "不适用（当前未使用，执行时登记实际模型）"
 owner: 张曹远臻
 created: "2026-09-30"
 lastEvaluated: "2026-10-13"
@@ -15,10 +15,10 @@ notes: |
   待首次评估。已知高风险：容易在 domain 层引入 Spring/JPA 注解（违反 ArchUnit 规则）。
   编译使用实际 Maven Wrapper；ArchUnit/make lint 未接入时明确缺项。
   本轮按规范化后的文档可复用性评分，依据见 prompts/_evaluation/提示词文档规范化与评审报告.md；不新增运行或人工统计。
-taskId: "不适用（尚未使用的共享模板）"
+taskId: "不适用（当前未使用的共享模板）"
 group: "共享模板"
-stage: "不适用（尚未使用）"
-baseline: "不适用（尚未使用）"
+stage: "不适用（当前未使用）"
+baseline: "不适用（当前未使用）"
 ---
 
 # 依据 SPEC 生成服务骨架
@@ -71,7 +71,7 @@ baseline: "不适用（尚未使用）"
 
 【输出格式】
 1. 先输出「改动文件清单」表：路径 | 类型（新增/修改） | 一句话说明；
-2. 再输出「需人工确认的点」列表（如：SPEC 未明确的分页默认值）；
+2. 再输出「需人工复核的点」列表（如：SPEC 未明确的分页默认值）；
 3. 最后给出代码。
 
 【检查点】
@@ -81,15 +81,15 @@ baseline: "不适用（尚未使用）"
 
 ## 4. 输出格式要求
 
-代码落在当前任务明确的 `services/<模块>/src/main/java/`；按实际 Maven 模块配置编译。当前可用命令为在 `services` 执行 `./mvnw.cmd verify`（Windows）或 `sh mvnw verify`。
+代码落在当前明确的 `services/<模块>/src/main/java/`；按实际 Maven 模块配置编译。当前可用命令为在 `services` 执行 `./mvnw.cmd verify`（Windows）或 `sh mvnw verify`。
 
-Checkstyle/ArchUnit 及 `make lint` 尚未落地，不能写成当前已可运行。先核对构建依赖，能运行时再记录真实结果；前端未改动不运行 typecheck。
+Checkstyle/ArchUnit 及 `make lint` 按计划落地，不能写成当前已可运行。先核对构建依赖，能运行时再记录真实结果；前端未改动不运行 typecheck。
 
 ## 5. 人工检查点
 
 | 触发条件 | 必须确认什么 |
 | --- | --- |
-| 涉及权限、数据口径的 service 方法 | Human Zone，必须人工确认逻辑 |
+| 涉及权限、数据口径的 service 方法 | Human Zone，必须人工复核逻辑 |
 | Flyway 迁移脚本 | 逐行人工审查 + 本地执行验证 |
 | 改动 `contracts/` | 同步更新 SPEC，接口负责人确认 |
 

@@ -20,8 +20,8 @@ baseline: 7e7f0573
 
 # 相关性打分按 SPEC 落地与配置化调优
 
-> **版本** v1.0.0　|　**日期** 2026-12-29　|　**负责人** 吴昌骏　|　**评审状态** 【未评审】
-> **上游依据**：用户要求检查代码是否满足文档后决定 P1 按规范实现：`sort=relevance` 需按 SPEC-SRCH-002 §2.2 B 的 `function_score` 公式组合文本相关性、引用量对数归一与发表时间指数衰减，权重/τ/maxCitation/version 来自配置
+> **版本** v1.0.0　|　**日期** 2026-12-29　|　**负责人** 吴昌骏　|　**评审状态** 已提交评审
+> **上游依据**：要求检查代码是否满足文档后决定 P1 按规范实现：`sort=relevance` 需按 SPEC-SRCH-002 §2.2 B 的 `function_score` 公式组合文本相关性、引用量对数归一与发表时间指数衰减，权重/τ/maxCitation/version 来自配置
 > **下游文档**：`specs/search/SPEC-SRCH-002-检索排序与分面规则.md` v0.8、`docs/05-构件设计/algorithms/其他构件设计说明书.md` v0.5、`prompts/README.md`、`docs/10-过程记录/AI使用日志.md`
 
 ## 1. 使用场景

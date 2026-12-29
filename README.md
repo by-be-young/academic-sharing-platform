@@ -8,7 +8,7 @@
 
 ## 当前状态与快速开始
 
-**当前处于代码编写第二阶段（认领制）。** 第一阶段两组代码已按[双组合并建议](docs/10-过程记录/合并建议/代码编写第一阶段双组合并建议/代码编写第一阶段双组合并建议.md)合并入 `develop` 统一基线：Vue 门户 16 个具名页面与公共组件、Java 十个 Maven 模块（网关、认证、学者、检索、成果、管理、统计与公共基线）、Python 数据面（合成采集、清洗/去重/分流、MySQL 事务归并与 Outbox），本地五个核心中间件已实跑健康（MySQL 36 表基线、Flyway BASELINE 1、ES IK/Pinyin 模板与索引）。第二阶段 12 个一天级任务（C2-01～C2-12）见[代码编写第二阶段分工安排](docs/00-课程要求/04-代码编写/03-代码编写第二阶段分工安排.md)；统计、门户维护、成果增强、管理权限与万级数据由两组认领后补齐。
+**当前处于代码编写第二阶段收口阶段。** 第一阶段两组代码已按[双组合并建议](docs/10-过程记录/合并建议/代码编写第一阶段双组合并建议/代码编写第一阶段双组合并建议.md)合并入 `develop` 统一基线，第二阶段双组代码已完成整合：Vue 门户覆盖首页、检索、成果详情、学者门户与认领、工作台、统计、管理后台、登录注册等 22 个页面视图；Java 九个 Maven 子模块（网关、认证、学者、检索、成果、管理、统计、公共基线与 asp-core）已落地并经 Maven 验证；Python 数据面实现采集与限流状态机、清洗/去重/消歧、增量归并、索引投影、统计快照与 OpenAlex 真实源接入；本地 Compose 编排包含 MySQL、Elasticsearch、Redis、RabbitMQ 与 S3Mock（MySQL 36 表基线、Flyway BASELINE 1、ES IK/Pinyin 模板与索引均已实跑）。第二阶段 12 个一天级任务（C2-01～C2-12）的分工见[代码编写第二阶段分工安排](docs/00-课程要求/04-代码编写/03-代码编写第二阶段分工安排.md)，各规范实现与测试落点见[规范索引](specs/README.md)。
 架构目录树是目标规划；可用命令和开发缺项见[项目现状与开发导航](docs/项目现状与开发导航.md)。
 
 需要 Git、Node ≥ 20、npm。在仓库根执行：
@@ -24,7 +24,7 @@ npm run dev
 预览用 `npm run preview`。文档门禁与其测试不需安装依赖：
 `npm run check:docs`、`npm run test:docs`。
 UI 设计与可打开原型见 [UI 设计入口](docs/05-构件设计/ui/README.md)。浏览器原型检查为 npm run check:ui，需环境提供 Playwright 与 Chrome，见 tools/ui/README.md。
-当前 make 全栈/迁移/测试命令缺配套工程，不作为新人前置步骤。
+`make` 目标按已落地工程逐步启用，新人按项目现状导航选择实际存在的验证命令。
 
 ## 仓库与远程同步
 
@@ -77,18 +77,18 @@ Claude/Copilot 有薄入口；其他工具显式读取 AGENTS。全部持久化�
 ## 仓库地图
 
 ```text
-apps/        现有 web 与 packages/ui-tokens（npm workspaces 根在仓库根）
-services/    Java 服务规划
-data-plane/  Python 采集/ETL/分析规划
+apps/        web 门户与 packages/ui-tokens（npm workspaces 根在仓库根）
+services/    Java 业务服务（网关、认证、学者、检索、成果、管理、统计、公共基线、asp-core）
+data-plane/  Python 采集、ETL、索引投影与统计快照
 specs/       行为规范与代码/测试映射
 contracts/   OpenAPI / AsyncAPI / Schema
 docs/        课程交付、09-协作规范、10-过程记录
 prompts/     实际提示词、资产清单与评估
-scripts/     现有文档检查；其他脚本按 README 规划
-tests/       跨模块测试规划
-infra/       部署规划
-tools/       模拟器/CLI 规划
-data/        样本/种子；raw 原始数据不入库
+scripts/     文档检查、契约检查与打包脚本
+tests/       跨模块测试（单元、ETL、契约）
+infra/       本地 Compose、数据库基线与部署编排
+tools/       UI 检查与辅助工具
+data/        样本与种子；原始抓取数据不入库
 ```
 
 完整架构与 ADR 见[项目框架与架构设计](docs/01-项目框架与架构设计.md)。

@@ -11,7 +11,7 @@
 | --- | --- | --- | --- |
 | v1.0 | 2026-11-24 | 林绍宁 / 吴昌骏 | 建立六个业务分域、聚合与事件契约的统一入口 |
 | v1.1 | 2026-11-29 | 邹恒洲 / 吴昌骏 | 前置差异收口 |
-| v1.2 | 2026-11-30 | 吴昌骏 / 吴昌骏 | 审核通过：六分域、聚合与事件契约收口；确认 54 + 2 操作、69 Schema、16 通道可用于代码阶段 |
+| v1.2 | 2026-11-30 | 吴昌骏 / 吴昌骏 | 评审通过：六分域、聚合与事件契约收口；确认 54 + 2 操作、69 Schema、16 通道可用于代码阶段 |
 | v1.3 | 2026-12-17 | 雷俊杰 | C2-02 会话确认四项固定快照参数、预测快照标识与图 422 声明 |
 | v1.4 | 2026-12-27 | 吴昌骏 / 吴昌骏 | AUTH-REG-01：认证新增 `register` 匿名自助注册操作，认证 4→5 操作、业务操作 54→55、操作请求示例 56→57、命名 Schema 69→70；OpenAPI `info.version` 沿用 1.0.0 |
 | v1.5 | 2026-12-29 | 吴昌骏 / 吴昌骏 | 客户端口径与实现对齐：生成器未建立前，前端经 `apps/web/src/api/client.ts` 薄封装、类型在 `apps/web/src/api/contract.ts` 按契约维护；`packages/api-client/` 预留为生成落点 |
@@ -22,7 +22,7 @@
 | --- | --- | --- |
 | 2026-11-24 | 林绍宁 | 建立六个业务分域、聚合与事件契约的统一入口 |
 | 2026-11-29 | 邹恒洲 | 前置差异收口：申请快照、治理依据、数据源缺项与日期精度 |
-| 2026-11-30 | 吴昌骏 | 审核通过；确认契约聚合与分域一致，可用于代码阶段 |
+| 2026-11-30 | 吴昌骏 | 评审通过；确认契约聚合与分域一致，可用于代码阶段 |
 | 2026-11-30 | 吴昌骏 | 增补契约包 v1.2 与 OpenAPI `info.version` 1.0.0 的层级说明，避免版本口径混用 |
 | 2026-12-27 | 吴昌骏 | 按 AUTH-REG-01 开放匿名自助注册：新增 `POST /api/v1/auth/register` 与 `RegisterRequest`，`x-auth-policy.operations` 增加 `register`，登录描述改为账号与口令校验；不改变已有操作与令牌/刷新规则 |
 | 2026-12-29 | 吴昌骏 | 按实际前端实现修正客户端口径：薄封装与契约类型手工维护，生成包预留；契约文件、操作数与 Schema 未变 |
@@ -69,7 +69,7 @@ python scripts/check-api-decisions.py
 
 ## AUTH-REG-01 自助注册增量
 
-2026-12-27 按用户决策开放匿名自助注册（SPEC-SEC-001 v1.1）：认证分域新增 `POST /api/v1/auth/register`（`operationId: register`，无需鉴权）与 `RegisterRequest`（用户名 3～64 位 `[A-Za-z0-9_.-]`，口令至少 12 字符且 UTF-8 不超过 72 字节）；成功 201 返回与登录相同的 `AuthSession` 并设置同款刷新 Cookie；错误 400 参数不合规、403 注册开关关闭、409 用户名已存在、429 限流。`common.openapi.yaml` 与 `auth.openapi.yaml` 的 `x-auth-policy.operations` 增加 `register`，注册账号默认零权限，管理权限仍由 `grantPermission` 授予。operationId 和既有路径保留，OpenAPI `info.version` 沿用 1.0.0；聚合与认证 JSON 由 `scripts/build-api-bundle.mjs` 生成。审核人吴昌骏（2026-12-27）。
+2026-12-27 按团队决策开放匿名自助注册（SPEC-SEC-001 v1.1）：认证分域新增 `POST /api/v1/auth/register`（`operationId: register`，无需鉴权）与 `RegisterRequest`（用户名 3～64 位 `[A-Za-z0-9_.-]`，口令至少 12 字符且 UTF-8 不超过 72 字节）；成功 201 返回与登录相同的 `AuthSession` 并设置同款刷新 Cookie；错误 400 参数不合规、403 注册开关关闭、409 用户名已存在、429 限流。`common.openapi.yaml` 与 `auth.openapi.yaml` 的 `x-auth-policy.operations` 增加 `register`，注册账号默认零权限，管理权限仍由 `grantPermission` 授予。operationId 和既有路径保留，OpenAPI `info.version` 沿用 1.0.0；聚合与认证 JSON 由 `scripts/build-api-bundle.mjs` 生成。审核人吴昌骏（2026-12-27）。
 
 ## C2-02 固定分析快照增量
 

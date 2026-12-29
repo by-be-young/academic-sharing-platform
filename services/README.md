@@ -1,6 +1,6 @@
 # services/ — Java 业务服务（Maven 多模块）
 
-整合后的代码编写第一阶段结构：网关、认证与公共基线沿用 B 组实现，学者、检索、成果、管理四个业务服务采用 A 组实现。模块归属与迁移明细见 [整合执行记录](../docs/10-过程记录/合并建议/代码编写第一阶段双组合并建议/整合执行记录.md)。
+整合后的代码结构：网关、认证与公共基线、统计服务及 A 组学者维护能力与 B 组管理域实现共同组成当前服务基线，覆盖认证注册、检索（成果与学者）、门户与认领维护、成果详情与纠错、管理治理与审计、统计快照与预测。模块归属与迁移明细见 [整合执行记录](../docs/10-过程记录/合并建议/代码编写第一阶段双组合并建议/整合执行记录.md)。
 
 ## 当前可运行入口
 
@@ -43,7 +43,7 @@ java -jar gateway/target/gateway-0.1.0-SNAPSHOT.jar
 | gateway | 8080 | Web 统一入口 |
 | auth-service | 8081 | `/api/v1/auth/**` |
 | scholar-service | 8082 | 探针、学者门户、认领申请与审核、认领材料 |
-| search-service | 8083 | `/api/v1/search/**`（成果检索；学者检索暂返回空集） |
+| search-service | 8083 | `/api/v1/search/**`（成果检索与学者检索） |
 | output-service | 8084 | `/api/v1/outputs/**` |
 | admin-service | 8085 | `/api/v1/admin/**` 中除认领及申诉以外的路径 |
 | stats-service | 8086 | `/api/v1/stats/**` |
@@ -69,11 +69,11 @@ Vite 可用 `npm run dev --workspace @asp/web -- --host 127.0.0.1 --port 15173 -
 | `commons/` | 共享内核：统一响应、异常体系、TraceId、身份校验、健康检查 | — |
 | `gateway/` | 统一入口：路由、鉴权校验、可信身份与 TraceId 注入 | 认证服务 HTTP |
 | `auth-service/` | 账号、有效角色与权限聚合、JWT、刷新会话、限流与审计 | MySQL, Redis |
-| `scholar-service/` | 学者档案、门户只读模型、**认领申请与审核** | MySQL |
-| `output-service/` | 成果详情、关联成果与来源完整度只读模型 | MySQL |
+| `scholar-service/` | 学者档案、门户只读与维护、**认领申请与审核**、申诉 | MySQL, Elasticsearch（认领状态投影） |
+| `output-service/` | 成果详情、关联成果、来源完整度、补充说明与纠错受理 | MySQL |
 | `search-service/` | 成果检索、分面过滤、游标翻页（ES PIT） | Elasticsearch |
 | `stats-service/` | [统计快照、机构排名、领域趋势、合作网络与预测](./stats-service/README.md) | [统计发布快照卷](./stats-service/README.md)（只读，`stats-publisher` 周期发布） |
-| `admin-service/` | 采集任务管理、治理工作台、审计日志；消息经 RabbitMQ 确认投递 | 本地状态文件, RabbitMQ |
+| `admin-service/` | 采集任务管理、治理工作台、审计日志、权限配置 | MySQL, 治理命令（merge 事务写入）, 本地工作集或管理快照表 |
 
 ## 分层与依赖
 

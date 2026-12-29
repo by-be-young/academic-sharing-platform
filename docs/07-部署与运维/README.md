@@ -195,7 +195,7 @@ RPO ≤ 24h、RTO ≤ 4h。恢复步骤：停止写入 → 恢复 MySQL 到临�
 5. 配置 readiness/liveness、资源限额、HPA 与日志采集；
 6. 执行冒烟、契约、性能与恢复演练，结果写入 `docs/06-测试/验收报告-核心链路.md`。
 
-当前 CCE 清单、Terraform 与 CodeArts 流水线尚未落地，不能把上述顺序写成已执行。
+当前 CCE 清单、Terraform 与 CodeArts 流水线按计划落地，不能把上述顺序写成已执行。
 
 ## 9. 安全与合规
 

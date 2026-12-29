@@ -3,7 +3,7 @@ id: PRM-ANALYSIS-056
 category: analysis
 purpose: 整合代码第一阶段双组合并建议
 version: 1.0.0
-model: Codex（精确部署版本未提供）
+model: Codex（按工具类别登记）
 owner: 吴昌骏
 created: 2026-12-15
 lastEvaluated: 2026-12-15
