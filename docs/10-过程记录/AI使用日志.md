@@ -2482,8 +2482,8 @@ deepseekV4.1flash 按用户“全部合入分组主分支，并且修复完善�
 | 任务 / 工具 / 模型 | 代码编写第二阶段共同维护，吴昌骏，基线 `e51b197d`，豆包 Agent，模型未提供 |
 | 提示词 | [PRM-CODEGEN-087](../../prompts/codegen/PRM-CODEGEN-087-前端发布分片保留与导航失败恢复.md)，修复线上偶发点击按钮不跳转、刷新后恢复 |
 | 范围 | 新增 `apps/web/src/composables/navigationRecovery.ts` 并接入 `main.ts`、`viewTransition.ts`、`SummaryList.vue`、`ScholarsView.vue`；新增导航恢复单测；`infra/deploy/docker-compose.yml` 挂载 `apps/web`，`nginx.conf` 指向挂载内 `dist`，新增 `publish-web.sh` 合并旧分片并原子切换；补部署说明文档 |
-| 验证 | 前端 337 项单测通过（新增 4 项）、`npm run typecheck`、`npm run build`；Playwright 验证首次分片 404 自动整页到 `/archive/outputs`、持续 404 仅刷新一次并显示提示；临时目录验证 `publish-web.sh` 保留旧分片与清理过期文件。未提交、推送或合并 |
-| 交接 | 无独立交接单；线上发布待合并 develop 后执行并补记结果 |
+| 验证 | 合并最新 develop 后前端 343 项单测（22 文件，含新增 4 项）、`npm run typecheck`、`npm run build`、`npm run check:docs` 通过；Playwright 验证首次分片 404 自动整页到 `/archive/outputs`、持续 404 仅刷新一次并显示提示；临时目录验证 `publish-web.sh` 保留旧分片与清理过期文件；PR #112 合并入 develop（`514e0345`），从合并后代码构建 `e1a9c72e` 并发布线上（入口 `assets/index-n_NP074r.js`），web 容器改为只读挂载 `apps/web`、nginx 根目录指向挂载内 `dist`；公网验证新入口、上一版入口与旧 `SearchView` 分片均 200，主要按钮巡检全部正常跳转，公网注入分片首次/持续 404 分别恢复至 `/archive/outputs` 与仅刷新一次并显示过期提示 |
+| 交接 | 无独立交接单；发布脚本与部署配置已落地部署主机并保留既有热修，旧配置与旧前端已备份；后续前端发布直接执行 `infra/deploy/publish-web.sh <新 dist>`，无需重建容器 |
 
 ## 2026-12-29 · 刷新页面登录状态保持 · PRM-CODEGEN-088 · 未评审
 
