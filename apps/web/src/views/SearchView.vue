@@ -10,7 +10,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { ApiError, api } from '@/api/client'
-import { BROWSE_YEAR_FROM } from '@/api/browse'
+import { BROWSE_TYPES } from '@/api/browse'
 import type { SearchIn, SearchResult, SortMode, Suggestion } from '@/api/contract'
 import { fieldLabel, typeLabel } from '@/api/format'
 import { useSuggest } from '@/composables/useSuggest'
@@ -446,10 +446,10 @@ async function load(): Promise<void> {
             q: keyword.value.trim() || undefined,
             searchIn: searchIn.value === 'all' ? undefined : searchIn.value,
             includeMock: includeMock.value,
-            type: types.value.length ? types.value : undefined,
+            // 空条件浏览：契约禁止空查询，以四类成果类型的 OR 作为合法兜底覆盖全部成果（含年份未知），仅随请求发送。
+            type: types.value.length ? types.value : browsing ? [...BROWSE_TYPES] : undefined,
             field: fields.value.length ? fields.value : undefined,
-            // 空条件浏览：契约禁止空查询，用 yearFrom=1 覆盖全部有年份的成果，仅随请求发送。
-            yearFrom: filterFrom ? Number(filterFrom) : browsing ? BROWSE_YEAR_FROM : undefined,
+            yearFrom: filterFrom ? Number(filterFrom) : undefined,
             yearTo: filterTo ? Number(filterTo) : undefined,
             sort: sort.value,
             ...(cursor.value ? { cursor: cursor.value } : { page: page.value }),
@@ -711,7 +711,7 @@ watch(
                             v-if="!hasConditions && status === 'ready'"
                             tone="neutral"
                             icon="archive"
-                            label="全部已知年份"
+                            label="全部成果"
                         />
                         <StatusBadge
                             v-if="loading && status === 'ready'"
