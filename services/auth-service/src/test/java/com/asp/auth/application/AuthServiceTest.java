@@ -30,7 +30,7 @@ class AuthServiceTest {
         when(accounts.byUsername("sample")).thenReturn(Optional.of(account));
         when(accounts.byId("1")).thenReturn(Optional.of(account));
         when(accounts.identity(account)).thenReturn(new Identity("1", "sample", Set.of("claim:review"), null));
-        service = new AuthService(accounts, sessions, passwords, tokens, clock, Set.of("https://example.test"), 5, 900, true);
+        service = new AuthService(accounts, sessions, passwords, tokens, clock, Set.of("https://example.test"), 5, 10, 900, true);
     }
     @Test void loginStoresDigestsAndFixedClaims() {
         var result = service.login("sample", "synthetic-password", "127.0.0.1", "test-trace");
@@ -52,12 +52,29 @@ class AuthServiceTest {
         verify(sessions, times(2)).failed(anyString(), anyString(), eq(900L));
         verify(sessions, never()).create(anyString(), any(), anyLong());
     }
+    @Test void differentAccountsFromSameSourceUseSeparateAccountKeysAndSharedSourceKey() {
+        when(accounts.byUsername("other")).thenReturn(Optional.of(
+            new Accounts.Account("2", "other", account.passwordHash(), true, 0)));
+        assertThrows(AuthFailure.class, () -> service.login("sample", "wrong", "127.0.0.1", "trace"));
+        assertThrows(AuthFailure.class, () -> service.login("other", "wrong", "127.0.0.1", "trace"));
+        var accountKeys = org.mockito.ArgumentCaptor.forClass(String.class);
+        var sourceKeys = org.mockito.ArgumentCaptor.forClass(String.class);
+        verify(sessions, times(2)).failed(accountKeys.capture(), sourceKeys.capture(), eq(900L));
+        assertNotEquals(accountKeys.getAllValues().get(0), accountKeys.getAllValues().get(1));
+        assertEquals(sourceKeys.getAllValues().get(0), sourceKeys.getAllValues().get(1));
+    }
+    @Test void loginSuccessClearsOnlyOwnAccountCounter() {
+        service.login("sample", "synthetic-password", "127.0.0.1", "trace");
+        var cleared = org.mockito.ArgumentCaptor.forClass(String.class);
+        verify(sessions).succeeded(cleared.capture());
+        assertTrue(cleared.getValue().startsWith("account:"));
+    }
     @Test void disabledAndRateLimitedAccountsDenied() {
         when(accounts.byUsername("sample")).thenReturn(Optional.of(new Accounts.Account(
             "1", "sample", account.passwordHash(), false, 2)));
         assertEquals(403, assertThrows(AuthFailure.class, () ->
             service.login("sample", "synthetic-password", "source", "trace")).status());
-        when(sessions.retryAfter(anyString(), anyString(), eq(5))).thenReturn(123L);
+        when(sessions.retryAfter(anyString(), anyString(), eq(5), eq(10))).thenReturn(123L);
         AuthFailure limited = assertThrows(AuthFailure.class, () ->
             service.login("sample", "synthetic-password", "source", "trace"));
         assertEquals(429, limited.status()); assertEquals(123, limited.retryAfter());
@@ -122,7 +139,7 @@ class AuthServiceTest {
         assertEquals("2", tokens.verify(result.accessToken()).accountId());
         verify(sessions).create(anyString(), any(), anyLong());
         verify(accounts).audit("trace-reg", "2", "auth.register", "success");
-        verify(sessions).succeeded(anyString(), anyString());
+        verify(sessions).succeeded(anyString());
         assertTrue(result.identity().permissions().isEmpty());
         assertFalse(result.toString().contains(result.accessToken()));
     }
@@ -149,14 +166,14 @@ class AuthServiceTest {
         verify(sessions, never()).create(anyString(), any(), anyLong());
     }
     @Test void registrationRateLimitedAndSwitchOffRejected() {
-        when(sessions.retryAfter(anyString(), anyString(), eq(5))).thenReturn(30L);
+        when(sessions.retryAfter(anyString(), anyString(), eq(5), eq(10))).thenReturn(30L);
         AuthFailure limited = assertThrows(AuthFailure.class, () ->
             service.register("newsample", "new-account-pass-123", "source", "trace"));
         assertEquals(429, limited.status());
         assertEquals(30, limited.retryAfter());
         verify(accounts, never()).create(anyString(), anyString());
         AuthService closed = new AuthService(accounts, sessions, passwords, tokens, clock,
-            Set.of("https://example.test"), 5, 900, false);
+            Set.of("https://example.test"), 5, 10, 900, false);
         assertEquals(403, assertThrows(AuthFailure.class, () ->
             closed.register("newsample", "new-account-pass-123", "source", "trace")).status());
         verify(accounts, never()).create(anyString(), anyString());
@@ -171,6 +188,6 @@ class AuthServiceTest {
         assertThrows(org.springframework.dao.DataAccessException.class,
             () -> service.register("newsample", "new-account-pass-123", "source", "trace-reg"));
         verify(sessions).revoke(anyString());
-        verify(sessions, never()).succeeded(anyString(), anyString());
+        verify(sessions, never()).succeeded(anyString());
     }
 }
