@@ -1,8 +1,10 @@
 <script setup lang="ts">
 /**
- * 能力目录：用一张能力图与五张图形卡替代长段文字说明。
+ * 能力目录：用一张能力图与按权限展示的图形卡替代长段文字说明。
  * 每个入口只保留名称、图标、范围芯片与直达链接，不发起业务请求。
  */
+import { computed } from 'vue'
+import { hasPermission } from '@/api/permissions'
 import { RouterLink } from 'vue-router'
 
 import Icon from '@/components/Icon.vue'
@@ -19,7 +21,7 @@ type Capability = {
     variant: 'feature' | 'scholar' | 'claim' | 'collect' | 'stats'
 }
 
-const entries: Capability[] = [
+const catalog: Capability[] = [
     {
         no: '01',
         en: 'OUTPUT SEARCH',
@@ -72,6 +74,10 @@ const entries: Capability[] = [
     },
 ]
 
+const entries = computed(() => catalog.filter(entry =>
+    entry.variant !== 'collect' || hasPermission('collection:manage'),
+))
+
 const NOTICES: ReadonlyArray<{ icon: IconName; label: string }> = [
     { icon: 'source', label: '统一网关' },
     { icon: 'locked', label: '权限校验' },
@@ -83,9 +89,9 @@ const NOTICES: ReadonlyArray<{ icon: IconName; label: string }> = [
     <div class="cap wrap">
         <header class="cap-hero">
             <div class="cap-hero-main">
-                <span class="eyebrow"><span class="cap-slashes" aria-hidden="true">///</span> CAPABILITY CATALOG / 05</span>
+                <span class="eyebrow"><span class="cap-slashes" aria-hidden="true">///</span> CAPABILITY CATALOG / 0{{ entries.length }}</span>
                 <h1>连接平台能力</h1>
-                <p class="cap-lead">五个业务域，一条网关通路。</p>
+                <p class="cap-lead">按当前访问权限展示可用入口。</p>
             </div>
             <div class="cap-dial" aria-hidden="true">
                 <svg viewBox="0 0 240 100" fill="none">
@@ -99,7 +105,7 @@ const NOTICES: ReadonlyArray<{ icon: IconName; label: string }> = [
                     <circle cx="168" cy="44" r="4" />
                     <circle cx="190" cy="52" r="5" class="cap-dial-node is-signal" />
                 </svg>
-                <span class="cap-dial-label mono">05 DOMAINS / 01 GATEWAY</span>
+                <span class="cap-dial-label mono">0{{ entries.length }} DOMAINS / 01 GATEWAY</span>
             </div>
         </header>
 
@@ -112,14 +118,14 @@ const NOTICES: ReadonlyArray<{ icon: IconName; label: string }> = [
 
         <section class="cap-grid" aria-label="能力入口">
             <RouterLink
-                v-for="entry in entries"
+                v-for="(entry, index) in entries"
                 :key="entry.no"
                 :to="entry.to"
                 class="cap-card"
                 :class="`is-${entry.variant}`"
             >
                 <span class="cap-card-top">
-                    <span class="cap-no mono">{{ entry.no }}</span>
+                    <span class="cap-no mono">0{{ index + 1 }}</span>
                     <span class="cap-en mono">{{ entry.en }}</span>
                     <span class="cap-icon" aria-hidden="true"><Icon :name="entry.icon" :size="24" /></span>
                 </span>
@@ -767,6 +773,10 @@ const NOTICES: ReadonlyArray<{ icon: IconName; label: string }> = [
     .cap-stack-status :deep(.icon) {
         animation: none;
     }
+}
+
+@media (min-width: 1081px) {
+    .cap-grid:not(:has(.is-collect)) .cap-card { grid-column: span 3; }
 }
 
 @media (max-width: 1080px) {

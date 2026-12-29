@@ -8,17 +8,16 @@ import { computed, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import { request, session, type SessionIdentity } from '@/api/client'
-import { firstAdminPath } from '@/api/permissions'
+import { useAccountEntries } from '@/composables/useAccountEntries'
 import { useTask } from '@/api/task'
 import ActionButton from '@/components/ActionButton.vue'
 import Icon from '@/components/Icon.vue'
 import ScholarAvatar from '@/components/ScholarAvatar.vue'
-import type { IconName } from '@/components/icons'
 
 const route = useRoute()
 const router = useRouter()
 const username = ref(''), password = ref(''), confirm = ref('')
-const signedIn = ref(Boolean(session.accessToken))
+const { signedIn, permissions, workEntries } = useAccountEntries()
 const { run, busy, failed, message } = useTask()
 
 const USERNAME_PATTERN = /^[A-Za-z0-9_.-]{3,64}$/
@@ -38,23 +37,6 @@ const redirect = computed(() => {
 const loginTo = computed(() => redirect.value ? { path: '/login', query: { redirect: redirect.value } } : '/login')
 const displayName = computed(() => session.identity?.username || username.value.trim() || '新注册账号')
 
-const PERMISSIONS: ReadonlyArray<{ icon: IconName; label: string }> = [
-    { icon: 'claim', label: '学者认领' },
-    { icon: 'id-card', label: '门户维护' },
-    { icon: 'database', label: '采集管理' },
-    { icon: 'locked', label: '审核权限' },
-]
-
-/** 新账号默认零权限，只展示认领入口；获得管理权限后才出现管理工作台入口。 */
-const workEntries = computed<ReadonlyArray<{ to: string; icon: IconName; label: string; hint: string }>>(() => {
-    if (!signedIn.value) return []
-    const entries: Array<{ to: string; icon: IconName; label: string; hint: string }> = [
-        { to: '/workbench/claims', icon: 'claim', label: '我的申请', hint: '查看认领进度' },
-    ]
-    const adminPath = firstAdminPath()
-    if (adminPath) entries.push({ to: adminPath, icon: 'database', label: '管理工作台', hint: '采集、审核与治理' })
-    return entries
-})
 
 /** 前端先按契约规则提示，服务端仍会再次校验。 */
 function validate(): string {
@@ -74,7 +56,6 @@ function register(): void {
         password.value = ''
         confirm.value = ''
         session.set(tokens.accessToken, tokens.csrfToken, tokens.identity ?? null)
-        signedIn.value = true
         message.value = '注册成功，已自动登录'
         if (redirect.value) await router.replace(redirect.value)
     }, 'register')
@@ -84,7 +65,6 @@ function logout(): void {
     run(async () => {
         await request('/api/v1/auth/logout', { method: 'POST' })
         session.clear()
-        signedIn.value = false
         message.value = '已退出登录'
     })
 }
@@ -127,7 +107,7 @@ function logout(): void {
                         <p>注册后可申请认领学者门户；管理权限由管理员按需授予。</p>
                     </div>
                     <ul class="access-perms">
-                        <li v-for="permission in PERMISSIONS" :key="permission.label">
+                        <li v-for="permission in permissions" :key="permission.label">
                             <Icon :name="permission.icon" :size="16" />
                             <span>{{ permission.label }}</span>
                         </li>
@@ -177,7 +157,7 @@ function logout(): void {
 
                     <p class="access-note">
                         <Icon name="info" :size="16" />
-                        <span>新账号默认没有管理权限，如需认领审核、采集管理、数据治理或权限配置，请联系管理员授予。</span>
+                        <span>新账号默认没有管理权限，如有需要请联系管理员授予。</span>
                     </p>
 
                     <div class="access-links">

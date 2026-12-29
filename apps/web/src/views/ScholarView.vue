@@ -9,6 +9,7 @@
 import { computed, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 
+import { showPortalEntry } from '@/api/permissions'
 import { ApiError, api } from '@/api/client'
 import type { PanelStateValue, PortalCompleteness, ScholarCard, ScholarPortal } from '@/api/contract'
 import { fieldLabel, formatAsOf } from '@/api/format'
@@ -73,9 +74,11 @@ const fieldsState = computed(() => portal.value?.panelStatus.researchFields.stat
 const countsState = computed(() => portal.value?.panelStatus.outputCounts.state ?? 'unavailable')
 const claimed = computed(() => portal.value?.scholar.claimState === 'claimed')
 
+const showMaintenance = computed(() => showPortalEntry(scholarId.value))
+const visibleTabs = computed(() => TAB_OPTIONS.filter(option => option.value !== 'completeness' || showMaintenance.value))
 const tab = computed<PortalTab>(() => {
     const raw = route.query.tab
-    return raw === 'coauthors' || raw === 'completeness' ? raw : 'outputs'
+    return raw === 'coauthors' || (raw === 'completeness' && showMaintenance.value) ? raw : 'outputs'
 })
 
 const countSegments = computed<RingSegment[]>(() => {
@@ -112,7 +115,7 @@ const lockedTitle = computed(() =>
 const lockedMessage = computed(() =>
     completenessFailure.value?.status === 401
         ? '完善度只对已认领并通过维护校验的学者展示。'
-        : '完善度只在维护门户时对本人与管理员展示。',
+        : '完善度仅向具备此门户维护权限的学者开放。',
 )
 
 let sequence = 0
@@ -270,6 +273,7 @@ watch(tab, () => ensureTabData(), { immediate: true })
                 </div>
                 <div class="arc-masthead-actions">
                     <ActionButton
+                        v-if="showMaintenance"
                         :to="{ name: 'profile-manage', query: { scholar: portal.scholar.id } }"
                         text="维护门户"
                         size="sm"
@@ -382,7 +386,7 @@ watch(tab, () => ensureTabData(), { immediate: true })
 
                 <section class="arc-profile-main" aria-label="门户内容">
                     <div class="arc-profile-tabs">
-                        <Segmented :model-value="tab" :options="TAB_OPTIONS" label="门户内容分段" @update:model-value="switchTab" />
+                        <Segmented :model-value="tab" :options="visibleTabs" label="门户内容分段" @update:model-value="switchTab" />
                         <ActionButton
                             class="arc-profile-search"
                             text="按姓名检索成果"
@@ -465,12 +469,6 @@ watch(tab, () => ensureTabData(), { immediate: true })
                             :message="lockedMessage"
                         >
                             <ActionButton v-if="completenessFailure?.status === 401" to="/login" text="登录账号" size="sm" />
-                            <ActionButton
-                                v-else
-                                :to="{ name: 'profile-manage', query: { scholar: portal.scholar.id } }"
-                                text="前往维护门户"
-                                size="sm"
-                            />
                         </StatePanel>
                         <StatePanel
                             v-else-if="completenessState === 'error'"

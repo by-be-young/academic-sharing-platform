@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import MethodHelp from '@/components/MethodHelp.vue'
 /**
  * 页面 01 成果检索：条件与页码全部保存在 URL，刷新或令牌续期后由 URL 还原输入。
  * 只经网关访问 /api/v1/search/outputs，多值字段在契约中是 OR，跨字段为 AND。
@@ -10,7 +11,7 @@ import { useRoute, useRouter } from 'vue-router'
 
 import { ApiError, api } from '@/api/client'
 import { BROWSE_YEAR_FROM } from '@/api/browse'
-import type { SearchResult, SortMode, Suggestion } from '@/api/contract'
+import type { SearchIn, SearchResult, SortMode, Suggestion } from '@/api/contract'
 import { fieldLabel, typeLabel } from '@/api/format'
 import { useSuggest } from '@/composables/useSuggest'
 import ActionButton from '@/components/ActionButton.vue'
@@ -35,6 +36,13 @@ const TYPE_ICONS: Record<(typeof TYPE_OPTIONS)[number], IconName> = {
     project: 'project',
     award: 'award',
 }
+const SEARCH_SCOPE_OPTIONS: Array<{ value: SearchIn; label: string; placeholder: string }> = [
+    { value: 'all', label: '全部', placeholder: '标题、作者、关键词' },
+    { value: 'title', label: '标题', placeholder: '输入成果标题关键词' },
+    { value: 'author', label: '作者', placeholder: '输入作者姓名' },
+    { value: 'keyword', label: '关键词/摘要', placeholder: '输入关键词或摘要词' },
+    { value: 'institution', label: '机构', placeholder: '输入机构名称' },
+]
 const SORT_OPTIONS: Array<{ value: SortMode; label: string; icon: IconName }> = [
     { value: 'relevance', label: '相关性', icon: 'sparkle' },
     { value: 'recency', label: '时间', icon: 'clock' },
@@ -61,6 +69,8 @@ const loading = ref(false)
 const view = ref<'rows' | 'cards'>('rows')
 const jumpValue = ref('')
 let sequence = 0
+/** 默认显示合成样例（恢复 80 万演示数据）；取消勾选后 URL 写入 includeMock=false，仅看真实成果。 */
+const includeMock = computed(() => values('includeMock')[0] !== 'false')
 const {
     items: suggestItems,
     open: suggestOpen,
@@ -68,7 +78,7 @@ const {
     query: querySuggest,
     close: closeSuggest,
     onKeydown: onSuggestKeydown,
-} = useSuggest()
+} = useSuggest({ includeMock: () => includeMock.value })
 
 function values(key: string): string[] {
     const raw = route.query[key]
@@ -80,6 +90,15 @@ const types = computed(() => values('type'))
 const fields = computed(() => values('field'))
 const years = computed(() => ({ from: values('yearFrom')[0] ?? '', to: values('yearTo')[0] ?? '' }))
 const sort = computed<SortMode>(() => (values('sort')[0] as SortMode) ?? 'relevance')
+const searchIn = computed<SearchIn>(() => {
+    const raw = values('searchIn')[0]
+    return SEARCH_SCOPE_OPTIONS.some((option) => option.value === raw) ? (raw as SearchIn) : 'all'
+})
+const searchPlaceholder = computed(
+    () => SEARCH_SCOPE_OPTIONS.find((option) => option.value === searchIn.value)?.placeholder ?? '标题、作者、关键词',
+)
+/** 只使用已生效的 URL 关键词高亮，输入中未提交的文字不影响当前结果。 */
+const highlightTerms = computed(() => (values('q')[0] ?? '').trim().split(/\s+/).filter(Boolean))
 const page = computed(() => {
     const raw = Number(values('page')[0] ?? 1)
     // 非法、负数、小数与溢出页码统一回到第 1 页，避免把越界页码透传给网关。
@@ -117,7 +136,8 @@ const activeCount = computed(
         fields.value.length +
         (years.value.from ? 1 : 0) +
         (years.value.to ? 1 : 0) +
-        (keyword.value.trim() ? 1 : 0),
+        (keyword.value.trim() ? 1 : 0) +
+        (!includeMock.value ? 1 : 0),
 )
 
 const typeChips = computed(() =>
@@ -370,6 +390,16 @@ function onSort(value: string): void {
     push({ sort: value === 'relevance' ? '' : value })
 }
 
+function onSearchIn(value: string): void {
+    push({ searchIn: value === 'all' ? '' : value })
+}
+
+function onIncludeMock(event: Event): void {
+    const checked = (event.target as HTMLInputElement).checked
+    closeSuggest()
+    push({ includeMock: checked ? '' : 'false' })
+}
+
 function onView(value: string): void {
     view.value = value === 'cards' ? 'cards' : 'rows'
 }
@@ -406,6 +436,8 @@ async function load(): Promise<void> {
     try {
         const response = await api.searchOutputs({
             q: keyword.value.trim() || undefined,
+            searchIn: searchIn.value === 'all' ? undefined : searchIn.value,
+            includeMock: includeMock.value,
             type: types.value.length ? types.value : undefined,
             field: fields.value.length ? fields.value : undefined,
             // 空条件浏览：契约禁止空查询，用 yearFrom=1 覆盖全部有年份的成果，仅随请求发送。
@@ -475,6 +507,18 @@ watch(
         <div class="arc-search-shell" @focusout="onSuggestFocusOut">
             <form class="arc-searchbar" role="search" @submit.prevent="submit">
                 <span class="arc-searchbar-icon" aria-hidden="true"><Icon name="search" :size="20" /></span>
+                <label class="sr-only" for="archive-scope">检索范围</label>
+                <select
+                    id="archive-scope"
+                    class="arc-search-scope"
+                    :value="searchIn"
+                    aria-label="检索范围"
+                    @change="onSearchIn(($event.target as HTMLSelectElement).value)"
+                >
+                    <option v-for="option in SEARCH_SCOPE_OPTIONS" :key="option.value" :value="option.value">
+                        {{ option.label }}
+                    </option>
+                </select>
                 <label class="sr-only" for="archive-query">检索关键词</label>
                 <input
                     id="archive-query"
@@ -485,7 +529,7 @@ watch(
                     aria-controls="archive-suggest-list"
                     :aria-expanded="suggestOpen"
                     :aria-activedescendant="suggestActive >= 0 ? `archive-suggest-${suggestActive}` : undefined"
-                    placeholder="标题、作者、关键词"
+                    :placeholder="searchPlaceholder"
                     autocomplete="off"
                     @input="onKeywordInput"
                     @focus="onKeywordFocus"
@@ -545,6 +589,15 @@ watch(
                 :pressed="types.includes(chip.type)"
                 @toggle="toggleMulti('type', chip.type)"
             />
+            <label class="arc-mock-toggle" for="archive-include-mock">
+                <input
+                    id="archive-include-mock"
+                    type="checkbox"
+                    :checked="includeMock"
+                    @change="onIncludeMock"
+                />
+                <span>显示合成数据</span>
+            </label>
         </div>
 
         <div class="arc-search-layout">
@@ -666,6 +719,7 @@ watch(
                             size="sm"
                             @update:model-value="onSort"
                         />
+                        <MethodHelp topic="search" />
                         <Segmented
                             :model-value="view"
                             :options="VIEW_SEGMENTS"
@@ -717,7 +771,7 @@ watch(
                     <template v-if="result && result.items.length">
                         <div class="arc-results-body" :class="{ 'is-updating': loading }" :aria-busy="loading">
                             <div :key="resultRevision" class="arc-swap">
-                                <SummaryList :items="result.items" :view="view" />
+                                <SummaryList :items="result.items" :view="view" :highlight="highlightTerms" />
                             </div>
                         </div>
                         <footer v-if="result.total > 0" class="arc-pager pagination">

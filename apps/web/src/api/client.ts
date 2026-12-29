@@ -3,6 +3,7 @@
  * 安全口径（SPEC-SEC-001 与组长约束）：访问令牌只驻留内存，刷新令牌由带 HttpOnly 的 Cookie 承载；
  * 前端不写 localStorage / sessionStorage；跨域请求一律 `credentials: 'include'`。
  */
+import { shallowReactive } from 'vue'
 import type { Envelope, ErrorDetail, ErrorEnvelope } from './contract'
 import { ERROR_CODES } from './contract'
 
@@ -53,7 +54,7 @@ export interface SessionIdentity {
 }
 
 /** 内存会话：刷新令牌不可读，访问令牌与 CSRF 只在当前页面生命周期内存在。 */
-export const session = {
+export const session = shallowReactive({
     accessToken: null as string | null,
     csrfToken: null as string | null,
     identity: null as SessionIdentity | null,
@@ -68,7 +69,7 @@ export const session = {
         this.csrfToken = null
         this.identity = null
     },
-}
+})
 
 /** 渚涙祴璇曟敞鍏ワ細鏇挎崲 fetch 涓?trace 鐢熸垚鍣ㄣ€?*/
 export function configureForTest(options: { fetch?: typeof fetch; base?: string; trace?: () => string }): void {
@@ -207,6 +208,8 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
 /** 只读检索：参数与契约 search.openapi.yaml 同名同义。 */
 export interface SearchQuery {
     q?: string
+    searchIn?: import('./contract').SearchIn
+    includeMock?: boolean
     type?: string[]
     field?: string[]
     institutionId?: string[]
@@ -232,10 +235,10 @@ export const api = {
     setPortalVisibility: (id: string, body: import('./contract').PortalVisibility, key: string) =>
         request<import('./contract').ChangeReceipt>(`/api/v1/scholars/${encodeURIComponent(id)}/visibility`, { method: 'PUT', body, idempotencyKey: key }),
     searchOutputs: (query: SearchQuery) => request<import('./contract').SearchResult>('/api/v1/search/outputs', { query: { ...query } as Record<string, unknown> }),
-    searchScholars: (query: { q: string; page?: number; size?: number; institutionId?: string[] }) =>
+    searchScholars: (query: { q: string; page?: number; size?: number; institutionId?: string[]; includeMock?: boolean }) =>
         request<import('./contract').ScholarSearch>('/api/v1/search/scholars', { query: { ...query } as Record<string, unknown> }),
-    suggestSearch: (prefix: string, limit = 10, signal?: AbortSignal) =>
-        request<import('./contract').Suggestion[]>('/api/v1/search/suggest', { query: { prefix, limit }, signal }),
+    suggestSearch: (prefix: string, limit = 10, signal?: AbortSignal, includeMock?: boolean) =>
+        request<import('./contract').Suggestion[]>('/api/v1/search/suggest', { query: { prefix, limit, ...(includeMock === false ? { includeMock: false } : {}) }, signal }),
     getScholarPortal: (id: string) => request<import('./contract').ScholarPortal>(`/api/v1/scholars/${encodeURIComponent(id)}`),
     getOutput: (id: string) => request<import('./contract').OutputDetail>(`/api/v1/outputs/${encodeURIComponent(id)}`),
     getRelated: (id: string) => request<import('./contract').RelatedResults>(`/api/v1/outputs/${encodeURIComponent(id)}/related`),

@@ -52,7 +52,7 @@ function reads(call: Call) {
 
 describe('页面 03 门户维护', () => {
     beforeEach(() => {
-        session.set('test-token', 'test-csrf')
+        session.set('test-token', 'test-csrf', { accountId: '1', username: 'owner', scholarId: '10', permissions: [] })
     })
     afterEach(resetForTest)
 
@@ -161,6 +161,18 @@ describe('页面 03 门户维护', () => {
         failed.unmount()
     })
 
+    it('未绑定的管理员和其他学者不能从深链接打开维护表单', async () => {
+        const calls = respond(() => ({ status: 200 }))
+        for (const scholarId of [null, '11']) {
+            session.set('token', 'csrf', { accountId: '1', username: 'admin', scholarId, permissions: ['data:govern'] })
+            const page = await open()
+            expect(page.text()).toContain('无权维护此门户')
+            expect(page.find('form').exists()).toBe(false)
+            page.unmount()
+        }
+        expect(calls).toHaveLength(0)
+    })
+
     it('访客显示登录门禁且不请求接口，已登录未选学者显示选人引导', async () => {
         session.clear()
         const guestCalls = respond(() => ({ status: 503 }))
@@ -173,7 +185,7 @@ describe('页面 03 门户维护', () => {
         expect(guest.find('form').exists()).toBe(false)
         guest.unmount()
 
-        session.set('test-token', 'test-csrf')
+        session.set('test-token', 'test-csrf', { accountId: '1', username: 'owner', scholarId: '10', permissions: [] })
         const pickCalls = respond(() => ({ status: 503 }))
         const pick = await open('/profile/manage')
         expect(pickCalls).toHaveLength(0)

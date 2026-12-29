@@ -70,7 +70,7 @@ const forbiddenMessage = computed(() => props.forbiddenText
                     <span aria-hidden="true">/</span>
                     <span>格物志工作台</span>
                 </p>
-                <h1 class="wb-head-title">{{ title }}</h1>
+                <h1 class="wb-head-title">{{ title }}<slot v-if="!guest && !forbidden" name="method" /></h1>
             </div>
             <div class="wb-head-chips">
                 <span class="wb-chip" :class="admin ? 'is-admin' : 'is-applicant'">

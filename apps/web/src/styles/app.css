@@ -1619,77 +1619,212 @@ fieldset {
     font-weight: 700;
     margin-bottom: var(--asp-space-1);
 }
-/* 响应式重排，不通过隐藏页面溢出来掩盖布局问题。 */
+/* 页脚：档案式站点索引。品牌区加三组入口与快捷键，底部沉底条承载编号与回到顶部。 */
 .site-footer {
-    border-top: 1px solid var(--asp-line-strong);
-    background: var(--asp-panel);
-    padding-top: var(--asp-space-4);
+    border-top: 2px solid var(--asp-ink);
+    background: var(--asp-paper);
+    color: var(--asp-ink);
 }
 .footer-main {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--asp-space-3);
-    padding-bottom: var(--asp-space-4);
+    display: grid;
+    grid-template-columns: minmax(200px, 1.6fr) repeat(3, minmax(104px, 1fr)) minmax(160px, 1.2fr);
+    gap: var(--asp-space-4) var(--asp-space-3);
+    padding-block: var(--asp-space-5) var(--asp-space-4);
 }
-.footer-main strong {
-    font-size: var(--asp-fs-h2);
-}
-.footer-main strong span {
-    font-size: var(--asp-fs-meta);
-    margin-left: var(--asp-space-1);
-}
-.footer-main p {
-    color: var(--asp-ink-muted);
-    font-size: var(--asp-fs-meta);
-    margin: var(--asp-space-1) 0 0;
-}
-.footer-links {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--asp-space-3);
-    font-size: var(--asp-fs-meta);
-}
-.footer-links a:hover {
-    text-decoration: underline;
-}
-.footer-bottom {
-    display: flex;
-    justify-content: space-between;
-    flex-wrap: wrap;
+.footer-brand {
+    display: grid;
+    align-content: start;
     gap: var(--asp-space-2);
-    border-top: 1px solid var(--asp-line);
-    padding-block: var(--asp-space-2);
-    color: var(--asp-ink-muted);
+}
+.footer-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--asp-space-1) * 1.5);
+    width: fit-content;
+}
+.footer-logo img {
+    width: var(--asp-switch-height);
+    height: var(--asp-switch-height);
+    object-fit: contain;
+}
+.footer-logo strong {
+    display: block;
+    font-size: var(--asp-fs-h3);
+    font-weight: 900;
+    line-height: 1.3;
+    letter-spacing: 0.08em;
+}
+.footer-logo small {
+    display: block;
     font-size: var(--asp-fs-nano);
+    font-weight: 700;
+    line-height: 1.8;
+    letter-spacing: 0.18em;
+    color: var(--asp-ink-muted);
+}
+.footer-tagline {
+    margin: 0;
+    color: var(--asp-ink-muted);
+    font-size: var(--asp-fs-meta);
+    line-height: 1.5;
+}
+.footer-col {
+    min-width: 0;
+}
+.footer-heading {
+    display: flex;
+    align-items: baseline;
+    gap: var(--asp-space-1);
+    margin: 0 0 var(--asp-space-2);
+    padding-bottom: var(--asp-space-1);
+    border-bottom: 1px solid var(--asp-line);
+    font-size: var(--asp-fs-meta);
+    font-weight: 700;
+    line-height: 1.5;
+    letter-spacing: var(--asp-tracking-meta);
+}
+.footer-heading .mono {
+    font-size: var(--asp-fs-nano);
+    font-weight: 400;
+    letter-spacing: var(--asp-tracking-meta);
+    color: var(--asp-ink-muted);
+}
+.footer-list {
+    display: grid;
+    gap: var(--asp-space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.footer-list a {
+    display: inline-block;
+    color: var(--asp-ink-muted);
+    font-size: var(--asp-fs-meta);
+    line-height: 1.5;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+    transition: color var(--asp-dur-micro) var(--asp-ease), text-decoration-color var(--asp-dur-micro) var(--asp-ease);
+}
+.footer-list a:hover,
+.footer-list a:focus-visible {
+    color: var(--asp-ink);
+    text-decoration-color: var(--asp-signal);
 }
 .footer-shortcuts {
-    display: inline-flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--asp-space-2);
+    display: grid;
+    justify-items: start;
+    gap: var(--asp-space-1);
 }
 .footer-shortcut {
-    display: inline-flex;
+    display: inline-grid;
+    grid-template-columns: var(--asp-space-3) auto;
     align-items: center;
-    gap: 4px;
-    padding: 2px 5px;
-    border: 1px solid transparent;
+    gap: var(--asp-space-1);
+    min-height: var(--asp-space-4);
+    padding: 0 var(--asp-space-1) 0 0;
+    border: 0;
     border-radius: var(--asp-radius-sm);
     background: transparent;
     color: var(--asp-ink-muted);
-    font: inherit;
+    font: 400 var(--asp-fs-meta)/1.5 var(--asp-font-sans);
+    text-align: left;
     cursor: pointer;
+    transition: color var(--asp-dur-micro) var(--asp-ease);
+}
+.footer-shortcut kbd {
+    display: inline-grid;
+    place-items: center;
+    width: var(--asp-space-3);
+    height: var(--asp-space-3);
+    padding: 0;
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-sm);
+    background: var(--asp-panel);
+    color: var(--asp-ink);
+    font: 600 var(--asp-fs-tool)/1 var(--asp-font-mono);
+    transition: border-color var(--asp-dur-micro) var(--asp-ease), background var(--asp-dur-micro) var(--asp-ease);
 }
 .footer-shortcut:hover,
 .footer-shortcut:focus-visible {
-    border-color: var(--asp-line-strong);
-    background: var(--asp-panel);
     color: var(--asp-ink);
 }
-.footer-shortcut kbd {
-    padding: 0 4px;
-    font-family: var(--asp-font-mono);
-    line-height: 1.6;
+.footer-shortcut:hover kbd,
+.footer-shortcut:focus-visible kbd {
+    border-color: var(--asp-ink);
+    background: var(--asp-signal);
+    color: var(--asp-signal-ink);
+}
+.footer-bottom {
+    border-top: 1px solid var(--asp-line);
+    background: var(--asp-sunken);
+    color: var(--asp-ink-muted);
+}
+.footer-bottom-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--asp-space-1) var(--asp-space-2);
+    padding-block: var(--asp-space-1);
+}
+.footer-code {
+    font-size: var(--asp-fs-nano);
+    letter-spacing: var(--asp-tracking-meta);
+}
+.footer-top-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--asp-label-gap);
+    min-height: var(--asp-space-4);
+    padding-inline: var(--asp-space-2);
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-pill);
+    background: var(--asp-panel);
+    color: var(--asp-ink);
+    font-size: var(--asp-fs-meta);
+    font-weight: 700;
+    line-height: 1;
+    transition: border-color var(--asp-dur-micro) var(--asp-ease);
+}
+.footer-top-link .icon {
+    transition: transform var(--asp-dur-micro) var(--asp-ease);
+}
+.footer-top-link:hover,
+.footer-top-link:focus-visible {
+    border-color: var(--asp-ink);
+}
+.footer-top-link:hover .icon {
+    transform: translateY(-2px);
+}
+@media (max-width: 1023px) {
+    .footer-main {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        padding-block: var(--asp-space-4) var(--asp-space-3);
+    }
+    .footer-brand {
+        grid-column: 1 / -1;
+    }
+}
+@media (max-width: 640px) {
+    .footer-main {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--asp-space-3) var(--asp-space-2);
+        padding-block: var(--asp-space-3) var(--asp-space-2);
+    }
+    .footer-brand {
+        grid-template-columns: auto 1fr;
+        align-items: center;
+        gap: var(--asp-space-2);
+    }
+    .footer-tagline {
+        justify-self: end;
+        text-align: right;
+    }
+    .footer-heading {
+        margin-bottom: var(--asp-space-1);
+    }
 }
 @media (min-width: 1200px) {
     .hero-copy {
@@ -2118,17 +2253,6 @@ fieldset {
     .queue-detail .form-actions {
         justify-content: space-between;
     }
-    .footer-main {
-        flex-direction: column;
-        gap: var(--asp-space-3);
-    }
-    .footer-links {
-        gap: var(--asp-space-2);
-        flex-wrap: wrap;
-    }
-    .footer-bottom > span:last-child {
-        display: none;
-    }
 }
 ::view-transition-old(root),
 ::view-transition-new(root) {
@@ -2548,9 +2672,6 @@ kbd { background: var(--asp-sunken); padding: 3px var(--asp-space-1); border-rad
 }
 :is(.work-panel, .content-panel) > [role=alert], .empty-state[role=alert] { border-inline-start: 4px solid var(--asp-danger); }
 .output-row:hover, .data-table tbody tr:hover { background: var(--asp-sunken); }
-.site-footer { border-color: var(--asp-line); background: var(--asp-sunken); }
-.footer-links { flex-wrap: wrap; row-gap: var(--asp-space-2); }
-.footer-bottom { font-size: var(--asp-fs-meta); }
 :focus-visible { outline: var(--asp-focus-ring); outline-offset: var(--asp-focus-offset); scroll-margin-top: 10rem; }
 /* 壳层与零跳变基线（P1）：主区最小高度、路由出场入场、子页面头部容器。 */
 #main-content { min-height: var(--asp-main-min); }

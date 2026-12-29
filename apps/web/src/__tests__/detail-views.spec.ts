@@ -2,7 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { configureForTest, resetForTest } from '@/api/client'
+import { configureForTest, resetForTest, session } from '@/api/client'
 import type { Envelope, ScholarCard, ScholarPortal } from '@/api/contract'
 import OutputView from '@/views/OutputView.vue'
 import ScholarView from '@/views/ScholarView.vue'
@@ -223,7 +223,27 @@ describe('页面 03 门户：局部失败', () => {
         expect(wrapper.findAll('button').some((button) => button.text().includes('加载更多'))).toBe(false)
     })
 
+    it('管理员未获当前学者授权时隐藏维护和完善度，即使 URL 指定完善度也不请求', async () => {
+        session.set('token', 'csrf', { accountId: '1', username: 'admin', scholarId: '2', permissions: ['data:govern'] })
+        const calls: string[] = []
+        respond(url => {
+            calls.push(url)
+            if (url.includes('/timeline')) return { status: 200, body: envelope({ items: [], page: 1, size: 20, total: 0 }) }
+            return { status: 200, body: envelope(portal) }
+        })
+        const router = routerAt('/archive/scholars/900001?tab=completeness')
+        await router.isReady()
+        const wrapper = mount(ScholarView, { global: { plugins: [router] } })
+        await settle(wrapper)
+        expect(wrapper.find('.arc-profile-tabs').exists()).toBe(true)
+        expect(wrapper.text()).not.toContain('维护门户')
+        expect(wrapper.text()).not.toContain('完善度')
+        expect(calls.some(url => url.includes('/completeness'))).toBe(false)
+        wrapper.unmount()
+    })
+
     it('完善度分段：登录后可查看，缺失项以时间轴展示', async () => {
+        session.set('token', 'csrf', { accountId: '1', username: 'owner', scholarId: '900001', permissions: [] })
         respond(url => {
             if (url.includes('/completeness')) {
                 return {
@@ -246,6 +266,7 @@ describe('页面 03 门户：局部失败', () => {
         const wrapper = mount(ScholarView, { global: { plugins: [router] } })
         await settle(wrapper)
 
+        expect(wrapper.text()).toContain('维护门户')
         const tiles = wrapper.get('.arc-completeness-tiles')
         expect(tiles.text()).toContain('缺失字段')
         expect(tiles.text()).toContain('未关联成果')

@@ -11,14 +11,19 @@ import type { OutputSummary } from '@/api/contract'
 import { authorLine, formatRelatedDate } from '@/api/format'
 import { navigateShared } from '@/composables/viewTransition'
 
+import HighlightText from './HighlightText.vue'
 import Icon from './Icon.vue'
 import MeterBar from './MeterBar.vue'
 import StatusBadge from './StatusBadge.vue'
 import TypeSeal from './TypeSeal.vue'
 
-const props = withDefaults(defineProps<{ items: OutputSummary[]; view?: 'rows' | 'cards' }>(), {
-    view: 'rows',
-})
+const props = withDefaults(
+    defineProps<{ items: OutputSummary[]; view?: 'rows' | 'cards'; highlight?: string[] }>(),
+    {
+        view: 'rows',
+        highlight: () => [],
+    },
+)
 
 /** 当前结果集内的最大被引数：刻度条按它归一，缺失不计入。 */
 const peakCitations = computed(() => Math.max(1, ...props.items.map((item) => item.citationCount ?? 0)))
@@ -73,7 +78,9 @@ function citeLabel(item: OutputSummary): string {
                 <TypeSeal :type="item.type" compact :data-vt="`output:${item.id}`" />
                 <div class="arc-row-main">
                     <h3 class="arc-row-title">
-                        <a :href="outputHref(item.id)" :title="item.title" @click="openOutput($event, item.id)">{{ item.title }}</a>
+                        <a :href="outputHref(item.id)" :title="item.title" @click="openOutput($event, item.id)">
+                            <HighlightText :text="item.title" :terms="highlight" />
+                        </a>
                     </h3>
                     <div class="arc-row-meta">
                         <span class="arc-meta">
@@ -82,11 +89,16 @@ function citeLabel(item: OutputSummary): string {
                         </span>
                         <span v-if="item.authors[0]?.institutionNames.length" class="arc-meta arc-meta-inst">
                             <Icon name="building" :size="16" />
-                            <span>{{ item.authors[0].institutionNames[0] }}</span>
+                            <span><HighlightText :text="item.authors[0].institutionNames[0]" :terms="highlight" /></span>
                         </span>
                         <span class="arc-meta arc-meta-authors">
                             <Icon name="user" :size="16" />
-                            <span>{{ authorLine(item.authors.map((author) => author.name)) }}</span>
+                            <span>
+                                <HighlightText
+                                    :text="authorLine(item.authors.map((author) => author.name))"
+                                    :terms="highlight"
+                                />
+                            </span>
                         </span>
                         <StatusBadge v-if="hasUnclaimed(item)" icon="unclaimed" label="含未认领" />
                     </div>
@@ -126,7 +138,7 @@ function citeLabel(item: OutputSummary): string {
                             查看详情
                         </span>
                     </div>
-                    <p class="arc-peek-title">{{ item.title }}</p>
+                    <p class="arc-peek-title"><HighlightText :text="item.title" :terms="highlight" /></p>
                     <dl class="arc-peek-grid">
                         <div>
                             <dt>日期</dt>
@@ -161,11 +173,18 @@ function citeLabel(item: OutputSummary): string {
                     <StatusBadge v-if="hasUnclaimed(item)" icon="unclaimed" label="含未认领" />
                 </div>
                 <h3 class="arc-card-title">
-                    <a :href="outputHref(item.id)" @click="openOutput($event, item.id)">{{ item.title }}</a>
+                    <a :href="outputHref(item.id)" @click="openOutput($event, item.id)">
+                        <HighlightText :text="item.title" :terms="highlight" />
+                    </a>
                 </h3>
                 <p class="arc-card-authors">
                     <Icon name="user" :size="16" />
-                    <span>{{ authorLine(item.authors.map((author) => author.name)) }}</span>
+                    <span>
+                        <HighlightText
+                            :text="authorLine(item.authors.map((author) => author.name))"
+                            :terms="highlight"
+                        />
+                    </span>
                 </p>
                 <div class="arc-card-foot">
                     <span class="arc-meta">

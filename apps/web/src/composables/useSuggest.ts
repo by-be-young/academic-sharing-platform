@@ -6,7 +6,12 @@ import type { Suggestion } from '@/api/contract'
  * 检索联想：输入防抖 220ms、请求可中止、过期响应丢弃；失败时不打断主检索。
  * 键盘上下选择，Enter 仅在候选高亮时接管，否则仍由表单提交当前关键词。
  */
-export function useSuggest(options: { debounceMs?: number; limit?: number; filter?: (item: Suggestion) => boolean } = {}) {
+export function useSuggest(options: {
+    debounceMs?: number
+    limit?: number
+    filter?: (item: Suggestion) => boolean
+    includeMock?: () => boolean
+} = {}) {
     const items = ref<Suggestion[]>([])
     const open = ref(false)
     const loading = ref(false)
@@ -45,7 +50,7 @@ export function useSuggest(options: { debounceMs?: number; limit?: number; filte
             controller = new AbortController()
             loading.value = true
             try {
-                const data = await api.suggestSearch(prefix, limit, controller.signal)
+                const data = await api.suggestSearch(prefix, limit, controller.signal, options.includeMock?.())
                 if (current !== sequence) return
                 // 网关返回异常条目（null、缺字段、非法实体类型）时直接丢弃，避免渲染键或模板访问崩溃。
                 const list = (Array.isArray(data) ? data : []).filter(

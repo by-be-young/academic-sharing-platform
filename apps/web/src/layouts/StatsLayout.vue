@@ -38,7 +38,7 @@ import {
 const route = useRoute()
 const router = useRouter()
 
-const FALLBACK_FIELD = 'SYN-F01'
+const FALLBACK_FIELD = 'OA-SOC'
 type FilterSection = StatsFilterSection
 type YearPreset = 'all' | 'recent3' | 'recent5'
 
@@ -483,7 +483,7 @@ async function runScholarSearch(query: string): Promise<void> {
     scholarError.value = ''
     scholarSearched.value = false
     try {
-        const result = await api.searchScholars({ q: query, page: 1, size: 6 })
+        const result = await api.searchScholars({ q: query, page: 1, size: 6, includeMock: false })
         if (token !== scholarToken) return
         scholarResults.value = mapScholars(result.items ?? [])
         scholarSearched.value = true
@@ -632,6 +632,7 @@ async function prepareScope(): Promise<void> {
             yearFrom: BROWSE_YEAR_FROM,
             sort: BROWSE_SORT,
             size: 6,
+            includeMock: false,
             facets: ['field'],
         })
         options = (result.facets.field ?? [])

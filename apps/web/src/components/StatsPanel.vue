@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import MethodHelp from '@/components/MethodHelp.vue'
 import { computed } from 'vue'
 import type { Snapshot } from '@/api/statistics'
 import { formatAsOf, shortSnapshotId } from '@/api/format'
@@ -16,6 +17,7 @@ import type { IconName } from './icons'
 const props = withDefaults(
     defineProps<{
         title: string
+        method?: 'overview' | 'ranking' | 'network' | 'trends'
         panel: { loading: boolean; message: string; data?: Snapshot<unknown> }
         /** 页头图标，缺省为统计图标 */
         icon?: IconName
@@ -36,6 +38,7 @@ const stale = computed(() => props.panel.data?.state === 'refresh_failed' && !!p
         <header class="st-panel-head">
             <span class="st-panel-glyph" aria-hidden="true"><Icon :name="icon" :size="20" /></span>
             <h2 class="st-panel-title">{{ title }}</h2>
+            <MethodHelp v-if="method" :topic="method" />
             <span v-if="panel.loading && panel.data" class="st-panel-busy" role="status">
                 <Icon name="refresh" :size="14" class="is-spin" aria-hidden="true" />
                 <span>更新中</span>
