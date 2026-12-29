@@ -157,6 +157,7 @@ class FacetCache {
         raw.append('|');
         criteria.institutions().stream().sorted().forEach(value -> append(raw, value));
         raw.append('|').append(criteria.yearFrom()).append('|').append(criteria.yearTo());
+        raw.append('|').append(criteria.searchIn()).append('|').append(criteria.includeMock());
         facets.stream().distinct().sorted().forEach(facet -> raw.append('|').append(facet.name()));
         try {
             byte[] digest = MessageDigest.getInstance("SHA-256").digest(raw.toString().getBytes(StandardCharsets.UTF_8));

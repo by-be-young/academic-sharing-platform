@@ -21,12 +21,24 @@ class ElasticsearchScholarIndex implements Index {
         client = elasticsearchClient;
     }
 
+    private static String escapeWildcard(String value) {
+        return value.replace("\\", "\\\\").replace("*", "\\*").replace("?", "\\?");
+    }
+
     /** 同维度 terms 取并集，维度之间取交集。认领状态不参与打分和排序。 */
     public Page search(Query query) {
         var filters = new ArrayList<Object>();
         if (!query.fields().isEmpty()) filters.add(Map.of("terms", Map.of("field_codes", query.fields())));
         if (!query.institutions().isEmpty()) filters.add(Map.of("terms", Map.of("institution_id", query.institutions())));
-        var match = Map.of("match", Map.of("name", Map.of("query", query.name(), "operator", "and")));
+        if (!query.includeMock()) {
+            filters.add(Map.of("bool", Map.of("must_not", List.of(Map.of("term", Map.of("is_mock", true))))));
+        }
+        var match = Map.of("bool", Map.of(
+                "should", List.of(
+                        Map.of("wildcard", Map.of("name.raw",
+                                Map.of("value", "*" + escapeWildcard(query.name()) + "*", "case_insensitive", true, "boost", 5))),
+                        Map.of("match", Map.of("name", Map.of("query", query.name(), "operator", "and")))),
+                "minimum_should_match", 1));
         var sort = query.sort().equals("name") ? Map.of("name.raw", "asc") : Map.of("_score", "desc");
         var aggregations = new java.util.HashMap<String, Object>();
         for (String facet : query.facets()) {

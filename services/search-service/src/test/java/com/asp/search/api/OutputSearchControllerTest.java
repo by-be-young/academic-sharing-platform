@@ -1,6 +1,7 @@
 package com.asp.search.api;
 
 import com.asp.search.domain.OutputSearch.InvalidQuery;
+import com.asp.search.domain.OutputSearch.SearchIn;
 import com.asp.search.domain.OutputSearch.Sort;
 import org.junit.jupiter.api.Test;
 import org.springframework.util.LinkedMultiValueMap;
@@ -25,9 +26,34 @@ class OutputSearchControllerTest {
         assertEquals(List.of("i_1", "i_2"), query.criteria().institutions());
         assertEquals(100, query.size());
         assertEquals(Sort.relevance, query.criteria().sort());
+        assertEquals(SearchIn.all, query.criteria().searchIn());
         parameters.set("page", "101");
         assertEquals("use_cursor_beyond_page_window",
                 assertThrows(InvalidQuery.class, () -> OutputSearchController.parse(parameters, "test")).reason());
+    }
+
+    @Test
+    void parsesSearchInAndFallsBackToAllForUnknownScope() {
+        var parameters = new LinkedMultiValueMap<String, String>();
+        parameters.add("q", "刘一飞");
+        parameters.add("searchIn", "author");
+        assertEquals(SearchIn.author, OutputSearchController.parse(parameters, "test").criteria().searchIn());
+        parameters.set("searchIn", "unknown-scope");
+        assertEquals(SearchIn.all, OutputSearchController.parse(parameters, "test").criteria().searchIn());
+    }
+
+    @Test
+    void parsesIncludeMockAndRejectsInvalidBoolean() {
+        var parameters = new LinkedMultiValueMap<String, String>();
+        parameters.add("q", "数据");
+        assertTrue(OutputSearchController.parse(parameters, "test").criteria().includeMock());
+        parameters.add("includeMock", "false");
+        assertFalse(OutputSearchController.parse(parameters, "test").criteria().includeMock());
+        parameters.set("includeMock", "0");
+        assertFalse(OutputSearchController.parse(parameters, "test").criteria().includeMock());
+        parameters.set("includeMock", "not-bool");
+        assertEquals("boolean_required", assertThrows(InvalidQuery.class,
+                () -> OutputSearchController.parse(parameters, "test")).reason());
     }
 
     @Test

@@ -90,7 +90,10 @@
         "author_names_text": {
           "type": "text",
           "analyzer": "asp_ik_index",
-          "search_analyzer": "asp_ik_search"
+          "search_analyzer": "asp_ik_search",
+          "fields": {
+            "keyword": { "type": "keyword", "ignore_above": 128 }
+          }
         },
         "institution_ids": { "type": "keyword" },
 

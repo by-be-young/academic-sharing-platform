@@ -6,6 +6,7 @@ import com.asp.search.domain.OutputSearch.Facet;
 import com.asp.search.domain.OutputSearch.Bucket;
 import com.asp.search.domain.OutputSearch.RelatedDate;
 import com.asp.search.domain.OutputSearch.Request;
+import com.asp.search.domain.OutputSearch.SearchIn;
 import com.asp.search.domain.OutputSearch.Sort;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -229,6 +230,41 @@ class ElasticsearchOutputIndexTest {
             // 参考计算与 Painless 脚本同式：高分低引的新论文与低分高引的旧论文在两组配置下先后翻转。
             assertTrue(score(baseParams, 8.0, 5, 30) > score(baseParams, 0.5, 5000, 700));
             assertTrue(score(tunedParams, 0.5, 5000, 700) > score(tunedParams, 8.0, 5, 30));
+        }
+    }
+
+    /** 手动检索范围只改变关键词查询目标，过滤条件与分页排序保持一致。 */
+    @Test
+    void appliesSelectedSearchScopeToTextQuery() throws IOException {
+        try (var es = new EsFixture(SCHOLARS, OUTPUTS)) {
+            for (var scope : List.of(SearchIn.title, SearchIn.author, SearchIn.keyword, SearchIn.institution)) {
+                es.requests.clear();
+                var criteria = new Criteria("刘一飞", List.of("paper"), List.of(), List.of(),
+                        null, null, Sort.relevance, scope);
+                es.index.search(es.index.open(), new Request(criteria, List.of(), 1, 20, null), 0, null);
+                var must = outputBody(es).at("/query/function_score/query/bool/must/0");
+                switch (scope) {
+                    case title -> {
+                        assertEquals("刘一飞", must.at("/multi_match/query").asText());
+                        assertEquals(List.of("title^3"), JSON.convertValue(must.at("/multi_match/fields"), List.class));
+                    }
+                    case author -> {
+                        assertEquals("*刘一飞*", must.at("/bool/should/0/wildcard/author_names_text.keyword/value").asText());
+                        assertEquals("and", must.at("/bool/should/1/match/author_names_text/operator").asText());
+                        assertEquals("authors", must.at("/bool/should/2/nested/path").asText());
+                        assertEquals("刘一飞", must.at("/bool/should/2/nested/query/match/authors.name/query").asText());
+                    }
+                    case keyword -> {
+                        assertTrue(must.at("/multi_match/fields").toString().contains("keywords_text^2"));
+                        assertTrue(must.at("/multi_match/fields").toString().contains("abstract"));
+                    }
+                    case institution -> {
+                        assertEquals("authors", must.at("/nested/path").asText());
+                        assertEquals("刘一飞", must.at("/nested/query/match/authors.affiliation_raw").asText());
+                    }
+                    default -> fail("unexpected scope " + scope);
+                }
+            }
         }
     }
 

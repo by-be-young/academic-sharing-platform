@@ -10,7 +10,12 @@ import java.util.List;
 @Service
 public class SearchScholars {
     public record Query(String name, List<String> institutions, List<String> fields, String sort,
-                        List<String> facets, int page, int size) {}
+                        List<String> facets, int page, int size, boolean includeMock) {
+        public Query(String name, List<String> institutions, List<String> fields, String sort,
+                     List<String> facets, int page, int size) {
+            this(name, institutions, fields, sort, facets, page, size, true);
+        }
+    }
     public record Bucket(String key, long count) {}
     public record Facet(String name, List<Bucket> buckets) {}
     public record Page(List<Author> items, long total, int page, int size, String nextCursor, List<Facet> facets) {}
@@ -33,6 +38,6 @@ public class SearchScholars {
         int size = Math.min(query.size(), 100);
         if (query.page() < 1 || (long) query.page() * size > 10000) throw new InvalidQuery("page", "invalid_page");
         return index.search(new Query(query.name().strip(), query.institutions(), query.fields(),
-                query.sort(), query.facets(), query.page(), size));
+                query.sort(), query.facets(), query.page(), size, query.includeMock()));
     }
 }

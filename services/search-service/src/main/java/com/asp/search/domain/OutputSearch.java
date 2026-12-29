@@ -9,10 +9,23 @@ public final class OutputSearch {
 
     public enum Sort { relevance, citations, recency }
 
+    /** 关键词检索范围：all 为跨字段默认检索，其余限定单一目标。 */
+    public enum SearchIn { all, title, author, keyword, institution }
+
     public enum Facet { type, field, institutionId, year }
 
     public record Criteria(String q, List<String> types, List<String> fields, List<String> institutions,
-                           Integer yearFrom, Integer yearTo, Sort sort) {}
+                           Integer yearFrom, Integer yearTo, Sort sort, SearchIn searchIn, boolean includeMock) {
+        public Criteria(String q, List<String> types, List<String> fields, List<String> institutions,
+                        Integer yearFrom, Integer yearTo, Sort sort, SearchIn searchIn) {
+            this(q, types, fields, institutions, yearFrom, yearTo, sort, searchIn, true);
+        }
+
+        public Criteria(String q, List<String> types, List<String> fields, List<String> institutions,
+                        Integer yearFrom, Integer yearTo, Sort sort) {
+            this(q, types, fields, institutions, yearFrom, yearTo, sort, SearchIn.all, true);
+        }
+    }
 
     public record Request(Criteria criteria, List<Facet> facets, Integer page, int size, String cursor) {}
 

@@ -52,7 +52,8 @@ class ElasticsearchSuggestionIndex implements SearchSuggestions.Index {
                 Map.of("match_phrase_prefix", Map.of("title", Map.of("query", query.prefix()))),
                 Map.of("match_phrase_prefix", Map.of("author_names_text", Map.of("query", query.prefix()))),
                 Map.of("prefix", Map.of("title.raw", Map.of("value", query.prefix(), "case_insensitive", true))));
-        var filter = List.of(Map.of("term", Map.of("is_deleted", false)));
+        var filter = new java.util.ArrayList<Object>(List.of(Map.of("term", Map.of("is_deleted", false))));
+        if (!query.includeMock()) filter.add(Map.of("term", Map.of("is_mock", false)));
         var body = Map.of("query", Map.of("bool", Map.of("should", should,
                         "minimum_should_match", 1, "filter", filter,
                         "must_not", List.of(Map.of("exists", Map.of("field", "merged_into"))))),
@@ -67,7 +68,13 @@ class ElasticsearchSuggestionIndex implements SearchSuggestions.Index {
                 Map.of("match_phrase_prefix", Map.of("name", Map.of("query", query.prefix()))),
                 Map.of("match_phrase_prefix", Map.of("name_pinyin", Map.of("query", query.prefix()))),
                 Map.of("prefix", Map.of("name.raw", Map.of("value", query.prefix(), "case_insensitive", true))));
-        var body = Map.of("query", Map.of("bool", Map.of("should", should, "minimum_should_match", 1)),
+        var bool = new LinkedHashMap<String, Object>();
+        bool.put("should", should);
+        bool.put("minimum_should_match", 1);
+        if (!query.includeMock()) {
+            bool.put("must_not", List.of(Map.of("term", Map.of("is_mock", true))));
+        }
+        var body = Map.of("query", Map.of("bool", bool),
                 "size", query.limit(), "track_total_hits", false,
                 "sort", List.of(Map.of("_score", "desc"), Map.of("scholar_id", "asc")),
                 "_source", List.of("scholar_id", "name"));
