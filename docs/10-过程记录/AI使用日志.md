@@ -2566,3 +2566,12 @@ deepseekV4.1flash 按用户“全部合入分组主分支，并且修复完善�
 | 范围 | `ClaimQueue.vue` 补交/申诉表单改用 change 事件记录单份文件并按版本提交材料引用；`ClaimView.vue` 移除 multiple、拖放只保留首份、容量区改为文件大小（单份上限 5 MB、每次 1 份）；`task.ts` 拒绝多于 1 份文件；补交提交与单文件限制回归测试；页面 05 升 v1.7 并同步 UI 设计说明书与视觉规范 |
 | 验证 | `npm run typecheck`、前端 23 文件 348 项单测、`npm run build`、`npm run check:docs`（1174 个文本文件、162 份提示词、0 个问题）通过；PR #130 CI verify/docs success 合并 develop（`33f8b625`），从合并提交重新构建入口 `assets/index-Bwz5ZQBT.js`，经 publish-web.sh 合并旧分片发布；公网分片核对 ClaimQueue 不再含 ref_key files/multiple 且改用 change 事件，ClaimView 无 multiple 并显示每次仅可上传 1 份，task 含每次仅可上传一份证明材料；发布前入口 `assets/index-BzYOcA8R.js` 保留且 200 |
 | 交接 | 交接单：[认领补交材料上传与单文件限制修复-20261229-交接](交接/认领补交材料上传与单文件限制修复-20261229-交接.md) |
+
+## 2026-12-29 · 首页计数与档案结果口径一致修复 · PRM-CODEGEN-096 · 未评审
+| 项目 | 记录 |
+| --- | --- |
+| 任务 / 工具 / 模型 | 代码编写第二阶段共同维护，吴昌骏，基线 `416ed367`，豆包 Agent，模型未提供 |
+| 提示词 | [PRM-CODEGEN-096](../../prompts/codegen/PRM-CODEGEN-096-首页计数与档案结果口径一致修复.md)，修复首页概览与成果类型、学科计数同点进档案结果数量不一致的问题 |
+| 范围 | `api/browse.ts` 以 `BROWSE_TYPES`（四类合法成果类型 OR）替换 `BROWSE_YEAR_FROM`；`HomeView.vue` 概览改按四类 OR 读取并在关闭合成数据时向类型、学科、全部成果、浏览论文与失败入口透传 `includeMock=false`；`SearchView.vue` 空条件浏览发送四类 OR、移除 `yearFrom`、空条件徽标改为「全部成果」；`StatsLayout.vue` 与 `ScholarsView.vue` 默认浏览同步改用 `BROWSE_TYPES`；新增首页与检索回归断言；页面 01 升 v1.11、页面 06 升 v1.4、UI 设计说明书升 v1.26，新增 PRM-CODEGEN-096 并登记清单 |
+| 验证 | 线上 ES 核对 `asp_outputs` 有效文档 1,049,712 条且全部属于四类、8,439 条缺 `publish_year`；`npm run typecheck`、前端 23 文件 360 项单测、`npm run build`、`npm run check:docs`（1,178 个文本文件、164 份提示词、0 个问题）通过；PR #134 的 `verify` 与 `docs` 检查通过后合并 develop（`4c151d57`），从合并提交重新构建入口 `assets/index-D6R0qjBm.js` 并经 `publish-web.sh` 发布；公网无头 Chrome 渲染 DOM 复核：首页成果档案 1,049,712、论文 418,566 / 专利 210,382 / 项目 210,382 / 获奖 210,382、SYN-F04 105,762，点进 `?type=paper` 为 418,566、`?field=SYN-F04&sort=recency` 为 105,762、空条件 `/archive/outputs` 为 1,049,712 并显示「全部成果」徽标；新入口哈希与本地一致，旧入口 `assets/index-Bwz5ZQBT.js` 保留且 200 |
+| 交接 | 交接单：[首页计数与档案结果口径一致修复-20261229-交接](交接/首页计数与档案结果口径一致修复-20261229-交接.md) |
