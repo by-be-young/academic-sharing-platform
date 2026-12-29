@@ -2477,6 +2477,15 @@ deepseekV4.1flash 按用户“全部合入分组主分支，并且修复完善�
 | 范围 | `ElasticsearchOutputIndex`：`title`/`keyword`/`all` 文本 `multi_match` 统一 `minimum_should_match=3<75%`；`relevance` 且 `q` 非空时 `function_score` 增加 `filter: match_phrase` 优先层（`title`/`all` 判 `title`，`keyword` 判 `keywords_text`，权重取配置和 `w1+w2+w3`，`score_mode=sum`）；同步 SPEC-SRCH-002 v0.9、SPEC-SRCH-001 v0.10、其他构件设计说明书 v0.6、`apps/web/src/data/methods.ts` 与 `ElasticsearchOutputIndexTest`；建档 PRM-CODEGEN-084 |
 | 验证 | `./mvnw.cmd -B -pl search-service -am test` 28 项通过；`npm run typecheck`、`method-entries.spec.ts` 2 项、`npm run build`、`npm run check:docs`（1,148 文件 / 152 提示词 / 0 问题）通过；线上 ES 直接复核后，PR #103 合并入 develop（`bf9c52bf`）并从合并提交重建部署 `scholaris-search-1`（release `search-title-fix-bf9c52bf-20261229`，镜像 `sha256:424c48fa…`，healthy）；公网接口复核完整标题命中 1 项且为 `New monoterpenes from Paeonia lactiflora Pall`，`Paeonia lactiflora` 与省略末词的标题同样命中 1 项，`all` 范围目标升至第 1，`deep learning` 等原有查询结果稳定 |
 | 交接 | 无独立交接单；前端 `methods.ts` 说明改动随 develop 下次 web 发布生效，旧镜像 `scholaris-search:before-title-fix-bf9c52bf-20261229` 保留 |
+## 2026-12-29 · 前端发布分片保留与导航失败恢复 · PRM-CODEGEN-087 · 未评审
+
+| 项目 | 记录 |
+| --- | --- |
+| 任务 / 工具 / 模型 | 代码编写第二阶段共同维护，吴昌骏，基线 `e51b197d`，豆包 Agent，模型未提供 |
+| 提示词 | [PRM-CODEGEN-087](../../prompts/codegen/PRM-CODEGEN-087-前端发布分片保留与导航失败恢复.md)，修复线上偶发点击按钮不跳转、刷新后恢复 |
+| 范围 | 新增 `apps/web/src/composables/navigationRecovery.ts` 并接入 `main.ts`、`viewTransition.ts`、`SummaryList.vue`、`ScholarsView.vue`；新增导航恢复单测；`infra/deploy/docker-compose.yml` 挂载 `apps/web`，`nginx.conf` 指向挂载内 `dist`，新增 `publish-web.sh` 合并旧分片并原子切换；补部署说明文档 |
+| 验证 | 前端 337 项单测通过（新增 4 项）、`npm run typecheck`、`npm run build`；Playwright 验证首次分片 404 自动整页到 `/archive/outputs`、持续 404 仅刷新一次并显示提示；临时目录验证 `publish-web.sh` 保留旧分片与清理过期文件。未提交、推送或合并 |
+| 交接 | 无独立交接单；线上发布待合并 develop 后执行并补记结果 |
 
 ## 2026-12-29 · 刷新页面登录状态保持 · PRM-CODEGEN-088 · 未评审
 
@@ -2487,6 +2496,7 @@ deepseekV4.1flash 按用户“全部合入分组主分支，并且修复完善�
 | 范围 | `AuthController` 注册、登录、刷新同时下发非 HttpOnly、Secure、SameSite=Strict、Path=/ 的 `csrf_token` 双提交 Cookie，退出令两个 Cookie 立即过期；`client.ts` 新增 `readCsrfCookie`、`restoreSession` 与并发刷新合并，页面重载时由 Cookie 取 CSRF 值刷新恢复会话；`main.ts` 挂载前等待会话恢复；契约 `auth.openapi.yaml`、`common.openapi.yaml` 及聚合产物同步；SPEC-SEC-001 升 v1.3；同步 auth-service README、接口设计说明书、C1-07 接入与测试报告 |
 | 验证 | `auth-service` 测试 24 项、`gateway` 测试 7 项通过；前端全量单测 21 文件 342 项（含新增 `session-restore.spec.ts` 5 项）通过；`vue-tsc --noEmit`、`vite build` 通过；`npm run check:docs` 检查 1155 个文本文件、155 份提示词，0 问题；`node scripts/build-api-bundle.mjs --check` 57 个 HTTP 操作一致。未提交、推送或合并 |
 | 交接 | 无独立交接单；未在运行中的浏览器与线上环境做刷新复测，改动仅覆盖认证服务、前端客户端与入口、契约与规范文档 |
+
 ## 2026-12-29 · 首页学科地形模型性能优化 · PRM-CODEGEN-089 · 未评审
 
 | 项目 | 记录 |
