@@ -216,8 +216,6 @@ const nextDisabled = computed(
     () => page.value >= totalPages.value || (page.value >= windowEnd && !result.value?.nextCursor),
 )
 
-/** 前一万条内可直接跳页，深页只能从边界页继续用下一页按钮前进。 */
-const directPage = computed(() => Math.min(totalPages.value, windowEnd))
 /** 从年份分面提取可用年份上下界；忽略零计数、非整数与非正年份。 */
 function facetYearBounds(buckets: SearchResult['facets']['year']): { min: number; max: number } | null {
     const years = buckets
@@ -238,12 +236,11 @@ const yearBounds = ref<{ min: number; max: number } | null>(null)
 const yearMin = computed(() => yearBounds.value?.min ?? 1)
 const yearMax = computed(() => yearBounds.value?.max ?? 9999)
 
-/** 页码条：首尾页 + 当前页邻域；省略号只在页码不连续处出现，深页时保留可直达的最后一页作为边界。 */
+/** 页码条：首末页 + 当前页及前后各两页；当前页在首三页或末三页时固定展示首/末五页，少于 8 页全部列出。 */
 type PageChip = { key: string; kind: 'page' | 'gap'; page?: number }
 
 const pageItems = computed<PageChip[]>(() => {
     const total = totalPages.value
-    const direct = directPage.value
     const current = page.value
     if (total <= 7) {
         return Array.from({ length: total }, (_, index) => ({
@@ -256,25 +253,32 @@ const pageItems = computed<PageChip[]>(() => {
     const add = (value: number): void => {
         if (value >= 1 && value <= total) numbers.add(value)
     }
-    add(1)
-    add(direct)
-    if (current > direct) {
-        add(direct - 1)
-        add(current)
+    if (current <= 3) {
+        for (let value = 1; value <= 5; value += 1) add(value)
+        add(total)
+    } else if (current >= total - 2) {
+        add(1)
+        for (let value = total - 4; value <= total; value += 1) add(value)
     } else {
-        add(current - 1)
-        add(current)
-        add(current + 1)
+        add(1)
+        add(total)
+        for (let value = current - 2; value <= current + 2; value += 1) add(value)
     }
     const sorted = [...numbers].sort((a, b) => a - b)
     const items: PageChip[] = []
-    sorted.forEach((value, index) => {
-        const previous = sorted[index - 1]
+    let previous: number | undefined
+    for (const value of sorted) {
         if (previous !== undefined && value - previous > 1) {
-            items.push({ key: `g${previous}-${value}`, kind: 'gap' })
+            // 缺口只有一个页码时直接补上，不显示省略号。
+            if (value - previous === 2) {
+                items.push({ key: `p${previous + 1}`, kind: 'page', page: previous + 1 })
+            } else {
+                items.push({ key: `g${previous}-${value}`, kind: 'gap' })
+            }
         }
         items.push({ key: `p${value}`, kind: 'page', page: value })
-    })
+        previous = value
+    }
     return items
 })
 
@@ -783,7 +787,7 @@ watch(
                                 <SummaryList :items="result.items" :view="view" :highlight="highlightTerms" />
                             </div>
                         </div>
-                        <footer v-if="result.total > 0" class="arc-pager pagination">
+                        <footer v-if="result.total > 0" class="arc-pager">
                             <p class="arc-pager-info">
                                 <span>第 <strong class="mono">{{ page }}</strong> / {{ totalPages }} 页</span>
                                 <span>共 <strong class="mono">{{ result.total }}</strong> 项</span>
@@ -804,14 +808,10 @@ watch(
                                         v-else
                                         type="button"
                                         class="arc-page-btn arc-page-num"
-                                        :class="{
-                                            'is-current': item.page === page,
-                                            'is-boundary': page > windowEnd && item.page === directPage,
-                                        }"
+                                        :class="{ 'is-current': item.page === page }"
                                         :aria-current="item.page === page ? 'page' : undefined"
-                                        :aria-label="page > windowEnd && item.page === directPage ? `第 ${item.page} 页，可直接跳转的最后一页` : undefined"
-                                        :title="page > windowEnd && item.page === directPage ? '可直接跳转的最后一页' : undefined"
-                                        :disabled="item.page === page"
+                                        :title="item.page! > windowEnd && item.page !== page ? '深页需通过下一页顺序翻页' : undefined"
+                                        :disabled="item.page === page || item.page! > windowEnd"
                                         @click="goToPage(item.page!)"
                                     >
                                         <span class="mono">{{ item.page }}</span>

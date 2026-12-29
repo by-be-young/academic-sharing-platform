@@ -1,5 +1,5 @@
 ---
-id: PRM-CODEGEN-095
+id: PRM-CODEGEN-096
 category: codegen
 purpose: 修复首页概览与成果类型、学科计数同点进档案结果数量不一致的问题，统一为覆盖全部成果的合法浏览口径
 version: 1.0.0

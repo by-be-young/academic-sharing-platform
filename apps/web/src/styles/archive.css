@@ -624,12 +624,6 @@
     opacity: 1;
 }
 
-/* 深页场景下，可直达的最后一页用虚线与当前页区分 */
-.arc-page-btn.is-boundary:not(.is-current) {
-    border-style: dashed;
-    border-color: var(--asp-ink-muted);
-}
-
 .arc-page-gap {
     min-width: 16px;
     text-align: center;
