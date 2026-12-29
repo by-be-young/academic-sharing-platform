@@ -2530,3 +2530,12 @@ deepseekV4.1flash 按用户“全部合入分组主分支，并且修复完善�
 | 范围 | `infra/deploy/nginx.conf` 增加 `charset utf-8;`；新增 `NoticeView.vue` 与 `/notice` 路由，页脚入口改为站内路由；补 `notice-view.spec.ts` 与规范路由清单；同步提示词登记 |
 | 验证 | 前端 21 文件 335 项单测、`vue-tsc --noEmit`、`vite build`、`npm run check:docs` 通过；公网 `/notice` 桌面与 375 宽点击页脚跳转正常，`/NOTICE.txt` 响应 `text/plain; charset=utf-8`。经 PR 合入 develop 后重建 `scholaris-web-1` |
 | 交接 | 无独立交接单；仅重建 web 容器，旧镜像保留为 `scholaris-web:before-notice-page-bf9c52b-20261229` |
+
+## 2026-12-29 · 检索页年份起止范围无法调整修复 · PRM-CODEGEN-092 · 未评审
+| 项目 | 记录 |
+| --- | --- |
+| 任务 / 工具 / 模型 | 代码编写第二阶段共同维护，吴昌骏，基线 `943dd823`，豆包 Agent，模型未提供 |
+| 提示词 | [PRM-CODEGEN-092](../../prompts/codegen/PRM-CODEGEN-092-检索页年份起止范围无法调整修复.md)，修复年份卡片 From/To 一旦确定就无法再调整、只能重新进入的问题 |
+| 范围 | `SearchView.vue` 抽出 `facetYearBounds`，`yearBounds` 仅按未带年份筛选的响应分面更新，带年份筛选的响应不再收缩输入与收束范围；直接打开带年份条件链接时保持 1–9999 宽松范围；`attack-search.spec.ts` 新增 2 项回归用例；建档 PRM-CODEGEN-092 |
+| 验证 | `npm run typecheck`、前端 23 文件 347 项单测、`npm run build`、`npm run check:docs`（1,171 文件 / 160 份提示词 / 0 问题）通过；PR #124 的 `docs`、`verify` 检查通过后合并入 develop（`fec37070`），从合并提交重新构建并经 `publish-web.sh` 发布线上（入口 `assets/index-CJfeYRHu.js`，`SearchView-BCpa1u_g.js`）；公网无头 Chrome 复核：选 2021 后范围仍为 2018–2027，结束年份改 2022、起始年份改 2020 均生效并刷新结果，直接打开 `?yearFrom=2021&yearTo=2021` 后起始年份也可改为 2020 |
+| 交接 | 交接单：[检索页年份起止范围无法调整修复-20261229-交接](交接/检索页年份起止范围无法调整修复-20261229-交接.md) |
