@@ -21,6 +21,7 @@ from pathlib import Path
 from typing import Any
 
 from etl.clean import clean_batch, name_normalize, text as clean_text
+from etl.clean.names import normalize_author_display
 from etl.dedup import digest
 from etl.merge import Merger, identifier
 from etl.merge.database import Database
@@ -382,6 +383,8 @@ def map_crossref_item(item: dict[str, Any], fetched_at: str) -> dict[str, Any] |
             continue
         name = " ".join(part for part in (person.get("given"), person.get("family")) if part) or person.get("name") or ""
         name = clean_text(name)[:255]
+        if re.search(r"[\u3400-\u4dbf\u4e00-\u9fff]", name):
+            name = normalize_author_display(name)
         if not name:
             continue
         affiliation = None
