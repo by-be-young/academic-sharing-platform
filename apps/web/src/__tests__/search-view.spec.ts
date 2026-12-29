@@ -131,7 +131,7 @@ describe('页面 01/02 检索页状态', () => {
             expect(requests[step]?.has('page')).toBe(false)
             expect(Object.fromEntries(requests[step]!)).toMatchObject({ ...filters, cursor })
             expect(router.currentRoute.value.query).toEqual({ ...filters, page: String(1000 + step), cursor })
-            expect(wrapper.get('.pagination').text()).toContain(String(1000 + step))
+            expect(wrapper.get('.arc-pager').text()).toContain(String(1000 + step))
         }
         expect(wrapper.findAll('.arc-page-num').some((button) => button.text() === '1002')).toBe(true)
         const sortGroup = wrapper.get('[role="radiogroup"][aria-label="排序方式"]')
@@ -381,19 +381,19 @@ describe('页面 01/02 检索页状态', () => {
         expect(wrapper.get<HTMLInputElement>('#year-from').element.value).toBe('2018')
     })
 
-    it('深页页码只在缺口处显示省略号并标出可直达边界', async () => {
+    it('深页按首末页与当前页前后各两页展示，超出直接跳转窗口的页码禁用', async () => {
         respond(() => ({
             status: 200,
             body: envelope({ ...oneResult, page: null, total: 12000, nextCursor: 'next-cursor' }),
         }))
         const { wrapper } = await mountSearch({ q: 'SYNTHETIC', page: '1012', cursor: 'cursor-1' })
         const numbers = wrapper.findAll('.arc-page-num')
-        expect(numbers.map((button) => button.text())).toEqual(['1', '999', '1000', '1012'])
+        expect(numbers.map((button) => button.text())).toEqual(['1', '1010', '1011', '1012', '1013', '1014', '1200'])
         expect(wrapper.findAll('.arc-page-gap')).toHaveLength(2)
-        const boundary = numbers.find((button) => button.text() === '1000')!
-        expect(boundary.classes()).toContain('is-boundary')
-        expect(boundary.attributes('title')).toContain('可直接跳转的最后一页')
+        expect(numbers.find((button) => button.text() === '1200')!.attributes('disabled')).toBeDefined()
+        expect(numbers.find((button) => button.text() === '1')!.attributes('disabled')).toBeUndefined()
         expect(numbers.find((button) => button.text() === '1012')!.classes()).toContain('is-current')
+        expect(numbers.find((button) => button.text() === '1012')!.attributes('aria-current')).toBe('page')
     })
 
     it('可取消显示合成数据，URL 与请求同步切换 includeMock=false', async () => {
