@@ -565,6 +565,14 @@
     opacity: 0.55;
 }
 
+.arc-rec-note {
+    margin: 0;
+    padding-top: var(--asp-space-2);
+    border-top: 1px solid var(--asp-line);
+    color: var(--asp-ink-muted);
+    font-size: var(--asp-fs-meta);
+}
+
 /* 结果整批替换时自下而上淡入 8px；不叠加旧列表，避免两套行同时占位 */
 .arc-swap {
     animation: arc-fade-up var(--asp-dur-base) var(--asp-ease-decelerate) both;

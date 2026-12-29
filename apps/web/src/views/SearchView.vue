@@ -29,6 +29,13 @@ const route = useRoute()
 const router = useRouter()
 
 const PAGE_SIZE = 10
+/** 推荐态固定展示条数：只取一小部分成果作为进入检索前的推荐内容。 */
+const RECOMMEND_SIZE = 6
+/** 推荐态固定按被引量精选，不随 URL 排序条件变化。 */
+const RECOMMEND_SORT: SortMode = 'citations'
+/** 检索结果最多展示前 10 页，每页 10 条，共前 100 条；继续浏览需细化关键词或筛选条件。 */
+const MAX_SEARCH_PAGES = 10
+const MAX_SEARCH_RESULTS = MAX_SEARCH_PAGES * PAGE_SIZE
 const TYPE_OPTIONS = ['paper', 'patent', 'project', 'award'] as const
 const TYPE_ICONS: Record<(typeof TYPE_OPTIONS)[number], IconName> = {
     paper: 'paper',
@@ -59,7 +66,7 @@ const VIEW_SEGMENTS: SegmentedOption[] = [
 ]
 
 const keyword = ref('')
-const status = ref<'loading' | 'ready' | 'forbidden' | 'error'>('loading')
+const status = ref<'loading' | 'ready' | 'forbidden' | 'error' | 'capped'>('loading')
 const result = ref<SearchResult | null>(null)
 const failure = ref<ApiError | null>(null)
 /** 每次成功响应递增，仅在结果真正到达时触发一次入场动画，输入或筛选切换过程中不重播。 */
@@ -97,8 +104,9 @@ const searchIn = computed<SearchIn>(() => {
 const searchPlaceholder = computed(
     () => SEARCH_SCOPE_OPTIONS.find((option) => option.value === searchIn.value)?.placeholder ?? '标题、作者、关键词',
 )
-/** 只使用已生效的 URL 关键词高亮，输入中未提交的文字不影响当前结果。 */
-const highlightTerms = computed(() => (values('q')[0] ?? '').trim().split(/\s+/).filter(Boolean))
+/** 只使用已生效的 URL 关键词：用于结果高亮、推荐态判定与请求，输入中未提交的文字不影响当前结果。 */
+const appliedKeyword = computed(() => (values('q')[0] ?? '').trim())
+const highlightTerms = computed(() => appliedKeyword.value.split(/\s+/).filter(Boolean))
 const page = computed(() => {
     const raw = Number(values('page')[0] ?? 1)
     // 非法、负数、小数与溢出页码统一回到第 1 页，避免把越界页码透传给网关。
@@ -112,18 +120,20 @@ const invalidYears = computed(() => failure.value?.details.some((item) => item.r
 
 const hasConditions = computed(
     () =>
-        keyword.value.trim() !== '' ||
+        appliedKeyword.value !== '' ||
         types.value.length > 0 ||
         fields.value.length > 0 ||
         years.value.from !== '' ||
         years.value.to !== '',
 )
+/** 无任何已生效条件时为推荐态：只展示一页固定数量的精选成果，不展示全库总数与分页。 */
+const isRecommendation = computed(() => !hasConditions.value)
 
 const totalPages = computed(() => {
     const total = Math.max(0, Number(result.value?.total) || 0)
     const rawSize = Number(result.value?.size)
     const size = Number.isFinite(rawSize) && rawSize > 0 ? rawSize : PAGE_SIZE
-    return Math.max(1, Math.ceil(total / size))
+    return Math.max(1, Math.min(Math.ceil(total / size), MAX_SEARCH_PAGES))
 })
 
 /** 只统计当前已生效的条件数量，用于页头概况。 */
@@ -133,7 +143,7 @@ const activeCount = computed(
         fields.value.length +
         (years.value.from ? 1 : 0) +
         (years.value.to ? 1 : 0) +
-        (keyword.value.trim() ? 1 : 0) +
+        (appliedKeyword.value ? 1 : 0) +
         (!includeMock.value ? 1 : 0),
 )
 
@@ -428,24 +438,30 @@ function reset(): void {
 async function load(): Promise<void> {
     const current = ++sequence
     failure.value = null
+    if (hasConditions.value && page.value > MAX_SEARCH_PAGES) {
+        result.value = null
+        status.value = 'capped'
+        loading.value = false
+        return
+    }
     loading.value = true
     if (!result.value) status.value = 'loading'
-    const browsing = !hasConditions.value
+    const browsing = isRecommendation.value
     const filterFrom = years.value.from
     const filterTo = years.value.to
     try {
         const response = await api.searchOutputs({
-            q: keyword.value.trim() || undefined,
+            q: browsing ? undefined : appliedKeyword.value || undefined,
             searchIn: searchIn.value === 'all' ? undefined : searchIn.value,
             includeMock: includeMock.value,
-            // 空条件浏览：契约禁止空查询，以四类成果类型的 OR 作为合法兜底覆盖全部成果（含年份未知），仅随请求发送。
+            // 推荐态不发送空查询：以四类成果类型的 OR 作为合法兜底，固定取第一页少量精选成果，仅随请求发送。
             type: types.value.length ? types.value : browsing ? [...BROWSE_TYPES] : undefined,
             field: fields.value.length ? fields.value : undefined,
             yearFrom: filterFrom ? Number(filterFrom) : undefined,
             yearTo: filterTo ? Number(filterTo) : undefined,
-            sort: sort.value,
-            page: page.value,
-            size: PAGE_SIZE,
+            sort: browsing ? RECOMMEND_SORT : sort.value,
+            page: browsing ? 1 : page.value,
+            size: browsing ? RECOMMEND_SIZE : PAGE_SIZE,
             facets: ['type', 'field', 'year'],
         })
         if (current !== sequence) return
@@ -491,16 +507,21 @@ watch(
             <dl class="arc-masthead-stats" aria-label="当前检索概况">
                 <div>
                     <dt>条件</dt>
-                    <dd v-if="!hasConditions">全部</dd>
+                    <dd v-if="isRecommendation">推荐</dd>
                     <dd v-else class="mono">{{ activeCount }}</dd>
                 </div>
-                <div>
+                <div v-if="!isRecommendation">
                     <dt>命中</dt>
                     <dd class="mono">{{ status === 'ready' ? (result?.total ?? 0) : '—' }}</dd>
                 </div>
-                <div>
+                <div v-if="!isRecommendation">
                     <dt>页</dt>
-                    <dd class="mono">{{ page }}<span class="arc-stat-dim">/{{ totalPages }}</span></dd>
+                    <dd class="mono">
+                        <template v-if="status !== 'capped'">
+                            {{ page }}<span class="arc-stat-dim">/{{ totalPages }}</span>
+                        </template>
+                        <template v-else>—</template>
+                    </dd>
                 </div>
             </dl>
         </header>
@@ -576,7 +597,7 @@ watch(
         <div class="arc-typebar" role="group" aria-label="成果类型">
             <Chip
                 label="全部"
-                :count="result && status === 'ready' ? result.total : undefined"
+                :count="!isRecommendation && result && status === 'ready' ? result.total : undefined"
                 :icon="'archive'"
                 :pressed="types.length === 0"
                 @toggle="push({ type: [] })"
@@ -586,7 +607,7 @@ watch(
                 :key="chip.type"
                 :label="chip.label"
                 :icon="chip.icon"
-                :count="chip.count ?? undefined"
+                :count="!isRecommendation ? chip.count ?? undefined : undefined"
                 :pressed="types.includes(chip.type)"
                 @toggle="toggleMulti('type', chip.type)"
             />
@@ -687,7 +708,7 @@ watch(
                                     v-for="chip in group.chips"
                                     :key="chip.value"
                                     :label="chip.label"
-                                    :count="chip.count ?? undefined"
+                                    :count="!isRecommendation ? chip.count ?? undefined : undefined"
                                     :pressed="fields.includes(chip.value)"
                                     @toggle="toggleField(chip.value)"
                                 />
@@ -701,14 +722,20 @@ watch(
             <section class="arc-results results-panel" aria-label="检索结果">
                 <div class="arc-results-head">
                     <div class="arc-results-count">
-                        <strong class="mono">{{ status === 'ready' ? String(result?.total ?? 0).padStart(2, '0') : '—' }}</strong>
-                        <span>项成果</span>
-                        <StatusBadge
-                            v-if="!hasConditions && status === 'ready'"
-                            tone="neutral"
-                            icon="archive"
-                            label="全部成果"
-                        />
+                        <template v-if="isRecommendation">
+                            <strong class="mono">{{ status === 'ready' ? String(result?.items.length ?? 0).padStart(2, '0') : '—' }}</strong>
+                            <span>项推荐</span>
+                            <StatusBadge
+                                v-if="status === 'ready'"
+                                tone="neutral"
+                                icon="sparkle"
+                                label="按被引量精选"
+                            />
+                        </template>
+                        <template v-else>
+                            <strong class="mono">{{ status === 'ready' ? String(result?.total ?? 0).padStart(2, '0') : '—' }}</strong>
+                            <span>项成果</span>
+                        </template>
                         <StatusBadge
                             v-if="loading && status === 'ready'"
                             tone="info"
@@ -718,6 +745,7 @@ watch(
                     </div>
                     <div class="arc-results-tools">
                         <Segmented
+                            v-if="!isRecommendation"
                             :model-value="sort"
                             :options="SORT_SEGMENTS"
                             label="排序方式"
@@ -750,6 +778,15 @@ watch(
                     <ActionButton text="重置检索条件" size="sm" @click="reset" />
                 </StatePanel>
                 <StatePanel
+                    v-else-if="status === 'capped'"
+                    kind="empty"
+                    art="search"
+                    title="仅展示前 100 条结果"
+                    message="当前页码超出可浏览范围，请返回第一页，或细化关键词与筛选条件。"
+                >
+                    <ActionButton text="返回第一页" size="sm" @click="push({})" />
+                </StatePanel>
+                <StatePanel
                     v-else-if="invalidYears"
                     kind="error"
                     title="起始年份应早于或等于结束年份"
@@ -779,10 +816,13 @@ watch(
                                 <SummaryList :items="result.items" :view="view" :highlight="highlightTerms" />
                             </div>
                         </div>
-                        <footer v-if="result.total > 0" class="arc-pager">
+                        <footer v-if="!isRecommendation && result.total > 0" class="arc-pager">
                             <p class="arc-pager-info">
                                 <span>第 <strong class="mono">{{ page }}</strong> / {{ totalPages }} 页</span>
                                 <span>共 <strong class="mono">{{ result.total }}</strong> 项</span>
+                                <span v-if="result.total > MAX_SEARCH_RESULTS">
+                                    仅展示前 <strong class="mono">{{ MAX_SEARCH_RESULTS }}</strong> 条
+                                </span>
                             </p>
                             <nav class="arc-pager-nav" aria-label="结果分页">
                                 <button
@@ -836,6 +876,7 @@ watch(
                                 </button>
                             </form>
                         </footer>
+                        <p v-if="isRecommendation" class="arc-rec-note">输入关键词或选择筛选条件，检索更多成果。</p>
                     </template>
                     <StatePanel
                         v-else
