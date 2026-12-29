@@ -1,5 +1,5 @@
 ---
-id: PRM-CODEGEN-092
+id: PRM-CODEGEN-093
 category: codegen
 purpose: 修复检索页页码条显示诡异：按首末页与当前页前后各两页展示（首三页和末三页固定展示首/末五页），移除旧 `.pagination` 样式串扰并禁用深页超窗口页码
 version: 1.0.0
