@@ -10,7 +10,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { ApiError, api } from '@/api/client'
-import { BROWSE_YEAR_FROM } from '@/api/browse'
+import { BROWSE_TYPES } from '@/api/browse'
 import type { SearchIn, SearchResult, SortMode, Suggestion } from '@/api/contract'
 import { fieldLabel, typeLabel } from '@/api/format'
 import { useSuggest } from '@/composables/useSuggest'
@@ -105,13 +105,10 @@ const page = computed(() => {
     return Number.isSafeInteger(raw) && raw >= 1 ? raw : 1
 })
 
-const windowEnd = 10000 / PAGE_SIZE
-const cursor = computed(() => (page.value > windowEnd ? values('cursor')[0] : undefined))
 const missingFields = computed(() =>
     fields.value.filter((field) => !result.value?.facets.field.some((bucket) => bucket.value === field)),
 )
 const invalidYears = computed(() => failure.value?.details.some((item) => item.reason === 'year_to_before_year_from'))
-const invalidCursor = computed(() => failure.value?.details.some((item) => item.field === 'cursor'))
 
 const hasConditions = computed(
     () =>
@@ -207,14 +204,8 @@ onBeforeUnmount(() => {
     window.removeEventListener('resize', syncFieldListScroll)
 })
 
-const prevDisabled = computed(
-    () =>
-        page.value <= 1 ||
-        (page.value > windowEnd + 1 && !(router.options.history.state as { previousSearch?: boolean }).previousSearch),
-)
-const nextDisabled = computed(
-    () => page.value >= totalPages.value || (page.value >= windowEnd && !result.value?.nextCursor),
-)
+const prevDisabled = computed(() => page.value <= 1)
+const nextDisabled = computed(() => page.value >= totalPages.value)
 
 /** 从年份分面提取可用年份上下界；忽略零计数、非整数与非正年份。 */
 function facetYearBounds(buckets: SearchResult['facets']['year']): { min: number; max: number } | null {
@@ -284,31 +275,23 @@ const pageItems = computed<PageChip[]>(() => {
 
 const jumpTarget = computed<number | null>(() => {
     const value = Number(jumpValue.value)
-    if (!Number.isInteger(value) || value < 1 || value > totalPages.value || value > windowEnd) return null
+    if (!Number.isInteger(value) || value < 1 || value > totalPages.value) return null
     return value === page.value ? null : value
 })
 
-// 页码仅用于展示，窗口外由 URL 保存当前游标，浏览器历史保留上一页的完整请求。
+// 线性页码直接写入 URL，深页也能用浏览器前进后退、刷新和直接访问复现。
 function nextPage(): void {
     if (nextDisabled.value) return
-    const next = page.value + 1
-    router.push({
-        query: { ...route.query, page: String(next), cursor: next > windowEnd ? result.value?.nextCursor : undefined },
-        state: { previousSearch: true },
-    })
+    router.push({ query: { ...route.query, page: String(page.value + 1), cursor: undefined } })
 }
 
 function previousPage(): void {
     if (prevDisabled.value) return
-    if (page.value > windowEnd + 1) {
-        router.back()
-        return
-    }
     router.push({ query: { ...route.query, page: String(page.value - 1), cursor: undefined } })
 }
 
 function goToPage(target: number): void {
-    if (target === page.value || target > windowEnd) return
+    if (target === page.value || target < 1 || target > totalPages.value) return
     router.push({ query: { ...route.query, page: target > 1 ? String(target) : undefined, cursor: undefined } })
 }
 
@@ -387,10 +370,21 @@ function toggleMulti(key: 'type' | 'field', value: string): void {
     push({ [key]: next })
 }
 
-/** 学科单选：点已选中的学科即取消，其余情况直接替换。 */
+/** 学科方向支持横向多选（同维度 OR），再次点击已选项取消。 */
 function toggleField(value: string): void {
-    push({ field: fields.value.includes(value) ? [] : [value] })
+    toggleMulti('field', value)
 }
+
+/** 把大类与细分学科分层展示，用户可直观看到树形层级。 */
+const fieldGroups = computed(() => {
+    const sub = (value: string) => /^OA-F\d+$/.test(value)
+    const major = fieldChips.value.filter((chip) => !sub(chip.value))
+    const minor = fieldChips.value.filter((chip) => sub(chip.value))
+    return [
+        { key: 'major', label: '学科大类', chips: major },
+        { key: 'minor', label: '细分学科', chips: minor },
+    ].filter((group) => group.chips.length > 0)
+})
 
 function onYearRange(range: { from: string; to: string }): void {
     push({ yearFrom: range.from, yearTo: range.to })
@@ -434,12 +428,6 @@ function reset(): void {
 async function load(): Promise<void> {
     const current = ++sequence
     failure.value = null
-    if (page.value > windowEnd && !cursor.value) {
-        loading.value = false
-        result.value = null
-        status.value = 'error'
-        return
-    }
     loading.value = true
     if (!result.value) status.value = 'loading'
     const browsing = !hasConditions.value
@@ -450,13 +438,13 @@ async function load(): Promise<void> {
             q: keyword.value.trim() || undefined,
             searchIn: searchIn.value === 'all' ? undefined : searchIn.value,
             includeMock: includeMock.value,
-            type: types.value.length ? types.value : undefined,
+            // 空条件浏览：契约禁止空查询，以四类成果类型的 OR 作为合法兜底覆盖全部成果（含年份未知），仅随请求发送。
+            type: types.value.length ? types.value : browsing ? [...BROWSE_TYPES] : undefined,
             field: fields.value.length ? fields.value : undefined,
-            // 空条件浏览：契约禁止空查询，用 yearFrom=1 覆盖全部有年份的成果，仅随请求发送。
-            yearFrom: filterFrom ? Number(filterFrom) : browsing ? BROWSE_YEAR_FROM : undefined,
+            yearFrom: filterFrom ? Number(filterFrom) : undefined,
             yearTo: filterTo ? Number(filterTo) : undefined,
             sort: sort.value,
-            ...(cursor.value ? { cursor: cursor.value } : { page: page.value }),
+            page: page.value,
             size: PAGE_SIZE,
             facets: ['type', 'field', 'year'],
         })
@@ -644,7 +632,6 @@ watch(
                             :min="yearMin"
                             :max="yearMax"
                             placeholder="起"
-                            :title="yearBounds ? `可用年份 ${yearMin}–${yearMax}` : undefined"
                             @change="onYearInput('from', $event)"
                         />
                         <span aria-hidden="true">–</span>
@@ -656,7 +643,6 @@ watch(
                             :max="yearMax"
                             placeholder="止"
                             aria-label="结束年份"
-                            :title="yearBounds ? `可用年份 ${yearMin}–${yearMax}` : undefined"
                             @change="onYearInput('to', $event)"
                         />
                     </div>
@@ -690,17 +676,23 @@ watch(
                         class="arc-chips"
                         :class="{ 'is-scrollable': fieldListScrollable && !fieldListAtEnd }"
                         role="group"
-                        :aria-label="`学科方向，共 ${fieldChips.length} 项，可滚动`"
+                        :aria-label="`学科方向，共 ${fieldChips.length} 项，可多选，可拖动底部调整高度`"
+                        title="可拖动底部调整高度"
                         @scroll.passive="syncFieldListScroll"
                     >
-                        <Chip
-                            v-for="chip in fieldChips"
-                            :key="chip.value"
-                            :label="chip.label"
-                            :count="chip.count ?? undefined"
-                            :pressed="fields.includes(chip.value)"
-                            @toggle="toggleField(chip.value)"
-                        />
+                        <div v-for="group in fieldGroups" :key="group.key" class="arc-chip-group">
+                            <span class="arc-chip-group-label">{{ group.label }}</span>
+                            <div class="arc-chip-group-items">
+                                <Chip
+                                    v-for="chip in group.chips"
+                                    :key="chip.value"
+                                    :label="chip.label"
+                                    :count="chip.count ?? undefined"
+                                    :pressed="fields.includes(chip.value)"
+                                    @toggle="toggleField(chip.value)"
+                                />
+                            </div>
+                        </div>
                     </div>
                     <p v-else class="arc-rail-empty">—</p>
                 </div>
@@ -715,7 +707,7 @@ watch(
                             v-if="!hasConditions && status === 'ready'"
                             tone="neutral"
                             icon="archive"
-                            label="全部已知年份"
+                            label="全部成果"
                         />
                         <StatusBadge
                             v-if="loading && status === 'ready'"
@@ -764,7 +756,7 @@ watch(
                     message="请修改年份区间，修改后将自动检索。"
                 />
                 <StatePanel
-                    v-else-if="status === 'error' && (invalidCursor || !failure)"
+                    v-else-if="status === 'error' && !failure"
                     kind="error"
                     title="分页游标缺失或已失效"
                     message="请保留当前条件重新检索。"
@@ -810,8 +802,7 @@ watch(
                                         class="arc-page-btn arc-page-num"
                                         :class="{ 'is-current': item.page === page }"
                                         :aria-current="item.page === page ? 'page' : undefined"
-                                        :title="item.page! > windowEnd && item.page !== page ? '深页需通过下一页顺序翻页' : undefined"
-                                        :disabled="item.page === page || item.page! > windowEnd"
+                                        :disabled="item.page === page"
                                         @click="goToPage(item.page!)"
                                     >
                                         <span class="mono">{{ item.page }}</span>
@@ -836,9 +827,9 @@ watch(
                                     type="number"
                                     inputmode="numeric"
                                     min="1"
-                                    :max="Math.min(totalPages, windowEnd)"
+                                    :max="totalPages"
                                     placeholder="页"
-                                    :title="totalPages > windowEnd ? '超过一万条的深页请用下一页连续翻页' : '跳转到指定页'"
+                                    title="跳转到指定页"
                                 />
                                 <button type="submit" class="arc-page-btn arc-page-go" :disabled="jumpTarget === null">
                                     跳转

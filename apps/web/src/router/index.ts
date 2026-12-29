@@ -260,8 +260,11 @@ export function scrollBehavior(
     to: RouteLocationNormalizedLoaded,
     from: RouteLocationNormalizedLoaded,
     savedPosition: { left: number; top: number } | null,
-): { left: number; top: number } | false | Promise<{ left: number; top: number }> {
-    if (to.path === from.path) return false
+): { left: number; top: number } | { el: string; top: number } | false | Promise<{ left: number; top: number }> {
+    if (to.path === from.path) {
+        // 同页锚点（如首页指标卡跳到学科方向/成果类型）必须滚动到目标区块。
+        return to.hash ? { el: to.hash, top: 84 } : false
+    }
     // 首屏没有出场过渡：直接落位，避免 scrollBehavior 的 Promise 拖到 500ms 兜底才挂载页面
     if (!from.matched.length) return { left: 0, top: 0 }
     const target = savedPosition ?? { left: 0, top: 0 }

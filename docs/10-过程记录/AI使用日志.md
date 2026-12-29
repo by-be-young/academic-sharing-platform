@@ -2531,12 +2531,12 @@ deepseekV4.1flash 按用户“全部合入分组主分支，并且修复完善�
 | 验证 | 前端 21 文件 335 项单测、`vue-tsc --noEmit`、`vite build`、`npm run check:docs` 通过；公网 `/notice` 桌面与 375 宽点击页脚跳转正常，`/NOTICE.txt` 响应 `text/plain; charset=utf-8`。经 PR 合入 develop 后重建 `scholaris-web-1` |
 | 交接 | 无独立交接单；仅重建 web 容器，旧镜像保留为 `scholaris-web:before-notice-page-bf9c52b-20261229` |
 
-## 2026-12-29 · 检索分页页码条显示修复 · PRM-CODEGEN-094 · 已提交评审
+## 2026-12-29 · 检索分页页码条显示修复 · PRM-CODEGEN-095 · 已提交评审
 
 | 项目 | 记录 |
 | --- | --- |
 | 任务 / 工具 / 模型 | 代码编写第二阶段共同维护，吴昌骏，基线 `943dd823`，豆包 Agent，模型按现有记录归档 |
-| 提示词 | [PRM-CODEGEN-094](../../prompts/codegen/PRM-CODEGEN-094-检索分页页码条显示修复.md)，修复检索页页码条显示诡异 |
+| 提示词 | [PRM-CODEGEN-095](../../prompts/codegen/PRM-CODEGEN-095-检索分页页码条显示修复.md)，修复检索页页码条显示诡异 |
 | 范围 | `SearchView.vue` 页码条改为首末页与当前页前后各两页（首三/末三固定展示首/末五页，单页缺口补全），移除 `pagination` 旧样式类与边界虚线样式，深页超窗口页码置灰禁用；`archive.css` 删除 `.is-boundary` 规则；更新 `search-view.spec.ts` 与 `attack-search.spec.ts`；检索页文档升 v1.10、视觉规范升 v3.26 |
 | 验证 | `npm run typecheck` 通过；`npm run test --workspace @asp/web` 23 文件 355 项通过；`npm run build` 通过；`npm run check:docs` 通过（1172 个文本文件、161 份提示词、0 问题）；`git diff --check` 无空白错误；构建产物 SearchView 分片不再包含 `arc-pager pagination` 与 `is-boundary` |
 | 交接 | 无独立交接单；经 PR 合入 develop 并推送 |
@@ -2549,3 +2549,37 @@ deepseekV4.1flash 按用户“全部合入分组主分支，并且修复完善�
 | 范围 | `SearchView.vue` 抽出 `facetYearBounds`，`yearBounds` 仅按未带年份筛选的响应分面更新，带年份筛选的响应不再收缩输入与收束范围；直接打开带年份条件链接时保持 1–9999 宽松范围；`attack-search.spec.ts` 新增 2 项回归用例；建档 PRM-CODEGEN-092 |
 | 验证 | `npm run typecheck`、前端 23 文件 347 项单测、`npm run build`、`npm run check:docs`（1,171 文件 / 160 份提示词 / 0 问题）通过；PR #124 的 `docs`、`verify` 检查通过后合并入 develop（`fec37070`），从合并提交重新构建并经 `publish-web.sh` 发布线上（入口 `assets/index-CJfeYRHu.js`，`SearchView-BCpa1u_g.js`）；公网无头 Chrome 复核：选 2021 后范围仍为 2018–2027，结束年份改 2022、起始年份改 2020 均生效并刷新结果，直接打开 `?yearFrom=2021&yearTo=2021` 后起始年份也可改为 2020 |
 | 交接 | 交接单：[检索页年份起止范围无法调整修复-20261229-交接](交接/检索页年份起止范围无法调整修复-20261229-交接.md) |
+## 2026-12-29 · 学者目录清空关键词未清空修复 · PRM-CODEGEN-093 · 未评审
+| 项目 | 记录 |
+| --- | --- |
+| 任务 / 工具 / 模型 | 代码编写第二阶段共同维护，吴昌骏，基线 `fec37070`，豆包 Agent，模型未提供 |
+| 提示词 | [PRM-CODEGEN-093](../../prompts/codegen/PRM-CODEGEN-093-学者目录清空关键词未清空修复.md)，修复学者目录检索条清空按钮未清空输入并反复填回首位作者 |
+| 范围 | `ScholarsView.vue` 区分首次进入与主动清空（含提交空关键词），清空后停在空态并保留最近成果作者速览，空态文案按有无速览区分；`archive.css` 隐藏浏览器原生搜索清除图标；`attack-search.spec.ts` 新增 2 项回归；`02-学者检索页.md` 升 v1.5 |
+| 验证 | `npm run typecheck`、前端 23 文件 349 项单测、`npm run build`、`npm run check:docs`（1174 个文本文件、161 份提示词、0 个问题）通过；PR #127 CI verify/docs success 合并 develop（`e9322c71`），从合并提交重新构建入口 `assets/index-BzYOcA8R.js`，经 publish-web.sh 合并旧分片发布；公网 1280 宽实测默认 `Yan-xia Cheng` 点清空后 URL 移除 q、输入为空、结果清空并显示空态、速览保留，点选 `Mei-juan Sun` 恢复检索；发布前入口 `assets/index-CJfeYRHu.js` 保留且 200 |
+| 交接 | 交接单：[学者目录清空关键词未清空修复-20261229-交接](交接/学者目录清空关键词未清空修复-20261229-交接.md) |
+
+## 2026-12-29 · 认领补交材料上传与单文件限制修复 · PRM-CODEGEN-094 · 未评审
+| 项目 | 记录 |
+| --- | --- |
+| 任务 / 工具 / 模型 | 代码编写第二阶段共同维护，吴昌骏，基线 `796b2708`，豆包 Agent，模型未提供 |
+| 提示词 | [PRM-CODEGEN-094](../../prompts/codegen/PRM-CODEGEN-094-认领补交材料上传与单文件限制修复.md)，修复我的申请补交材料选择文件后提示材料或成果标识列表格式不正确，并将认领申请与补交材料收口为每次仅上传 1 份 |
+| 范围 | `ClaimQueue.vue` 补交/申诉表单改用 change 事件记录单份文件并按版本提交材料引用；`ClaimView.vue` 移除 multiple、拖放只保留首份、容量区改为文件大小（单份上限 5 MB、每次 1 份）；`task.ts` 拒绝多于 1 份文件；补交提交与单文件限制回归测试；页面 05 升 v1.7 并同步 UI 设计说明书与视觉规范 |
+| 验证 | `npm run typecheck`、前端 23 文件 348 项单测、`npm run build`、`npm run check:docs`（1174 个文本文件、162 份提示词、0 个问题）通过；PR #130 CI verify/docs success 合并 develop（`33f8b625`），从合并提交重新构建入口 `assets/index-Bwz5ZQBT.js`，经 publish-web.sh 合并旧分片发布；公网分片核对 ClaimQueue 不再含 ref_key files/multiple 且改用 change 事件，ClaimView 无 multiple 并显示每次仅可上传 1 份，task 含每次仅可上传一份证明材料；发布前入口 `assets/index-BzYOcA8R.js` 保留且 200 |
+| 交接 | 交接单：[认领补交材料上传与单文件限制修复-20261229-交接](交接/认领补交材料上传与单文件限制修复-20261229-交接.md) |
+## 2026-12-29 · 复查记录1残余问题全面修复 · PRM-CODEGEN-097 · 未评审
+| 项目 | 记录 |
+| --- | --- |
+| 任务 / 工具 / 模型 | 代码编写第二阶段共同维护，吴昌骏，基线 `3bc96b0a`，豆包 Agent，模型未提供 |
+| 提示词 | [PRM-CODEGEN-097](../../prompts/codegen/PRM-CODEGEN-097-复查记录1残余问题全面修复.md)，按《bug复查记录1》逐项修复残余问题并补充 1001 页以上分页能力 |
+| 范围 | 成果检索分页窗口放宽至 2,000,000 条并同步 ES 模板与契约/SPEC；前端深页页码/跳页/直接访问改为普通 page；年份刻度去重；学科筛选分层多选可调高；首页指标卡加宽防溢出、同页锚点滚动；学者目录去默认检索并支持认领状态/机构筛选；认领申请登录门禁、目标学者成果勾选、证明多材料追加/即时校验/一键清空；地形绕中心旋转与角度尺低清预览；同步页面 01/02/05 文档、视觉规范 v3.27 与 UI 设计说明书 |
+| 验证 | `npm run typecheck` 通过；`npm run test --workspace @asp/web` 23 文件 361 项通过；`npm run build` 通过；`npm run check:docs` 通过（1178 个文本文件、164 份提示词、0 问题）；`services` 下 `./mvnw.cmd -pl search-service -am verify` 通过；`git diff --check` 无空白错误 |
+| 交接 | 无独立交接单；经 PR 合入 develop 并推送 |
+
+## 2026-12-29 · 首页计数与档案结果口径一致修复 · PRM-CODEGEN-096 · 未评审
+| 项目 | 记录 |
+| --- | --- |
+| 任务 / 工具 / 模型 | 代码编写第二阶段共同维护，吴昌骏，基线 `416ed367`，豆包 Agent，模型未提供 |
+| 提示词 | [PRM-CODEGEN-096](../../prompts/codegen/PRM-CODEGEN-096-首页计数与档案结果口径一致修复.md)，修复首页概览与成果类型、学科计数同点进档案结果数量不一致的问题 |
+| 范围 | `api/browse.ts` 以 `BROWSE_TYPES`（四类合法成果类型 OR）替换 `BROWSE_YEAR_FROM`；`HomeView.vue` 概览改按四类 OR 读取并在关闭合成数据时向类型、学科、全部成果、浏览论文与失败入口透传 `includeMock=false`；`SearchView.vue` 空条件浏览发送四类 OR、移除 `yearFrom`、空条件徽标改为「全部成果」；`StatsLayout.vue` 与 `ScholarsView.vue` 默认浏览同步改用 `BROWSE_TYPES`；新增首页与检索回归断言；页面 01 升 v1.11、页面 06 升 v1.4、UI 设计说明书升 v1.26，新增 PRM-CODEGEN-096 并登记清单 |
+| 验证 | 线上 ES 核对 `asp_outputs` 有效文档 1,049,712 条且全部属于四类、8,439 条缺 `publish_year`；`npm run typecheck`、前端 23 文件 360 项单测、`npm run build`、`npm run check:docs`（1,178 个文本文件、164 份提示词、0 个问题）通过；PR #134 的 `verify` 与 `docs` 检查通过后合并 develop（`4c151d57`），从合并提交重新构建入口 `assets/index-D6R0qjBm.js` 并经 `publish-web.sh` 发布；公网无头 Chrome 渲染 DOM 复核：首页成果档案 1,049,712、论文 418,566 / 专利 210,382 / 项目 210,382 / 获奖 210,382、SYN-F04 105,762，点进 `?type=paper` 为 418,566、`?field=SYN-F04&sort=recency` 为 105,762、空条件 `/archive/outputs` 为 1,049,712 并显示「全部成果」徽标；新入口哈希与本地一致，旧入口 `assets/index-Bwz5ZQBT.js` 保留且 200 |
+| 交接 | 交接单：[首页计数与档案结果口径一致修复-20261229-交接](交接/首页计数与档案结果口径一致修复-20261229-交接.md) |
