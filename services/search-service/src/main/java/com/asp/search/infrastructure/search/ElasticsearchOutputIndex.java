@@ -33,6 +33,8 @@ class ElasticsearchOutputIndex implements SearchOutputs.Index {
     private static final String READ_ALIAS = "asp_outputs";
     private static final String SCHOLAR_ALIAS = "asp_scholars";
     private static final String KEEP_ALIVE = "2m";
+    /** 文本多字段检索的最低词项命中比例：≤3 个词须全部命中，>3 个词至少命中 75%（SPEC-SRCH-002 §2.2 B）。 */
+    private static final String MIN_TEXT_MATCH = "3<75%";
     private static final int MAX_PAGE_CACHE = 1024;
     private static final int MAX_PIT_GENERATIONS = 128;
     private static final Logger LOG = LoggerFactory.getLogger(ElasticsearchOutputIndex.class);
@@ -271,8 +273,8 @@ class ElasticsearchOutputIndex implements SearchOutputs.Index {
     }
 
     /**
-     * 构造检索查询：排序为 relevance 且有关键词时，通过 function_score 叠加引用量对数归一与
-     * 发表时间指数衰减（SPEC-SRCH-002 §2.2 B）；仅筛选（q 为空）时 _score 无文本意义，保持纯过滤查询。
+     * 构造检索查询：排序为 relevance 且有关键词时，通过 function_score 叠加完整短语优先层、
+     * 引用量对数归一与发表时间指数衰减（SPEC-SRCH-002 §2.2 B）；仅筛选（q 为空）时 _score 无文本意义，保持纯过滤查询。
      */
     private Map<String, Object> query(Criteria criteria) {
         var bool = filterAndText(criteria);
@@ -289,11 +291,29 @@ class ElasticsearchOutputIndex implements SearchOutputs.Index {
         var script = new LinkedHashMap<String, Object>();
         script.put("source", RANKING_SCRIPT);
         script.put("params", params);
+        var functions = new ArrayList<Object>();
+        var phraseField = phraseField(criteria.searchIn());
+        if (phraseField != null) {
+            // 完整短语命中整体优先：权重取 w1+w2+w3，严格大于任一未命中短语的成果的 script 上限。
+            functions.add(Map.of("filter", Map.of("match_phrase", Map.of(phraseField, criteria.q())),
+                    "weight", ranking.w1() + ranking.w2() + ranking.w3()));
+        }
+        functions.add(Map.of("script_score", Map.of("script", script)));
         var functionScore = new LinkedHashMap<String, Object>();
         functionScore.put("query", Map.of("bool", bool));
-        functionScore.put("functions", List.of(Map.of("script_score", Map.of("script", script))));
+        functionScore.put("functions", functions);
+        functionScore.put("score_mode", "sum");
         functionScore.put("boost_mode", "replace");
         return Map.of("function_score", functionScore);
+    }
+
+    /** 各检索范围中判定完整短语命中的字段；作者与机构范围按包含/分词匹配，不设短语优先层。 */
+    private static String phraseField(SearchIn searchIn) {
+        return switch (searchIn) {
+            case title, all -> "title";
+            case keyword -> "keywords_text";
+            case author, institution -> null;
+        };
     }
 
     private static Map<String, Object> filterAndText(Criteria criteria) {
@@ -324,11 +344,16 @@ class ElasticsearchOutputIndex implements SearchOutputs.Index {
         return bool;
     }
 
-    /** 按用户选择的检索范围构造关键词查询；默认 all 保留跨字段检索与机构嵌套匹配。 */
+    /**
+     * 按用户选择的检索范围构造关键词查询；默认 all 保留跨字段检索与机构嵌套匹配。
+     * 文本多字段检索统一要求至少命中四分之三词项（不超过 3 个词时须全部命中），
+     * 避免完整输入标题时被 new/from 等常见词扩张为近全库命中。
+     */
     private static Map<String, Object> textQuery(Criteria criteria) {
         String q = criteria.q();
         return switch (criteria.searchIn()) {
-            case title -> Map.of("multi_match", Map.of("query", q, "fields", List.of("title^3")));
+            case title -> Map.of("multi_match", Map.of("query", q, "fields", List.of("title^3"),
+                    "minimum_should_match", MIN_TEXT_MATCH));
             case author -> Map.of("bool", Map.of("should", List.of(
                     Map.of("wildcard", Map.of("author_names_text.keyword",
                             Map.of("value", "*" + escapeWildcard(q) + "*", "case_insensitive", true, "boost", 5))),
@@ -337,12 +362,14 @@ class ElasticsearchOutputIndex implements SearchOutputs.Index {
                             "query", Map.of("match", Map.of("authors.name", Map.of("query", q, "operator", "and")))))),
                     "minimum_should_match", 1));
             case keyword -> Map.of("multi_match", Map.of("query", q,
-                    "fields", List.of("keywords_text^2", "abstract", "venue")));
+                    "fields", List.of("keywords_text^2", "abstract", "venue"),
+                    "minimum_should_match", MIN_TEXT_MATCH));
             case institution -> Map.of("nested", Map.of("path", "authors",
                     "query", Map.of("match", Map.of("authors.affiliation_raw", q))));
             case all -> {
                 var text = Map.of("multi_match", Map.of("query", q, "fields",
-                        List.of("title^3", "abstract", "keywords_text", "venue", "author_names_text")));
+                        List.of("title^3", "abstract", "keywords_text", "venue", "author_names_text"),
+                        "minimum_should_match", MIN_TEXT_MATCH));
                 var affiliation = Map.of("nested", Map.of("path", "authors",
                         "query", Map.of("match", Map.of("authors.affiliation_raw", q))));
                 yield Map.of("bool", Map.of("should", List.of(text, affiliation), "minimum_should_match", 1));

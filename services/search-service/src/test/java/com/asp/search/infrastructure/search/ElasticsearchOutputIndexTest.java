@@ -187,7 +187,7 @@ class ElasticsearchOutputIndexTest {
         }
     }
 
-    /** 相关性排序经 function_score 叠加引用量对数归一与时间指数衰减，参数全部来自配置与时钟。 */
+    /** 相关性排序经 function_score 叠加完整短语优先层、引用量对数归一与时间指数衰减，参数全部来自配置与时钟。 */
     @Test
     void relevanceQueryAppliesConfiguredFunctionScore() throws IOException {
         try (var es = new EsFixture(SCHOLARS, OUTPUTS, 10)) {
@@ -195,8 +195,14 @@ class ElasticsearchOutputIndexTest {
             es.index.search(es.index.open(), new Request(criteria, List.of(), 1, 20, null), 0, null);
             var body = outputBody(es);
             assertEquals("样本", body.at("/query/function_score/query/bool/must/0/bool/should/0/multi_match/query").asText());
+            assertEquals("3<75%", body.at("/query/function_score/query/bool/must/0/bool/should/0/multi_match/minimum_should_match").asText());
+            assertEquals("sum", body.at("/query/function_score/score_mode").asText());
             assertEquals("replace", body.at("/query/function_score/boost_mode").asText());
-            var script = body.at("/query/function_score/functions/0/script_score/script");
+            var functions = body.at("/query/function_score/functions");
+            assertEquals(2, functions.size());
+            assertEquals("样本", functions.at("/0/filter/match_phrase/title").asText());
+            assertEquals(RANKING.w1() + RANKING.w2() + RANKING.w3(), functions.at("/0/weight").asDouble(), 1e-9);
+            var script = functions.at("/1/script_score/script");
             assertTrue(script.path("source").asText().contains("Math.exp(-days / params.tauDays)"));
             var params = script.path("params");
             assertEquals(RANKING.w1(), params.path("w1").asDouble(), 1e-9);
@@ -207,6 +213,9 @@ class ElasticsearchOutputIndexTest {
             assertEquals(NOW.toEpochMilli(), params.path("nowMillis").asLong());
             assertEquals("desc", body.at("/sort/0/_score").asText());
             assertEquals("asc", body.at("/sort/1/output_id").asText());
+            // 完整短语命中的优先权重严格大于任一未命中短语的成果基础分上限（w1+w2+w3），保证短语命中整体在前。
+            double baseCeiling = RANKING.w1() + RANKING.w2() + RANKING.w3();
+            assertTrue(functions.at("/0/weight").asDouble() >= baseCeiling);
         }
     }
 
@@ -219,21 +228,23 @@ class ElasticsearchOutputIndexTest {
             var criteria = new Criteria("样本", List.of(), List.of(), List.of(), null, null, Sort.relevance);
             base.index.search(base.index.open(), new Request(criteria, List.of(), 1, 20, null), 0, null);
             changed.index.search(changed.index.open(), new Request(criteria, List.of(), 1, 20, null), 0, null);
-            var baseParams = outputBody(base).at("/query/function_score/functions/0/script_score/script/params");
-            var tunedParams = outputBody(changed).at("/query/function_score/functions/0/script_score/script/params");
+            var baseParams = outputBody(base).at("/query/function_score/functions/1/script_score/script/params");
+            var tunedParams = outputBody(changed).at("/query/function_score/functions/1/script_score/script/params");
             assertEquals(0.6, baseParams.path("w1").asDouble(), 1e-9);
             assertEquals(0.2, tunedParams.path("w1").asDouble(), 1e-9);
             assertEquals(180.0, baseParams.path("tauDays").asDouble(), 1e-9);
             assertEquals(90.0, tunedParams.path("tauDays").asDouble(), 1e-9);
             assertEquals(Math.log1p(10000), baseParams.path("logMaxCitation").asDouble(), 1e-9);
             assertEquals(Math.log1p(5000), tunedParams.path("logMaxCitation").asDouble(), 1e-9);
+            assertEquals(0.6 + 0.3 + 0.1, outputBody(base).at("/query/function_score/functions/0/weight").asDouble(), 1e-9);
+            assertEquals(0.2 + 0.5 + 0.3, outputBody(changed).at("/query/function_score/functions/0/weight").asDouble(), 1e-9);
             // 参考计算与 Painless 脚本同式：高分低引的新论文与低分高引的旧论文在两组配置下先后翻转。
             assertTrue(score(baseParams, 8.0, 5, 30) > score(baseParams, 0.5, 5000, 700));
             assertTrue(score(tunedParams, 0.5, 5000, 700) > score(tunedParams, 8.0, 5, 30));
         }
     }
 
-    /** 手动检索范围只改变关键词查询目标，过滤条件与分页排序保持一致。 */
+    /** 手动检索范围只改变关键词查询目标与短语优先字段，过滤条件与分页排序保持一致。 */
     @Test
     void appliesSelectedSearchScopeToTextQuery() throws IOException {
         try (var es = new EsFixture(SCHOLARS, OUTPUTS)) {
@@ -243,24 +254,35 @@ class ElasticsearchOutputIndexTest {
                         null, null, Sort.relevance, scope);
                 es.index.search(es.index.open(), new Request(criteria, List.of(), 1, 20, null), 0, null);
                 var must = outputBody(es).at("/query/function_score/query/bool/must/0");
+                var functions = outputBody(es).at("/query/function_score/functions");
                 switch (scope) {
                     case title -> {
                         assertEquals("刘一飞", must.at("/multi_match/query").asText());
                         assertEquals(List.of("title^3"), JSON.convertValue(must.at("/multi_match/fields"), List.class));
+                        assertEquals("3<75%", must.at("/multi_match/minimum_should_match").asText());
+                        assertEquals(2, functions.size());
+                        assertEquals("刘一飞", functions.at("/0/filter/match_phrase/title").asText());
+                        assertFalse(functions.at("/0/weight").isMissingNode());
                     }
                     case author -> {
                         assertEquals("*刘一飞*", must.at("/bool/should/0/wildcard/author_names_text.keyword/value").asText());
                         assertEquals("and", must.at("/bool/should/1/match/author_names_text/operator").asText());
                         assertEquals("authors", must.at("/bool/should/2/nested/path").asText());
                         assertEquals("刘一飞", must.at("/bool/should/2/nested/query/match/authors.name/query").asText());
+                        assertEquals(1, functions.size());
+                        assertTrue(functions.at("/0/script_score").isObject());
                     }
                     case keyword -> {
                         assertTrue(must.at("/multi_match/fields").toString().contains("keywords_text^2"));
                         assertTrue(must.at("/multi_match/fields").toString().contains("abstract"));
+                        assertEquals("3<75%", must.at("/multi_match/minimum_should_match").asText());
+                        assertEquals("刘一飞", functions.at("/0/filter/match_phrase/keywords_text").asText());
                     }
                     case institution -> {
                         assertEquals("authors", must.at("/nested/path").asText());
                         assertEquals("刘一飞", must.at("/nested/query/match/authors.affiliation_raw").asText());
+                        assertEquals(1, functions.size());
+                        assertTrue(functions.at("/0/script_score").isObject());
                     }
                     default -> fail("unexpected scope " + scope);
                 }
