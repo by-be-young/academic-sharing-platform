@@ -2450,3 +2450,13 @@ deepseekV4.1flash 按用户“全部合入分组主分支，并且修复完善�
 | 范围 | `ClaimPorts` 新增 `ClaimProjection`；`ClaimService` 审核通过、`AppealService` 申诉通过提交后即时更新 `asp_scholars` 投影 `claim_status`；新增 `ElasticsearchScholarClaims` 与定时对账，修复线上 Yan-xia Cheng 的投影漂移；同步服务 README |
 | 验证 | `./mvnw.cmd -B -pl scholar-service -am test` 57 项通过、2 项跳过；线上重建 `scholaris-scholar-1` 后首轮对账置为已认领 1 条，公网检索列表与门户详情均返回 `claimState=claimed`。未提交、推送或合并 |
 | 交接 | 无独立交接单；投影同步失败由定时对账兜底，旧镜像 `scholaris-scholar:before-claim-sync-20261229` 保留 |
+
+## 2026-12-29 · 认证页无效文字清理 · PRM-CODEGEN-086 · 未评审
+
+| 项目 | 记录 |
+| --- | --- |
+| 任务 / 工具 / 模型 | 代码编写第二阶段共同维护，吴昌骏，基线 `bf9c52bf`，豆包 Agent，模型未提供 |
+| 提示词 | [PRM-CODEGEN-086](../../prompts/codegen/PRM-CODEGEN-086-认证页无效文字清理.md)，按用户走查截图移除认证页无效文字 |
+| 范围 | 删除 `RegisterView.vue` 左侧说明句、底部令牌与明文密码提示、登录后零权限提示与 `LoginView.vue` 左侧说明句、底部令牌与明文密码提示；清理 `access.css` 的 `.access-visual-foot p`、`.access-meta`、`.access-note` 规则；同步注册页单测、UI 设计说明书与页面通用约定 |
+| 验证 | 注册页单测 5 项与前端全量单测 20 文件 334 项通过；`vue-tsc --noEmit` 通过；`vite build` 通过；`npm run check:docs` 检查 1148 个文本文件、152 份提示词，0 问题。未提交、推送或合并 |
+| 交接 | 无独立交接单；改动限定在认证页、其样式、单测与 UI 文档 |

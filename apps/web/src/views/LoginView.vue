@@ -95,7 +95,6 @@ function logout(): void {
                 <div class="access-visual-foot">
                     <div>
                         <strong>通行身份</strong>
-                        <p>登录后可查看申请进度和已授权的功能。</p>
                     </div>
                     <ul class="access-perms">
                         <li v-for="permission in permissions" :key="permission.label">
@@ -157,10 +156,6 @@ function logout(): void {
                     <Icon :name="failed ? 'failure' : 'success'" :size="16" />
                     <span>{{ message }}</span>
                 </p>
-                <div v-if="!signedIn" class="access-meta">
-                    <span><Icon name="locked" :size="16" /> 令牌仅在当前会话内存保管</span>
-                    <span><Icon name="info" :size="16" /> 不保存明文密码</span>
-                </div>
             </section>
         </div>
     </div>
