@@ -209,6 +209,7 @@ describe('页面 05 认领申请三步向导', () => {
         await evidenceInputs[0]!.setValue('900001, 900002')
         await wrapper.get('textarea').setValue('本人为该学者，申请认领门户。')
         const fileInput = wrapper.get('input[type="file"]')
+        expect(fileInput.attributes('multiple')).toBeUndefined()
         const file = new File(['abc'], 'proof.pdf', { type: 'application/pdf' })
         Object.defineProperty(fileInput.element, 'files', { value: [file], configurable: true })
         await fileInput.trigger('change')
@@ -226,7 +227,7 @@ describe('页面 05 认领申请三步向导', () => {
         expect(confirm).toContain('张三')
         expect(confirm).toContain('zhangsan@example.org')
         expect(confirm).toContain('2 项')
-        expect(confirm).toContain('1 件')
+        expect(confirm).toContain('1 份')
         await wrapper.findAll('button').find((button) => button.text().includes('提交认领'))!.trigger('click')
         await pause()
 

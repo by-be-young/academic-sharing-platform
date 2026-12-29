@@ -2,7 +2,7 @@
 /**
  * 页面 05 认领申请：三步向导（核对档案 → 证明材料 → 确认提交）。
  * 学者编号由路径参数预填，旧链接的查询参数继续兼容；提交前按步校验，提交成功显示申请编号与状态时间轴。
- * 文件仍经 upload() 完成同一套类型、容量与去重上传规则；界面只做展示（类型图标、容量刻度、材料列表）。
+ * 文件仍经 upload() 完成同一套类型、容量与去重上传规则，每次仅上传 1 份；界面只做展示（类型图标、容量刻度、材料列表）。
  */
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
@@ -29,7 +29,6 @@ const STEPS: StepItem[] = [
 ]
 const EVIDENCE_TYPES = 'application/pdf,image/jpeg,image/png'
 const FILE_LIMIT_MB = 5
-const TOTAL_LIMIT_MB = 20
 
 interface Receipt {
     id: string
@@ -169,18 +168,23 @@ function formatBytes(bytes: number): string {
 }
 
 function onFilesChange(): void {
-    pickedFiles.value = Array.from(files.value?.files ?? [])
+    const first = files.value?.files?.[0]
+    pickedFiles.value = first ? [first] : []
 }
 
 function onDrop(event: DragEvent): void {
-    const dropped = Array.from(event.dataTransfer?.files ?? [])
-    if (!dropped.length) return
+    const first = event.dataTransfer?.files?.[0]
+    if (!first) return
+    pickedFiles.value = [first]
     try {
-        if (files.value && event.dataTransfer) files.value.files = event.dataTransfer.files
+        if (files.value && event.dataTransfer) {
+            const transfer = new DataTransfer()
+            transfer.items.add(first)
+            files.value.files = transfer.files
+        }
     } catch {
         // 个别浏览器不允许写回原生输入框，此时仅使用拖入的文件列表
     }
-    pickedFiles.value = dropped
 }
 
 function onDragOver(event: DragEvent): void {
@@ -376,7 +380,6 @@ function submit(): void {
                                     ref="files"
                                     class="sr-only"
                                     type="file"
-                                    multiple
                                     :accept="EVIDENCE_TYPES"
                                     @change="onFilesChange"
                                 />
@@ -405,18 +408,18 @@ function submit(): void {
 
                             <div class="arc-capacity">
                                 <div class="arc-capacity-head">
-                                    <span>合计容量</span>
-                                    <span class="mono">{{ formatBytes(totalBytes) }} / {{ TOTAL_LIMIT_MB }} MB</span>
+                                    <span>文件大小</span>
+                                    <span class="mono">{{ formatBytes(totalBytes) }} / {{ FILE_LIMIT_MB }} MB</span>
                                 </div>
                                 <MeterBar
-                                    :label="`证明材料合计容量：${formatBytes(totalBytes)} / ${TOTAL_LIMIT_MB} MB`"
+                                    :label="`证明材料大小：${formatBytes(totalBytes)} / ${FILE_LIMIT_MB} MB`"
                                     :value="totalMb"
-                                    :max="TOTAL_LIMIT_MB"
+                                    :max="FILE_LIMIT_MB"
                                     unit=" MB"
                                     size="lg"
                                     tone="signal"
                                 />
-                                <p class="arc-capacity-note">单件上限 {{ FILE_LIMIT_MB }} MB，合计上限 {{ TOTAL_LIMIT_MB }} MB</p>
+                                <p class="arc-capacity-note">单个文件上限 {{ FILE_LIMIT_MB }} MB，每次仅可上传 1 份证明材料</p>
                             </div>
                         </div>
 
@@ -451,7 +454,7 @@ function submit(): void {
                             </div>
                             <div>
                                 <dt><Icon name="file" :size="16" />证明材料</dt>
-                                <dd class="mono">{{ pickedFiles.length }} 件 · {{ formatBytes(totalBytes) }}</dd>
+                                <dd class="mono">{{ pickedFiles.length }} 份 · {{ formatBytes(totalBytes) }}</dd>
                             </div>
                         </dl>
                         <p v-if="statement.trim()" class="arc-quiet arc-confirm-statement">

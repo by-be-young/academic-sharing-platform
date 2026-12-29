@@ -2531,12 +2531,12 @@ deepseekV4.1flash 按用户“全部合入分组主分支，并且修复完善�
 | 验证 | 前端 21 文件 335 项单测、`vue-tsc --noEmit`、`vite build`、`npm run check:docs` 通过；公网 `/notice` 桌面与 375 宽点击页脚跳转正常，`/NOTICE.txt` 响应 `text/plain; charset=utf-8`。经 PR 合入 develop 后重建 `scholaris-web-1` |
 | 交接 | 无独立交接单；仅重建 web 容器，旧镜像保留为 `scholaris-web:before-notice-page-bf9c52b-20261229` |
 
-## 2026-12-29 · 检索分页页码条显示修复 · PRM-CODEGEN-094 · 未评审
+## 2026-12-29 · 检索分页页码条显示修复 · PRM-CODEGEN-095 · 未评审
 
 | 项目 | 记录 |
 | --- | --- |
 | 任务 / 工具 / 模型 | 代码编写第二阶段共同维护，吴昌骏，基线 `943dd823`，豆包 Agent，模型未提供 |
-| 提示词 | [PRM-CODEGEN-094](../../prompts/codegen/PRM-CODEGEN-094-检索分页页码条显示修复.md)，修复检索页页码条显示诡异 |
+| 提示词 | [PRM-CODEGEN-095](../../prompts/codegen/PRM-CODEGEN-095-检索分页页码条显示修复.md)，修复检索页页码条显示诡异 |
 | 范围 | `SearchView.vue` 页码条改为首末页与当前页前后各两页（首三/末三固定展示首/末五页，单页缺口补全），移除 `pagination` 旧样式类与边界虚线样式，深页超窗口页码置灰禁用；`archive.css` 删除 `.is-boundary` 规则；更新 `search-view.spec.ts` 与 `attack-search.spec.ts`；检索页文档升 v1.10、视觉规范升 v3.26 |
 | 验证 | `npm run typecheck` 通过；`npm run test --workspace @asp/web` 23 文件 355 项通过；`npm run build` 通过；`npm run check:docs` 通过（1172 个文本文件、161 份提示词、0 问题）；`git diff --check` 无空白错误；构建产物 SearchView 分片不再包含 `arc-pager pagination` 与 `is-boundary` |
 | 交接 | 无独立交接单；经 PR 合入 develop 并推送 |
@@ -2549,3 +2549,11 @@ deepseekV4.1flash 按用户“全部合入分组主分支，并且修复完善�
 | 范围 | `SearchView.vue` 抽出 `facetYearBounds`，`yearBounds` 仅按未带年份筛选的响应分面更新，带年份筛选的响应不再收缩输入与收束范围；直接打开带年份条件链接时保持 1–9999 宽松范围；`attack-search.spec.ts` 新增 2 项回归用例；建档 PRM-CODEGEN-092 |
 | 验证 | `npm run typecheck`、前端 23 文件 347 项单测、`npm run build`、`npm run check:docs`（1,171 文件 / 160 份提示词 / 0 问题）通过；PR #124 的 `docs`、`verify` 检查通过后合并入 develop（`fec37070`），从合并提交重新构建并经 `publish-web.sh` 发布线上（入口 `assets/index-CJfeYRHu.js`，`SearchView-BCpa1u_g.js`）；公网无头 Chrome 复核：选 2021 后范围仍为 2018–2027，结束年份改 2022、起始年份改 2020 均生效并刷新结果，直接打开 `?yearFrom=2021&yearTo=2021` 后起始年份也可改为 2020 |
 | 交接 | 交接单：[检索页年份起止范围无法调整修复-20261229-交接](交接/检索页年份起止范围无法调整修复-20261229-交接.md) |
+## 2026-12-29 · 学者目录清空关键词未清空修复 · PRM-CODEGEN-093 · 未评审
+| 项目 | 记录 |
+| --- | --- |
+| 任务 / 工具 / 模型 | 代码编写第二阶段共同维护，吴昌骏，基线 `fec37070`，豆包 Agent，模型未提供 |
+| 提示词 | [PRM-CODEGEN-093](../../prompts/codegen/PRM-CODEGEN-093-学者目录清空关键词未清空修复.md)，修复学者目录检索条清空按钮未清空输入并反复填回首位作者 |
+| 范围 | `ScholarsView.vue` 区分首次进入与主动清空（含提交空关键词），清空后停在空态并保留最近成果作者速览，空态文案按有无速览区分；`archive.css` 隐藏浏览器原生搜索清除图标；`attack-search.spec.ts` 新增 2 项回归；`02-学者检索页.md` 升 v1.5 |
+| 验证 | `npm run typecheck`、前端 23 文件 349 项单测、`npm run build`、`npm run check:docs`（1174 个文本文件、161 份提示词、0 个问题）通过；PR #127 CI verify/docs success 合并 develop（`e9322c71`），从合并提交重新构建入口 `assets/index-BzYOcA8R.js`，经 publish-web.sh 合并旧分片发布；公网 1280 宽实测默认 `Yan-xia Cheng` 点清空后 URL 移除 q、输入为空、结果清空并显示空态、速览保留，点选 `Mei-juan Sun` 恢复检索；发布前入口 `assets/index-CJfeYRHu.js` 保留且 200 |
+| 交接 | 交接单：[学者目录清空关键词未清空修复-20261229-交接](交接/学者目录清空关键词未清空修复-20261229-交接.md) |
