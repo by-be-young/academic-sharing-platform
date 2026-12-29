@@ -2475,6 +2475,15 @@ deepseekV4.1flash 按用户“全部合入分组主分支，并且修复完善�
 | 范围 | `ElasticsearchOutputIndex`：`title`/`keyword`/`all` 文本 `multi_match` 统一 `minimum_should_match=3<75%`；`relevance` 且 `q` 非空时 `function_score` 增加 `filter: match_phrase` 优先层（`title`/`all` 判 `title`，`keyword` 判 `keywords_text`，权重取配置和 `w1+w2+w3`，`score_mode=sum`）；同步 SPEC-SRCH-002 v0.9、SPEC-SRCH-001 v0.10、其他构件设计说明书 v0.6、`apps/web/src/data/methods.ts` 与 `ElasticsearchOutputIndexTest`；建档 PRM-CODEGEN-084 |
 | 验证 | `./mvnw.cmd -B -pl search-service -am test` 28 项通过；`npm run typecheck`、`method-entries.spec.ts` 2 项、`npm run build`、`npm run check:docs`（1,148 文件 / 152 提示词 / 0 问题）通过；线上 ES 直接复核后，PR #103 合并入 develop（`bf9c52bf`）并从合并提交重建部署 `scholaris-search-1`（release `search-title-fix-bf9c52bf-20261229`，镜像 `sha256:424c48fa…`，healthy）；公网接口复核完整标题命中 1 项且为 `New monoterpenes from Paeonia lactiflora Pall`，`Paeonia lactiflora` 与省略末词的标题同样命中 1 项，`all` 范围目标升至第 1，`deep learning` 等原有查询结果稳定 |
 | 交接 | 无独立交接单；前端 `methods.ts` 说明改动随 develop 下次 web 发布生效，旧镜像 `scholaris-search:before-title-fix-bf9c52bf-20261229` 保留 |
+## 2026-12-29 · 前端发布分片保留与导航失败恢复 · PRM-CODEGEN-087 · 未评审
+
+| 项目 | 记录 |
+| --- | --- |
+| 任务 / 工具 / 模型 | 代码编写第二阶段共同维护，吴昌骏，基线 `e51b197d`，豆包 Agent，模型未提供 |
+| 提示词 | [PRM-CODEGEN-087](../../prompts/codegen/PRM-CODEGEN-087-前端发布分片保留与导航失败恢复.md)，修复线上偶发点击按钮不跳转、刷新后恢复 |
+| 范围 | 新增 `apps/web/src/composables/navigationRecovery.ts` 并接入 `main.ts`、`viewTransition.ts`、`SummaryList.vue`、`ScholarsView.vue`；新增导航恢复单测；`infra/deploy/docker-compose.yml` 挂载 `apps/web`，`nginx.conf` 指向挂载内 `dist`，新增 `publish-web.sh` 合并旧分片并原子切换；补部署说明文档 |
+| 验证 | 前端 337 项单测通过（新增 4 项）、`npm run typecheck`、`npm run build`；Playwright 验证首次分片 404 自动整页到 `/archive/outputs`、持续 404 仅刷新一次并显示提示；临时目录验证 `publish-web.sh` 保留旧分片与清理过期文件。未提交、推送或合并 |
+| 交接 | 无独立交接单；线上发布待合并 develop 后执行并补记结果 |
 
 ## 2026-12-29 · 刷新页面登录状态保持 · PRM-CODEGEN-088 · 未评审
 
@@ -2493,8 +2502,9 @@ deepseekV4.1flash 按用户“全部合入分组主分支，并且修复完善�
 | 任务 / 工具 / 模型 | 代码编写第二阶段共同维护，吴昌骏，基线 `867b2a93`，豆包 Agent，模型未提供 |
 | 提示词 | [PRM-CODEGEN-089](../../prompts/codegen/PRM-CODEGEN-089-首页学科地形模型性能优化.md)，优化首页右侧学科地形模型加载与切换卡顿 |
 | 范围 | `terrain.ts` 高度场按学科与采样密度缓存、`color-mix` 明暗色换算为 `rgb()` 缓存、地形面片按 32 级明暗批量填充、等高线/林木/地层线/刻度/天线肋条合并单条路径，批量路径以回到起点的 `lineTo` 替代 `closePath`；`TerrainScene.vue` 去除画布 `:key` 重建，后备尺寸按显示宽度 × `min(devicePixelRatio, 2)` 适配并监听尺寸变化 |
-| 验证 | `npm run typecheck`、`apps/web` 内 `vitest run` 的 `home-terrain.spec.ts` 与 `routes.smoke.spec.ts` 38 项、`npm run build` 通过；Chrome 无头 1520×1080 基准整幅绘制 130–155ms → 17–18ms（首次 30ms）、拖动帧 6–9ms → 1–1.5ms；新旧 12 组逐像素对比平均通道差约 1/255 且截图一致；1440×1000 DPR 1 实际首页画布 710×504、切换学科无双帧以上长任务。未提交、推送或合并，未发布公网 |
-| 交接 | 无独立交接单；改动限定在首页地形绘制与画布尺寸适配，线上部署需按发布流程单独进行 |
+| 验证 | `npm run typecheck`、`apps/web` 内 `vitest run` 的 `home-terrain.spec.ts` 与 `routes.smoke.spec.ts` 38 项、`npm run build` 通过；Chrome 无头 1520×1080 基准整幅绘制 130–155ms → 17–18ms（首次 30ms）、拖动帧 6–9ms → 1–1.5ms；新旧 12 组逐像素对比平均通道差约 1/255 且截图一致；1440×1000 DPR 1 实际首页画布 710×504、切换学科无双帧以上长任务。PR #115 合并入 develop（`32f5b3ab`）；基于合并后的 `origin/develop` 重建并仅重建 `scholaris-web-1`，公网入口 `assets/index-CQqfTHY5.js`，`/healthz` 200、`/api/v1/ping` pong，公网 1440 宽复核画布 710×504、切换学科无长任务 |
+| 交接 | 交接单：[首页地形模型性能优化-20261229-交接](交接/首页地形模型性能优化-20261229-交接.md) |
+
 
 ## 2026-12-29 · 关键词跳转检索范围修复 · PRM-CODEGEN-085 · 未评审
 

@@ -118,7 +118,11 @@ function openScholar(event: MouseEvent, id: string): void {
         return
     }
     event.preventDefault()
-    void navigateShared(`scholar:${id}`, () => router.push({ name: 'scholar-detail', params: { id } }))
+    void navigateShared(
+        `scholar:${id}`,
+        () => router.push({ name: 'scholar-detail', params: { id } }),
+        { name: 'scholar-detail', params: { id } },
+    )
 }
 
 /**
