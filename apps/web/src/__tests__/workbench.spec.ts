@@ -47,17 +47,17 @@ it('驳回显示意见，重新申请保留学者和原申请编号，仍可独�
     expect(router.currentRoute.value.query).toEqual({ scholar: '42', previous: 'old' })
 })
 
-it('材料按 multipart 上传，超限、空文件、多文件和错误类型不发请求',async()=>{
+it('材料按 multipart 上传，支持追加多份，超限、空文件与错误类型不发请求',async()=>{
     const send = vi.fn(async (_url:RequestInfo|URL,_init?:RequestInit)=>reply({id:'doc'}))
     configureForTest({fetch:send})
     const file = (size:number,type='application/pdf')=>new File([new Uint8Array(size)],'a.pdf',{type})
     expect(await upload([file(5000000)])).toEqual(['doc'])
     expect(send.mock.calls[0]?.[1]?.body).toBeInstanceOf(FormData)
     expect(send.mock.calls[0]?.[1]?.headers).not.toHaveProperty('Content-Type')
-    await expect(upload([file(10), file(10)])).rejects.toThrow('每次仅可上传一份证明材料')
-    for (const files of [[file(0)],[file(1,'text/html')],[file(5000001)]])
+    expect(await upload([file(10), file(10)])).toEqual(['doc', 'doc'])
+    for (const files of [[file(0)],[file(1,'text/html')],[file(5000001)],[file(5000000),file(5000000),file(5000000),file(5000000),file(1)]])
         await expect(upload(files)).rejects.toThrow()
-    expect(send).toHaveBeenCalledTimes(1)
+    expect(send).toHaveBeenCalledTimes(3)
 })
 
 it('单份材料上传失败后重试复用同一文件对象，成功后不重复上传',async()=>{

@@ -7,12 +7,13 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
-import { ApiError, api } from '@/api/client'
-import type { ScholarPortal } from '@/api/contract'
+import { ApiError, api, session } from '@/api/client'
+import type { OutputSummary, ScholarPortal } from '@/api/contract'
 import { useTask, upload } from '@/api/task'
 import * as workbench from '@/api/workbench'
 import ActionButton from '@/components/ActionButton.vue'
 import Icon from '@/components/Icon.vue'
+import WorkGate from '@/components/WorkGate.vue'
 import MeterBar from '@/components/MeterBar.vue'
 import ScholarAvatar from '@/components/ScholarAvatar.vue'
 import SkeletonBlock from '@/components/SkeletonBlock.vue'
@@ -28,7 +29,11 @@ const STEPS: StepItem[] = [
     { key: 'confirm', label: '确认提交', icon: 'check' },
 ]
 const EVIDENCE_TYPES = 'application/pdf,image/jpeg,image/png'
+const ALLOWED_TYPES = new Set(EVIDENCE_TYPES.split(','))
 const FILE_LIMIT_MB = 5
+const TOTAL_LIMIT_MB = 20
+const FILE_LIMIT_BYTES = FILE_LIMIT_MB * 1_000_000
+const TOTAL_LIMIT_BYTES = TOTAL_LIMIT_MB * 1_000_000
 
 interface Receipt {
     id: string
@@ -53,23 +58,34 @@ const scholar = ref(String(route.params.id ?? route.query.scholar ?? ''))
 const name = ref('')
 const institution = ref('')
 const email = ref('')
-const outputs = ref('')
+const selectedOutputs = ref<string[]>([])
+const outputCandidates = ref<OutputSummary[]>([])
+const outputState = ref<'idle' | 'loading' | 'ready' | 'error'>('idle')
+const outputMessage = ref('')
+let outputSequence = 0
+let outputScholar = ''
 const statement = ref('')
 const files = ref<HTMLInputElement>()
 const pickedFiles = ref<File[]>([])
+const fileError = ref('')
 const submitted = ref(false)
 const receipt = ref<Receipt | null>(null)
 const previous = computed(() => (typeof route.query.previous === 'string' && route.query.previous ? route.query.previous : ''))
 
 const portal = ref<ScholarPortal | null>(null)
+const signedIn = computed(() => Boolean(session.accessToken))
+const loginTo = computed(() => ({
+    name: 'login',
+    query: { redirect: route.fullPath },
+}))
 const portalState = ref<'idle' | 'loading' | 'ready' | 'notFound' | 'forbidden' | 'error'>('idle')
 const portalMessage = ref('')
 let portalSequence = 0
 let portalTimer: ReturnType<typeof setTimeout> | undefined
 
 const totalBytes = computed(() => pickedFiles.value.reduce((sum, file) => sum + file.size, 0))
-const totalMb = computed(() => Math.round((totalBytes.value / 100_000) ) / 10)
-const outputIds = computed(() => [...new Set(outputs.value.split(/[,，\s]+/).filter(Boolean))])
+const totalMb = computed(() => Math.round((totalBytes.value / 1_000_000) * 10) / 10)
+const outputIds = computed(() => [...new Set(selectedOutputs.value)])
 
 const receiptTone = computed<StatusTone>(() => {
     const status = receipt.value?.status ?? ''
@@ -114,16 +130,55 @@ const receiptSteps = computed<TimelineEntry[]>(() => {
     ]
 })
 
+function loadOutputCandidates(id: string): void {
+    const current = ++outputSequence
+    if (id !== outputScholar) {
+        outputScholar = id
+        selectedOutputs.value = []
+    }
+    if (!id || !signedIn.value) {
+        outputCandidates.value = []
+        outputState.value = 'idle'
+        return
+    }
+    outputState.value = 'loading'
+    outputMessage.value = ''
+    api.getScholarOutputs(id)
+        .then((result) => {
+            if (current !== outputSequence) return
+            outputCandidates.value = Array.isArray(result.items) ? result.items : []
+            outputState.value = 'ready'
+        })
+        .catch((error: unknown) => {
+            if (current !== outputSequence) return
+            outputCandidates.value = []
+            outputState.value = 'error'
+            outputMessage.value = error instanceof ApiError ? `${error.message}（traceId: ${error.traceId ?? '—'}）` : '成果列表暂时无法读取。'
+        })
+}
+
 function loadPortal(): void {
+    if (!signedIn.value) {
+        portal.value = null
+        portalState.value = 'idle'
+        outputCandidates.value = []
+        outputState.value = 'idle'
+        outputScholar = ''
+        selectedOutputs.value = []
+        return
+    }
     const id = scholar.value.trim()
     if (!id) {
         portal.value = null
         portalState.value = 'idle'
+        outputCandidates.value = []
+        outputState.value = 'idle'
         return
     }
     const current = ++portalSequence
     portalState.value = 'loading'
     portalMessage.value = ''
+    void loadOutputCandidates(id)
     api.getScholarPortal(id)
         .then((result) => {
             if (current !== portalSequence) return
@@ -167,24 +222,45 @@ function formatBytes(bytes: number): string {
     return `${(bytes / 1_000_000).toFixed(1)} MB`
 }
 
+/** 追加选择/拖入的文件：立即校验格式、单件 5 MB 与合计 20 MB，非法项不进入待上传列表。 */
+function addFiles(incoming: File[]): void {
+    const errors: string[] = []
+    let total = totalBytes.value
+    const next = [...pickedFiles.value]
+    for (const file of incoming) {
+        if (!ALLOWED_TYPES.has(file.type) || !file.size) {
+            errors.push(`「${file.name}」仅支持非空 PDF、JPG 或 PNG`)
+            continue
+        }
+        if (file.size > FILE_LIMIT_BYTES) {
+            errors.push(`「${file.name}」超过单件 ${FILE_LIMIT_MB} MB 上限`)
+            continue
+        }
+        if (total + file.size > TOTAL_LIMIT_BYTES) {
+            errors.push(`「${file.name}」加入后超过合计 ${TOTAL_LIMIT_MB} MB 上限`)
+            continue
+        }
+        if (next.some((known) => known.name === file.name && known.size === file.size && known.lastModified === file.lastModified)) {
+            continue
+        }
+        next.push(file)
+        total += file.size
+    }
+    pickedFiles.value = next
+    fileError.value = errors.length ? errors.join('；') : ''
+}
+
 function onFilesChange(): void {
-    const first = files.value?.files?.[0]
-    pickedFiles.value = first ? [first] : []
+    const incoming = Array.from(files.value?.files ?? [])
+    addFiles(incoming)
+    // 允许再次选择同名文件并追加到列表
+    if (files.value) files.value.value = ''
 }
 
 function onDrop(event: DragEvent): void {
-    const first = event.dataTransfer?.files?.[0]
-    if (!first) return
-    pickedFiles.value = [first]
-    try {
-        if (files.value && event.dataTransfer) {
-            const transfer = new DataTransfer()
-            transfer.items.add(first)
-            files.value.files = transfer.files
-        }
-    } catch {
-        // 个别浏览器不允许写回原生输入框，此时仅使用拖入的文件列表
-    }
+    const incoming = Array.from(event.dataTransfer?.files ?? [])
+    if (!incoming.length) return
+    addFiles(incoming)
 }
 
 function onDragOver(event: DragEvent): void {
@@ -194,6 +270,13 @@ function onDragOver(event: DragEvent): void {
 function removeFile(index: number): void {
     pickedFiles.value = pickedFiles.value.filter((_, position) => position !== index)
     // 清空原生输入框，使再次选择同一文件也能触发变更事件
+    if (files.value) files.value.value = ''
+    fileError.value = ''
+}
+
+function clearFiles(): void {
+    pickedFiles.value = []
+    fileError.value = ''
     if (files.value) files.value.value = ''
 }
 
@@ -231,6 +314,25 @@ function submit(): void {
 
 <template>
     <div class="wrap arc-page">
+        <template v-if="!signedIn">
+            <header class="arc-masthead">
+                <div class="arc-masthead-main">
+                    <span class="eyebrow">ARCHIVE / 05 · CLAIM APPLICATION</span>
+                    <h1>认领申请</h1>
+                </div>
+            </header>
+            <WorkGate
+                icon="claim"
+                kicker="ACCOUNT REQUIRED / 登录后认领"
+                title="登录后申请认领门户"
+                message="认领需要核对申请人身份并保留申请记录，登录后将直接回到当前学者的认领申请。"
+                primary-label="账号登录"
+                :primary-to="loginTo"
+                secondary-label="浏览学者目录"
+                :secondary-to="{ name: 'scholars' }"
+            />
+        </template>
+        <template v-else>
         <header class="arc-masthead">
             <div class="arc-masthead-main">
                 <span class="eyebrow">ARCHIVE / 05 · CLAIM APPLICATION</span>
@@ -352,11 +454,27 @@ function submit(): void {
                     <!-- 第二步：关联成果与证明材料 -->
                     <form v-else-if="step === 1" key="evidence" class="arc-step-panel" @submit.prevent="next">
                         <div class="arc-field-grid">
-                            <label class="arc-field arc-field-wide">
-                                <span>关联成果编号，逗号分隔</span>
-                                <input v-model="outputs" placeholder="例如 900001, 900002" autocomplete="off" />
+                            <div class="arc-field arc-field-wide">
+                                <span>关联成果（仅可选择该学者的成果）</span>
+                                <p v-if="outputState === 'loading'" class="arc-quiet">正在读取目标学者成果…</p>
+                                <p v-else-if="outputState === 'error'" class="arc-quiet" role="alert">
+                                    {{ outputMessage }}
+                                    <button type="button" class="arc-clear" @click="loadOutputCandidates(scholar.trim())">重试</button>
+                                </p>
+                                <p v-else-if="outputState === 'ready' && !outputCandidates.length" class="arc-quiet">
+                                    该学者暂无可关联成果，可不选择成果直接提交。
+                                </p>
+                                <div v-else class="arc-output-picker" role="group" aria-label="可关联成果">
+                                    <label v-for="item in outputCandidates" :key="item.id" class="arc-output-option">
+                                        <input type="checkbox" :value="item.id" v-model="selectedOutputs" />
+                                        <span class="arc-output-main">
+                                            <strong>{{ item.title }}</strong>
+                                            <small class="mono">#{{ item.id }} · {{ item.type }}</small>
+                                        </span>
+                                    </label>
+                                </div>
                                 <small>{{ outputIds.length }} 项成果将随申请提交</small>
-                            </label>
+                            </div>
                             <label class="arc-field arc-field-wide">
                                 <span>申请说明</span>
                                 <textarea maxlength="1024" rows="3" v-model="statement" />
@@ -380,16 +498,23 @@ function submit(): void {
                                     ref="files"
                                     class="sr-only"
                                     type="file"
+                                    multiple
                                     :accept="EVIDENCE_TYPES"
                                     @change="onFilesChange"
                                 />
                                 <span class="arc-dropzone-icon" aria-hidden="true"><Icon name="upload" :size="20" /></span>
                                 <span class="arc-dropzone-text">
                                     <strong>拖放证明材料到此处</strong>
-                                    <small>或点击选择文件</small>
+                                    <small>或点击选择文件，可继续追加多份</small>
                                 </span>
                             </label>
 
+                            <p v-if="fileError" class="arc-alert is-error" role="alert">{{ fileError }}</p>
+
+                            <div v-if="pickedFiles.length" class="arc-file-list-head">
+                                <span>已选 {{ pickedFiles.length }} 份材料</span>
+                                <button type="button" class="arc-clear" @click="clearFiles">一键清空</button>
+                            </div>
                             <ul v-if="pickedFiles.length" class="arc-file-list">
                                 <li v-for="(file, index) in pickedFiles" :key="`${file.name}-${index}`" class="arc-file">
                                     <span class="arc-file-icon" aria-hidden="true"><Icon :name="fileIcon(file)" :size="16" /></span>
@@ -409,17 +534,19 @@ function submit(): void {
                             <div class="arc-capacity">
                                 <div class="arc-capacity-head">
                                     <span>文件大小</span>
-                                    <span class="mono">{{ formatBytes(totalBytes) }} / {{ FILE_LIMIT_MB }} MB</span>
+                                    <span class="mono">{{ formatBytes(totalBytes) }} / {{ TOTAL_LIMIT_MB }} MB</span>
                                 </div>
                                 <MeterBar
-                                    :label="`证明材料大小：${formatBytes(totalBytes)} / ${FILE_LIMIT_MB} MB`"
+                                    :label="`证明材料大小：${formatBytes(totalBytes)} / ${TOTAL_LIMIT_MB} MB`"
                                     :value="totalMb"
-                                    :max="FILE_LIMIT_MB"
+                                    :max="TOTAL_LIMIT_MB"
                                     unit=" MB"
                                     size="lg"
                                     tone="signal"
                                 />
-                                <p class="arc-capacity-note">单个文件上限 {{ FILE_LIMIT_MB }} MB，每次仅可上传 1 份证明材料</p>
+                                <p class="arc-capacity-note">
+                                    单个文件上限 {{ FILE_LIMIT_MB }} MB，合计上限 {{ TOTAL_LIMIT_MB }} MB；可多次选择或拖放追加，选择时即时校验
+                                </p>
                             </div>
                         </div>
 
@@ -475,5 +602,6 @@ function submit(): void {
                 </Transition>
             </fieldset>
         </section>
+        </template>
     </div>
 </template>

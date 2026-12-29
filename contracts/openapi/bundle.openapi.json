@@ -12284,7 +12284,7 @@
     "decision": "D-02",
     "defaultSize": 20,
     "maxSize": 100,
-    "maxPageWindow": 10000,
+    "maxPageWindow": 2000000,
     "pitKeepAliveSeconds": 120,
     "cursorMaxAgeSeconds": 900,
     "description": "普通列表页码>=1、默认20、上限100超限截断并返回生效size；非法page/size返回400。成果深分页采用PIT+search_after，page与cursor互斥；有效page*size<=10000。游标服务端校验并绑定查询/排序/可见范围/快照；过滤排序改变须重查；PIT每次保活2分钟，应用游标从首次查询起最长15分钟。无效/到期/权限变化/旧索引移除400并给可区分原因要求重查；索引切换不静默迁移旧游标，旧索引清理兼容活动PIT。榜单另按固定快照。"

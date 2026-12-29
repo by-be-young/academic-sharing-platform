@@ -302,8 +302,9 @@ export function drawTerrain(canvas: HTMLCanvasElement, scene: number, angle: num
         ellipse(380, 145, 17, 16, yellow, ink, 2)
         c.save()
         c.translate(380, 108)
-        c.rotate(-.5 * Math.cos(angle - .55))
-        const depth = 17 + 15 * (1 + Math.sin(angle - .55))
+        // 天线朝向与地表投影共用同一方位角，避免旋转时建筑与地面反向。
+        c.rotate(0.32 * Math.sin(angle))
+        const depth = 17 + 15 * (1 + Math.cos(angle))
         c.translate(0, 34 - depth)
         for (let i = 0; i <= 16; i++) {
             const r = .12 + .88 * i / 16

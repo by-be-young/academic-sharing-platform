@@ -30,6 +30,7 @@ class ElasticsearchScholarIndex implements Index {
         var filters = new ArrayList<Object>();
         if (!query.fields().isEmpty()) filters.add(Map.of("terms", Map.of("field_codes", query.fields())));
         if (!query.institutions().isEmpty()) filters.add(Map.of("terms", Map.of("institution_id", query.institutions())));
+        if (query.claimState() != null) filters.add(Map.of("term", Map.of("claim_status", query.claimState())));
         if (!query.includeMock()) {
             filters.add(Map.of("bool", Map.of("must_not", List.of(Map.of("term", Map.of("is_mock", true))))));
         }

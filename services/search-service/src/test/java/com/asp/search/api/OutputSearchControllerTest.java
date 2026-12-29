@@ -27,8 +27,11 @@ class OutputSearchControllerTest {
         assertEquals(100, query.size());
         assertEquals(Sort.relevance, query.criteria().sort());
         assertEquals(SearchIn.all, query.criteria().searchIn());
-        parameters.set("page", "101");
-        assertEquals("use_cursor_beyond_page_window",
+        // 1001 页（10,010 条）在扩大后的线性分页窗口内可直接访问。
+        parameters.set("page", "1001");
+        assertEquals(1001, OutputSearchController.parse(parameters, "test").page());
+        parameters.set("page", "20001");
+        assertEquals("page_out_of_window",
                 assertThrows(InvalidQuery.class, () -> OutputSearchController.parse(parameters, "test")).reason());
     }
 
