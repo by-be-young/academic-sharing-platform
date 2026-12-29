@@ -311,3 +311,4 @@ git add prompts/ && git commit -m "feat(prompts): 新增 PRM-CODEGEN-001 服务�
 | [`PRM-CODEGEN-082`](./codegen/PRM-CODEGEN-082-页脚按视觉规范重做.md) | 页脚按档案工业风视觉规范重做：品牌区、分栏入口、键帽快捷键与沉底版权条 | 1.0.0 | 4/5（Agent评估） | 未评审 | 吴昌骏 |
 | [`PRM-CODEGEN-083`](./codegen/PRM-CODEGEN-083-认领状态不一致修复.md) | 认领通过后同步 ES 学者投影的 claim_status 并定时对账，修复线上列表与详情认领状态不一致 | 1.0.0 | 4/5（Agent评估） | 未评审 | 吴昌骏 |
 | [`PRM-CODEGEN-084`](./codegen/PRM-CODEGEN-084-检索命中规则与短语优先修复.md) | 修复检索默认 OR 匹配导致完整标题命中近全库且目标排不进第一页：收紧命中阈值 `3<75%` 并增加完整短语优先层 | 1.0.0 | 4/5（Agent评估） | 未评审 | 吴昌骏 |
+| [`PRM-CODEGEN-087`](./codegen/PRM-CODEGEN-087-前端发布分片保留与导航失败恢复.md) | 修复线上偶发点击按钮不跳转、刷新后恢复：前端识别懒加载分片失败并整页恢复到目标路由，部署侧保留旧哈希分片并原子替换静态目录 | 1.0.0 | 4/5（Agent评估） | 未评审 | 吴昌骏 |

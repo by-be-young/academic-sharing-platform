@@ -43,7 +43,11 @@ function openOutput(event: MouseEvent, id: string): void {
         return
     }
     event.preventDefault()
-    void navigateShared(`output:${id}`, () => router.push({ name: 'output-detail', params: { id } }))
+    void navigateShared(
+        `output:${id}`,
+        () => router.push({ name: 'output-detail', params: { id } }),
+        { name: 'output-detail', params: { id } },
+    )
 }
 
 function hasUnclaimed(item: OutputSummary): boolean {

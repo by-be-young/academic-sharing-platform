@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { resetNavigationRecovery } from '@/composables/navigationRecovery'
 import {
     SHARED_VT_NAME,
     canUseSharedViewTransition,
@@ -28,6 +29,8 @@ describe('L3 共享元素过渡', () => {
     afterEach(() => {
         setStartViewTransition(undefined)
         clearSharedViewTransition()
+        resetNavigationRecovery()
+        window.sessionStorage.clear()
         sharedVTActive.value = false
         document.body.innerHTML = ''
         document.documentElement.classList.remove('vt-shared')
@@ -117,6 +120,24 @@ describe('L3 共享元素过渡', () => {
         expect(sharedVTActive.value).toBe(false)
         expect(document.documentElement.classList.contains('vt-shared')).toBe(false)
         expect(source.style.viewTransitionName).toBe('')
+    })
+
+    it('分片加载失败时给出恢复提示，而不是静默吞掉', async () => {
+        setMatchMedia(false)
+        window.sessionStorage.setItem('scholaris:chunk-reload-at', String(Date.now()))
+        const navigate = vi.fn().mockRejectedValue(new TypeError('Failed to fetch dynamically imported module: /assets/OutputView-x.js'))
+        const start = vi.fn((update: () => void | Promise<void>) => {
+            const run = Promise.resolve().then(update)
+            return {
+                finished: run.then(() => Promise.reject(new TypeError('Failed to fetch dynamically imported module'))),
+                skipTransition: vi.fn(),
+            }
+        })
+        setStartViewTransition(start)
+
+        await navigateShared('output:9', navigate, { name: 'output-detail', params: { id: '9' } })
+        expect(document.getElementById('scholaris-resource-notice')).not.toBeNull()
+        expect(sharedVTActive.value).toBe(false)
     })
 
     it('同一键只标记一个源元素，已有共享名会被清理', () => {
