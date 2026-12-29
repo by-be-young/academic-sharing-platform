@@ -87,15 +87,19 @@ class StatsHttpTest {
         assertEquals(8, forecast.at("/data/history").size());
         assertEquals("2025", forecast.at("/data/history/7/period").asText());
         assertEquals("2026", forecast.at("/data/forecast/0/period").asText());
-        assertEquals("2027", forecast.at("/data/forecast/1/period").asText());
+        assertEquals(2, forecast.at("/data/forecast").size());
+        assertEquals("rolling_annual_models-v2", forecast.at("/data/methodVersion").asText());
+        assertEquals("model", forecast.at("/data/horizons/0/kind").asText());
+        assertEquals("2027", forecast.at("/data/horizons/1/period").asText());
+        assertEquals("model", forecast.at("/data/horizons/1/kind").asText());
         try (var files = Files.list(directory.resolve("audit"))) {
             var run = files.map(file -> {
                 try { return JSON.readTree(file.toFile()); }
                 catch (Exception failure) { throw new AssertionError(failure); }
             }).filter(saved -> id.equals(saved.path("snapshotId").asText())).findFirst().orElseThrow();
-            assertEquals(5, run.at("/evaluation/training").size());
-            assertEquals(3, run.at("/evaluation/validation").size());
-            assertEquals(2023, run.at("/evaluation/validation/0/year").asInt());
+            assertEquals(5, run.at("/evaluation/horizons/0/initialTraining").size());
+            assertEquals(3, run.at("/evaluation/horizons/0/validation").size());
+            assertEquals(2023, run.at("/evaluation/horizons/0/validation/0/year").asInt());
             assertEquals("10", run.at("/scope/institutionId").asText());
             JSON.writerWithDefaultPrettyPrinter().writeValue(Path.of("target/c2-02-forecast-evaluation.json").toFile(), run);
         }
@@ -136,6 +140,11 @@ class StatsHttpTest {
             assertTrue(result.at("/data/forecast").isEmpty());
             if (field.equals("FAIL")) {
                 assertTrue(result.at("/data/mae").asDouble() > result.at("/data/baselineMae").asDouble());
+                for (var target : result.at("/data/horizons")) {
+                    assertEquals("baseline", target.path("kind").asText());
+                    assertEquals("all_models_worse_than_baseline", target.path("reason").asText());
+                    assertEquals(10.0, target.path("value").asDouble());
+                }
             }
         }
     }
@@ -173,8 +182,9 @@ class StatsHttpTest {
         for (int year = 2020; year <= 2022; year++) {
             outputs.add(output(outputs.size() + 1, year, 2, 1));
         }
-        for (int year = 2018; year <= 2027; year++) {
-            for (int count = 0; count < (year < 2023 ? 1 : 11); count++) {
+        int[] fallbackCounts = {4, 4, 4, 7, 10, 9, 10, 10};
+        for (int year = 2018; year <= 2025; year++) {
+            for (int count = 0; count < fallbackCounts[year - 2018]; count++) {
                 outputs.add(output(outputs.size() + 1, year, 3, 1));
             }
         }

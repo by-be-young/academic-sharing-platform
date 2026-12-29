@@ -2613,3 +2613,14 @@ deepseekV4.1flash 按用户“全部合入分组主分支，并且修复完善�
 | 范围 | `router/index.ts` 的 `scrollBehavior` 增加锚点分支：同页仅哈希变化时按 `html { scroll-padding-top }` 计算目标区块落点并平滑滚动，跨页与首屏带锚点进入时等待目标区块挂载后落位，同页筛选分页仍保留位置；`HomeView.vue` 概览指标卡补点击兜底，地址已含同一哈希时主动滚动目标区块；`routes.smoke.spec.ts` 补锚点滚动用例与两条锚点链接断言；视觉规范升 v3.29、UI 设计说明书升 v2.2 |
 | 验证 | `npm run typecheck` 通过；`npm run test --workspace @asp/web` 20 文件 337 项通过（新增 3 项）；`npm run build` 通过；Chrome 1366/375 本地接公网网关与公网实测：点击学科方向 `scrollY` 774→1295、目标顶边 96px；点击成果类型 774→1002、目标顶边 96px；同哈希重复点击 300→1002；直接打开 `/#hm-disciplines` 与 375 宽点击同样落位。合入前基于 `origin/develop` 在分支 `feature/fix/home-anchor-scroll` 重跑 `npm run typecheck`、`npm run test --workspace @asp/web`（22 文件 346 项）、`npm run build`、`npm run check:docs`（1164 个文本文件、158 份提示词、0 问题）均通过 |
 | 交接 | 无独立交接单；以 `origin/develop`（`e51b197d`）隔离工作树构建并发布 `web-ui-anchor-20261229`，入口 `assets/index-_mZMnkvF.js`，60 个文件校验通过，仅重建 `scholaris-web-1`（healthy）且其他容器未变，旧镜像保留为 `scholaris-web:before-web-ui-anchor-20261229`，公网复核截图存 `build/ui/verify-anchor/public-*.png` |
+
+### 2026-12-29 领域预测多模型回测
+
+| 项目 | 内容 |
+| --- | --- |
+| 阶段与范围 | 代码阶段后续优化，共同维护。按会话授权更新预测算法、统计接口、趋势页、SRS/SPEC 和回归测试。 |
+| 工具与提示词 | Codex（GPT-6），[`PRM-CODEGEN-101`](../../prompts/codegen/PRM-CODEGEN-101-领域预测多模型回测.md)。 |
+| 基线 | `44c1b279` 对应的开发版本，独立目录验证。 |
+| 产出 | 按步长滚动回测，六种模型与末期实绩基线比较，逐年返回预测、基线参考或缺样，保留候选评分并更新 HTTP 样例。 |
+| 实际验证 | stats-service 41 项和 commons 5 项测试通过；趋势和方法说明 23 项测试通过；Vue 类型检查、生产构建、57 项操作的聚合契约一致性检查、统计契约 3 项通过。 |
+| 验证范围 | 覆盖分步长换模型、自然年截断、筛选导致的跨年步长、同误差、基线参考、缺样、HTTP 输出及记录落盘。方案 A 经用户确认。使用 30 个公网领域 2018–2025 年历史在本地回放，2026 年 20 个、2027 年 25 个、两年同时 18 个通过。独立复算 60 个目标与 360 个候选误差一致。独立接口复核待完成。 |

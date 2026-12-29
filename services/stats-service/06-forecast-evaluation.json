@@ -1,7 +1,7 @@
 {
   "snapshotId" : "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm7-JiHw5uV6SLHFlKU543U",
   "metricVersion" : "metric-v1",
-  "methodVersion" : "moving_average_3-v2",
+  "methodVersion" : "rolling_annual_models-v2",
   "scope" : {
     "yearFrom" : 2018,
     "yearTo" : 2027,
@@ -11,41 +11,115 @@
   "dataAsOf" : "2026-12-17T00:00:00Z",
   "evaluatedAt" : "2026-12-29T00:00:00Z",
   "evaluation" : {
-    "state" : "READY",
-    "training" : [ {
-      "year" : 2018,
-      "value" : 4.0
-    }, {
-      "year" : 2019,
-      "value" : 1.0
-    }, {
-      "year" : 2020,
-      "value" : 1.0
-    }, {
-      "year" : 2021,
-      "value" : 1.0
-    }, {
-      "year" : 2022,
-      "value" : 1.0
-    } ],
-    "validation" : [ {
-      "year" : 2023,
-      "value" : 1.0
-    }, {
-      "year" : 2024,
-      "value" : 1.0
-    }, {
-      "year" : 2025,
-      "value" : 1.0
-    } ],
-    "mae" : 0.0,
-    "baselineMae" : 0.0,
-    "forecast" : [ {
+    "horizons" : [ {
       "year" : 2026,
-      "value" : 1.0
+      "steps" : 1,
+      "kind" : "MODEL",
+      "value" : 1.0,
+      "method" : "moving_average_3",
+      "best" : {
+        "method" : "moving_average_3",
+        "mae" : 0.0
+      },
+      "baselineMae" : 0.0,
+      "initialTraining" : [ {
+        "year" : 2018,
+        "value" : 4.0
+      }, {
+        "year" : 2019,
+        "value" : 1.0
+      }, {
+        "year" : 2020,
+        "value" : 1.0
+      }, {
+        "year" : 2021,
+        "value" : 1.0
+      }, {
+        "year" : 2022,
+        "value" : 1.0
+      } ],
+      "validation" : [ {
+        "year" : 2023,
+        "value" : 1.0
+      }, {
+        "year" : 2024,
+        "value" : 1.0
+      }, {
+        "year" : 2025,
+        "value" : 1.0
+      } ],
+      "scores" : [ {
+        "method" : "moving_average_3",
+        "mae" : 0.0
+      }, {
+        "method" : "weighted_moving_average_3",
+        "mae" : 0.0
+      }, {
+        "method" : "linear_trend",
+        "mae" : 0.9523809523809524
+      }, {
+        "method" : "exponential_smoothing",
+        "mae" : 0.109375
+      }, {
+        "method" : "mean_increment",
+        "mae" : 0.6166666666666667
+      }, {
+        "method" : "median_increment",
+        "mae" : 0.0
+      } ]
     }, {
       "year" : 2027,
-      "value" : 1.0
+      "steps" : 2,
+      "kind" : "MODEL",
+      "value" : 1.0,
+      "method" : "moving_average_3",
+      "best" : {
+        "method" : "moving_average_3",
+        "mae" : 0.0
+      },
+      "baselineMae" : 0.0,
+      "initialTraining" : [ {
+        "year" : 2018,
+        "value" : 4.0
+      }, {
+        "year" : 2019,
+        "value" : 1.0
+      }, {
+        "year" : 2020,
+        "value" : 1.0
+      }, {
+        "year" : 2021,
+        "value" : 1.0
+      } ],
+      "validation" : [ {
+        "year" : 2023,
+        "value" : 1.0
+      }, {
+        "year" : 2024,
+        "value" : 1.0
+      }, {
+        "year" : 2025,
+        "value" : 1.0
+      } ],
+      "scores" : [ {
+        "method" : "moving_average_3",
+        "mae" : 0.0
+      }, {
+        "method" : "weighted_moving_average_3",
+        "mae" : 0.0
+      }, {
+        "method" : "linear_trend",
+        "mae" : 1.0
+      }, {
+        "method" : "exponential_smoothing",
+        "mae" : 0.21875
+      }, {
+        "method" : "mean_increment",
+        "mae" : 1.0
+      }, {
+        "method" : "median_increment",
+        "mae" : 0.0
+      } ]
     } ]
   }
 }

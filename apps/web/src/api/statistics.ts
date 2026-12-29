@@ -48,7 +48,22 @@ interface Analytics {
     snapshotId: string | null
 }
 export interface Point { period: string; value: number }
+export interface ForecastHorizon {
+    period: string
+    steps: number
+    kind: 'model' | 'baseline' | 'insufficient_data'
+    value: number | null
+    method: string | null
+    bestModel: string | null
+    mae: number | null
+    baselineMae: number | null
+    validationYears: number[]
+    reason: 'lowest_mae_within_baseline' | 'all_models_worse_than_baseline' | 'insufficient_history'
+}
+
 export interface Forecast {
+    methodVersion?: string
+    horizons?: ForecastHorizon[]
     state: 'ready' | 'insufficient_data' | 'prediction_unavailable'
     snapshotId: string | null
     history: Point[]

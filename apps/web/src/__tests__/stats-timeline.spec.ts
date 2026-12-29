@@ -307,6 +307,40 @@ describe('页面 06 统计分析（P3 四个子页）', () => {
         expect(extra.some(path => path.endsWith('/forecast'))).toBe(false)
     })
 
+    it('逐年区分模型预测与基线参考并展示回测依据', async () => {
+        respond(url => {
+            switch (url.pathname.split('/').pop()) {
+                case 'trends': return snapshot([])
+                case 'forecast': return {
+                    state: 'ready', snapshotId: 'fixed', methodVersion: 'rolling_annual_models-v2',
+                    history: [{ period: '2025', value: 100 }], forecast: [{ period: '2026', value: 110 }],
+                    method: 'linear_trend', mae: 1, baselineMae: 2,
+                    horizons: [
+                        { period: '2026', steps: 1, kind: 'model', method: 'linear_trend',
+                            bestModel: 'linear_trend', value: 110, mae: 1, baselineMae: 2,
+                            validationYears: [2022, 2023, 2024, 2025], reason: 'lowest_mae_within_baseline' },
+                        { period: '2027', steps: 2, kind: 'baseline', method: 'last_observation',
+                            bestModel: 'median_increment', value: 100, mae: 5, baselineMae: 4,
+                            validationYears: [2023, 2024, 2025], reason: 'all_models_worse_than_baseline' },
+                    ],
+                }
+                default: return network
+            }
+        })
+        const { wrapper } = await mountView(StatsTrendsView, '/stats/trends?field=AI')
+        await settle()
+        const cards = wrapper.findAll('[aria-label="分年度预测评估"] section')
+        expect(cards).toHaveLength(2)
+        for (const text of ['2026 年 · 1 步', '预测值 · 线性趋势', '回测 4 期', '模型 MAE 1 · 基线 MAE 2']) {
+            expect(cards[0].text()).toContain(text)
+        }
+        for (const text of ['2027 年 · 2 步', '基线参考值 · 沿用末年实绩', '中位数增量', '模型 MAE 5 · 基线 MAE 4']) {
+            expect(cards[1].text()).toContain(text)
+        }
+        expect(wrapper.get('.st-bar-rect.is-baseline').attributes('stroke-dasharray')).toBe('3 2')
+        expect(wrapper.get('.st-mini-table tr.is-baseline').text()).toContain('基线参考值')
+    })
+
     it('合作网络以同一快照计算中心度与路径，路径节点可回到学者门户', async () => {
         const requests = respond(url => {
             switch (url.pathname.split('/').pop()) {
