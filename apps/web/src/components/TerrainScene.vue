@@ -11,12 +11,29 @@ const bearing = ref(initial)
 const zoom = ref(false)
 let drag: { x: number; angle: number } | undefined
 let frame = 0
+let observer: ResizeObserver | undefined
 
-// 只在视角、学科或主题变化时重绘，静置时不运行渲染循环。
+// 画布分辨率跟随实际显示宽度与设备像素比（封顶 2 倍），小尺寸显示时不再固定按 1520×1080 全量绘制。
+function fit(): void {
+    const el = canvas.value
+    if (!el) return
+    const width = el.clientWidth
+    if (!width) return
+    const ratio = Math.min(window.devicePixelRatio || 1, 2) * (zoom.value ? 1.28 : 1)
+    const nextWidth = Math.max(320, Math.round(width * ratio))
+    const nextHeight = Math.round(nextWidth * 540 / 760)
+    if (el.width === nextWidth && el.height === nextHeight) return
+    el.width = nextWidth
+    el.height = nextHeight
+}
+
+// 只在视角、学科、主题或尺寸变化时重绘，静置时不运行渲染循环。
 function render() {
     cancelAnimationFrame(frame)
     frame = requestAnimationFrame(() => {
-        if (canvas.value) drawTerrain(canvas.value, props.scene, bearing.value * Math.PI / 180, !!drag)
+        if (!canvas.value) return
+        fit()
+        drawTerrain(canvas.value, props.scene, bearing.value * Math.PI / 180, !!drag)
     })
 }
 function rotate(angle: number) {
@@ -38,10 +55,20 @@ function finish() {
     drag = undefined
     render()
 }
-onMounted(render)
-watch([bearing, theme], render, { flush: 'post' })
+onMounted(() => {
+    fit()
+    render()
+    if (typeof ResizeObserver !== 'undefined' && canvas.value) {
+        observer = new ResizeObserver(() => render())
+        observer.observe(canvas.value)
+    }
+})
+watch([bearing, theme, zoom], render, { flush: 'post' })
 watch(() => props.scene, () => { reset(); render() })
-onBeforeUnmount(() => cancelAnimationFrame(frame))
+onBeforeUnmount(() => {
+    cancelAnimationFrame(frame)
+    observer?.disconnect()
+})
 </script>
 <template>
     <div class="model-stage">
@@ -66,7 +93,7 @@ onBeforeUnmount(() => cancelAnimationFrame(frame))
                 <path d="M14 346h50m632 0h50M380 32v28M380 505v25M40 85h16m-8-8v16M706 461h16m-8-8v16" />
             </g>
         </svg>
-        <canvas ref="canvas" :key="scene" class="model" :class="{ magnified: zoom }" width="1520" height="1080"
+        <canvas ref="canvas" class="model" :class="{ magnified: zoom }" width="1520" height="1080"
             role="img" aria-label="学科地形示意图，可拖动旋转，双击回正"
             @pointerdown="start" @pointermove="move" @lostpointercapture="finish" @dblclick="reset" />
         <div class="model-tools">

@@ -2443,7 +2443,6 @@ deepseekV4.1flash 按用户“全部合入分组主分支，并且修复完善�
 | 任务 / 工具 / 模型 | 代码编写第二阶段共同维护，吴昌骏，基线 `79506fbd`，豆包 Agent，模型未提供 |
 | 提示词 | [PRM-CODEGEN-082](../../prompts/codegen/PRM-CODEGEN-082-页脚按视觉规范重做.md)，按档案工业风视觉规范重做页脚 |
 | 范围 | 重做 `AppFooter.vue`：品牌区、浏览/账户/参考/快捷键四栏与沉底版权条；收敛 `app.css`、`atlas.css` 中旧页脚平铺样式；同步视觉规范 v3.22 |
-| 验证 | 页脚相关 17 项单测通过；`vue-tsc --noEmit` 通过；1440/1280/1024/768/640/390/360/320 宽与深浅主题 Chrome 走查，页脚无溢出。未提交、推送或合并 |
 | 交接 | 无独立交接单；改动均在 `apps/web` 与 UI 视觉文档内 |
 
 ## 2026-12-29 · 认领状态不一致修复 · PRM-CODEGEN-083 · 未评审
@@ -2453,7 +2452,6 @@ deepseekV4.1flash 按用户“全部合入分组主分支，并且修复完善�
 | 任务 / 工具 / 模型 | 代码编写第二阶段共同维护，吴昌骏，基线 `79506fbd`，豆包 Agent，模型未提供 |
 | 提示词 | [PRM-CODEGEN-083](../../prompts/codegen/PRM-CODEGEN-083-认领状态不一致修复.md)，修复认领状态不一致的 bug |
 | 范围 | `ClaimPorts` 新增 `ClaimProjection`；`ClaimService` 审核通过、`AppealService` 申诉通过提交后即时更新 `asp_scholars` 投影 `claim_status`；新增 `ElasticsearchScholarClaims` 与定时对账，修复线上 Yan-xia Cheng 的投影漂移；同步服务 README |
-| 验证 | `./mvnw.cmd -B -pl scholar-service -am test` 57 项通过、2 项跳过；线上重建 `scholaris-scholar-1` 后首轮对账置为已认领 1 条，公网检索列表与门户详情均返回 `claimState=claimed`。未提交、推送或合并 |
 | 交接 | 无独立交接单；投影同步失败由定时对账兜底，旧镜像 `scholaris-scholar:before-claim-sync-20261229` 保留 |
 
 ## 2026-12-29 · 认证页无效文字清理 · PRM-CODEGEN-086 · 未评审
@@ -2486,3 +2484,14 @@ deepseekV4.1flash 按用户“全部合入分组主分支，并且修复完善�
 | 范围 | `AuthController` 注册、登录、刷新同时下发非 HttpOnly、Secure、SameSite=Strict、Path=/ 的 `csrf_token` 双提交 Cookie，退出令两个 Cookie 立即过期；`client.ts` 新增 `readCsrfCookie`、`restoreSession` 与并发刷新合并，页面重载时由 Cookie 取 CSRF 值刷新恢复会话；`main.ts` 挂载前等待会话恢复；契约 `auth.openapi.yaml`、`common.openapi.yaml` 及聚合产物同步；SPEC-SEC-001 升 v1.3；同步 auth-service README、接口设计说明书、C1-07 接入与测试报告 |
 | 验证 | `auth-service` 测试 24 项、`gateway` 测试 7 项通过；前端全量单测 21 文件 342 项（含新增 `session-restore.spec.ts` 5 项）通过；`vue-tsc --noEmit`、`vite build`、`npm run check:docs` 与 `build-api-bundle.mjs --check` 通过。PR #114 经 `verify`×2 与 `docs` 检查通过后合并入 develop（`c21cfd8e`），并从合并提交重新构建部署：auth 发布 `auth-session-c21cfd8e-20261229-v2`（镜像 `scholaris-auth:latest`→`sha256:4fe629ab…`，`app.jar` 与 `service.jar` 均为新包，容器 healthy；首次 overlay 沿用旧入口 `java -jar app.jar` 未生效，改为覆盖 `app.jar` 并显式声明 ENTRYPOINT 后重建）、web 发布 `web-ui-c21cfd8e-20261229`（镜像 `sha256:ec6692b7…`，healthy，其他容器未变，公网首页引用 `assets/index-CE_CQMiy.js`）。公网闭环复核：登录 200 同时下发 `refresh_token`（HttpOnly/Secure/SameSite=Strict/Path=/api/v1/auth）与 `csrf_token`（非 HttpOnly/Secure/SameSite=Strict/Path=/，值与响应体 `csrfToken` 一致），以 `csrf_token` 作 `X-CSRF-Token` 刷新 200 并轮换两 Cookie、返回身份，退出 200 清除两 Cookie，退出后旧刷新 Cookie 再刷新返回 401 |
 | 交接 | 无独立交接单；公网接口与前端入口已复核，未在真实浏览器人工点检刷新页面；旧镜像 `scholaris-auth:before-session-c21cfd8e-20261229`、`scholaris-web:before-web-ui-c21cfd8e-20261229` 保留用于回滚 |
+
+## 2026-12-29 · 首页学科地形模型性能优化 · PRM-CODEGEN-089 · 未评审
+
+| 项目 | 记录 |
+| --- | --- |
+| 任务 / 工具 / 模型 | 代码编写第二阶段共同维护，吴昌骏，基线 `867b2a93`，豆包 Agent，模型未提供 |
+| 提示词 | [PRM-CODEGEN-089](../../prompts/codegen/PRM-CODEGEN-089-首页学科地形模型性能优化.md)，优化首页右侧学科地形模型加载与切换卡顿 |
+| 范围 | `terrain.ts` 高度场按学科与采样密度缓存、`color-mix` 明暗色换算为 `rgb()` 缓存、地形面片按 32 级明暗批量填充、等高线/林木/地层线/刻度/天线肋条合并单条路径，批量路径以回到起点的 `lineTo` 替代 `closePath`；`TerrainScene.vue` 去除画布 `:key` 重建，后备尺寸按显示宽度 × `min(devicePixelRatio, 2)` 适配并监听尺寸变化 |
+| 验证 | `npm run typecheck`、`apps/web` 内 `vitest run` 的 `home-terrain.spec.ts` 与 `routes.smoke.spec.ts` 38 项、`npm run build` 通过；Chrome 无头 1520×1080 基准整幅绘制 130–155ms → 17–18ms（首次 30ms）、拖动帧 6–9ms → 1–1.5ms；新旧 12 组逐像素对比平均通道差约 1/255 且截图一致；1440×1000 DPR 1 实际首页画布 710×504、切换学科无双帧以上长任务。未提交、推送或合并，未发布公网 |
+| 交接 | 无独立交接单；改动限定在首页地形绘制与画布尺寸适配，线上部署需按发布流程单独进行 |
+
