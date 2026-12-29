@@ -2592,3 +2592,13 @@ deepseekV4.1flash 按用户“全部合入分组主分支，并且修复完善�
 | 范围 | `SearchView.vue` 增加 `RECOMMEND_SIZE=6`、`RECOMMEND_SORT='citations'`、`MAX_SEARCH_PAGES=10`、`MAX_SEARCH_RESULTS=100`；无已生效条件时请求四类 OR 兜底 `sort=citations&page=1&size=6` 并保留分面，隐藏全库总数/页码/排序分段/分页与计数徽标，显示推荐结果头与页尾引导；检索态页码与跳页上限 10，超 100 条标注仅展示前 100 条，`page>10` 且存在条件时不发请求并显示返回第一页；已生效关键词改由 URL `q` 派生；`archive.css` 新增 `.arc-rec-note`；更新 `search-view.spec.ts`、`attack-search.spec.ts`；页面 00 升 v1.17、页面 01 升 v1.13、UI 设计说明书升 v2.1、视觉规范升 v3.28、UI 与交互优化计划升 v0.19 |
 | 验证 | `npm run typecheck` 通过；`npm run test --workspace @asp/web` 23 文件 360 项通过；`npm run build` 通过；`npm run check:docs` 通过（1181 个文本文件、166 份提示词、0 个问题）；`git diff --check` 无空白错误；PR #141 的 `docs` 与 `verify` 检查通过后合并 develop（`0e9cba22`）；从合并提交重新构建前端（入口 `assets/index-XHPHh3PL.js`、样式 `assets/index-Cdqtzycp.css`），打包 62 个文件经 `publish-web.sh` 原子发布到线上并逐文件校验通过；公网入口与本地 JS SHA256 一致（`85f960b41c5d1ab700c240dc5c14425b00eaec9790a11e1c77c5857984cb1af2`），旧入口 `assets/index-An43gI3I.js` 保留且 200，`https://124.70.96.229/api/v1/ping` 返回 `pong`；公网无头 Chrome 复核：空条件 `/archive/outputs` 显示 6 条、`06 项推荐 按被引量精选`、页尾引导语且无分页；`?q=learning` 显示 10 条、`第 1 / 10 页 共 17252 项 仅展示前 100 条`、页码条仅 1～5 与 10；直接访问 `?page=101` 显示“仅展示前 100 条结果”与“返回第一页”，点击后回到 `?q=learning` 并恢复 10 条结果 |
 | 交接 | 无独立交接单；经 PR #141 合入 develop（`0e9cba22`）并完成线上前端发布，发布包与校验清单存 `build/deploy/release-search-rec-0e9cba22/`，发布脚本 `build/deploy/deploy-web-search-rec-0e9cba22.sh` |
+
+## 2026-12-29 · 基础设施目录与部署检查 · PRM-CODEGEN-099 · 初版已通过评审
+
+| 项目 | 记录 |
+| --- | --- |
+| 任务 / 工具 / 模型 | 代码编写第二阶段收口，共同维护，初查 `ea7c2134`，整合基线 `13713219`，Codex，GPT-6 |
+| 提示词 | [PRM-CODEGEN-099](../../prompts/codegen/PRM-CODEGEN-099-基础设施目录与部署检查.md) |
+| 范围 | `infra` 编排检查与 HTTP 巡检、Makefile、第二阶段 CI、部署与运维 v1.3、项目导航 v2.1 和索引。整合 F2-02 演练、定期备份、容器资源告警与验收材料 |
+| 验证 | 三套编排、10 项运维测试、3 项文档测试与文档门禁通过。14 服务启动、三项 HTTP 巡检、越限告警、日周备份导入、四类样本恢复和 ES 重建通过。生产未变更 |
+| 评审与交接 | [交接记录](交接/基础设施目录与部署检查-20261229-交接.md)，初版审核人雷俊杰，后续集成验证见 PR |
