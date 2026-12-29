@@ -59,15 +59,17 @@ export function useTask() {
     return { busy, message, failed, error, run }
 }
 
-/** 同一次选中的文件对象在重试时复用已成功引用，避免第二件失败后丢失首件或重复上传。 */
+/** 同一文件对象在提交失败重试时复用已成功引用，避免重复上传。 */
 const uploaded = new WeakMap<File, string>()
 
-/** 全部校验后再逐个上传；已绑定材料总量由服务端再次核对。 */
+/** 每次仅允许上传一份证明材料；校验通过后返回材料引用列表，服务端再次核对归属与容量。 */
 export async function upload(files: File[]) {
+    if (files.length > 1)
+        throw new Error('每次仅可上传一份证明材料')
     if (files.some(f => !['application/pdf','image/jpeg','image/png'].includes(f.type) || !f.size))
         throw new Error('请选择非空 PDF、JPG 或 PNG')
-    if (files.some(f => f.size > 5_000_000) || files.reduce((n,f) => n + f.size, 0) > 20_000_000)
-        throw new Error('单件上限 5 MB，合计上限 20 MB')
+    if (files.some(f => f.size > 5_000_000))
+        throw new Error('单件上限 5 MB')
     const ids: string[] = []
     for (const file of files) {
         const previous = uploaded.get(file)
