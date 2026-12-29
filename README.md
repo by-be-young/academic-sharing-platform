@@ -71,7 +71,7 @@ git push backup <branch>
 | 行为、通信与提示词 | [SPEC](specs/README.md)、[契约](contracts/README.md)、[提示词](prompts/README.md) |
 
 让新 Agent 从根 AGENTS 与共享任务台账开始，不必复制整仓库或之前的聊天。
-Claude/Copilot 有薄入口；其他工具显式读取 AGENTS。全部持久化路径相对仓库，
+Copilot 有薄入口；其他工具显式读取 AGENTS。全部持久化路径相对仓库，
 `check:docs` 检查机器路径、链接、提示词登记和入口存在；人工评审负责规则正确性与真实证据。
 
 ## 仓库地图

@@ -162,7 +162,7 @@ function runChecks() {
     const prompts = sources.filter(entry => /^prompts\/(analysis|codegen|review|test)\/PRM-.*\.md$/.test(entry.file))
     problems.push(...checkPromptAssets(prompts, index))
     const required = [
-        'AGENTS.md', 'CLAUDE.md', '.github/copilot-instructions.md',
+        'AGENTS.md', '.github/copilot-instructions.md',
         'apps/AGENTS.md', 'services/AGENTS.md', 'data-plane/AGENTS.md',
         'docs/AGENTS.md', 'specs/AGENTS.md', 'contracts/AGENTS.md', 'scripts/AGENTS.md',
         'docs/项目现状与开发导航.md', 'docs/09-协作规范/08-任务拆解与Agent交接.md',
