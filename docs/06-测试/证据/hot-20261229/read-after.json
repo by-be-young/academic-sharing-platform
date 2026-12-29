@@ -1,0 +1,50 @@
+{
+  "timestamp": "2026-12-28T17:39:53.920Z",
+  "version": "public-v1",
+  "count": 100,
+  "peak": 100,
+  "warm": 25,
+  "measure": 45,
+  "aborted": false,
+  "failures": 0,
+  "facet": {
+    "client": {
+      "n": 37000,
+      "p50": 37.34,
+      "p95": 138.83,
+      "p99": 700.3,
+      "max": 3707.25
+    },
+    "upstreamHeader": {
+      "n": 37000,
+      "p50": 11,
+      "p95": 41,
+      "p99": 66,
+      "max": 263
+    },
+    "rps": 822.22,
+    "bodyBytes": 98,
+    "reused": 35733,
+    "errors": {}
+  },
+  "search": {
+    "client": {
+      "n": 36967,
+      "p50": 37.33,
+      "p95": 154.79,
+      "p99": 716.51,
+      "max": 3668.69
+    },
+    "upstreamHeader": {
+      "n": 36967,
+      "p50": 11,
+      "p95": 42,
+      "p99": 65,
+      "max": 187
+    },
+    "rps": 821.49,
+    "bodyBytes": 130,
+    "reused": 35231,
+    "errors": {}
+  }
+}

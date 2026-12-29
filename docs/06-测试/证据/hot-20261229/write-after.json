@@ -1,0 +1,46 @@
+{
+  "version": "after",
+  "baseline": 1000000,
+  "users": 100,
+  "warmup": {
+    "name": "warmup",
+    "peak": 100,
+    "n": 2000,
+    "failures": 0,
+    "errors": {},
+    "seconds": 17.803,
+    "rps": 112.34,
+    "p50": 770.39,
+    "p95": 1654.42,
+    "p99": 2238.16
+  },
+  "measure": {
+    "name": "measure",
+    "peak": 100,
+    "n": 10000,
+    "failures": 0,
+    "errors": {},
+    "seconds": 45.7,
+    "rps": 218.82,
+    "p50": 429.35,
+    "p95": 778.82,
+    "p99": 997.92
+  },
+  "checks": {
+    "outputs": 12001,
+    "extensions": 12001,
+    "authors": 12001,
+    "institutions": 12001,
+    "sources": 12001,
+    "refs": 12001,
+    "audits": 12001,
+    "receipts": 12001,
+    "heldLocks": 0
+  },
+  "gatewayMs": {
+    "n": 10000,
+    "p50": 409,
+    "p95": 734,
+    "p99": 961
+  }
+}

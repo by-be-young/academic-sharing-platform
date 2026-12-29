@@ -62,6 +62,7 @@ public final class ClaimSchema {
             execute(run, h2(migration).replace(
                     ",\n  ADD KEY idx_clm_material_object_key (object_key)",
                     ";\nCREATE INDEX idx_clm_material_object_key ON clm_claim_material (object_key)"));
+            run.execute("CREATE ALIAS RELEASE_LOCK FOR 'com.asp.scholar.ClaimSchema.fixtureRelease'");
             run.execute("CREATE ALIAS GET_LOCK FOR 'com.asp.scholar.ClaimSchema.fixtureLock'");
             execute(run, h2(outputMigration).replace(
                     "MODIFY COLUMN principal_id BIGINT UNSIGNED NULL COMMENT '历史已匹配项目负责人'",
@@ -79,6 +80,10 @@ public final class ClaimSchema {
 
     /** MySQL 专属命名锁由真实 MySQL 场景验证，H2 保留账号、队列及资格行锁。 */
     public static int fixtureLock(String key, int timeout) {
+        return 1;
+    }
+
+    public static int fixtureRelease(String key) {
         return 1;
     }
 
