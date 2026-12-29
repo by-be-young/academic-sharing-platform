@@ -2517,3 +2517,13 @@ deepseekV4.1flash 按用户“全部合入分组主分支，并且修复完善�
 | 范围 | `OutputView.vue` 关键词标签链接增加 `searchIn=keyword`；`detail-views.spec.ts` 新增链接参数与点击路由用例；`04-成果详情页.md` 升 v1.7 补关键词跳转范围口径；多词过宽命中沿用 develop 已有 PRM-CODEGEN-084 |
 | 验证 | 前端 `vue-tsc --noEmit`、20 文件 334 项单测、`vite build`、`npm run check:docs` 通过；并入 develop 后从合并提交重新构建并发布 web 与 search，公网点击 `freedom of expression` 范围显示“关键词/摘要”、命中 116 项 |
 | 交接 | 无独立交接单；由合并后的 develop 构建发布，旧镜像保留为 `scholaris-web:before-kwfix-20261229`、`scholaris-search:before-kwfix-20261229` |
+
+## 2026-12-29 · 数据库注入回归测试 · PRM-CODEGEN-090 · 未评审
+
+| 项目 | 记录 |
+| --- | --- |
+| 任务 / 工具 / 模型 | 代码编写第二阶段共同维护，吴昌骏，基线 `44c1b279`，豆包 Agent，模型未提供 |
+| 提示词 | [PRM-CODEGEN-090](../../prompts/codegen/PRM-CODEGEN-090-数据库注入回归测试.md)，验证数据库访问对 SQL 注入的防护并保留回归测试 |
+| 范围 | 新增 `output-service` 的 `SqlInjectionRegressionTest`（2 项）、`scholar-service` 的 `SqlInjectionHttpRegressionTest`（1 项）、`auth-service` 的 `SqlInjectionBindingTest`（2 项）；不改业务代码 |
+| 验证 | `output-service` 2 项、`scholar-service` 1 项、`auth-service` 2 项测试通过；H2 MySQL 兼容模式、真实 HTTP 端口与 Mockito 绑定捕获均验证恶意载荷只按字面值处理、表结构不变。未在真实 MySQL 实例复跑 |
+| 交接 | 无独立交接单；改动限定为 3 份测试文件与提示词/AI 日志记录 |
