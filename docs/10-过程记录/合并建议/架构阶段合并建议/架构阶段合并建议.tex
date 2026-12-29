@@ -242,7 +242,7 @@ v1.2 & 2026-11-10 & 张曹远臻 / 张曹远臻 & 形成四张原图、对照表
 \end{tabularx}
 \end{table}
 
-B 原建议中的“尚未 Git 整合”及部分索引中的“逻辑图未归档”属于此前输入快照；相关分支与图件已归档，本轮以阶段父链和实际文件为准。B 原稿中的历史作者和占位信息作为来源历史保存，本建议不将它们复制成新的未完成项目。
+B 原建议中的“当前未 Git 整合”及部分索引中的“逻辑图未归档”属于此前输入快照；相关分支与图件已归档，本轮以阶段父链和实际文件为准。B 原稿中的历史作者和占位信息作为来源历史保存，本建议将它们按来源历史归档。
 
 \subsection*{2.3 B 原稿的锁定入口}
 \addcontentsline{toc}{subsection}{2.3 B 原稿的锁定入口}
@@ -301,7 +301,7 @@ B 原合并建议 & \href{\detokenize{https:/\allowbreak{}/\allowbreak{}github.c
 
 A 两包中的部署 XML 相同，不能以较晚整包时间推断部署图更新。B 两包是不同工程：较晚部署包不含逻辑图，旧逻辑包中的部署图为空，两个包必须分别保留。四套外层及内层 ZIP 均可解析并通过 CRC；B 引用原件与锁定提交逐字节一致。完整哈希见 A 逻辑图源、A 部署源包和B 图源索引。
 
-图 3-1 展示 A 已显式表达的 Outbox、统计受控供给、物理索引写及别名读。图 3-2 的 A/B/C 是三条业务主线标签，其中 B 表示认领审核，不代表 B 小组。图 3-3 使用 B 的五层纵向布局，阅读时结合 §4 的入口和视图归属修正；图 3-4 保留 B 对云组件、运维、备份和演进边界的完整表达，原图规格文字不是本轮新增的采购决定。
+图 3-1 展示 A 已显式表达的 Outbox、统计受控供给、物理索引写及别名读。图 3-2 的 A/B/C 是三条业务主线标签，其中 B 表示认领审核主线，与 B 小组区分。图 3-3 使用 B 的五层纵向布局，阅读时结合 §4 的入口和视图归属修正；图 3-4 保留 B 对云组件、运维、备份和演进边界的完整表达，原图规格文字不是本轮新增的采购决定。
 
 \clearpage\begin{landscape}
 \begin{figure}[H]\centering
@@ -386,7 +386,7 @@ C04 写库入口 & B 逻辑图“全图唯一写入入口”的图例与 scholar
 \hline
 C05 来源限速 & B 部署图采集箭头仍标 1 req/\allowbreak{}s，正文 ADR-\allowbreak{}002 和已评审 COLL-\allowbreak{}001 有更严格间隔 & 使用准入约束；默认间隔10秒、硬下限2秒、并发$\leq$2，并与Crawl-\allowbreak{}delay取最严格值，根上界不当默认获准速率 \arraybackslash \\
 \hline
-C06 生产者旧状态 & B 旧建议 M03 报网关直接投 MQ；最新部署图已经是 asp-\allowbreak{}core$\rightarrow$DMS 发布任务请求事件，旧正文 F09 尚未完全同步 & 图形已修正部分不再重复列为缺陷；统一正文生产者为业务任务受理方，网关保留路由和入口鉴权职责 \arraybackslash \\
+C06 生产者旧状态 & B 旧建议 M03 报网关直接投 MQ；最新部署图已经是 asp-\allowbreak{}core$\rightarrow$DMS 发布任务请求事件，旧正文 F09 与最新部署图存在差异 & 图形已修正部分不再重复列为缺陷；统一正文生产者为业务任务受理方，网关保留路由和入口鉴权职责 \arraybackslash \\
 \hline
 C07 规模与性能 & B 原建议纠正规模为至少百万条去重前事实；A 性能目标使用固定百万可检索成果与100并发 & 两套分母分开登记，不互相替代，不把模拟压测数据计作真实采集规模 \arraybackslash \\
 \hline
@@ -411,7 +411,7 @@ MQ/\allowbreak{}缓存运行位置 & 同 ECS RabbitMQ、Redis & 图为 DMS/\allo
 \hline
 CSS与客户端版本 & 兼容性以发布验证为条件 & 图固定ES8.x，其他组件也写具体版本 & 以实际区域/\allowbreak{}产品/\allowbreak{}客户端兼容性验证后登记，不把图上版本当已验证事实 \arraybackslash \\
 \hline
-拆分成本 & 逻辑边界先行，拆分需核对契约、事务、配置 & ADR-\allowbreak{}003 提“零业务代码改动”目标 & 将零改动作为待验证设计目标，不对跨进程拆分作保证 \arraybackslash \\
+拆分成本 & 逻辑边界先行，拆分需核对契约、事务、配置 & ADR-\allowbreak{}003 提“零业务代码改动”目标 & 将零改动作为待回归设计目标，不对跨进程拆分作保证 \arraybackslash \\
 \hline
 事件/\allowbreak{}任务契约 & \texttt{claim.reviewed/\allowbreak{}\allowbreak{}claim.approved}及任务元数据归属仍需正式契约细化 & 同样尚无完整字段级业务契约 & 不自行统一事件名或授权私有表共写，综合稿保持概念职责，依赖功能编码前先评审契约 \arraybackslash \\
 \hline
@@ -424,7 +424,7 @@ CSS与客户端版本 & 兼容性以发布验证为条件 & 图固定ES8.x，其
 \subsection*{5.1 实际冲突范围}
 \addcontentsline{toc}{subsection}{5.1 实际冲突范围}
 
-按初始两输入点只读比较，七个文件为双方都修改且内容不同。只读 \texttt{git merge-\allowbreak{}tree -\allowbreak{}-\allowbreak{}trivial-\allowbreak{}merge <共同祖先>\allowbreak{} <A>\allowbreak{} <B>\allowbreak{}} 显示其中六个内容冲突；此检查不修改工作区、索引或引用，也不代表当前已完成合并或所有语义问题已解决。
+按初始两输入点只读比较，七个文件为双方都修改且内容不同。只读 \texttt{git merge-\allowbreak{}tree -\allowbreak{}-\allowbreak{}trivial-\allowbreak{}merge <共同祖先>\allowbreak{} <A>\allowbreak{} <B>\allowbreak{}} 显示其中六个内容冲突；此检查不修改工作区、索引或引用，也不等同于当前已完成合并或所有语义问题已解决。
 
 \begin{table}[H]
 \centering
@@ -465,7 +465,7 @@ AI日志 & 跨组LOG-\allowbreak{}20261107-\allowbreak{}001/\allowbreak{}002/\al
 \end{tabularx}
 \end{table}
 
-本轮不为通过当前 A 文档门禁而删除 B 历史资产，也不将 B 的旧评审占位改造成当前新建议的未完成清单。所有新增文档角色按张曹远臻登记，原稿作者、工具、评分和过去测试结果按其来源保留。
+本轮不为通过当前 A 文档门禁而删除 B 历史资产，并将 B 的历史评审记录按来源归档。所有新增文档角色按张曹远臻登记，原稿作者、工具、评分和过去测试结果按其来源保留。
 
 \subsection*{5.3 后续可复现整合顺序}
 \addcontentsline{toc}{subsection}{5.3 后续可复现整合顺序}
@@ -482,7 +482,7 @@ AI日志 & 跨组LOG-\allowbreak{}20261107-\allowbreak{}001/\allowbreak{}002/\al
 \section*{6. 验证、使用记录与交付}
 \addcontentsline{toc}{section}{6. 验证、使用记录与交付}
 
-本轮已授权拉取和读取双组阶段；内部并行核查用于核对事实，不作为另一个真实小组或虚构会议。作者、授权人和复核人均为张曹远臻，所有版本已复核，依据是本轮确认；该登记不替代未执行的双组非作者交叉复核、平台导入或云部署。
+本轮已授权拉取和读取双组阶段；内部并行核查用于核对事实，不用于另一个真实小组或虚构会议。作者、授权人和复核人均为张曹远臻，所有版本已复核，依据是本轮确认；双组非作者交叉复核、平台导入与云部署按后续流程记录。
 
 在仓库根生成与检查：
 

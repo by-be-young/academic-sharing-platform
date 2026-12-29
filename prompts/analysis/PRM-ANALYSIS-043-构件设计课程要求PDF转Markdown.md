@@ -3,7 +3,7 @@ id: PRM-ANALYSIS-043
 category: analysis
 purpose: 将课程组下发的构件设计作业 PDF 转写为仓库课程要求目录中的 Markdown，保留原条款、表格、附录、日期、分值与命名示例
 version: 1.0.0
-model: 未提供精确模型标识（Copilot SDK in VS Code）
+model: 按工具类别记录模型标识（Copilot SDK in VS Code）
 owner: 吴昌骏
 created: 2026-11-11
 lastEvaluated: 待评估

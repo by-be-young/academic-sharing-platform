@@ -2,7 +2,7 @@
 
 > **上游依据**：[课程任务书](https://github.com/by-be-young/academic-sharing-platform/blob/3478e9bea189ecd1d27070c5ebf0c608a16305e9/docs/00-%E8%AF%BE%E7%A8%8B%E8%A6%81%E6%B1%82/01-%E4%BB%BB%E5%8A%A1%E4%B9%A6/%E4%BB%BB%E5%8A%A1%E4%B9%A6%E5%85%A8%E6%96%87.md) 二·（四）3/5；[架构设计成果分组汇报研讨要求](https://github.com/by-be-young/academic-sharing-platform/blob/3478e9bea189ecd1d27070c5ebf0c608a16305e9/docs/00-%E8%AF%BE%E7%A8%8B%E8%A6%81%E6%B1%82/03-%E5%88%86%E7%BB%84%E6%B1%87%E6%8A%A5%E7%A0%94%E8%AE%A8%E8%A6%81%E6%B1%82/04-%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1%E6%88%90%E6%9E%9C%E5%88%86%E7%BB%84%E6%B1%87%E6%8A%A5%E7%A0%94%E8%AE%A8%E8%A6%81%E6%B1%82.md) 二·（二）3；[共同架构基线](https://github.com/by-be-young/academic-sharing-platform/blob/3478e9bea189ecd1d27070c5ebf0c608a16305e9/docs/01-%E9%A1%B9%E7%9B%AE%E6%A1%86%E6%9E%B6%E4%B8%8E%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1.md) §3.1、§3.4、§5.3、§11 ADR-003；[B组软件架构调研分析报告](https://github.com/by-be-young/academic-sharing-platform/blob/3478e9bea189ecd1d27070c5ebf0c608a16305e9/docs/04-%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1/B%E7%BB%84-%E8%BD%AF%E4%BB%B6%E6%9E%B6%E6%9E%84%E8%B0%83%E7%A0%94%E5%88%86%E6%9E%90%E6%8A%A5%E5%91%8A.md) §1、§4.4、§4.5、§5.2；[SRS](https://github.com/by-be-young/academic-sharing-platform/blob/3478e9bea189ecd1d27070c5ebf0c608a16305e9/docs/01%2602-%E9%9C%80%E6%B1%82%E8%B0%83%E7%A0%94%26%E9%9C%80%E6%B1%82%E5%BB%BA%E6%A8%A1/02-%E9%9C%80%E6%B1%82%E5%BB%BA%E6%A8%A1/%E6%8F%90%E4%BA%A4%E6%9D%90%E6%96%99/%E8%BD%AF%E4%BB%B6%E9%9C%80%E6%B1%82%E8%A7%84%E6%A0%BC%E8%AF%B4%E6%98%8E%E4%B9%A6%EF%BC%88SRS%EF%BC%89/%E8%BD%AF%E4%BB%B6%E9%9C%80%E6%B1%82%E8%A7%84%E6%A0%BC%E8%AF%B4%E6%98%8E%E4%B9%A6-SRS.md) SRS-DEL-007、SRS-NFR-011、§7.3.7、§7.3.9；根 [AGENTS](https://github.com/by-be-young/academic-sharing-platform/blob/3478e9bea189ecd1d27070c5ebf0c608a16305e9/AGENTS.md) §4；[任务拆解与 Agent 交接](https://github.com/by-be-young/academic-sharing-platform/blob/3478e9bea189ecd1d27070c5ebf0c608a16305e9/docs/09-%E5%8D%8F%E4%BD%9C%E8%A7%84%E8%8C%83/08-%E4%BB%BB%E5%8A%A1%E6%8B%86%E8%A7%A3%E4%B8%8EAgent%E4%BA%A4%E6%8E%A5.md)。
 > **下游文档**：系统架构设计说明书「服务划分」「部署架构」章；逻辑架构图；服务契约与模块目录；部署拓扑。
-> **状态**：已评审（B组汇总稿 v1.1）。本记录对应共同基线 [ADR-003](https://github.com/by-be-young/academic-sharing-platform/blob/3478e9bea189ecd1d27070c5ebf0c608a16305e9/docs/01-%E9%A1%B9%E7%9B%AE%E6%A1%86%E6%9E%B6%E4%B8%8E%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1.md)（已通过，v1.1），只补齐论证、替代方案、失效场景与一致性核对，不替代基线，也不代表实现或测试已验收。
+> **状态**：已评审（B组汇总稿 v1.1）。本记录对应共同基线 [ADR-003](https://github.com/by-be-young/academic-sharing-platform/blob/3478e9bea189ecd1d27070c5ebf0c608a16305e9/docs/01-%E9%A1%B9%E7%9B%AE%E6%A1%86%E6%9E%B6%E4%B8%8E%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1.md)（已通过，v1.1），只补齐论证、替代方案、失效场景与一致性核对，不替代基线，也区别于实现或测试已验收。
 
 ## 版本变更历史
 
@@ -70,10 +70,10 @@ B 组调研报告 §1 的结论是“五层职责 + 数据面异步管道 + 按�
 采用“边界先行、部署渐进”的方案：
 
 1. **七类边界立即明确**：采集、ETL、检索、门户与认领、统计、认证、管理后台七类服务各自拥有职责、对外契约、数据归属与表前缀；服务间只经 REST/事件契约通信，不跨服务读写数据库表，不共享 infrastructure 代码。
-2. **一期模块化单体**：业务面以 `asp-core` 聚合认证、门户与认领、成果、检索、统计、管理模块，外加 `asp-gateway`；数据面采集、ETL、分析作为独立执行单元部署。云端演示环境按 SRS §7.3.7 为 Linux 单节点 ECS，`asp-core`、网关与数据面进程同节点部署；CCE 不作为一期必需组件。`asp-core` 内部按模块边界组织，不以“一个包写所有功能”代替服务边界。
+2. **一期模块化单体**：业务面以 `asp-core` 聚合认证、门户与认领、成果、检索、统计、管理模块，外加 `asp-gateway`；数据面采集、ETL、分析作为独立执行单元部署。云端演示环境按 SRS §7.3.7 为 Linux 单节点 ECS，`asp-core`、网关与数据面进程同节点部署；CCE 不用于一期必需组件。`asp-core` 内部按模块边界组织，不以“一个包写所有功能”代替服务边界。
 3. **边界可校验**：Java 模块遵循 `api → application → domain ← infrastructure`；`domain` 不依赖 Spring/JPA/ES；模块间只经应用层接口或契约通信；使用 ArchUnit/依赖检查在 CI 中阻止越界。
 4. **二期零改动拆分**：按模块边界将 `asp-core` 中的模块拆为独立进程/部署单元时，只改部署清单（ECS/Compose 或后续 CCE）、路由与配置，不改业务代码与契约；拆分前后接口、事件与数据归属保持不变。
-5. **管理后台拆分表达**：`admin-service` 是后端管理域服务，`apps/admin-web` 是其前端载体；课程要求的“管理后台”服务由二者共同承载。网关是入口基础设施，不能替代七类中的任一业务能力。
+5. **管理后台拆分表达**：`admin-service` 是后端管理域服务，`apps/admin-web` 是其前端载体；课程要求的“管理后台”服务由二者共同承载。网关是入口基础设施，需结合七类中的任一业务能力。
 6. **十服务是细化，不是替换**：共同基线 §3.4 在七类之外进一步列出网关、成果服务、分析服务等十个服务；正式服务划分以七类为必需口径，十服务作为模块/部署细化说明，避免用“网关”或“成果服务”替换必需类别。
 7. **独立部署条件**：SRS-DEL-007 已确认逻辑服务划分不强制七个独立进程，SRS §7.3.7 已定一期 Linux 单节点 ECS、不默认启用 CCE。若教师评审另有七类服务独立部署要求，按 §3.4 提供部署单元、路由与证据；在此之前，不把“模块化单体”表述为“已经七个独立微服务”。
 
@@ -83,7 +83,7 @@ B 组调研报告 §1 的结论是“五层职责 + 数据面异步管道 + 按�
 | --- | --- | --- | --- | --- |
 | 数据采集 | 调度、抓取、限速、快照、任务状态 | `col_task`、`col_task_log`、OBS 快照 | 消费 `collection.task.requested`；发布 `collection.task.*` | 不写业务成果表 |
 | ETL | 清洗、去重、消歧、归并、索引构建 | OBS 快照输入；经 `etl/merge` 写事实库；ES 派生索引 | 消费 `collection.task.finished`；发布 `output.ingested` | 数据面写库唯一入口 |
-| 检索 | 关键词、分面、排序、分页、联想 | ES 读模型、Redis 缓存 | 网关 REST；读 `asp_outputs` 别名 | 不作为授权依据 |
+| 检索 | 关键词、分面、排序、分页、联想 | ES 读模型、Redis 缓存 | 网关 REST；读 `asp_outputs` 别名 | 不用于授权依据 |
 | 门户与认领 | 学者门户、认领申请、审核、资格与关系 | MySQL 学者/认领相关表 | REST；发布 `claim.*`；消费 `output.ingested` | 乐观锁处理并发审核 |
 | 统计 | 排行榜、机构/领域统计、合作网络、热点 | 自有派生快照/发布数据契约（`sta_metric_daily` 等）；不跨服务直读业务表 | REST 查询；后台重计算 | 结果标明版本/更新时间 |
 | 认证 | 注册登录、令牌、角色与权限声明 | MySQL 用户/角色表、Redis 黑名单 | 网关校验 JWT；服务内对象级鉴权 | 权限判断回事实源 |

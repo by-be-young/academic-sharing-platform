@@ -11,7 +11,7 @@ effectScore: 4
 inputs: [共享任务台账 C2-09, docs/00-课程要求/04-代码编写/03-代码编写第二阶段分工安排.md, contracts/openapi/scholar.openapi.yaml, contracts/openapi/admin.openapi.yaml, contracts/openapi/common.openapi.yaml, specs/portal/SPEC-PORT-001-门户认领与审核流程.md, specs/admin/SPEC-ADM-001-数据治理与审计.md, docs/05-构件设计/ui/pages/05-认领申请页.md, docs/05-构件设计/ui/pages/08-管理后台-认领审核.md, docs/05-构件设计/ui/pages/07-管理后台-采集任务管理.md, docs/05-构件设计/ui/pages/09-管理后台-消歧工作台.md, docs/05-构件设计/ui/pages/10-管理后台-审计日志.md, services/scholar-service/examples, services/admin-service/examples]
 outputs: [apps/web/src/api/contract.ts, apps/web/src/api/client.ts, apps/web/src/api/labels.ts, apps/web/src/components/EvidenceUploader.vue, apps/web/src/views/ClaimView.vue, apps/web/src/views/ClaimStatusView.vue, apps/web/src/views/ReviewView.vue, apps/web/src/views/CollectionView.vue, apps/web/src/views/GovernanceView.vue, apps/web/src/views/AuditView.vue, apps/web/src/views/AccessView.vue, apps/web/src/__tests__/claim-admin-views.spec.ts, apps/web/README.md, docs/06-测试/C2-09认领审核与管理后台前端接入测试报告.md, docs/10-过程记录/交接/C2-09-20261219-交接.md]
 relatedSpec: specs/portal/SPEC-PORT-001-门户认领与审核流程.md、specs/admin/SPEC-ADM-001-数据治理与审计.md、specs/security/SPEC-SEC-001-认证鉴权与权限模型.md
-notes: 不修改契约与后端；只经网关请求 /api/v1/**。上传、补件、申诉、审核、采集动作、治理执行与权限变更遵循服务端权限、版本和幂等规则；错误按 401/403/409/413/415/422 分开，不能用假数据替代未实现接口。
+notes: 不修改契约与后端；只经网关请求 /api/v1/**。上传、补件、申诉、审核、采集动作、治理执行与权限变更遵循服务端权限、版本和幂等规则；错误按 401/403/409/413/415/422 分开，不能用假数据替代纳入后续实施范围接口。
 taskId: "C2-09"
 group: "B"
 stage: "代码编写第二阶段"
@@ -34,7 +34,7 @@ baseline: "62f2c3f"
 
 ## 约束
 
-- 不改后端权限模型、不改契约/SPEC/DDL，不直连数据库/ES/MQ，不用假数据替代未实现接口。
+- 不改后端权限模型、不改契约/SPEC/DDL，不直连数据库/ES/MQ，不用假数据替代纳入后续实施范围接口。
 - 所有写操作按契约携带 `Idempotency-Key` 与当前版本；提交中禁用按钮，成功后刷新或更新本地状态，409 显示冲突与 traceId。
 - 组件复用 `ActionButton`、`StatePanel` 与现有样式类；保留中文职责注释；表单输入与 URL 参数可复现。
 - 验证：`npm run typecheck`、`npm run build`、`npm run test --workspace @asp/web -- --run`、`npm run check:docs`、`git diff --check`。

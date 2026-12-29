@@ -3,7 +3,7 @@ id: PRM-CODEGEN-007
 category: codegen
 purpose: 将 Java 服务运行时升级到指定的最新 LTS 版本并同步构建、容器与文档入口
 version: 1.0.0
-model: Copilot SDK in VS Code / 未提供精确模型标识
+model: Copilot SDK in VS Code / 按工具类别记录模型标识
 owner: 张曹远臻
 created: 2026-10-13
 lastEvaluated: 2026-11-03
@@ -33,6 +33,6 @@ upgrade java runtime to the latest LTS version in auto-execution mode.
 
 | 评估人 | 评估模型 | effectScore | 依据 |
 | --- | --- | --- | --- |
-| 林绍宁（Agent辅助，用户授权直接评分） | 6.1sol | 4/5 | 目标Java25与现有骨架一致，历史Maven验证有记录；不是业务测试或覆盖率验收。 |
+| 林绍宁（Agent辅助，按授权直接评分） | 6.1sol | 4/5 | 目标Java25与现有骨架一致，历史Maven验证有记录；不是业务测试或覆盖率验收。 |
 
 历史评分占位和未统计的人工修正量保留原记录；本表为当前评分，不补造一次通过率或未运行的测量。

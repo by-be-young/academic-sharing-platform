@@ -35,6 +35,7 @@ const CANONICAL_ROUTES: Array<{ name: string; path: string; section: string }> =
     { name: 'admin-audit', path: '/workbench/admin/audit', section: 'workbench' },
     { name: 'admin-access', path: '/workbench/admin/access', section: 'workbench' },
     { name: 'api-docs', path: '/docs', section: 'account' },
+    { name: 'notice', path: '/notice', section: 'account' },
     { name: 'login', path: '/login', section: 'account' },
     { name: 'register', path: '/register', section: 'account' },
 ]
@@ -109,13 +110,17 @@ describe('路由结构', () => {
                 institutionId: [],
             },
         }
+        const homeRequests: URL[] = []
         configureForTest({
             base: '',
             trace: () => 'trace-home',
-            fetch: (async () => new Response(JSON.stringify({ code: 0, message: 'ok', data: liveResult, traceId: 'trace-home' } satisfies Envelope<SearchResult>), {
-                status: 200,
-                headers: { 'Content-Type': 'application/json' },
-            })) as typeof fetch,
+            fetch: ((input: RequestInfo | URL) => {
+                homeRequests.push(new URL(String(input), 'https://gateway.invalid'))
+                return Promise.resolve(new Response(JSON.stringify({ code: 0, message: 'ok', data: liveResult, traceId: 'trace-home' } satisfies Envelope<SearchResult>), {
+                    status: 200,
+                    headers: { 'Content-Type': 'application/json' },
+                }))
+            }) as typeof fetch,
         })
         const memory = memoryRouter()
         const home = mount(HomeView, { global: { plugins: [memory], stubs: { TerrainMap: terrainStub } } })
@@ -124,6 +129,10 @@ describe('路由结构', () => {
 
         // 首屏 4 个快捷入口保持不变；地形收到按成果数降序的线上学科，不含演示学科
         expect(home.findAll('.hm-quick-link')).toHaveLength(4)
+        // 首页概览与检索空条件浏览同口径：以四类成果类型的 OR 兜底，不按年份过滤
+        expect(homeRequests).toHaveLength(1)
+        expect(homeRequests[0]!.searchParams.getAll('type')).toEqual(['paper', 'patent', 'project', 'award'])
+        expect(homeRequests[0]!.searchParams.has('yearFrom')).toBe(false)
         expect(home.get('.terrain-stub').text()).toBe('SYN-F02:学科方向 02|SYN-F01:学科方向 01|ready')
         expect(home.text()).not.toContain('计算机科学与技术')
         expect(home.findAll('.hm-metric-link')).toHaveLength(3)
@@ -180,6 +189,58 @@ describe('路由结构', () => {
         expect(home.findAll('.hm-metric-link')[1]!.text()).toContain('12')
         expect(home.text()).toContain('学科方向 08')
         expect(home.text()).not.toContain('SYN-F09')
+        home.unmount()
+    })
+
+    it('关闭显示合成数据后，首页各成果入口携带同一开关，跳转范围与首页计数一致', async () => {
+        const requests: URL[] = []
+        const liveResult: SearchResult = {
+            items: [],
+            total: 10331,
+            page: 1,
+            size: 3,
+            nextCursor: null,
+            effectiveSort: 'recency',
+            facets: {
+                type: [{ value: 'paper', count: 2577 }],
+                field: [{ value: 'SYN-F01', count: 1295 }],
+                year: [],
+                institutionId: [],
+            },
+        }
+        configureForTest({
+            base: '',
+            trace: () => 'trace-home-mock',
+            fetch: ((input: RequestInfo | URL) => {
+                requests.push(new URL(String(input), 'https://gateway.invalid'))
+                return Promise.resolve(new Response(JSON.stringify({ code: 0, message: 'ok', data: liveResult, traceId: 'trace-home-mock' } satisfies Envelope<SearchResult>), {
+                    status: 200,
+                    headers: { 'Content-Type': 'application/json' },
+                }))
+            }) as typeof fetch,
+        })
+        const memory = memoryRouter()
+        const home = mount(HomeView, { global: { plugins: [memory], stubs: { TerrainMap: terrainStub } } })
+        await flushPromises()
+        await nextTick()
+        expect(home.get('.hm-type-legend a').attributes('href')).toBe('/archive/outputs?type=paper')
+
+        await home.get('#home-include-mock').setValue(false)
+        await flushPromises()
+        await nextTick()
+
+        expect(requests).toHaveLength(2)
+        expect(requests[1]!.searchParams.get('includeMock')).toBe('false')
+        expect(requests[1]!.searchParams.getAll('type')).toEqual(['paper', 'patent', 'project', 'award'])
+        const hrefs = [
+            home.findAll('.hm-metric-link')[0]!.attributes('href')!,
+            home.get('.hm-type-legend a').attributes('href')!,
+            home.get('.hm-field-bars a').attributes('href')!,
+            home.get('.discipline-grid a.discipline-card').attributes('href')!,
+            ...home.findAll('.hm-section .text-link').map((link) => link.attributes('href') ?? ''),
+        ]
+        expect(hrefs).toHaveLength(6)
+        for (const href of hrefs) expect(href).toContain('includeMock=false')
         home.unmount()
     })
 
@@ -347,8 +408,23 @@ describe('壳层', () => {
     it('认领子页按路径参数预填学者编号', async () => {
         const memory = memoryRouter()
         await memory.push('/archive/scholars/42/claim?previous=old')
+        const { session } = await import('@/api/client')
+        session.accessToken = 'test-token'
         const wrapper = mount(ClaimView, { global: { plugins: [memory] } })
         expect(wrapper.find('input').element.value).toBe('42')
+        session.accessToken = ''
+        wrapper.unmount()
+    })
+
+    it('未登录进入认领申请页先显示登录门禁且不发起申请请求', async () => {
+        const memory = memoryRouter()
+        await memory.push('/archive/scholars/42/claim')
+        const { session } = await import('@/api/client')
+        session.accessToken = ''
+        const wrapper = mount(ClaimView, { global: { plugins: [memory] } })
+        expect(wrapper.text()).toContain('登录后申请认领门户')
+        expect(wrapper.find('form.arc-step-panel').exists()).toBe(false)
+        expect(wrapper.find('input').exists()).toBe(false)
         wrapper.unmount()
     })
 })
