@@ -23,11 +23,11 @@ jobs:
       - name: 后端构建与单测
         working-directory: services
         run: sh mvnw -B -ntp verify
-      - name: 数据面回归与覆盖率
+      - name: 数据面回归、契约测试与覆盖率
         run: |
           python -m pip install -e './data-plane[test,mysql,mq]'
           mkdir -p build/reports/coverage/data-plane
-          python -m pytest tests/unit tests/etl tests/events tests/collector tests/bulk -q \
+          python -m pytest tests/unit tests/etl tests/events tests/collector tests/bulk tests/contract -q \
             --cov=etl.clean --cov=etl.disambig \
             --cov-config=data-plane/pyproject.toml \
             --cov-report=xml:build/reports/coverage/data-plane/coverage.xml \

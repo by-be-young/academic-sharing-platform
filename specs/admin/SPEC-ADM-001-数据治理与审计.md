@@ -8,23 +8,25 @@
 | 版本 | 提交日期 | 主要编制人/审核人 | 版本说明 |
 | --- | --- | --- | --- |
 | v1.1 | 2026-11-29 | 邹恒洲 / 吴昌骏 | 治理依据与执行请求对齐 |
+| v1.2 | 2026-12-29 | 吴昌骏 | 登记 admin-service 治理队列、预览执行、审计、权限与数据源只读实现及测试落点；规则未变 |
 
 ## 修订记录
 
 | 日期 | 修改人 | 说明 |
 | --- | --- | --- |
 | 2026-11-29 | 邹恒洲 | 治理依据与执行请求对齐 |
+| 2026-12-29 | 吴昌骏 | 登记 admin-service 与成果纠正实现及测试落点；版本升至 v1.2 |
 
 | 项 | 内容 |
 | --- | --- |
 | 规范编号 | SPEC-ADM-001 |
-| 版本 | v1.1 |
-| 状态 | 新建稿，审核人吴昌骏（2026-11-30）；实现未验收 |
+| 版本 | v1.2 |
+| 状态 | 新建稿，审核人吴昌骏（2026-11-30）；v1.2（2026-12-29）登记 admin-service 与成果纠正实现及测试落点 |
 | 负责人 | 王立斌 |
 | 创建日期 | 2026-11-27 |
 | 上游依据 | 任务书 二·（一）2、二·（五）1；架构 §3.4/§6.2/§8.4；SRS SRS-ADM-001、002 |
-| 对应代码 | `services/admin-service/**`、`services/output-service/**`（规划） |
-| 对应测试 | `tests/unit/admin/test_governance.py`、`test_audit.py`、`tests/integration/admin/test_governance_execute.py`（规划） |
+| 对应代码 | `services/admin-service/**`（治理队列、影响预览与执行、审计、权限、数据源只读）、`services/output-service/**`（成果纠正 `submitOutputCorrection`） |
+| 对应测试 | `services/admin-service/src/test/java/com/asp/admin/**`、`services/output-service/src/test/java/com/asp/output/application/CorrectionServiceTest.java` |
 
 ---
 
@@ -157,6 +159,8 @@
 | 版本 | 日期 | 修改人 | 说明 |
 | --- | --- | --- | --- |
 | v1.0 | 2026-11-27 | 王立斌 / 吴昌骏 | 按 T-03 动作 1 新建：治理队列、类型、依据、状态与分页；预览、执行、幂等键、影响清单与恢复依据；审计 `traceId`、对象、前后值与 180 天；权限授予撤销；数据源只读列表与准入校验；审核人吴昌骏（2026-11-30） |
+| v1.1 | 2026-11-29 | 邹恒洲 / 吴昌骏 | 治理依据与执行请求对齐 |
+| v1.2 | 2026-12-29 | 吴昌骏 | 登记 admin-service 治理、审计、权限与数据源只读及成果纠正实现与测试落点，规则未变 |
 
 ---
 

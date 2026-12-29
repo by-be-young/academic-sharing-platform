@@ -45,7 +45,7 @@
 ## 4. 架构约束
 
 - 展现 → 服务 → 存储；采集 → 处理 → 存储。禁止反向或跨层依赖。
-- 前端只经网关 HTTP，不直连数据库/ES/MQ；客户端按契约生成，未就绪时用明确标注的静态样例。
+- 前端只经网关 HTTP，不直连数据库/ES/MQ；请求统一经 `apps/web/src/api/client.ts` 薄封装，类型声明 `apps/web/src/api/contract.ts` 按 `contracts/` 维护（`apps/packages/api-client/` 生成器尚未建立）；未接入接口用明确标注的静态样例。
 - Java：`api → application → domain ← infrastructure`，domain 不依赖 Spring/JPA/ES 客户端。
 - 服务只经契约通信，不跨服务读写数据库表，不共享 infrastructure。
 - 数据面写业务库的唯一入口是 `data-plane/etl/merge`；MySQL 为事实源，ES 为派生视图，事务性发件箱见 ADR-004。
@@ -156,3 +156,4 @@ Markdown 源文档 → 编写 LaTeX → 编译 PDF → 提交
 | 2026-11-23 | 吴昌骏 | 明确课程提交文档封面“小组名称”固定为“点击输入文字”，不得替换 |
 | 2026-11-23 | 吴昌骏 | 增加 Markdown 与 LaTeX/PDF 编写规范：对内保留记录、对外只呈现终稿能力与真实署名 |
 | 2026-10-31 | 吴昌骏 | 取消提交/推送必须打开 VS Code 的限制，允许 Git CLI；本次修改人姓名未提供 |
+| 2026-12-29 | 吴昌骏 | 前端客户端口径与实际实现对齐：薄封装与契约类型维护，api-client 生成器未建立前不宣称生成物 |

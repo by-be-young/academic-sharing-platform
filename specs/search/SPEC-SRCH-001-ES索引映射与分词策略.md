@@ -10,6 +10,7 @@
 | v0.6 | 2026-11-27 | 张曹远臻 / 吴昌骏 | 按 T-03 补齐检索要素的索引支撑，整稿完成；实现与测试未验收 |
 | v0.7 | 2026-11-30 | 吴昌骏 / 吴昌骏 | 同义词种子由规划改为已建立；登记 `data/seeds/synonyms.txt` 与 ES 挂载路径，索引模板同步验证 |
 | v0.8 | 2026-11-30 | 吴昌骏 / 吴昌骏 | 明确同义词仅在查询分析器生效：索引分析器只用 IK，`synonym_graph` 只挂搜索分析器；补 Pinyin 分析器实跑口径 |
+| v0.9 | 2026-12-29 | 吴昌骏 | 对齐实现字段：关键词摘要字段为 `abstract`，分面用 `publish_year`，排序用 `publish_date` 与 `output_id`；来源完整度由 `source_ids` 响应期派生 `sourceCount`/`sourceCompleteness`；登记索引与检索服务实现及测试落点 |
 
 ## 修订记录
 
@@ -18,17 +19,18 @@
 | 2026-11-27 | 张曹远臻 | 按 T-03 补齐检索要素的索引支撑，整稿完成；实现与测试未验收 |
 | 2026-11-30 | 吴昌骏 | 同义词种子由规划改为已建立，登记种子路径与 ES 挂载路径；版本升 v0.7 |
 | 2026-11-30 | 吴昌骏 | 明确同义词仅查询期生效，三份模板索引分析器去除 `synonym_graph`；版本升 v0.8 |
+| 2026-12-29 | 吴昌骏 | 按索引模板与检索服务实现对齐 §2.2 I 字段口径并登记实现/测试路径；版本升 v0.9 |
 
 | 项 | 内容 |
 | --- | --- |
 | 规范编号 | SPEC-SRCH-001 |
-| 版本 | v0.8 |
-| 状态 | 文档评审通过（2026-11-03授权）；v0.8 登记同义词查询期生效与 Pinyin 实跑口径；未进行实现验收 |
+| 版本 | v0.9 |
+| 状态 | 文档评审通过（2026-11-03授权）；v0.8 登记同义词查询期生效与 Pinyin 实跑口径；v0.9（2026-12-29）对齐索引字段与响应期派生口径，索引构建与检索服务已实现 |
 | 负责人 | 张曹远臻 |
 | 创建日期 | 2026-10-24 |
 | 上游依据 | SRS-SRCH-001/002/003、SRS-DAT-001～004；领域分类方案；架构 §6.3/§8.5；根 AGENTS §4 |
-| 对应代码 | `data-plane/etl/index/**`（规划，未实现） |
-| 对应测试 | 契约测试（Mapping/模板）、`tests/unit/etl/test_index.py`（规划，未实现） |
+| 对应代码 | `data-plane/etl/index/**`（已实现）、`services/search-service/**`（查询与响应派生）、`docs/05-构件设计/database/es/mappings/*.template.json` |
+| 对应测试 | `tests/etl/test_output_index.py`、`tests/bulk/test_local_index.py`、`services/search-service/src/test/java/com/asp/search/**` |
 
 ---
 
@@ -55,7 +57,7 @@
 
 ### 2.1 接口契约
 
-- **索引入口**：`data-plane/etl/index`（规划）负责建立索引、写入与别名切换；业务服务不直接建索引。
+- **索引入口**：`data-plane/etl/index`（已实现）负责建立索引、写入与别名切换；业务服务不直接建索引。
 - **模板与映射**：物理模板为 [asp_outputs.template.json](../../docs/05-构件设计/database/es/mappings/asp_outputs.template.json)、[asp_scholars.template.json](../../docs/05-构件设计/database/es/mappings/asp_scholars.template.json)、[asp_institutions.template.json](../../docs/05-构件设计/database/es/mappings/asp_institutions.template.json)；字段语义与源列对照见 [index-mapping.md](../../docs/05-构件设计/database/es/index-mapping.md)。
 - **契约文件**：检索接口、参数与错误码以 `contracts/openapi/search.openapi.yaml` v1.0 为准；字段类型与共享对象以 `contracts/schemas/api-common.schema.json` 为准。本规范只规定**分组的业务语义、层级与版本规则**，不重复定义字段类型，避免与契约形成两份事实源。
 - **事件驱动**：成果入库/变更由 `output.ingested`、`output.corrected`（`contracts/events/scholaris.asyncapi.yaml` v1.0）驱动增量索引，`index.completed` 表示索引写入完成（架构 §6.3、§7.4）。
@@ -124,10 +126,10 @@
 | --- | --- | --- | --- |
 | 机构 | `institution_ids`（keyword 数组）、`authors.institution_id`（nested） | `terms` 过滤，同字段多值 OR；分面用 `terms` 聚合 | 扁平副本供过滤与聚合，nested 供署名单位精确定位与展示 |
 | 领域 | `field_codes`（keyword 数组）、`primary_field_code`、`field_version` | `terms` 过滤（多值 OR）；分面 `terms` 聚合；默认浏览用主领域 | 全部标签保留，主标签唯一（§2.2 C） |
-| 关键词 | `title`、`summary`、`keywords_text`、`venue`（text）、`keywords`（keyword 数组） | `multi_match` 打分，标题 boost 3；`keywords` 精确过滤 | 精确过滤与分词检索分列，避免相互污染 |
-| 来源完整度 | `source_ids`（keyword 数组）与派生展示字段 `source_count`、`source_completeness` | 仅展示；不参与打分、不作默认过滤 | 取值 `none`/`single`/`multi`，口径由 `getSourceCompleteness` 统一 |
-| 分面 | `output_type`、`field_codes`、`institution_ids`、`date` 派生年份 | 均需 `doc_values`；`filter + terms` 组合 | 分面域与过滤域一致，口径见 SPEC-SRCH-002 §2.2 C |
-| 排序 | `citation_count`（integer）、`date`、`date_precision`、`_score` | 引用量/时间排序需 `doc_values`；相关性用 `_score` | 时间排序按精度归一，不把仅年记录排到具体日期之间 |
+| 关键词 | `title`、`abstract`、`keywords_text`、`venue`、`author_names_text`（text）、`keywords`（keyword 数组） | `multi_match` 打分（`title^3`、`abstract`、`keywords_text`、`venue`、`author_names_text`）；`keywords` 精确过滤 | 精确过滤与分词检索分列，避免相互污染 |
+| 来源完整度 | `source_ids`（keyword 数组）；响应期由 `source_ids` 元素数派生展示字段 `sourceCount`、`sourceCompleteness`，不写入索引 | 仅展示；不参与打分、不作默认过滤 | 取值 `none`/`single`/`multi`（0/1/>1），口径由 `getSourceCompleteness` 统一 |
+| 分面 | `output_type`、`field_codes`、`institution_ids`、`publish_year`（由 `publish_date` 派生年份） | 均需 `doc_values`；`filter + terms` 组合 | 分面域与过滤域一致，口径见 SPEC-SRCH-002 §2.2 C |
+| 排序 | `citation_count`（integer）、`publish_date`、`publish_year`、`date_precision`、`_score`、`output_id` | 引用量/时间排序需 `doc_values`；相关性用 `_score`，`output_id` 作稳定 tie-breaker | 时间排序按精度归一，不把仅年记录排到具体日期之间 |
 | 分页 | 排序值 + `output_id`（keyword） | `search_after` 以排序值与 `output_id` 组成游标；PIT 提供一致视图 | 唯一键保证固定视图稳定，跨视图一致性依赖 PIT（SPEC-SRCH-002 §2.7） |
 
 - 查询默认排除 `is_deleted=true` 与 `merged_into` 非空的文档；归并后旧文档保留但不出现在检索结果中。
@@ -183,7 +185,7 @@
 
 - 单元测试覆盖用例：层级越级、主标签缺失/重复、未分类标记、时间精度、字段超长截断、模板版本不匹配。
 - 契约测试覆盖：Mapping/模板与 `contracts/schemas/` 一致、别名单一指向。
-- 覆盖率要求：核心模块行覆盖率 ≥ 80%，以实际报告为准；当前代码与测试均未实现，不得填写通过率。
+- 覆盖率要求：核心模块行覆盖率 ≥ 80%，以实际报告为准；实现与测试路径已登记于文首元信息，覆盖率以实际报告为准，不得填写估计值。
 - 测试数据来源：`data/samples/**` 与分类/词典种子。
 
 ---
@@ -209,6 +211,9 @@
 | v0.4 | 2026-11-03 | 林绍宁 / 吴昌骏 | 已完成文档评审，统一已确认需求与单位表达；未进行实现验收 |
 | v0.5 | 2026-11-03 | 林绍宁 / 吴昌骏 | 按确认完成文档事项处置及复核登记；保持merged-results综合结论，图件仅给修改说明 |
 | v0.6 | 2026-11-27 | 王立斌 / 吴昌骏 | 按 T-03 动作 6 新增 §2.2 I 检索要素索引支撑（机构、领域、关键词、来源完整度、分面、排序、分页与多值 OR）；§2.1 改为模板与契约落点；补 AC-11～AC-14；审核人吴昌骏（2026-11-30） |
+| v0.7 | 2026-11-30 | 吴昌骏 | 同义词种子由规划改为已建立，登记 `data/seeds/synonyms.txt` 与 ES 挂载路径，索引模板同步验证 |
+| v0.8 | 2026-11-30 | 吴昌骏 | 明确同义词仅查询期生效：索引分析器只用 IK，`synonym_graph` 只挂搜索分析器；补 Pinyin 分析器实跑口径 |
+| v0.9 | 2026-12-29 | 吴昌骏 | 对齐实现字段与响应期来源完整度派生口径，登记索引与检索服务实现及测试落点 |
 
 ---
 

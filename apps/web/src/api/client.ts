@@ -1,10 +1,12 @@
 ﻿/**
- * 缁熶竴 HTTP 瀹㈡埛绔細鍙闂綉鍏筹紝璐熻矗淇″皝瑙ｅ寘銆侀敊璇爜銆乼raceId銆佷护鐗屽埛鏂颁笌 CSRF銆? *
- * 瀹夊叏鍙ｅ緞锛圫PEC-SEC-001 涓庣粍闀胯鍐筹級锛氳闂护鐗屽彧椹荤暀鍐呭瓨锛屽埛鏂颁护鐗岀敱甯?HttpOnly 鐨?Cookie 鎵胯浇锛? * 鍓嶇涓嶅啓 localStorage / sessionStorage锛涜法鍩熻姹備竴寰?`credentials: 'include'`銆? */
+ * 统一 HTTP 客户端：只访问网关，负责信封解包、错误码、traceId、令牌刷新与 CSRF。
+ * 安全口径（SPEC-SEC-001 与组长约束）：访问令牌只驻留内存，刷新令牌由带 HttpOnly 的 Cookie 承载；
+ * 前端不写 localStorage / sessionStorage；跨域请求一律 `credentials: 'include'`。
+ */
 import type { Envelope, ErrorDetail, ErrorEnvelope } from './contract'
 import { ERROR_CODES } from './contract'
 
-/** 濂戠害閿欒锛氫繚鐣?HTTP 鐘舵€併€佷笟鍔＄爜涓?traceId锛屼究浜庨〉闈㈠垎娴?403/404/409銆?*/
+/** 契约错误：保留 HTTP 状态、业务码与 traceId，便于页面分流 403/404/409。 */
 export class ApiError extends Error {
     readonly status: number
     readonly code: number
@@ -24,7 +26,7 @@ export class ApiError extends Error {
         this.retryAfter = retryAfter
     }
 
-    /** 鏉冮檺涓嶈冻锛氶〉闈㈡嵁姝ゆ樉绀烘暣椤?403銆?*/
+    /** 权限不足：页面据此显示整页 403。 */
     get isForbidden(): boolean {
         return this.status === 403
     }
@@ -50,7 +52,7 @@ export interface SessionIdentity {
     scholarId: string | null
 }
 
-/** 鍐呭瓨浼氳瘽锛氬埛鏂颁护鐗屼笉鍙锛岃闂护鐗屼笌 CSRF 鍙湪鏈〉鐢熷懡鍛ㄦ湡鍐呭瓨鍦ㄣ€?*/
+/** 内存会话：刷新令牌不可读，访问令牌与 CSRF 只在当前页面生命周期内存在。 */
 export const session = {
     accessToken: null as string | null,
     csrfToken: null as string | null,
@@ -88,7 +90,7 @@ export interface RequestOptions {
     query?: Record<string, unknown>
     body?: unknown
     signal?: AbortSignal
-    /** 鍐呴儴鏍囪锛氬凡閲嶈瘯杩囧埛鏂帮紝閬垮厤寰幆銆?*/
+    /** 内部标记：已重试过刷新，避免循环。 */
     retried?: boolean
     binary?: boolean
 }
@@ -145,7 +147,7 @@ async function parse<T>(response: Response): Promise<T> {
     return envelope.data
 }
 
-/** 鍒锋柊璁块棶浠ょ墝锛涘埛鏂板け璐ュ嵆瑙嗕负浼氳瘽澶辨晥锛屼笉鎶婁护鐗屽啓鍏ユ寔涔呭瓨鍌ㄣ€?*/
+/** 刷新访问令牌；刷新失败即视为会话失效，不把令牌写入持久存储。 */
 async function refreshAccessToken(): Promise<boolean> {
     if (!session.csrfToken) return false
     const response = await fetchImpl(buildUrl('/api/v1/auth/refresh'), {
@@ -177,7 +179,7 @@ async function refreshAccessToken(): Promise<boolean> {
     return true
 }
 
-/** 缁熶竴璇锋眰鍏ュ彛锛?01 鏃跺埛鏂颁竴娆″苟閲嶆斁锛屽叾浣欓敊璇師鏍锋姏鍑恒€?*/
+/** 统一请求入口：401 时刷新一次并重放，其余错误原样抛出。 */
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
     const method = options.method ?? 'GET'
     const response = await fetchImpl(buildUrl(path, options.query), {
@@ -202,7 +204,7 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
     return parse<T>(response)
 }
 
-/** 鍙妫€绱細鍙傛暟涓庡绾?search.openapi.yaml 鍚屽悕鍚屼箟銆?*/
+/** 只读检索：参数与契约 search.openapi.yaml 同名同义。 */
 export interface SearchQuery {
     q?: string
     type?: string[]

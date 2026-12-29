@@ -60,6 +60,7 @@
 | v1.52 | 2026-12-27 | 吴昌骏 / 待评审 | 追加真实数据二十万级扩容与线上刷新执行记录：20.85 万真实公开成果入库、OpenAlex 二级回填 99.65%、ES v5/学者投影 v6/统计快照刷新及成果详情堆内存修复 |
 | v1.53 | 2026-12-29 | 吴昌骏 / 待评审 | 追加三份测试材料前端 UI/UX 修复、健壮性加固与前端攻击性测试执行记录 |
 | v1.54 | 2026-12-29 | 吴昌骏 / 待评审 | 追加检索性能优化、百万条索引 100 并发服务端压测复测与 ECS 部署记录 |
+| v1.55 | 2026-12-29 | 吴昌骏 / 待评审 | 追加未来年份元数据异常清洗规则（SPEC-ETL-001 R12）与线上 288 条异常年份成果清洗执行记录 |
 
 ## 修订记录
 
@@ -2341,4 +2342,59 @@ deepseekV4.1flash 按用户“全部合入分组主分支，并且修复完善�
 | 边界 | 保持同索引 refresh 可见性、别名切换、旧游标跨切换续页与认领状态实时语义；max 搜索结果 page/sort 行为与契约不变；仅改检索、网关、部署配置与检索页请求，未改数据库、业务数据与视觉主题 |
 | 合并与发布 | 已部署至 ECS，见 [性能优化复测记录](性能优化复测记录-20261229.md) §3–§4；功能分支提交与合并按用户指示执行 |
 | 待确认 | `PRM-CODEGEN-074`、性能复测记录与新增 AI 日志条目的人工评审；公网正式验收口径 |
+| 交接 | 本条目为执行记录，随功能分支评审 |
+
+## 2026-12-29 · 数据面参考数据写入收口与契约测试门禁 · PRM-CODEGEN-075 · 未评审
+
+| 项目 | 记录 |
+| --- | --- |
+| 任务 / 工具 / 模型 | 按文档一致性审计结论修复 P0：数据面绕过 etl.merge 直写业务表并补齐契约测试门禁；Agent 主代理；模型未提供；吴昌骏；基线 `7e7f0573`，在功能分支 `feature/fix/ui-review-attack-tests` 上继续开发 |
+| 提示词 | [PRM-CODEGEN-075](../../prompts/codegen/PRM-CODEGEN-075-数据面参考数据写入收口与契约测试门禁.md)（v1.0.0），登记见 [prompts/README.md](../../prompts/README.md) §4.2 |
+| 范围 | 新增 `data-plane/etl/merge/reference.py` 的 `seed_reference_data`，把 `data-plane/bulk/real_production_import.py` 中 `prepare_reference` 对 `sch_field`、`sch_institution` 的 INSERT 迁入唯一写入口 etl.merge（保留判重、单事务与 MySQL/SQLite 分支）；批量脚本改为调用 merge 入口；新增 `tests/etl/test_reference.py`；`.github/workflows/stage2.yml` 数据面步骤加入 `tests/contract` |
+| 测试 | `pytest tests/contract tests/etl/test_reference.py`：16 项通过（含 `test_data_plane_business_writes_only_in_merge`）；CI 同范围 `pytest tests/unit tests/etl tests/events tests/collector tests/bulk tests/contract`：227 通过、8 跳过（live ES 用例未运行） |
+| 验证 | 未在本地运行需 Docker 的 tests/integration 与 tests/e2e；未改表结构、清洗阈值、契约与前端；未重新部署线上环境 |
+| 边界 | 仅重构参考数据写入路径与 CI 测试范围；真实数据导入的外部请求与分片归并流程未变 |
+| 待确认 | `PRM-CODEGEN-075` 与新增 AI 日志条目的人工评审；审计中其余 P1/P2 项（SPEC-SRCH-002 权重打分、SPEC 对应关系表、client.ts 注释乱码、api-client 生成口径）尚未处理 |
+| 交接 | 本条目为执行记录，随功能分支评审 |
+
+## 2026-12-29 · 相关性打分按 SPEC 落地与配置化调优 · PRM-CODEGEN-076 · 未评审
+
+| 项目 | 记录 |
+| --- | --- |
+| 任务 / 工具 / 模型 | 按用户决定（P1 由 Agent 定方案）实现 SPEC-SRCH-002 §2.2 B 相关性打分；Agent 主代理；模型未提供；吴昌骏；基线 `7e7f0573`，在功能分支 `feature/fix/ui-review-attack-tests` 上继续开发 |
+| 提示词 | [PRM-CODEGEN-076](../../prompts/codegen/PRM-CODEGEN-076-相关性打分按SPEC落地与配置化调优.md)（v1.0.0），登记见 [prompts/README.md](../../prompts/README.md) §4.2 |
+| 范围 | 新增 `RankingConfig` 与 `ElasticsearchConfiguration.rankingConfig`，application.yml 增加 `asp.search.rank`（version/w1/w2/w3/tau-days/max-citation，缺键启动失败，可用 `ASP_SEARCH_RANK_*` 覆盖），`infra/deploy/docker-compose.yml` 透传同名环境变量；`ElasticsearchOutputIndex` 对 `sort=relevance` 且 q 非空的查询用 ES `function_score`（script_score、boost_mode=replace）计算 `w1·_score/(1+_score) + w2·log1p(citation_count)/log1p(maxCitation) + w3·exp(-Δdays/τ)`，缺失引用量/日期分量为 0；仅筛选无 q 保持纯过滤查询；新增 `RankingConfigTest`（校验、权重魔法数静态检查、配置段检查）与 `ElasticsearchOutputIndexTest` 打分与配置生效用例；SPEC-SRCH-002 升至 v0.8 补实现口径与落点，构件设计说明书升至 v0.5 对齐配置键 |
+| 测试 | `mvnw -pl search-service -am test`：24 项通过、0 失败（新增 5 项）；`mvnw verify` 全量服务通过 |
+| 验证 | 临时 Elasticsearch（`scholaris/elasticsearch-ik:8.15.3`，加载 asp_outputs 模板并写入 5 条样本）联调：默认配置（0.6/0.3/0.1/180/47418）服务返回 `D,E,B,A,C` 与按公式复算一致；仅改环境变量（0.99/0/0.01/180/47418）重启后返回 `B,E,D,A,C` 与复算一致；纯筛选、相关性分页与引用量排序正常；验证后清理容器并退出 Docker Desktop |
+| 未执行 | 生产百万条索引 P95/分面性能未复测（function_score 脚本开销需部署后在 ECS 复测）；未重新部署线上；未运行需完整平台的 tests/integration |
+| 边界 | 未改契约、数据库、前端与数据面；citations/recency 排序、分面、游标与认领状态语义不变；`max-citation` 初值 47418 为 2026-12-29 OpenAlex 2024-01-01 起 article 最大被引数，索引重建/日批时按实际最大被引刷新并递增 version |
+| 待确认 | `PRM-CODEGEN-076`、SPEC-SRCH-002 v0.8、说明书 v0.5 与新增 AI 日志条目的人工评审；生产 `max-citation` 实测值与性能复测 |
+| 交接 | 本条目为执行记录，随功能分支评审 |
+
+## 2026-12-29 · 规范索引与字段口径同步 · PRM-CODEGEN-077 · 未评审
+
+| 项目 | 记录 |
+| --- | --- |
+| 任务 / 工具 / 模型 | 按用户确认修复文档一致性审计 P2：规范索引、字段口径、项目现状与客户端注释/口径同步；Agent 主代理；模型未提供；吴昌骏；基线 `7e7f0573`，在功能分支 `feature/fix/ui-review-attack-tests` 上继续开发 |
+| 提示词 | [PRM-CODEGEN-077](../../prompts/codegen/PRM-CODEGEN-077-规范索引与字段口径同步.md)（v1.0.0），登记见 [prompts/README.md](../../prompts/README.md) §4.2 |
+| 范围 | `specs/README.md` 升 v1.9 并同步规范清单/对应关系表与表格断行；SPEC-ETL-001 v0.9（与并行 R12 修改合并，仅补实现/测试落点并修正 `ReadOutputs` 类名）、ETL-002 v0.6、ETL-003 v0.3、COLL-001 v0.6、COLL-002 v0.6、SRCH-001 v0.9（§2.2 I 对齐 `abstract`/`publish_year`/`publish_date`/响应期 `sourceCount`、`sourceCompleteness`）、PORT-001 v0.11、ADM-001 v1.2、INN-001 v0.6（九项测试路径）、STAT-001 v0.13（修正 `JdbcStatsFactsTest` 等失效路径）；`docs/项目现状与开发导航.md` v1.36 修正 54→55 与命令状态；`apps/web/src/api/client.ts` 修复 9 行乱码注释；`contracts/README.md` v1.5、`apps/README.md`、`apps/AGENTS.md`、`AGENTS.md` 统一薄封装/契约类型口径；`prompts/README.md` 登记 |
+| 测试 | Python 同范围回归（`tests/unit tests/etl tests/events tests/collector tests/bulk tests/contract`）：230 通过、10 跳过；`etl.clean` 行覆盖 100.00%、`etl.disambig` 100.00% |
+| 验证 | `npm run check:docs` 0 问题；`npm run typecheck` 通过；`npm run test --workspace @asp/web` 19 个测试文件 325 项通过；`git diff --check` 通过（历史 AI 日志换行提示除外） |
+| 未执行 | 未重新运行需 Docker 的 tests/integration、tests/e2e 与实时 ES 用例；未重新统计 Java JaCoCo 覆盖率（保留 C2-02/C2-05 原记录）；未提交/推送 |
+| 边界 | 只改文档、`client.ts` 注释与规范元信息，不改契约字段、DDL、接口与业务逻辑；与并行进行的 R12 清洗规则修改共存，保留其全部内容 |
+| 待确认 | `PRM-CODEGEN-077`、各 SPEC 元信息同步与新增 AI 日志条目的人工评审 |
+| 交接 | 本条目为执行记录，随功能分支评审 |
+
+## 2026-12-29 · 未来年份元数据异常清洗规则与线上清洗 · PRM-CODEGEN-078 · 未评审
+
+| 项目 | 记录 |
+| --- | --- |
+| 任务 / 工具 / 模型 | 用户确认 2028 年后的异常年份来自 Crossref 元数据错误并要求加规则、清洗数据；Agent 主代理；模型未提供；吴昌骏；基线 `3875c24a`，在当前分支工作树修改（保留并行未提交改动） |
+| 提示词 | [PRM-CODEGEN-078](../../prompts/codegen/PRM-CODEGEN-078-未来年份元数据异常清洗规则与线上清洗.md)（v1.0.0），登记见 [prompts/README.md](../../prompts/README.md) §4.2 |
+| 范围 | `data-plane/etl/clean/__init__.py` 新增 `MAX_FUTURE_YEARS=1`、`max_plausible_year`、`year_plausible`，`clean_record`/`clean_batch` 支持 `today`，年份 > 处理时刻 UTC 年 + 1 按 `implausible_date` 丢弃；新增 `data-plane/etl/merge/repair.py` 的 `retire_implausible_years` 置 `is_public=0`、版本 +1；新增 `tests/unit/etl/test_repair.py`；SPEC-ETL-001 v0.8（R12、§2.3、AC-8）、specs/README 同步；新规则与下架脚本同步至 ECS 数据面部署目录与 `scholaris-etl-1`、`scholaris-stats-publisher-1` 容器工作目录 |
+| 测试 | `pytest tests/unit/etl/test_clean.py tests/unit/etl/test_repair.py`：19 通过；`pytest tests/unit/etl tests/etl tests/bulk`：121 通过、9 跳过（live ES 未运行） |
+| 验证 | 线上 ECS 执行 `retire_implausible_years`：MySQL `related_year>2027` 公开成果 288 条（全部 Crossref，2028–2203）置 `is_public=0`，2027 年 9,910 条保留；ES `asp_outputs_v5` 写入 288 条 tombstone，`publish_year>=2028` `_count`=0；公网检索 `yearFrom=2028` total=0、2027 total=9,910，异常 ID 详情返回 403；统计快照自动刷新（`e02024bb…`）outputs 208,184、>2027 为 0；学者投影重建 `asp_scholars_v7`（681,964）；`/refs/public.json` 重新发布（52,262,896 字节） |
+| 未执行 | 未重新拉取来源数据重放导入；未改 DB 迁移、契约与前端；未提交、推送或合并 |
+| 边界 | 下架只改 `out_output` 的 `is_public/version/updated_at`，来源与关系行保留；规则允许领先当前年 1 年，2027 年真实在线优先论文不被清洗 |
+| 待确认 | `PRM-CODEGEN-078`、SPEC-ETL-001 v0.8 与新增 AI 日志条目的人工评审 |
 | 交接 | 本条目为执行记录，随功能分支评审 |
