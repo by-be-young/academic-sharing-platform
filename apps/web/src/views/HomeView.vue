@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import MethodHelp from '@/components/MethodHelp.vue'
 import { computed, onMounted, ref } from 'vue'
-import { RouterLink, useRouter } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import type { RouteLocationRaw } from 'vue-router'
 import ActionButton from '@/components/ActionButton.vue'
 import DisciplineThumb from '@/components/DisciplineThumb.vue'
@@ -20,6 +20,16 @@ const query = ref('')
 /** 首页概览与检索入口同口径：默认包含合成数据，可切换为仅真实数据。 */
 const showMock = ref(true)
 const router = useRouter()
+const route = useRoute()
+
+/**
+ * 概览卡片的锚点入口（学科方向、成果类型）：地址已带同一哈希时 RouterLink 只会产生重复导航，
+ * 路由不会再次滚动，这里主动把目标区块滚入视野，保证每次点击都有响应。
+ */
+function onMetricClick(target: RouteLocationRaw): void {
+    if (typeof target !== 'string' || !target.startsWith('#') || route.hash !== target) return
+    document.getElementById(target.slice(1))?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
 
 /** 关闭“显示合成数据”时，首页各成果入口携带同一开关，跳转后的检索范围与首页计数一致。 */
 const mockQuery = computed<Record<string, string>>((): Record<string, string> => (showMock.value ? {} : { includeMock: 'false' }))
@@ -201,6 +211,7 @@ const maxCitations = computed(() => Math.max(1, ...latest.value.map((item) => it
                     :style="{ '--i': index }"
                     :to="stat.to"
                     :aria-label="`${stat.label} ${formatCount(stat.value)}，点击查看`"
+                    @click="onMetricClick(stat.to)"
                 >
                     <span class="hm-metric-icon" aria-hidden="true"><Icon :name="stat.icon" :size="20" /></span>
                     <div class="hm-metric-body">
