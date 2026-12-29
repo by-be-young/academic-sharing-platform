@@ -313,3 +313,4 @@ git add prompts/ && git commit -m "feat(prompts): 新增 PRM-CODEGEN-001 服务�
 | [`PRM-CODEGEN-084`](./codegen/PRM-CODEGEN-084-检索命中规则与短语优先修复.md) | 修复检索默认 OR 匹配导致完整标题命中近全库且目标排不进第一页：收紧命中阈值 `3<75%` 并增加完整短语优先层 | 1.0.0 | 4/5（Agent评估） | 未评审 | 吴昌骏 |
 | [`PRM-CODEGEN-086`](./codegen/PRM-CODEGEN-086-认证页无效文字清理.md) | 移除注册页与登录页的无效说明文字（左侧说明句、令牌与明文密码提示、注册后零权限提示），清理无用样式并同步单测与 UI 文档 | 1.0.0 | 4/5（Agent评估） | 未评审 | 吴昌骏 |
 | [`PRM-CODEGEN-088`](./codegen/PRM-CODEGEN-088-刷新页面会话恢复.md) | 修复刷新页面后登录状态消失：后端下发非 HttpOnly 的 `csrf_token` 双提交 Cookie，前端启动时用刷新 Cookie 恢复会话并合并并发刷新，同步认证契约、SPEC-SEC-001 v1.3 与说明文档 | 1.0.0 | 4/5（Agent评估） | 未评审 | 吴昌骏 |
+| [`PRM-CODEGEN-089`](./codegen/PRM-CODEGEN-089-首页学科地形模型性能优化.md) | 优化首页右侧学科地形模型性能：高度场与主题色缓存、同色图元批量合并绘制（避开大路径 closePath）、画布分辨率按显示尺寸与设备像素比适配 | 1.0.0 | 4/5（Agent评估） | 未评审 | 吴昌骏 |
