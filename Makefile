@@ -7,8 +7,8 @@
 # =============================================================================
 
 SHELL := bash
-COMPOSE := docker compose -f infra/compose/docker-compose.yml
 PY := python
+STAGE2 = $(PY) scripts/stage2.py
 
 .DEFAULT_GOAL := help
 .PHONY: help up down logs migrate seed simulate collect etl dev fe test test-java test-py test-web \
@@ -18,16 +18,15 @@ help: ## 显示所有可用命令
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*?## "}{printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
 
 ## ---------- 环境 ----------
-up: ## 启动本地全栈（mysql / es / redis / mq / minio / kibana）
-	$(COMPOSE) up -d
-	@echo "等待依赖就绪..." && sleep 20
-	@$(MAKE) migrate
+up: ## 启动已构建的第二阶段全栈并等待健康
+	$(STAGE2) init
+	$(STAGE2) up
 
-down: ## 停止并清理本地全栈
-	$(COMPOSE) down
+down: ## 停止第二阶段全栈，保留数据卷
+	$(STAGE2) down
 
-logs: ## 查看本地依赖日志
-	$(COMPOSE) logs -f --tail=100
+logs: ## 查看第二阶段全栈最近日志
+	$(STAGE2) logs
 
 ## ---------- 数据 ----------
 migrate: ## 执行数据库迁移（Flyway）
@@ -87,10 +86,12 @@ test-web: ## 前端类型检查（单测接入后追加 vitest）
 e2e: ## 端到端冒烟测试（Playwright 依赖与用例待接入）
 	npm run test:e2e --workspace @asp/web
 
-build: ## 构建全部制品与镜像
+build: ## 构建第二阶段全栈制品与镜像
 	npm run build
-	cd services && ./mvnw -q -DskipTests package
-	docker build -f infra/docker/Dockerfile.data-plane -t asp/data-plane:local data-plane
+	cd services && sh mvnw -q -DskipTests package
+	$(STAGE2) init
+	$(STAGE2) config
+	$(STAGE2) build
 
 clean: ## 清理构建产物
 	cd services && ./mvnw -q clean

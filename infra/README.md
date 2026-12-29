@@ -1,48 +1,32 @@
 # infra/ — 基础设施与部署
 
-> 当前已落地：`compose/docker-compose.dev.yml` 本地中间件编排、`db/migration/V1__baseline.sql` 全库基线、`compose/elasticsearch/Dockerfile` 带 IK/Pinyin 的 ES 镜像。五个核心容器已在本地实跑健康；K8s、Terraform、CodeArts 与监控配置仍为规划目录，不写成已运行。
+从仓库根执行命令。日常开发只需中间件，联调使用独立全栈，课程演示部署在单台 Linux ECS。各环境的项目名、配置文件和数据卷独立。
 
-本地与云端拓扑**组件等价、配置驱动**：切换环境只改配置，不改代码。
-
-| 目录 | 内容 | 当前状态 |
+| 场景 | 编排与入口 | 运行范围 |
 | --- | --- | --- |
-| `compose/` | `docker-compose.dev.yml` + ES Dockerfile | 已落地：MySQL 3307、Flyway 基线、ES 8.15.3（IK + Pinyin）、Redis、RabbitMQ、S3Mock；Kibana 为 `observability` profile |
-| `db/migration/` | 全库基线迁移 | 已落地：`V1__baseline.sql` 36 表基线；Compose 一次性 Flyway 建立 BASELINE 1 |
-| `docker/` | 基础镜像与通用 Dockerfile 片段 | 规划；服务镜像随代码阶段建立 |
-| `k8s/` | K8s / CCE 清单（Deployment / Service / Ingress / ConfigMap / CronJob / HPA） | 规划；一期先本地 Compose，二期上 CCE |
-| `terraform/` | 华为云资源 IaC（VPC / RDS / CSS / DCS / OBS / CCE / SWR / DMS） | 规划；资源开通后落代码 |
-| `codearts/` | CodeArts 流水线定义与说明（Repo → Check → Build → Test → Deploy） | 规划 |
-| `monitoring/` | Prometheus / Grafana / Loki 配置与看板 | 规划；本地暂不启用 |
+| 本地中间件 | [开发编排](compose/docker-compose.dev.yml) · [启动与端口](compose/README.md) | MySQL、ES、Redis、RabbitMQ、S3Mock，另有一次性 Flyway 和可选 Kibana |
+| 全栈联调 | [第二阶段编排](compose/stage2/compose.yaml) · [启动脚本](../scripts/stage2.py) | `scholaris-stage2`，14 个服务，默认入口 `http://127.0.0.1:18080` |
+| ECS 演示 | [部署编排](deploy/docker-compose.yml) · [部署脚本](deploy/deploy.sh) | `scholaris`，14 个服务，Nginx 提供 HTTP 跳转和 HTTPS 入口 |
+| 首阶段验收复现 | [隔离验收说明](compose/acceptance/README.md) | 使用固定的历史输入与独立卷 |
 
-## 云-本地组件对照
+## 构建与检查
 
-| 能力 | 云端（华为云） | 本地等价 |
+- [镜像与编排检查](docker/check_compose.py)读取三套现行编排的样例配置，检查 Dockerfile、Java 模块和挂载源。执行 `python infra/docker/check_compose.py`，无需启动 Docker 引擎。
+- [离线检查](docker/check.sh)通过 `bash infra/docker/check.sh` 同时验证编排、监控和备份策略，[GitHub Actions](../.github/workflows/stage2.yml) 使用相同入口。
+- [HTTP 巡检](monitoring/probe.py)从 Web 入口检查首页和网关。联调环境启动后执行 `python infra/monitoring/probe.py --stage2`，额外验证统计响应。
+- [容器巡检](monitoring/containers.py)按服务清单核对运行状态、CPU 和内存。[定期备份](deploy/backup.py)保留 7 个日备与 4 个周备。配置方式见[运维手册](../docs/07-部署与运维/README.md#53-持续巡检与资源告警)。
+- [迁移说明](db/migration/README.md)区分开发环境的 Flyway 迁移和全栈空卷初始化。已有卷升级前先备份。
+
+## 后续扩容
+
+一期由 Compose 管理容器。采用 CCE 或 Terraform 时再建立集群清单和云资源配置目录。迁移前需明确持久卷共享方式、服务发现、就绪与存活探针、资源限额，以及存量资源的归属和状态托管方式。监控平台与告警规则在接入指标采集后配置。
+
+后续托管服务对应关系为 MySQL → RDS、Elasticsearch → CSS、Redis → DCS、RabbitMQ → DMS、对象存储 → OBS、镜像仓库 → SWR。云资源变更在 Terraform 中维护。CCE 的 Deployment 配置就绪探针、存活探针和资源限额，采集限速、并发和 User-Agent 通过 ConfigMap 注入。密钥单独管理。
+
+启动、健康检查、备份恢复和发布步骤见[部署与运维](../docs/07-部署与运维/README.md)。
+
+## 修订记录
+
+| 日期 | 修改人 | 说明 |
 | --- | --- | --- |
-| 容器编排 | CCE (K8s) | Docker Compose |
-| 关系库 | RDS for MySQL 8.0 | `mysql:8.0.45`，宿主 3307 |
-| 检索 | CSS（Elasticsearch 8.x） | `elasticsearch:8.15.3` + IK + Pinyin |
-| 缓存 | DCS for Redis | `redis:7` |
-| 对象存储 | OBS | S3Mock（S3 兼容 API） |
-| 消息队列 | DMS for RabbitMQ | `rabbitmq:3.13` |
-| 镜像仓库 | SWR | 本地构建 / 本地 registry |
-
-> 本地对象存储使用 S3Mock，原因是 MinIO 社区版已停止发布预编译二进制与 Docker 镜像；云端 OBS 不变，业务代码只依赖 S3 API。详见 `docs/07-部署与运维/README.md` §4.3。
-
-## 约定
-
-- **无密钥入库**：所有凭证通过 `.env`（本地）/ CCE 密钥或 KMS（云端）注入，命名 `ASP_*`；
-- **不做手工改配置**：云端资源变更必须落到 `terraform/`，K8s 变更必须落到 `k8s/`；
-- 每个 Deployment 必须配置 `readinessProbe` / `livenessProbe` / `resources.limits`；
-- 采集合规参数（限速、并发、User-Agent）通过 ConfigMap 注入，便于审计；
-- 本地编排只用于开发与演示，不承载生产流量；ES 关闭 Security，云端必须开启认证与 TLS。
-
-## 启动与验证
-
-```powershell
-Copy-Item .env.example .env
-docker compose -f infra/compose/docker-compose.dev.yml --env-file .env up -d --build
-docker compose -f infra/compose/docker-compose.dev.yml ps
-docker compose -f infra/compose/docker-compose.dev.yml ps -a flyway
-```
-
-`flyway` 为 `Exited (0)` 表示 BASELINE 1 已建立。详细初始化、ES 模板、索引别名与故障排查见 [`docs/07-部署与运维/README.md`](../docs/07-部署与运维/README.md)。
+| 2026-12-29 | 吴昌骏 | 区分开发、隔离联调与 ECS 部署，补充编排检查和巡检入口 |
