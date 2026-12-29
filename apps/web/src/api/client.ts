@@ -2,6 +2,8 @@
  * 统一 HTTP 客户端：只访问网关，负责信封解包、错误码、traceId、令牌刷新与 CSRF。
  * 安全口径（SPEC-SEC-001 与组长约束）：访问令牌只驻留内存，刷新令牌由带 HttpOnly 的 Cookie 承载；
  * 前端不写 localStorage / sessionStorage；跨域请求一律 `credentials: 'include'`。
+ * 页面重载后内存令牌清空，前端读取后端下发的 `csrf_token` 双提交 Cookie 作为 `X-CSRF-Token`，
+ * 调用刷新接口换取新会话并恢复身份。
  */
 import { shallowReactive } from 'vue'
 import type { Envelope, ErrorDetail, ErrorEnvelope } from './contract'
@@ -82,7 +84,26 @@ export function resetForTest(): void {
     fetchImpl = (input, init) => fetch(input, init)
     baseUrl = (import.meta.env?.VITE_ASP_GATEWAY ?? '') as string
     traceFactory = () => globalThis.crypto?.randomUUID?.() ?? `trace-${Date.now()}`
+    refreshInFlight = null
+    restoreInFlight = null
     session.clear()
+}
+
+/** 读取后端下发的非 HttpOnly `csrf_token` Cookie；不存在时返回 null。 */
+export function readCsrfCookie(): string | null {
+    if (typeof document === 'undefined') return null
+    for (const part of document.cookie.split(';')) {
+        const separator = part.indexOf('=')
+        if (separator < 0 || part.slice(0, separator).trim() !== 'csrf_token') continue
+        const raw = part.slice(separator + 1).trim()
+        if (!raw) return null
+        try {
+            return decodeURIComponent(raw)
+        } catch {
+            return raw
+        }
+    }
+    return null
 }
 
 export interface RequestOptions {
@@ -148,15 +169,31 @@ async function parse<T>(response: Response): Promise<T> {
     return envelope.data
 }
 
-/** 刷新访问令牌；刷新失败即视为会话失效，不把令牌写入持久存储。 */
-async function refreshAccessToken(): Promise<boolean> {
-    if (!session.csrfToken) return false
+let refreshInFlight: Promise<boolean> | null = null
+let restoreInFlight: Promise<void> | null = null
+
+/**
+ * 刷新访问令牌；并发 401 共用同一次刷新，避免刷新令牌轮换竞争触发重用检测。
+ * 刷新失败即视为会话失效，不把令牌写入持久存储。
+ */
+function refreshAccessToken(): Promise<boolean> {
+    if (refreshInFlight) return refreshInFlight
+    // 页面重载后内存令牌为空，此时从双提交 Cookie 取 CSRF 值；接口响应中的 csrfToken 仍优先。
+    const csrf = session.csrfToken ?? readCsrfCookie()
+    if (!csrf) return Promise.resolve(false)
+    refreshInFlight = performRefresh(csrf).finally(() => {
+        refreshInFlight = null
+    })
+    return refreshInFlight
+}
+
+async function performRefresh(csrf: string): Promise<boolean> {
     const response = await fetchImpl(buildUrl('/api/v1/auth/refresh'), {
         method: 'POST',
         credentials: 'include',
         headers: {
             Accept: 'application/json',
-            'X-CSRF-Token': session.csrfToken,
+            'X-CSRF-Token': csrf,
             'X-Trace-Id': traceFactory(),
         },
     })
@@ -178,6 +215,28 @@ async function refreshAccessToken(): Promise<boolean> {
     }
     session.set(payload.data.accessToken, payload.data.csrfToken, payload.data.identity ?? null)
     return true
+}
+
+/**
+ * 页面启动时恢复会话：刷新令牌仍在 HttpOnly Cookie 中，用 `csrf_token` Cookie 值作为 CSRF 头调用刷新接口，
+ * 成功则把新访问令牌、CSRF 与身份写回内存。没有 CSRF Cookie 时直接跳过；
+ * 刷新失败或网络异常保持未登录，不阻塞页面挂载。
+ */
+export function restoreSession(): Promise<void> {
+    if (session.accessToken) return Promise.resolve()
+    if (restoreInFlight) return restoreInFlight
+    const csrf = readCsrfCookie()
+    if (!csrf) return Promise.resolve()
+    restoreInFlight = (async () => {
+        try {
+            await refreshAccessToken()
+        } catch {
+            session.clear()
+        } finally {
+            restoreInFlight = null
+        }
+    })()
+    return restoreInFlight
 }
 
 /** 统一请求入口：401 时刷新一次并重放，其余错误原样抛出。 */

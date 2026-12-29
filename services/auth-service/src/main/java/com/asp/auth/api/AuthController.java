@@ -64,7 +64,8 @@ public class AuthController {
                              @RequestHeader(value = "Origin", required = false) String origin,
                              HttpServletRequest request) {
         auth.logout(refresh, csrf, origin, HttpBaseline.traceId(request));
-        return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, cookie("", 0))
+        return ResponseEntity.ok()
+            .header(HttpHeaders.SET_COOKIE, refreshCookie("", 0), csrfCookie("", 0))
             .header(HttpHeaders.CACHE_CONTROL, "no-store")
             .body(ApiResponse.success(Map.of("revoked", true), HttpBaseline.traceId(request)));
     }
@@ -92,7 +93,9 @@ public class AuthController {
         return value != null && MessageDigest.isEqual(serviceToken, value.getBytes(StandardCharsets.UTF_8));
     }
     private ResponseEntity<?> session(AuthService.Result result, HttpServletRequest request, HttpStatus status) {
-        return ResponseEntity.status(status).header(HttpHeaders.SET_COOKIE, cookie(result.refreshToken(), 604800))
+        return ResponseEntity.status(status)
+            .header(HttpHeaders.SET_COOKIE, refreshCookie(result.refreshToken(), 604800),
+                csrfCookie(result.csrfToken(), 604800))
             .header(HttpHeaders.CACHE_CONTROL, "no-store").body(ApiResponse.success(
                 new SessionResponse(result.accessToken(), 900, result.csrfToken(), result.identity()),
                 HttpBaseline.traceId(request)));
@@ -100,8 +103,17 @@ public class AuthController {
     private ResponseEntity<?> session(AuthService.Result result, HttpServletRequest request) {
         return session(result, request, HttpStatus.OK);
     }
-    private static String cookie(String value, long seconds) {
+    /** 刷新凭据 Cookie：HttpOnly 且只在认证路径发送，脚本不可读。 */
+    private static String refreshCookie(String value, long seconds) {
         return ResponseCookie.from("refresh_token", value).httpOnly(true).secure(true).sameSite("Strict")
             .path("/api/v1/auth").maxAge(Duration.ofSeconds(seconds)).build().toString();
+    }
+    /**
+     * 双提交 CSRF Cookie：与刷新 Cookie 同值轮换，允许前端读取后填入 X-CSRF-Token，
+     * 使页面重载后仍能用 Cookie 中的刷新凭据换取新会话；该值本身不能通过任何鉴权。
+     */
+    private static String csrfCookie(String value, long seconds) {
+        return ResponseCookie.from("csrf_token", value).httpOnly(false).secure(true).sameSite("Strict")
+            .path("/").maxAge(Duration.ofSeconds(seconds)).build().toString();
     }
 }
