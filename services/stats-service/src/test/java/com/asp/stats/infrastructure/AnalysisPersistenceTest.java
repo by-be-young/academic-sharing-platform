@@ -87,19 +87,21 @@ class AnalysisPersistenceTest {
     @Test
     void auditKeepsTrainingValidationVersionsAndUnsuccessfulEvaluations() throws Exception {
         var audit = new FileForecastAudit(directory.toString(), json);
-        var history = java.util.stream.IntStream.range(0, 8)
-                .mapToObj(i -> new ForecastEvaluator.Period(2020 + i, i < 5 ? 1 : 11)).toList();
+        int[] counts = {4, 4, 4, 7, 10, 9, 10, 10};
+        var history = java.util.stream.IntStream.range(0, counts.length)
+                .mapToObj(i -> new ForecastEvaluator.Period(2020 + i, counts[i])).toList();
         var result = new ForecastEvaluator().evaluate(history, 2028);
-        audit.save(new ForecastAudit.Run("sample", "metric-v1", "moving_average_3-v1",
+        audit.save(new ForecastAudit.Run("sample", "metric-v1", ForecastEvaluator.VERSION,
                 new Scope(null, null, "AI", null), Instant.EPOCH, Instant.EPOCH, result));
         try (var files = Files.list(directory)) {
             var saved = json.readTree(files.findFirst().orElseThrow().toFile());
             assertEquals("sample", saved.path("snapshotId").asText());
-            assertEquals("moving_average_3-v1", saved.path("methodVersion").asText());
-            assertEquals("UNAVAILABLE", saved.at("/evaluation/state").asText());
-            assertEquals(5, saved.at("/evaluation/training").size());
-            assertEquals(3, saved.at("/evaluation/validation").size());
-            assertTrue(saved.at("/evaluation/mae").asDouble() > saved.at("/evaluation/baselineMae").asDouble());
+            assertEquals(ForecastEvaluator.VERSION, saved.path("methodVersion").asText());
+            assertEquals("BASELINE", saved.at("/evaluation/horizons/0/kind").asText());
+            assertEquals(5, saved.at("/evaluation/horizons/0/initialTraining").size());
+            assertEquals(3, saved.at("/evaluation/horizons/0/validation").size());
+            assertEquals(6, saved.at("/evaluation/horizons/0/scores").size());
+            assertTrue(saved.at("/evaluation/horizons/0/best/mae").asDouble() > saved.at("/evaluation/horizons/0/baselineMae").asDouble());
         }
     }
 

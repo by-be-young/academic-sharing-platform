@@ -156,7 +156,7 @@ class StatsServiceTest {
         assertTrue(shortHistory.forecast().isEmpty());
 
         var outputs = new ArrayList<StatsDataset.OutputFact>();
-        for (int year = 2015; year <= 2022; year++) {
+        for (int year = 2018; year <= 2025; year++) {
             outputs.add(new StatsDataset.OutputFact(year, "paper", year, false,
                     List.of(new StatsDataset.Authorship(1, "Alice", Set.of(10L))), List.of(1L)));
         }
@@ -170,7 +170,8 @@ class StatsServiceTest {
         assertEquals("ready", forecast.state());
         assertEquals(2, forecast.forecast().size());
         assertEquals("2026", forecast.forecast().getFirst().period());
-        assertEquals("2027", forecast.forecast().getLast().period());
+        assertEquals("2027", forecast.horizons().getLast().period());
+        assertEquals("model", forecast.horizons().getLast().kind());
         assertEquals(1.0, forecast.forecast().getFirst().value(), 0.0001);
     }
 
@@ -187,7 +188,7 @@ class StatsServiceTest {
         assertEquals(8, result.history().size());
         assertEquals("2025", result.history().getLast().period());
         assertEquals("2026", result.forecast().getFirst().period());
-        assertEquals("2027", result.forecast().getLast().period());
+        assertEquals("2027", result.horizons().getLast().period());
         assertTrue(service(facts, midnight).forecast("AI", 2026, null).history().isEmpty());
     }
 

@@ -2525,3 +2525,14 @@ deepseekV4.1flash 按用户“全部合入分组主分支，并且修复完善�
 | 范围 | 新增 `output-service` 的 `SqlInjectionRegressionTest`（2 项）、`scholar-service` 的 `SqlInjectionHttpRegressionTest`（1 项）、`auth-service` 的 `SqlInjectionBindingTest`（2 项）；不改业务代码 |
 | 验证 | `output-service` 2 项、`scholar-service` 1 项、`auth-service` 2 项测试通过；H2 MySQL 兼容模式、真实 HTTP 端口与 Mockito 绑定捕获均验证恶意载荷只按字面值处理、表结构不变。未在真实 MySQL 实例复跑 |
 | 交接 | 无独立交接单；改动限定为 3 份测试文件与提示词/AI 日志记录 |
+
+### 2026-12-29 领域预测多模型回测
+
+| 项目 | 内容 |
+| --- | --- |
+| 阶段与范围 | 代码阶段后续优化，共同维护。按会话授权更新预测算法、统计接口、趋势页、SRS/SPEC 和回归测试。 |
+| 工具与提示词 | Codex（GPT-6），[`PRM-CODEGEN-091`](../../prompts/codegen/PRM-CODEGEN-091-领域预测多模型回测.md)。 |
+| 基线 | `44c1b279` 对应的开发版本，独立目录验证。 |
+| 产出 | 按步长滚动回测，六种模型与末期实绩基线比较，逐年返回预测、基线参考或缺样，保留候选评分并更新 HTTP 样例。 |
+| 实际验证 | stats-service 41 项和 commons 5 项测试通过；趋势和方法说明 23 项测试通过；Vue 类型检查、生产构建、57 项操作的聚合契约一致性检查、统计契约 3 项通过。 |
+| 验证范围 | 覆盖分步长换模型、自然年截断、筛选导致的跨年步长、同误差、基线参考、缺样、HTTP 输出及记录落盘。方案 A 经用户确认。使用 30 个公网领域 2018–2025 年历史在本地回放，2026 年 20 个、2027 年 25 个、两年同时 18 个通过。独立复算 60 个目标与 360 个候选误差一致。独立接口复核待完成。 |
