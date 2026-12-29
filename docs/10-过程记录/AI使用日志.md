@@ -2486,3 +2486,12 @@ deepseekV4.1flash 按用户“全部合入分组主分支，并且修复完善�
 | 范围 | `AuthController` 注册、登录、刷新同时下发非 HttpOnly、Secure、SameSite=Strict、Path=/ 的 `csrf_token` 双提交 Cookie，退出令两个 Cookie 立即过期；`client.ts` 新增 `readCsrfCookie`、`restoreSession` 与并发刷新合并，页面重载时由 Cookie 取 CSRF 值刷新恢复会话；`main.ts` 挂载前等待会话恢复；契约 `auth.openapi.yaml`、`common.openapi.yaml` 及聚合产物同步；SPEC-SEC-001 升 v1.3；同步 auth-service README、接口设计说明书、C1-07 接入与测试报告 |
 | 验证 | `auth-service` 测试 24 项、`gateway` 测试 7 项通过；前端全量单测 21 文件 342 项（含新增 `session-restore.spec.ts` 5 项）通过；`vue-tsc --noEmit`、`vite build` 通过；`npm run check:docs` 检查 1155 个文本文件、155 份提示词，0 问题；`node scripts/build-api-bundle.mjs --check` 57 个 HTTP 操作一致。未提交、推送或合并 |
 | 交接 | 无独立交接单；未在运行中的浏览器与线上环境做刷新复测，改动仅覆盖认证服务、前端客户端与入口、契约与规范文档 |
+## 2026-12-29 · 首页学科地形模型性能优化 · PRM-CODEGEN-089 · 未评审
+
+| 项目 | 记录 |
+| --- | --- |
+| 任务 / 工具 / 模型 | 代码编写第二阶段共同维护，吴昌骏，基线 `867b2a93`，豆包 Agent，模型未提供 |
+| 提示词 | [PRM-CODEGEN-089](../../prompts/codegen/PRM-CODEGEN-089-首页学科地形模型性能优化.md)，优化首页右侧学科地形模型加载与切换卡顿 |
+| 范围 | `terrain.ts` 高度场按学科与采样密度缓存、`color-mix` 明暗色换算为 `rgb()` 缓存、地形面片按 32 级明暗批量填充、等高线/林木/地层线/刻度/天线肋条合并单条路径，批量路径以回到起点的 `lineTo` 替代 `closePath`；`TerrainScene.vue` 去除画布 `:key` 重建，后备尺寸按显示宽度 × `min(devicePixelRatio, 2)` 适配并监听尺寸变化 |
+| 验证 | `npm run typecheck`、`apps/web` 内 `vitest run` 的 `home-terrain.spec.ts` 与 `routes.smoke.spec.ts` 38 项、`npm run build` 通过；Chrome 无头 1520×1080 基准整幅绘制 130–155ms → 17–18ms（首次 30ms）、拖动帧 6–9ms → 1–1.5ms；新旧 12 组逐像素对比平均通道差约 1/255 且截图一致；1440×1000 DPR 1 实际首页画布 710×504、切换学科无双帧以上长任务。未提交、推送或合并，未发布公网 |
+| 交接 | 无独立交接单；改动限定在首页地形绘制与画布尺寸适配，线上部署需按发布流程单独进行 |
