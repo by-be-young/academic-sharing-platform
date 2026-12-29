@@ -301,3 +301,7 @@ git add prompts/ && git commit -m "feat(prompts): 新增 PRM-CODEGEN-001 服务�
 | [`PRM-CODEGEN-071`](./codegen/PRM-CODEGEN-071-UI优化第十七批工作台页面全面优化.md) | UI-P16 工作台页面全面优化：单行横向滚动模块导航与紧凑页头、统一 WorkEmpty 空态、采集状态药丸与中文化状态、审计筛选计数、治理单一空态与动作分段、权限摘要与撤销深色主按钮、窄屏 2×2 权限卡、门户维护内嵌学者搜索 | 1.0.0 | 待评估 | 未评审 | 吴昌骏 |
 | [`PRM-CODEGEN-072`](./codegen/PRM-CODEGEN-072-UI优化第十八批首屏学科与学科中文名.md) | UI-P17 首屏学科接入线上真实学科分面并补全 OpenAlex 26 个学科与 4 个大类中文名，覆盖首页、检索、统计、成果详情与学者门户 | 1.0.0 | 待评估 | 未评审 | 吴昌骏 |
 | [`PRM-CODEGEN-074`](./codegen/PRM-CODEGEN-074-检索性能优化与百万条压测复测.md) | 依据性能测试报告优化检索吞吐与分面延迟：前端移除未展示机构分面、检索服务代次化 PIT/分面/首页缓存与 terms 聚合、连接池与部署配置，并在百万条索引完成 100 并发复测 | 1.0.0 | 4/5（Agent评估） | 未评审 | 吴昌骏 |
+| [`PRM-CODEGEN-075`](./codegen/PRM-CODEGEN-075-数据面参考数据写入收口与契约测试门禁.md) | 将真实数据导入对 sch_field、sch_institution 的写入迁入 etl.merge 新模块并补幂等测试，CI 数据面步骤加入 tests/contract 契约边界测试 | 1.0.0 | 4/5（Agent评估） | 未评审 | 吴昌骏 |
+| [`PRM-CODEGEN-076`](./codegen/PRM-CODEGEN-076-相关性打分按SPEC落地与配置化调优.md) | 按 SPEC-SRCH-002 §2.2 B 落地可配置相关性打分 function_score（权重/τ/maxCitation/version 来自 asp.search.rank 配置），补静态检查、配置生效测试与真实 ES 联调排序复核 | 1.0.0 | 4/5（Agent评估） | 未评审 | 吴昌骏 |
+| [`PRM-CODEGEN-077`](./codegen/PRM-CODEGEN-077-规范索引与字段口径同步.md) | 文档一致性 P2：同步 specs 索引与各 SPEC 版本/实现测试落点、SPEC-SRCH-001 字段口径、项目现状导航操作数与命令状态、client.ts 乱码注释与 api-client 口径 | 1.0.0 | 4/5（Agent评估） | 未评审 | 吴昌骏 |
+| [`PRM-CODEGEN-078`](./codegen/PRM-CODEGEN-078-未来年份元数据异常清洗规则与线上清洗.md) | 新增 SPEC-ETL-001 R12 日期年份可信上限（来源年份 > 处理时刻 UTC 年 + 1 按 implausible_date 丢弃），补 etl.merge 下架维护与测试，并清洗线上 288 条 2028–2203 年异常成果及索引/统计/学者投影/参考快照 | 1.0.0 | 4/5（Agent评估） | 未评审 | 吴昌骏 |

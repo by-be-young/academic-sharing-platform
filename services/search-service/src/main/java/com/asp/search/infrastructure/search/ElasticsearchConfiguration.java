@@ -29,4 +29,15 @@ class ElasticsearchConfiguration {
                     }
                 }).build();
     }
+
+    /** 相关性打分配置：缺任一键即启动失败，避免静默回退到写死的权重。 */
+    @Bean
+    RankingConfig rankingConfig(@Value("${asp.search.rank.w1}") double w1,
+                                @Value("${asp.search.rank.w2}") double w2,
+                                @Value("${asp.search.rank.w3}") double w3,
+                                @Value("${asp.search.rank.tau-days}") double tauDays,
+                                @Value("${asp.search.rank.max-citation}") double maxCitation,
+                                @Value("${asp.search.rank.version}") String version) {
+        return new RankingConfig(w1, w2, w3, tauDays, maxCitation, version);
+    }
 }

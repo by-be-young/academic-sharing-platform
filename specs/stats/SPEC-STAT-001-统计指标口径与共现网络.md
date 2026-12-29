@@ -7,6 +7,7 @@
 | v0.10 | 2026-11-29 | 邹恒洲 / 吴昌骏 | 统计快照发布与恢复 |
 | v0.11 | 2026-12-17 | 雷俊杰 | C2-02 任务口径与快照最小契约确认；登记四项接口、算法及本地验证 |
 | v0.12 | 2026-12-24 | 吴昌骏 | 按 D-03/D-04 与统计发布快照统一口径：有效成果限定未删除、未归并、is_public=1；四项分析沿用同一 publication.id 快照；同步 MAE 相等展示边界 |
+| v0.13 | 2026-12-29 | 吴昌骏 | 元信息对齐 v0.13 并补实现落点：stats-service 发布卷查询与四项分析、data-plane/etl/stats_snapshot.py；修正不存在的测试路径 |
 
 ## 修订记录
 
@@ -14,18 +15,22 @@
 | --- | --- | --- |
 | 2026-11-29 | 邹恒洲 | 统计快照发布与恢复 |
 | 2026-12-17 | 雷俊杰 | C2-02 确认 MAE 相等可展示，补四项固定快照、评估留存和本地验证记录；非作者复核随 PR 执行 |
+| 2026-12-24 | 吴昌骏 | 按 D-03/D-04 与统计发布快照统一口径：有效成果限定未删除、未归并、is_public=1；四项分析沿用同一 publication.id 快照 |
+| 2026-12-29 | 吴昌骏 | 元信息版本对齐 v0.13，补 stats_snapshot.py 与 stats-service 测试路径；版本升至 v0.13 |
+| 2026-12-24 | 吴昌骏 | 按 D-03/D-04 与统计发布快照统一口径：有效成果限定未删除、未归并、is_public=1；四项分析沿用同一 publication.id 快照 |
+| 2026-12-29 | 吴昌骏 | 元信息版本对齐 v0.13，补 stats_snapshot.py 与 stats-service 测试路径；版本升至 v0.13 |
 
 | 项 | 内容 |
 | --- | --- |
 | 规范编号 | SPEC-STAT-001 |
-| 版本 | v0.11 |
-| 状态 | R1～R11 基线条款按既有评审记录执行；本版按 C2-02 任务说明确认 MAE 等于基线时允许展示预测，非作者复核待完成；C2-02 四项接口与算法已在任务分支自测通过，固定 snapshotId 的最小契约增量经雷俊杰在本次会话确认；C2-01 发布层与真实部署联调仍属集成范围 |
+| 版本 | v0.13 |
+| 状态 | R1～R11 基线条款按既有评审记录执行；v0.12 按 C2-02 任务说明确认 MAE 等于基线时允许展示预测，非作者复核待完成；C2-02 四项接口与算法已在任务分支自测通过，固定 snapshotId 的最小契约增量经雷俊杰在本次会话确认；v0.13（2026-12-29）元信息对齐并登记 C2-01 发布层实现；真实部署联调仍属集成范围 |
 | 规范原负责人 | 张曹远臻 |
 | 本次 C2-02 责任人 | 雷俊杰 |
 | 创建日期 | 2026-10-24 |
 | 上游依据 | [SRS](../../docs/01&02-需求调研&需求建模/02-需求建模/提交材料/软件需求规格说明书（SRS）/软件需求规格说明书-SRS.md) v2.0 §3.6、§3.8、§4.1 UC-06；[用户故事](../../docs/01&02-需求调研&需求建模/02-需求建模/用户故事.md) v1.0 US-22、US-23；[架构设计](../../docs/01-项目框架与架构设计.md) §6.2、§10.4 |
-| 对应代码 | `services/stats-service`：C2-02 网络、路径、中心度和预测实现 |
-| 对应测试 | `services/stats-service/src/test/java/com/asp/stats/application/StatsServiceTest.java`、`domain/ScholarGraphTest.java`、`domain/ForecastEvaluatorTest.java`、`StatsHttpTest.java`、`infrastructure/AnalysisPersistenceTest.java`、`infrastructure/JdbcStatsFactsTest.java`、`tests/contract/test_c2_02_contracts.py` |
+| 对应代码 | `services/stats-service/**`（C2-01 三项发布卷查询、C2-02 网络/路径/中心度/预测）、`data-plane/etl/stats_snapshot.py`（统计发布快照） |
+| 对应测试 | `services/stats-service/src/test/java/com/asp/stats/**`（含 `StatsHttpTest`、`application/SnapshotQueriesTest`、`application/StatsServiceTest`、`domain/ScholarGraphTest`、`domain/ForecastEvaluatorTest`、`infrastructure/AnalysisPersistenceTest`）、`tests/etl/test_f101_stats.py`、`tests/contract/test_c2_02_contracts.py` |
 
 > 本稿在 2026-10-24 组长已确认的**范围类规则**（R1～R3、R5～R7）之外，于 v0.2 回填 **R4 计数、同分与时间窗口径**（机构排名逐条计数、同一成果同一机构只计一次、同分并列、自然年时间窗、口径版本区分），于 v0.4 按 2026-10-29 确认口径补充“认领状态变化不触发历史快照重算”。有效成果计数、质量公式、网络/热点指标的需求口径已由 SRS v2.2 §7.3.4 确认；本版按 2026-12-24 双组合并裁决将有效成果限定为未删除、未归并、`is_public=1` 的主成果，并统一沿用发布快照 ID；实现与测试按合并后验证记录执行。
 
@@ -206,6 +211,8 @@
 | v0.9 | 2026-11-27 | 王立斌 / 吴昌骏 | 按 T-03 动作 5 新增 R8 路径与中心度、R9 预测、R10 相关成果、R11 时间线；§2.1 改为 operationId 落点表；补 AC-7～AC-10；审核人吴昌骏（2026-11-30） |
 | v0.10 | 2026-11-29 | 邹恒洲 / 吴昌骏 | 统计快照发布与恢复 |
 | v0.11 | 2026-12-17 | 雷俊杰 | 按 C2-02 任务说明将 MAE 等于基线列为可展示；按会话确认补四项固定快照与预测标识，登记本地验证及集成边界 |
+| v0.12 | 2026-12-24 | 吴昌骏 | 按 D-03/D-04 与统计发布快照统一口径：有效成果限定未删除、未归并、is_public=1；四项分析沿用同一 publication.id 快照；同步 MAE 相等展示边界 |
+| v0.13 | 2026-12-29 | 吴昌骏 | 元信息对齐 v0.13 并补实现与测试落点，修正不存在的测试路径 |
 
 ---
 
