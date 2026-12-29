@@ -2493,5 +2493,5 @@ deepseekV4.1flash 按用户“全部合入分组主分支，并且修复完善�
 | 任务 / 工具 / 模型 | 代码编写第二阶段共同维护，吴昌骏，基线 `867b2a93`，豆包 Agent，模型未提供 |
 | 提示词 | [PRM-CODEGEN-089](../../prompts/codegen/PRM-CODEGEN-089-首页学科地形模型性能优化.md)，优化首页右侧学科地形模型加载与切换卡顿 |
 | 范围 | `terrain.ts` 高度场按学科与采样密度缓存、`color-mix` 明暗色换算为 `rgb()` 缓存、地形面片按 32 级明暗批量填充、等高线/林木/地层线/刻度/天线肋条合并单条路径，批量路径以回到起点的 `lineTo` 替代 `closePath`；`TerrainScene.vue` 去除画布 `:key` 重建，后备尺寸按显示宽度 × `min(devicePixelRatio, 2)` 适配并监听尺寸变化 |
-| 验证 | `npm run typecheck`、`apps/web` 内 `vitest run` 的 `home-terrain.spec.ts` 与 `routes.smoke.spec.ts` 38 项、`npm run build` 通过；Chrome 无头 1520×1080 基准整幅绘制 130–155ms → 17–18ms（首次 30ms）、拖动帧 6–9ms → 1–1.5ms；新旧 12 组逐像素对比平均通道差约 1/255 且截图一致；1440×1000 DPR 1 实际首页画布 710×504、切换学科无双帧以上长任务。未提交、推送或合并，未发布公网 |
-| 交接 | 无独立交接单；改动限定在首页地形绘制与画布尺寸适配，线上部署需按发布流程单独进行 |
+| 验证 | `npm run typecheck`、`apps/web` 内 `vitest run` 的 `home-terrain.spec.ts` 与 `routes.smoke.spec.ts` 38 项、`npm run build` 通过；Chrome 无头 1520×1080 基准整幅绘制 130–155ms → 17–18ms（首次 30ms）、拖动帧 6–9ms → 1–1.5ms；新旧 12 组逐像素对比平均通道差约 1/255 且截图一致；1440×1000 DPR 1 实际首页画布 710×504、切换学科无双帧以上长任务。PR #115 合并入 develop（`32f5b3ab`）；基于合并后的 `origin/develop` 重建并仅重建 `scholaris-web-1`，公网入口 `assets/index-CQqfTHY5.js`，`/healthz` 200、`/api/v1/ping` pong，公网 1440 宽复核画布 710×504、切换学科无长任务 |
+| 交接 | 交接单：[首页地形模型性能优化-20261229-交接](交接/首页地形模型性能优化-20261229-交接.md) |
