@@ -28,6 +28,10 @@ import org.springframework.stereotype.Repository;
 @Repository
 class JdbcOutputs implements Store {
     private static final BigInteger MAX_ID = new BigInteger("18446744073709551615");
+    // 相关成果候选必须有界：按同一领域取限量候选，字段缺失时再按关键词限量匹配，避免全量加载公开成果。
+    private static final int CANDIDATES_PER_FIELD = 200;
+    private static final int CANDIDATE_TOTAL = 600;
+    private static final int KEYWORD_FALLBACK_LIMIT = 200;
     // 引用列名可避免 Connector/J 将 merged_into 的后缀误判为 SELECT INTO。
     private static final String HEAD = """
             SELECT o.id, o.output_type, o.title, o.related_year, o.related_month, o.related_date,
@@ -100,10 +104,55 @@ class JdbcOutputs implements Store {
     public List<RelatedCandidate> relatedCandidates(String id) {
         return read(db -> {
             requirePublic(db, id);
-            var heads = query(db, HEAD + " AND o.is_public=TRUE AND o.id<>? ORDER BY o.id",
-                    List.of(key(id)), JdbcOutputs::head);
+            var ownKey = key(id);
+            Map<String, Core> heads = new LinkedHashMap<>();
+            var fieldIds = query(db, """
+                    SELECT field_id FROM out_output_field WHERE output_id=? ORDER BY is_primary DESC,field_id
+                    """, List.of(ownKey), row -> row.getBigDecimal(1));
+            for (var fieldId : fieldIds) {
+                int remaining = CANDIDATE_TOTAL - heads.size();
+                if (remaining <= 0) {
+                    break;
+                }
+                int limit = Math.min(CANDIDATES_PER_FIELD, remaining);
+                var fieldIdsInOutput = query(db,
+                        "SELECT f.output_id FROM out_output_field f WHERE f.field_id=? LIMIT " + limit,
+                        List.of(fieldId), row -> row.getBigDecimal(1));
+                if (fieldIdsInOutput.isEmpty()) {
+                    continue;
+                }
+                var marks = String.join(",", Collections.nCopies(fieldIdsInOutput.size(), "?"));
+                var parameters = new ArrayList<Object>();
+                parameters.add(ownKey);
+                parameters.addAll(fieldIdsInOutput);
+                var found = query(db, HEAD + " AND o.is_public=TRUE AND o.id<>? AND o.id IN (" + marks
+                                + ") ORDER BY o.id", parameters, JdbcOutputs::head);
+                found.forEach(core -> heads.putIfAbsent(core.head().id(), core));
+            }
+            if (heads.isEmpty()) {
+                var keywordRows = query(db, "SELECT keywords FROM out_paper WHERE output_id=?",
+                        List.of(ownKey), row -> row.getString(1));
+                String sourceKeywords = keywordRows.isEmpty() || keywordRows.getFirst() == null
+                        || keywordRows.getFirst().isBlank() ? "[]" : keywordRows.getFirst();
+                if (sourceKeywords.startsWith("[")) {
+                    // 仅在无领域候选时按关键词交集回退，结果同样限量。
+                    var found = query(db, HEAD + """
+                             AND o.is_public=TRUE AND o.id<>?
+                             AND o.id IN (SELECT bounded.output_id FROM (
+                                 SELECT p2.output_id FROM out_paper p2
+                                  WHERE JSON_OVERLAPS(COALESCE(p2.keywords, JSON_ARRAY()), CAST(? AS JSON))
+                                  LIMIT %d) bounded)
+                             ORDER BY o.id LIMIT %d
+                            """.formatted(KEYWORD_FALLBACK_LIMIT, KEYWORD_FALLBACK_LIMIT),
+                            List.of(ownKey, sourceKeywords), JdbcOutputs::head);
+                    found.forEach(core -> heads.putIfAbsent(core.head().id(), core));
+                }
+            }
+            if (heads.isEmpty()) {
+                return List.of();
+            }
             Map<String, List<String>> keywords = new LinkedHashMap<>();
-            var paperIds = heads.stream().filter(core -> "paper".equals(core.head().type()))
+            var paperIds = heads.values().stream().filter(core -> "paper".equals(core.head().type()))
                     .map(core -> key(core.head().id())).toList();
             if (!paperIds.isEmpty()) {
                 var marks = String.join(",", Collections.nCopies(paperIds.size(), "?"));
@@ -114,17 +163,16 @@ class JdbcOutputs implements Store {
                         });
             }
             Map<String, List<String>> fields = new LinkedHashMap<>();
-            if (!heads.isEmpty()) {
-                var marks = String.join(",", Collections.nCopies(heads.size(), "?"));
-                query(db, "SELECT output_id,field_id FROM out_output_field WHERE output_id IN (" + marks
-                                + ") ORDER BY output_id,field_id", heads.stream().map(core -> key(core.head().id())).toList(),
-                        row -> {
-                            fields.computeIfAbsent(row.getString("output_id"), ignored -> new ArrayList<>())
-                                    .add(row.getString("field_id"));
-                            return null;
-                        });
-            }
-            return heads.stream().map(core -> new RelatedCandidate(core.head(),
+            var candidateKeys = heads.values().stream().map(core -> key(core.head().id())).toList();
+            var marks = String.join(",", Collections.nCopies(candidateKeys.size(), "?"));
+            query(db, "SELECT output_id,field_id FROM out_output_field WHERE output_id IN (" + marks
+                            + ") ORDER BY output_id,field_id", candidateKeys,
+                    row -> {
+                        fields.computeIfAbsent(row.getString("output_id"), ignored -> new ArrayList<>())
+                                .add(row.getString("field_id"));
+                        return null;
+                    });
+            return heads.values().stream().map(core -> new RelatedCandidate(core.head(),
                     keywords.getOrDefault(core.head().id(), List.of()), fields.getOrDefault(core.head().id(), List.of())))
                     .toList();
         });

@@ -202,7 +202,7 @@ services:
       ASP_OUTPUT_BIND: 0.0.0.0
       ASP_AUTH_SERVICE_URL: http://auth:8081
       ASP_OUTPUT_REFERENCES: /refs/public.json
-      JAVA_TOOL_OPTIONS: -Xmx1g
+      JAVA_TOOL_OPTIONS: -Xmx1536m
     volumes: [refs:/refs:ro]
     depends_on:
       auth: { condition: service_healthy }

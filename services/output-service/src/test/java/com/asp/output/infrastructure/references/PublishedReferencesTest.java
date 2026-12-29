@@ -39,4 +39,28 @@ class PublishedReferencesTest {
         assertThrows(Unavailable.class,
                 () -> new PublishedReferences(file.toString(), new ObjectMapper()).load());
     }
+
+    @Test
+    void cachesSnapshotAndReloadsWhenFileChanges() throws Exception {
+        var file = directory.resolve("cache-references.json");
+        Files.writeString(file, """
+                {"schemaVersion":1,"dataAsOf":"2026-12-17T00:00:00Z","references":{
+                  "scholars":{},"institutions":{},"fields":{},"sourceLicenses":{},
+                  "approvedSources":{"7":true}}}
+                """);
+        var reader = new PublishedReferences(file.toString(), new ObjectMapper());
+
+        var first = reader.load();
+        assertSame(first, reader.load());
+        assertEquals(true, first.approvedSources().get("7"));
+
+        Files.writeString(file, """
+                {"schemaVersion":1,"dataAsOf":"2026-12-17T00:01:00Z","references":{
+                  "scholars":{},"institutions":{},"fields":{},"sourceLicenses":{},
+                  "approvedSources":{"7":false}}}
+                """);
+        Files.setLastModifiedTime(file, java.nio.file.attribute.FileTime.fromMillis(
+                Files.getLastModifiedTime(file).toMillis() + 2000));
+        assertEquals(false, reader.load().approvedSources().get("7"));
+    }
 }
