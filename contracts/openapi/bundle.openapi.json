@@ -76,7 +76,7 @@
                 }
               },
               "Set-Cookie": {
-                "description": "刷新 Cookie 使用 HttpOnly、Secure 和同站策略；退出时令 Cookie 立即过期。",
+                "description": "响应下发两个会话 Cookie：`refresh_token` 为 HttpOnly、Secure、SameSite=Strict、Path=/api/v1/auth 的刷新凭据；`csrf_token` 为非 HttpOnly、Secure、SameSite=Strict、Path=/ 的双提交值，与响应体 `csrfToken` 同值，供页面重载后读取并填入 `X-CSRF-Token`。退出时两者均令 Cookie 立即过期。",
                 "schema": {
                   "type": "string"
                 }
@@ -196,7 +196,7 @@
                 }
               },
               "Set-Cookie": {
-                "description": "刷新 Cookie 使用 HttpOnly、Secure 和同站策略；退出时令 Cookie 立即过期。",
+                "description": "响应下发两个会话 Cookie：`refresh_token` 为 HttpOnly、Secure、SameSite=Strict、Path=/api/v1/auth 的刷新凭据；`csrf_token` 为非 HttpOnly、Secure、SameSite=Strict、Path=/ 的双提交值，与响应体 `csrfToken` 同值，供页面重载后读取并填入 `X-CSRF-Token`。退出时两者均令 Cookie 立即过期。",
                 "schema": {
                   "type": "string"
                 }
@@ -302,7 +302,7 @@
       "post": {
         "operationId": "refreshToken",
         "summary": "刷新会话",
-        "description": "校验可信 Origin、CSRF 值及刷新会话，轮换刷新 Cookie；检测到旧令牌重用时撤销会话。",
+        "description": "校验可信 Origin、CSRF 值及刷新会话，轮换刷新 Cookie 与 CSRF Cookie；检测到旧令牌重用时撤销会话。页面重载后前端读取 `csrf_token` Cookie 的值填入 `X-CSRF-Token` 调用本操作恢复会话。",
         "security": [
           {
             "refreshCookie": [],
@@ -321,7 +321,7 @@
                 }
               },
               "Set-Cookie": {
-                "description": "刷新 Cookie 使用 HttpOnly、Secure 和同站策略；退出时令 Cookie 立即过期。",
+                "description": "响应下发两个会话 Cookie：`refresh_token` 为 HttpOnly、Secure、SameSite=Strict、Path=/api/v1/auth 的刷新凭据；`csrf_token` 为非 HttpOnly、Secure、SameSite=Strict、Path=/ 的双提交值，与响应体 `csrfToken` 同值，供页面重载后读取并填入 `X-CSRF-Token`。退出时两者均令 Cookie 立即过期。",
                 "schema": {
                   "type": "string"
                 }
@@ -433,7 +433,7 @@
                 }
               },
               "Set-Cookie": {
-                "description": "刷新 Cookie 使用 HttpOnly、Secure 和同站策略；退出时令 Cookie 立即过期。",
+                "description": "响应下发两个会话 Cookie：`refresh_token` 为 HttpOnly、Secure、SameSite=Strict、Path=/api/v1/auth 的刷新凭据；`csrf_token` 为非 HttpOnly、Secure、SameSite=Strict、Path=/ 的双提交值，与响应体 `csrfToken` 同值，供页面重载后读取并填入 `X-CSRF-Token`。退出时两者均令 Cookie 立即过期。",
                 "schema": {
                   "type": "string"
                 }
@@ -12242,6 +12242,12 @@
         "in": "header",
         "name": "X-CSRF-Token",
         "description": "与会话绑定的 CSRF 值，同时检查 Origin。"
+      },
+      "csrfCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "csrf_token",
+        "description": "非 HttpOnly 的双提交 Cookie，值与响应体 `csrfToken` 相同并随刷新轮换；页面重载后前端读取其值填入 `X-CSRF-Token`，本身不单独作为鉴权凭据。"
       }
     }
   },
@@ -12260,7 +12266,7 @@
     "accessTokenSeconds": 900,
     "refreshIdleSeconds": 604800,
     "refreshAbsoluteSeconds": 2592000,
-    "description": "访问令牌存于页面内存；刷新采用同站 HttpOnly、Secure Cookie、轮换和重用检测。刷新与退出检查 Origin 及 CSRF。退出和撤权即时生效。网关去除外部身份头并注入可信身份，服务执行对象级授权。注册匿名开放，注册即签发会话，新账号默认零权限，用户名唯一。",
+    "description": "访问令牌存于页面内存；刷新采用同站 HttpOnly、Secure Cookie、轮换和重用检测，CSRF 值另写入同站 Secure 的 `csrf_token` 双提交 Cookie，页面重载后前端读取其值并以刷新 Cookie 换取新访问令牌、恢复会话。刷新与退出检查 Origin 及 CSRF；前端不写 localStorage 与 sessionStorage。退出和撤权即时生效。网关去除外部身份头并注入可信身份，服务执行对象级授权。注册匿名开放，注册即签发会话，新账号默认零权限，用户名唯一。",
     "operations": [
       "register",
       "login",
