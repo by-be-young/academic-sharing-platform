@@ -2463,7 +2463,8 @@ deepseekV4.1flash 按用户“全部合入分组主分支，并且修复完善�
 | 任务 / 工具 / 模型 | 代码编写第二阶段共同维护，吴昌骏，基线 `bf9c52bf`，豆包 Agent，模型未提供 |
 | 提示词 | [PRM-CODEGEN-086](../../prompts/codegen/PRM-CODEGEN-086-认证页无效文字清理.md)，按用户走查截图移除认证页无效文字 |
 | 范围 | 删除 `RegisterView.vue` 左侧说明句、底部令牌与明文密码提示、登录后零权限提示与 `LoginView.vue` 左侧说明句、底部令牌与明文密码提示；清理 `access.css` 的 `.access-visual-foot p`、`.access-meta`、`.access-note` 规则；同步注册页单测、UI 设计说明书与页面通用约定 |
-| 验证 | 注册页单测 5 项与前端全量单测 20 文件 334 项通过；`vue-tsc --noEmit` 通过；`vite build` 通过；`npm run check:docs` 检查 1148 个文本文件、152 份提示词，0 问题。未提交、推送或合并 |
+| 验证 | 合并后 develop 前端全量单测 20 文件 333 项通过；`vue-tsc --noEmit`、`vite build`、`node scripts/check-docs.mjs`（1150 个文本文件、153 份提示词，0 问题）通过 |
+| 合并与发布 | PR #107 经 docs 与两次 verify 检查全部通过后合入 develop（合并提交 `4b3c2a67`）；从合并后的 develop `1301fbdb` 重新构建并单服务发布 `web-ui-1301fbd-20261229`（`web.tar.gz` SHA256 `1a421197710b9d2ed84f95d80c642a2223e0d6811b7fe1a9de536246c7832a89`，60 个文件校验通过），ECS 仅重建 web 容器，其他容器未变，入口 `assets/index-EbmkxWIm.js`，健康检查 200；公网入口与 JS 包复核 5 段删除文案均不存在；旧镜像 `scholaris-web:before-web-ui-1301fbd-20261229` 与发布目录 `releases/web-ui-1301fbd-20261229/previous-dist` 保留 |
 | 交接 | 无独立交接单；改动限定在认证页、其样式、单测与 UI 文档 |
 
 ## 2026-12-29 · 检索命中规则与完整短语优先修复 · PRM-CODEGEN-084 · 未评审
