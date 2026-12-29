@@ -1,5 +1,5 @@
 ---
-id: PRM-CODEGEN-096
+id: PRM-CODEGEN-097
 category: codegen
 purpose: 按《bug复查记录1》修复成果检索深页与筛选、学者目录、认领申请、首页指标卡与锚点、地形交互等残余问题
 version: 1.0.0
@@ -51,4 +51,4 @@ baseline: 3bc96b0a
 - 学者目录：无关键词进入不自动填入默认姓名检索，仅保留最近成果作者速览；新增认领状态与机构多选筛选，服务端支持 `claimState=claimed|unclaimed` 并同步契约。
 - 认领申请：未登录先展示登录门禁；关联成果改为从 `GET /api/v1/scholars/{id}/outputs` 勾选；证明材料支持追加多份、即时校验格式与单件 5 MB/合计 20 MB、一键清空，逐份上传。
 - 地形：鼠标拖动按绕模型中心角度跟随（支持顺时针轨迹，靠中心退回水平位移），角度尺拖动期间低清预览、松手恢复全清，天线朝向与地面共用方位角。
-- 验证：`npm run typecheck`、`npm run test --workspace @asp/web`（23 文件 359 项）、`npm run build`、`npm run check:docs`（1178 文件 / 164 份提示词 / 0 问题）、`services` 下 `./mvnw.cmd -pl search-service -am verify`、`git diff --check` 全部通过。
+- 验证：`npm run typecheck`、`npm run test --workspace @asp/web`（23 文件 361 项）、`npm run build`、`npm run check:docs`（1178 文件 / 164 份提示词 / 0 问题）、`services` 下 `./mvnw.cmd -pl search-service -am verify`、`git diff --check` 全部通过。

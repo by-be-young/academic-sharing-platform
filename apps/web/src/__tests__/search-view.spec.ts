@@ -276,7 +276,7 @@ describe('页面 01/02 检索页状态', () => {
         expect(pushSpy).toHaveBeenCalledTimes(1)
     })
 
-    it('无筛选条件进入时直接展示线上成果，学科分面显示可读名称', async () => {
+    it('无筛选条件进入时以四类成果 OR 兜底直接展示全部线上成果，学科分面显示可读名称', async () => {
         const requests: URLSearchParams[] = []
         respond(url => {
             requests.push(new URL(url, 'https://gateway.invalid').searchParams)
@@ -293,12 +293,28 @@ describe('页面 01/02 检索页状态', () => {
             }
         })
         const { wrapper } = await mountSearch({})
-        expect(requests[0]?.get('yearFrom')).toBe('1')
+        expect(requests[0]?.getAll('type')).toEqual(['paper', 'patent', 'project', 'award'])
+        expect(requests[0]?.get('yearFrom')).toBeNull()
         expect(requests[0]?.get('sort')).toBe('relevance')
-        expect(wrapper.text()).toContain('全部已知年份')
+        expect(wrapper.text()).toContain('全部成果')
         expect(wrapper.text()).toContain('学术成果平台的数据治理方法研究')
         expect(wrapper.text()).toContain('学科方向 01')
         expect(wrapper.findAll('.arc-row')).toHaveLength(1)
+    })
+
+    it('按类型或学科筛选时不再注入年份兜底，结果范围与首页分面计数同口径', async () => {
+        const requests: URLSearchParams[] = []
+        respond(url => {
+            requests.push(new URL(url, 'https://gateway.invalid').searchParams)
+            return { status: 200, body: envelope(oneResult) }
+        })
+        await mountSearch({ type: 'paper' })
+        expect(requests[0]?.getAll('type')).toEqual(['paper'])
+        expect(requests[0]?.has('yearFrom')).toBe(false)
+        await mountSearch({ field: 'SYN-F04', sort: 'recency' })
+        expect(requests[1]?.getAll('field')).toEqual(['SYN-F04'])
+        expect(requests[1]?.has('type')).toBe(false)
+        expect(requests[1]?.has('yearFrom')).toBe(false)
     })
 
     it('空态：合法查询无命中时显示空结果提示', async () => {

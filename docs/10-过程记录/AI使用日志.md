@@ -2566,11 +2566,11 @@ deepseekV4.1flash 按用户“全部合入分组主分支，并且修复完善�
 | 范围 | `ClaimQueue.vue` 补交/申诉表单改用 change 事件记录单份文件并按版本提交材料引用；`ClaimView.vue` 移除 multiple、拖放只保留首份、容量区改为文件大小（单份上限 5 MB、每次 1 份）；`task.ts` 拒绝多于 1 份文件；补交提交与单文件限制回归测试；页面 05 升 v1.7 并同步 UI 设计说明书与视觉规范 |
 | 验证 | `npm run typecheck`、前端 23 文件 348 项单测、`npm run build`、`npm run check:docs`（1174 个文本文件、162 份提示词、0 个问题）通过；PR #130 CI verify/docs success 合并 develop（`33f8b625`），从合并提交重新构建入口 `assets/index-Bwz5ZQBT.js`，经 publish-web.sh 合并旧分片发布；公网分片核对 ClaimQueue 不再含 ref_key files/multiple 且改用 change 事件，ClaimView 无 multiple 并显示每次仅可上传 1 份，task 含每次仅可上传一份证明材料；发布前入口 `assets/index-BzYOcA8R.js` 保留且 200 |
 | 交接 | 交接单：[认领补交材料上传与单文件限制修复-20261229-交接](交接/认领补交材料上传与单文件限制修复-20261229-交接.md) |
-## 2026-12-29 · 复查记录1残余问题全面修复 · PRM-CODEGEN-096 · 未评审
+## 2026-12-29 · 复查记录1残余问题全面修复 · PRM-CODEGEN-097 · 未评审
 | 项目 | 记录 |
 | --- | --- |
 | 任务 / 工具 / 模型 | 代码编写第二阶段共同维护，吴昌骏，基线 `3bc96b0a`，豆包 Agent，模型未提供 |
-| 提示词 | [PRM-CODEGEN-096](../../prompts/codegen/PRM-CODEGEN-096-复查记录1残余问题全面修复.md)，按《bug复查记录1》逐项修复残余问题并补充 1001 页以上分页能力 |
+| 提示词 | [PRM-CODEGEN-097](../../prompts/codegen/PRM-CODEGEN-097-复查记录1残余问题全面修复.md)，按《bug复查记录1》逐项修复残余问题并补充 1001 页以上分页能力 |
 | 范围 | 成果检索分页窗口放宽至 2,000,000 条并同步 ES 模板与契约/SPEC；前端深页页码/跳页/直接访问改为普通 page；年份刻度去重；学科筛选分层多选可调高；首页指标卡加宽防溢出、同页锚点滚动；学者目录去默认检索并支持认领状态/机构筛选；认领申请登录门禁、目标学者成果勾选、证明多材料追加/即时校验/一键清空；地形绕中心旋转与角度尺低清预览；同步页面 01/02/05 文档、视觉规范 v3.27 与 UI 设计说明书 |
-| 验证 | `npm run typecheck` 通过；`npm run test --workspace @asp/web` 23 文件 359 项通过；`npm run build` 通过；`npm run check:docs` 通过（1178 个文本文件、164 份提示词、0 问题）；`services` 下 `./mvnw.cmd -pl search-service -am verify` 通过；`git diff --check` 无空白错误 |
+| 验证 | `npm run typecheck` 通过；`npm run test --workspace @asp/web` 23 文件 361 项通过；`npm run build` 通过；`npm run check:docs` 通过（1178 个文本文件、164 份提示词、0 问题）；`services` 下 `./mvnw.cmd -pl search-service -am verify` 通过；`git diff --check` 无空白错误 |
 | 交接 | 无独立交接单；经 PR 合入 develop 并推送 |
