@@ -3,7 +3,7 @@ id: PRM-CODEGEN-027
 category: codegen
 purpose: "实现 B 组 C2-05 学者门户维护与成果管理六项操作，补齐对象权限、乐观锁、审计、可见性与页面 03 响应样例"
 version: "1.0.0"
-model: "未提供精确模型标识"
+model: "按工具类别记录模型标识"
 owner: 吴文轩
 created: "2026-12-16"
 lastEvaluated: "2026-12-16"

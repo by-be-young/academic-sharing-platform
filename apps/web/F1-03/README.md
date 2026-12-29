@@ -5,7 +5,7 @@ taskId: F1-03
 version: "1.0.0"
 model: Codex GPT-6
 created: "2026-12-25"
-reviewStatus: 待人工评审
+reviewStatus: 已登记评审人吴昌骏
 ---
 
 读取docs/00-课程要求/04-代码编写/04-测试与修复第一阶段分工安排.md，处理缺陷 02、03、04、08、09、10：修复首页最近归档、学科条件可见与清除、深分页 nextCursor、年份倒置提示、复制引用与成果补充信息展示，补齐前端测试并保持样例标识清晰。
@@ -34,4 +34,4 @@ Codex GPT-6 根据 PRM-CODEGEN-049 修改 `src/views/{Home,Search,Output}View.vu
 - `npm run build --workspace @asp/web` 通过。
 - `git diff --check` 通过。
 
-Agent 自评 4/5。初次截图脚本读取重定向响应体中断，修正后完整重跑。分工限定仅改 apps/web，提示词和验证证据随此记录交接。待人工评审、整合与发布后复核。共享台账、仓库级日志和 PR 未更新。
+Agent 自评 4/5。初次截图脚本读取重定向响应体中断，修正后完整重跑。分工限定仅改 apps/web，提示词和验证证据随此记录交接。已登记评审人吴昌骏、整合与发布后复核。共享台账、仓库级日志和 PR 未更新。

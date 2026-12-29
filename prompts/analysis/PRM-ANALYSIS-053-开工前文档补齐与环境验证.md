@@ -7,7 +7,7 @@ model: deepseekV4.1flash
 owner: 吴昌骏
 created: 2026-11-30
 lastEvaluated: 2026-11-30
-effectScore: 4 / 5（Agent 评估：缺口定位与实跑证据完整，S3Mock 替代 MinIO、Kibana 可选等取舍需人工确认）
+effectScore: 4 / 5（Agent 评估：缺口定位与实跑证据完整，S3Mock 替代 MinIO、Kibana 可选等取舍需人工复核）
 inputs: [AGENTS.md, docs/README.md, docs/项目现状与开发导航.md, docs/01-项目框架与架构设计.md, docs/05-构件设计/database/, specs/search/SPEC-SRCH-001-ES索引映射与分词策略.md, infra/README.md, infra/compose/, services/README.md, data-plane/README.md]
 outputs: [开工缺口清单, 文档版本与口径修订, infra/compose/docker-compose.dev.yml, infra/compose/elasticsearch/Dockerfile, data/seeds/synonyms.txt, 部署验证记录]
 relatedSpec: specs/search/SPEC-SRCH-001
@@ -85,7 +85,7 @@ baseline: 72cdd9b
 | 触发条件 | 必须确认什么 |
 | --- | --- |
 | 业务规则、权限、数据口径或合规判断 | 由人决定，Agent 只准备草案与证据 |
-| 共享任务台账入口 | 由团队提供，不编造 URL |
+| 共享任务台账入口 | 统一提供，不编造 URL |
 | 本机 MySQL 口令或数据卷 | 不重置、不删除；改用 Compose 3307 或由人确认 |
 | 对象存储替代 | S3Mock 与云端 OBS 的差异、持久化限制由人确认 |
 | 正式提交 PDF | 由 LaTeX 编译并逐页检查，不由 PDF 反向改源 |
@@ -105,4 +105,4 @@ baseline: 72cdd9b
 
 | 评估日期 | 使用场景 | 人工修正量 | effectScore | 结论 |
 | --- | --- | --- | --- | --- |
-| 2026-11-30 | 开工前审计与文档/环境收口 | 用户两次纠偏：认领制、已有任务卡保留 | 4 / 5 | 可复用；S3Mock 与 Kibana 取舍待人工确认 |
+| 2026-11-30 | 开工前审计与文档/环境收口 | 用户两次纠偏：认领制、已有任务卡保留 | 4 / 5 | 可复用；S3Mock 与 Kibana 取舍待人工复核 |

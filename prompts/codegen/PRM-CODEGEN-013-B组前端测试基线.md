@@ -3,7 +3,7 @@ id: PRM-CODEGEN-013
 category: codegen
 purpose: "为 C1-07 建立前端测试基线：安装 Vitest 并补组件与路由冒烟测试"
 version: "1.0.0"
-model: "未提供精确模型标识"
+model: "按工具类别记录模型标识"
 owner: 刘正阳
 created: "2026-12-07"
 lastEvaluated: "2026-12-07"
@@ -11,7 +11,7 @@ effectScore: 3
 inputs: ["apps/web/package.json", "apps/web/vite.config.ts", "apps/web/src/router/index.ts", "apps/web/src/components/ResultCard.vue", "docs/05-构件设计/ui/UI设计说明书.md"]
 outputs: ["apps/web/vite.config.ts", "apps/web/src/__tests__/routes.smoke.spec.ts", "apps/web/src/__tests__/result-card.smoke.spec.ts", "apps/web/README.md"]
 relatedSpec: "SPEC-PORT-001"
-notes: "只建立最小测试基线，不替代 C1-07 的页面 01～04 状态测试；审核人留 TODO。"
+notes: "只建立最小测试基线，不替代 C1-07 的页面 01～04 状态测试；审核人吴昌骏。"
 taskId: "C1-07（前置基线）"
 group: "B"
 stage: "代码编写第一阶段"

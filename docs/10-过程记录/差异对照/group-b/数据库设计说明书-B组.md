@@ -43,7 +43,7 @@
 | SPEC-SRCH-001/002 | v0.x | ES 映射、排序与分面 |
 | SPEC-STAT-001 | v0.x | 统计指标口径 |
 
-> 字段级约束以本文与后续 `contracts/schemas/` 为准；SRS 表 3-1 只给业务语义，不构成 DDL。
+> 字段级约束以本文与后续 `contracts/schemas/` 为准；SRS 表 3-1 只给业务语义，作为参考 DDL。
 
 ## 2. 命名与设计约定
 

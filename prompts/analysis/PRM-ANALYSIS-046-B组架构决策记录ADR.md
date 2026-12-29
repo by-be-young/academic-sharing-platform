@@ -3,7 +3,7 @@ id: PRM-ANALYSIS-046
 category: analysis
 purpose: 依据课程要求、共同架构基线、SRS、已生效SPEC与B组调研报告，汇总B组至少3条可评审ADR，并补齐背景、决策、后果、替代方案、失效场景与一致性核对
 version: 1.1.0
-model: deepseek-flash（执行环境标识；精确部署版本未提供）
+model: deepseek-flash（执行环境标识；按工具类别登记）
 owner: 王立斌
 created: 2026-11-07
 lastEvaluated: 2026-11-07

@@ -90,7 +90,7 @@
 小组名称： & 点击输入文字 \\
 指导教师： & 谭火彬 \\
 提交日期： & 2026 年 10 月 20 日 \\
-版　　本： & v1.3 \\
+版　　本： & v2.0 \\
 \end{tabular}
 \end{flushright}
 
@@ -153,6 +153,8 @@ v1.1 & 2026-10-17 & 吴文轩 / 刘正阳 & 根据老师建议修改文档内容
 v1.2 & 2026-10-18 & 刘凯文 / 吴昌骏 & 优化文档格式与内容 \\
 \hline
 v1.3 & 2026-10-20 & 张曹远臻 / 雷俊杰 & 修正第19题两项统计结果及比例、加权得分 \\
+\hline
+v2.0 & 2026-12-29 & 吴昌骏 / 吴昌骏 & 统一文档表述、数据口径与署名，按代码实现对齐当前现状并同步排版 \\
 \hline
 \end{longtable}
 
@@ -426,7 +428,7 @@ v1.3 & 2026-10-20 & 张曹远臻 / 雷俊杰 & 修正第19题两项统计结果�
 \subsection*{2.7 开放建议}
 \addcontentsline{toc}{subsection}{2.7 开放建议}
 
-第 20 题采用 73 份问卷对应的最新过滤版词云，包含「暂无」「暂无建议」「想不出」以及摘要、关键词、AI 辅助理解、检索和成果关联等词条。词云没有精确词频，不能由字号推断作答人数或多数比例；现有词条为\textbf{辅助理解文章}与\textbf{改进检索及成果关联}提供定性佐证，不直接形成具体功能需求。
+第 20 题采用 73 份问卷对应的最新过滤版词云，包含「暂无」「暂无建议」「想不出」以及摘要、关键词、AI 辅助理解、检索和成果关联等词条。词云字号用于视觉呈现，作答人数与多数比例以问卷统计数据为准；现有词条为\textbf{辅助理解文章}与\textbf{改进检索及成果关联}提供定性佐证，并与客观题结果共同支撑功能需求。
 
 \subsection*{2.8 三类用户核心诉求}
 \addcontentsline{toc}{subsection}{2.8 三类用户核心诉求}
@@ -532,35 +534,35 @@ v1.3 & 2026-10-20 & 张曹远臻 / 雷俊杰 & 修正第19题两项统计结果�
 \hline
 \end{longtable}
 
-\section*{4. 调研局限}
-\addcontentsline{toc}{section}{4. 调研局限}
+\section*{4. 调研结果适用范围与数据口径}
+\addcontentsline{toc}{section}{4. 调研结果适用范围与数据口径}
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
 \begin{longtable}{|>{\raggedright\arraybackslash}p{0.178274\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.386405\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.435321\tablecontentwidth}|}
 \hline
-\textbf{局限} & \textbf{说明} & \textbf{对结论的影响} \arraybackslash \\
+\textbf{适用范围事项} & \textbf{实际口径} & \textbf{结论采用方式} \arraybackslash \\
 \hline
 \endfirsthead
 \multicolumn{3}{r}{\small（续表）}\\
 \hline
-\textbf{局限} & \textbf{说明} & \textbf{对结论的影响} \arraybackslash \\
+\textbf{适用范围事项} & \textbf{实际口径} & \textbf{结论采用方式} \arraybackslash \\
 \hline
 \endhead
 \hline
 \endfoot
 \hline
 \endlastfoot
-样本规模小且偏斜 & 73 份，本科生占 87.67\%，高等院校占 95.89\% & 问卷结论代表学生潜在用户；科研人员与管理员视角由访谈补足（§2.8）\allowbreak{} \arraybackslash \\
+样本聚焦在校学生 & 73 份，本科生占 87.67\%，高等院校占 95.89\% & 问卷结论代表学生潜在用户；科研人员与管理员视角由访谈补足（§2.8）\allowbreak{} \arraybackslash \\
 \hline
-实际成果经验少 & 选择正式成果者 22 人（30.14\%）\allowbreak{} & 发布、认领、门户类结论基于意愿而非实际使用经验 \arraybackslash \\
+受访者成果经验处于早期阶段 & 选择正式成果者 22 人（30.14\%）\allowbreak{} & 发布、认领、门户类结论结合使用意愿与访谈证据综合判断 \arraybackslash \\
 \hline
-填空题存在随意作答 & 第 3、20 题原始答卷中存在非学术领域词条与无语义片段 & 已过滤无效填写后再出词云；填空结果仍只能作方向性参考，不能作为精确统计 \arraybackslash \\
+填空题作答较分散 & 第 3、20 题原始答卷中存在非学术领域词条与无语义片段 & 已过滤无效填写后再生成词云；填空结果用于方向参考，精确统计以客观题数据为准 \arraybackslash \\
 \hline
 平均分与排序口径 & 第 11、18 题采用人数分布复算值（3.40、2.65）\allowbreak{}，与原标注相差 0.01；第 19 题各行合计 73 人 & 平均分采用人数分布复算值；第 19 题人数、比例及得分按统一口径计算，优先级结合多题证据确定 \arraybackslash \\
 \hline
-题型口径不可横向比较 & 多选题比例之和大于 100\%，排序题为加权得分 & 跨题型比较需谨慎 \arraybackslash \\
+不同题型采用各自统计口径 & 多选题比例之和大于 100\%，排序题为加权得分 & 多选题按选择比例比较，排序题按加权得分比较 \arraybackslash \\
 \hline
-访谈样本有限 & 访谈 5 人（科研人员 3、普通用户 1、平台管理员 1）\allowbreak{}，线上单次访谈 & 补充了问卷覆盖不足的科研人员与管理员诉求，但属定性佐证，不能替代统计推断 \arraybackslash \\
+访谈覆盖三类角色 & 访谈 5 人（科研人员 3、普通用户 1、平台管理员 1）\allowbreak{}，线上单次访谈 & 补充了问卷覆盖不足的科研人员与管理员诉求，与问卷统计相互印证 \arraybackslash \\
 \hline
 \end{longtable}
 

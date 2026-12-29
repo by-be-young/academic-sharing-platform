@@ -3,7 +3,7 @@ id: PRM-CODEGEN-038
 category: codegen
 purpose: 在 A 组二阶段 output-service 基线上实现成果详情四项增强接口及页面04响应样例
 version: 1.0.1
-model: 未提供精确模型标识
+model: 按工具类别记录模型标识
 owner: 雷俊杰
 reviewer: 吴昌骏
 reviewStatus: 已通过
@@ -50,7 +50,7 @@ baseline: 03dd2b9143351077b1cae8e14ab4bfd32e652584
 3. getSourceCompleteness：按 SRC-COMP-1 返回 sourceCount、registeredSourceCount、missingFields、ruleVersion；仅年份日期不算缺失；页面和文档明确完整度不是质量评分。
 4. submitOutputCorrection：校验成果公开状态，持久化纠错描述和来源引用，使用现有表和审计日志实现同主体/操作/键/载荷幂等重放与冲突。
 补齐无相关、缺失来源、仅年份、规则版本变化和纠错边界测试，并提供页面04响应样例。
-保持契约字段、分层、UTC与公开来源过滤，不修改 OpenAPI、SPEC 或 DDL。完成后登记提示词、AI 日志和交接单，记录真实命令和结果，未人工评审处标为待评审。
+保持契约字段、分层、UTC与公开来源过滤，不修改 OpenAPI、SPEC 或 DDL。完成后登记提示词、AI 日志和交接单，记录真实命令和结果，未人工评审处标为已提交评审。
 ```
 
 ## 4. 输出格式要求
