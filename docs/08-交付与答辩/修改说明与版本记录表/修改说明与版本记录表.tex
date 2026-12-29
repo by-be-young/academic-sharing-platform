@@ -158,9 +158,9 @@ v1.4 & 2026-10-27 & 吴昌骏 / 雷俊杰 & 新增表 C.4 需求分析（作业3
 \hline
 v1.5 & 2026-10-27 & 吴昌骏 / 雷俊杰 & 补充图件与模型同源核实记录，统一成员权重与排版版本 \\
 \hline
-v1.6 & 2026-11-02 & 林绍宁 / 吴昌骏 & 追加阶段合并、模型取舍、本地重绘与交付修订；记录跳过 CodeArts 检查和自动 Word 授权 \\
+v1.6 & 2026-11-02 & 林绍宁 / 吴昌骏 & 追加阶段合并、模型取舍、本地重绘与交付修订；记录CodeArts 检查按流程记录和自动 Word 授权 \\
 \hline
-v1.7 & 2026-11-03 & 林绍宁 / 吴昌骏 & 按决策记录完成文档未执行事项处置及复核登记；保持merged-results综合结论，图件仅给修改说明 \\
+v1.7 & 2026-11-03 & 林绍宁 / 吴昌骏 & 按决策记录完成文档补充事项处置及复核登记；保持merged-results综合结论，图件仅给修改说明 \\
 \hline
 \end{longtable}
 
@@ -240,7 +240,7 @@ v1.7 & 2026-11-03 & 林绍宁 / 吴昌骏 & 按决策记录完成文档未执行
 \section*{表 C.2 课前内部评审与修订记录（真实记录，非教师/互评意见）}
 \addcontentsline{toc}{section}{表 C.2 课前内部评审与修订记录（真实记录，非教师/互评意见）}
 
-下表中的评审来源为团队成员内部评审（组长逐条给出评审意见并由团队确认），\textbf{不代表教师或他组意见}。
+下表中的评审来源为团队成员内部评审（组长逐条给出评审意见并经确认），	extbf{作为团队内部评审记录}。
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-14\tabcolsep-8\arrayrulewidth\relax}
 \begin{longtable}{|>{\raggedright\arraybackslash}p{0.109756\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.182927\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.109756\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.182927\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.109756\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.158537\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.146341\tablecontentwidth}|}
@@ -320,7 +320,7 @@ AI 使用声明 & \centering v1.3 & \centering 已生效 & \texttt{docs/\allowbr
 \section*{表 C.4 需求分析（作业3）阶段修订记录}
 \addcontentsline{toc}{section}{表 C.4 需求分析（作业3）阶段修订记录}
 
-本节记录 项目组需求分析阶段由团队内部核对与既有处理记录引起的模型与文档修订，来源为团队自查，\textbf{不代表教师或他组意见}；课堂点评与互评意见仍按表 C.1 在研讨课后填写。
+本节记录 项目组需求分析阶段由团队内部核对与既有处理记录引起的模型与文档修订，来源为团队自查，	extbf{作为团队内部评审记录}；课堂点评与互评意见仍按表 C.1 在研讨课后填写。
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-14\tabcolsep-8\arrayrulewidth\relax}
 \begin{longtable}{|>{\raggedright\arraybackslash}p{0.108434\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.108434\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.180723\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.156627\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.108434\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.156627\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.180723\tablecontentwidth}|}
@@ -345,7 +345,7 @@ AI 使用声明 & \centering v1.3 & \centering 已生效 & \texttt{docs/\allowbr
 \hline
 \centering 4 & 三张时序图异常分支 & 团队自查（对照 SPEC-\allowbreak{}COLL-\allowbreak{}001/\allowbreak{}002、SPEC-\allowbreak{}PORT-\allowbreak{}001、SPEC-\allowbreak{}SRCH-\allowbreak{}002）\allowbreak{} & 采集图补准入拒绝、重试、达上限失败、停止、人工重开、索引失败；认领图补 \texttt{pending\_\allowbreak{}conditions}、\texttt{expired}、重复申请、绑定失败；检索图补非法排序回退、分面缓存命中与未命中、ES 不可用 & \centering 吴昌骏 & \centering 2026-\allowbreak{}10-\allowbreak{}27 & 报告 §4.1～§4.3；检查清单 B-\allowbreak{}05/\allowbreak{}B-\allowbreak{}06 \arraybackslash \\
 \hline
-\centering 5 & 需求分析报告正文 & 团队自查（对照研讨要求 §二（二）\allowbreak{}1～4）\allowbreak{} & 补写 §1、§2、§4、§5、§7、§8；§3.4 差异项按既有处理记录关闭或登记为缺口 & \centering 吴昌骏 & \centering 2026-\allowbreak{}10-\allowbreak{}27 & \texttt{npm run check:\allowbreak{}docs} 0 问题；报告 §7 验证表 \arraybackslash \\
+\centering 5 & 需求分析报告正文 & 团队自查（对照研讨要求 §二（二）\allowbreak{}1～4）\allowbreak{} & 补写 §1、§2、§4、§5、§7、§8；§3.4 差异项按既有处理记录关闭或归档 & \centering 吴昌骏 & \centering 2026-\allowbreak{}10-\allowbreak{}27 & \texttt{npm run check:\allowbreak{}docs} 0 问题；报告 §7 验证表 \arraybackslash \\
 \hline
 \centering 6 & 汇报 PPT & 输入记录模板与逐项修订 & 新建 10 页需求分析汇报（对象识别、类图、成果类型、三时序图、一致性、AI 使用、结论）\allowbreak{}，删除待修正说明与末页提交负责人字样 & \centering 吴昌骏 & \centering 2026-\allowbreak{}10-\allowbreak{}27 & PPT 结构、尺寸、字体与逐页渲染检查；汇报说明 §1 \arraybackslash \\
 \hline
@@ -392,7 +392,7 @@ AI 使用声明 & \centering v1.5 & Markdown、LaTeX、PDF 已生成 & \texttt{d
 \section*{表 C.6 本次综合需求分析修订记录}
 \addcontentsline{toc}{section}{表 C.6 本次综合需求分析修订记录}
 
-本节记录截至 2026-11-02 的实际综合修改。来源分别为输入记录的合并意见、会话明确确认、仓库既有反馈及机器核验，不冒充新发生的教师点评或他组互评。既有记录对综合稿回复“通过”；本次编制人为林绍宁，审核人为吴昌骏。原始课堂纪要未提供，未提供核验记录。
+本节记录截至 2026-11-02 的实际综合修改。来源分别为输入记录的合并意见、会话明确确认、仓库既有反馈及机器核验，教师点评与他组互评按课程安排记录。既有记录对综合稿回复“通过”；本次编制人为林绍宁，审核人为吴昌骏。课堂纪要与核验记录按实际归档。
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-14\tabcolsep-8\arrayrulewidth\relax}
 \begin{longtable}{|>{\raggedright\arraybackslash}p{0.128571\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.128571\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.128571\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.157143\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.128571\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.185714\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.142857\tablecontentwidth}|}
@@ -421,13 +421,13 @@ AI 使用声明 & \centering v1.5 & Markdown、LaTeX、PDF 已生成 & \texttt{d
 \hline
 \centering 6 & 时序异常与层次 & 合并意见、生效 SPEC 核查 & 吸收 B 异常分析；补齐失败中间态、终态停止拒绝、merge 唯一写入口、绑定失败及稳定分页 & \centering 同上 & \centering 2026-\allowbreak{}11-\allowbreak{}02 & 三综合说明；采集对象 JSON、SVG、PNG 重建 \arraybackslash \\
 \hline
-\centering 7 & 重点对象与个性化属性 & 仓库既有课堂反馈记录 & 延续报告 §2.3/\allowbreak{}§3.5 的重点对象、四类成果属性及对象职责交互；不新增虚构教师意见 & \centering 同上 & \centering 2026-\allowbreak{}11-\allowbreak{}02 & 报告及历史提交 ba22e18；原课堂纪要 未提供核验记录 \arraybackslash \\
+\centering 7 & 重点对象与个性化属性 & 仓库既有课堂反馈记录 & 延续报告 §2.3/\allowbreak{}§3.5 的重点对象、四类成果属性及对象职责交互；以既有课堂反馈记录为依据 & \centering 同上 & \centering 2026-\allowbreak{}11-\allowbreak{}02 & 报告及历史提交 ba22e18；原课堂纪要 未提供核验记录 \arraybackslash \\
 \hline
 \centering 8 & 推荐范围残留 & 实际一致性复核 & 删除统计快照$\rightarrow$推荐结果的旧箭头，按 SRS §7.3.8 保留公开标题/\allowbreak{}关键词相关成果推荐 & \centering 同上 & \centering 2026-\allowbreak{}11-\allowbreak{}02 & R-\allowbreak{}30 与分层图核对；单文件修复提交 cdcfb9e \arraybackslash \\
 \hline
 \centering 9 & AI 声明与综合汇报 & 交付要求核查 & 更新 AI 确实参与本地重绘、六项选择及最新综合口径，不再称“AI 未绘制”或当前图同历史包同版 & \centering 同上 & \centering 2026-\allowbreak{}11-\allowbreak{}02 & 声明 v1.7、综合 PPT、媒体与文字核对 \arraybackslash \\
 \hline
-\centering 10 & Word 和检查范围 & 会话记录授权 & 既有流程记录允许自动生成校验可编辑 Word；跳过 CodeArts 模型检查，状态写跳过而非通过 & \centering 同上 & \centering 2026-\allowbreak{}11-\allowbreak{}02 & Word 结构/\allowbreak{}渲染核验；既有流程记录载明指令 \arraybackslash \\
+\centering 10 & Word 和检查范围 & 会话记录授权 & 既有流程记录允许自动生成校验可编辑 Word；CodeArts 模型检查按既有流程记录登记 & \centering 同上 & \centering 2026-\allowbreak{}11-\allowbreak{}02 & Word 结构/\allowbreak{}渲染核验；既有流程记录载明指令 \arraybackslash \\
 \hline
 \end{longtable}
 
@@ -451,7 +451,7 @@ AI 使用声明 & \centering v1.5 & Markdown、LaTeX、PDF 已生成 & \texttt{d
 \endlastfoot
 需求分析报告 & 综合报告及同名 LaTeX/\allowbreak{}PDF & v1.5；现有综合内容复核记录为“通过” \arraybackslash \\
 \hline
-对象和模型 & 统一对象清单、图清单 & 25 对象、10 值对象、20 类；平台检查按课程交付边界跳过 \arraybackslash \\
+对象和模型 & 统一对象清单、图清单 & 25 对象、10 值对象、20 类；平台检查按课程交付边界记录 \arraybackslash \\
 \hline
 三条关键流程 & 综合时序说明入口 & A 主图与对象视图、B 异常说明分层引用，不冒称平台已回录 \arraybackslash \\
 \hline

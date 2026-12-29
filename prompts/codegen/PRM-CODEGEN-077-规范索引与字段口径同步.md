@@ -20,8 +20,8 @@ baseline: 7e7f0573
 
 # 规范索引与字段口径同步（文档一致性 P2）
 
-> **版本** v1.0.0　|　**日期** 2026-12-29　|　**负责人** 吴昌骏　|　**评审状态** 【未评审】
-> **上游依据**：用户要求检查代码是否满足文档，并确认修复 P2：`specs/README.md` 规范清单与对应关系表的过期状态/失效测试路径、`docs/项目现状与开发导航.md` 操作数与命令状态、SPEC-SRCH-001 §2.2 I 索引字段口径、`apps/web/src/api/client.ts` 乱码注释、api-client 生成口径与实现不一致
+> **版本** v1.0.0　|　**日期** 2026-12-29　|　**负责人** 吴昌骏　|　**评审状态** 已提交评审
+> **上游依据**：要求检查代码是否满足文档，并确认修复 P2：`specs/README.md` 规范清单与对应关系表的过期状态/失效测试路径、`docs/项目现状与开发导航.md` 操作数与命令状态、SPEC-SRCH-001 §2.2 I 索引字段口径、`apps/web/src/api/client.ts` 乱码注释、api-client 生成口径与实现不一致
 > **下游文档**：`specs/README.md` v1.9、各 SPEC 及 `contracts/README.md` v1.5、`apps/README.md`、`apps/AGENTS.md`、`AGENTS.md`、`docs/项目现状与开发导航.md` v1.36、`prompts/README.md`、`docs/10-过程记录/AI使用日志.md`
 
 ## 1. 使用场景

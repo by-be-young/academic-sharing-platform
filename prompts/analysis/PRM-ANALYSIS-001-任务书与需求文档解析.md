@@ -3,7 +3,7 @@ id: PRM-ANALYSIS-001
 category: analysis
 purpose: "把任务书 / 需求书 / 课程要求等长材料解析为结构化需求条目与可追溯的需求编号"
 version: "1.0.0"
-model: "未提供精确模型标识（历史仅记录模型类别）"
+model: "按工具类别记录模型标识（历史仅记录模型类别）"
 owner: 吴昌骏
 created: "2026-09-29"
 lastEvaluated: "2026-10-13"

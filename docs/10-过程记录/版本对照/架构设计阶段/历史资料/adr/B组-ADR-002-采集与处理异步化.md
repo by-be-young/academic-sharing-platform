@@ -2,7 +2,7 @@
 
 > **上游依据**：[课程任务书](https://github.com/by-be-young/academic-sharing-platform/blob/3478e9bea189ecd1d27070c5ebf0c608a16305e9/docs/00-%E8%AF%BE%E7%A8%8B%E8%A6%81%E6%B1%82/01-%E4%BB%BB%E5%8A%A1%E4%B9%A6/%E4%BB%BB%E5%8A%A1%E4%B9%A6%E5%85%A8%E6%96%87.md) 二·（四）3/5；[架构设计成果分组汇报研讨要求](https://github.com/by-be-young/academic-sharing-platform/blob/3478e9bea189ecd1d27070c5ebf0c608a16305e9/docs/00-%E8%AF%BE%E7%A8%8B%E8%A6%81%E6%B1%82/03-%E5%88%86%E7%BB%84%E6%B1%87%E6%8A%A5%E7%A0%94%E8%AE%A8%E8%A6%81%E6%B1%82/04-%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1%E6%88%90%E6%9E%9C%E5%88%86%E7%BB%84%E6%B1%87%E6%8A%A5%E7%A0%94%E8%AE%A8%E8%A6%81%E6%B1%82.md) 二·（二）3/5；[共同架构基线](https://github.com/by-be-young/academic-sharing-platform/blob/3478e9bea189ecd1d27070c5ebf0c608a16305e9/docs/01-%E9%A1%B9%E7%9B%AE%E6%A1%86%E6%9E%B6%E4%B8%8E%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1.md) §3.3、§7.3、§8.1～§8.2、§11 ADR-002；[B组软件架构调研分析报告](https://github.com/by-be-young/academic-sharing-platform/blob/3478e9bea189ecd1d27070c5ebf0c608a16305e9/docs/04-%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1/B%E7%BB%84-%E8%BD%AF%E4%BB%B6%E6%9E%B6%E6%9E%84%E8%B0%83%E7%A0%94%E5%88%86%E6%9E%90%E6%8A%A5%E5%91%8A.md) §4.1、§4.2、§5.3、§5.4；[SRS](https://github.com/by-be-young/academic-sharing-platform/blob/3478e9bea189ecd1d27070c5ebf0c608a16305e9/docs/01%2602-%E9%9C%80%E6%B1%82%E8%B0%83%E7%A0%94%26%E9%9C%80%E6%B1%82%E5%BB%BA%E6%A8%A1/02-%E9%9C%80%E6%B1%82%E5%BB%BA%E6%A8%A1/%E6%8F%90%E4%BA%A4%E6%9D%90%E6%96%99/%E8%BD%AF%E4%BB%B6%E9%9C%80%E6%B1%82%E8%A7%84%E6%A0%BC%E8%AF%B4%E6%98%8E%E4%B9%A6%EF%BC%88SRS%EF%BC%89/%E8%BD%AF%E4%BB%B6%E9%9C%80%E6%B1%82%E8%A7%84%E6%A0%BC%E8%AF%B4%E6%98%8E%E4%B9%A6-SRS.md) SRS-COL-005、SRS-ETL-006、SRS-NFR-005、SRS-DEL-003；[SPEC-COLL-002](https://github.com/by-be-young/academic-sharing-platform/blob/3478e9bea189ecd1d27070c5ebf0c608a16305e9/specs/collector/SPEC-COLL-002-%E9%87%87%E9%9B%86%E4%BB%BB%E5%8A%A1%E7%8A%B6%E6%80%81%E6%9C%BA%E4%B8%8E%E9%99%90%E9%80%9F%E9%87%8D%E8%AF%95.md) §2.2 A～I；[SPEC-ETL-001](https://github.com/by-be-young/academic-sharing-platform/blob/3478e9bea189ecd1d27070c5ebf0c608a16305e9/specs/etl/SPEC-ETL-001-%E6%95%B0%E6%8D%AE%E6%B8%85%E6%B4%97%E4%B8%8E%E5%AD%97%E6%AE%B5%E5%BD%92%E4%B8%80%E8%A7%84%E5%88%99.md)、[SPEC-ETL-002](https://github.com/by-be-young/academic-sharing-platform/blob/3478e9bea189ecd1d27070c5ebf0c608a16305e9/specs/etl/SPEC-ETL-002-%E5%8E%BB%E9%87%8D%E4%B8%8E%E5%AD%A6%E8%80%85%E6%B6%88%E6%AD%A7%E7%AE%97%E6%B3%95.md) 已生效条款。
 > **下游文档**：系统架构设计说明书「数据采集与处理」「服务划分」章；部署拓扑；SPEC-COLL-002；[B组 ADR-004](https://github.com/by-be-young/academic-sharing-platform/blob/3478e9bea189ecd1d27070c5ebf0c608a16305e9/docs/04-%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1/adr/B%E7%BB%84-ADR-004-%E6%95%B0%E6%8D%AE%E5%8F%8C%E5%86%99%E4%B8%80%E8%87%B4%E6%80%A7.md)。
-> **状态**：已评审（B组汇总稿 v1.1）。本记录对应共同基线 [ADR-002](https://github.com/by-be-young/academic-sharing-platform/blob/3478e9bea189ecd1d27070c5ebf0c608a16305e9/docs/01-%E9%A1%B9%E7%9B%AE%E6%A1%86%E6%9E%B6%E4%B8%8E%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1.md)（已通过，v1.1），只补齐论证、替代方案、失效场景与验证设计，不替代基线，也不代表实现或测试已验收。
+> **状态**：已评审（B组汇总稿 v1.1）。本记录对应共同基线 [ADR-002](https://github.com/by-be-young/academic-sharing-platform/blob/3478e9bea189ecd1d27070c5ebf0c608a16305e9/docs/01-%E9%A1%B9%E7%9B%AE%E6%A1%86%E6%9E%B6%E4%B8%8E%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1.md)（已通过，v1.1），只补齐论证、替代方案、失效场景与验证设计，不替代基线，也区别于实现或测试已验收。
 
 ## 版本变更历史
 
@@ -38,7 +38,7 @@
 
 - 单次任务可能持续数分钟到数小时，受外部源限速、网络波动、页面结构变化与反爬策略影响；
 - 需要按源配置调度频率（高频源 1 天、低频源 7 天）、并发与请求间隔；单域名并发 ≤ 2、请求间隔默认 10 秒、硬下限 2 秒（SPEC-COLL-001/002）；
-- 采集成功不等于下游可用：清洗、归并、索引与统计可能尚未完成；
+- 采集成功不等于下游可用：清洗、归并、索引与统计可能按计划推进；
 - 失败必须可定位、可重试、可停止；已获准的数据要能按快照重放（SRS-COL-005）；
 - 在线检索不能等待采集完成；停止采集不能阻塞已入库数据的查询（SRS-NFR-005）。
 
@@ -140,7 +140,7 @@
 | E. 采集器直接写业务库 | 采集完成后直接写成果表 | 路径短 | 绕过清洗、去重、消歧与归并；违反 SRS-DAT-005 与根 AGENTS §4；无法保证数据质量 |
 | F. 同步消息 + 无状态机 | 用消息触发但不持久化状态 | 比同步采集解耦 | 失败/停止/部分成功无权威状态；无法恢复与审计 |
 
-**选择本方案**：采集与 ETL 作为独立执行单元，任务状态持久化，快照落 OBS，消息驱动执行，分片幂等，写库统一经 merge。该方案与共同基线 ADR-002、B 组报告 §5.3 以及 LinkedIn Brooklin 公开实践中“数据移动与业务处理分离、进度可诊断”的思路一致；但 Brooklin 的 CDC/Kafka 机制不等同于本项目的 Outbox + OBS 快照，本项目不照搬其组件规模。
+**选择本方案**：采集与 ETL 作为独立执行单元，任务状态持久化，快照落 OBS，消息驱动执行，分片幂等，写库统一经 merge。该方案与共同基线 ADR-002、B 组报告 §5.3 以及 LinkedIn Brooklin 公开实践中“数据移动与业务处理分离、进度可诊断”的思路一致；但 Brooklin 的 CDC/Kafka 机制区别于本项目的 Outbox + OBS 快照，本项目不照搬其组件规模。
 
 ## 6. 失效场景与验证设计
 

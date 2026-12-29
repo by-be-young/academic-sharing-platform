@@ -3,7 +3,7 @@ id: PRM-ANALYSIS-002
 category: analysis
 purpose: "依据架构基线生成/校验分层结构，并扫描代码库中的跨层依赖违规"
 version: "1.0.0"
-model: "未提供精确模型标识（历史仅记录模型类别）"
+model: "按工具类别记录模型标识（历史仅记录模型类别）"
 owner: 吴昌骏
 created: "2026-09-30"
 lastEvaluated: "2026-10-13"

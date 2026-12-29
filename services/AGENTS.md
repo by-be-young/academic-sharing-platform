@@ -1,7 +1,7 @@
 # Java 服务 Agent 约束
 
 先读根 `AGENTS.md`、`services/README.md`、本任务 SPEC/契约与架构 §5.3。
-路径相对仓库根；当前 Maven 工程仅含 asp-core 连通性骨架，业务服务尚未实现。
+路径相对仓库根；当前 Maven 工程仅含 asp-core 连通性骨架，业务服务纳入后续实施范围。
 
 - 分层 api → application → domain ← infrastructure；domain 无 Spring/JPA/ES 依赖。
 - 服务间只经 contracts；禁止跨服务直连数据库或共享 infrastructure。

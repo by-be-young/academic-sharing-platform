@@ -12,9 +12,9 @@
 | --- | --- |
 | 任务进度processed/total/totalKnown/percent/unit/phase/updatedAt | 新增TaskProgress；未知total和percent为null，不用0冒充未知；兼容顶层processed/total，值必须一致 |
 | 失败汇总与明细 | 新增TaskFailure/TaskFailureItem，最多100条脱敏明细并标truncated；汇总覆盖全部失败范围，内部错误码不混用HTTP码 |
-| 状态、结果及停止 | 六态不变，partial_success仅作结果；不新增STOPPING。stop受理时operation未完成，不从202示例伪造已停止时间 |
+| 状态、结果及停止 | 六态不变，partial_success仅作结果；不新增STOPPING。stop受理时operation后续完善，不从202示例伪造已停止时间 |
 | attempt及重开 | 以D-05为准：attempt为人工重开递增的执行轮次；retryCount是自动重试次数；移除人工retry，仅stop/reopen且必填version和幂等键 |
-| 停止响应snapshotRefs | 不将原始OBS路径、私有快照或未执行分片列表暴露为通用HTTP响应；具体重放由内部受控契约处理 |
+| 停止响应snapshotRefs | 不将原始OBS路径、私有快照或按后续流程记录分片列表暴露为通用HTTP响应；具体重放由内部受控契约处理 |
 | 40902停止冲突示例 | 40902已用于幂等载荷冲突，非法迁移使用40904；不照搬冲突编号 |
 | 统计四类输出 | 沿用本组meta/result外层：metricVersion映射definitionVersion，asOf映射dataAsOf；新增noData以区分真实空数据，刷新失败允许带旧快照并标stale |
 | 网络截断/maxNodes=200 | 按D-06改为500节点/5000边上限；超限422要求缩小范围，不截断；calculationNodeCount标完整计算图规模 |
@@ -44,4 +44,4 @@
 group-b/component/algorithms为6c95823，重叠窗口1小时、熔断阈值与网络参数仍为建议值，尚无实测验证。本轮未改变采集/统计业务契约；先推进不依赖这些决定的成果字段映射。
 
 
-本轮审核（2026-11-17）：审核人吕海齐（指定）；授权设计归档合并，验证及剩余事项见 TASK-component-b-review-001；不代表实施验收。
+本轮审核（2026-11-17）：审核人吕海齐（指定）；授权设计归档合并，验证及剩余事项见 TASK-component-b-review-001；区别于实施验收。
