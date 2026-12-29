@@ -507,7 +507,7 @@ describe('检索页攻击性与边界用例', () => {
     it.each([
         [5, ['1', '2', '3', '4', '5'], 0],
         [7, ['1', '2', '3', '4', '5', '6', '7'], 0],
-        [8, ['1', '2', '8'], 1],
+        [8, ['1', '2', '3', '4', '5', '8'], 1],
     ])('小页码场景 total=%s 时省略号仅在缺口出现', async (total, expectedNumbers, expectedGaps) => {
         respond(() => ({
             status: 200,
@@ -524,13 +524,20 @@ describe('检索页攻击性与边界用例', () => {
     })
 
     it.each([
-        [1000, 1000, ['1', '999', '1000'], 1, false],
-        [1001, 1001, ['1', '999', '1000', '1001'], 1, true],
-        [2500, 1000, ['1', '999', '1000', '1001'], 1, false],
-        [100000, 5000, ['1', '999', '1000', '5000'], 2, true],
+        [8, 1, ['1', '2', '3', '4', '5', '8'], 1],
+        [8, 3, ['1', '2', '3', '4', '5', '8'], 1],
+        [8, 4, ['1', '2', '3', '4', '5', '6', '7', '8'], 0],
+        [8, 6, ['1', '4', '5', '6', '7', '8'], 1],
+        [100, 4, ['1', '2', '3', '4', '5', '6', '100'], 1],
+        [104128, 1, ['1', '2', '3', '4', '5', '104128'], 1],
+        [104128, 3, ['1', '2', '3', '4', '5', '104128'], 1],
+        [104128, 4, ['1', '2', '3', '4', '5', '6', '104128'], 1],
+        [104128, 1009, ['1', '1007', '1008', '1009', '1010', '1011', '104128'], 2],
+        [104128, 104126, ['1', '104124', '104125', '104126', '104127', '104128'], 1],
+        [104128, 104128, ['1', '104124', '104125', '104126', '104127', '104128'], 1],
     ])(
-        '页码条在 total=%s、current=%s 时无重复省略号并正确标记边界',
-        async (total, current, expectedNumbers, expectedGaps, boundary) => {
+        '页码条在 total=%s、current=%s 时显示首末页与当前页前后各两页',
+        async (total, current, expectedNumbers, expectedGaps) => {
             respond(() => ({
                 status: 200,
                 body: envelope({ ...oneResult, page: null, total: total * 10, nextCursor: 'next-cursor' }),
@@ -541,18 +548,41 @@ describe('检索页攻击性与边界用例', () => {
                 ...(current > 1000 ? { cursor: 'cursor-1' } : {}),
             })
 
-            expect(wrapper.findAll('.arc-page-num').map((button) => button.text())).toEqual(expectedNumbers)
+            const numbers = wrapper.findAll('.arc-page-num')
+            expect(numbers.map((button) => button.text())).toEqual(expectedNumbers)
             expect(wrapper.findAll('.arc-page-gap')).toHaveLength(expectedGaps)
-            const boundaryButton = wrapper.findAll('.arc-page-num').find((button) => button.text() === '1000')!
-            if (current > 1000) {
-                expect(boundaryButton.classes()).toContain('is-boundary')
-            } else {
-                expect(boundaryButton.classes()).not.toContain('is-boundary')
-            }
-            expect(boundary).toBe(current > 1000)
+            numbers.forEach((button) => expect(button.classes()).not.toContain('is-boundary'))
+            const currentButton = numbers.find((button) => button.text() === String(current))!
+            expect(currentButton.classes()).toContain('is-current')
+            expect(currentButton.attributes('disabled')).toBeDefined()
             wrapper.unmount()
         },
     )
+
+    it('深页中超过直接跳转窗口的页码显示但禁用，仅当前页与一万条内页码可操作', async () => {
+        respond(() => ({
+            status: 200,
+            body: envelope({ ...oneResult, page: null, total: 1041280, nextCursor: 'next-cursor' }),
+        }))
+        const { wrapper } = await mountSearch({ q: '治理', page: '1009', cursor: 'cursor-1' })
+        const buttons = wrapper.findAll('.arc-page-num')
+        expect(buttons.map((button) => button.text())).toEqual(['1', '1007', '1008', '1009', '1010', '1011', '104128'])
+        const state = Object.fromEntries(
+            buttons.map((button) => [button.text(), button.attributes('disabled') === undefined]),
+        )
+        expect(state).toEqual({
+            '1': true,
+            '1007': false,
+            '1008': false,
+            '1009': false,
+            '1010': false,
+            '1011': false,
+            '104128': false,
+        })
+        expect(buttons.find((button) => button.text() === '1009')!.classes()).toContain('is-current')
+        expect(buttons.find((button) => button.text() === '1')!.attributes('title')).toBeUndefined()
+        wrapper.unmount()
+    })
 
     it('跳页输入拒绝零、负数、小数、非数字、越界、深页与当前页，合法页码可跳转', async () => {
         respond(() => ({
