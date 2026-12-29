@@ -469,6 +469,56 @@ describe('检索页攻击性与边界用例', () => {
         wrapper.unmount()
     })
 
+    it('选定年份后分面收缩，起止年份仍可继续调整', async () => {
+        respond((url) => {
+            const params = new URL(url, 'https://gateway.invalid').searchParams
+            const filtered = params.get('yearFrom') !== null && params.get('yearFrom') !== '1'
+            const year = filtered
+                ? [{ value: '2021', count: 1 }]
+                : [{ value: '2020', count: 3 }, { value: '2021', count: 1 }, { value: '2022', count: 2 }]
+            return { status: 200, body: envelope({ ...oneResult, facets: { ...oneResult.facets, year } }) }
+        })
+        const { wrapper, router } = await mountSearch({})
+        const from = wrapper.get('#year-from')
+
+        await from.setValue('2021')
+        await from.trigger('change')
+        await settle(wrapper)
+        expect(router.currentRoute.value.query).toEqual({ yearFrom: '2021' })
+        // 带年份筛选的响应只剩 2021 一个分面桶，输入范围仍保留完整可用年份
+        expect(wrapper.get('#year-from').attributes('min')).toBe('2020')
+        expect(wrapper.get('#year-from').attributes('max')).toBe('2022')
+
+        await from.setValue('2020')
+        await from.trigger('change')
+        await settle(wrapper)
+        expect(router.currentRoute.value.query).toEqual({ yearFrom: '2020' })
+
+        const to = wrapper.get('input[aria-label="结束年份"]')
+        await to.setValue('2022')
+        await to.trigger('change')
+        await settle(wrapper)
+        expect(router.currentRoute.value.query).toEqual({ yearFrom: '2020', yearTo: '2022' })
+        wrapper.unmount()
+    })
+
+    it('直接打开带年份条件的链接也能调整起止年份', async () => {
+        respond(() => ({
+            status: 200,
+            body: envelope({ ...oneResult, facets: { ...oneResult.facets, year: [{ value: '2021', count: 1 }] } }),
+        }))
+        const { wrapper, router } = await mountSearch({ yearFrom: '2021', yearTo: '2021' })
+        const from = wrapper.get('#year-from')
+
+        expect(from.attributes('min')).toBe('1')
+        expect(from.attributes('max')).toBe('9999')
+        await from.setValue('2020')
+        await from.trigger('change')
+        await settle(wrapper)
+        expect(router.currentRoute.value.query).toEqual({ yearFrom: '2020', yearTo: '2021' })
+        wrapper.unmount()
+    })
+
     it('清空结束年份会移除 URL 中的 yearTo，同时保留其他条件', async () => {
         respond(() => ({ status: 200, body: envelope(oneResult) }))
         const { wrapper, router } = await mountSearch({ q: '治理', yearFrom: '2018', yearTo: '2024' })
