@@ -2572,8 +2572,8 @@ deepseekV4.1flash 按用户“全部合入分组主分支，并且修复完善�
 | 任务 / 工具 / 模型 | 代码编写第二阶段共同维护，吴昌骏，基线 `3bc96b0a`，豆包 Agent，模型未提供 |
 | 提示词 | [PRM-CODEGEN-097](../../prompts/codegen/PRM-CODEGEN-097-复查记录1残余问题全面修复.md)，按《bug复查记录1》逐项修复残余问题并补充 1001 页以上分页能力 |
 | 范围 | 成果检索分页窗口放宽至 2,000,000 条并同步 ES 模板与契约/SPEC；前端深页页码/跳页/直接访问改为普通 page；年份刻度去重；学科筛选分层多选可调高；首页指标卡加宽防溢出、同页锚点滚动；学者目录去默认检索并支持认领状态/机构筛选；认领申请登录门禁、目标学者成果勾选、证明多材料追加/即时校验/一键清空；地形绕中心旋转与角度尺低清预览；同步页面 01/02/05 文档、视觉规范 v3.27 与 UI 设计说明书 |
-| 验证 | `npm run typecheck` 通过；`npm run test --workspace @asp/web` 23 文件 361 项通过；`npm run build` 通过；`npm run check:docs` 通过（1178 个文本文件、164 份提示词、0 问题）；`services` 下 `./mvnw.cmd -pl search-service -am verify` 通过；`git diff --check` 无空白错误 |
-| 交接 | 无独立交接单；经 PR 合入 develop 并推送 |
+| 验证 | `npm run typecheck` 通过；`npm run test --workspace @asp/web` 23 文件 361 项通过；`npm run build` 通过；`npm run check:docs` 通过（1178 个文本文件、164 份提示词、0 问题）；`services` 下 `./mvnw.cmd -pl search-service -am verify` 通过；`git diff --check` 无空白错误；PR #136 合并入 develop（`4f572724`），线上 ES `asp_outputs_v8` 与索引模板同步 `max_result_window=2000000`，从合并提交重新构建 `search-service` 镜像（`scholaris-search:bugreview-4f572724-20261229`，healthy）与前端入口 `assets/index-An43gI3I.js`（经 `publish-web.sh` 合并旧分片，旧入口 `assets/index-D6R0qjBm.js` 保留且 200，远程 JS SHA256 与本地一致）；公网 `q=learning&size=10` 第 1000 与 1001 页均 200、各 10 条且无重叠，筛选条件 `yearFrom=2000&yearTo=2026` 第 1001 页 total=1,039,802 返回 10 条，越界页 999999 返回 400 `page_out_of_window` |
+| 交接 | 无独立交接单；经 PR 合入 develop 并推送，发布记录见本条目 |
 
 ## 2026-12-29 · 首页计数与档案结果口径一致修复 · PRM-CODEGEN-096 · 未评审
 | 项目 | 记录 |
