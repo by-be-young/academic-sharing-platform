@@ -35,6 +35,7 @@ const CANONICAL_ROUTES: Array<{ name: string; path: string; section: string }> =
     { name: 'admin-audit', path: '/workbench/admin/audit', section: 'workbench' },
     { name: 'admin-access', path: '/workbench/admin/access', section: 'workbench' },
     { name: 'api-docs', path: '/docs', section: 'account' },
+    { name: 'notice', path: '/notice', section: 'account' },
     { name: 'login', path: '/login', section: 'account' },
     { name: 'register', path: '/register', section: 'account' },
 ]

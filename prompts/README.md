@@ -318,3 +318,4 @@ git add prompts/ && git commit -m "feat(prompts): 新增 PRM-CODEGEN-001 服务�
 | [`PRM-CODEGEN-089`](./codegen/PRM-CODEGEN-089-首页学科地形模型性能优化.md) | 优化首页右侧学科地形模型性能：高度场与主题色缓存、同色图元批量合并绘制（避开大路径 closePath）、画布分辨率按显示尺寸与设备像素比适配 | 1.0.0 | 4/5（Agent评估） | 未评审 | 吴昌骏 |
 | [`PRM-CODEGEN-090`](./codegen/PRM-CODEGEN-090-数据库注入回归测试.md) | 为成果、学者门户与认证服务补 SQL 注入回归测试：恶意 ID 拒绝、恶意文本按字面值存储、认证查询占位符绑定 | 1.0.0 | 4/5（Agent评估） | 未评审 | 吴昌骏 |
 | [`PRM-CODEGEN-091`](./codegen/PRM-CODEGEN-091-领域预测多模型回测.md) | 领域预测多模型回测、分步长择优与基线参考 | 1.1.0 | 4/5（Agent 自评） | 未评审 | 吕海齐 |
+| [`PRM-CODEGEN-091`](./codegen/PRM-CODEGEN-091-图形与许可站内页与静态文本字符集修复.md) | 修复页脚「图形与许可」打开 NOTICE.txt 中文乱码并改为与站点一致的 `/notice` 站内页面 | 1.0.0 | 4/5（Agent评估） | 未评审 | 吴昌骏 |
