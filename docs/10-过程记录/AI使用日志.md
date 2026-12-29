@@ -2538,5 +2538,5 @@ deepseekV4.1flash 按用户“全部合入分组主分支，并且修复完善�
 | 任务 / 工具 / 模型 | 代码编写第二阶段共同维护，吴昌骏，基线 `943dd823`，豆包 Agent，模型未提供 |
 | 提示词 | [PRM-CODEGEN-093](../../prompts/codegen/PRM-CODEGEN-093-检索分页页码条显示修复.md)，修复检索页页码条显示诡异 |
 | 范围 | `SearchView.vue` 页码条改为首末页与当前页前后各两页（首三/末三固定展示首/末五页，单页缺口补全），移除 `pagination` 旧样式类与边界虚线样式，深页超窗口页码置灰禁用；`archive.css` 删除 `.is-boundary` 规则；更新 `search-view.spec.ts` 与 `attack-search.spec.ts`；检索页文档升 v1.10、视觉规范升 v3.26 |
-| 验证 | `npm run typecheck` 通过；`npm run test --workspace @asp/web` 23 文件 353 项通过；`npm run build` 通过；`npm run check:docs` 通过（1171 个文本文件、160 份提示词、0 问题）；`git diff --check` 无空白错误；构建产物 SearchView 分片不再包含 `arc-pager pagination` 与 `is-boundary` |
+| 验证 | `npm run typecheck` 通过；`npm run test --workspace @asp/web` 23 文件 355 项通过；`npm run build` 通过；`npm run check:docs` 通过（1172 个文本文件、161 份提示词、0 问题）；`git diff --check` 无空白错误；构建产物 SearchView 分片不再包含 `arc-pager pagination` 与 `is-boundary` |
 | 交接 | 无独立交接单；经 PR 合入 develop 并推送 |
