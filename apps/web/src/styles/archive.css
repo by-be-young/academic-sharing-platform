@@ -439,19 +439,47 @@
     outline-offset: 0;
 }
 
-/* 学科方向最多展示 4 行（4×32 + 3×6 = 146），超出在块内滚动；学科再多也不会把整栏与页面撑高 */
+/* 学科方向默认展示 4 行左右，可拖动底部把手调整高度，超出在块内滚动 */
 .arc-chips {
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: column;
+    flex-wrap: nowrap;
     align-content: flex-start;
-    gap: 6px;
+    gap: 8px;
     min-width: 0;
-    max-height: 152px;
+    min-height: 96px;
+    height: 152px;
+    max-height: 55vh;
     padding-right: 4px;
+    overflow-x: hidden;
     overflow-y: auto;
+    resize: vertical;
     overscroll-behavior: contain;
     scrollbar-width: thin;
     scrollbar-color: var(--asp-line-strong) transparent;
+}
+
+.arc-chip-group {
+    display: grid;
+    gap: 5px;
+}
+
+.arc-chip-group-label {
+    color: var(--asp-ink-muted);
+    font-size: 10px;
+    font-weight: 650;
+    letter-spacing: 0.08em;
+}
+
+.arc-chip-group-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.arc-chip-group + .arc-chip-group {
+    padding-left: 8px;
+    border-left: 2px solid var(--asp-line);
 }
 
 /* 还有隐藏学科且未滚动到底时，底部 26px 渐隐提示可继续滚动；滚到底恢复完整显示 */
@@ -3163,4 +3191,66 @@
     .arc-row .arc-peek {
         animation: none;
     }
+}
+/* 学者目录认领状态与机构筛选区 */
+.arc-scholar-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--asp-space-2) var(--asp-space-3);
+    margin: 0 0 var(--asp-space-2);
+}
+
+.arc-scholar-filters .arc-chip-group-label {
+    color: var(--asp-ink-muted);
+    font-size: 10px;
+    font-weight: 650;
+    letter-spacing: 0.08em;
+}
+
+/* 认领材料列表头与目标学者成果选择 */
+.arc-file-list-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: var(--asp-space-2);
+    color: var(--asp-ink-muted);
+    font-size: var(--asp-text-sm);
+}
+
+.arc-output-picker {
+    display: grid;
+    gap: 6px;
+    max-height: 260px;
+    padding: 6px;
+    overflow-y: auto;
+    border: 1px solid var(--asp-line);
+    border-radius: var(--asp-radius-sm);
+}
+
+.arc-output-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: var(--asp-radius-sm);
+    cursor: pointer;
+}
+
+.arc-output-option:hover {
+    background: var(--asp-surface-2);
+}
+
+.arc-output-main {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+}
+
+.arc-output-main strong {
+    font-weight: 600;
+}
+
+.arc-output-main small {
+    color: var(--asp-ink-muted);
 }

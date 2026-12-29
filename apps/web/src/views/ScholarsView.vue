@@ -12,6 +12,7 @@ import { ApiError, api } from '@/api/client'
 import { BROWSE_SORT, BROWSE_YEAR_FROM } from '@/api/browse'
 import type { ScholarSearch, Suggestion } from '@/api/contract'
 import ActionButton from '@/components/ActionButton.vue'
+import Chip from '@/components/Chip.vue'
 import HighlightText from '@/components/HighlightText.vue'
 import Icon from '@/components/Icon.vue'
 import ScholarAvatar from '@/components/ScholarAvatar.vue'
@@ -42,6 +43,21 @@ const includeMock = computed(() => {
     const value = Array.isArray(raw) ? raw[0] : raw
     return value !== 'false'
 })
+/** 认领状态与机构筛选：状态单选，机构可多选 OR，与姓名关键词按 AND 组合。 */
+const claimState = computed<'claimed' | 'unclaimed' | ''>(() => {
+    const raw = route.query.claimState
+    const value = Array.isArray(raw) ? raw[0] : raw
+    return value === 'claimed' || value === 'unclaimed' ? value : ''
+})
+const selectedInstitutions = computed(() => {
+    const raw = route.query.institutionId
+    const values = Array.isArray(raw) ? raw : raw ? [raw] : []
+    return values.filter((value): value is string => typeof value === 'string' && value !== '')
+})
+const institutionBuckets = computed(() => {
+    const facet = result.value?.facets?.find((item) => item.name === 'institutionId')
+    return facet?.buckets ?? []
+})
 const truncated = computed(() => !!result.value && result.value.total > result.value.items.length)
 let run = 0
 /** 用户主动清空关键词后停在空态，不再被自动检索首位作者填回默认姓名。 */
@@ -56,8 +72,36 @@ const {
     onKeydown: onSuggestKeydown,
 } = useSuggest({ filter: (item) => item.entityType === 'scholar', includeMock: () => includeMock.value })
 
-function queryFor(name: string): Record<string, string> {
-    return { q: name, ...(includeMock.value ? {} : { includeMock: 'false' }) }
+function queryFor(name: string): Record<string, string | string[]> {
+    return {
+        q: name,
+        ...(includeMock.value ? {} : { includeMock: 'false' }),
+        ...(claimState.value ? { claimState: claimState.value } : {}),
+        ...(selectedInstitutions.value.length ? { institutionId: selectedInstitutions.value } : {}),
+    }
+}
+
+function setClaimState(value: string): void {
+    const query: Record<string, string | string[]> = { ...queryFor(terms.value) }
+    if (!value || value === claimState.value) delete query.claimState
+    else query.claimState = value
+    router.push({ query })
+}
+
+function toggleInstitution(value: string): void {
+    const current = selectedInstitutions.value
+    const next = current.includes(value) ? current.filter((item) => item !== value) : [...current, value]
+    const query: Record<string, string | string[]> = { ...queryFor(terms.value) }
+    if (next.length) query.institutionId = next
+    else delete query.institutionId
+    router.push({ query })
+}
+
+function clearScholarFilters(): void {
+    const query: Record<string, string | string[]> = { ...queryFor(terms.value) }
+    delete query.claimState
+    delete query.institutionId
+    router.push({ query })
 }
 
 function search(): void {
@@ -65,7 +109,7 @@ function search(): void {
     const name = keyword.value.trim()
     // 提交空关键词与点清空等效：清空输入并停在空态，不再自动选回首位作者。
     clearedByUser = !name
-    router.push({ query: name ? queryFor(name) : (includeMock.value ? {} : { includeMock: 'false' }) })
+    router.push({ query: name ? (queryFor(name) as Record<string, string>) : (includeMock.value ? {} : { includeMock: 'false' }) })
 }
 
 function clearKeyword(): void {
@@ -170,9 +214,6 @@ async function bootstrapAuthors(token: number): Promise<void> {
     bootstrapping.value = false
     if (!chips) return
     authorChips.value = chips
-    if (!chips.length) return
-    status.value = 'loading'
-    await router.replace({ name: 'scholars', query: queryFor(chips[0].name) })
 }
 
 /** 清空后切换合成数据范围时静默刷新速览作者，不改变当前空态，也不自动发起检索。 */
@@ -195,11 +236,8 @@ async function load(): Promise<void> {
             void refreshAuthorChips(token)
             return
         }
-        // 直接进入目录（无 q）时复用已有速览作者，或读取最近成果作者后自动检索首位。
-        if (authorChips.value.length) {
-            await router.replace({ name: 'scholars', query: queryFor(authorChips.value[0].name) })
-            return
-        }
+        // 直接进入目录（无 q）时只展示速览作者，不自动填入默认姓名发起检索。
+        if (authorChips.value.length) return
         await bootstrapAuthors(token)
         return
     }
@@ -207,7 +245,15 @@ async function load(): Promise<void> {
     status.value = 'loading'
     failure.value = null
     try {
-        const response = await api.searchScholars({ q: terms.value, page: 1, size: 20, includeMock: includeMock.value })
+        const response = await api.searchScholars({
+            q: terms.value,
+            page: 1,
+            size: 20,
+            includeMock: includeMock.value,
+            ...(claimState.value ? { claimState: claimState.value } : {}),
+            ...(selectedInstitutions.value.length ? { institutionId: selectedInstitutions.value } : {}),
+            facets: ['institutionId'],
+        })
         if (token !== run) return
         if (!response || !Array.isArray(response.items)) {
             throw new ApiError(0, 50001, '学者检索响应格式异常')
@@ -224,7 +270,7 @@ async function load(): Promise<void> {
 }
 
 watch(
-    () => [route.query.q, route.query.includeMock],
+    () => [route.query.q, route.query.includeMock, route.query.claimState, route.query.institutionId],
     () => void load(),
     { immediate: true },
 )
@@ -315,6 +361,45 @@ watch(
                 />
                 <span>显示合成数据</span>
             </label>
+        </div>
+
+        <div class="arc-scholar-filters" role="group" aria-label="学者筛选">
+            <div class="arc-chip-group">
+                <span class="arc-chip-group-label">认领状态</span>
+                <div class="arc-chip-group-items">
+                    <Chip label="全部" icon="user" :pressed="claimState === ''" @toggle="setClaimState('')" />
+                    <Chip label="已认领" icon="claim" :pressed="claimState === 'claimed'" @toggle="setClaimState('claimed')" />
+                    <Chip label="未认领" icon="unclaimed" :pressed="claimState === 'unclaimed'" @toggle="setClaimState('unclaimed')" />
+                </div>
+            </div>
+            <div v-if="institutionBuckets.length || selectedInstitutions.length" class="arc-chip-group">
+                <span class="arc-chip-group-label">机构</span>
+                <div class="arc-chip-group-items">
+                    <Chip
+                        v-for="bucket in institutionBuckets"
+                        :key="bucket.value"
+                        :label="bucket.value"
+                        :count="bucket.count"
+                        :pressed="selectedInstitutions.includes(bucket.value)"
+                        @toggle="toggleInstitution(bucket.value)"
+                    />
+                    <Chip
+                        v-for="id in selectedInstitutions.filter((item) => !institutionBuckets.some((bucket) => bucket.value === item))"
+                        :key="id"
+                        :label="id"
+                        :pressed="true"
+                        @toggle="toggleInstitution(id)"
+                    />
+                </div>
+            </div>
+            <button
+                v-if="claimState || selectedInstitutions.length"
+                type="button"
+                class="arc-clear"
+                @click="clearScholarFilters"
+            >
+                清除筛选
+            </button>
         </div>
 
         <nav v-if="authorChips.length" class="arc-author-strip" aria-label="最近成果作者速览">

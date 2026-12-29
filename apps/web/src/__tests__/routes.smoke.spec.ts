@@ -348,8 +348,23 @@ describe('壳层', () => {
     it('认领子页按路径参数预填学者编号', async () => {
         const memory = memoryRouter()
         await memory.push('/archive/scholars/42/claim?previous=old')
+        const { session } = await import('@/api/client')
+        session.accessToken = 'test-token'
         const wrapper = mount(ClaimView, { global: { plugins: [memory] } })
         expect(wrapper.find('input').element.value).toBe('42')
+        session.accessToken = ''
+        wrapper.unmount()
+    })
+
+    it('未登录进入认领申请页先显示登录门禁且不发起申请请求', async () => {
+        const memory = memoryRouter()
+        await memory.push('/archive/scholars/42/claim')
+        const { session } = await import('@/api/client')
+        session.accessToken = ''
+        const wrapper = mount(ClaimView, { global: { plugins: [memory] } })
+        expect(wrapper.text()).toContain('登录后申请认领门户')
+        expect(wrapper.find('form.arc-step-panel').exists()).toBe(false)
+        expect(wrapper.find('input').exists()).toBe(false)
         wrapper.unmount()
     })
 })

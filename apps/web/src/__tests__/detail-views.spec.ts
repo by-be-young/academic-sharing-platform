@@ -88,7 +88,7 @@ describe('页面 03 门户：局部失败', () => {
         expect(router.currentRoute.value.path).toBe('/archive/scholars/2')
     })
 
-    it('学者目录无关键词时从最近成果作者自动检索首位，并展示可点击作者速览', async () => {
+    it('学者目录无关键词时只展示最近成果作者速览，不自动填入默认姓名发起检索', async () => {
         const requested: string[] = []
         respond(url => {
             requested.push(url)
@@ -126,11 +126,15 @@ describe('页面 03 门户：局部失败', () => {
         await settle(wrapper)
         await settle(wrapper)
 
-        expect(router.currentRoute.value.query.q).toBe('甲作者')
+        expect(router.currentRoute.value.query.q).toBeUndefined()
         expect(wrapper.findAll('.arc-author-chip')).toHaveLength(2)
         expect(wrapper.get('.arc-author-strip').text()).toContain('乙作者')
+        expect(requested.some(url => url.includes('/search/scholars') && url.includes('q='))).toBe(false)
+        expect(wrapper.get<HTMLInputElement>('#scholar-query').element.value).toBe('')
+        await wrapper.findAll('.arc-author-chip')[0]!.trigger('click')
+        await settle(wrapper)
+        expect(router.currentRoute.value.query.q).toBe('甲作者')
         expect(wrapper.findAll('.arc-scholar')).toHaveLength(1)
-        expect(requested.some(url => url.includes('/search/scholars') && url.includes('q='))).toBe(true)
     })
 
     it('研究领域不可用时仅该板块降级，成果计数照常展示', async () => {

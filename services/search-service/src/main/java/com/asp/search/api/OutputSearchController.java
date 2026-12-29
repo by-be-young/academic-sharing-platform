@@ -54,7 +54,7 @@ class OutputSearchController {
                 parameters.getFirst("sort") == null ? "relevance" : parameters.getFirst("sort"),
                 values(parameters, "facets", Set.of("field", "institutionId")::contains),
                 integer(parameters, "page", 1), integer(parameters, "size", 20),
-                bool(parameters, "includeMock", true));
+                bool(parameters, "includeMock", true), parameters.getFirst("claimState"));
         return new Envelope(0, "ok", directory.execute(query), TraceFilter.traceId(http));
     }
 
@@ -131,8 +131,9 @@ class OutputSearchController {
         if (cursor != null && parameters.containsKey("page")) {
             throw new InvalidQuery("cursor", "page_and_cursor_are_mutually_exclusive");
         }
-        if ((long) page * size > 10_000) {
-            throw new InvalidQuery("page", "use_cursor_beyond_page_window");
+        // 线性页码在索引 max_result_window（2,000,000 条）内均可直接访问；深分页游标仍作为可选入口保留。
+        if ((long) (page - 1) * size + size > 2_000_000) {
+            throw new InvalidQuery("page", "page_out_of_window");
         }
         var includeMock = bool(parameters, "includeMock", true);
         return new Request(new Criteria(q, types, fields, institutions, from, to, sort, searchIn, includeMock),

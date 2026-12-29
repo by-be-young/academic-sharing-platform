@@ -113,27 +113,25 @@ describe('页面 01/02 检索页状态', () => {
         expect(router.currentRoute.value.query).toEqual(filters)
     })
 
-    it('超过万条窗口使用不透明游标连续翻页，变更条件时重新开始', async () => {
+    it('1001 页以上仍可直接点击页码与下一页，URL 保留普通 page 参数', async () => {
         const requests: URLSearchParams[] = []
         respond(url => {
             requests.push(new URL(url, 'https://gateway.invalid').searchParams)
-            return { status: 200, body: envelope({ ...oneResult, page: null, total: 10436,
-                nextCursor: 'token+/=' + requests.length }) }
+            return { status: 200, body: envelope({ ...oneResult, page: null, total: 12000, nextCursor: 'ignored' }) }
         })
         const filters = { q: 'SYNTHETIC', type: 'paper', sort: 'recency', field: '0812' }
         const { wrapper, router } = await mountSearch({ ...filters, page: '1000' })
         expect(requests[0]?.get('page')).toBe('1000')
-        expect(wrapper.findAll('.arc-page-num').some((button) => button.text() === '1000')).toBe(true)
-        for (const step of [1, 2]) {
-            await wrapper.get('[aria-label="下一页"]').trigger('click')
-            await settle(wrapper)
-            const cursor = 'token+/=' + step
-            expect(requests[step]?.has('page')).toBe(false)
-            expect(Object.fromEntries(requests[step]!)).toMatchObject({ ...filters, cursor })
-            expect(router.currentRoute.value.query).toEqual({ ...filters, page: String(1000 + step), cursor })
-            expect(wrapper.get('.arc-pager').text()).toContain(String(1000 + step))
-        }
+        await wrapper.findAll('.arc-page-num').find((button) => button.text() === '1001')!.trigger('click')
+        await settle(wrapper)
+        expect(requests[1]?.get('page')).toBe('1001')
+        expect(requests[1]?.has('cursor')).toBe(false)
+        expect(router.currentRoute.value.query).toEqual({ ...filters, page: '1001' })
         expect(wrapper.findAll('.arc-page-num').some((button) => button.text() === '1002')).toBe(true)
+        await wrapper.get('[aria-label="下一页"]').trigger('click')
+        await settle(wrapper)
+        expect(requests[2]?.get('page')).toBe('1002')
+        expect(router.currentRoute.value.query.page).toBe('1002')
         const sortGroup = wrapper.get('[role="radiogroup"][aria-label="排序方式"]')
         await sortGroup.findAll('[role="radio"]').find((button) => button.text().includes('被引'))!.trigger('click')
         await settle(wrapper)
@@ -141,19 +139,16 @@ describe('页面 01/02 检索页状态', () => {
         expect(requests[3]?.has('cursor')).toBe(false)
     })
 
-    it('缺少游标的深页不发送越界页码，可保留关键词重新检索', async () => {
+    it('直接访问 ?page=1001 会发出普通页码请求，不报游标缺失', async () => {
         const requests: string[] = []
         respond(url => {
             requests.push(url)
             return { status: 200, body: envelope(oneResult) }
         })
-        const { wrapper, router } = await mountSearch({ q: 'SYNTHETIC', page: '1001' })
-        expect(requests).toHaveLength(0)
-        expect(wrapper.text()).toContain('分页游标缺失或已失效')
-        await wrapper.findAll('button').find((button) => button.text().includes('返回第一页'))!.trigger('click')
-        await settle(wrapper)
-        expect(router.currentRoute.value.query).toEqual({ q: 'SYNTHETIC' })
+        const { wrapper } = await mountSearch({ q: 'SYNTHETIC', page: '1001' })
         expect(requests).toHaveLength(1)
+        expect(new URL(requests[0]!, 'https://gateway.invalid').searchParams.get('page')).toBe('1001')
+        expect(wrapper.text()).not.toContain('分页游标缺失或已失效')
     })
 
     it('倒置年份按错误原因提示，修正即恢复', async () => {
@@ -381,19 +376,22 @@ describe('页面 01/02 检索页状态', () => {
         expect(wrapper.get<HTMLInputElement>('#year-from').element.value).toBe('2018')
     })
 
-    it('深页按首末页与当前页前后各两页展示，超出直接跳转窗口的页码禁用', async () => {
+    it('深页按首末页与当前页前后各两页展示，所有展示页码均可直接点击', async () => {
         respond(() => ({
             status: 200,
             body: envelope({ ...oneResult, page: null, total: 12000, nextCursor: 'next-cursor' }),
         }))
-        const { wrapper } = await mountSearch({ q: 'SYNTHETIC', page: '1012', cursor: 'cursor-1' })
+        const { wrapper, router } = await mountSearch({ q: 'SYNTHETIC', page: '1012' })
         const numbers = wrapper.findAll('.arc-page-num')
         expect(numbers.map((button) => button.text())).toEqual(['1', '1010', '1011', '1012', '1013', '1014', '1200'])
         expect(wrapper.findAll('.arc-page-gap')).toHaveLength(2)
-        expect(numbers.find((button) => button.text() === '1200')!.attributes('disabled')).toBeDefined()
+        expect(numbers.find((button) => button.text() === '1200')!.attributes('disabled')).toBeUndefined()
         expect(numbers.find((button) => button.text() === '1')!.attributes('disabled')).toBeUndefined()
         expect(numbers.find((button) => button.text() === '1012')!.classes()).toContain('is-current')
         expect(numbers.find((button) => button.text() === '1012')!.attributes('aria-current')).toBe('page')
+        await numbers.find((button) => button.text() === '1200')!.trigger('click')
+        await settle(wrapper)
+        expect(router.currentRoute.value.query).toEqual({ q: 'SYNTHETIC', page: '1200' })
     })
 
     it('可取消显示合成数据，URL 与请求同步切换 includeMock=false', async () => {

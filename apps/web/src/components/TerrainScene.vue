@@ -9,7 +9,8 @@ const canvas = ref<HTMLCanvasElement>()
 const initial = 36
 const bearing = ref(initial)
 const zoom = ref(false)
-let drag: { x: number; angle: number } | undefined
+const sliderActive = ref(false)
+let drag: { x: number; y: number; cx: number; cy: number; angle: number; bearing: number } | undefined
 let frame = 0
 let observer: ResizeObserver | undefined
 
@@ -33,7 +34,7 @@ function render() {
     frame = requestAnimationFrame(() => {
         if (!canvas.value) return
         fit()
-        drawTerrain(canvas.value, props.scene, bearing.value * Math.PI / 180, !!drag)
+        drawTerrain(canvas.value, props.scene, bearing.value * Math.PI / 180, !!drag || sliderActive.value)
     })
 }
 function rotate(angle: number) {
@@ -45,14 +46,46 @@ function reset() {
 }
 function start(event: PointerEvent) {
     if (event.pointerType === 'touch' || event.button !== 0) return
-    canvas.value?.setPointerCapture(event.pointerId)
-    drag = { x: event.clientX, angle: bearing.value }
+    const el = canvas.value
+    if (!el) return
+    el.setPointerCapture(event.pointerId)
+    const rect = el.getBoundingClientRect()
+    const cx = rect.left + rect.width * 0.5
+    const cy = rect.top + rect.height * 0.63
+    drag = {
+        x: event.clientX,
+        y: event.clientY,
+        cx,
+        cy,
+        angle: Math.atan2(event.clientY - cy, event.clientX - cx),
+        bearing: bearing.value,
+    }
 }
 function move(event: PointerEvent) {
-    if (drag) rotate(drag.angle + Math.round((event.clientX - drag.x) * .65))
+    if (!drag) return
+    // 以模型中心为圆心按指针绕行角旋转，顺时针轨迹拖动也能连续跟随；
+    // 指针贴近圆心时角度不稳定，退回水平位移。
+    const radius = Math.hypot(event.clientX - drag.cx, event.clientY - drag.cy)
+    if (radius < 28) {
+        rotate(drag.bearing + Math.round((event.clientX - drag.x) * .65))
+        return
+    }
+    const angle = Math.atan2(event.clientY - drag.cy, event.clientX - drag.cx)
+    let delta = angle - drag.angle
+    if (delta > Math.PI) delta -= Math.PI * 2
+    if (delta < -Math.PI) delta += Math.PI * 2
+    rotate(drag.bearing + delta * 180 / Math.PI)
 }
 function finish() {
     drag = undefined
+    render()
+}
+function startSlider() {
+    sliderActive.value = true
+}
+function finishSlider() {
+    if (!sliderActive.value) return
+    sliderActive.value = false
     render()
 }
 onMounted(() => {
@@ -107,6 +140,8 @@ onBeforeUnmount(() => {
         <label class="bearing">
             <span class="mono">{{ String(bearing).padStart(3, '0') }}°</span>
             <input v-model.number="bearing" type="range" min="0" max="359" aria-label="地形旋转角度" :aria-valuetext="bearing + '度'"
+                @pointerdown="startSlider" @pointerup="finishSlider" @pointercancel="finishSlider"
+                @keydown="startSlider" @keyup="finishSlider" @blur="finishSlider"
                 @keydown.left.stop @keydown.right.stop />
         </label>
     </div>
