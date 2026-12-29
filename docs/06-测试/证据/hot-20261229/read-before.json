@@ -1,0 +1,38 @@
+{
+  "timestamp": "2026-12-28T17:32:03.355Z",
+  "version": "public-v1",
+  "count": 100,
+  "peak": 100,
+  "warm": 25,
+  "measure": 45,
+  "aborted": false,
+  "failures": 0,
+  "facet": {
+    "client": {
+      "n": 4763,
+      "p50": 450.77,
+      "p95": 978.4,
+      "p99": 1886.29,
+      "max": 2552.16
+    },
+    "upstream": null,
+    "rps": 105.84,
+    "bodyBytes": 3224,
+    "reused": 0,
+    "errors": {}
+  },
+  "search": {
+    "client": {
+      "n": 4572,
+      "p50": 414.31,
+      "p95": 962.85,
+      "p99": 1698.74,
+      "max": 2556.87
+    },
+    "upstream": null,
+    "rps": 101.6,
+    "bodyBytes": 2853,
+    "reused": 0,
+    "errors": {}
+  }
+}

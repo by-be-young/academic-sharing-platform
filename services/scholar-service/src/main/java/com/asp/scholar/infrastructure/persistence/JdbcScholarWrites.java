@@ -17,7 +17,8 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.sql.Connection;
-import java.sql.DriverManager;
+import com.zaxxer.hikari.HikariDataSource;
+import jakarta.annotation.PreDestroy;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -35,7 +36,6 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Properties;
 import java.util.Set;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Repository;
@@ -46,27 +46,36 @@ class JdbcScholarWrites implements ScholarWriteStore {
     private static final BigInteger MAX_ID = new BigInteger("18446744073709551615");
     private static final SecureRandom IDS = new SecureRandom();
 
-    private final String url;
-    private final Properties connection = new Properties();
+    private final HikariDataSource pool = new HikariDataSource();
     private final ObjectMapper json;
     private final PrivateCipher cipher;
 
     JdbcScholarWrites(@Value("${asp.mysql.url}") String url, @Value("${asp.mysql.user}") String user,
                       @Value("${asp.mysql.password}") String password, ObjectMapper json,
                       @Value("${asp.claim.private-key}") String key) {
-        this.url = url;
         this.json = json;
         this.cipher = new PrivateCipher(key);
-        connection.setProperty("user", user);
-        connection.setProperty("password", password);
-        connection.setProperty("connectTimeout", "2000");
-        connection.setProperty("socketTimeout", "5000");
+        pool.setJdbcUrl(url);
+        pool.setUsername(user);
+        pool.setPassword(password);
+        pool.addDataSourceProperty("connectTimeout", "2000");
+        pool.addDataSourceProperty("socketTimeout", "5000");
+        pool.setMaximumPoolSize(12);
+        pool.setMinimumIdle(0);
+        pool.setConnectionTimeout(5000);
+        pool.setInitializationFailTimeout(-1);
+        pool.setTransactionIsolation("TRANSACTION_READ_COMMITTED");
+        pool.setAutoCommit(false);
+    }
+
+    @PreDestroy
+    void close() {
+        pool.close();
     }
 
     @Override
     public Receipt updatePortal(String scholarId, String accountId, PortalCommand command, String key, String trace) {
-        return write(scholarId, accountId, key, "updateScholarPortal:" + scholarId, command, trace, c -> {
-            var profile = lockProfile(c, scholarId, accountId);
+        return write(scholarId, accountId, key, "updateScholarPortal:" + scholarId, command, trace, (c, profile) -> {
             requireVersion(profile.version(), command.version());
             var before = portalSnapshot(c, scholarId);
             StringBuilder sql = new StringBuilder("UPDATE sch_scholar SET updated_at=?");
@@ -96,8 +105,7 @@ class JdbcScholarWrites implements ScholarWriteStore {
 
     @Override
     public Receipt setVisibility(String scholarId, String accountId, VisibilityCommand command, String key, String trace) {
-        return write(scholarId, accountId, key, "setPortalVisibility:" + scholarId, command, trace, c -> {
-            var profile = lockProfile(c, scholarId, accountId);
+        return write(scholarId, accountId, key, "setPortalVisibility:" + scholarId, command, trace, (c, profile) -> {
             requireVersion(profile.version(), command.version());
             update(c, "UPDATE sch_scholar SET portal_visibility=?, updated_at=? WHERE id=?",
                     write(Map.of("portalInformation", command.portalInformation(), "claimEvidence", command.claimEvidence())),
@@ -112,17 +120,13 @@ class JdbcScholarWrites implements ScholarWriteStore {
 
     @Override
     public Receipt createOutput(String scholarId, String accountId, OutputCreate command, String key, String trace) {
-        return write(scholarId, accountId, key, "createOutput:" + scholarId, command, trace, c -> {
+        return write(scholarId, accountId, key, "createOutput:" + scholarId, command, trace, (c, profile) -> {
             BigDecimal outputId = BigDecimal.valueOf(id());
             var date = dateParts(command.relatedDate());
-            insertOutput(c, outputId, command.type(), command.title(), date);
-            if (!"paper".equals(command.type())) {
-                update(c, "UPDATE out_output SET abstract_text=?,keywords=? WHERE id=?",
-                        command.abstractText(), jsonArray(command.keywords()), outputId);
-            }
+            insertOutput(c, outputId, command, date);
             insertAuthor(c, outputId, scholarId);
             applyType(c, outputId, command.type(), command.typeDetails(), command.abstractText(),
-                    command.keywords(), scholarId);
+                    command.keywords(), scholarId, false);
             linkSources(c, outputId, command.sourceReferences());
             audit(c, trace, accountId, "output.create", "output", outputId.toPlainString(),
                     null, outputSnapshot(c, outputId.toPlainString(), scholarId));
@@ -133,7 +137,7 @@ class JdbcScholarWrites implements ScholarWriteStore {
     @Override
     public Receipt updateOutput(String scholarId, String outputId, String accountId, OutputUpdate command,
                                 String key, String trace) {
-        return write(scholarId, accountId, key, "updateOutput:" + scholarId + ":" + outputId, command, trace, c -> {
+        return write(scholarId, accountId, key, "updateOutput:" + scholarId + ":" + outputId, command, trace, (c, profile) -> {
             var output = lockOutput(c, outputId);
             requireOwner(c, outputId, scholarId);
             requireVersion(output.version(), command.version());
@@ -160,7 +164,7 @@ class JdbcScholarWrites implements ScholarWriteStore {
                     }
                 }
                 applyType(c, parseId(outputId), output.type(), command.typeDetails(),
-                        abstractText, keywords, scholarId);
+                        abstractText, keywords, scholarId, true);
             } else if ("paper".equals(output.type())
                     && (command.abstractPresent() || command.keywords() != null)) {
                 updatePaperText(c, parseId(outputId), command.abstractText(), command.keywords(), command.abstractPresent());
@@ -186,7 +190,7 @@ class JdbcScholarWrites implements ScholarWriteStore {
 
     @Override
     public Receipt unlinkOutput(String scholarId, String outputId, String accountId, long version, String key, String trace) {
-        return write(scholarId, accountId, key, "unlinkScholarOutput:" + scholarId + ":" + outputId, version, trace, c -> {
+        return write(scholarId, accountId, key, "unlinkScholarOutput:" + scholarId + ":" + outputId, version, trace, (c, profile) -> {
             var output = lockOutput(c, outputId);
             requireOwner(c, outputId, scholarId);
             requireVersion(output.version(), version);
@@ -216,19 +220,15 @@ class JdbcScholarWrites implements ScholarWriteStore {
 
     private ProfileRow lockProfile(Connection c, String scholarId, String accountId) throws SQLException {
         BigDecimal id = parseId(scholarId);
-        String name;
-        String orcid;
         Instant updated;
         boolean restricted;
         try (var command = c.prepareStatement(
-                "SELECT display_name, orcid, updated_at, portal_visibility FROM sch_scholar WHERE id=? FOR UPDATE")) {
+                "SELECT updated_at, portal_visibility FROM sch_scholar WHERE id=? FOR UPDATE")) {
             command.setBigDecimal(1, id);
             try (var row = command.executeQuery()) {
                 if (!row.next()) {
                     throw ApiException.notFound("学者不存在");
                 }
-                name = row.getString("display_name");
-                orcid = row.getString("orcid");
                 updated = row.getTimestamp("updated_at").toInstant();
                 String visibility = row.getString("portal_visibility");
                 restricted = visibility != null && "restricted".equals(readJson(visibility).path("portalInformation").asText());
@@ -244,7 +244,7 @@ class JdbcScholarWrites implements ScholarWriteStore {
                 }
             }
         }
-        return new ProfileRow(name, orcid, versionOf(updated), restricted, fieldCodes(c, scholarId));
+        return new ProfileRow(versionOf(updated), restricted);
     }
 
     private static List<String> fieldCodes(Connection c, String scholarId) throws SQLException {
@@ -298,12 +298,15 @@ class JdbcScholarWrites implements ScholarWriteStore {
         }
     }
 
-    private void insertOutput(Connection c, BigDecimal outputId, String type, String title, DateParts date)
+    private void insertOutput(Connection c, BigDecimal outputId, OutputCreate output, DateParts date)
             throws SQLException {
+        String type = output.type();
+        String title = output.title();
+        boolean paper = "paper".equals(type);
         try (var command = c.prepareStatement("""
                 INSERT INTO out_output(id,output_type,title,related_year,related_month,related_date,date_precision,
-                                       title_norm,content_hash,is_public,version)
-                VALUES(?,?,?,?,?,?,?,?,?,TRUE,1)
+                                       title_norm,content_hash,is_public,version,abstract_text,keywords)
+                VALUES(?,?,?,?,?,?,?,?,?,TRUE,1,?,?)
                 """)) {
             command.setBigDecimal(1, outputId);
             command.setString(2, type);
@@ -318,6 +321,8 @@ class JdbcScholarWrites implements ScholarWriteStore {
             command.setString(7, date.precision());
             command.setString(8, normalize(title));
             command.setString(9, contentHash(type, title, date.year()));
+            command.setString(10, paper ? null : output.abstractText());
+            command.setString(11, paper ? null : jsonArray(output.keywords()));
             command.executeUpdate();
         }
     }
@@ -333,27 +338,17 @@ class JdbcScholarWrites implements ScholarWriteStore {
             command.setBigDecimal(3, new BigDecimal(scholarId));
             command.executeUpdate();
         }
-        try (var command = c.prepareStatement(
-                "SELECT institution_id FROM sch_scholar_institution WHERE scholar_id=? ORDER BY institution_id")) {
-            command.setBigDecimal(1, new BigDecimal(scholarId));
-            try (var rows = command.executeQuery()) {
-                while (rows.next()) {
-                    try (var link = c.prepareStatement(
-                            "INSERT INTO out_output_author_institution(author_id,institution_id) VALUES(?,?)")) {
-                        link.setBigDecimal(1, new BigDecimal(authorId));
-                        link.setBigDecimal(2, rows.getBigDecimal(1));
-                        link.executeUpdate();
-                    }
-                }
-            }
-        }
+        update(c, """
+                INSERT INTO out_output_author_institution(author_id,institution_id)
+                SELECT ?,institution_id FROM sch_scholar_institution WHERE scholar_id=? ORDER BY institution_id
+                """, new BigDecimal(authorId), new BigDecimal(scholarId));
     }
 
     private void applyType(Connection c, BigDecimal outputId, String type, JsonNode details, String abstractText,
-                           List<String> keywords, String scholarId) throws SQLException {
+                           List<String> keywords, String scholarId, boolean replace) throws SQLException {
         switch (type) {
             case "paper" -> {
-                delete(c, "DELETE FROM out_paper WHERE output_id=?", outputId);
+                if (replace) delete(c, "DELETE FROM out_paper WHERE output_id=?", outputId);
                 try (var command = c.prepareStatement("""
                         INSERT INTO out_paper(output_id,output_type,doi,venue,abstract,keywords,citation_count)
                         VALUES(?,'paper',?,?,?,?,?)
@@ -372,7 +367,7 @@ class JdbcScholarWrites implements ScholarWriteStore {
                 }
             }
             case "patent" -> {
-                delete(c, "DELETE FROM out_patent WHERE output_id=?", outputId);
+                if (replace) delete(c, "DELETE FROM out_patent WHERE output_id=?", outputId);
                 try (var command = c.prepareStatement("""
                         INSERT INTO out_patent(output_id,output_type,patent_no,applicants,application_date,
                                                grant_date,legal_status,inventor_names,grant_date_value,grant_date_precision)
@@ -391,7 +386,7 @@ class JdbcScholarWrites implements ScholarWriteStore {
                 }
             }
             case "project" -> {
-                delete(c, "DELETE FROM out_project WHERE output_id=?", outputId);
+                if (replace) delete(c, "DELETE FROM out_project WHERE output_id=?", outputId);
                 BigDecimal institution = institutionId(c, details.path("institution"));
                 try (var command = c.prepareStatement("""
                         INSERT INTO out_project(output_id,output_type,project_no,principal_id,institution_id,
@@ -414,9 +409,11 @@ class JdbcScholarWrites implements ScholarWriteStore {
                 }
             }
             case "award" -> {
-                delete(c, "DELETE FROM out_award_recipient WHERE award_id=?", outputId);
-                delete(c, "DELETE FROM out_award_output WHERE award_id=?", outputId);
-                delete(c, "DELETE FROM out_award WHERE output_id=?", outputId);
+                if (replace) {
+                    delete(c, "DELETE FROM out_award_recipient WHERE award_id=?", outputId);
+                    delete(c, "DELETE FROM out_award_output WHERE award_id=?", outputId);
+                    delete(c, "DELETE FROM out_award WHERE output_id=?", outputId);
+                }
                 BigDecimal institution = institutionId(c, details.path("institution"));
                 try (var command = c.prepareStatement("""
                         INSERT INTO out_award(output_id,output_type,award_name,award_level,institution_id)
@@ -774,13 +771,11 @@ class JdbcScholarWrites implements ScholarWriteStore {
 
     /** 幂等回执和维护事实共享同一个事务，授权撤销后重放仍拒绝。 */
     private Receipt write(String scholarId, String accountId, String key, String operation, Object payload, String trace,
-                          SqlWork<Receipt> work) {
-        WriteResult outcome = tx(c -> {
-            var session = new JdbcClaimSession(c, json, cipher);
-            String scope = sha256(accountId + "|" + operation + "|" + key);
-            String digest = sha256(write(canonical(json.valueToTree(payload))));
-            session.lockRequest(scope);
-            lockProfile(c, scholarId, accountId);
+                          PortalWork work) {
+        String scope = sha256(accountId + "|" + operation + "|" + key);
+        String digest = sha256(write(canonical(json.valueToTree(payload))));
+        WriteResult outcome = tx(scope, (c, session) -> {
+            var profile = lockProfile(c, scholarId, accountId);
             Replay replay = session.replay(scope);
             Instant now = Instant.now();
             if (replay != null && replay.expiresAt().isAfter(now)) {
@@ -790,7 +785,7 @@ class JdbcScholarWrites implements ScholarWriteStore {
             }
             Receipt result;
             try {
-                result = work.run(c);
+                result = work.run(c, profile);
             } catch (VersionConflict conflict) {
                 String action = operation.substring(0, operation.indexOf(':'));
                 boolean output = action.equals("updateOutput") || action.equals("unlinkScholarOutput");
@@ -852,10 +847,20 @@ class JdbcScholarWrites implements ScholarWriteStore {
     /** 审计包含主表、类型扩展、署名和来源关联，支持核对每项维护的前后值。 */
     private Map<String, Object> outputSnapshot(Connection c, String outputId, String scholarId) throws SQLException {
         var snapshot = new LinkedHashMap<String, Object>();
-        for (String table : List.of("out_output", "out_paper", "out_patent", "out_project", "out_award",
-                "out_output_author", "out_output_source", "out_award_recipient", "out_award_output")) {
-            String column = table.equals("out_output") ? "id" : table.startsWith("out_award_") ? "award_id" : "output_id";
-            snapshot.put(table, rows(c, "SELECT * FROM " + table + " WHERE " + column + "=?", outputId));
+        var outputs = rows(c, "SELECT * FROM out_output WHERE id=?", outputId);
+        snapshot.put("out_output", outputs);
+        // 类型外键保证只有匹配判别列的扩展行，审计仍保留其他类型的空数组。
+        Object type = outputs.getFirst().get("output_type");
+        for (String table : List.of("out_paper", "out_patent", "out_project", "out_award")) {
+            snapshot.put(table, table.equals("out_" + type)
+                    ? rows(c, "SELECT * FROM " + table + " WHERE output_id=?", outputId) : List.of());
+        }
+        var authors = rows(c, "SELECT * FROM out_output_author WHERE output_id=?", outputId);
+        snapshot.put("out_output_author", authors);
+        snapshot.put("out_output_source", rows(c, "SELECT * FROM out_output_source WHERE output_id=?", outputId));
+        for (String table : List.of("out_award_recipient", "out_award_output")) {
+            snapshot.put(table, "award".equals(type)
+                    ? rows(c, "SELECT * FROM " + table + " WHERE award_id=?", outputId) : List.of());
         }
         snapshot.put("out_output_author_institution", rows(c, """
                 SELECT ai.* FROM out_output_author_institution ai
@@ -865,26 +870,12 @@ class JdbcScholarWrites implements ScholarWriteStore {
                 SELECT r.* FROM out_source_ref r JOIN out_output_source s ON s.source_ref_id=r.id
                  WHERE s.output_id=?
                 """, outputId));
-        var outputs = (List<Map<String, Object>>) snapshot.get("out_output");
-        if (!outputs.isEmpty()) {
-            var output = outputs.getFirst();
-            snapshot.put("type", output.get("output_type"));
-            snapshot.put("title", output.get("title"));
-            snapshot.put("version", output.get("version"));
-        }
-        snapshot.put("linked", linked(c, outputId, scholarId));
+        snapshot.put("type", type);
+        snapshot.put("title", outputs.getFirst().get("title"));
+        snapshot.put("version", outputs.getFirst().get("version"));
+        String id = new BigInteger(scholarId).toString();
+        snapshot.put("linked", authors.stream().anyMatch(row -> id.equals(String.valueOf(row.get("scholar_id")))));
         return snapshot;
-    }
-
-    private static boolean linked(Connection c, String outputId, String scholarId) throws SQLException {
-        try (var command = c.prepareStatement(
-                "SELECT 1 FROM out_output_author WHERE output_id=? AND scholar_id=?")) {
-            command.setBigDecimal(1, new BigDecimal(outputId));
-            command.setBigDecimal(2, new BigDecimal(scholarId));
-            try (var result = command.executeQuery()) {
-                return result.next();
-            }
-        }
     }
 
     private static List<Map<String, Object>> rows(Connection c, String sql, String id) throws SQLException {
@@ -907,12 +898,12 @@ class JdbcScholarWrites implements ScholarWriteStore {
         }
     }
 
-    private <T> T tx(SqlWork<T> work) {
-        try (Connection c = DriverManager.getConnection(url, connection)) {
-            c.setTransactionIsolation(Connection.TRANSACTION_READ_COMMITTED);
-            c.setAutoCommit(false);
+    private WriteResult tx(String scope, Transaction work) {
+        try (Connection c = pool.getConnection()) {
+            var session = new JdbcClaimSession(c, json, cipher);
+            session.lockRequest(scope);
             try {
-                T result = work.run(c);
+                var result = work.run(c, session);
                 c.commit();
                 return result;
             } catch (RuntimeException failure) {
@@ -921,6 +912,17 @@ class JdbcScholarWrites implements ScholarWriteStore {
             } catch (SQLException failure) {
                 c.rollback();
                 throw map(failure);
+            } finally {
+                // GET_LOCK 属于物理连接，提交和回滚都不会释放，归还连接前必须核实。
+                try (var release = c.prepareStatement("SELECT RELEASE_LOCK(?)")) {
+                    release.setString(1, scope);
+                    try (var result = release.executeQuery()) {
+                        if (!result.next() || result.getInt(1) != 1) throw new SQLException("幂等锁释放失败");
+                    }
+                } catch (SQLException failure) {
+                    pool.evictConnection(c);
+                    throw failure;
+                }
             }
         } catch (SQLException failure) {
             throw map(failure);
@@ -935,12 +937,16 @@ class JdbcScholarWrites implements ScholarWriteStore {
     }
 
     @FunctionalInterface
-    private interface SqlWork<T> {
-        T run(Connection connection) throws SQLException;
+    private interface Transaction {
+        WriteResult run(Connection connection, JdbcClaimSession session) throws SQLException;
     }
 
-    private record ProfileRow(String name, String orcid, long version, boolean restricted,
-                              List<String> fieldCodes) {}
+    @FunctionalInterface
+    private interface PortalWork {
+        Receipt run(Connection connection, ProfileRow profile) throws SQLException;
+    }
+
+    private record ProfileRow(long version, boolean restricted) {}
 
     private record DateParts(Integer year, Integer month, LocalDate date, String precision) {}
 

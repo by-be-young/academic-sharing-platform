@@ -20,6 +20,13 @@ public class SearchOutputs {
     }
 
     public Result execute(Request request) {
+        return execute(request, false).result();
+    }
+
+    public record Page(Result result, String tag) {}
+
+    /** 仅为匿名首屏生成验证器。续页仍按原游标校验与推进。 */
+    public Page execute(Request request, boolean anonymous) {
         var queryKey = cursors.key(request.criteria());
         var now = Instant.now();
         var previous = request.cursor() == null ? null : cursors.decode(request.cursor(), queryKey, now);
@@ -37,8 +44,11 @@ public class SearchOutputs {
             } else {
                 index.close(pit);
             }
-            return new Result(slice.items(), slice.total(), request.page(), request.size(), next,
+            var result = new Result(slice.items(), slice.total(), request.page(), request.size(), next,
                     request.criteria().sort(), slice.facets());
+            String tag = anonymous && previous == null && request.page() == 1
+                    ? cursors.pageTag(request, slice, now) : null;
+            return new Page(result, tag);
         } catch (RuntimeException failure) {
             if (previous == null) {
                 index.close(pit);

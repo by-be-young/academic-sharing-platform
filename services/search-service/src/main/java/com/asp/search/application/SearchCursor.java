@@ -1,6 +1,7 @@
 package com.asp.search.application;
 
 import com.asp.search.domain.OutputSearch.Criteria;
+import com.asp.search.domain.OutputSearch.Request;
 import com.asp.search.domain.OutputSearch.InvalidQuery;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -39,6 +40,15 @@ class SearchCursor {
     String key(Criteria criteria) {
         return encode64(sign(json(new Query("public", criteria))));
     }
+
+    /** 弱验证器绑定实际结果和快照，最多复用半个游标空闲期。每次仍先校验当前索引代次。 */
+    String pageTag(Request request, SearchOutputs.Slice slice, Instant now) {
+        long window = KEEP_ALIVE.toSeconds() / 2;
+        long period = (now.getEpochSecond() + Math.floorMod(request.hashCode(), window)) / window;
+        return "W/\"" + encode64(sign(json(new PageKey(request, slice, period)))) + "\"";
+    }
+
+    private record PageKey(Request request, SearchOutputs.Slice slice, long period) {}
 
     String encode(State state) {
         byte[] payload = json(state);

@@ -38,9 +38,19 @@ class OutputSearchController {
     }
 
     @GetMapping("/api/v1/search/outputs")
-    Success outputs(@RequestParam MultiValueMap<String, String> parameters, HttpServletRequest http) {
+    ResponseEntity<Success> outputs(@RequestParam MultiValueMap<String, String> parameters, HttpServletRequest http) {
         var traceId = TraceFilter.traceId(http);
-        return new Success(0, "ok", search.execute(parse(parameters, traceId)), traceId);
+        boolean anonymous = http.getHeader("Authorization") == null && http.getHeader("Cookie") == null;
+        var page = search.execute(parse(parameters, traceId), anonymous);
+        var response = ResponseEntity.ok();
+        if (page.tag() != null) {
+            // Spring MVC 按 If-None-Match 处理条件 GET，客户端必须重新验证，禁止共享缓存。
+            response.eTag(page.tag()).header("Cache-Control", "private, no-cache")
+                    .varyBy("Authorization", "Cookie", "Accept-Encoding");
+        } else {
+            response.header("Cache-Control", "no-store");
+        }
+        return response.body(new Success(0, "ok", page.result(), traceId));
     }
 
     /** 学者姓名必填，分面和排序使用学者契约的独立枚举。 */

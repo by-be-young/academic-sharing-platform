@@ -125,6 +125,20 @@ class PortalWriteHttpTest extends ClaimHttpFixture {
     }
 
     @Test
+    void auditKeepsEmptyExtensionsAndTracksUnlink() throws Exception {
+        String id = data(write("POST", "/10/outputs", ALICE, "create", output("paper")), 201).path("id").asText();
+        var created = audit("after_value");
+        assertTrue(created.path("linked").asBoolean());
+        assertEquals(1, created.path("out_paper").size());
+        for (String table : List.of("out_project", "out_patent", "out_award", "out_award_output", "out_award_recipient")) {
+            assertEquals(JSON.createArrayNode(), created.get(table));
+        }
+        data(write("DELETE", "/10/outputs/" + id + "?version=1", ALICE, "unlink", null), 200);
+        assertTrue(audit("before_value").path("linked").asBoolean());
+        assertFalse(audit("after_value").path("linked").asBoolean(true));
+    }
+
+    @Test
     void createsAllTypesAndReplaysWithoutDuplicateWrites() throws Exception {
         for (String type : List.of("paper", "patent", "project", "award")) {
             var first = data(write("POST", "/10/outputs", ALICE, type, output(type)), 201);
