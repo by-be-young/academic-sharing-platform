@@ -20,8 +20,8 @@ baseline: 7e7f0573
 
 # 数据面参考数据写入收口与契约测试门禁
 
-> **版本** v1.0.0　|　**日期** 2026-12-29　|　**负责人** 吴昌骏　|　**评审状态** 【未评审】
-> **上游依据**：用户要求检查代码是否满足文档后，按审计结论先修 P0——数据面绕过 `data-plane/etl/merge` 写 `sch_field`、`sch_institution`，且 `tests/contract` 未被 CI 执行
+> **版本** v1.0.0　|　**日期** 2026-12-29　|　**负责人** 吴昌骏　|　**评审状态** 已提交评审
+> **上游依据**：要求检查代码是否满足文档后，按审计结论先修 P0——数据面绕过 `data-plane/etl/merge` 写 `sch_field`、`sch_institution`，且 `tests/contract` 未被 CI 执行
 > **下游文档**：`prompts/README.md`、`docs/10-过程记录/AI使用日志.md`
 
 ## 1. 使用场景

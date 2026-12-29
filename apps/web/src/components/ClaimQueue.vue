@@ -33,7 +33,7 @@ async function act(job: () => Promise<void>) {
 const appeals = ref(false), page = ref(1), total = ref(0)
 type Entry = api.Claim | api.ClaimAppeal
 const rows = ref<Entry[]>([]), selected = ref<Entry>(), detail = ref<api.ClaimDetail>()
-const reason = ref(''), files = ref<HTMLInputElement>()
+const reason = ref(''), picked = ref<File | null>(null)
 const clear = ref(false), valid = ref(false), consistent = ref(false)
 
 interface StateVisual {
@@ -118,6 +118,7 @@ function open(row: Entry) {
             : await (props.review ? api.getClaimForReview : api.getMyClaim)(row.id)
         selected.value = detail.value ?? row
         reason.value = ''
+        picked.value = null
         clear.value = valid.value = consistent.value = false
     })
 }
@@ -136,9 +137,15 @@ function decide(row: Entry, decision: api.ClaimReview['decision']) {
         message.value = '审核结果已提交'
     })
 }
+/** 表单位于记录列表的 v-for 内，模板 ref 会收集为数组，改用 change 事件直接记录选中的单个文件。 */
+function onPick(event: Event) {
+    picked.value = (event.target as HTMLInputElement).files?.[0] ?? null
+}
+
 function supplement(row: Entry) {
     act(async () => {
-        const evidenceIds = await upload(Array.from(files.value?.files ?? []))
+        if (!picked.value) throw new Error('请选择一份证明材料')
+        const evidenceIds = await upload([picked.value])
         const version = row.version
         if (row.status === 'rejected') await api.requestClaimAppeal(row.id, { version, reason: reason.value, evidenceIds })
         else await api.supplementClaimEvidence(row.id, { version, evidenceIds })
@@ -194,9 +201,9 @@ function emptyAction(): void {
     }
 }
 
-/** 从其他页面携带 previous 进入时保留原行为；切换实例时清理上传表单引用 */
-watch(() => props.review, () => { files.value = undefined })
-onBeforeUnmount(() => { files.value = undefined })
+/** 从其他页面携带 previous 进入时保留原行为；切换实例时清理待上传文件 */
+watch(() => props.review, () => { picked.value = null })
+onBeforeUnmount(() => { picked.value = null })
 </script>
 
 <template>
@@ -419,14 +426,13 @@ onBeforeUnmount(() => { files.value = undefined })
                             <input v-model.trim="reason" required aria-label="申诉理由" placeholder="说明驳回后的补充依据" />
                         </div>
                         <div class="wb-field">
-                            <span class="wb-field-cap"><Icon name="upload" :size="13" aria-hidden="true" />新增证明材料</span>
+                            <span class="wb-field-cap"><Icon name="upload" :size="13" aria-hidden="true" />新增证明材料（仅 1 份）</span>
                             <input
-                                ref="files"
                                 type="file"
-                                multiple
                                 required
                                 accept=".pdf,.png,.jpg,.jpeg"
                                 aria-label="新增证明材料"
+                                @change="onPick"
                             />
                         </div>
                         <div class="wb-action-row">

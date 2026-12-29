@@ -285,6 +285,9 @@ export const api = {
     getScholarTimeline: (id: string, page: number, type?: import('./contract').OutputType) =>
         request<{ items: import('./contract').OutputSummary[]; page: number; size: number; total: number }>(
             `/api/v1/scholars/${encodeURIComponent(id)}/timeline`, { query: { type, page, size: 20 } }),
+    getScholarOutputs: (id: string, page = 1, size = 100) =>
+        request<{ items: import('./contract').OutputSummary[]; page: number; size: number; total: number }>(
+            `/api/v1/scholars/${encodeURIComponent(id)}/outputs`, { query: { page, size } }),
     getPortalCompleteness: (id: string) => request<import('./contract').PortalCompleteness>(`/api/v1/scholars/${encodeURIComponent(id)}/completeness`),
     /** 公开合作者列表：契约为数组响应，分页信息在响应头，客户端只消费数组并按满页推断是否还有更多。 */
     getScholarCoauthors: (id: string, page = 1, size = 20) =>
@@ -294,7 +297,7 @@ export const api = {
     setPortalVisibility: (id: string, body: import('./contract').PortalVisibility, key: string) =>
         request<import('./contract').ChangeReceipt>(`/api/v1/scholars/${encodeURIComponent(id)}/visibility`, { method: 'PUT', body, idempotencyKey: key }),
     searchOutputs: (query: SearchQuery) => request<import('./contract').SearchResult>('/api/v1/search/outputs', { query: { ...query } as Record<string, unknown> }),
-    searchScholars: (query: { q: string; page?: number; size?: number; institutionId?: string[]; includeMock?: boolean }) =>
+    searchScholars: (query: { q: string; page?: number; size?: number; institutionId?: string[]; field?: string[]; claimState?: 'claimed' | 'unclaimed'; facets?: string[]; sort?: string; includeMock?: boolean }) =>
         request<import('./contract').ScholarSearch>('/api/v1/search/scholars', { query: { ...query } as Record<string, unknown> }),
     suggestSearch: (prefix: string, limit = 10, signal?: AbortSignal, includeMock?: boolean) =>
         request<import('./contract').Suggestion[]>('/api/v1/search/suggest', { query: { prefix, limit, ...(includeMock === false ? { includeMock: false } : {}) }, signal }),

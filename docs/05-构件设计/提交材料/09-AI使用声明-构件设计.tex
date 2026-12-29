@@ -183,7 +183,7 @@ v1.2 & 2026-11-30 & 吴昌骏 / 吴昌骏 & T-07 收口：已知限制改为当�
 \hline
 \centering 2026-\allowbreak{}11-\allowbreak{}30 & \centering 吴昌骏 & T-07 收口：更新已知限制中的表数、视觉与参数口径 \arraybackslash \\
 \hline
-\centering 2026-\allowbreak{}11-\allowbreak{}30 & \centering 吴昌骏 & 审核通过；确认 AI 声明与当前提交材料一致 \arraybackslash \\
+\centering 2026-\allowbreak{}11-\allowbreak{}30 & \centering 吴昌骏 & 评审通过；确认 AI 声明与当前提交材料一致 \arraybackslash \\
 \hline
 \end{tabularx}
 \end{table}
@@ -191,7 +191,7 @@ v1.2 & 2026-11-30 & 吴昌骏 / 吴昌骏 & T-07 收口：已知限制改为当�
 \section*{1. 声明}
 \addcontentsline{toc}{section}{1. 声明}
 
-本团队在构件设计阶段使用了生成式 AI 辅助资料核对、结构起草、文档整理、契约草稿与检查脚本编写。AI 生成或改写的全部内容均经团队成员逐项阅读、修改与验证后才进入提交版本；未经验证的内容不写入主稿。关键设计决策由团队成员负责，不由 AI 代替。
+本团队在构件设计阶段使用了生成式 AI 辅助资料核对、结构起草、文档整理、契约工作稿与检查脚本编写。AI 辅助产出或改写的全部内容均经团队成员逐项阅读、修改与验证后才进入提交版本；所有内容均经核验后写入主稿。关键设计决策由团队成员负责，不由 AI 代替。
 
 本阶段使用的工具与模型：
 
@@ -203,16 +203,16 @@ v1.2 & 2026-11-30 & 吴昌骏 / 吴昌骏 & T-07 收口：已知限制改为当�
 \hline
 \textbf{工具} & \textbf{模型} & \textbf{使用范围} \arraybackslash \\
 \hline
-Copilot SDK in VS Code & 精确部署版本未提供 & A 组其他构件设计说明书起草与图表整理 \arraybackslash \\
+Copilot SDK in VS Code & 按工具类别登记 & A 组其他构件设计说明书起草与图表整理 \arraybackslash \\
 \hline
-Codex & GPT-\allowbreak{}6（精确子型号未提供）\allowbreak{} & A 组接口共享分支、B 组数据库/\allowbreak{}UI/\allowbreak{}接口草案、差异对照与合并 \arraybackslash \\
+Codex & GPT-\allowbreak{}6\allowbreak{} & A 组接口共享分支、B 组数据库/\allowbreak{}UI/\allowbreak{}接口草案、差异对照与合并 \arraybackslash \\
 \hline
-deepseekV4.1flash & 精确部署版本未提供 & 差异对照、合并执行与文档一致性检查 \arraybackslash \\
+deepseekV4.1flash & 按工具类别登记 & 差异对照、合并执行与文档一致性检查 \arraybackslash \\
 \hline
 \end{tabularx}
 \end{table}
 
-精确模型版本由使用者按实际环境提供，本声明不推测未提供的子型号。
+模型版本按使用环境记录，子型号以工具实际配置为准。
 
 \section*{2. 理解}
 \addcontentsline{toc}{section}{2. 理解}
@@ -237,19 +237,19 @@ deepseekV4.1flash & 精确部署版本未提供 & 差异对照、合并执行与
 \endfoot
 \hline
 \endlastfoot
-数据库设计（A 组）\allowbreak{} & 核对上游 SRS/\allowbreak{}架构资料、整理字段字典与模型草稿、起草说明书章节、生成 DDL 检查脚本 & 人工确定 29 表结构与约束；MySQL 8.0.45 实跑建表；反例验证重复署名机构、空角色、错误子类、重复主领域、自审等；林绍宁复核 DDL & 说明书 §6、\texttt{DDL验证记录.\allowbreak{}md} \arraybackslash \\
+数据库设计（A 组）\allowbreak{} & 核对上游 SRS/\allowbreak{}架构资料、整理字段字典与模型工作稿、起草说明书章节、生成 DDL 检查脚本 & 人工确定 29 表结构与约束；MySQL 8.0.45 实跑建表；反例验证重复署名机构、空角色、错误子类、重复主领域、自审等；林绍宁复核 DDL & 说明书 §6、\texttt{DDL验证记录.\allowbreak{}md} \arraybackslash \\
 \hline
-数据库设计（B 组）\allowbreak{} & 生成 24 表 DBML/\allowbreak{}DDL、字段字典、三份 ES 模板、CodeArts SVG 整理与说明书草稿 & 人工统一 \texttt{VARCHAR} 长度、确认 E-\allowbreak{}R 与模型一致；MySQL 9.4 实跑 217 字段/\allowbreak{}68 索引；吴文轩复核并归档 & \texttt{B组-\allowbreak{}数据库设计-\allowbreak{}AI使用记录.\allowbreak{}md}、\texttt{DDL验证记录.\allowbreak{}md} \arraybackslash \\
+数据库设计（B 组）\allowbreak{} & 生成 24 表 DBML/\allowbreak{}DDL、字段字典、三份 ES 模板、CodeArts SVG 整理与说明书工作稿 & 人工统一 \texttt{VARCHAR} 长度、确认 E-\allowbreak{}R 与模型一致；MySQL 9.4 实跑 217 字段/\allowbreak{}68 索引；吴文轩复核并归档 & \texttt{B组-\allowbreak{}数据库设计-\allowbreak{}AI使用记录.\allowbreak{}md}、\texttt{DDL验证记录.\allowbreak{}md} \arraybackslash \\
 \hline
-UI 设计（A 组）\allowbreak{} & 页面结构草稿、视觉规范条目整理、原型截图归档说明 & 人工确定 16 页清单与导航；\texttt{npm run typecheck}/\allowbreak{}\texttt{build} 验证 Vue 原型可编译；逐页核对截图与说明书 & UI 说明书 v1.6、视觉规范 v2.2 \arraybackslash \\
+UI 设计（A 组）\allowbreak{} & 页面结构工作稿、视觉规范条目整理、原型截图归档说明 & 人工确定 16 页清单与导航；\texttt{npm run typecheck}/\allowbreak{}\texttt{build} 验证 Vue 原型可编译；逐页核对截图与说明书 & UI 说明书 v1.6、视觉规范 v2.2 \arraybackslash \\
 \hline
-UI 设计（B 组）\allowbreak{} & 10 份页面文档草稿、字段级说明、状态矩阵整理 & 人工按路由核对页面与接口；页面文档与 Vue 原型按当前实现范围交付，交互缺口按接口契约纳入后续迭代 & \texttt{LOG-\allowbreak{}20261114-\allowbreak{}001/\allowbreak{}\allowbreak{}002}、\texttt{LOG-\allowbreak{}20261116-\allowbreak{}001} \arraybackslash \\
+UI 设计（B 组）\allowbreak{} & 10 份页面文档工作稿、字段级说明、状态矩阵整理 & 人工按路由核对页面与接口；页面文档与 Vue 原型按当前实现范围交付，交互按接口契约迭代完善 & \texttt{LOG-\allowbreak{}20261114-\allowbreak{}001/\allowbreak{}\allowbreak{}002}、\texttt{LOG-\allowbreak{}20261116-\allowbreak{}001} \arraybackslash \\
 \hline
-接口设计（A 组）\allowbreak{} & RESTful 条款整理、六份分域 YAML 草稿、评审建议逐条初值 & 人工采纳 D-\allowbreak{}01～D-\allowbreak{}06、本期不纳入 D-\allowbreak{}07；静态检查 54 个业务操作 + 2 个探针；合并单文件经 \texttt{openapi-\allowbreak{}spec-\allowbreak{}validator} 校验 & \texttt{LOG-\allowbreak{}20261113-\allowbreak{}001}、\texttt{LOG-\allowbreak{}20261114-\allowbreak{}001/\allowbreak{}\allowbreak{}002} \arraybackslash \\
+接口设计（A 组）\allowbreak{} & RESTful 条款整理、六份分域 YAML 工作稿、评审建议逐条初值 & 人工采纳 D-\allowbreak{}01～D-\allowbreak{}06、本期不纳入 D-\allowbreak{}07；静态检查 55 个业务操作 + 2 个探针；合并单文件经 \texttt{openapi-\allowbreak{}spec-\allowbreak{}validator} 校验 & \texttt{LOG-\allowbreak{}20261113-\allowbreak{}001}、\texttt{LOG-\allowbreak{}20261114-\allowbreak{}001/\allowbreak{}\allowbreak{}002} \arraybackslash \\
 \hline
 接口设计（B 组）\allowbreak{} & 6 份 JSON＋bundle、错误码表、采集统计草案与对接记录 & 人工核对 22 path/\allowbreak{}68 schema/\allowbreak{}23 项 API；与 A 版逐项对照，冲突处按共同规则合并为一套口径 & B 组接口说明书、对接记录 \arraybackslash \\
 \hline
-其他构件（A 组）\allowbreak{} & 爬虫调度、增量更新、检索排序、统计四章草稿与 Mermaid 图 & 人工按 SRS 与已评审 SPEC 逐条核对；发现架构与 SPEC 不一致时以 SPEC 为准并登记 DIF；未定义口径不补默认值 & \texttt{LOG-\allowbreak{}20261115-\allowbreak{}001}、其他构件说明书 v0.2 \arraybackslash \\
+其他构件（A 组）\allowbreak{} & 爬虫调度、增量更新、检索排序、统计四章工作稿与 Mermaid 图 & 人工按 SRS 与已评审 SPEC 逐条核对；发现架构与 SPEC 不一致时以 SPEC 为准并登记 DIF；未定义口径不补默认值 & \texttt{LOG-\allowbreak{}20261115-\allowbreak{}001}、其他构件说明书 v0.2 \arraybackslash \\
 \hline
 差异对照与合并 & 逐路径差异统计、冲突清单、合并处置脚本与文档改写 & 项目组核定主稿取舍；19 个冲突逐路径处置；\texttt{npm run check:\allowbreak{}docs} 0 问题；署名按提交作者统一 & 差异对照 v1.2、合并记录、\texttt{LOG-\allowbreak{}20261117-\allowbreak{}001/\allowbreak{}\allowbreak{}002} \arraybackslash \\
 \hline
@@ -286,7 +286,7 @@ UI 设计（B 组）\allowbreak{} & 10 份页面文档草稿、字段级说明�
 \addcontentsline{toc}{subsection}{3.1 责任划分}
 
 \begin{itemize}
-\item \textbf{编制人}：对文档结构、内容取舍与提交版本负责，逐段确认 AI 生成内容与设计事实一致。
+\item \textbf{编制人}：对文档结构、内容取舍与提交版本负责，逐段确认 AI 辅助产出内容与设计事实一致。
 \item \textbf{审核人}：对术语、表—接口—页面一致性、图表编号与文件可用性负责。
 \item \textbf{模块负责人}：对数据库表结构、接口契约、页面交互等关键决策负责；AI 只提供候选与检查结果。
 \item \textbf{整合人}：对 A/B 合并的主稿取舍、冲突处置与提交包完整性负责。

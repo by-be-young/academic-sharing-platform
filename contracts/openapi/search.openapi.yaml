@@ -183,7 +183,7 @@ paths:
       - name: page
         in: query
         required: false
-        description: 页码从1开始；显式page与cursor互斥，生效page*size不得超过10000，否则400并要求游标。
+        description: 页码从1开始；显式page与cursor互斥，线性页码在索引窗口（2,000,000 条）内均可直接访问，超过返回400并提示page_out_of_window。
         schema:
           type: integer
           minimum: 1
@@ -237,7 +237,7 @@ paths:
     get:
       operationId: searchScholars
       summary: 学者检索
-      description: 仅返回允许公开的档案，不按认领状态默认过滤；普通列表默认20、上限100超限截断。includeMock 默认true包含合成样例，false仅返回真实学者。本操作当前只有页码入口，不提供游标。 同一过滤字段按 OR 匹配，跨字段按 AND 组合。
+      description: 仅返回允许公开的档案，默认不按认领状态过滤，可用 claimState 精确筛选 claimed/unclaimed；普通列表默认20、上限100超限截断。includeMock 默认true包含合成样例，false仅返回真实学者。本操作当前只有页码入口，不提供游标。 同一过滤字段按 OR 匹配，跨字段按 AND 组合。
       security: []
       responses:
         '200':
@@ -353,6 +353,13 @@ paths:
         schema:
           type: boolean
           default: true
+      - name: claimState
+        in: query
+        required: false
+        description: 可选认领状态精确过滤（claimed 已认领 / unclaimed 未认领）；不传则不按认领状态过滤，与姓名、机构、领域按 AND 组合。
+        schema:
+          type: string
+          enum: [claimed, unclaimed]
       x-request-example:
         method: GET
         path: /api/v1/search/scholars

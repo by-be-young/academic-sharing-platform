@@ -27,7 +27,7 @@
 | --- | --- |
 | [架构阶段合并建议](../10-过程记录/合并建议/架构阶段合并建议/架构阶段合并建议.md)、[LaTeX](../10-过程记录/合并建议/架构阶段合并建议/架构阶段合并建议.tex)、[PDF](../10-过程记录/合并建议/架构阶段合并建议/架构阶段合并建议.pdf) | 2026-11-10 阶段对照建议，锁定两次阶段输入；本轮合并的依据，原稿保存在过程记录 |
 | [逻辑架构分支合并建议](../10-过程记录/合并建议/逻辑架构分支合并建议/逻辑架构分支合并建议.md)、[LaTeX](../10-过程记录/合并建议/逻辑架构分支合并建议/逻辑架构分支合并建议.tex)、[PDF](../10-过程记录/合并建议/逻辑架构分支合并建议/逻辑架构分支合并建议.pdf) | 单组阶段建议，历史材料 |
-| [diagrams/system-logical.png](./diagrams/system-logical.png)、[system-deployment.png](./diagrams/system-deployment.png) | 系统说明书旧版说明示意，仅排版历史，不作为正式图 |
+| [diagrams/system-logical.png](./diagrams/system-logical.png)、[system-deployment.png](./diagrams/system-deployment.png) | 系统说明书旧版说明示意，仅排版历史，不用于正式图 |
 | [TASK-architecture-001～006](../10-过程记录/任务/README.md) | 阶段内各任务卡与交接，见[任务索引](../10-过程记录/任务/README.md) |
 
 ## 构建命令

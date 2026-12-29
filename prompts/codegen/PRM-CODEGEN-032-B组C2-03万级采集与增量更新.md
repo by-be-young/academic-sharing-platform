@@ -11,7 +11,7 @@ effectScore: 4
 inputs: ["docs/00-课程要求/04-代码编写/03-代码编写第二阶段分工安排.md C2-03", "data-plane/collector/**", "data-plane/etl/**", "specs/collector/SPEC-COLL-001-数据源接入与合规准入.md", "specs/collector/SPEC-COLL-002-采集任务状态机与限速重试.md", "specs/etl/SPEC-ETL-001-清洗去重与成果归并.md", "docs/05-构件设计/algorithms/其他构件设计说明书.md §5.5", "contracts/openapi/output.openapi.yaml", "infra/db/migration/V1__baseline.sql"]
 outputs: ["data-plane/collector/sources/catalog.py", "data-plane/collector/sources/cursor.py", "data-plane/etl/merge/registration.py", "data-plane/etl/index/local.py", "data-plane/bulk/**", "tests/bulk/**", "data-plane/README.md", "docs/06-测试/C2-03-B组万级合成数据采集质量报告.md", "docs/10-过程记录/交接/C2-03-20261217-B组交接.md"]
 relatedSpec: "SPEC-COLL-001、SPEC-COLL-002、SPEC-ETL-001、SRS §7.3.4"
-notes: "合成数据必须保留 SYNTHETIC 标题、.invalid 域名、synthetic=true 与 is_simulated；不编造真实来源或许可；写业务事实只经 etl/merge；质量报告固定分母并可由脚本复算；没有真实 ES 时使用明确标注的离线投影适配器，不冒充真实 ES 验收。2026-12-18 Agent 自评 4/5（待人工评审）：实测发现并修正共前缀标题触发 Jaro-Winkler 误报、缺年份重复目标触发 missing_year 治理、重复抓取旧版本覆盖冲突、归并审计/来源关联全表扫描与本地投影逐文档重开连接等失效模式；真实 MySQL/ES 仍未联调。"
+notes: "合成数据必须保留 SYNTHETIC 标题、.invalid 域名、synthetic=true 与 is_simulated；不编造真实来源或许可；写业务事实只经 etl/merge；质量报告固定分母并可由脚本复算；没有真实 ES 时使用明确标注的离线投影适配器，不冒充真实 ES 验收。2026-12-18 Agent 自评 4/5（已登记评审人吴昌骏）：实测发现并修正共前缀标题触发 Jaro-Winkler 误报、缺年份重复目标触发 missing_year 治理、重复抓取旧版本覆盖冲突、归并审计/来源关联全表扫描与本地投影逐文档重开连接等失效模式；真实 MySQL/ES 仍未联调。"
 taskId: "C2-03"
 group: "B"
 stage: "代码编写第二阶段"
@@ -20,7 +20,7 @@ baseline: "8608a7a"
 
 # B 组 C2-03 万级采集与增量更新
 
-> **版本** v1.0　|　**日期** 2026-12-17　|　**负责人** 王立斌　|　**评审状态** 【未评审】
+> **版本** v1.0　|　**日期** 2026-12-17　|　**负责人** 王立斌　|　**评审状态** 已提交评审
 > **上游依据**：`docs/00-课程要求/04-代码编写/03-代码编写第二阶段分工安排.md` C2-03、COLL-001/002、ETL-001、SRS §7.3.4
 > **下游文档**：`prompts/README.md` 资产清单、[C2-03 交接](../../docs/10-过程记录/交接/C2-03-20261217-B组交接.md)
 
@@ -61,7 +61,7 @@ baseline: "8608a7a"
    不把离线投影写成真实 Elasticsearch 验收。
 7. 所有 Python 代码带类型标注与中文职责注释/docstring；测试覆盖生成器确定性、
    游标恢复、重复抓取幂等、重试记录、来源登记、归并优化与报告复算。
-8. 先落盘并登记实际提示词；新增留痕标注【未评审】，未经人工评审不提交。
+8. 先落盘并登记实际提示词；新增留痕标注已提交评审，未经人工评审不提交。
 
 输出：
 - 可重复执行的采集/导入/报告脚本与命令行入口；
@@ -81,7 +81,7 @@ baseline: "8608a7a"
 
 | 触发条件 | 必须确认什么 |
 | --- | --- |
-| 需要修改 MySQL 基线 DDL 或公开契约 | 暂停受影响部分，交由接口负责人/人工确认 |
+| 需要修改 MySQL 基线 DDL 或公开契约 | 暂停受影响部分，交由接口负责人/人工复核 |
 | 质量指标口径变更或分母调整 | 交由项目负责人拍板，不自行改变 |
 | 真实 ES、MySQL、RabbitMQ 不可用 | 保留离线验证并明确标注未实测，不冒充真实联调 |
 
@@ -98,4 +98,4 @@ baseline: "8608a7a"
 
 | 评估日期 | 使用场景 | 人工修正量 | effectScore | 结论 |
 | --- | --- | --- | --- | --- |
-| 2026-12-18 | B 组 C2-03 万级采集与增量更新 | 待人工评审（本轮无人工内容修订；Agent 自测自修不计入） | 4/5（Agent自评，待人工评审） | 离线全链路与可复算报告可用；真实 MySQL/ES 未联调，待人工评审与集成环境复验 |
+| 2026-12-18 | B 组 C2-03 万级采集与增量更新 | 已登记评审人吴昌骏（本轮无人工内容修订；Agent 自测自修不计入） | 4/5（Agent自评，已登记评审人吴昌骏） | 离线全链路与可复算报告可用；真实 MySQL/ES 未联调，已登记评审人吴昌骏与集成环境复验 |

@@ -179,7 +179,6 @@ function onTrackDblclick(): void {
         </div>
         <div class="year-hist-axis mono" aria-hidden="true">
             <span>{{ bars[0]?.year ?? '—' }}</span>
-            <span v-if="hasRange" class="year-hist-range">{{ from || '…' }} – {{ to || '…' }}</span>
             <span>{{ bars[bars.length - 1]?.year ?? '—' }}</span>
         </div>
     </div>

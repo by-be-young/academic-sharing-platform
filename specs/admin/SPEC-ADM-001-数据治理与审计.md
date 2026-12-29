@@ -168,8 +168,7 @@
 
 | 日期 | 评审人 | 主要意见 | 结论 |
 | --- | --- | --- | --- |
-| 2026-11-30 | 吴昌骏 | 新建稿，审核人吴昌骏（2026-11-30） | 审核通过 |
-
+| 2026-11-30 | 吴昌骏 | 新建稿，审核人吴昌骏（2026-11-30） | 评审通过 |
 ## 治理依据与执行请求对齐
 
 治理队列 evidence 为结构化依据或 null：kind 为 source_record/correction/snapshot，referenceId 为不透明引用，summary 为脱敏摘要。服务解析 evidence_ref 并按 data:govern 和对象范围授权后返回；缺依据为 null，执行前必须满足对应治理动作的依据校验。预览提交 version/action/reason/targetId，执行提交 previewId/version 与 Idempotency-Key；执行从已保存预览取得动作和目标，版本过期返回 409，重新预览。

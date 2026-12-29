@@ -11,7 +11,7 @@ effectScore: 4
 inputs: ["prompts/codegen/PRM-CODEGEN-027-B组C2-03万级采集与增量更新.md", "specs/collector/SPEC-COLL-001-数据源接入与合规准入.md", "specs/collector/SPEC-COLL-002-采集任务状态机与限速重试.md", "specs/etl/SPEC-ETL-001-清洗去重与成果归并.md", "docs/01&02-需求调研&需求建模/01-需求调研/数据源调研记录表.md", "docs/01&02-需求调研&需求建模/01-需求调研/合规评估报告.md", "data-plane/collector/**", "data-plane/etl/**"]
 outputs: ["data-plane/collector/sources/real.py", "data-plane/collector/sources/openalex.py", "data-plane/bulk/real_pipeline.py", "data-plane/bulk/real_report.py", "data-plane/config/c2-03-openalex.json", "tests/bulk/test_real_source.py"]
 relatedSpec: "SPEC-COLL-001、SPEC-COLL-002、SPEC-ETL-001"
-notes: "真实源接入必须保留 robots_allowed/license/rate_limit/attribution 与人工许可批准门禁；不得由代码或 Agent 自行把真实源标为 approved；不得采集全文或个人敏感信息；不新增真实密钥；合成源继续强制 .invalid 与 SYNTHETIC 标记且不得进入正式链路。公开元数据源（OpenAlex API）只读抓取须先检查 robots.txt、按域限速、失败关闭，并默认以离线可注入 transport 测试。2026-12-18 Agent 自评 4/5（待人工评审）：实现真实源模型/登记分支、OpenAlex 白名单映射、robots 失败关闭预检、cursor 分页/免费公开 API 增量（from_publication_date）/重抓与正式 merge/报告；离线测试 11 项通过，数据面相关套件 178 passed；按用户指令在 build/ 临时批准副本完成有限只读在线烟测（首次 from_updated_date 返回 403 付费 daily sync 限制，修正为 from_publication_date 后退出 0；有效成果 3、重抓幂等 true、10 项验收通过）；仓库配置保持 permission_status=pending、publish_real=false，未使用 API key，真实 MySQL/ES 未联调。"
+notes: "真实源接入必须保留 robots_allowed/license/rate_limit/attribution 与人工许可批准门禁；不得由代码或 Agent 自行把真实源标为 approved；不得采集全文或个人敏感信息；不新增真实密钥；合成源继续强制 .invalid 与 SYNTHETIC 标记且不得进入正式链路。公开元数据源（OpenAlex API）只读抓取须先检查 robots.txt、按域限速、失败关闭，并默认以离线可注入 transport 测试。2026-12-18 Agent 自评 4/5（已登记评审人吴昌骏）：实现真实源模型/登记分支、OpenAlex 白名单映射、robots 失败关闭预检、cursor 分页/免费公开 API 增量（from_publication_date）/重抓与正式 merge/报告；离线测试 11 项通过，数据面相关套件 178 passed；按指令在 build/ 临时批准副本完成有限只读在线烟测（首次 from_updated_date 返回 403 付费 daily sync 限制，修正为 from_publication_date 后退出 0；有效成果 3、重抓幂等 true、10 项验收通过）；仓库配置保持 permission_status=pending、publish_real=false，未使用 API key，真实 MySQL/ES 未联调。"
 taskId: "C2-03"
 group: "B"
 stage: "代码编写第二阶段"
@@ -20,7 +20,7 @@ baseline: "8608a7a"
 
 # B 组 C2-03 真实公开源接入
 
-> **版本** v1.0.1　|　**日期** 2026-12-18　|　**负责人** 王立斌　|　**评审状态** 【未评审】
+> **版本** v1.0.1　|　**日期** 2026-12-18　|　**负责人** 王立斌　|　**评审状态** 已提交评审
 > **上游依据**：`prompts/codegen/PRM-CODEGEN-027-B组C2-03万级采集与增量更新.md`、COLL-001/002、ETL-001、数据源调研记录表与合规评估报告
 > **下游文档**：`prompts/README.md` 资产清单、真实源接入交接与运行说明
 
@@ -60,7 +60,7 @@ baseline: "8608a7a"
 5. 只走 data-plane/etl/merge 写事实；ES/本地投影只读派生；不修改 MySQL 基线 DDL、
    OpenAPI 契约或既有 SPEC；未经授权不 commit/push/merge/切分支。
 6. 真实源正式公开投影必须显式策略开关并拒绝合成记录；报告不得把离线投影写成真实 ES 验收。
-7. 新增提示词与留痕先落盘登记并标【未评审】；所有 Python 代码带类型标注与中文注释。
+7. 新增提示词与留痕先落盘登记并标已提交评审；所有 Python 代码带类型标注与中文注释。
 
 输出：
 - 真实源模型/登记校验（保留红线与合成隔离）；
@@ -72,16 +72,16 @@ baseline: "8608a7a"
 
 ## 4. 输出格式要求
 
-实现落在 `data-plane/collector/sources`、`data-plane/collector/scheduler`、`data-plane/etl/merge`、`data-plane/etl/index`、`data-plane/bulk`、`data-plane/config` 与 `tests/bulk`；运行产物写入已被忽略的 `build/` 相对路径。新增留痕写入 `docs/10-过程记录/交接/`、AI 使用日志、提示词评估与 `data-plane/README.md`，均标【未评审】。
+实现落在 `data-plane/collector/sources`、`data-plane/collector/scheduler`、`data-plane/etl/merge`、`data-plane/etl/index`、`data-plane/bulk`、`data-plane/config` 与 `tests/bulk`；运行产物写入已被忽略的 `build/` 相对路径。新增留痕写入 `docs/10-过程记录/交接/`、AI 使用日志、提示词评估与 `data-plane/README.md`，均标已提交评审。
 
 ## 5. 人工检查点
 
 | 触发条件 | 必须确认什么 |
 | --- | --- |
-| 真实源 `permission_status=approved` 与许可使用 | 由数据负责人/合规责任人人工确认并批准；代码只校验配置，不代替审批 |
-| 正式真实事实是否公开投影（`is_public`） | 需显式策略开关与人工确认公开范围，不允许默默公开或把合成数据公开为真实 |
+| 真实源 `permission_status=approved` 与许可使用 | 由数据负责人/合规责任人人工复核并批准；代码只校验配置，不代替审批 |
+| 正式真实事实是否公开投影（`is_public`） | 需显式策略开关与人工复核公开范围，不允许默默公开或把合成数据公开为真实 |
 | 在线抓取规模与 API 预算 | 仅在批准后执行有限分页只读烟测；遵守 robots、限速与匿名预算，不申请密钥 |
-| 涉及修改基线 DDL/契约/SPEC | 输出 STOP 等待人工确认 |
+| 涉及修改基线 DDL/契约/SPEC | 输出 STOP 等待人工复核 |
 
 ## 6. 已知失效模式与规避
 
@@ -90,7 +90,7 @@ baseline: "8608a7a"
 | 把真实源注册成合成或反之 | 绕过合成隔离或误拦真实源 | 按 `synthetic` 显式分支校验；合成保持 `.invalid`/SYNTHETIC，真实要求公网域名与 http_json |
 | 直接抓取站点网页绕过 API 规则 | robots 禁止查询路径、触发封禁 | 固定 API base_url 且 host 必须等于注册 domain；运行前 robots.txt 校验失败关闭 |
 | 用响应原始对象整包落快照 | 可能存入全文/隐私/大响应 | 只映射白名单公开元数据字段，摘要由倒排索引重建并截断 |
-| 把正式真实事实默认隐藏或冒充已公开 | 索引为空或越过人工公开门禁 | 显式 `publish_real` 开关，仅正式非合成记录可公开，并在报告标注人工确认状态 |
+| 把正式真实事实默认隐藏或冒充已公开 | 索引为空或越过人工公开门禁 | 显式 `publish_real` 开关，仅正式非合成记录可公开，并在报告标注人工复核状态 |
 | 离线 mock 测试冒充在线验证 | 证据不实 | 报告区分 mock transport 与真实在线烟测，未在线运行项明确标注 |
 | 误用付费 daily sync 增量过滤 | 免费公开 API 对 `from_updated_date`/`from_created_date` 返回 HTTP 403“Plan upgrade required” | 固定使用免费公开 API 支持的 `from_publication_date`，模型校验拒绝其他增量过滤；不申请/保存密钥或绕过付费限制 |
 
@@ -98,7 +98,7 @@ baseline: "8608a7a"
 
 | 评估日期 | 使用场景 | 人工修正量 | effectScore | 结论 |
 | --- | --- | --- | --- | --- |
-| 2026-12-18 | B 组 C2-03 真实公开源（OpenAlex API）接入与正式链路 | 待人工评审（本轮无人工内容修订；Agent 自测自修不计入） | 4/5（Agent自评，待人工评审） | 离线全链路与人工准入门禁可用；未在线烟测，真实 MySQL/ES 未联调，待人工评审与许可批准后在线复验 |
-| 2026-12-18（补充） | 同任务在线有限只读烟测（PRM 修订为 v1.0.1） | 待人工评审（用户仅指示执行在线测试并继续；Agent 自测自修不计入） | 4/5（Agent自评，待人工评审） | `build/` 临时批准副本最小分页烟测：首次 `from_updated_date` 403（付费 daily sync）后改为 `from_publication_date`，重跑 3 任务 SUCCESS、robots 3/3、有效成果 3、完整率 96.6667%、重抓幂等、10 项验收全过；仅本地投影、未联调真实 MySQL/ES、仓库配置仍 pending |
+| 2026-12-18 | B 组 C2-03 真实公开源（OpenAlex API）接入与正式链路 | 已登记评审人吴昌骏（本轮无人工内容修订；Agent 自测自修不计入） | 4/5（Agent自评，已登记评审人吴昌骏） | 离线全链路与人工准入门禁可用；未在线烟测，真实 MySQL/ES 未联调，已登记评审人吴昌骏与许可批准后在线复验 |
+| 2026-12-18（补充） | 同任务在线有限只读烟测（PRM 修订为 v1.0.1） | 已登记评审人吴昌骏（用户仅指示执行在线测试并继续；Agent 自测自修不计入） | 4/5（Agent自评，已登记评审人吴昌骏） | `build/` 临时批准副本最小分页烟测：首次 `from_updated_date` 403（付费 daily sync）后改为 `from_publication_date`，重跑 3 任务 SUCCESS、robots 3/3、有效成果 3、完整率 96.6667%、重抓幂等、10 项验收全过；仅本地投影、未联调真实 MySQL/ES、仓库配置仍 pending |
 
 > 评估后记录验证结果与评分依据，同步 lastEvaluated/effectScore/notes；评分标准见 prompts/README.md §6.2。

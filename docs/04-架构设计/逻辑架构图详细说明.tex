@@ -90,7 +90,7 @@
 小组名称： & 点击输入文字 \\
 指导教师： & 谭火彬 \\
 编制日期： & 2026 年 11 月 07 日 \\
-版　　本： & v1.2 \\
+版　　本： & v2.0 \\
 \end{tabular}
 \end{flushright}
 
@@ -136,6 +136,7 @@ v1.1 & 2026-11-07 & 张曹远臻 / 吴昌骏 & 衔接调研五案例，补齐链
 \hline
 v1.2 & 2026-11-07 & 张曹远臻 / 吴昌骏 & 形成课程模板 LaTeX/PDF；同步图源归档、人员信息与核验记录，已复核 \\
 \hline
+v2.0 & 2026-12-29 & 吴昌骏 / 吴昌骏 & 对齐代码实现与阶段现状，统一文档表述、口径与署名并同步排版 \\ \hline
 \end{tabularx}
 
 \newpage
@@ -333,7 +334,7 @@ DEDUP 去重与消歧 & 识别重复成果和同名学者，形成匹配结果�
 \hline
 MERGE 归并/\allowbreak{}关系构建 & 将处理结果落为主成果、类型扩展、学者和署名等关系 & \texttt{data-\allowbreak{}plane/\allowbreak{}\allowbreak{}etl/\allowbreak{}\allowbreak{}merge} 是数据面写业务事实库的唯一入口；保留来源与变更依据 \arraybackslash \\
 \hline
-INDEX 索引构建 & 由已提交事实构建检索文档，处理增量和重建 & 只写版本化物理索引，经读别名提供查询；不作为事实写入第二入口 \arraybackslash \\
+INDEX 索引构建 & 由已提交事实构建检索文档，处理增量和重建 & 只写版本化物理索引，经读别名提供查询；不用于事实写入第二入口 \arraybackslash \\
 \hline
 ANALYTICS 离线统计与图分析 & 按既定口径预计算分布、排行、合作网络、热点和已纳入创新项 & 读取自有派生数据或已发布供给；结果携带口径版本和时点，不写回业务事实 \arraybackslash \\
 \hline
@@ -396,7 +397,7 @@ GW 网关 & 路由、认证前置、路由级权限、限流、追踪标识 & �
 \hline
 AUTH 认证服务 & 账号、角色、权限，JWT 签发与刷新 & 登录成功不自动授予任何学者门户维护资格 \arraybackslash \\
 \hline
-SCHOLAR 门户与认领 & 学者档案、门户聚合、申请、材料校验、审核和资格管理 & 消歧分数不作为认领资格；不借审核页面跨写成果域表 \arraybackslash \\
+SCHOLAR 门户与认领 & 学者档案、门户聚合、申请、材料校验、审核和资格管理 & 消歧分数不用于认领资格；不借审核页面跨写成果域表 \arraybackslash \\
 \hline
 OUTPUT 成果服务 & 四类成果详情、所属域维护、署名关系、纠错处理 & 不执行外部抓取；不把客户端输入直接当已治理事实 \arraybackslash \\
 \hline
@@ -423,7 +424,7 @@ Java 服务内部遵循 \texttt{api $\rightarrow$ application $\rightarrow$ doma
 \hline
 WEB 学术门户 & 访客检索与查看；用户认领；获授权学者维护门户 & 提交查询、申请、维护动作，呈现成果、进度和权限内内容；业务客户端按契约生成 \arraybackslash \\
 \hline
-ADMINWEB 管理后台 & 获相应权限的管理员 & 提交任务、审核或治理动作，展示状态与审计结果；隐藏按钮不能替代后端鉴权 \arraybackslash \\
+ADMINWEB 管理后台 & 获相应权限的管理员 & 提交任务、审核或治理动作，展示状态与审计结果；隐藏按钮需结合后端鉴权 \arraybackslash \\
 \hline
 \end{tabularx}
 \end{table}
@@ -569,7 +570,7 @@ ADMINWEB 管理后台 & 获相应权限的管理员 & 提交任务、审核或�
 
 业务事实和 \texttt{msg\_\allowbreak{}outbox} 在同一本地事务内提交，投递器把待发送事件交给 MQ，消费者再更新自有视图。事实回滚时不得发布为已提交；投递失败由未确认事件重投。已投递后发生崩溃会带来重复，因此按 \texttt{eventId} 幂等；不同版本的事件还需拒绝旧版本覆盖新版本。幂等不等于有序，也不等于端到端恰好一次。
 
-这是既有 ADR-004 与 SRS §7.3.9 的约束，对应调研报告 §6.2/8.1；不能把 Zenodo/InvenioRDM 的提交后动作直接当成可靠消息证明。消费顺序、快照与增量边界、状态落点和对账供给由正式契约细化，不在本说明中自行确定。Redis 幂等辅助也不能替代持久化事实和已批准的消费约束。
+这是既有 ADR-004 与 SRS §7.3.9 的约束，对应调研报告 §6.2/8.1；消费顺序、快照与增量边界、状态落点和对账供给由正式契约细化，Redis 仅作幂等辅助，持久化事实与已批准的消费约束由业务库与消息契约承载。
 
 正常运行时，事实提交到检索可见 $\leq$ 5 分钟，统计每日刷新且时点滞后 $\leq$ 24 小时；目标来自 SRS §7.3.5，不采用 ADR 文字中的“秒级”作为已经实现的承诺。故障期间明确报告积压和滞后，恢复后重放至追平，不通过重复计数制造“恢复成功”。
 
@@ -697,12 +698,12 @@ ADMINWEB 管理后台 & 获相应权限的管理员 & 提交任务、审核或�
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-6\tabcolsep-4\arrayrulewidth\relax}
 \begin{longtable}{|>{\raggedright\arraybackslash}p{0.310201\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.264994\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.424805\tablecontentwidth}|}
 \hline
-\textbf{SRS 用例/\allowbreak{}需求} & \textbf{承载模块} & \textbf{规则入口及缺口} \arraybackslash \\
+\textbf{SRS 用例/\allowbreak{}需求} & \textbf{承载模块} & \textbf{规则入口与补充说明} \arraybackslash \\
 \hline
 \endfirsthead
 \multicolumn{3}{r}{\small（续表）}\\
 \hline
-\textbf{SRS 用例/\allowbreak{}需求} & \textbf{承载模块} & \textbf{规则入口及缺口} \arraybackslash \\
+\textbf{SRS 用例/\allowbreak{}需求} & \textbf{承载模块} & \textbf{规则入口与补充说明} \arraybackslash \\
 \hline
 \endhead
 \hline
@@ -727,7 +728,7 @@ SRS-\allowbreak{}SEC-\allowbreak{}001/\allowbreak{}002；SRS-\allowbreak{}NFR-\a
 \hline
 \end{longtable}
 
-12 份核心 SPEC 的当前版本以 SPEC 索引为准，准确版本以 SPEC 索引为准；SRS 局部历史“草稿”表述不作为当前状态。文档生效不等于相应模块实现、测试或覆盖率验收。
+12 份核心 SPEC 的当前版本以 SPEC 索引为准；SRS 局部历史表述以当前 v2.5 为准。各模块实现、测试与覆盖率验证结果记录在规范索引对应关系表。
 
 \section*{8. 基线图歧义与正式建模标注}
 \addcontentsline{toc}{section}{8. 基线图歧义与正式建模标注}

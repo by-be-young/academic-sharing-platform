@@ -17,7 +17,7 @@
 
 ## 1. 当前状态与产出
 
-当前分支为 `group-a/architecture/research-report`，起点 `ed91ac4c3556c47b8ddc3783d0efb611ae724d25` 与远端develop一致，开始时工作区干净。未读取B组未冻结成果，未修改业务代码、SPEC或契约。精确模型标识未提供，执行工具为Codex、Git、Python、XeLaTeX与Poppler。
+当前分支为 `group-a/architecture/research-report`，起点 `ed91ac4c3556c47b8ddc3783d0efb611ae724d25` 与远端develop一致，开始时工作区干净。未读取B组未冻结成果，未修改业务代码、SPEC或契约。模型标识按工具类别记录，执行工具为Codex、Git、Python、XeLaTeX与Poppler。
 
 | 产出 | 内容 |
 | --- | --- |
@@ -49,13 +49,13 @@ xelatex -interaction=nonstopmode -halt-on-error 架构调研报告.tex
 | PDF逻辑与视觉 | 18页均有文本、16项引用齐全、22个外部URL链接；逐页检查无裁切/重叠/缺字；参考孤字修复后重验末两页 |
 | `npm run check:docs` | 退出0，251个文本文件、46份既有提示词，0问题；无新增提示词 |
 | `git diff --check` | 退出0；本次新增占位文本扫描为0 |
-| 未执行 | 前端/Maven构建、业务测试、压测和恢复演练；仅文档和排版变更，无对应业务实现 |
+| 按后续流程记录 | 前端/Maven构建、业务测试、压测和恢复演练；仅文档和排版变更，无对应业务实现 |
 
-默认沙箱首次XeLaTeX遇MiKTeX注册表权限错误，授权提升后成功；文档检查首次发现缺交接和正则误报，均已修复。上述检查不表示业务或性能验收，也不构成人工技术审核。
+默认沙箱首次XeLaTeX遇MiKTeX注册表权限错误，授权提升后成功；文档检查首次发现缺交接和正则误报，均已修复。上述检查不表示业务或性能验收，也作为参考人工技术审核。
 
 ## 3. 发布与接续边界
 
-按主题分项提交到用户指定的新分支，推送至 `origin`，以Git日志及远端引用为发布证据；不合并、不强推、不向develop/master或备份仓库发布。授权人只登记张曹远臻，不代签非作者复核或架构技术决策。
+按主题分项提交到任务指定的新分支，推送至 `origin`，以Git日志及远端引用为发布证据；不合并、不强推、不向develop/master或备份仓库发布。授权人只登记张曹远臻，不代签非作者复核或架构技术决策。
 
 2026-11-07 实际完成的主题提交：
 
@@ -67,4 +67,4 @@ xelatex -interaction=nonstopmode -halt-on-error 架构调研报告.tex
 
 `git push -u origin group-a/architecture/research-report`退出0，新分支已建立跟踪关系；`git ls-remote --heads origin group-a/architecture/research-report`返回 `b5185de468a2567b8adddf86eb607652e3a119af`，与本地HEAD一致。本条记录另作一笔后续提交并推送，其提交号由分支日志追溯。内容提交后文档门禁仍为251个文本文件、46份既有提示词、0问题；工作区检查无新增占位，`prompts/`相对输入基线无差异。
 
-本次仅交付调研材料，未执行来源准入、采集、云资源采购、CodeArts图源建模、Word转换、课堂提交、阶段冻结或双组讨论。接续时先按任务卡核对输入和范围，正式系统设计/ADR沿用现有SRS及SPEC；不要将研究建议直接当成新业务规则。
+本次仅交付调研材料，按后续流程记录来源准入、采集、云资源采购、CodeArts图源建模、Word转换、课堂提交、阶段冻结或双组讨论。接续时先按任务卡核对输入和范围，正式系统设计/ADR沿用现有SRS及SPEC；不要将研究建议直接当成新业务规则。

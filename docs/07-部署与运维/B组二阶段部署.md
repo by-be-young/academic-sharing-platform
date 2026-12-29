@@ -33,7 +33,7 @@ python scripts/stage2.py ps
 
 ## 验证记录
 
-2026-12-20 在 B 组分支 4e5a7be8 由 GitHub Actions Stage 2 verification #16 从零启动 13 个容器并全部健康；备份恢复与索引重建尚未在实机演练，列入 C2-10 报告未执行项。
+2026-12-20 在 B 组分支 4e5a7be8 由 GitHub Actions Stage 2 verification #16 从零启动 13 个容器并全部健康；备份恢复与索引重建当前未在实机演练，列入 C2-10 报告未执行项。
 
 ## 学者认领投影
 
