@@ -182,14 +182,6 @@
     font-weight: 800;
 }
 
-.access-visual-foot p {
-    margin: 4px 0 0;
-    max-width: 24em;
-    font-size: var(--asp-fs-meta);
-    line-height: 1.7;
-    color: var(--asp-archive-muted);
-}
-
 .access-perms {
     display: grid;
     grid-template-columns: repeat(2, auto);
@@ -308,18 +300,6 @@
     margin-top: 0;
 }
 
-.access-meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px 18px;
-    margin-top: var(--asp-space-2);
-    padding-top: var(--asp-space-2);
-    border-top: 1px solid var(--asp-line);
-    font-size: var(--asp-fs-meta);
-    color: var(--asp-ink-muted);
-}
-
-.access-meta span,
 .access-signed .access-feedback {
     display: inline-flex;
     align-items: center;
@@ -489,17 +469,4 @@
     color: var(--asp-signal-ink);
     background: var(--asp-signal);
     text-decoration: none;
-}
-
-.access-note {
-    display: flex;
-    align-items: flex-start;
-    gap: 6px;
-    margin: 0;
-    padding: 10px 12px;
-    border: 1px dashed var(--asp-line);
-    background: var(--asp-sunken);
-    font-size: var(--asp-fs-meta);
-    line-height: 1.6;
-    color: var(--asp-ink-muted);
 }

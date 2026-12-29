@@ -104,7 +104,6 @@ function logout(): void {
                 <div class="access-visual-foot">
                     <div>
                         <strong>建立通行身份</strong>
-                        <p>注册后可申请认领学者门户；管理权限由管理员按需授予。</p>
                     </div>
                     <ul class="access-perms">
                         <li v-for="permission in permissions" :key="permission.label">
@@ -155,11 +154,6 @@ function logout(): void {
                         <span class="access-user-mark" aria-hidden="true"><Icon name="check" :size="16" /></span>
                     </div>
 
-                    <p class="access-note">
-                        <Icon name="info" :size="16" />
-                        <span>新账号默认没有管理权限，如有需要请联系管理员授予。</span>
-                    </p>
-
                     <div class="access-links">
                         <RouterLink v-for="entry in workEntries" :key="entry.to" :to="entry.to" class="access-tile">
                             <span class="access-tile-icon" aria-hidden="true"><Icon :name="entry.icon" :size="24" /></span>
@@ -178,10 +172,6 @@ function logout(): void {
                     <Icon :name="failed ? 'failure' : 'success'" :size="16" />
                     <span>{{ message }}</span>
                 </p>
-                <div v-if="!signedIn" class="access-meta">
-                    <span><Icon name="locked" :size="16" /> 令牌仅在当前会话内存保管</span>
-                    <span><Icon name="info" :size="16" /> 不保存明文密码</span>
-                </div>
             </section>
         </div>
     </div>

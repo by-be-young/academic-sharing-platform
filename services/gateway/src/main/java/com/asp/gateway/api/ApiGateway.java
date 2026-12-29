@@ -59,6 +59,23 @@ public class ApiGateway {
             Map.entry("outputs", output), Map.entry("stats", stats));
     }
 
+    /**
+     * 部署入口 Nginx 用 $remote_addr 覆盖 X-Real-IP，网关据此向认证服务传递真实客户端地址，
+     * 避免所有公网请求共用 Nginx 容器地址而被同一来源限流连坐；非 IP 字面量或缺失时回退对端地址。
+     */
+    static String clientAddress(HttpServletRequest request) {
+        String forwarded = request.getHeader("X-Real-IP");
+        if (forwarded != null) {
+            forwarded = forwarded.trim();
+            if (forwarded.length() >= 2 && forwarded.length() <= 45
+                && forwarded.matches("[0-9A-Fa-f:.]+")
+                && (forwarded.contains(".") || forwarded.contains(":"))) {
+                return forwarded;
+            }
+        }
+        return request.getRemoteAddr();
+    }
+
     @RequestMapping("/api/v1/**")
     void proxy(HttpServletRequest request, HttpServletResponse response) throws IOException {
         String path = request.getRequestURI();
@@ -80,7 +97,7 @@ public class ApiGateway {
             request.getHeaders(header).asIterator().forEachRemaining(value -> outbound.header(header, value));
         }
         outbound.header("X-ASP-Service-Token", serviceToken);
-        outbound.header("X-ASP-Client-IP", request.getRemoteAddr());
+        outbound.header("X-ASP-Client-IP", clientAddress(request));
         Identity identity = (Identity) request.getAttribute(IdentityFilter.IDENTITY);
         if (identity != null) {
             outbound.header("X-ASP-Account-Id", identity.accountId());

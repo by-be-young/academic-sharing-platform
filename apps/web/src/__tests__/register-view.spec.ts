@@ -49,7 +49,7 @@ afterEach(() => {
 })
 
 describe('注册页', () => {
-    it('按契约提交账号与密码，201 后自动登录并展示默认零权限说明', async () => {
+    it('按契约提交账号与密码，201 后自动登录并进入账号概览', async () => {
         const send = vi.fn(async (_url: RequestInfo | URL, _init?: RequestInit) => reply(created, 201))
         configureForTest({ fetch: send })
         const router = await memoryRouter('/register')
@@ -67,7 +67,6 @@ describe('注册页', () => {
         expect(session.accessToken).toBe('token-register')
         expect(session.csrfToken).toBe('csrf-register')
         expect(wrapper.text()).toContain('注册成功，已自动登录')
-        expect(wrapper.text()).toContain('新账号默认没有管理权限')
         expect(wrapper.find('form').exists()).toBe(false)
         expect(wrapper.find('a[href="/workbench/claims"]').exists()).toBe(true)
         wrapper.unmount()
