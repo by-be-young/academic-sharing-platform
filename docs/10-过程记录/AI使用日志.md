@@ -2450,3 +2450,13 @@ deepseekV4.1flash 按用户“全部合入分组主分支，并且修复完善�
 | 范围 | `ClaimPorts` 新增 `ClaimProjection`；`ClaimService` 审核通过、`AppealService` 申诉通过提交后即时更新 `asp_scholars` 投影 `claim_status`；新增 `ElasticsearchScholarClaims` 与定时对账，修复线上 Yan-xia Cheng 的投影漂移；同步服务 README |
 | 验证 | `./mvnw.cmd -B -pl scholar-service -am test` 57 项通过、2 项跳过；线上重建 `scholaris-scholar-1` 后首轮对账置为已认领 1 条，公网检索列表与门户详情均返回 `claimState=claimed`。未提交、推送或合并 |
 | 交接 | 无独立交接单；投影同步失败由定时对账兜底，旧镜像 `scholaris-scholar:before-claim-sync-20261229` 保留 |
+
+## 2026-12-29 · 图形与许可站内页与静态文本字符集修复 · PRM-CODEGEN-087 · 未评审
+
+| 项目 | 记录 |
+| --- | --- |
+| 任务 / 工具 / 模型 | 代码编写第二阶段共同维护，吴昌骏，基线 `bf9c52bf`，豆包 Agent，模型未提供 |
+| 提示词 | [PRM-CODEGEN-087](../../prompts/codegen/PRM-CODEGEN-087-图形与许可站内页与静态文本字符集修复.md)，修复页脚图形与许可入口乱码与裸文本样式 |
+| 范围 | `infra/deploy/nginx.conf` 增加 `charset utf-8;`；新增 `NoticeView.vue` 与 `/notice` 路由，页脚入口改为站内路由；补 `notice-view.spec.ts` 与规范路由清单；同步提示词登记 |
+| 验证 | 前端 21 文件 335 项单测、`vue-tsc --noEmit`、`vite build`、`npm run check:docs` 通过；公网 `/notice` 桌面与 375 宽点击页脚跳转正常，`/NOTICE.txt` 响应 `text/plain; charset=utf-8`。经 PR 合入 develop 后重建 `scholaris-web-1` |
+| 交接 | 无独立交接单；仅重建 web 容器，旧镜像保留为 `scholaris-web:before-notice-page-bf9c52b-20261229` |
