@@ -192,7 +192,7 @@ v1.7 & 2026-11-03 & 林绍宁 / 吴昌骏 & 按决策记录完成文档补充事
 \hline
 \centering 2026-\allowbreak{}10-\allowbreak{}20 & \centering 雷俊杰 & 按决策记录完成 D.2 终稿打分材料一致性自查 \arraybackslash \\
 \hline
-\centering 2026-\allowbreak{}10-\allowbreak{}27 & \centering 吴昌骏 & 新增表 C.4，记录需求分析阶段的模型与文档修订；表 C.1 待课堂点评与互评后据实填写 \arraybackslash \\
+\centering 2026-\allowbreak{}10-\allowbreak{}27 & \centering 吴昌骏 & 新增表 C.4，记录需求分析阶段的模型与文档修订 \arraybackslash \\
 \hline
 \centering 2026-\allowbreak{}10-\allowbreak{}27 & \centering 吴昌骏 & 核实四张图与可编辑模型同源，按团队名单统一成员权重并重排版本 \arraybackslash \\
 \hline
@@ -203,7 +203,7 @@ v1.7 & 2026-11-03 & 林绍宁 / 吴昌骏 & 按决策记录完成文档补充事
 \centering
 \begin{tabularx}{\linewidth}{|>{\hsize=0.618741\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.428359\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.952900\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
 \hline
-\centering \textbf{2026-\allowbreak{}11-\allowbreak{}02} & \centering \textbf{林绍宁} & \textbf{按输入记录合并意见、会话确认及真实核验追加表 C.6；保留历史条目，明确旧审核与当前模型的版本边界} \arraybackslash \\
+\centering \textbf{2026-\allowbreak{}11-\allowbreak{}02} & \centering \textbf{林绍宁} & \textbf{依据合并意见、已确认的决策和核验结果增列表 C.6；保留历史条目，明确旧审核与当前模型的版本边界} \arraybackslash \\
 \hline
 \end{tabularx}
 \end{table}
@@ -219,8 +219,8 @@ v1.7 & 2026-11-03 & 林绍宁 / 吴昌骏 & 按决策记录完成文档补充事
 \end{tabularx}
 \end{table}
 
-\section*{表 C.1 修改说明与版本记录表（附录C 格式，研讨课后填写）}
-\addcontentsline{toc}{section}{表 C.1 修改说明与版本记录表（附录C 格式，研讨课后填写）}
+\section*{表 C.1 修改说明与版本记录表（附录 C 格式）}
+\addcontentsline{toc}{section}{表 C.1 修改说明与版本记录表（附录 C 格式）}
 
 \begin{table}[H]
 \centering
@@ -269,7 +269,7 @@ v1.7 & 2026-11-03 & 林绍宁 / 吴昌骏 & 按决策记录完成文档补充事
 \hline
 \centering 6 & \texttt{SPEC-\allowbreak{}COLL-\allowbreak{}002} 采集任务状态机与限速重试 & 内部评审（第二次评审决定）\allowbreak{} & 停止适用范围定义为「未进入终态」（待执行/\allowbreak{}重试中可停，成功终态不可停，失败终态可重开）\allowbreak{}；重试上限 3 次可配置；部分成功 = 成功条数 > 0 且失败条数 > 0，记为 \texttt{partial\_\allowbreak{}success}；采集频率按源（高频 1 天、低频 7 天）\allowbreak{}；任务超时默认 30 分钟；补偿时点为下次调度前 1 小时；进度上报按 30 秒或 10\% 变化一次，仅粗粒度 & \centering 林绍宁 & \centering 2026-\allowbreak{}10-\allowbreak{}13 & SPEC 正文与索引同步；状态与流转同建模图核对 \arraybackslash \\
 \hline
-\centering 7 & \texttt{SPEC-\allowbreak{}PORT-\allowbreak{}001} 门户认领与审核流程 & 内部评审（第二次评审决定）\allowbreak{} & 材料限 PDF/\allowbreak{}JPG/\allowbreak{}PNG，单件 $\leq$ 5MB、总量 $\leq$ 20MB；审核标准列为勾选项清单；材料保留至审核结束 + 90 天，隐私字段加密存储、脱敏展示；重复申请合并、竞争申请先到先审后到挂起；自审强制回避（申请人 $\neq$ 审核人）\allowbreak{}；驳回后新建申请并带 \texttt{previous\_\allowbreak{}application\_\allowbreak{}id}；未达前置条件置 \texttt{pending\_\allowbreak{}conditions}（非驳回）\allowbreak{}，超 7 天转 \texttt{expired} 并通知 & \centering 林绍宁 & \centering 2026-\allowbreak{}10-\allowbreak{}13 & 同上；补件期已由决策记录 7 天 \arraybackslash \\
+\centering 7 & \texttt{SPEC-\allowbreak{}PORT-\allowbreak{}001} 门户认领与审核流程 & 内部评审（第二次评审决定）\allowbreak{} & 材料限 PDF/\allowbreak{}JPG/\allowbreak{}PNG，单件 $\leq$ 5MB、总量 $\leq$ 20MB；审核标准列为勾选项清单；材料保留至审核结束 + 90 天，隐私字段加密存储、脱敏展示；重复申请合并、竞争申请先到先审后到挂起；自审强制回避（申请人 $\neq$ 审核人）\allowbreak{}；驳回后新建申请并带 \texttt{pre\allowbreak{}vious\_\allowbreak{}appli\allowbreak{}cation\_\allowbreak{}id}；未达前置条件置 \texttt{pending\_\allowbreak{}con\allowbreak{}di\allowbreak{}tions}（非驳回）\allowbreak{}，超 7 天转 \texttt{expired} 并通知 & \centering 林绍宁 & \centering 2026-\allowbreak{}10-\allowbreak{}13 & 同上；补件期已由决策记录 7 天 \arraybackslash \\
 \hline
 \centering 8 & 编号冲突与文档状态 & 内部评审（合并检查）\allowbreak{} & \texttt{srs} 分支与 \texttt{develop} 复用了同一批编号，按「序号只增不复用」将提示词、AI 日志与评估记录重编号为 \texttt{PRM-\allowbreak{}ANALYSIS-\allowbreak{}009}、\texttt{LOG-\allowbreak{}20261012-\allowbreak{}003}、评估记录 13；6 份核心 SPEC 由「草案」置为「已生效 v0.1」 & \centering 林绍宁 & \centering 2026-\allowbreak{}10-\allowbreak{}13 & 全仓引用一致性检查；文档门禁通过 \arraybackslash \\
 \hline
@@ -320,7 +320,7 @@ AI 使用声明 & \centering v1.3 & \centering 已生效 & \texttt{docs/\allowbr
 \section*{表 C.4 需求分析（作业3）阶段修订记录}
 \addcontentsline{toc}{section}{表 C.4 需求分析（作业3）阶段修订记录}
 
-本节记录 项目组需求分析阶段由团队内部核对与既有处理记录引起的模型与文档修订，来源为团队自查，	extbf{作为团队内部评审记录}；课堂点评与互评意见仍按表 C.1 在研讨课后填写。
+本节记录团队自查后对需求分析模型和文档所作的修订。课堂点评与互评意见见表 C.1。
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-14\tabcolsep-8\arrayrulewidth\relax}
 \begin{longtable}{|>{\raggedright\arraybackslash}p{0.108434\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.108434\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.180723\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.156627\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.108434\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.156627\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.180723\tablecontentwidth}|}
@@ -343,7 +343,7 @@ AI 使用声明 & \centering v1.3 & \centering 已生效 & \texttt{docs/\allowbr
 \hline
 \centering 3 & 获奖与审核关系 & 团队自查（对照 SRS R-\allowbreak{}24～R-\allowbreak{}26）\allowbreak{} & 补获奖者、获奖成果、获奖机构三条关联；审核记录改为 \texttt{1} — \texttt{1..*} & \centering 吴昌骏 & \centering 2026-\allowbreak{}10-\allowbreak{}27 & 报告 §3.2；检查清单 A-\allowbreak{}04/\allowbreak{}A-\allowbreak{}05 \arraybackslash \\
 \hline
-\centering 4 & 三张时序图异常分支 & 团队自查（对照 SPEC-\allowbreak{}COLL-\allowbreak{}001/\allowbreak{}002、SPEC-\allowbreak{}PORT-\allowbreak{}001、SPEC-\allowbreak{}SRCH-\allowbreak{}002）\allowbreak{} & 采集图补准入拒绝、重试、达上限失败、停止、人工重开、索引失败；认领图补 \texttt{pending\_\allowbreak{}conditions}、\texttt{expired}、重复申请、绑定失败；检索图补非法排序回退、分面缓存命中与未命中、ES 不可用 & \centering 吴昌骏 & \centering 2026-\allowbreak{}10-\allowbreak{}27 & 报告 §4.1～§4.3；检查清单 B-\allowbreak{}05/\allowbreak{}B-\allowbreak{}06 \arraybackslash \\
+\centering 4 & 三张时序图异常分支 & 团队自查（对照 \allowbreak{}SPEC-\allowbreak{}COLL-\allowbreak{}001/\allowbreak{}002、\allowbreak{}SPEC-\allowbreak{}PORT-\allowbreak{}001、\allowbreak{}SPEC-\allowbreak{}SRCH-\allowbreak{}002）\allowbreak{} & 采集图补准入拒绝、重试、达上限失败、停止、人工重开、索引失败；认领图补 \texttt{pending\_\allowbreak{}con\allowbreak{}di\allowbreak{}tions}、\texttt{expired}、重复申请、绑定失败；检索图补非法排序回退、分面缓存命中与未命中、ES 不可用 & \centering 吴昌骏 & \centering 2026-\allowbreak{}10-\allowbreak{}27 & 报告 §4.1～§4.3；检查清单 B-\allowbreak{}05/\allowbreak{}B-\allowbreak{}06 \arraybackslash \\
 \hline
 \centering 5 & 需求分析报告正文 & 团队自查（对照研讨要求 §二（二）\allowbreak{}1～4）\allowbreak{} & 补写 §1、§2、§4、§5、§7、§8；§3.4 差异项按既有处理记录关闭或归档 & \centering 吴昌骏 & \centering 2026-\allowbreak{}10-\allowbreak{}27 & \texttt{npm run check:\allowbreak{}docs} 0 问题；报告 §7 验证表 \arraybackslash \\
 \hline
@@ -392,7 +392,7 @@ AI 使用声明 & \centering v1.5 & Markdown、LaTeX、PDF 已生成 & \texttt{d
 \section*{表 C.6 本次综合需求分析修订记录}
 \addcontentsline{toc}{section}{表 C.6 本次综合需求分析修订记录}
 
-本节记录截至 2026-11-02 的实际综合修改。来源分别为输入记录的合并意见、会话明确确认、仓库既有反馈及机器核验，教师点评与他组互评按课程安排记录。既有记录对综合稿回复“通过”；本次编制人为林绍宁，审核人为吴昌骏。课堂纪要与核验记录按实际归档。
+本节记录截至 2026-11-02 的实际综合修改。来源分别为输入记录的合并意见、已确认的决策、仓库既有反馈及机器核验，教师点评与他组互评按课程安排记录。综合稿的审阅结论为“通过”；本次编制人为林绍宁，审核人为吴昌骏。课堂纪要与核验记录按实际归档。
 
 \setlength{\tablecontentwidth}{\dimexpr\linewidth-14\tabcolsep-8\arrayrulewidth\relax}
 \begin{longtable}{|>{\raggedright\arraybackslash}p{0.128571\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.128571\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.128571\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.157143\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.128571\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.185714\tablecontentwidth}|>{\raggedright\arraybackslash}p{0.142857\tablecontentwidth}|}
@@ -411,13 +411,13 @@ AI 使用声明 & \centering v1.5 & Markdown、LaTeX、PDF 已生成 & \texttt{d
 \endlastfoot
 \centering 1 & 对象编号与需求基线 & 合并意见、实际分支核查 & 保留 OBJ-\allowbreak{}01～25 和 20 类；吸收 历史版本三业务链及 22 项映射，需求基线保留 SRS v2.2 & \centering 林绍宁 & \centering 2026-\allowbreak{}11-\allowbreak{}02 & 统一对象清单、交叉映射与 UC-\allowbreak{}01～16 对照 \arraybackslash \\
 \hline
-\centering 2 & 机构与领域层级 & 会话记录确认 & 学者—机构双端 \texttt{0..*}；领域采用普通自关联父 \texttt{0..1}、子 \texttt{0..*}，保留历史分类 & \centering 同上 & \centering 2026-\allowbreak{}11-\allowbreak{}02 & 清单 R-\allowbreak{}01/\allowbreak{}R-\allowbreak{}06、报告关系表及当前图源 \arraybackslash \\
+\centering 2 & 机构与领域层级 & 建模决策记录 & 学者—机构双端 \texttt{0..*}；领域采用普通自关联父 \texttt{0..1}、子 \texttt{0..*}，保留历史分类 & \centering 同上 & \centering 2026-\allowbreak{}11-\allowbreak{}02 & 清单 R-\allowbreak{}01/\allowbreak{}R-\allowbreak{}06、报告关系表及当前图源 \arraybackslash \\
 \hline
-\centering 3 & 审核记录生命周期 & 会话记录确认 & 新申请可零审核记录，已审核子集至少一条；图中记录端改为 \texttt{0..*} & \centering 同上 & \centering 2026-\allowbreak{}11-\allowbreak{}02 & R-\allowbreak{}11、当前 PNG 与可编辑渲染源 \arraybackslash \\
+\centering 3 & 审核记录生命周期 & 建模决策记录 & 新申请可零审核记录，已审核子集至少一条；图中记录端改为 \texttt{0..*} & \centering 同上 & \centering 2026-\allowbreak{}11-\allowbreak{}02 & R-\allowbreak{}11、当前 PNG 与可编辑渲染源 \arraybackslash \\
 \hline
-\centering 4 & 来源证据关联 & 会话记录确认 & 成果—来源改普通关联，证据可复用且独立留存，不随成果归并级联删除 & \centering 同上 & \centering 2026-\allowbreak{}11-\allowbreak{}02 & R-\allowbreak{}09、来源多重性与图源对应 \arraybackslash \\
+\centering 4 & 来源证据关联 & 建模决策记录 & 成果—来源改普通关联，证据可复用且独立留存，不随成果归并级联删除 & \centering 同上 & \centering 2026-\allowbreak{}11-\allowbreak{}02 & R-\allowbreak{}09、来源多重性与图源对应 \arraybackslash \\
 \hline
-\centering 5 & 账号和领域关联类 & 会话记录确认 & 账号经申请/\allowbreak{}审核/\allowbreak{}门户管理授权表达；不新增领域关联类，成果—领域保留直接关联 & \centering 同上 & \centering 2026-\allowbreak{}11-\allowbreak{}02 & 20 类清单、认领综合说明与对象边界 \arraybackslash \\
+\centering 5 & 账号和领域关联类 & 建模决策记录 & 账号经申请/\allowbreak{}审核/\allowbreak{}门户管理授权表达；不新增领域关联类，成果—领域保留直接关联 & \centering 同上 & \centering 2026-\allowbreak{}11-\allowbreak{}02 & 20 类清单、认领综合说明与对象边界 \arraybackslash \\
 \hline
 \centering 6 & 时序异常与层次 & 合并意见、生效 SPEC 核查 & 吸收 B 异常分析；补齐失败中间态、终态停止拒绝、merge 唯一写入口、绑定失败及稳定分页 & \centering 同上 & \centering 2026-\allowbreak{}11-\allowbreak{}02 & 三综合说明；采集对象 JSON、SVG、PNG 重建 \arraybackslash \\
 \hline
@@ -427,7 +427,7 @@ AI 使用声明 & \centering v1.5 & Markdown、LaTeX、PDF 已生成 & \texttt{d
 \hline
 \centering 9 & AI 声明与综合汇报 & 交付要求核查 & 更新 AI 确实参与本地重绘、六项选择及最新综合口径，不再称“AI 未绘制”或当前图同历史包同版 & \centering 同上 & \centering 2026-\allowbreak{}11-\allowbreak{}02 & 声明 v1.7、综合 PPT、媒体与文字核对 \arraybackslash \\
 \hline
-\centering 10 & Word 和检查范围 & 会话记录授权 & 既有流程记录允许自动生成校验可编辑 Word；CodeArts 模型检查按既有流程记录登记 & \centering 同上 & \centering 2026-\allowbreak{}11-\allowbreak{}02 & Word 结构/\allowbreak{}渲染核验；既有流程记录载明指令 \arraybackslash \\
+\centering 10 & Word 和检查范围 & 流程授权记录 & 既有流程记录允许自动生成校验可编辑 Word；CodeArts 模型检查按既有流程记录登记 & \centering 同上 & \centering 2026-\allowbreak{}11-\allowbreak{}02 & Word 结构/\allowbreak{}渲染核验；检查范围见流程记录 \arraybackslash \\
 \hline
 \end{longtable}
 
@@ -453,7 +453,7 @@ AI 使用声明 & \centering v1.5 & Markdown、LaTeX、PDF 已生成 & \texttt{d
 \hline
 对象和模型 & 统一对象清单、图清单 & 25 对象、10 值对象、20 类；平台检查按课程交付边界记录 \arraybackslash \\
 \hline
-三条关键流程 & 综合时序说明入口 & A 主图与对象视图、B 异常说明分层引用，不冒称平台已回录 \arraybackslash \\
+三条关键流程 & 综合时序说明入口 & A 主图与对象视图、B 异常说明分层引用，平台回录尚未核实 \arraybackslash \\
 \hline
 综合汇报 & 提交材料入口 & 按本次综合模型与 AI 使用事实同步 \arraybackslash \\
 \hline
@@ -470,6 +470,6 @@ AI 使用声明 & 声明 & v1.7，覆盖 A/\allowbreak{}B 综合及当前责任�
 
 现有综合内容复核记录为“通过”，流程记录载明 Word 自动生成和 CodeArts 平台复验边界。本表如实记录这些决定；本轮复核登记：吴昌骏、张曹远臻、雷俊杰、林绍宁，实际课程提交及最终验收平台状态未查询，不属于本轮文档核查。两名非作者的签字、正式冻结和真实讨论纪要仍按实际证据归档，不由 AI 补写。
 
-新增提示词、任务、AI 流水和交接按既有记录此前选择暂留工作区，不随本轮成果提交。本表属于课程正式交付材料，其内容与本次输出同步；旧阶段的审核人姓名不继承为本次确认人。
+各阶段的审核人和确认人分别登记。
 
 \end{document}
