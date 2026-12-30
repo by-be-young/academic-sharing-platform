@@ -494,7 +494,8 @@ def test_real_pipeline_end_to_end_mock_transport_and_repeat_run(tmp_path):
     assert report["index"]["verify"]["verified"] is True
     assert report["policy"]["publish_real"] is True
     assert all(report["acceptance"].values()), report["acceptance"]
-    assert (work_dir / "report.md").read_text(encoding="utf-8").startswith("# 【未评审】")
+    title = (work_dir / "report.md").read_text(encoding="utf-8").splitlines()[0]
+    assert title == "# C2-03 真实公开源（OpenAlex Works）正式链路质量报告"
     assert (work_dir / "report.json").exists()
     registration = json.loads((work_dir / "source-registration.json").read_text(encoding="utf-8"))
     assert registration["synthetic"] is False and registration["sources"][0]["synthetic"] is False

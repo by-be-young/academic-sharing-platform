@@ -532,7 +532,7 @@ def _markdown(report: dict[str, Any]) -> str:
     completeness = report["completeness"]
     incremental = report["incremental"]
     lines = [
-        "# 【未评审】C2-03 真实公开源（OpenAlex Works）正式链路质量报告",
+        "# C2-03 真实公开源（OpenAlex Works）正式链路质量报告",
         "",
         "> 数据性质：真实公开来源元数据，`synthetic=false`；仅映射公开元数据，不采集论文全文与个人敏感信息。"
         "仓库默认配置保持 `permission_status=pending` 与 `publish_real=false`，须人工批准后启用。",
