@@ -56,7 +56,8 @@ def test_tiny_pipeline_end_to_end_and_repeatable(tmp_path):
     assert first["acceptance"]["source_registration_complete"] is True
     assert first["acceptance"]["index_matches_facts"] is True
     assert first["acceptance"]["effective_outputs_at_least_10000"] is False
-    assert (work_dir / "report.md").exists()
+    title = (work_dir / "report.md").read_text(encoding="utf-8").splitlines()[0]
+    assert title == "# C2-03 万级合成数据采集与质量报告"
     assert (work_dir / "report.json").exists()
     assert json.loads((work_dir / "duplicate-audit-sample.json").read_text(encoding="utf-8"))["samples"]
     registration = json.loads((work_dir / "source-registration.json").read_text(encoding="utf-8"))

@@ -720,7 +720,7 @@ def _markdown(report: dict[str, Any]) -> str:
     audit = duplicate["srs_residual_audit"]
     completeness = report["completeness"]
     lines = [
-        "# 【未评审】C2-03 万级合成数据采集与质量报告",
+        "# C2-03 万级合成数据采集与质量报告",
         "",
         "> 数据性质：**全部为带标识的合成数据，非真实来源**；`synthetic=true`、标题前缀 `SYNTHETIC `、`.invalid` 域名。"
         "不采集个人敏感信息。",
