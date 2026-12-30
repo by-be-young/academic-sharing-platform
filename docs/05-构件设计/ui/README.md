@@ -32,7 +32,7 @@
 
 npm run check:ui 与 node tools/ui/render-design.cjs 的环境要求见 [tools/ui](../../../tools/ui/README.md)。
 说明书 Markdown 为事实源，同名 LaTeX 按课程模板同步；在本目录运行 XeLaTeX 两遍生成同版 PDF，临时文件放 build/ui/latex。现有 tools/ui/build-report.py 仍为旧版生成脚本，不直接覆盖本次封面、真实署名和正文。
-离线浏览为截图与组件参考，完整业务交互仍需启动 Vue 工程；原型工具形式的教师认可 未登记。
+离线浏览为截图与组件参考，完整业务交互仍需启动 Vue 工程。
 
 ## 范围边界
 
