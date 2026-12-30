@@ -84,29 +84,34 @@ def build() -> None:
     preamble += "\n" + r"\usepackage{enumitem}\setlist[itemize]{nosep,leftmargin=2em}" + "\n"
     cover_start = template.index(r"\begin{document}")
     member_start = template.index("% ========== 项目组成员 ==========")
-    cover = template[cover_start:member_start].replace("文档标题", "UI 设计说明书").replace("点击输入文字", "格物志 SCHOLARIS").replace("xxx 年 xx 月 xx 日", "未登记").replace("xxx", "v1.3").replace("二〇二六年十月", "二〇二六年十一月")
+    cover = template[cover_start:member_start].replace("文档标题", "UI 设计说明书")
+    cover = cover.replace("提交日期： & xxx 年 xx 月 xx 日", "编制日期： & 2026 年 11 月 16 日")
+    cover = cover.replace("xxx", "v1.3").replace("二〇二六年十月", "二〇二六年十一月")
     member_end = template.index("% ========== 版本变更历史 ==========")
     members = template[member_start:member_end]
-    roles = ["前端、PR协调","采集","测试","后端","采集","前端、PR协调","测试","后端","采集","前端、测试"]
-    for role in roles: members = members.replace("xxx & xxx", role+" & 未登记",1)
+    # 按学号匹配说明书中的成员分工和作业占比，避免依赖表格排序。
+    for row in re.findall(r"^\| \d{8} \|.*$", markdown, re.MULTILINE):
+        number, name, role, share = cells(row)
+        key = f"{number} & {name} & "
+        members = members.replace(key + "xxx & xxx", key + f"{role} & {share}")
+    if "xxx" in members:
+        raise ValueError("课程模板与 UI 说明书的成员信息不一致")
     history = r"""
 \section*{版本变更历史}
 \addcontentsline{toc}{section}{版本变更历史}
 \begin{table}[H]\centering
 \begin{tabularx}{\textwidth}{|c|c|X|X|}\hline
 \textbf{版本} & \textbf{提交日期} & \textbf{主要编制人/审核人} & \textbf{版本说明}\\\hline
-v1.0 & 2026-11-15 & 项目技术稿 / 未登记人工审核 & 建立范围、页面信息架构与档案工业风设计\\\hline
-v1.1 & 2026-11-15 & 项目技术稿 / 未登记人工审核 & 补齐六类核心页面、辅助页面、线框与关键状态流程\\\hline
-v1.2 & 2026-11-15 & 项目技术稿 / 未登记人工审核 & 补齐响应式、可访问性、需求追溯、截图与机器验证结果\\\hline
-v1.3 & 2026-11-16 & 项目技术稿 / 未登记人工审核 & 同步品牌首屏、导航、纯纸色背景与当前交付状态\\\hline
+v1.0 & 2026-11-15 & 吴昌骏 / 张曹远臻 & 建立范围、页面信息架构与档案工业风设计\\\hline
+v1.1 & 2026-11-15 & 吴昌骏 / 张曹远臻 & 补齐六类核心页面、辅助页面、线框与关键状态流程\\\hline
+v1.2 & 2026-11-15 & 吴昌骏 / 张曹远臻 & 补齐响应式、可访问性、需求追溯、截图与机器验证结果\\\hline
+v1.3 & 2026-11-16 & 吴昌骏 / 张曹远臻 & 同步品牌首屏、导航、纯纸色背景与当前交付状态\\\hline
 \end{tabularx}\end{table}
-\noindent 编制日期：2026-11-15。人工评审 尚未审核；正式课程提交日期 未登记。
 \newpage
 \tableofcontents
 \newpage
 """
-    revision = r"\noindent 本稿为 UI 技术设计成果。实际编审人员、原型工具认可、PDF 提交和课程提交依真实核验补全，技术发布不代表审批通过。" + "\n"
-    final = preamble + cover + members + history + revision + "".join(out) + "\n"+r"\end{document}"+"\n"
+    final = preamble + cover + members + history + "".join(out) + "\n"+r"\end{document}"+"\n"
     (FOLDER/"UI设计说明书.tex").write_text(final, encoding="utf-8")
     print(f"Generated LaTeX: {idx} tables, 9 figures, version v1.3")
 
