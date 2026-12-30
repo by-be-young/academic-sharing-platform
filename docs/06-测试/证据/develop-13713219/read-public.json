@@ -1,0 +1,87 @@
+{
+  "startedAt": 1798552054594,
+  "timestamp": "2026-12-29T14:07:52.917Z",
+  "version": "public-develop-v1",
+  "count": 100,
+  "peak": 100,
+  "warm": 300,
+  "measure": 900,
+  "aborted": false,
+  "failures": 360,
+  "connectionErrors": {
+    "ETIMEDOUT": 2
+  },
+  "warmup": {
+    "client": null,
+    "full": null,
+    "validated": null,
+    "upstreamHeader": null,
+    "rps": 0,
+    "bodyBytes": 0,
+    "reused": 0,
+    "errors": {
+      "timeout": 60,
+      "ERR_HTTP2_STREAM_CANCEL": 20
+    }
+  },
+  "facet": {
+    "client": {
+      "n": 85749,
+      "p50": 403.4,
+      "p95": 986.94,
+      "p99": 1652.23,
+      "max": 20462.19
+    },
+    "full": {
+      "n": 85749,
+      "p50": 403.4,
+      "p95": 986.94,
+      "p99": 1652.23,
+      "max": 20462.19
+    },
+    "validated": null,
+    "upstreamHeader": {
+      "n": 85749,
+      "p50": 2,
+      "p95": 4,
+      "p99": 8,
+      "max": 502
+    },
+    "rps": 95.28,
+    "bodyBytes": 3456,
+    "reused": 0,
+    "errors": {
+      "timeout": 150
+    }
+  },
+  "search": {
+    "client": {
+      "n": 85969,
+      "p50": 400.14,
+      "p95": 980.45,
+      "p99": 1667.27,
+      "max": 20440.49
+    },
+    "full": {
+      "n": 85969,
+      "p50": 400.14,
+      "p95": 980.45,
+      "p99": 1667.27,
+      "max": 20440.49
+    },
+    "validated": null,
+    "upstreamHeader": {
+      "n": 85969,
+      "p50": 2,
+      "p95": 4,
+      "p99": 7,
+      "max": 314
+    },
+    "rps": 95.52,
+    "bodyBytes": 3175,
+    "reused": 0,
+    "errors": {
+      "timeout": 130
+    }
+  }
+}

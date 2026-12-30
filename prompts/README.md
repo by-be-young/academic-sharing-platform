@@ -187,6 +187,8 @@ notes: 已知失效模式与规避方式（首次评估后必填）
 | [`PRM-CODEGEN-053`](./codegen/PRM-CODEGEN-053-现网基线与修复整合.md) | 现网基线与修复整合 | 1.0.0 | 4/5（Agent 自评） | 已提交评审 | 吴昌骏 |
 | [`PRM-TEST-013`](./test/PRM-TEST-013-公网访客实测.md) | 公网访客功能验证与缺陷复现 | 1.0.0 | 4/5（Agent 自评） | 已提交评审 | 吴昌骏 |
 | [`PRM-TEST-014`](./test/PRM-TEST-014-三份测试报告前端修复与攻击性测试.md) | 依据三份测试材料修复前端 UI/UX，并新增覆盖边界、极限、非法输入与异常响应的攻击性测试 | 1.0.0 | 待评估 | 已提交评审 | 吴昌骏 |
+| [`PRM-TEST-015`](./test/PRM-TEST-015-develop读写性能复测.md) | 最新 develop 读写性能复测 | 1.0.0 | 4/5（Agent 自评） | 未评审 | 吴昌骏 |
+| [`PRM-TEST-016`](./test/PRM-TEST-016-develop合入优化后复测.md) | develop 合入优化后复测 | 1.0.0 | 4/5（Agent 自评） | 未评审 | 吴昌骏 |
 | [`PRM-CODEGEN-073`](./codegen/PRM-CODEGEN-073-真实数据批量采集与生产导入.md) | 按真实数据采集计划接入 OpenAlex/Crossref 真实成果、扩容至二十万级并补齐 OpenAlex 26 个二级领域分类，经 etl.merge 入库并切换索引、学者投影与正式统计上线 | 1.2.0 | 待评估 | 已提交评审 | 吴昌骏 |
 
 ## 4.3 测试与修复第一阶段代码实现

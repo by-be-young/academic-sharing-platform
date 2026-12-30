@@ -1,0 +1,162 @@
+{
+  "extra": {
+    "refresh": {
+      "name": "refresh",
+      "peak": 100,
+      "n": 1000,
+      "failures": 0,
+      "errors": {},
+      "seconds": 1.521,
+      "rps": 657.34,
+      "p50": 145.48,
+      "p95": 249.46,
+      "p99": 305.74
+    },
+    "governance": {
+      "name": "governance",
+      "peak": 100,
+      "n": 500,
+      "failures": 0,
+      "errors": {},
+      "seconds": 3.051,
+      "rps": 163.85,
+      "p50": 559.33,
+      "p95": 815.42,
+      "p99": 892.39
+    },
+    "audit": {
+      "name": "audit",
+      "peak": 100,
+      "n": 500,
+      "failures": 0,
+      "errors": {},
+      "seconds": 2.905,
+      "rps": 172.1,
+      "p50": 564.17,
+      "p95": 715.63,
+      "p99": 856.49
+    },
+    "login": {
+      "name": "login",
+      "peak": 100,
+      "n": 14,
+      "failures": 86,
+      "errors": {
+        "HTTP 504": 86
+      },
+      "seconds": 10.095,
+      "rps": 1.39,
+      "p50": 9299.98,
+      "p95": 9982.62,
+      "p99": 9982.62
+    },
+    "register": {
+      "name": "register",
+      "peak": 100,
+      "n": 20,
+      "failures": 80,
+      "errors": {
+        "HTTP 504": 80
+      },
+      "seconds": 10.043,
+      "rps": 1.99,
+      "p50": 9508.07,
+      "p95": 10031.39,
+      "p99": 10039.01
+    }
+  },
+  "baseline": 1000000,
+  "users": 100,
+  "warmup": {
+    "name": "warmup",
+    "peak": 100,
+    "n": 2000,
+    "failures": 0,
+    "errors": {},
+    "seconds": 21.352,
+    "rps": 93.67,
+    "p50": 946.45,
+    "p95": 1980.84,
+    "p99": 2902.07
+  },
+  "measure": {
+    "name": "measure",
+    "peak": 100,
+    "n": 10000,
+    "failures": 0,
+    "errors": {},
+    "seconds": 61.184,
+    "rps": 163.44,
+    "p50": 545.93,
+    "p95": 1132.24,
+    "p99": 1530.67
+  },
+  "checks": {
+    "outputs": 12001,
+    "extensions": 12001,
+    "authors": 12001,
+    "institutions": 12001,
+    "sources": 12001,
+    "refs": 12001,
+    "audits": 12001,
+    "receipts": 12001,
+    "heldLocks": 0
+  },
+  "gatewayMs": {
+    "measure": {
+      "n": 10000,
+      "p50": 537,
+      "p95": 1122,
+      "p99": 1523
+    },
+    "register": {
+      "n": 20,
+      "p50": 9493,
+      "p95": 10020,
+      "p99": 10025
+    },
+    "login": {
+      "n": 14,
+      "p50": 9286,
+      "p95": 9968,
+      "p99": 9968
+    },
+    "refresh": {
+      "n": 1000,
+      "p50": 134,
+      "p95": 239,
+      "p99": 291
+    },
+    "governance": {
+      "n": 500,
+      "p50": 550,
+      "p95": 804,
+      "p99": 878
+    },
+    "audit": {
+      "n": 500,
+      "p50": 554,
+      "p95": 694,
+      "p99": 838
+    }
+  },
+  "recovery": {
+    "backupSeconds": 3.611,
+    "restoreSeconds": 42.443,
+    "matchedTables": [
+      "out_output",
+      "out_paper",
+      "out_patent",
+      "out_project",
+      "out_award",
+      "out_output_author",
+      "out_output_author_institution",
+      "out_output_source",
+      "out_source_ref",
+      "sys_audit_log",
+      "clm_idempotency",
+      "evt_outbox"
+    ],
+    "outboxRows": 0
+  }
+}
