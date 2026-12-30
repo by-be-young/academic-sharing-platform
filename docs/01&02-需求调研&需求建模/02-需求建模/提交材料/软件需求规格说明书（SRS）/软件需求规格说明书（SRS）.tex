@@ -939,7 +939,7 @@ SRS-\allowbreak{}INN-\allowbreak{}001 & 系统应实现至少一项团队选定�
 \hline
 SRS-\allowbreak{}OPT-\allowbreak{}001 & 系统应在基础关系网络上支持机构/\allowbreak{}领域筛选、合作路径或中心度等交互分析。 & \centering 已纳入 & SRC-\allowbreak{}01 一\textperiodcentered{}（四）\allowbreak{}；SRC-\allowbreak{}05 附录 B & T/\allowbreak{}D：\allowbreak{}用手算小图验证分析指标及无路径场景；评价指标与独立验收场景见 §7.3.8，SPEC 与契约见 §6.2。 \arraybackslash \\
 \hline
-SRS-\allowbreak{}OPT-\allowbreak{}002 & 系统应展示领域主题的时序演变或热点预测，并区分历史观测与预测结果。 & \centering 已纳入 & SRC-\allowbreak{}01 一\textperiodcentered{}（四）\allowbreak{}；SRC-\allowbreak{}05 附录 B & A/\allowbreak{}T：\allowbreak{}用固定时间切分验证结果可复现；预测采用前三期均值、上一期值作基线，时间切分与 MAE 门槛见 §7.3.8。 \arraybackslash \\
+SRS-\allowbreak{}OPT-\allowbreak{}002 & 系统应展示领域主题的时序演变或热点预测，并区分历史观测、模型预测和基线参考。 & \centering 已纳入 & SRC-\allowbreak{}01 一\textperiodcentered{}（四）\allowbreak{}；SRC-\allowbreak{}05 附录 B & A/\allowbreak{}T：\allowbreak{}逐领域、逐步长复现滚动回测与模型选择；基线和 MAE 门槛见 §7.3.8。 \arraybackslash \\
 \hline
 SRS-\allowbreak{}OPT-\allowbreak{}003 & 系统应提供相关成果或潜在合作者推荐，并明确所用数据范围。 & \centering 已纳入 & SRC-\allowbreak{}01 一\textperiodcentered{}（四）\allowbreak{}；SRC-\allowbreak{}04 §6.3 & A/\allowbreak{}T：\allowbreak{}按公开标题/\allowbreak{}关键词的 TF-\allowbreak{}IDF 余弦相关成果推荐，评价与冷启动见 §7.3.8；推荐数据范围为公开标题与关键词。 \arraybackslash \\
 \hline
@@ -1431,7 +1431,7 @@ DEC-01～DEC-13 的需求结论如下，作为需求基线的确定口径。
 \endlastfoot
 OPT-\allowbreak{}001 交互网络 & 机构/\allowbreak{}领域过滤，最短合作路径与度中心度按 §7.3.4 & 手算小图逐项相等，无路径、孤立点与权限过滤正确 \arraybackslash \\
 \hline
-OPT-\allowbreak{}002 主题演变/\allowbreak{}预测 & 展示历史时序，预测采用前三期均值；基线为上一期值 & 按时间先后切分，至少 5 期训练、3 期验证；MAE 高于基线时显示不可用，失败/\allowbreak{}数据不足同样显示不可用，保留全部评估结果与版本 \arraybackslash \\
+OPT-\allowbreak{}002 主题演变/\allowbreak{}预测 & 分列历史时序与今明两年推算；以起点的最近一期实绩为基线 & 两步至少训练 4 期，其他步长至少训练 5 期，均至少验证 3 个目标年；选择 MAE 最低且不高于同期基线的候选，候选均落后时标注基线参考，样本不足时显示状态；保留全部评估结果与版本 \arraybackslash \\
 \hline
 OPT-\allowbreak{}003 推荐 & 采用公开标题/\allowbreak{}关键词的 TF-\allowbreak{}IDF 余弦相似度推荐相关成果，Top 10 排除自身与范围外成果；同分按成果标识稳定排序；数据范围为公开标题与关键词 & 至少 50 个种子成果的独立人工相关性标注，记录 Precision@10（返回条数少于 10 时按实际返回数计算，并单列覆盖率）\allowbreak{}；均值 $\geq$ 0.6；冷启动按无推荐处理 \arraybackslash \\
 \hline
