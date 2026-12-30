@@ -17,7 +17,7 @@
 | `getNetworkCentrality` | `/api/v1/stats/network/{scholarId}/centrality` | `field/institutionId/snapshotId` 可选 |
 | `getFieldForecast` | `/api/v1/stats/fields/{fieldCode}/forecast` | `yearFrom/yearTo/snapshotId` 可选 |
 
-四项操作新增可选 `snapshotId`、预测回显可空快照标识、路径与中心度补充 422 声明，已由雷俊杰在本次任务会话确认“按最小提案修改并实现”。省略标识时使用当前事实派生快照；指定时直接读原快照，继承其完整年份、领域、机构范围，显式条件冲突或标识缺失返回 400。路径/中心度不另加年份参数，预测不另加机构参数。客户端生成入口按计划落地，聚合 YAML/JSON 已同步。
+四项操作新增可选 `snapshotId`、预测回显可空快照标识、路径与中心度补充 422 声明，雷俊杰已确认按最小变更方案实施。省略标识时使用当前事实派生快照；指定时直接读原快照，继承其完整年份、领域、机构范围，显式条件冲突或标识缺失返回 400。路径/中心度不另加年份参数，预测不另加机构参数。客户端生成入口按计划落地，聚合 YAML/JSON 已同步。
 
 ### 图与预测规则
 

@@ -9,7 +9,7 @@ x-review-status:
 x-c2-02-confirmation:
   responsible: 雷俊杰
   confirmedAt: 2026-12-17
-  change: 四项操作可固定snapshotId，预测回显标识，路径与中心度补充422；按本次任务会话确认实施。
+  change: 四项操作可固定snapshotId，预测回显标识，路径与中心度补充422；按已确认的方案实施。
 paths:
   /api/v1/stats/overview:
     get:
