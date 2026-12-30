@@ -30,7 +30,7 @@
 ## 阅读方式
 
 - 说明书的图均为 Mermaid，直接在 VS Code Markdown 预览或 GitLab/GitHub 页面查看，源文件即说明书本身，无需另存图源。
-- 数据面模块归属见 [`data-plane/README.md`](../../../data-plane/README.md)；当前仓库**尚无 Python 工程**，本文不声称任何模块已实现。
+- 数据面模块归属见 [`data-plane/README.md`](../../../data-plane/README.md)，各模块的实现和测试进度以该工程记录为准。
 
 ## 自查（对照课程附录 C 中与“其他构件设计”相关项）
 
