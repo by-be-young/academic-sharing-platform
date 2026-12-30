@@ -52,7 +52,7 @@ def main() -> None:
     md += [f'| {v} | {date} | {author} | {note} |' for v, date, author, note in history]
     md += ['', '## 修订记录', '', '| 日期 | 修改人 | 说明 |', '| --- | --- | --- |',
            f'| 2026-12-17 | {TASK_OWNER} | 根据隔离事实与执行日志复算；AI 参与见独立使用日志，人工评审未记录 |',
-           f'| {REPORT_DATE} | {TASK_OWNER} | 按用户补充指令更正 C2-03 任务负责人为雷俊杰；此前默认署名保留为历史，数据数字沿用实测结果 |', '',
+           f'| {REPORT_DATE} | {TASK_OWNER} | 更正 C2-03 任务负责人为雷俊杰；保留原署名记录和实测数据 |', '',
            '## 1. 数据范围', '',
            f'本次任务负责人：{TASK_OWNER}。', '',
            '数据集 `synthetic-c2-03-v1` 为原创合成元数据。文件和标题含 SYNTHETIC，机器标记 synthetic=true；来源域名为 scholaris.invalid。事实库为显式隔离 SQLite，数据按来源标识保持唯一。', '',
