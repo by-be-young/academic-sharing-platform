@@ -544,7 +544,7 @@ DEC & 需求决策编号；§7.1 给出结论，§7.3 给出执行规则 \arrayb
 \endlastfoot
 \centering SRS-\allowbreak{}IF-\allowbreak{}001 & 系统应提供成果检索、学者门户、成果详情、认领申请、采集任务管理和认领审核界面。 & \centering 必做 & SRC-\allowbreak{}01 二\textperiodcentered{}（五）\allowbreak{}2 & D：\allowbreak{}各界面可从对应角色入口到达，能完成 §4 相关用例。 \arraybackslash \\
 \hline
-\centering SRS-\allowbreak{}IF-\allowbreak{}002 & 前端应经网关 HTTP 调用业务能力，数据库、ES 与消息队列由服务层访问；客户端按现行契约生成。 & \centering 约束 & SRC-\allowbreak{}06 §4；SRC-\allowbreak{}09 约定 2 & I/\allowbreak{}T：\allowbreak{}依赖检查与请求记录符合边界；契约未就绪的静态样例有明确标识。 \arraybackslash \\
+\centering SRS-\allowbreak{}IF-\allowbreak{}002 & 前端应经网关 HTTP 调用业务能力，数据库、ES 与消息队列由服务层访问；前端统一封装请求，按 OpenAPI 契约维护接口类型，认领与管理工作台的调用代码由契约生成。 & \centering 约束 & SRC-\allowbreak{}06 §4；SRC-\allowbreak{}09 约定 2 & I/\allowbreak{}T：\allowbreak{}依赖检查与请求记录符合边界；契约未就绪的静态样例有明确标识。 \arraybackslash \\
 \hline
 \centering SRS-\allowbreak{}IF-\allowbreak{}003 & 业务接口应通过版本化 OpenAPI 定义输入校验、权限、分页和可区分的错误结果，并与实现保持一致。 & \centering 必做 & SRC-\allowbreak{}01 二\textperiodcentered{}（五）\allowbreak{}3；SRC-\allowbreak{}09 & I/\allowbreak{}T：\allowbreak{}每项公开业务操作有现行契约，正常、非法参数、未认证和无权限用例符合契约。 \arraybackslash \\
 \hline
