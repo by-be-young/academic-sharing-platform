@@ -332,3 +332,5 @@ git add prompts/ && git commit -m "feat(prompts): 新增 PRM-CODEGEN-001 服务�
 | [`PRM-CODEGEN-101`](./codegen/PRM-CODEGEN-101-领域预测多模型回测.md) | 领域预测多模型回测、分步长择优与基线参考 | 1.1.0 | 4/5（Agent 自评） | 未评审 | 吕海齐 |
 | [`PRM-CODEGEN-102`](./codegen/PRM-CODEGEN-102-百万条公网热缓存读写.md) | 百万条公网热缓存读写与 100 并发复测 | 1.0.0 | 4/5（Agent评估） | 未评审 | 吴昌骏 |
 | [`PRM-CODEGEN-103`](./codegen/PRM-CODEGEN-103-检索首查并发.md) | 检索首查并发与失败重试 | 1.0.0 | 4/5（Agent评估） | 未评审 | 林绍宁 |
+| [`PRM-ANALYSIS-059`](./analysis/PRM-ANALYSIS-059-对话式措辞修订.md) | 将对话式措辞改为技术事实 | 1.0.0 | 4/5（Agent 自评） | 未评审 | 吴昌骏 |
+| [`PRM-ANALYSIS-060`](./analysis/PRM-ANALYSIS-060-编制说明与审核占位清理.md) | 编制说明与审核占位清理 | 1.0.0 | 4/5（Agent 自评） | 未评审 | 吴昌骏 |
