@@ -23,6 +23,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.FutureTask;
 
 /**
  * Elasticsearch 查询入口。每次先读取读别名当前物理索引与 refresh 代次，
@@ -74,7 +76,7 @@ class ElasticsearchOutputIndex implements SearchOutputs.Index {
     private final long pitReuseNanos;
     private final Object pitLock = new Object();
     private final ConcurrentHashMap<String, String> pitGenerations = new ConcurrentHashMap<>();
-    private final ConcurrentHashMap<SliceKey, Slice> pageCache = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<SliceKey, FutureTask<Slice>> pageCache = new ConcurrentHashMap<>();
     private volatile CachedPit currentPit;
 
     /** 生产装配：PIT 复用秒数可调，默认 90 秒（小于 ES 2 分钟 PIT 保活时限）；打分配置启动时加载。 */
@@ -160,15 +162,29 @@ class ElasticsearchOutputIndex implements SearchOutputs.Index {
         }
         var facets = request.facets().stream().distinct().sorted().toList();
         var key = new SliceKey(generation, request.criteria(), facets, offset, request.size());
-        var cached = pageCache.get(key);
-        if (cached != null) {
-            return cached;
+        var task = pageCache.get(key);
+        if (task == null) {
+            if (pageCache.size() >= MAX_PAGE_CACHE) {
+                return searchFresh(pit, generation, request, offset, null);
+            }
+            // 桶锁内只登记任务。ES 查询及作者状态读取在锁外完成，避免不同键互相等待。
+            task = pageCache.computeIfAbsent(key, ignored -> new FutureTask<>(
+                    () -> searchFresh(pit, generation, request, offset, null)));
         }
-        if (pageCache.size() >= MAX_PAGE_CACHE) {
-            return searchFresh(pit, generation, request, offset, after);
+        // 同一任务只有一个调用者执行，其他调用者复用结果，无需额外线程池。
+        task.run();
+        try {
+            return task.get();
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+            throw new Unavailable("等待检索结果时中断", interrupted);
+        } catch (ExecutionException failure) {
+            // 不缓存失败，也不能误删刷新后同键的新任务。
+            pageCache.remove(key, task);
+            if (failure.getCause() instanceof RuntimeException cause) throw cause;
+            if (failure.getCause() instanceof Error error) throw error;
+            throw new Unavailable("检索任务失败", failure.getCause());
         }
-        // computeIfAbsent 对同一热点查询单飞，防止刷新边界瞬间并发击穿 Elasticsearch。
-        return pageCache.computeIfAbsent(key, ignored -> searchFresh(pit, generation, request, offset, null));
     }
 
     private Slice searchFresh(String pit, String generation, Request request, int offset, JsonNode after) {

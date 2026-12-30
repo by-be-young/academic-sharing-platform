@@ -19,6 +19,10 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import org.junit.jupiter.api.Test;
 import org.springframework.web.client.RestClient;
 
@@ -303,6 +307,58 @@ class ElasticsearchOutputIndexTest {
                 .findFirst().orElseThrow().body());
     }
 
+    /** 两个字符串哈希相同，首个查询阻塞时，另一个查询仍应到达 ES。 */
+    @Test
+    void collidingKeysDoNotSerializeRemoteSearches() throws Exception {
+        try (var es = new EsFixture(SCHOLARS, OUTPUTS, 10);
+             var workers = Executors.newVirtualThreadPerTaskExecutor()) {
+            var pit = es.index.open();
+            var first = keyword("Aa");
+            var second = keyword("BB");
+            assertEquals(first.criteria().hashCode(), second.criteria().hashCode());
+            var arrived = new CountDownLatch(2);
+            var release = new CountDownLatch(1);
+            es.beforeSearch = () -> {
+                arrived.countDown();
+                try {
+                    release.await(8, TimeUnit.SECONDS);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            };
+            var a = workers.submit(() -> es.index.search(pit, first, 0, null));
+            var b = workers.submit(() -> es.index.search(pit, second, 0, null));
+            var duplicate = workers.submit(() -> es.index.search(pit, first, 0, null));
+            try {
+                assertTrue(arrived.await(3, TimeUnit.SECONDS), "不同检索条件相互阻塞");
+            } finally {
+                release.countDown();
+            }
+            assertSame(a.get(), duplicate.get());
+            assertEquals(1, b.get().total());
+            assertEquals(2, es.requests.stream().filter(c -> OUTPUT_SEARCH.equals(c.path())).count());
+        }
+    }
+
+    /** 本次投影不完整时保持原错误语义，后续请求可重新访问 ES。 */
+    @Test
+    void failedPageIsNotCached() throws IOException {
+        try (var es = new EsFixture(SCHOLARS, OUTPUTS, 10)) {
+            var pit = es.index.open();
+            es.failNextSearch.set(true);
+            assertThrows(Unavailable.class, () -> es.index.search(pit, QUERY, 0, null));
+            var recovered = es.index.search(pit, QUERY, 0, null);
+            assertEquals(1, recovered.total());
+            assertSame(recovered, es.index.search(pit, QUERY, 0, null));
+            assertEquals(2, es.requests.stream().filter(c -> OUTPUT_SEARCH.equals(c.path())).count());
+        }
+    }
+
+    private static Request keyword(String q) {
+        return new Request(new Criteria(q, List.of("paper"), List.of(), List.of(),
+                null, null, Sort.relevance), List.of(), 1, 10, null);
+    }
+
     private record Call(String path, String method, String body) {}
 
     /** 用本地 HTTP 桩复现两个读请求，验证请求体和实际反序列化。 */
@@ -311,6 +367,8 @@ class ElasticsearchOutputIndexTest {
         private final HttpServer server;
         private final ElasticsearchOutputIndex index;
         private final ElasticsearchScholarIndex directory;
+        private final AtomicBoolean failNextSearch = new AtomicBoolean();
+        private volatile Runnable beforeSearch = () -> {};
         private volatile long refreshGeneration = 1;
 
         private EsFixture(String scholars) throws IOException {
@@ -327,11 +385,13 @@ class ElasticsearchOutputIndexTest {
 
         private EsFixture(String scholars, String outputs, long pitReuseSeconds, RankingConfig ranking) throws IOException {
             server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+            server.setExecutor(command -> Thread.startVirtualThread(command));
             server.createContext("/", exchange -> {
                 try (exchange) {
                     var path = exchange.getRequestURI().toString();
                     requests.add(new Call(path, exchange.getRequestMethod(),
                             new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8)));
+                    if (OUTPUT_SEARCH.equals(path)) beforeSearch.run();
                     var response = switch (path) {
                         case "/_alias/asp_outputs" -> "{\"asp_outputs_v1\":{}}";
                         case "/asp_outputs/_stats/refresh?filter_path=indices.*.primaries.refresh.total",
@@ -339,7 +399,7 @@ class ElasticsearchOutputIndexTest {
                                 "{\"indices\":{\"asp_outputs_v1\":{\"primaries\":{\"refresh\":{\"total\":"
                                         + refreshGeneration + "}}}}}";
                         case "/asp_outputs/_pit?keep_alive=2m" -> "{\"id\":\"pit-" + refreshGeneration + "\"}";
-                        case OUTPUT_SEARCH -> outputs;
+                        case OUTPUT_SEARCH -> failNextSearch.getAndSet(false) ? "{\"timed_out\":true}" : outputs;
                         case SCHOLAR_SEARCH -> scholars;
                         default -> "{}";
                     };
